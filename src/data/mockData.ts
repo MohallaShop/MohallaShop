@@ -1,0 +1,1013 @@
+import type { CategoryItem, ProductItem, Shop } from "@/types";
+
+export type DealItem = ProductItem & {
+  old?: string;
+};
+
+export const CATEGORIES: CategoryItem[] = [
+  { emoji: "🏪", label: "All\nCategories" },
+  { emoji: "🍎", label: "Fruits &\nVegetables" },
+  { emoji: "🥛", label: "Dairy &\nMilk" },
+  { emoji: "🧅", label: "Grocery &\nStaples" },
+  { emoji: "🥤", label: "Snacks &\nDrinks" },
+  { emoji: "🧴", label: "Personal\nCare" },
+  { emoji: "💊", label: "Pharmacy" },
+  { emoji: "📱", label: "Electronics" },
+  { emoji: "•••", label: "More" },
+];
+
+export const SHOPS: Shop[] = [
+  {
+    name: "Ramesh Kirana Store",
+    tag: "Grocery",
+    dist: "0.3 km · Civil Lines",
+    time: "15–25 min",
+    min: "₹99",
+    rating: "4.8",
+    img: "/images/1655522060985-6769176edff7.jpg",
+  },
+  {
+    name: "Fresh Bazaar",
+    tag: "Fresh Produce",
+    dist: "0.4 km · Civil Lines",
+    time: "10–20 min",
+    min: "₹79",
+    rating: "4.9",
+    img: "/images/1542838132-92c53300491e.jpg",
+  },
+  {
+    name: "Daily Needs Store",
+    tag: "Grocery",
+    dist: "0.5 km · Civil Lines",
+    time: "20–30 min",
+    min: "₹149",
+    rating: "4.9",
+    img: "/images/1698466632366-09fa1d925de6.jpg",
+  },
+  {
+    name: "MedPlus Pharmacy",
+    tag: "Pharmacy",
+    dist: "0.7 km · Civil Lines",
+    time: "15–20 min",
+    min: "₹199",
+    rating: "4.9",
+    img: "/images/1642055514517-7b52288890ec.jpg",
+  },
+  {
+    name: "Gadget Hub",
+    tag: "Electronics",
+    dist: "1.0 km · Civil Lines",
+    time: "25–35 min",
+    min: "₹299",
+    rating: "4.6",
+    img: "/images/1606824722920-4c652a70f348.jpg",
+  },
+];
+
+export const DEALS_DATA: DealItem[] = [
+  {
+    name: "Banana (1 Dozen)",
+    price: 64,
+    old: "₹85",
+    off: "25% OFF",
+    emoji: "🍌",
+    shop: "Ramesh Kirana Store",
+    img: "/images/1587132137056-bfbf0166836e.jpg",
+  },
+  {
+    name: "Amul Milk 1L",
+    price: 64,
+    old: "₹70",
+    off: "10% OFF",
+    emoji: "🥛",
+    shop: "Ramesh Kirana Store",
+    img: "/images/1634141510639-d691d86f47be.jpg",
+  },
+  {
+    name: "Aashirvaad Atta 5kg",
+    price: 285,
+    old: "₹340",
+    off: "16% OFF",
+    emoji: "🌾",
+    shop: "Daily Needs Store",
+    img: "/images/1610725664285-7c57e6eeac3f.jpg",
+  },
+  {
+    name: "Red Apple 1kg",
+    price: 120,
+    old: "₹160",
+    off: "25% OFF",
+    emoji: "🍎",
+    shop: "Ramesh Kirana Store",
+    img: "/images/1630563451961-ac2ff27616ab.jpg",
+  },
+  {
+    name: "Surf Excel 1kg",
+    price: 199,
+    old: "₹250",
+    off: "20% OFF",
+    emoji: "🧺",
+    shop: "Daily Needs Store",
+    img: "/images/1593095948071-474c5cc2989d.jpg",
+  },
+  {
+    name: "Basmati Rice 5kg",
+    price: 349,
+    old: "₹420",
+    off: "17% OFF",
+    emoji: "🍚",
+    shop: "Daily Needs Store",
+    img: "/images/1586201375761-83865001e31c.jpg",
+  },
+  {
+    name: "Tomato 1kg",
+    price: 25,
+    old: "₹35",
+    off: "28% OFF",
+    emoji: "🍅",
+    shop: "Ramesh Kirana Store",
+    img: "/images/1582284540020-8acbe03f4924.jpg",
+  },
+  {
+    name: "Potato 1kg",
+    price: 22,
+    old: "₹30",
+    off: "26% OFF",
+    emoji: "🥔",
+    shop: "Ramesh Kirana Store",
+    img: "/images/1590165482129-1b8b27698780.jpg",
+  },
+  {
+    name: "Onion 1kg",
+    price: 28,
+    old: "₹40",
+    off: "30% OFF",
+    emoji: "🧅",
+    shop: "Ramesh Kirana Store",
+    img: "/images/1618512496248-a07fe83aa8cb.jpg",
+  },
+  {
+    name: "Toor Dal 1kg",
+    price: 128,
+    old: "₹155",
+    off: "17% OFF",
+    emoji: "🫘",
+    shop: "Daily Needs Store",
+    img: "/images/1515543237350-b3eea1ec8082.jpg",
+  },
+  {
+    name: "Mustard Oil 1L",
+    price: 158,
+    old: "₹190",
+    off: "16% OFF",
+    emoji: "🫙",
+    shop: "Daily Needs Store",
+    img: "/images/1474979266404-7eaacbcd87c5.jpg",
+  },
+  {
+    name: "Fresh Curd 400g",
+    price: 42,
+    old: "₹55",
+    off: "23% OFF",
+    emoji: "🥣",
+    shop: "Ramesh Kirana Store",
+    img: "/images/1559598467-f8b76c8155d0.jpg",
+  },
+  {
+    name: "Spinach 500g",
+    price: 24,
+    old: "₹35",
+    off: "31% OFF",
+    emoji: "🥬",
+    shop: "Fresh Bazaar",
+    img: "/images/1576045057995-568f588f82fb.jpg",
+  },
+  {
+    name: "Carrot 1kg",
+    price: 38,
+    old: "₹50",
+    off: "24% OFF",
+    emoji: "🥕",
+    shop: "Fresh Bazaar",
+    img: "/images/1598170845058-32b9d6a5da37.jpg",
+  },
+  {
+    name: "Mango 1kg",
+    price: 110,
+    old: "₹145",
+    off: "24% OFF",
+    emoji: "🥭",
+    shop: "Fresh Bazaar",
+    img: "/images/1553279768-865429fa0078.jpg",
+  },
+  {
+    name: "Eggs (12 pcs)",
+    price: 84,
+    old: "₹100",
+    off: "16% OFF",
+    emoji: "🥚",
+    shop: "Fresh Bazaar",
+    img: "/images/1582722872445-44dc5f7e3c8f.jpg",
+  },
+  {
+    name: "Fresh Paneer 200g",
+    price: 78,
+    old: "₹95",
+    off: "17% OFF",
+    emoji: "🧀",
+    shop: "Fresh Bazaar",
+    img: "/images/1631452180519-c014fe946bc7.jpg",
+  },
+  {
+    name: "Chicken Breast 500g",
+    price: 179,
+    old: "₹220",
+    off: "18% OFF",
+    emoji: "🍗",
+    shop: "Fresh Bazaar",
+    img: "/images/1604503468506-a8da13d82791.jpg",
+  },
+  {
+    name: "Paracetamol 10 tabs",
+    price: 18,
+    old: "₹25",
+    off: "28% OFF",
+    emoji: "💊",
+    shop: "MedPlus Pharmacy",
+    img: "/images/1584308666744-24d5c474f2ae.jpg",
+  },
+  {
+    name: "Hand Sanitizer 300ml",
+    price: 79,
+    old: "₹99",
+    off: "20% OFF",
+    emoji: "🧴",
+    shop: "MedPlus Pharmacy",
+    img: "/images/1584744982491-665216d95f8b.jpg",
+  },
+  {
+    name: "Vitamin C 60 tabs",
+    price: 219,
+    old: "₹280",
+    off: "21% OFF",
+    emoji: "🍊",
+    shop: "MedPlus Pharmacy",
+    img: "/images/1550572017-4fcdbb59cc32.jpg",
+  },
+  {
+    name: "Face Mask 50 pcs",
+    price: 129,
+    old: "₹160",
+    off: "19% OFF",
+    emoji: "😷",
+    shop: "MedPlus Pharmacy",
+    img: "/images/1609501676725-7186f017a4b7.jpg",
+  },
+  {
+    name: "USB-C Charger 65W",
+    price: 699,
+    old: "₹899",
+    off: "22% OFF",
+    emoji: "🔌",
+    shop: "Gadget Hub",
+    img: "/images/1593642632559-0c6d3fc62b89.jpg",
+  },
+  {
+    name: "Wireless Earbuds",
+    price: 1299,
+    old: "₹1799",
+    off: "27% OFF",
+    emoji: "🎧",
+    shop: "Gadget Hub",
+    img: "/images/1590658268037-6bf12165a8df.jpg",
+  },
+  {
+    name: "Power Bank 20000mAh",
+    price: 1799,
+    old: "₹2499",
+    off: "28% OFF",
+    emoji: "🔋",
+    shop: "Gadget Hub",
+    img: "/images/1609091839311-d5365f9ff1c5.jpg",
+  },
+  {
+    name: "Phone Stand",
+    price: 249,
+    old: "₹349",
+    off: "28% OFF",
+    emoji: "📱",
+    shop: "Gadget Hub",
+    img: "/images/1586953208448-b95a79798f07.jpg",
+  },
+  {
+    name: "Moong Dal 1kg",
+    price: 118,
+    old: "₹145",
+    off: "18% OFF",
+    emoji: "🫘",
+    shop: "Daily Needs Store",
+    img: "/images/1543339308-43e59d6b73a6.jpg",
+  },
+  {
+    name: "Chana Dal 1kg",
+    price: 99,
+    old: "₹125",
+    off: "20% OFF",
+    emoji: "🫘",
+    shop: "Daily Needs Store",
+    img: "/images/1586201375761-83865001e31c.jpg",
+  },
+  {
+    name: "Sunflower Oil 1L",
+    price: 135,
+    old: "₹165",
+    off: "18% OFF",
+    emoji: "🌻",
+    shop: "Daily Needs Store",
+    img: "/images/1558618666-fcd25c85cd64.jpg",
+  },
+  {
+    name: "Maggi Noodles 4pk",
+    price: 68,
+    old: "₹85",
+    off: "20% OFF",
+    emoji: "🍜",
+    shop: "Ramesh Kirana Store",
+    img: "/images/1569718212165-3a8278d5f624.jpg",
+  },
+  {
+    name: "Biscuits Pack",
+    price: 30,
+    old: "₹40",
+    off: "25% OFF",
+    emoji: "🍪",
+    shop: "Ramesh Kirana Store",
+    img: "/images/1558961363-fa8fdf82db35.jpg",
+  },
+  {
+    name: "Tea Powder 500g",
+    price: 149,
+    old: "₹185",
+    off: "19% OFF",
+    emoji: "🍵",
+    shop: "Ramesh Kirana Store",
+    img: "/images/1544787219-7f47ccb76574.jpg",
+  },
+  {
+    name: "Coffee 200g",
+    price: 229,
+    old: "₹285",
+    off: "19% OFF",
+    emoji: "☕",
+    shop: "Ramesh Kirana Store",
+    img: "/images/1559056199-641a0ac8b55e.jpg",
+  },
+  {
+    name: "Salt 1kg",
+    price: 18,
+    old: "₹25",
+    off: "28% OFF",
+    emoji: "🧂",
+    shop: "Daily Needs Store",
+    img: "/images/1518110925495-5fe2fda0442c.jpg",
+  },
+  {
+    name: "Sugar 1kg",
+    price: 45,
+    old: "₹58",
+    off: "22% OFF",
+    emoji: "🍬",
+    shop: "Daily Needs Store",
+    img: "/images/1550159930-40066082a4fc.jpg",
+  },
+  {
+    name: "Dettol Soap 3pk",
+    price: 79,
+    old: "₹99",
+    off: "20% OFF",
+    emoji: "🧼",
+    shop: "Daily Needs Store",
+    img: "/images/1584464491033-06628f3a6b7b.jpg",
+  },
+  {
+    name: "Colgate 200g",
+    price: 89,
+    old: "₹110",
+    off: "19% OFF",
+    emoji: "🪥",
+    shop: "Daily Needs Store",
+    img: "/images/1598256989800-fe5f95da9787.jpg",
+  },
+  {
+    name: "Amla Hair Oil 200ml",
+    price: 65,
+    old: "₹85",
+    off: "23% OFF",
+    emoji: "💆",
+    shop: "Daily Needs Store",
+    img: "/images/1526045612212-70caf35c14df.jpg",
+  },
+  {
+    name: "Lemon 500g",
+    price: 35,
+    old: "₹48",
+    off: "27% OFF",
+    emoji: "🍋",
+    shop: "Fresh Bazaar",
+    img: "/images/1533038590840-1cde6e668a91.jpg",
+  },
+  {
+    name: "Brinjal 500g",
+    price: 22,
+    old: "₹32",
+    off: "31% OFF",
+    emoji: "🍆",
+    shop: "Fresh Bazaar",
+    img: "/images/1659261200833-ec8761558af7.jpg",
+  },
+  {
+    name: "Capsicum 3 pcs",
+    price: 45,
+    old: "₹60",
+    off: "25% OFF",
+    emoji: "🫑",
+    shop: "Fresh Bazaar",
+    img: "/images/1563565375-f3fdfdbefa83.jpg",
+  },
+  {
+    name: "Cucumber 4 pcs",
+    price: 28,
+    old: "₹38",
+    off: "26% OFF",
+    emoji: "🥒",
+    shop: "Fresh Bazaar",
+    img: "/images/1568584711075-3d021a7c3ca3.jpg",
+  },
+  {
+    name: "Watermelon 1pc",
+    price: 79,
+    old: "₹110",
+    off: "28% OFF",
+    emoji: "🍉",
+    shop: "Fresh Bazaar",
+    img: "/images/1563114773-84221bd62daa.jpg",
+  },
+  {
+    name: "BP Monitor",
+    price: 1199,
+    old: "₹1599",
+    off: "25% OFF",
+    emoji: "🩺",
+    shop: "MedPlus Pharmacy",
+    img: "/images/1615461066841-6116e61058f4.jpg",
+  },
+  {
+    name: "Glucose D 500g",
+    price: 89,
+    old: "₹115",
+    off: "22% OFF",
+    emoji: "⚡",
+    shop: "MedPlus Pharmacy",
+    img: "/images/1550572017-edd951b55104.jpg",
+  },
+  {
+    name: "Eye Drops 10ml",
+    price: 55,
+    old: "₹75",
+    off: "26% OFF",
+    emoji: "👁️",
+    shop: "MedPlus Pharmacy",
+    img: "/images/1559757148-5c350d0d3c56.jpg",
+  },
+  {
+    name: "Screen Protector",
+    price: 169,
+    old: "₹249",
+    off: "32% OFF",
+    emoji: "🛡️",
+    shop: "Gadget Hub",
+    img: "/images/1601784551446-20c9e07cdbdb.jpg",
+  },
+  {
+    name: "Bluetooth Speaker",
+    price: 999,
+    old: "₹1499",
+    off: "33% OFF",
+    emoji: "🔊",
+    shop: "Gadget Hub",
+    img: "/images/1608043152269-423dbba4e7e1.jpg",
+  },
+  {
+    name: "Selfie Stick",
+    price: 299,
+    old: "₹449",
+    off: "33% OFF",
+    emoji: "🤳",
+    shop: "Gadget Hub",
+    img: "/images/1585565804112-f201f68c48b4.jpg",
+  },
+  {
+    name: "Wheat Biscuits",
+    price: 40,
+    old: "₹55",
+    off: "27% OFF",
+    emoji: "🌾",
+    shop: "Ramesh Kirana Store",
+    img: "/images/1534432182912-63863115e106.jpg",
+  },
+  {
+    name: "Peanut Butter 400g",
+    price: 199,
+    old: "₹260",
+    off: "23% OFF",
+    emoji: "🥜",
+    shop: "Daily Needs Store",
+    img: "/images/1590080875515-8a3a8dc5735e.jpg",
+  },
+  {
+    name: "Honey 500g",
+    price: 249,
+    old: "₹320",
+    off: "22% OFF",
+    emoji: "🍯",
+    shop: "Daily Needs Store",
+    img: "/images/1587049352846-4a222e784d38.jpg",
+  },
+  {
+    name: "Green Tea 25 bags",
+    price: 119,
+    old: "₹160",
+    off: "25% OFF",
+    emoji: "🍵",
+    shop: "Daily Needs Store",
+    img: "/images/1556679343-c7306c1976bc.jpg",
+  },
+  {
+    name: "Chips Lays 3pk",
+    price: 60,
+    old: "₹80",
+    off: "25% OFF",
+    emoji: "🥔",
+    shop: "Ramesh Kirana Store",
+    img: "/images/1566478989037-eec170784d0b.jpg",
+  },
+  {
+    name: "Namkeen Mix 400g",
+    price: 75,
+    old: "₹100",
+    off: "25% OFF",
+    emoji: "🥨",
+    shop: "Ramesh Kirana Store",
+    img: "/images/1599490659213-e2b9527bd087.jpg",
+  },
+  {
+    name: "Ghee 500ml",
+    price: 299,
+    old: "₹380",
+    off: "21% OFF",
+    emoji: "🫙",
+    shop: "Ramesh Kirana Store",
+    img: "/images/1628088062854-d1870b4553da.jpg",
+  },
+  {
+    name: "Masala Chai 250g",
+    price: 99,
+    old: "₹130",
+    off: "23% OFF",
+    emoji: "☕",
+    shop: "Ramesh Kirana Store",
+    img: "/images/1576092768241-dec231879fc3.jpg",
+  },
+  {
+    name: "Shampoo 200ml",
+    price: 129,
+    old: "₹170",
+    off: "24% OFF",
+    emoji: "🧴",
+    shop: "Daily Needs Store",
+    img: "/images/1585751119414-ef2636f8aede.jpg",
+  },
+  {
+    name: "Face Wash 100ml",
+    price: 89,
+    old: "₹120",
+    off: "25% OFF",
+    emoji: "🧖",
+    shop: "Daily Needs Store",
+    img: "/images/1556228720-195a672e8a03.jpg",
+  },
+  {
+    name: "Body Lotion 200ml",
+    price: 149,
+    old: "₹199",
+    off: "25% OFF",
+    emoji: "🧴",
+    shop: "Daily Needs Store",
+    img: "/images/1601049541289-9b1b7bbbfe19.jpg",
+  },
+  {
+    name: "Strawberry 250g",
+    price: 89,
+    old: "₹120",
+    off: "25% OFF",
+    emoji: "🍓",
+    shop: "Fresh Bazaar",
+    img: "/images/1464965911861-746a04b4bca6.jpg",
+  },
+  {
+    name: "Grapes 500g",
+    price: 75,
+    old: "₹100",
+    off: "25% OFF",
+    emoji: "🍇",
+    shop: "Fresh Bazaar",
+    img: "/images/1537640538966-79f369143f8f.jpg",
+  },
+  {
+    name: "Papaya 1kg",
+    price: 55,
+    old: "₹75",
+    off: "26% OFF",
+    emoji: "🍈",
+    shop: "Fresh Bazaar",
+    img: "/images/1526318896980-cf78c088247c.jpg",
+  },
+  {
+    name: "Cauliflower 1pc",
+    price: 30,
+    old: "₹45",
+    off: "33% OFF",
+    emoji: "🥦",
+    shop: "Fresh Bazaar",
+    img: "/images/1568584711271-6c929fb49b60.jpg",
+  },
+  {
+    name: "Peas 500g",
+    price: 35,
+    old: "₹50",
+    off: "30% OFF",
+    emoji: "🫛",
+    shop: "Fresh Bazaar",
+    img: "/images/1587486913049-53fc88980cfc.jpg",
+  },
+  {
+    name: "Corn 4 pcs",
+    price: 40,
+    old: "₹55",
+    off: "27% OFF",
+    emoji: "🌽",
+    shop: "Fresh Bazaar",
+    img: "/images/1551754655-cd27e38d2076.jpg",
+  },
+  {
+    name: "Coriander 100g",
+    price: 12,
+    old: "₹18",
+    off: "33% OFF",
+    emoji: "🌿",
+    shop: "Fresh Bazaar",
+    img: "/images/1585032226651-759b368d7246.jpg",
+  },
+  {
+    name: "Ginger 200g",
+    price: 22,
+    old: "₹32",
+    off: "31% OFF",
+    emoji: "🫚",
+    shop: "Fresh Bazaar",
+    img: "/images/1615485500704-8e990f9900f7.jpg",
+  },
+  {
+    name: "Garlic 200g",
+    price: 28,
+    old: "₹40",
+    off: "30% OFF",
+    emoji: "🧄",
+    shop: "Fresh Bazaar",
+    img: "/images/1615485290382-441e4d049cb5.jpg",
+  },
+  {
+    name: "Phenyl 500ml",
+    price: 49,
+    old: "₹65",
+    off: "24% OFF",
+    emoji: "🧹",
+    shop: "Daily Needs Store",
+    img: "/images/1583947581924-860bda6a26df.jpg",
+  },
+  {
+    name: "Detergent Powder 2kg",
+    price: 179,
+    old: "₹230",
+    off: "22% OFF",
+    emoji: "🫧",
+    shop: "Daily Needs Store",
+    img: "/images/1585771724684-38269d6639fd.jpg",
+  },
+  {
+    name: "Bathroom Cleaner",
+    price: 69,
+    old: "₹90",
+    off: "23% OFF",
+    emoji: "🚽",
+    shop: "Daily Needs Store",
+    img: "/images/1563453392212-326f5e854473.jpg",
+  },
+  {
+    name: "Dish Wash Gel 500ml",
+    price: 79,
+    old: "₹105",
+    off: "24% OFF",
+    emoji: "🍽️",
+    shop: "Daily Needs Store",
+    img: "/images/1585771724684-38269d6639fd.jpg",
+  },
+  {
+    name: "Ceiling Fan",
+    price: 1299,
+    old: "₹1799",
+    off: "27% OFF",
+    emoji: "🌀",
+    shop: "Gadget Hub",
+    img: "/images/1585771724684-38269d6639fd.jpg",
+  },
+  {
+    name: "LED Bulb 9W 4pk",
+    price: 189,
+    old: "₹260",
+    off: "27% OFF",
+    emoji: "💡",
+    shop: "Gadget Hub",
+    img: "/images/1555664424-778a1e5e1b48.jpg",
+  },
+  {
+    name: "Extension Cord 6m",
+    price: 349,
+    old: "₹480",
+    off: "27% OFF",
+    emoji: "🔌",
+    shop: "Gadget Hub",
+    img: "/images/1558618666-fcd25c85cd64.jpg",
+  },
+  {
+    name: "Notebook A4 3pk",
+    price: 79,
+    old: "₹110",
+    off: "28% OFF",
+    emoji: "📓",
+    shop: "Daily Needs Store",
+    img: "/images/1531346878377-a5be20888e57.jpg",
+  },
+  {
+    name: "Pen Set 10 pcs",
+    price: 45,
+    old: "₹65",
+    off: "30% OFF",
+    emoji: "🖊️",
+    shop: "Daily Needs Store",
+    img: "/images/1583485088034-697b5bc54ccd.jpg",
+  },
+  {
+    name: "Butter 500g",
+    price: 225,
+    old: "₹270",
+    off: "16% OFF",
+    emoji: "🧈",
+    shop: "Ramesh Kirana Store",
+    img: "/images/1589985270826-4b7bb135bc9d.jpg",
+  },
+  {
+    name: "Bread Loaf",
+    price: 42,
+    old: "₹55",
+    off: "23% OFF",
+    emoji: "🍞",
+    shop: "Ramesh Kirana Store",
+    img: "/images/1509440159596-0249088772ff.jpg",
+  },
+  {
+    name: "Jam Strawberry 500g",
+    price: 119,
+    old: "₹155",
+    off: "23% OFF",
+    emoji: "🍓",
+    shop: "Ramesh Kirana Store",
+    img: "/images/1564501049412-61c2a3083791.jpg",
+  },
+  {
+    name: "Cornflakes 500g",
+    price: 149,
+    old: "₹199",
+    off: "25% OFF",
+    emoji: "🌽",
+    shop: "Daily Needs Store",
+    img: "/images/1517686469429-8bdb88b9f907.jpg",
+  },
+  {
+    name: "Oats 1kg",
+    price: 169,
+    old: "₹220",
+    off: "23% OFF",
+    emoji: "🥣",
+    shop: "Daily Needs Store",
+    img: "/images/1584285405429-136bf988919c.jpg",
+  },
+  {
+    name: "Juice Orange 1L",
+    price: 89,
+    old: "₹120",
+    off: "25% OFF",
+    emoji: "🍊",
+    shop: "Ramesh Kirana Store",
+    img: "/images/1621506289937-a8e4df240d0b.jpg",
+  },
+  {
+    name: "Soft Drink 2L",
+    price: 65,
+    old: "₹85",
+    off: "23% OFF",
+    emoji: "🥤",
+    shop: "Ramesh Kirana Store",
+    img: "/images/1622483767028-3f66f32aef97.jpg",
+  },
+  {
+    name: "Coconut Water 500ml",
+    price: 45,
+    old: "₹60",
+    off: "25% OFF",
+    emoji: "🥥",
+    shop: "Fresh Bazaar",
+    img: "/images/1546173159-315724a31696.jpg",
+  },
+  {
+    name: "Aloe Vera Gel 200ml",
+    price: 89,
+    old: "₹120",
+    off: "25% OFF",
+    emoji: "🌿",
+    shop: "MedPlus Pharmacy",
+    img: "/images/1570197788417-0e82375c9371.jpg",
+  },
+  {
+    name: "Multivitamin 30 tabs",
+    price: 199,
+    old: "₹260",
+    off: "23% OFF",
+    emoji: "💊",
+    shop: "MedPlus Pharmacy",
+    img: "/images/1584308666744-24d5c474f2ae.jpg",
+  },
+  {
+    name: "Bandage Roll 5m",
+    price: 35,
+    old: "₹50",
+    off: "30% OFF",
+    emoji: "🩹",
+    shop: "MedPlus Pharmacy",
+    img: "/images/1603398938378-e54eab446dde.jpg",
+  },
+  {
+    name: "Thermometer Digital",
+    price: 299,
+    old: "₹420",
+    off: "28% OFF",
+    emoji: "🌡️",
+    shop: "MedPlus Pharmacy",
+    img: "/images/1584308666744-24d5c474f2ae.jpg",
+  },
+];
+
+export const ALL_SEARCH_PRODUCTS: ProductItem[] = [
+  ...SHOP_PRODUCTS,
+  ...DEALS_DATA.filter(
+    (d) => !SHOP_PRODUCTS.some((p) => p.name === d.name),
+  ).map((d) => ({
+    name: d.name,
+    qty: "1 pack",
+    price: d.price,
+    emoji: d.emoji,
+    off: d.off,
+    shop: d.shop,
+    img: d.img,
+  })),
+];
+
+export function matchesCategory(
+  categoryLabel: string,
+  item: { name: string; shop?: string },
+): boolean {
+  const cleanCat = categoryLabel.replace(/\n/g, " ").trim().toLowerCase();
+  if (cleanCat.includes("all")) return true;
+
+  const text = `${item.name} ${item.shop || ""}`.toLowerCase();
+
+  if (cleanCat.includes("fruit") || cleanCat.includes("vegetable")) {
+    return (
+      text.includes("tomato") ||
+      text.includes("potato") ||
+      text.includes("onion") ||
+      text.includes("apple") ||
+      text.includes("banana") ||
+      text.includes("mango") ||
+      text.includes("spinach") ||
+      text.includes("carrot") ||
+      text.includes("cauliflower") ||
+      text.includes("peas") ||
+      text.includes("corn") ||
+      text.includes("coriander") ||
+      text.includes("ginger") ||
+      text.includes("garlic") ||
+      text.includes("papaya") ||
+      text.includes("grapes") ||
+      text.includes("strawberry") ||
+      text.includes("watermelon") ||
+      text.includes("fresh bazaar")
+    );
+  }
+
+  if (cleanCat.includes("dairy") || cleanCat.includes("milk")) {
+    return (
+      text.includes("milk") ||
+      text.includes("curd") ||
+      text.includes("paneer") ||
+      text.includes("ghee") ||
+      text.includes("butter") ||
+      text.includes("egg") ||
+      text.includes("cheese")
+    );
+  }
+
+  if (cleanCat.includes("grocery") || cleanCat.includes("staples")) {
+    return (
+      text.includes("atta") ||
+      text.includes("dal") ||
+      text.includes("rice") ||
+      text.includes("oil") ||
+      text.includes("sugar") ||
+      text.includes("salt") ||
+      text.includes("flour") ||
+      text.includes("kirana") ||
+      text.includes("daily needs")
+    );
+  }
+
+  if (cleanCat.includes("snack") || cleanCat.includes("drink")) {
+    return (
+      text.includes("biscuit") ||
+      text.includes("maggi") ||
+      text.includes("noodle") ||
+      text.includes("tea") ||
+      text.includes("coffee") ||
+      text.includes("chips") ||
+      text.includes("namkeen") ||
+      text.includes("drink") ||
+      text.includes("juice") ||
+      text.includes("coke") ||
+      text.includes("water")
+    );
+  }
+
+  if (cleanCat.includes("personal") || cleanCat.includes("care")) {
+    return (
+      text.includes("soap") ||
+      text.includes("shampoo") ||
+      text.includes("paste") ||
+      text.includes("oil") ||
+      text.includes("lotion") ||
+      text.includes("wash") ||
+      text.includes("cream") ||
+      text.includes("sanitizer")
+    );
+  }
+
+  if (cleanCat.includes("pharmacy")) {
+    return (
+      text.includes("paracetamol") ||
+      text.includes("vitamin") ||
+      text.includes("mask") ||
+      text.includes("bandage") ||
+      text.includes("monitor") ||
+      text.includes("drops") ||
+      text.includes("glucose") ||
+      text.includes("thermometer") ||
+      text.includes("medplus") ||
+      text.includes("pharmacy")
+    );
+  }
+
+  if (cleanCat.includes("electronic")) {
+    return (
+      text.includes("charger") ||
+      text.includes("cable") ||
+      text.includes("earbuds") ||
+      text.includes("headphones") ||
+      text.includes("power bank") ||
+      text.includes("stand") ||
+      text.includes("bulb") ||
+      text.includes("gadget") ||
+      text.includes("speaker")
+    );
+  }
+
+  return true;
+}

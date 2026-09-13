@@ -1,0 +1,190 @@
+export type CartItem = {
+  name: string;
+  price: number;
+  qty: number;
+  shop: string;
+  emoji: string;
+  img: string;
+  mrp?: number;
+};
+
+export type View =
+  | "home"
+  | "shop"
+  | "cart"
+  | "checkout"
+  | "payment"
+  | "order-confirmation"
+  | "track-order"
+  | "order-details"
+  | "login"
+  | "register"
+  | "account"
+  | "search"
+  | "all-shops";
+
+export type AccountSection =
+  | "menu"
+  | "profile"
+  | "addresses"
+  | "orders"
+  | "udhar"
+  | "basket"
+  | "security"
+  | "help"
+  | "faq"
+  | "wallet"
+  | "refer"
+  | "seller"
+  | "favourites";
+
+export type Address = {
+  id?: number;
+  name?: string;
+  phone?: string;
+  house: string;
+  street: string;
+  area: string;
+  city: string;
+  state?: string;
+  pincode?: string;
+  landmark?: string;
+  tag?: string;
+  is_default?: number | boolean;
+  isDefault?: boolean;
+};
+
+export type SavedAddress = Address & {
+  address?: string;
+};
+
+export type User = {
+  id?: number | string;
+  name: string;
+  mobile: string;
+  email?: string;
+  avatar?: string;
+};
+
+export type Shop = {
+  id?: number;
+  name: string;
+  category?: string;
+  tag: string;
+  dist?: string;
+  distance?: string;
+  time?: string;
+  delivery_time?: string;
+  min?: string;
+  minimum_order?: string;
+  rating: string | number;
+  img?: string;
+  image_url?: string;
+  address?: string;
+  phone?: string;
+  lat?: number;
+  lng?: number;
+};
+
+export type ProductItem = {
+  id?: number;
+  name: string;
+  qty?: string;
+  price: number;
+  emoji: string;
+  off?: string;
+  shop: string;
+  img: string;
+  mrp?: number;
+  old_price?: number;
+  stock?: number;
+};
+
+export type CategoryItem = {
+  emoji: string;
+  label: string;
+};
+
+export type OrderItemRecord = {
+  id?: number;
+  order_id?: number;
+  order_number?: string;
+  product_id?: number;
+  product_name: string;
+  name?: string;
+  price: number;
+  mrp?: number;
+  quantity: number;
+  qty?: number;
+  total: number;
+  shop_name?: string;
+  img?: string;
+  emoji?: string;
+};
+
+export type OrderTrackingEvent = {
+  id?: number;
+  order_id?: number;
+  order_number?: string;
+  status: string;
+  title: string;
+  description?: string;
+  timestamp: string;
+};
+
+export type OrderRecord = {
+  id: number;
+  order_number: string;
+  user_id: number;
+  shop_name: string;
+  shop_address?: string;
+  shop_phone?: string;
+  shop_image?: string;
+  items_total: number;
+  delivery_fee: number;
+  packaging_fee: number;
+  platform_fee: number;
+  discount: number;
+  taxes: number;
+  total: number;
+  payment_method: string;
+  payment_status: string;
+  order_status:
+    | "placed"
+    | "accepted"
+    | "preparing"
+    | "ready"
+    | "rider_assigned"
+    | "picked_up"
+    | "out_for_delivery"
+    | "delivered"
+    | "cancelled"
+    | string;
+  delivery_status: string;
+  delivery_address_snapshot?: string;
+  deliveryAddress?: Address;
+  idempotency_key?: string;
+  estimated_delivery?: string;
+  created_at: string;
+  updated_at?: string;
+  items?: OrderItemRecord[];
+  payment?: {
+    payment_method: string;
+    amount: number;
+    status: string;
+    transaction_id?: string;
+  };
+  delivery?: {
+    rider_name?: string;
+    rider_phone?: string;
+    rider_vehicle?: string;
+    rider_vehicle_no?: string;
+    rider_lat?: number;
+    rider_lng?: number;
+    shop_lat?: number;
+    shop_lng?: number;
+    customer_lat?: number;
+    customer_lng?: number;
+  };
+  tracking?: OrderTrackingEvent[];
+};

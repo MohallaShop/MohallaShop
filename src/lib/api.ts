@@ -1,0 +1,333 @@
+import type { Address, CartItem, OrderRecord } from "@/types";
+import { supabase } from "./supabase";
+
+const API_BASE = "http://localhost:8787/api";
+
+function getSessionId(): string {
+  try {
+    let sid = localStorage.getItem("mohallamart.session_id");
+    if (!sid) {
+      sid = "sess-" + Math.random().toString(36).substring(2, 12);
+      localStorage.setItem("mohallamart.session_id", sid);
+    }
+    return sid;
+  } catch {
+    return "default-session";
+  }
+}
+
+async function getAuthHeaders(userId?: string | number | null): Promise<Record<string, string>> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+  const sid = getSessionId();
+  headers["X-Session-Id"] = sid;
+
+  if (userId && String(userId).trim()) {
+    headers["X-User-Id"] = String(userId).trim();
+  }
+
+  try {
+    const { data } = await supabase.auth.getSession();
+    if (data?.session?.access_token) {
+      headers["Authorization"] = `Bearer ${data.session.access_token}`;
+    }
+  } catch {}
+
+  return headers;
+}
+
+// ─── CART API ──────────────────────────────────────────────────────────────────
+export async function apiFetchCart(userId?: string | number | null): Promise<CartItem[]> {
+  try {
+    const sid = getSessionId();
+    const headers = await getAuthHeaders(userId);
+    const uParam = userId ? `&userId=${encodeURIComponent(String(userId))}` : "";
+    const res = await fetch(`${API_BASE}/cart?sessionId=${sid}${uParam}`, { headers });
+    if (!res.ok) throw new Error("Failed to fetch cart");
+    const data = await res.json();
+    return (data.cart || []).map((item: any) => ({
+      name: item.name,
+      price: item.price,
+      qty: item.qty,
+      shop: item.shop,
+      emoji: item.emoji || "🛍️",
+      img: item.img || "",
+      mrp: item.mrp || Math.round(item.price * 1.15),
+    }));
+  } catch (err) {
+    console.warn("apiFetchCart offline or error:", err);
+    try {
+      const stored = localStorage.getItem("mohallamart.cart");
+      return stored ? JSON.parse(stored) : [];
+    } catch {
+      return [];
+    }
+  }
+}
+
+export async function apiAddToCart(
+  item: Omit<CartItem, "qty">,
+  userId?: string | number | null,
+  qty = 1
+): Promise<CartItem[]> {
+  try {
+    const sid = getSessionId();
+    const headers = await getAuthHeaders(userId);
+    const res = await fetch(`${API_BASE}/cart`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        userId: userId || undefined,
+        sessionId: sid,
+        name: item.name,
+        price: item.price,
+        mrp: item.mrp || Math.round(item.price * 1.15),
+        shop: item.shop,
+        img: item.img,
+        emoji: item.emoji,
+        qty,
+      }),
+    });
+    if (!res.ok) throw new Error("Failed to add to cart");
+    const data = await res.json();
+    return (data.cart || []).map((i: any) => ({
+      name: i.name,
+      price: i.price,
+      qty: i.qty,
+      shop: i.shop,
+      emoji: i.emoji || "🛍️",
+      img: i.img || "",
+      mrp: i.mrp,
+    }));
+  } catch (err) {
+    console.warn("apiAddToCart fallback:", err);
+    return [];
+  }
+}
+
+export async function apiUpdateCartQty(
+  name: string,
+  qty: number,
+  userId?: string | number | null
+): Promise<CartItem[]> {
+  try {
+    const sid = getSessionId();
+    const headers = await getAuthHeaders(userId);
+    const res = await fetch(`${API_BASE}/cart/item`, {
+      method: "PUT",
+      headers,
+      body: JSON.stringify({ userId: userId || undefined, sessionId: sid, name, qty }),
+    });
+    if (!res.ok) throw new Error("Failed to update cart qty");
+    const data = await res.json();
+    return (data.cart || []).map((i: any) => ({
+      name: i.name,
+      price: i.price,
+      qty: i.qty,
+      shop: i.shop,
+      emoji: i.emoji || "🛍️",
+      img: i.img || "",
+      mrp: i.mrp,
+    }));
+  } catch (err) {
+    console.warn("apiUpdateCartQty error:", err);
+    return [];
+  }
+}
+
+export async function apiRemoveFromCart(
+  name: string,
+  userId?: string | number | null
+): Promise<CartItem[]> {
+  try {
+    const sid = getSessionId();
+    const headers = await getAuthHeaders(userId);
+    const uParam = userId ? `&userId=${encodeURIComponent(String(userId))}` : "";
+    const res = await fetch(
+      `${API_BASE}/cart/item?sessionId=${sid}&name=${encodeURIComponent(name)}${uParam}`,
+      { method: "DELETE", headers }
+    );
+    if (!res.ok) throw new Error("Failed to remove item from cart");
+    const data = await res.json();
+    return (data.cart || []).map((i: any) => ({
+      name: i.name,
+      price: i.price,
+      qty: i.qty,
+      shop: i.shop,
+      emoji: i.emoji || "🛍️",
+      img: i.img || "",
+      mrp: i.mrp,
+    }));
+  } catch (err) {
+    console.warn("apiRemoveFromCart error:", err);
+    return [];
+  }
+}
+
+export async function apiClearCart(userId?: string | number | null): Promise<boolean> {
+  try {
+    const sid = getSessionId();
+    const headers = await getAuthHeaders(userId);
+    const uParam = userId ? `&userId=${encodeURIComponent(String(userId))}` : "";
+    await fetch(`${API_BASE}/cart?sessionId=${sid}${uParam}`, {
+      method: "DELETE",
+      headers,
+    });
+    return true;
+  } catch (err) {
+    console.warn("apiClearCart error:", err);
+    return false;
+  }
+}
+
+// ─── ADDRESSES API ────────────────────────────────────────────────────────────
+export async function apiFetchAddresses(userId?: string | number | null): Promise<Address[]> {
+  if (!userId) return [];
+  try {
+    const headers = await getAuthHeaders(userId);
+    const res = await fetch(`${API_BASE}/addresses?userId=${encodeURIComponent(String(userId))}`, { headers });
+    if (!res.ok) throw new Error("Failed to fetch addresses");
+    const data = await res.json();
+    return data.addresses || [];
+  } catch (err) {
+    console.warn("apiFetchAddresses error:", err);
+    return [];
+  }
+}
+
+export async function apiSaveAddress(
+  address: Address,
+  userId?: string | number | null
+): Promise<{ address: Address; addresses: Address[] }> {
+  const headers = await getAuthHeaders(userId);
+  const res = await fetch(`${API_BASE}/addresses`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ ...address, userId: userId || undefined }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || "Failed to save address");
+  }
+  return res.json();
+}
+
+export async function apiUpdateAddress(
+  id: number | string,
+  address: Partial<Address>,
+  userId?: string | number | null
+): Promise<Address[]> {
+  const headers = await getAuthHeaders(userId);
+  const uParam = userId ? `?userId=${encodeURIComponent(String(userId))}` : "";
+  const res = await fetch(`${API_BASE}/addresses/${id}${uParam}`, {
+    method: "PUT",
+    headers,
+    body: JSON.stringify({ ...address, userId: userId || undefined }),
+  });
+  if (!res.ok) throw new Error("Failed to update address");
+  const data = await res.json();
+  return data.addresses || [];
+}
+
+export async function apiDeleteAddress(
+  id: number | string,
+  userId?: string | number | null
+): Promise<Address[]> {
+  const headers = await getAuthHeaders(userId);
+  const uParam = userId ? `?userId=${encodeURIComponent(String(userId))}` : "";
+  const res = await fetch(`${API_BASE}/addresses/${id}${uParam}`, {
+    method: "DELETE",
+    headers,
+  });
+  if (!res.ok) throw new Error("Failed to delete address");
+  const data = await res.json();
+  return data.addresses || [];
+}
+
+// ─── ORDERS API ───────────────────────────────────────────────────────────────
+export type CreateOrderPayload = {
+  userId?: string | number | null;
+  sessionId?: string;
+  idempotencyKey: string;
+  shopName: string;
+  shopAddress?: string;
+  shopPhone?: string;
+  shopImage?: string;
+  items: CartItem[];
+  itemsTotal: number;
+  deliveryFee: number;
+  packagingFee: number;
+  platformFee: number;
+  discount: number;
+  taxes: number;
+  total: number;
+  paymentMethod: "cod" | "upi" | "card" | "wallet";
+  paymentStatus?: string;
+  deliveryAddress: Address;
+  deliveryOption?: string;
+  scheduledSlot?: string;
+  estimatedDelivery?: string;
+};
+
+export async function apiCreateOrder(
+  payload: CreateOrderPayload
+): Promise<{ order: OrderRecord; orderId: number; orderNumber: string }> {
+  payload.sessionId = getSessionId();
+  const headers = await getAuthHeaders(payload.userId);
+  const res = await fetch(`${API_BASE}/orders`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || "Failed to create order");
+  }
+
+  return res.json();
+}
+
+export async function apiFetchOrders(userId?: string | number | null): Promise<OrderRecord[]> {
+  if (!userId) return [];
+  try {
+    const headers = await getAuthHeaders(userId);
+    const res = await fetch(`${API_BASE}/orders?userId=${encodeURIComponent(String(userId))}`, { headers });
+    if (!res.ok) throw new Error("Failed to fetch orders");
+    const data = await res.json();
+    return data.orders || [];
+  } catch (err) {
+    console.warn("apiFetchOrders error:", err);
+    return [];
+  }
+}
+
+export async function apiFetchOrderDetails(idOrNumber: string | number): Promise<OrderRecord> {
+  const headers = await getAuthHeaders();
+  const res = await fetch(`${API_BASE}/orders/${idOrNumber}`, { headers });
+  if (!res.ok) throw new Error("Order not found");
+  const data = await res.json();
+  return data.order;
+}
+
+export async function apiCancelOrder(idOrNumber: string | number, reason: string): Promise<boolean> {
+  const headers = await getAuthHeaders();
+  const res = await fetch(`${API_BASE}/orders/${idOrNumber}/cancel`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ reason }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || "Failed to cancel order");
+  }
+  return true;
+}
+
+export async function apiFetchTracking(idOrNumber: string | number): Promise<any> {
+  const headers = await getAuthHeaders();
+  const res = await fetch(`${API_BASE}/tracking/${idOrNumber}`, { headers });
+  if (!res.ok) throw new Error("Tracking not found");
+  return res.json();
+}
