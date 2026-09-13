@@ -23,7 +23,8 @@ export function Categories({
   onSelectCategory,
 }: CategoriesProps) {
   const [internalActive, setInternalActive] = useState(0);
-  const active = activeCategoryIndex !== undefined ? activeCategoryIndex : internalActive;
+  const active =
+    activeCategoryIndex !== undefined ? activeCategoryIndex : internalActive;
 
   const handleClick = (index: number, category: Category) => {
     setInternalActive(index);
@@ -84,7 +85,8 @@ export function ShopCards({
   onResetCategory,
   onViewAllShops,
 }: ShopCardsProps) {
-  const cleanCat = activeCategoryLabel?.replace(/\n/g, " ").trim().toLowerCase() || "";
+  const cleanCat =
+    activeCategoryLabel?.replace(/\n/g, " ").trim().toLowerCase() || "";
   const isFiltered = Boolean(cleanCat && !cleanCat.includes("all"));
 
   const filteredShops = isFiltered
@@ -92,25 +94,52 @@ export function ShopCards({
         const tagLower = shop.tag.toLowerCase();
         const nameLower = shop.name.toLowerCase();
         if (cleanCat.includes("fruit") || cleanCat.includes("vegetable")) {
-          return tagLower.includes("produce") || tagLower.includes("fruit") || nameLower.includes("fresh bazaar");
+          return (
+            tagLower.includes("produce") ||
+            tagLower.includes("fruit") ||
+            nameLower.includes("fresh bazaar")
+          );
         }
         if (cleanCat.includes("dairy") || cleanCat.includes("milk")) {
-          return tagLower.includes("grocery") || nameLower.includes("kirana") || nameLower.includes("daily") || nameLower.includes("fresh bazaar");
+          return (
+            tagLower.includes("grocery") ||
+            nameLower.includes("kirana") ||
+            nameLower.includes("daily") ||
+            nameLower.includes("fresh bazaar")
+          );
         }
         if (cleanCat.includes("grocery") || cleanCat.includes("staples")) {
-          return tagLower.includes("grocery") || nameLower.includes("kirana") || nameLower.includes("daily");
+          return (
+            tagLower.includes("grocery") ||
+            nameLower.includes("kirana") ||
+            nameLower.includes("daily")
+          );
         }
         if (cleanCat.includes("snack") || cleanCat.includes("drink")) {
-          return tagLower.includes("grocery") || nameLower.includes("kirana") || nameLower.includes("daily");
+          return (
+            tagLower.includes("grocery") ||
+            nameLower.includes("kirana") ||
+            nameLower.includes("daily")
+          );
         }
         if (cleanCat.includes("personal") || cleanCat.includes("care")) {
-          return tagLower.includes("grocery") || tagLower.includes("pharmacy") || nameLower.includes("daily");
+          return (
+            tagLower.includes("grocery") ||
+            tagLower.includes("pharmacy") ||
+            nameLower.includes("daily")
+          );
         }
         if (cleanCat.includes("pharmacy")) {
-          return tagLower.includes("pharmacy") || nameLower.includes("pharmacy") || nameLower.includes("medplus");
+          return (
+            tagLower.includes("pharmacy") ||
+            nameLower.includes("pharmacy") ||
+            nameLower.includes("medplus")
+          );
         }
         if (cleanCat.includes("electronics")) {
-          return tagLower.includes("electronics") || nameLower.includes("gadget");
+          return (
+            tagLower.includes("electronics") || nameLower.includes("gadget")
+          );
         }
         return true;
       })
@@ -123,7 +152,10 @@ export function ShopCards({
 
   const scrollShops = (dir: "left" | "right") => {
     if (shopScrollRef.current) {
-      shopScrollRef.current.scrollBy({ left: dir === "right" ? 300 : -300, behavior: "smooth" });
+      shopScrollRef.current.scrollBy({
+        left: dir === "right" ? 300 : -300,
+        behavior: "smooth",
+      });
     }
   };
 
@@ -155,7 +187,19 @@ export function ShopCards({
               aria-label="Scroll shops left"
               className="w-7 h-7 flex items-center justify-center rounded-full bg-[#F0EEFF] hover:bg-[#5B21F5] text-[#5B21F5] hover:text-white border border-[#DDD6FE] transition-all shadow-xs active:scale-95"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-4 h-4"><path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.5}
+                className="w-4 h-4"
+              >
+                <path
+                  d="M15 19l-7-7 7-7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </button>
             <button
               type="button"
@@ -163,7 +207,19 @@ export function ShopCards({
               aria-label="Scroll shops right"
               className="w-7 h-7 flex items-center justify-center rounded-full bg-[#F0EEFF] hover:bg-[#5B21F5] text-[#5B21F5] hover:text-white border border-[#DDD6FE] transition-all shadow-xs active:scale-95"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-4 h-4"><path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.5}
+                className="w-4 h-4"
+              >
+                <path
+                  d="M9 5l7 7-7 7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </button>
           </div>
           <button
@@ -175,7 +231,11 @@ export function ShopCards({
           </button>
         </div>
       </div>
-      <div ref={shopScrollRef} className="shop-scroll-row flex gap-2 sm:gap-3 overflow-x-auto snap-x snap-mandatory pb-1" style={{ scrollbarWidth: "none" }}>
+      <div
+        ref={shopScrollRef}
+        className="shop-scroll-row flex gap-2 sm:gap-3 overflow-x-auto snap-x snap-mandatory pb-1"
+        style={{ scrollbarWidth: "none" }}
+      >
         {displayShops.map((shop) => {
           const selected = selectedShopName === shop.name;
           return (
@@ -193,6 +253,14 @@ export function ShopCards({
                   src={shop.img}
                   alt={shop.name}
                   className="w-full h-full object-cover"
+                  onError={(e) => {
+                    const img = e.currentTarget;
+
+                    if (!img.dataset.retried) {
+                      img.dataset.retried = "true";
+                      img.src = `${shop.img}?retry=${Date.now()}`;
+                    }
+                  }}
                 />
                 <div className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 bg-white/90 backdrop-blur text-[9px] sm:text-[10px] font-bold text-[#5B21F5] px-1.5 py-0.5 sm:px-2 rounded-full border border-[#5B21F5]/20">
                   {shop.tag}
