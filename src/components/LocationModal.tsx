@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useTransition } from "react";
+import { cleanEnglishAddress } from "@/lib/location";
 
 type LocationModalProps = {
   isOpen: boolean;
@@ -119,9 +120,9 @@ export default function LocationModal({
 
 const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
   searchLocation,
-)}&addressdetails=1&countrycodes=in&limit=8`;
+)}&addressdetails=1&countrycodes=in&limit=8&accept-language=en`;
         const res = await fetch(url, {
-          headers: { "Accept-Language": "en,hi" },
+          headers: { "Accept-Language": "en-US,en;q=1.0" },
           signal: controller.signal,
         });
         if (res.ok) {
@@ -146,7 +147,7 @@ const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeUR
   .map((item) => {
     const addr = item.address || {};
 
-    const primary =
+    const rawPrimary =
       addr.suburb ||
       addr.neighbourhood ||
       addr.residential ||
@@ -156,11 +157,14 @@ const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeUR
       addr.town ||
       item.display_name.split(",")[0];
 
+    const cleanTitle = cleanEnglishAddress(rawPrimary);
+    const cleanFull = cleanEnglishAddress(item.display_name);
+
     return {
       id: `geo-${item.place_id}`,
-      title: primary,
-      fullAddress: item.display_name,
-      type: addr.city || addr.state || "Location",
+      title: cleanTitle || "Morena",
+      fullAddress: cleanFull || "Morena, Madhya Pradesh",
+      type: cleanEnglishAddress(addr.city || addr.state || "Location"),
     };
   });
 

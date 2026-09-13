@@ -46,6 +46,12 @@ import useIsMobile from "@/hooks/useIsMobile";
 import useCountdown from "@/hooks/useCountdown";
 import type { AccountSection, Address, CartItem, OrderRecord, User, View } from "@/types";
 import { supabase } from "@/lib/supabase";
+import {
+  reverseGeocodeToEnglish,
+  cleanEnglishAddress,
+  isRawCoordinate,
+  DEFAULT_ENGLISH_ADDRESS,
+} from "@/lib/location";
 const LOGO_STYLE: React.CSSProperties = {
   filter: "hue-rotate(148deg) saturate(1.2)",
 };
@@ -4640,86 +4646,64 @@ export default function App() {
   >("idle");
   const [deliveryAddress, setDeliveryAddress] = useState<string>(() => {
     try {
-      return (
-        localStorage.getItem("mohallamart.delivery_address") ||
-        "GX5W+8VQ, Mahavirpura, Morena, Madhya Pradesh 4760..."
-      );
+      const stored = localStorage.getItem("mohallamart.delivery_address");
+      if (stored && !isRawCoordinate(stored)) {
+        return cleanEnglishAddress(stored);
+      }
+      return DEFAULT_ENGLISH_ADDRESS;
     } catch {
-      return "GX5W+8VQ, Mahavirpura, Morena, Madhya Pradesh 4760...";
+      return DEFAULT_ENGLISH_ADDRESS;
     }
   });
   const [deliveryTime, setDeliveryTime] = useState<string>("8 minutes");
   const [isLocating, setIsLocating] = useState<boolean>(false);
   const [showLocationModal, setShowLocationModal] = useState<boolean>(false);
 
-  const fetchAddressFromCoords = useCallback(async (lat: number, lon: number) => {
-    setIsLocating(true);
-    try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 6000);
-      const res = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&addressdetails=1`,
-        {
-          headers: { "Accept-Language": "en,hi" },
-          signal: controller.signal,
-        },
-      );
-      clearTimeout(timeoutId);
-      if (res.ok) {
-        const data = await res.json();
-        const a = data.address || {};
-        const neighborhood =
-          a.suburb ||
-          a.neighbourhood ||
-          a.residential ||
-          a.road ||
-          a.hamlet ||
-          a.village;
-        const city = a.city || a.town || a.county || a.state_district;
-        const state = a.state;
-        const postcode = a.postcode;
-
-        const parts = [neighborhood, city, state, postcode].filter(Boolean);
-        const formatted =
-          parts.length > 0
-            ? parts.join(", ")
-            : data.display_name
-              ? data.display_name.split(",").slice(0, 3).join(",")
-              : `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
-
-        setDeliveryAddress(formatted);
-        try {
-          localStorage.setItem("mohallamart.delivery_address", formatted);
-        } catch { }
-        setIsLocating(false);
-        return;
+  const fetchAddressFromCoords = useCallback(
+    async (lat: number, lon: number, isInteractive = false) => {
+      if (isInteractive) {
+        setIsLocating(true);
       }
-    } catch {
-      // Ignore network errors
-    }
-    const fallback = `${lat.toFixed(4)}° N, ${lon.toFixed(4)}° E (GPS Location)`;
-    setDeliveryAddress(fallback);
-    try {
-      localStorage.setItem("mohallamart.delivery_address", fallback);
-    } catch { }
-    setIsLocating(false);
-  }, []);
+      try {
+        const cleanAddress = await reverseGeocodeToEnglish(lat, lon);
+        if (cleanAddress && !isRawCoordinate(cleanAddress)) {
+          setDeliveryAddress(cleanAddress);
+          try {
+            localStorage.setItem("mohallamart.delivery_address", cleanAddress);
+          } catch {}
+        }
+      } catch {
+        // Retain existing English address fallback cleanly
+      } finally {
+        setIsLocating(false);
+      }
+    },
+    [],
+  );
 
   const requestLocation = useCallback(
     (interactive = false) => {
       if (!navigator.geolocation) {
         setLocationStatus("denied");
         if (interactive) {
-          alert("Aapke browser me geolocation support uplabdh nahi hai.");
+          alert("Geolocation is not supported by your browser.");
         }
         return;
       }
 
-      setIsLocating(true);
+      // Only show active locating spinner if user clicked explicitly
+      if (interactive) {
+        setIsLocating(true);
+      }
+
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           setLocationStatus("granted");
-          fetchAddressFromCoords(pos.coords.latitude, pos.coords.longitude);
+          fetchAddressFromCoords(
+            pos.coords.latitude,
+            pos.coords.longitude,
+            interactive,
+          );
           setShowLocationModal(false);
         },
         (err) => {
@@ -4727,17 +4711,20 @@ export default function App() {
           setIsLocating(false);
           if (interactive && err.code === 1) {
             alert(
-              "Location permission is turned off or denied. Please allow location access in your browser settings to detect your live location.",
+              "Location permission is denied. Please allow location access in your browser settings to detect your live location.",
             );
           }
         },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
+        interactive
+          ? { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+          : { enableHighAccuracy: false, timeout: 3500, maximumAge: 300000 },
       );
     },
     [fetchAddressFromCoords],
   );
 
   useEffect(() => {
+    // Non-blocking background check on mount (does not delay products or images)
     requestLocation(false);
   }, [requestLocation]);
 

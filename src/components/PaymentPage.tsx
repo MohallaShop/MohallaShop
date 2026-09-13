@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { CartItem, User, Address, OrderRecord } from "@/types";
 import { apiCreateOrder } from "@/lib/api";
+import { getWalletData, deductWalletFunds } from "@/lib/wallet";
 import type { DeliverySelection } from "./DeliveryOptionsSelector";
 
 type PaymentPageProps = {
@@ -38,7 +39,8 @@ export default function PaymentPage({
   const [cardNumber, setCardNumber] = useState("");
   const [cardExpiry, setCardExpiry] = useState("");
   const [cardCvv, setCardCvv] = useState("");
-  const [walletOption, setWalletOption] = useState<"paytm" | "amazon" | "phonepe">("paytm");
+  const [walletOption, setWalletOption] = useState<"mohallamart" | "paytm" | "amazon" | "phonepe">("mohallamart");
+  const walletData = getWalletData(user?.id);
 
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
@@ -89,6 +91,15 @@ export default function PaymentPage({
       }
     }
 
+    if (paymentMethod === "wallet" && walletOption === "mohallamart") {
+      if (walletData.balance < totalPayable) {
+        setErrorMsg(
+          `Insufficient MohallaMart Wallet balance (₹${walletData.balance.toFixed(2)}). Total payable is ₹${totalPayable.toFixed(2)}. Please add money in Account > Wallet, or choose another payment method.`
+        );
+        return;
+      }
+    }
+
     // 2. Prevent duplicate clicks
     if (loading) return;
     setLoading(true);
@@ -119,6 +130,11 @@ export default function PaymentPage({
       };
 
       const res = await apiCreateOrder(payload);
+
+      // Deduct from MohallaMart wallet if used
+      if (paymentMethod === "wallet" && walletOption === "mohallamart") {
+        deductWalletFunds(user?.id, totalPayable, res.orderNumber);
+      }
 
       // On successful order creation:
       onPaymentSuccess(res.order, res.orderId, res.orderNumber);
@@ -385,7 +401,7 @@ export default function PaymentPage({
                 </div>
               </div>
 
-              {/* Option 4: Mobile Wallet */}
+              {/* Option 4: Digital Wallet / MohallaMart Cash */}
               <div
                 onClick={() => setPaymentMethod("wallet")}
                 className={`p-4 rounded-xl border-2 transition-all cursor-pointer ${
@@ -405,34 +421,58 @@ export default function PaymentPage({
                     )}
                   </div>
                   <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-lg">👛</span>
-                      <span className="font-bold text-sm text-[#1A1A2E]">
-                        Mobile Wallet
+                    <div className="flex items-center justify-between flex-wrap gap-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-lg">👛</span>
+                        <span className="font-bold text-sm text-[#1A1A2E]">
+                          Digital Wallet / MohallaMart Cash
+                        </span>
+                      </div>
+                      <span className="text-xs font-bold text-[#5B21F5] bg-[#EDE9FE] px-2 py-0.5 rounded-full">
+                        Balance: ₹{walletData.balance.toFixed(2)}
                       </span>
                     </div>
+
                     {paymentMethod === "wallet" && (
-                      <div className="mt-3 pt-3 border-t border-[#EDE9FE] grid grid-cols-3 gap-2" onClick={(e) => e.stopPropagation()}>
-                        {(
-                          [
-                            { id: "paytm", label: "Paytm" },
-                            { id: "amazon", label: "Amazon Pay" },
-                            { id: "phonepe", label: "PhonePe" },
-                          ] as const
-                        ).map((w) => (
-                          <button
-                            key={w.id}
-                            type="button"
-                            onClick={() => setWalletOption(w.id)}
-                            className={`p-2 rounded-xl text-xs font-bold border transition-colors ${
-                              walletOption === w.id
-                                ? "bg-[#EDE9FE] text-[#5B21F5] border-[#5B21F5]"
-                                : "bg-white text-[#475569] border-[#E4E0F5]"
-                            }`}
-                          >
-                            {w.label}
-                          </button>
-                        ))}
+                      <div className="mt-3 pt-3 border-t border-[#EDE9FE] space-y-2.5" onClick={(e) => e.stopPropagation()}>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                          {(
+                            [
+                              { id: "mohallamart", label: "MohallaMart", sub: `₹${walletData.balance.toFixed(2)}` },
+                              { id: "paytm", label: "Paytm", sub: "Wallet" },
+                              { id: "amazon", label: "Amazon Pay", sub: "Wallet" },
+                              { id: "phonepe", label: "PhonePe", sub: "Wallet" },
+                            ] as const
+                          ).map((w) => (
+                            <button
+                              key={w.id}
+                              type="button"
+                              onClick={() => setWalletOption(w.id)}
+                              className={`p-2 rounded-xl text-left border transition-all cursor-pointer ${
+                                walletOption === w.id
+                                  ? "bg-[#EDE9FE] text-[#5B21F5] border-[#5B21F5] font-bold shadow-2xs"
+                                  : "bg-white text-[#475569] border-[#E4E0F5] hover:border-[#5B21F5]/40"
+                              }`}
+                            >
+                              <div className="text-xs font-bold truncate">{w.label}</div>
+                              <div className="text-[10px] text-[#7C6FA0] truncate mt-0.5">{w.sub}</div>
+                            </button>
+                          ))}
+                        </div>
+
+                        {walletOption === "mohallamart" && (
+                          <div className={`p-2.5 rounded-xl text-xs font-medium ${
+                            walletData.balance >= totalPayable
+                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                              : "bg-amber-50 text-amber-800 border border-amber-200"
+                          }`}>
+                            {walletData.balance >= totalPayable ? (
+                              <span>✓ Sufficient balance! ₹{totalPayable.toFixed(2)} will be deducted from your wallet instantly.</span>
+                            ) : (
+                              <span>⚠️ Insufficient balance (₹{walletData.balance.toFixed(2)}). Total payable is ₹{totalPayable.toFixed(2)}. Please add money in Account &gt; Wallet or choose UPI/COD.</span>
+                            )}
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>

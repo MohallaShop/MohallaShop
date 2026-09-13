@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import type { AccountSection, CartItem, User, OrderRecord } from "@/types";
 import { apiFetchOrders } from "@/lib/api";
+import { getWalletData, addWalletFunds, type WalletData } from "@/lib/wallet";
 import OrderDetailModal from "./OrderDetailModal";
 
 type Props = {
@@ -220,6 +221,40 @@ export default function AccountPages({
 
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
   const [notice, setNotice] = useState("");
+
+  // Real Isolated Wallet State (Defaults to ₹0.00 for new/registered users)
+  const [walletData, setWalletData] = useState<WalletData>(() => getWalletData(user?.id));
+  const [walletAmountInput, setWalletAmountInput] = useState<string>("100");
+  const [isCustomAmount, setIsCustomAmount] = useState<boolean>(false);
+  const [walletPaymentMethod, setWalletPaymentMethod] = useState<string>("UPI");
+  const [walletTopupNotice, setWalletTopupNotice] = useState<{ text: string; type: "success" | "error" } | null>(null);
+  const customWalletInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const syncWallet = () => {
+      setWalletData(getWalletData(user?.id));
+    };
+    syncWallet();
+    window.addEventListener("mohallamart:wallet_updated", syncWallet);
+    return () => window.removeEventListener("mohallamart:wallet_updated", syncWallet);
+  }, [user]);
+
+  const handleAddWalletCash = () => {
+    const num = parseFloat(walletAmountInput.trim());
+    if (isNaN(num) || num <= 0) {
+      setWalletTopupNotice({ text: "Please enter a valid amount greater than ₹0", type: "error" });
+      return;
+    }
+    const updated = addWalletFunds(user?.id, num, walletPaymentMethod);
+    setWalletData(updated);
+    setWalletTopupNotice({
+      text: `✓ ₹${num.toFixed(2)} added to your MohallaMart Wallet successfully!`,
+      type: "success",
+    });
+    setTimeout(() => {
+      setWalletTopupNotice(null);
+    }, 4000);
+  };
 
   // Photo Upload Handler
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -496,7 +531,7 @@ export default function AccountPages({
                     Wallet Cash
                   </div>
                   <div className="text-sm sm:text-base font-black text-[#16A34A] mt-0.5">
-                    ₹150.00
+                    ₹{walletData.balance.toFixed(2)}
                   </div>
                 </button>
 
@@ -520,7 +555,7 @@ export default function AccountPages({
                 Sign in to View Your Account
               </h2>
               <p className="text-xs sm:text-sm text-[#7C6FA0] mt-1 max-w-sm mx-auto">
-                Track orders, check your ₹150 MohallaMart wallet cashback, and manage delivery addresses.
+                Track orders, check your MohallaMart wallet balance, and manage delivery addresses.
               </p>
               {onGoLogin && (
                 <button
@@ -1406,6 +1441,7 @@ export default function AccountPages({
               {/* 4. MOHALLAMART WALLET */}
               {activeSection === "wallet" && (
                 <div className="space-y-5 max-w-xl">
+                  {/* Balance Card */}
                   <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-[#5B21F5] to-[#7C3AED] text-white shadow-md">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold tracking-wider uppercase opacity-90">
@@ -1416,71 +1452,196 @@ export default function AccountPages({
                       </span>
                     </div>
                     <div className="text-3xl sm:text-4xl font-black mt-2 font-display">
-                      ₹150.00
+                      ₹{walletData.balance.toFixed(2)}
                     </div>
                     <div className="text-xs opacity-90 mt-2">
-                      Includes ₹100 Welcome Bonus + ₹50 Promo Cashback
+                      {walletData.balance > 0
+                        ? "Available for instant 1-click checkout on all orders"
+                        : "Your wallet balance is ₹0.00. Add money below to enjoy instant 1-click checkout."}
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-2xl border border-[#E4E0F5] bg-[#FAF9FF] space-y-3">
-                    <div className="font-bold text-sm text-[#1A1A2E]">
-                      Add Money to Wallet (Instant 1-Click Checkout)
+                  {/* Add Money Card */}
+                  <div className="p-4 sm:p-5 rounded-2xl border border-[#E4E0F5] bg-white space-y-4 shadow-2xs">
+                    <div>
+                      <div className="font-bold text-sm text-[#1A1A2E]">
+                        Add Money to Wallet (Instant 1-Click Checkout)
+                      </div>
+                      <div className="text-xs text-[#7C6FA0] mt-0.5">
+                        Choose a quick amount or enter any custom amount below:
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2 sm:gap-3">
+
+                    {/* Quick Presets + Other Option */}
+                    <div className="flex items-center gap-2 flex-wrap">
                       {[100, 200, 500].map((amt) => (
                         <button
                           key={amt}
                           type="button"
-                          onClick={() =>
-                            setNotice(`₹${amt} addition request initiated via UPI.`)
-                          }
-                          className="flex-1 py-2.5 rounded-xl bg-white border border-[#E4E0F5] hover:border-[#5B21F5] font-bold text-xs sm:text-sm text-[#1A1A2E] hover:text-[#5B21F5] transition-all cursor-pointer shadow-2xs"
+                          onClick={() => {
+                            setWalletAmountInput(String(amt));
+                            setIsCustomAmount(false);
+                          }}
+                          className={`px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                            !isCustomAmount && walletAmountInput === String(amt)
+                              ? "bg-[#5B21F5] text-white border-[#5B21F5] shadow-xs"
+                              : "bg-[#F8F7FF] text-[#1A1A2E] border-[#E4E0F5] hover:border-[#5B21F5]"
+                          }`}
                         >
                           +₹{amt}
                         </button>
                       ))}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsCustomAmount(true);
+                          setWalletAmountInput("");
+                          setTimeout(() => customWalletInputRef.current?.focus(), 60);
+                        }}
+                        className={`px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                          isCustomAmount
+                            ? "bg-[#5B21F5] text-white border-[#5B21F5] shadow-xs"
+                            : "bg-[#F8F7FF] text-[#1A1A2E] border-[#E4E0F5] hover:border-[#5B21F5]"
+                        }`}
+                      >
+                        Other / Custom Amount
+                      </button>
                     </div>
-                    {notice && (
-                      <div className="text-xs font-semibold text-[#5B21F5] text-center pt-1">
-                        {notice}
+
+                    {/* Input Field for typing random amount */}
+                    <div className="relative">
+                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-black text-base sm:text-lg text-[#5B21F5]">
+                        ₹
+                      </span>
+                      <input
+                        ref={customWalletInputRef}
+                        type="number"
+                        min="1"
+                        step="1"
+                        value={walletAmountInput}
+                        onChange={(e) => {
+                          setWalletAmountInput(e.target.value);
+                          if (![100, 200, 500].includes(Number(e.target.value))) {
+                            setIsCustomAmount(true);
+                          }
+                        }}
+                        placeholder="Enter amount (e.g. 100, 250, 500, 1000)"
+                        className="w-full pl-8 pr-4 py-2.5 sm:py-3 bg-[#F8F7FF] rounded-xl text-sm font-bold text-[#1A1A2E] border border-[#E4E0F5] focus:bg-white focus:border-[#5B21F5] focus:outline-none transition-all"
+                      />
+                    </div>
+
+                    {/* Payment Method Selector */}
+                    <div>
+                      <label className="text-[11px] font-bold text-[#7C6FA0] block mb-1.5 uppercase tracking-wider">
+                        Payment Method
+                      </label>
+                      <div className="grid grid-cols-3 gap-2">
+                        {[
+                          { id: "UPI", label: "⚡ UPI / QR", sub: "GPay, PhonePe, Paytm" },
+                          { id: "Card", label: "💳 Card", sub: "Debit / Credit" },
+                          { id: "NetBanking", label: "🏦 Net Banking", sub: "All Banks" },
+                        ].map((m) => (
+                          <button
+                            key={m.id}
+                            type="button"
+                            onClick={() => setWalletPaymentMethod(m.id)}
+                            className={`p-2 rounded-xl border text-left transition-all cursor-pointer ${
+                              walletPaymentMethod === m.id
+                                ? "bg-[#EDE9FE] border-[#5B21F5] text-[#5B21F5]"
+                                : "bg-[#F8F7FF] border-[#E4E0F5] text-[#1A1A2E] hover:border-[#5B21F5]/40"
+                            }`}
+                          >
+                            <div className="text-xs font-bold">{m.label}</div>
+                            <div className="text-[10px] text-[#7C6FA0] truncate mt-0.5">{m.sub}</div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Action Button */}
+                    <button
+                      type="button"
+                      onClick={handleAddWalletCash}
+                      className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#5B21F5] to-[#7C3AED] hover:from-[#4A17D4] hover:to-[#6D28D9] text-white font-bold text-xs sm:text-sm shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
+                    >
+                      <span>👛</span>
+                      <span>
+                        Add ₹{parseFloat(walletAmountInput) > 0 ? parseFloat(walletAmountInput).toFixed(2) : "0.00"} to Wallet
+                      </span>
+                    </button>
+
+                    {/* Notification / Toast */}
+                    {walletTopupNotice && (
+                      <div
+                        className={`p-3 rounded-xl text-xs font-bold text-center animate-slide-up ${
+                          walletTopupNotice.type === "success"
+                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            : "bg-red-50 text-red-700 border border-red-200"
+                        }`}
+                      >
+                        {walletTopupNotice.text}
                       </div>
                     )}
                   </div>
 
+                  {/* Transaction History */}
                   <div>
-                    <div className="font-bold text-sm text-[#1A1A2E] mb-3">
-                      Recent Wallet Transactions
+                    <div className="font-bold text-sm text-[#1A1A2E] mb-3 flex items-center justify-between">
+                      <span>Recent Wallet Transactions</span>
+                      <span className="text-xs text-[#7C6FA0] font-normal">
+                        {walletData.transactions.length} total
+                      </span>
                     </div>
-                    <div className="space-y-2">
-                      <div className="p-3.5 rounded-xl bg-[#F8F6FF] border border-[#E4E0F5] flex items-center justify-between">
-                        <div>
-                          <div className="font-semibold text-sm text-[#1A1A2E]">
-                            Welcome Registration Bonus
-                          </div>
-                          <div className="text-xs text-[#7C6FA0] mt-0.5">
-                            Credited to MohallaMart Wallet
-                          </div>
-                        </div>
-                        <span className="font-bold text-sm text-[#16A34A]">
-                          +₹100.00
-                        </span>
-                      </div>
 
-                      <div className="p-3.5 rounded-xl bg-[#F8F6FF] border border-[#E4E0F5] flex items-center justify-between">
-                        <div>
-                          <div className="font-semibold text-sm text-[#1A1A2E]">
-                            Launch Promo Cashback
-                          </div>
-                          <div className="text-xs text-[#7C6FA0] mt-0.5">
-                            First user reward
-                          </div>
+                    {walletData.transactions.length === 0 ? (
+                      <div className="p-8 text-center rounded-2xl bg-white border border-[#E4E0F5] text-[#7C6FA0] shadow-2xs">
+                        <div className="text-3xl mb-2">💳</div>
+                        <div className="text-sm font-bold text-[#1A1A2E]">
+                          No wallet transactions yet
                         </div>
-                        <span className="font-bold text-sm text-[#16A34A]">
-                          +₹50.00
-                        </span>
+                        <div className="text-xs text-[#7C6FA0] mt-1">
+                          Add money above to top up your MohallaMart Wallet.
+                        </div>
                       </div>
-                    </div>
+                    ) : (
+                      <div className="space-y-2">
+                        {walletData.transactions.map((tx) => (
+                          <div
+                            key={tx.id}
+                            className="p-3.5 rounded-xl bg-white border border-[#E4E0F5] flex items-center justify-between shadow-2xs hover:border-[#5B21F5]/30 transition-all"
+                          >
+                            <div className="flex items-center gap-3">
+                              <div
+                                className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold ${
+                                  tx.type === "credit"
+                                    ? "bg-emerald-100 text-emerald-700"
+                                    : "bg-purple-100 text-purple-700"
+                                }`}
+                              >
+                                {tx.type === "credit" ? "↓" : "↑"}
+                              </div>
+                              <div>
+                                <div className="font-semibold text-xs sm:text-sm text-[#1A1A2E]">
+                                  {tx.title}
+                                </div>
+                                <div className="text-[11px] text-[#7C6FA0] mt-0.5">
+                                  {tx.date} • {tx.description}
+                                </div>
+                              </div>
+                            </div>
+                            <span
+                              className={`font-black text-xs sm:text-sm ${
+                                tx.type === "credit"
+                                  ? "text-[#16A34A]"
+                                  : "text-[#DC2626]"
+                              }`}
+                            >
+                              {tx.type === "credit" ? "+" : "-"}₹{tx.amount.toFixed(2)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
