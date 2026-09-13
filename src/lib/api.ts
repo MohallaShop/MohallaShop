@@ -1,7 +1,11 @@
 import type { Address, CartItem, OrderRecord } from "@/types";
 import { supabase } from "./supabase";
 
-const API_BASE = "http://localhost:8787/api";
+const API_BASE =
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.PROD
+    ? "https://egljvstltzqjqiwythaz.supabase.co/functions/v1/api"
+    : "http://localhost:8787/api");
 
 function getSessionId(): string {
   try {
