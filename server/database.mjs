@@ -83,6 +83,7 @@ database.exec(`
     shop TEXT NOT NULL,
     img TEXT,
     emoji TEXT,
+    unit TEXT,
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
 
@@ -179,10 +180,19 @@ function addColumnIfNotExists(table, columnDef) {
 
 addColumnIfNotExists("addresses", "name TEXT");
 addColumnIfNotExists("addresses", "phone TEXT");
+addColumnIfNotExists("addresses", "receiver_name TEXT");
+addColumnIfNotExists("addresses", "receiver_phone TEXT");
 addColumnIfNotExists("addresses", "state TEXT NOT NULL DEFAULT 'Madhya Pradesh'");
 addColumnIfNotExists("addresses", "pincode TEXT DEFAULT '476001'");
 addColumnIfNotExists("addresses", "landmark TEXT");
+addColumnIfNotExists("addresses", "map_link TEXT");
 addColumnIfNotExists("addresses", "tag TEXT DEFAULT 'Home'");
+addColumnIfNotExists("addresses", "latitude REAL");
+addColumnIfNotExists("addresses", "longitude REAL");
+addColumnIfNotExists("addresses", "complete_address TEXT");
+addColumnIfNotExists("addresses", "formatted_address TEXT");
+addColumnIfNotExists("addresses", "locality TEXT");
+addColumnIfNotExists("addresses", "district TEXT");
 addColumnIfNotExists("addresses", "created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP");
 
 addColumnIfNotExists("shops", "address TEXT DEFAULT 'Main Market, Civil Lines, Morena'");
@@ -219,6 +229,7 @@ addColumnIfNotExists("order_items", "total INTEGER DEFAULT 0");
 addColumnIfNotExists("order_items", "shop_name TEXT");
 addColumnIfNotExists("order_items", "img TEXT");
 addColumnIfNotExists("order_items", "emoji TEXT");
+addColumnIfNotExists("cart_items", "unit TEXT");
 
 // Ensure default user exists
 try {

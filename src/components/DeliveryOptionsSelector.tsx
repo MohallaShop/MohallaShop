@@ -107,7 +107,7 @@ export default function DeliveryOptionsSelector({
       delivery === "instant"
         ? "10–15 mins"
         : delivery === "pickup"
-        ? `Self Pickup from ${shopName}`
+        ? `Self Pickup: ${effectiveDate} • ${effectiveTime}`
         : `Scheduled: ${effectiveDate} • ${effectiveTime}`;
 
     onChange({
@@ -122,26 +122,26 @@ export default function DeliveryOptionsSelector({
   }, [delivery, dateType, customDate, selectedSlot, isCustomTime, customTime]);
 
   return (
-    <div className="bg-white rounded-2xl border border-[#E4E0F5] p-4 shadow-xs">
-      <div className="text-xs font-bold text-[#7C6FA0] uppercase tracking-wider mb-3">
+    <div className="bg-white rounded-xl sm:rounded-2xl border border-[#E4E0F5] p-2.5 sm:p-3 shadow-xs">
+      <div className="text-[10.5px] font-bold text-[#7C6FA0] uppercase tracking-wider mb-1.5">
         Delivery Options
       </div>
 
-      {/* 3 Main Options Grid matching the user's exact screenshot */}
-      <div className="grid grid-cols-3 gap-2.5">
+      {/* 3 Compact Options Grid */}
+      <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
         {/* Instant */}
         <button
           type="button"
           onClick={() => setDelivery("instant")}
-          className={`flex flex-col items-center justify-center p-3 sm:p-3.5 rounded-2xl border-2 transition-all text-center cursor-pointer ${
+          className={`flex flex-col items-center justify-center py-1.5 px-1 sm:py-2 sm:px-2 rounded-xl border-[1.5px] transition-all text-center cursor-pointer ${
             delivery === "instant"
-              ? "border-[#5B21F5] bg-[#F4F1FF] text-[#5B21F5] shadow-sm shadow-[#5B21F5]/10"
+              ? "border-[#5B21F5] bg-[#F4F1FF] text-[#5B21F5] shadow-xs"
               : "border-[#E4E0F5] bg-white hover:border-[#5B21F5]/40 text-[#1A1A2E]"
           }`}
         >
-          <span className="text-2xl mb-1 filter drop-shadow-xs">⚡</span>
-          <span className="text-xs sm:text-sm font-black">Instant</span>
-          <span className="text-[10px] sm:text-[11px] text-[#7C6FA0] mt-0.5">
+          <span className="text-base sm:text-lg mb-0.5">⚡</span>
+          <span className="text-[11.5px] sm:text-xs font-bold leading-tight">Instant</span>
+          <span className="text-[9px] sm:text-[10px] text-[#7C6FA0] mt-0.5 leading-tight">
             10–15 mins
           </span>
         </button>
@@ -150,16 +150,16 @@ export default function DeliveryOptionsSelector({
         <button
           type="button"
           onClick={() => setDelivery("schedule")}
-          className={`flex flex-col items-center justify-center p-3 sm:p-3.5 rounded-2xl border-2 transition-all text-center cursor-pointer ${
+          className={`flex flex-col items-center justify-center py-1.5 px-1 sm:py-2 sm:px-2 rounded-xl border-[1.5px] transition-all text-center cursor-pointer ${
             delivery === "schedule"
-              ? "border-[#5B21F5] bg-[#F4F1FF] text-[#5B21F5] shadow-sm shadow-[#5B21F5]/10"
+              ? "border-[#5B21F5] bg-[#F4F1FF] text-[#5B21F5] shadow-xs"
               : "border-[#E4E0F5] bg-white hover:border-[#5B21F5]/40 text-[#1A1A2E]"
           }`}
         >
-          <span className="text-2xl mb-1 filter drop-shadow-xs">⏱️</span>
-          <span className="text-xs sm:text-sm font-black">Schedule</span>
-          <span className="text-[10px] sm:text-[11px] text-[#7C6FA0] mt-0.5">
-            {delivery === "schedule" ? "Slot chosen" : "Choose time"}
+          <span className="text-base sm:text-lg mb-0.5">⏱️</span>
+          <span className="text-[11.5px] sm:text-xs font-bold leading-tight">Schedule</span>
+          <span className="text-[9px] sm:text-[10px] text-[#7C6FA0] mt-0.5 leading-tight">
+            Select slot
           </span>
         </button>
 
@@ -167,53 +167,56 @@ export default function DeliveryOptionsSelector({
         <button
           type="button"
           onClick={() => setDelivery("pickup")}
-          className={`flex flex-col items-center justify-center p-3 sm:p-3.5 rounded-2xl border-2 transition-all text-center cursor-pointer ${
+          className={`flex flex-col items-center justify-center py-1.5 px-1 sm:py-2 sm:px-2 rounded-xl border-[1.5px] transition-all text-center cursor-pointer ${
             delivery === "pickup"
-              ? "border-[#5B21F5] bg-[#F4F1FF] text-[#5B21F5] shadow-sm shadow-[#5B21F5]/10"
+              ? "border-[#5B21F5] bg-[#F4F1FF] text-[#5B21F5] shadow-xs"
               : "border-[#E4E0F5] bg-white hover:border-[#5B21F5]/40 text-[#1A1A2E]"
           }`}
         >
-          <span className="text-2xl mb-1 filter drop-shadow-xs">🏪</span>
-          <span className="text-xs sm:text-sm font-black">Self Pickup</span>
-          <span className="text-[10px] sm:text-[11px] text-[#7C6FA0] mt-0.5">
-            Collect yourself
+          <span className="text-base sm:text-lg mb-0.5">🏪</span>
+          <span className="text-[11.5px] sm:text-xs font-bold leading-tight">Self Pickup</span>
+          <span className="text-[9px] sm:text-[10px] text-[#7C6FA0] mt-0.5 leading-tight">
+            {delivery === "pickup" ? "Slot chosen" : "Choose time"}
           </span>
         </button>
       </div>
 
-      {/* Instant Info Banner */}
+      {/* Instant Info Banner (Reduced font size and compact padding as requested) */}
       {delivery === "instant" && (
-        <div className="mt-3.5 bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl p-3 flex items-center gap-2.5 text-xs text-[#166534] animate-fade-in">
-          <span className="text-lg">🚀</span>
+        <div className="mt-2 bg-[#F0FDF4] border border-[#BBF7D0] rounded-lg px-2.5 py-1.5 flex items-center gap-1.5 text-[10px] leading-tight text-[#166534] animate-fade-in">
+          <span className="text-xs sm:text-sm flex-shrink-0">🚀</span>
           <div>
-            <span className="font-bold block">Superfast 10–15 Min Delivery</span>
-            Assigned MohallaMart rider will dispatch from store immediately.
+            <span className="font-bold text-[#15803D] mr-1">Superfast 10–15 Min Delivery:</span>
+            <span className="text-[#166534]">Assigned rider dispatches from store immediately.</span>
           </div>
         </div>
       )}
 
-      {/* Self Pickup Store Notice */}
+      {/* Self Pickup Store Notice (Reduced font size and compact padding) */}
       {delivery === "pickup" && (
-        <div className="mt-3.5 bg-[#EFF6FF] border border-[#BFDBFE] rounded-xl p-3 text-xs text-[#1E40AF] animate-fade-in">
-          <div className="flex items-center gap-2 font-bold mb-1">
-            <span className="text-base">📍</span>
+        <div className="mt-2 bg-[#EFF6FF] border border-[#BFDBFE] rounded-lg px-2.5 py-1.5 text-[10px] leading-tight text-[#1E40AF] animate-fade-in">
+          <div className="flex items-center gap-1.5 font-bold mb-0.5">
+            <span className="text-xs">📍</span>
             <span>Pickup Point: {shopName}</span>
           </div>
-          <p className="text-[11px] text-[#3B82F6] ml-6">
-            Zero delivery charges. Head to the store counter and show your order number once packed.
+          <p className="text-[9.5px] text-[#3B82F6] ml-4">
+            Zero delivery charges. Head to store counter and show order number once packed.
           </p>
         </div>
       )}
 
-      {/* Schedule Delivery Date & Time Picker - Only for Scheduled Delivery */}
-      {delivery === "schedule" && (
-        <div className="mt-4 pt-4 border-t border-[#E4E0F5] animate-slide-up space-y-3.5">
+      {/* Schedule Delivery & Self Pickup Date & Time Picker */}
+      {(delivery === "schedule" || delivery === "pickup") && (
+        <div className="mt-3.5 pt-3.5 border-t border-[#E4E0F5] animate-slide-up space-y-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-[#1A1A2E] flex items-center gap-1.5">
-              <span>📅</span> Select Delivery Date & Time Slot
+              <span>📅</span>{" "}
+              {delivery === "pickup"
+                ? "Select Store Pickup Date & Time Slot"
+                : "Select Delivery Date & Time Slot"}
             </span>
             <span className="text-[10px] font-bold text-[#5B21F5] bg-[#EDE9FE] px-2.5 py-0.5 rounded-full">
-              Scheduled Slot
+              {delivery === "pickup" ? "Pickup Slot" : "Scheduled Slot"}
             </span>
           </div>
 

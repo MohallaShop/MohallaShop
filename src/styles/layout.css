@@ -21,11 +21,18 @@
 
 /* Product & Deals Grid with Strict Progressive Breakpoints */
 
-/* Mobile view (< 540px): 3 products per row (3-3) */
+/* Extra small mobile (< 360px): 2 products per row for perfect readability & touch targets */
 .product-grid {
   display: grid;
   gap: 0.5rem;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Standard mobile (360px - 539px): 3 products per row */
+@media (min-width: 360px) {
+  .product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 /* Smaller screens / Compact tablets (540px - 767px): 4 products per row (4-4) */

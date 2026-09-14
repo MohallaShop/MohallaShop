@@ -214,9 +214,13 @@ const server = createServer(async (request, response) => {
         try {
           let query = supabase.from("cart_items").select("*").order("id", { ascending: true });
           if (isUuid(userId)) {
-            query = query.or(`user_id.eq.${userId},session_id.eq.${sessionId}`);
+            query = sessionId && sessionId !== "default-session"
+              ? query.or(`user_id.eq.${userId},session_id.eq.${sessionId}`)
+              : query.eq("user_id", userId);
           } else if (userId && !isNaN(Number(userId))) {
-            query = query.or(`legacy_user_id.eq.${Number(userId)},session_id.eq.${sessionId}`);
+            query = sessionId && sessionId !== "default-session"
+              ? query.or(`legacy_user_id.eq.${Number(userId)},session_id.eq.${sessionId}`)
+              : query.eq("legacy_user_id", Number(userId));
           } else {
             query = query.eq("session_id", sessionId);
           }
@@ -229,9 +233,9 @@ const server = createServer(async (request, response) => {
         }
 
         // SQLite fallback
-        const items = sqliteDb
-          .prepare("SELECT * FROM cart_items WHERE session_id = ? OR (user_id = ? AND user_id IS NOT NULL) ORDER BY id ASC")
-          .all(sessionId, Number(userId) || 0);
+        const items = (userId && Number(userId))
+          ? sqliteDb.prepare("SELECT * FROM cart_items WHERE user_id = ? ORDER BY id ASC").all(Number(userId))
+          : sqliteDb.prepare("SELECT * FROM cart_items WHERE session_id = ? ORDER BY id ASC").all(sessionId);
         return send(response, 200, { cart: items });
       }
 
@@ -245,6 +249,7 @@ const server = createServer(async (request, response) => {
         const shop = body.shop || "Mohalla Shop";
         const img = body.img || "";
         const emoji = body.emoji || "🛍️";
+        const unit = body.unit || body.weight || null;
         const qtyToAdd = Number(body.qty) || 1;
 
         if (!name) return send(response, 400, { error: "Product name is required" });
@@ -253,9 +258,13 @@ const server = createServer(async (request, response) => {
           // Check existing item
           let checkQuery = supabase.from("cart_items").select("*").eq("name", name);
           if (isUuid(uId)) {
-            checkQuery = checkQuery.or(`user_id.eq.${uId},session_id.eq.${sId}`);
+            checkQuery = sId && sId !== "default-session"
+              ? checkQuery.or(`user_id.eq.${uId},session_id.eq.${sId}`)
+              : checkQuery.eq("user_id", uId);
           } else if (uId && !isNaN(Number(uId))) {
-            checkQuery = checkQuery.or(`legacy_user_id.eq.${Number(uId)},session_id.eq.${sId}`);
+            checkQuery = sId && sId !== "default-session"
+              ? checkQuery.or(`legacy_user_id.eq.${Number(uId)},session_id.eq.${sId}`)
+              : checkQuery.eq("legacy_user_id", Number(uId));
           } else {
             checkQuery = checkQuery.eq("session_id", sId);
           }
@@ -264,10 +273,14 @@ const server = createServer(async (request, response) => {
           if (existing) {
             await supabase
               .from("cart_items")
-              .update({ qty: existing.qty + qtyToAdd, updated_at: new Date().toISOString() })
+              .update({
+                qty: existing.qty + qtyToAdd,
+                user_id: isUuid(uId) ? uId : existing.user_id,
+                updated_at: new Date().toISOString()
+              })
               .eq("id", existing.id);
           } else {
-            await supabase.from("cart_items").insert({
+            const { error: insErr } = await supabase.from("cart_items").insert({
               user_id: isUuid(uId) ? uId : null,
               legacy_user_id: !isUuid(uId) && Number(uId) ? Number(uId) : null,
               session_id: sId,
@@ -279,13 +292,18 @@ const server = createServer(async (request, response) => {
               img,
               emoji,
             });
+            if (insErr) throw insErr;
           }
 
           let fetchQuery = supabase.from("cart_items").select("*").order("id", { ascending: true });
           if (isUuid(uId)) {
-            fetchQuery = fetchQuery.or(`user_id.eq.${uId},session_id.eq.${sId}`);
+            fetchQuery = sId && sId !== "default-session"
+              ? fetchQuery.or(`user_id.eq.${uId},session_id.eq.${sId}`)
+              : fetchQuery.eq("user_id", uId);
           } else if (uId && !isNaN(Number(uId))) {
-            fetchQuery = fetchQuery.or(`legacy_user_id.eq.${Number(uId)},session_id.eq.${sId}`);
+            fetchQuery = sId && sId !== "default-session"
+              ? fetchQuery.or(`legacy_user_id.eq.${Number(uId)},session_id.eq.${sId}`)
+              : fetchQuery.eq("legacy_user_id", Number(uId));
           } else {
             fetchQuery = fetchQuery.eq("session_id", sId);
           }
@@ -296,23 +314,23 @@ const server = createServer(async (request, response) => {
         }
 
         // SQLite fallback
-        const existing = sqliteDb
-          .prepare("SELECT * FROM cart_items WHERE session_id = ? AND name = ?")
-          .get(sId, name);
+        const existing = (uId && Number(uId))
+          ? sqliteDb.prepare("SELECT * FROM cart_items WHERE user_id = ? AND name = ?").get(Number(uId), name)
+          : sqliteDb.prepare("SELECT * FROM cart_items WHERE session_id = ? AND name = ?").get(sId, name);
 
         if (existing) {
           sqliteDb.prepare("UPDATE cart_items SET qty = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
             .run(existing.qty + qtyToAdd, existing.id);
         } else {
           sqliteDb.prepare(`
-            INSERT INTO cart_items (user_id, session_id, name, price, mrp, qty, shop, img, emoji)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-          `).run(Number(uId) || null, sId, name, price, mrp, qtyToAdd, shop, img, emoji);
+            INSERT INTO cart_items (user_id, session_id, name, price, mrp, qty, shop, img, emoji, unit)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          `).run(Number(uId) || null, sId, name, price, mrp, qtyToAdd, shop, img, emoji, unit);
         }
 
-        const items = sqliteDb
-          .prepare("SELECT * FROM cart_items WHERE session_id = ? ORDER BY id ASC")
-          .all(sId);
+        const items = (uId && Number(uId))
+          ? sqliteDb.prepare("SELECT * FROM cart_items WHERE user_id = ? ORDER BY id ASC").all(Number(uId))
+          : sqliteDb.prepare("SELECT * FROM cart_items WHERE session_id = ? ORDER BY id ASC").all(sId);
         return send(response, 200, { cart: items });
       }
 
@@ -320,18 +338,24 @@ const server = createServer(async (request, response) => {
         try {
           let delQuery = supabase.from("cart_items").delete();
           if (isUuid(userId)) {
-            delQuery = delQuery.or(`user_id.eq.${userId},session_id.eq.${sessionId}`);
+            delQuery = sessionId && sessionId !== "default-session"
+              ? delQuery.or(`user_id.eq.${userId},session_id.eq.${sessionId}`)
+              : delQuery.eq("user_id", userId);
           } else if (userId && !isNaN(Number(userId))) {
-            delQuery = delQuery.or(`legacy_user_id.eq.${Number(userId)},session_id.eq.${sessionId}`);
+            delQuery = sessionId && sessionId !== "default-session"
+              ? delQuery.or(`legacy_user_id.eq.${Number(userId)},session_id.eq.${sessionId}`)
+              : delQuery.eq("legacy_user_id", Number(userId));
           } else {
             delQuery = delQuery.eq("session_id", sessionId);
           }
           await delQuery;
         } catch {}
 
-        sqliteDb
-          .prepare("DELETE FROM cart_items WHERE session_id = ? OR (user_id = ? AND user_id IS NOT NULL)")
-          .run(sessionId, Number(userId) || 0);
+        if (userId && Number(userId)) {
+          sqliteDb.prepare("DELETE FROM cart_items WHERE user_id = ?").run(Number(userId));
+        } else {
+          sqliteDb.prepare("DELETE FROM cart_items WHERE session_id = ?").run(sessionId);
+        }
         return send(response, 200, { cart: [], success: true });
       }
     }
@@ -352,33 +376,49 @@ const server = createServer(async (request, response) => {
         try {
           if (qty <= 0) {
             let del = supabase.from("cart_items").delete().eq("name", name);
-            if (isUuid(uId)) del = del.or(`user_id.eq.${uId},session_id.eq.${sId}`);
-            else if (uId && !isNaN(Number(uId))) del = del.or(`legacy_user_id.eq.${Number(uId)},session_id.eq.${sId}`);
-            else del = del.eq("session_id", sId);
+            if (isUuid(uId)) {
+              del = sId && sId !== "default-session" ? del.or(`user_id.eq.${uId},session_id.eq.${sId}`) : del.eq("user_id", uId);
+            } else if (uId && !isNaN(Number(uId))) {
+              del = sId && sId !== "default-session" ? del.or(`legacy_user_id.eq.${Number(uId)},session_id.eq.${sId}`) : del.eq("legacy_user_id", Number(uId));
+            } else {
+              del = del.eq("session_id", sId);
+            }
             await del;
           } else {
             let upd = supabase.from("cart_items").update({ qty, updated_at: new Date().toISOString() }).eq("name", name);
-            if (isUuid(uId)) upd = upd.or(`user_id.eq.${uId},session_id.eq.${sId}`);
-            else if (uId && !isNaN(Number(uId))) upd = upd.or(`legacy_user_id.eq.${Number(uId)},session_id.eq.${sId}`);
-            else upd = upd.eq("session_id", sId);
+            if (isUuid(uId)) {
+              upd = sId && sId !== "default-session" ? upd.or(`user_id.eq.${uId},session_id.eq.${sId}`) : upd.eq("user_id", uId);
+            } else if (uId && !isNaN(Number(uId))) {
+              upd = sId && sId !== "default-session" ? upd.or(`legacy_user_id.eq.${Number(uId)},session_id.eq.${sId}`) : upd.eq("legacy_user_id", Number(uId));
+            } else {
+              upd = upd.eq("session_id", sId);
+            }
             await upd;
           }
 
           let fetchQuery = supabase.from("cart_items").select("*").order("id", { ascending: true });
-          if (isUuid(uId)) fetchQuery = fetchQuery.or(`user_id.eq.${uId},session_id.eq.${sId}`);
-          else if (uId && !isNaN(Number(uId))) fetchQuery = fetchQuery.or(`legacy_user_id.eq.${Number(uId)},session_id.eq.${sId}`);
-          else fetchQuery = fetchQuery.eq("session_id", sId);
+          if (isUuid(uId)) {
+            fetchQuery = sId && sId !== "default-session"
+              ? fetchQuery.or(`user_id.eq.${uId},session_id.eq.${sId}`)
+              : fetchQuery.eq("user_id", uId);
+          } else if (uId && !isNaN(Number(uId))) {
+            fetchQuery = sId && sId !== "default-session"
+              ? fetchQuery.or(`legacy_user_id.eq.${Number(uId)},session_id.eq.${sId}`)
+              : fetchQuery.eq("legacy_user_id", Number(uId));
+          } else {
+            fetchQuery = fetchQuery.eq("session_id", sId);
+          }
           const { data: items } = await fetchQuery;
           if (items) return send(response, 200, { cart: items });
         } catch {}
 
+        // SQLite fallback
         if (qty <= 0) {
           sqliteDb.prepare("DELETE FROM cart_items WHERE session_id = ? AND name = ?").run(sId, name);
         } else {
           sqliteDb.prepare("UPDATE cart_items SET qty = ?, updated_at = CURRENT_TIMESTAMP WHERE session_id = ? AND name = ?")
             .run(qty, sId, name);
         }
-
         const items = sqliteDb.prepare("SELECT * FROM cart_items WHERE session_id = ? ORDER BY id ASC").all(sId);
         return send(response, 200, { cart: items });
       }
@@ -402,6 +442,45 @@ const server = createServer(async (request, response) => {
     }
 
     // ─── ADDRESSES ENDPOINTS ──────────────────────────────────────────────────────
+    function normalizeAddressRecord(a) {
+      if (!a) return null;
+      const m = a.landmark?.match(/\[Map:\s*([^\]]+)\]/);
+      let mapLink = a.map_link || a.maps_link || (m ? m[1].trim() : "");
+      let lat = a.latitude !== undefined && a.latitude !== null && !isNaN(Number(a.latitude)) ? Number(a.latitude) : null;
+      let lon = a.longitude !== undefined && a.longitude !== null && !isNaN(Number(a.longitude)) ? Number(a.longitude) : null;
+
+      if ((lat === null || lon === null) && mapLink) {
+        const qMatch = mapLink.match(/[?&]q=(-?\d+\.?\d*),(-?\d+\.?\d*)/);
+        if (qMatch) {
+          lat = parseFloat(qMatch[1]);
+          lon = parseFloat(qMatch[2]);
+        }
+      }
+
+      if ((lat !== null && lon !== null) && !mapLink) {
+        mapLink = `https://maps.google.com/?q=${lat},${lon}`;
+      }
+
+      const cleanLandmark = a.landmark?.replace(/\[Map:\s*[^\]]+\]/, "").trim() || a.landmark || "";
+      const compAddr = a.complete_address || [a.house, a.street].filter(Boolean).join(", ");
+      const formAddr = a.formatted_address || [compAddr, a.area, a.city, a.state, a.pincode].filter(Boolean).join(", ");
+
+      return {
+        ...a,
+        name: a.name || a.receiver_name || "Customer",
+        phone: a.phone || a.receiver_phone || "",
+        receiver_name: a.receiver_name || a.name || "Customer",
+        receiver_phone: a.receiver_phone || a.phone || "",
+        complete_address: compAddr,
+        formatted_address: formAddr,
+        landmark: cleanLandmark,
+        map_link: mapLink,
+        maps_link: mapLink,
+        latitude: lat,
+        longitude: lon,
+      };
+    }
+
     if (url.pathname === "/api/addresses") {
       const userId = getRequestUserId(request, url);
 
@@ -418,8 +497,8 @@ const server = createServer(async (request, response) => {
             query = query.eq("legacy_user_id", Number(userId) || 0);
           }
           const { data, error } = await query;
-          if (!error && data) {
-            return send(response, 200, { addresses: data });
+          if (!error && data && data.length > 0) {
+            return send(response, 200, { addresses: data.map(normalizeAddressRecord) });
           }
         } catch (err) {
           console.warn("Supabase addresses GET error:", err.message);
@@ -428,26 +507,34 @@ const server = createServer(async (request, response) => {
         const addresses = sqliteDb
           .prepare("SELECT * FROM addresses WHERE user_id = ? ORDER BY is_default DESC, id DESC")
           .all(Number(userId) || 0);
-        return send(response, 200, { addresses });
+        return send(response, 200, { addresses: addresses.map(normalizeAddressRecord) });
       }
 
       if (request.method === "POST") {
         const body = await readBody(request);
         const uId = getRequestUserId(request, url, body);
-        const name = body.name || "Customer";
-        const phone = body.phone || "";
-        const house = body.house?.trim();
-        const street = body.street?.trim();
-        const area = body.area?.trim();
-        const city = body.city?.trim() || "Morena";
-        const state = body.state?.trim() || "Madhya Pradesh";
-        const pincode = body.pincode?.trim() || "476001";
-        const landmark = body.landmark?.trim() || "";
+        const name = (body.receiver_name || body.name || "Customer").trim();
+        const phone = (body.receiver_phone || body.phone || "").trim();
+        const house = (body.house || body.complete_address || "").trim();
+        const street = (body.street || body.area || "").trim();
+        const area = (body.area || body.street || "").trim();
+        const city = (body.city || "Morena").trim();
+        const state = (body.state || "Madhya Pradesh").trim();
+        const pincode = (body.pincode || "476001").trim();
+        const landmark = (body.landmark || "").trim();
+        const lat = body.latitude !== undefined && body.latitude !== null ? Number(body.latitude) : null;
+        const lon = body.longitude !== undefined && body.longitude !== null ? Number(body.longitude) : null;
+        let mapLink = (body.map_link || body.maps_link || "").trim();
+        if (!mapLink && lat !== null && lon !== null) {
+          mapLink = `https://maps.google.com/?q=${lat},${lon}`;
+        }
+        const completeAddress = (body.complete_address || [house, street].filter(Boolean).join(", ")).trim();
+        const formattedAddress = (body.formatted_address || [completeAddress, area, city, state, pincode].filter(Boolean).join(", ")).trim();
         const tag = body.tag || "Home";
         const isDefault = !!body.is_default;
 
-        if (!house || !street || !area) {
-          return send(response, 400, { error: "House, street, and area are required fields" });
+        if (!house && !area) {
+          return send(response, 400, { error: "Complete address and Area are required fields" });
         }
 
         try {
@@ -458,7 +545,12 @@ const server = createServer(async (request, response) => {
             await resetQuery;
           }
 
+          const effectiveLandmark = mapLink
+            ? (landmark ? `${landmark} [Map: ${mapLink}]` : `[Map: ${mapLink}]`)
+            : landmark;
+          const nextAddrId = await getNextTableId("addresses");
           const { data: newAddr, error } = await supabase.from("addresses").insert({
+            ...(nextAddrId ? { id: nextAddrId } : {}),
             user_id: isUuid(uId) ? uId : null,
             legacy_user_id: !isUuid(uId) && Number(uId) ? Number(uId) : null,
             name,
@@ -469,7 +561,7 @@ const server = createServer(async (request, response) => {
             city,
             state,
             pincode,
-            landmark,
+            landmark: effectiveLandmark,
             tag,
             is_default: isDefault,
           }).select().single();
@@ -479,31 +571,60 @@ const server = createServer(async (request, response) => {
             if (isUuid(uId)) allQuery = allQuery.eq("user_id", uId);
             else allQuery = allQuery.eq("legacy_user_id", Number(uId) || 0);
             const { data: allAddresses } = await allQuery;
-            return send(response, 201, { address: newAddr, addresses: allAddresses || [newAddr] });
+            const normNew = normalizeAddressRecord({ ...newAddr, latitude: lat, longitude: lon, complete_address: completeAddress || house, formatted_address: formattedAddress, map_link: mapLink });
+            const normAll = (allAddresses || [newAddr]).map(normalizeAddressRecord);
+            return send(response, 201, { address: normNew, addresses: normAll });
           }
         } catch (err) {
           console.warn("Supabase address insert fallback:", err.message);
         }
 
         // SQLite fallback
+        const numericUserId = !isUuid(uId) && Number(uId) ? Number(uId) : 1;
         const insert = sqliteDb.prepare(`
-          INSERT INTO addresses (user_id, name, phone, house, street, area, city, state, pincode, landmark, tag, is_default)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          INSERT INTO addresses (user_id, name, phone, receiver_name, receiver_phone, house, street, area, city, state, pincode, landmark, map_link, tag, is_default, latitude, longitude, complete_address, formatted_address)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `);
-        const res = insert.run(Number(uId) || 0, name, phone, house, street, area, city, state, pincode, landmark, tag, isDefault ? 1 : 0);
+        const res = insert.run(
+          numericUserId, name, phone, name, phone,
+          house, street, area, city, state, pincode,
+          landmark, mapLink, tag, isDefault ? 1 : 0,
+          lat, lon, completeAddress || house, formattedAddress
+        );
         const newAddress = sqliteDb.prepare("SELECT * FROM addresses WHERE id = ?").get(Number(res.lastInsertRowid));
-        const allAddresses = sqliteDb.prepare("SELECT * FROM addresses WHERE user_id = ? ORDER BY is_default DESC, id DESC").all(Number(uId) || 0);
-        return send(response, 201, { address: newAddress, addresses: allAddresses });
+        const allAddresses = sqliteDb.prepare("SELECT * FROM addresses WHERE user_id = ? ORDER BY is_default DESC, id DESC").all(numericUserId);
+        return send(response, 201, { address: normalizeAddressRecord(newAddress), addresses: allAddresses.map(normalizeAddressRecord) });
       }
     }
 
-    if (url.pathname.startsWith("/api/addresses/")) {
-      const addressId = Number(url.pathname.replace("/api/addresses/", ""));
+    const addressMatch = url.pathname.match(/^\/api\/addresses\/(\d+)$/);
+    if (addressMatch) {
+      const addressId = Number(addressMatch[1]);
       const userId = getRequestUserId(request, url);
 
       if (request.method === "PUT") {
         const body = await readBody(request);
         const uId = getRequestUserId(request, url, body) || userId;
+        const name = (body.receiver_name || body.name || "Customer").trim();
+        const phone = (body.receiver_phone || body.phone || "").trim();
+        const house = (body.house || body.complete_address || "").trim();
+        const street = (body.street || body.area || "").trim();
+        const area = (body.area || body.street || "").trim();
+        const city = (body.city || "Morena").trim();
+        const state = (body.state || "Madhya Pradesh").trim();
+        const pincode = (body.pincode || "476001").trim();
+        const landmark = (body.landmark || "").trim();
+        const lat = body.latitude !== undefined && body.latitude !== null ? Number(body.latitude) : null;
+        const lon = body.longitude !== undefined && body.longitude !== null ? Number(body.longitude) : null;
+        let mapLink = (body.map_link || body.maps_link || "").trim();
+        if (!mapLink && lat !== null && lon !== null) {
+          mapLink = `https://maps.google.com/?q=${lat},${lon}`;
+        }
+        const completeAddress = (body.complete_address || [house, street].filter(Boolean).join(", ")).trim();
+        const formattedAddress = (body.formatted_address || [completeAddress, area, city, state, pincode].filter(Boolean).join(", ")).trim();
+        const effectiveLandmark = mapLink
+          ? (landmark ? `${landmark} [Map: ${mapLink}]` : `[Map: ${mapLink}]`)
+          : landmark;
 
         try {
           if (body.is_default && uId) {
@@ -514,33 +635,39 @@ const server = createServer(async (request, response) => {
           }
 
           await supabase.from("addresses").update({
-            name: body.name,
-            phone: body.phone,
-            house: body.house,
-            street: body.street,
-            area: body.area,
-            city: body.city,
-            state: body.state,
-            pincode: body.pincode,
-            landmark: body.landmark,
-            tag: body.tag,
-            is_default: body.is_default,
+            name,
+            phone,
+            house: house || completeAddress,
+            street,
+            area,
+            city,
+            state,
+            pincode,
+            landmark: effectiveLandmark,
+            tag: body.tag || "Home",
+            is_default: !!body.is_default,
           }).eq("id", addressId);
 
           let allQuery = supabase.from("addresses").select("*").order("is_default", { ascending: false }).order("id", { ascending: false });
           if (isUuid(uId)) allQuery = allQuery.eq("user_id", uId);
           else allQuery = allQuery.eq("legacy_user_id", Number(uId) || 0);
           const { data: addresses } = await allQuery;
-          return send(response, 200, { addresses: addresses || [] });
+          return send(response, 200, { addresses: (addresses || []).map(normalizeAddressRecord) });
         } catch {}
 
         sqliteDb.prepare(`
-          UPDATE addresses SET name = ?, phone = ?, house = ?, street = ?, area = ?, city = ?, state = ?, pincode = ?, landmark = ?, tag = ?, is_default = ?
+          UPDATE addresses SET name = ?, phone = ?, receiver_name = ?, receiver_phone = ?, house = ?, street = ?, area = ?, city = ?, state = ?, pincode = ?, landmark = ?, map_link = ?, tag = ?, is_default = ?, latitude = ?, longitude = ?, complete_address = ?, formatted_address = ?
           WHERE id = ?
-        `).run(body.name, body.phone, body.house, body.street, body.area, body.city, body.state, body.pincode, body.landmark, body.tag, body.is_default ? 1 : 0, addressId);
+        `).run(
+          name, phone, name, phone,
+          house || completeAddress, street, area, city, state, pincode,
+          landmark, mapLink, body.tag || "Home", body.is_default ? 1 : 0,
+          lat, lon, completeAddress, formattedAddress,
+          addressId
+        );
 
         const addresses = sqliteDb.prepare("SELECT * FROM addresses WHERE user_id = ? ORDER BY is_default DESC, id DESC").all(Number(uId) || 0);
-        return send(response, 200, { addresses });
+        return send(response, 200, { addresses: addresses.map(normalizeAddressRecord) });
       }
 
       if (request.method === "DELETE") {
@@ -743,16 +870,18 @@ const server = createServer(async (request, response) => {
       const shopPhone = body.shopPhone || "+91 98260 12345";
       const shopImage = body.shopImage || "/images/1604719312566-8912e9227c6a.jpg";
 
-      const itemsTotal = body.itemsTotal !== undefined
-        ? Number(body.itemsTotal)
-        : body.items.reduce((sum, i) => sum + Number(i.price) * Number(i.qty || i.quantity || 1), 0);
+      // Server-side authoritative recalculation: never trust client-supplied totals
+      const itemsTotal = body.items.reduce(
+        (sum, i) => sum + Math.max(0, Number(i.price) || 0) * Math.max(1, Number(i.qty || i.quantity || 1)),
+        0
+      );
 
-      const deliveryFee = Number(body.deliveryFee) || (itemsTotal >= 199 ? 0 : 40);
-      const packagingFee = Number(body.packagingFee) || 7;
-      const platformFee = Number(body.platformFee) || 6;
-      const discount = Number(body.discount) || 0;
-      const taxes = Number(body.taxes) || 0;
-      const total = body.total !== undefined ? Number(body.total) : itemsTotal + deliveryFee + packagingFee + platformFee - discount + taxes;
+      const deliveryFee = itemsTotal >= 199 || itemsTotal === 0 ? 0 : 40;
+      const packagingFee = itemsTotal > 0 ? 7 : 0;
+      const platformFee = itemsTotal > 0 ? 6 : 0;
+      const discount = Math.max(0, Number(body.discount) || 0);
+      const taxes = Math.max(0, Number(body.taxes) || 0);
+      const total = itemsTotal + deliveryFee + packagingFee + platformFee - discount + taxes;
 
       const paymentMethod = body.paymentMethod || "cod";
       const paymentStatus = paymentMethod === "cod" ? "cod" : "paid";

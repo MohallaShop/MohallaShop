@@ -21,19 +21,21 @@ export default function HeaderActions({
 }: HeaderActionsProps) {
   return (
     <div className="header-actions-wrap">
-      {/* Cart Button */}
-      <button
-        onClick={onCartClick}
-        className="header-cart-btn flex items-center justify-center p-2 rounded-xl transition-all relative group hover:bg-[#F0EEFF]"
-        aria-label="View Shopping Cart"
-      >
-        <CartIcon className="w-6 h-6 drop-shadow-sm transition-transform group-hover:scale-110" />
-        {cartCount > 0 && (
-          <span className="header-cart-badge">
-            {cartCount}
-          </span>
-        )}
-      </button>
+      {/* Cart Button (hidden on dedicated Cart page) */}
+      {view !== "cart" && (
+        <button
+          onClick={onCartClick}
+          className="header-cart-btn flex items-center justify-center p-2 rounded-xl transition-all relative group hover:bg-[#F0EEFF]"
+          aria-label="View Shopping Cart"
+        >
+          <CartIcon className="w-6 h-6 drop-shadow-sm transition-transform group-hover:scale-110" />
+          {cartCount > 0 && (
+            <span className="header-cart-badge">
+              {cartCount}
+            </span>
+          )}
+        </button>
+      )}
 
       {/* User / Login Button */}
       {user ? (

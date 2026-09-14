@@ -120,32 +120,21 @@
   align-items: flex-start;
   text-align: left;
   min-width: 0;
-  max-width: 170px;
+  max-width: clamp(130px, 38vw, 270px);
   padding: 0.125rem 0.25rem;
   border-radius: 0.5rem;
   transition: all 150ms;
   cursor: pointer;
-  flex-shrink: 0;
+  flex-shrink: 1;
   border: none;
   background: transparent;
 }
 
-@media (min-width: 360px) {
-  .header-location-btn {
-    max-width: 195px;
-  }
-}
-
 @media (min-width: 640px) {
   .header-location-btn {
-    max-width: 240px;
     padding: 0.125rem 0.375rem;
-  }
-}
-
-@media (min-width: 1024px) {
-  .header-location-btn {
     max-width: 270px;
+    flex-shrink: 0;
   }
 }
 

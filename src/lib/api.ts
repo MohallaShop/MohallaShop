@@ -5,7 +5,7 @@ const API_BASE =
   import.meta.env.VITE_API_BASE_URL ||
   (import.meta.env.PROD
     ? "https://egljvstltzqjqiwythaz.supabase.co/functions/v1/api"
-    : "http://localhost:8787/api");
+    : "/api");
 
 function getSessionId(): string {
   try {
@@ -52,12 +52,14 @@ export async function apiFetchCart(userId?: string | number | null): Promise<Car
     const data = await res.json();
     return (data.cart || []).map((item: any) => ({
       name: item.name,
-      price: item.price,
-      qty: item.qty,
-      shop: item.shop,
+      price: Number(item.price) || 0,
+      qty: Math.max(1, Number(item.qty) || 1),
+      shop: item.shop || "Mohalla Store",
       emoji: item.emoji || "🛍️",
       img: item.img || "",
-      mrp: item.mrp || Math.round(item.price * 1.15),
+      mrp: item.mrp ? Number(item.mrp) : Math.round((Number(item.price) || 0) * 1.15),
+      unit: item.unit || item.weight || undefined,
+      weight: item.weight || item.unit || undefined,
     }));
   } catch (err) {
     console.warn("apiFetchCart offline or error:", err);
@@ -90,19 +92,22 @@ export async function apiAddToCart(
         shop: item.shop,
         img: item.img,
         emoji: item.emoji,
-        qty,
+        unit: item.unit || item.weight,
+        qty: Math.max(1, Math.min(99, qty)),
       }),
     });
     if (!res.ok) throw new Error("Failed to add to cart");
     const data = await res.json();
     return (data.cart || []).map((i: any) => ({
       name: i.name,
-      price: i.price,
-      qty: i.qty,
-      shop: i.shop,
+      price: Number(i.price) || 0,
+      qty: Math.max(1, Number(i.qty) || 1),
+      shop: i.shop || "Mohalla Store",
       emoji: i.emoji || "🛍️",
       img: i.img || "",
-      mrp: i.mrp,
+      mrp: i.mrp ? Number(i.mrp) : Math.round((Number(i.price) || 0) * 1.15),
+      unit: i.unit || i.weight || item.unit || item.weight || undefined,
+      weight: i.weight || i.unit || item.weight || item.unit || undefined,
     }));
   } catch (err) {
     console.warn("apiAddToCart fallback:", err);
@@ -127,12 +132,14 @@ export async function apiUpdateCartQty(
     const data = await res.json();
     return (data.cart || []).map((i: any) => ({
       name: i.name,
-      price: i.price,
-      qty: i.qty,
-      shop: i.shop,
+      price: Number(i.price) || 0,
+      qty: Math.max(1, Number(i.qty) || 1),
+      shop: i.shop || "Mohalla Store",
       emoji: i.emoji || "🛍️",
       img: i.img || "",
-      mrp: i.mrp,
+      mrp: i.mrp ? Number(i.mrp) : Math.round((Number(i.price) || 0) * 1.15),
+      unit: i.unit || i.weight || undefined,
+      weight: i.weight || i.unit || undefined,
     }));
   } catch (err) {
     console.warn("apiUpdateCartQty error:", err);
@@ -156,12 +163,14 @@ export async function apiRemoveFromCart(
     const data = await res.json();
     return (data.cart || []).map((i: any) => ({
       name: i.name,
-      price: i.price,
-      qty: i.qty,
-      shop: i.shop,
+      price: Number(i.price) || 0,
+      qty: Math.max(1, Number(i.qty) || 1),
+      shop: i.shop || "Mohalla Store",
       emoji: i.emoji || "🛍️",
       img: i.img || "",
-      mrp: i.mrp,
+      mrp: i.mrp ? Number(i.mrp) : Math.round((Number(i.price) || 0) * 1.15),
+      unit: i.unit || i.weight || undefined,
+      weight: i.weight || i.unit || undefined,
     }));
   } catch (err) {
     console.warn("apiRemoveFromCart error:", err);

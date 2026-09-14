@@ -6,6 +6,8 @@ export type CartItem = {
   emoji: string;
   img: string;
   mrp?: number;
+  unit?: string;
+  weight?: string;
 };
 
 export type View =
@@ -40,8 +42,11 @@ export type AccountSection =
 
 export type Address = {
   id?: number;
+  user_id?: string | number;
   name?: string;
   phone?: string;
+  receiver_name?: string;
+  receiver_phone?: string;
   house: string;
   street: string;
   area: string;
@@ -49,9 +54,19 @@ export type Address = {
   state?: string;
   pincode?: string;
   landmark?: string;
+  map_link?: string;
+  maps_link?: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  complete_address?: string;
+  formatted_address?: string;
+  district?: string;
+  locality?: string;
   tag?: string;
   is_default?: number | boolean;
   isDefault?: boolean;
+  created_at?: string;
+  updated_at?: string;
 };
 
 export type SavedAddress = Address & {

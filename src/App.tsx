@@ -16,6 +16,7 @@ import CartIcon from "./components/CartIcon";
 import CheckoutPage from "./components/CheckoutPage";
 import PaymentPage from "./components/PaymentPage";
 import type { DeliverySelection } from "./components/DeliveryOptionsSelector";
+import type { PaymentMethod } from "@/lib/payment";
 import OrderConfirmationPage from "./components/OrderConfirmationPage";
 import OrderTrackingPage from "./components/OrderTrackingPage";
 import OrderDetailModal from "./components/OrderDetailModal";
@@ -4582,6 +4583,7 @@ export default function App() {
   const [detailOrderId, setDetailOrderId] = useState<number | string | null>(null);
   const [selectedDeliveryAddress, setSelectedDeliveryAddress] = useState<Address | null>(null);
   const [selectedDeliveryOption, setSelectedDeliveryOption] = useState<DeliverySelection | null>(null);
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethod>("cod");
   const [policyModalOpen, setPolicyModalOpen] = useState(false);
   const [policyModalTab, setPolicyModalTab] = useState<PolicyTab>("terms");
   const [partnerPortalOpen, setPartnerPortalOpen] = useState(false);
@@ -4730,15 +4732,41 @@ export default function App() {
 
   const addToCart = useCallback(
     (item: Omit<CartItem, "qty">) => {
+      if (!item || !item.name) return;
+
+      // Extract unit from item name if not explicitly provided
+      let itemUnit = item.unit || item.weight;
+      if (!itemUnit) {
+        const parenMatch = item.name.match(/\(([^)]+)\)/);
+        if (parenMatch) {
+          itemUnit = parenMatch[1].trim();
+        } else {
+          const suffixMatch = item.name.match(
+            /\b(\d+(?:\.\d+)?\s*(?:kg|g|gm|l|ltr|ml|pack|pkt|pcs|pc|tablets|capsules))\b/i
+          );
+          if (suffixMatch) itemUnit = suffixMatch[1].trim();
+        }
+      }
+
+      const cleanItem = {
+        ...item,
+        price: Math.max(0, Number(item.price) || 0),
+        mrp: item.mrp ? Math.max(0, Number(item.mrp)) : Math.round((Number(item.price) || 0) * 1.15),
+        unit: itemUnit || undefined,
+        weight: itemUnit || undefined,
+      };
+
       setCartItems((prev) => {
-        const existing = prev.find((i) => i.name === item.name);
+        const existing = prev.find((i) => i.name === cleanItem.name);
         if (existing)
           return prev.map((i) =>
-            i.name === item.name ? { ...i, qty: i.qty + 1 } : i,
+            i.name === cleanItem.name
+              ? { ...i, ...cleanItem, qty: Math.min(99, i.qty + 1) }
+              : i,
           );
-        return [...prev, { ...item, qty: 1 }];
+        return [...prev, { ...cleanItem, qty: 1 }];
       });
-      apiAddToCart(item, user?.id || 1, 1).catch(console.error);
+      apiAddToCart(cleanItem, user?.id || null, 1).catch(console.error);
     },
     [user],
   );
@@ -4861,6 +4889,7 @@ export default function App() {
         section?: AccountSection;
         address?: Address;
         deliveryOption?: DeliverySelection;
+        paymentMethod?: PaymentMethod;
         path?: string;
       },
     ) => {
@@ -4918,6 +4947,9 @@ export default function App() {
       }
       if (options?.deliveryOption) {
         setSelectedDeliveryOption(options.deliveryOption);
+      }
+      if (options?.paymentMethod) {
+        setSelectedPaymentMethod(options.paymentMethod);
       }
 
       try {
@@ -5306,7 +5338,18 @@ export default function App() {
       />
       <AppHeader
         view={view}
-        onBack={goHome}
+        onBack={() => {
+          if (view === "cart") {
+            if (activeShop) setView("shop");
+            else goHome();
+          } else if (view === "checkout") {
+            navigateTo("cart");
+          } else if (view === "payment") {
+            navigateTo("checkout");
+          } else {
+            goHome();
+          }
+        }}
         onCartClick={goCart}
         cartCount={totalItems}
         user={user}
@@ -5326,14 +5369,25 @@ export default function App() {
       />
 
       <main
-        className={`${view === "account" ? "pt-16" : "pt-[98px] sm:pt-16"
-          } transition-all duration-300`}
+        className={`${
+          view === "cart" || view === "checkout" || view === "payment"
+            ? "pt-14 sm:pt-16"
+            : view === "account"
+            ? "pt-16 sm:pt-20"
+            : "pt-[98px] sm:pt-16"
+        } transition-all duration-300`}
         style={{
           marginLeft: effectiveSidebarWidth,
-          paddingBottom: totalItems > 0 ? "6rem" : "0",
+          paddingBottom: totalItems > 0 && view !== "cart" && view !== "checkout" && view !== "payment" ? "6rem" : "0",
         }}
       >
-        <div className="w-full px-3 sm:px-6 pt-1 sm:pt-3 pb-2 sm:pb-3 space-y-3 sm:space-y-5">
+        <div
+          className={`w-full ${
+            view === "cart" || view === "checkout" || view === "payment"
+              ? "px-2 sm:px-6 pt-0 sm:pt-1 pb-2 sm:pb-3 space-y-2 sm:space-y-3"
+              : "px-3 sm:px-6 pt-1 sm:pt-3 pb-2 sm:pb-3 space-y-3 sm:space-y-5"
+          }`}
+        >
           {/* Halfway Fake Layout / Skeleton Screen (Ghost UI) */}
           {navTransition.active && navTransition.phase === "skeleton" ? (
             navTransition.skeletonType === "shop" ? (
@@ -5414,10 +5468,23 @@ export default function App() {
                 <CartPage
                   cartItems={cartItems}
                   user={user}
+                  selectedAddress={selectedDeliveryAddress}
+                  onSelectAddress={setSelectedDeliveryAddress}
+                  selectedPaymentMethod={selectedPaymentMethod}
+                  onSelectPaymentMethod={setSelectedPaymentMethod}
+                  onOpenPaymentPage={() => {
+                    navigateTo("payment", { address: selectedDeliveryAddress, paymentMethod: selectedPaymentMethod });
+                  }}
+                  onProceedToPay={(addr, pMethod) => {
+                    setSelectedDeliveryAddress(addr);
+                    setSelectedPaymentMethod(pMethod);
+                    navigateTo("payment", { address: addr, paymentMethod: pMethod });
+                  }}
                   onAdd={addToCart}
                   onRemove={removeFromCart}
                   onUpdateQty={updateCartQty}
-                  onProceedToCheckout={() => {
+                  onProceedToCheckout={(addr) => {
+                    if (addr) setSelectedDeliveryAddress(addr);
                     if (!user) goLogin();
                     else navigateTo("checkout");
                   }}
@@ -5429,11 +5496,28 @@ export default function App() {
                 <CheckoutPage
                   cartItems={cartItems}
                   user={user}
+                  initialAddress={selectedDeliveryAddress}
                   onBackToCart={() => navigateTo("cart")}
                   onProceedToPayment={(addr, deliveryOpt) => {
                     setSelectedDeliveryAddress(addr);
                     if (deliveryOpt) setSelectedDeliveryOption(deliveryOpt);
                     navigateTo("payment", { address: addr, deliveryOption: deliveryOpt });
+                  }}
+                  onOpenPaymentMethodPage={(addr, deliveryOpt) => {
+                    setSelectedDeliveryAddress(addr);
+                    if (deliveryOpt) setSelectedDeliveryOption(deliveryOpt);
+                    navigateTo("payment", { address: addr, deliveryOption: deliveryOpt });
+                  }}
+                  onPaymentSuccess={(order, orderId, orderNumber) => {
+                    setCartItems([]);
+                    try {
+                      localStorage.removeItem("mohallamart.cart");
+                    } catch { }
+                    apiClearCart(user?.id || 1).catch(console.error);
+
+                    setCompletedOrderId(orderId);
+                    setCompletedOrderRecord(order);
+                    navigateTo("order-confirmation", { orderId, order });
                   }}
                 />
               )}
@@ -5451,7 +5535,9 @@ export default function App() {
                     }
                   }
                   deliverySelection={selectedDeliveryOption || undefined}
-                  onBackToCheckout={() => navigateTo("checkout")}
+                  selectedPaymentMethod={selectedPaymentMethod}
+                  onSelectPaymentMethod={setSelectedPaymentMethod}
+                  onBackToCheckout={() => navigateTo("cart")}
                   onPaymentSuccess={(order, orderId, orderNumber) => {
                     // Permanently clear cart in database & frontend
                     setCartItems([]);
@@ -5533,38 +5619,40 @@ export default function App() {
           )}
         </div>
 
-        {/* MOHALLAMART FULL RESPONSIVE PROFESSIONAL FOOTER */}
-        <Footer
-          currentView={view}
-          user={user}
-          cartCount={totalItems}
-          deliveryAddress={deliveryAddress}
-          onNavigate={navigateTo}
-          onAccountPage={goAccountPage}
-          onSignIn={goLogin}
-          onRegister={() => setView("register")}
-          onSignOut={handleSignOut}
-          onOpenSearch={goSearch}
-          onRequestLocation={() => setShowLocationModal(true)}
-          onTrackActiveOrder={() => {
-            if (completedOrderId) {
-              navigateTo("track-order", { orderId: completedOrderId });
-            } else if (trackingOrderId) {
-              navigateTo("track-order", { orderId: trackingOrderId });
-            } else {
-              alert("No active delivery in transit right now. Opening your past orders.");
-              goAccountPage("orders");
-            }
-          }}
-          onOpenPolicy={(tab) => {
-            setPolicyModalTab(tab);
-            setPolicyModalOpen(true);
-          }}
-          onOpenPartnerPortal={(type) => {
-            setPartnerPortalType(type);
-            setPartnerPortalOpen(true);
-          }}
-        />
+        {/* MOHALLAMART FULL RESPONSIVE PROFESSIONAL FOOTER (ONLY on Index / Home Page) */}
+        {view === "home" && (
+          <Footer
+            currentView={view}
+            user={user}
+            cartCount={totalItems}
+            deliveryAddress={deliveryAddress}
+            onNavigate={navigateTo}
+            onAccountPage={goAccountPage}
+            onSignIn={goLogin}
+            onRegister={() => setView("register")}
+            onSignOut={handleSignOut}
+            onOpenSearch={goSearch}
+            onRequestLocation={() => setShowLocationModal(true)}
+            onTrackActiveOrder={() => {
+              if (completedOrderId) {
+                navigateTo("track-order", { orderId: completedOrderId });
+              } else if (trackingOrderId) {
+                navigateTo("track-order", { orderId: trackingOrderId });
+              } else {
+                alert("No active delivery in transit right now. Opening your past orders.");
+                goAccountPage("orders");
+              }
+            }}
+            onOpenPolicy={(tab) => {
+              setPolicyModalTab(tab);
+              setPolicyModalOpen(true);
+            }}
+            onOpenPartnerPortal={(type) => {
+              setPartnerPortalType(type);
+              setPartnerPortalOpen(true);
+            }}
+          />
+        )}
       </main>
 
       {view !== "cart" &&

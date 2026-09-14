@@ -1,253 +1,600 @@
-import React from "react";
-import type { CartItem, User } from "@/types";
+import React, { useMemo, useState, useEffect } from "react";
+import type { CartItem, User, Address, OrderRecord } from "@/types";
 import CartIcon from "./CartIcon";
+import { apiFetchAddresses, apiSaveAddress, apiUpdateAddress, apiDeleteAddress } from "@/lib/api";
+import { findNearbySavedAddress } from "@/lib/location";
+import { PaymentMethod } from "@/lib/payment";
+import { SelectAddressModal } from "./SelectAddressModal";
+import { AddAddressModal } from "./AddAddressModal";
+import PhonePeGatewayModal from "./PhonePeGatewayModal";
 
 type CartPageProps = {
   cartItems: CartItem[];
   user: User | null;
+  selectedAddress?: Address | null;
+  onSelectAddress?: (addr: Address) => void;
+  selectedPaymentMethod?: PaymentMethod;
+  onSelectPaymentMethod?: (method: PaymentMethod) => void;
+  onOpenPaymentPage?: () => void;
+  onProceedToPay?: (address: Address, paymentMethod: PaymentMethod) => void;
   onAdd: (item: Omit<CartItem, "qty">) => void;
   onRemove: (name: string) => void;
   onUpdateQty: (name: string, qty: number) => void;
-  onProceedToCheckout: () => void;
+  onProceedToCheckout: (address?: Address) => void;
   onContinueShopping: () => void;
+  onPaymentSuccess?: (order: OrderRecord, orderId: number, orderNumber: string) => void;
 };
+
+// Helper: Extract or format product display name and unit
+function getProductDisplay(item: CartItem) {
+  let name = item.name;
+  let unit = item.unit || item.weight || "";
+
+  if (!unit) {
+    const parenMatch = name.match(/\(([^)]+)\)/);
+    if (parenMatch) {
+      unit = parenMatch[1].trim();
+      name = name.replace(/\([^)]+\)/, "").trim();
+    } else {
+      const suffixMatch = name.match(
+        /\b(\d+(?:\.\d+)?\s*(?:kg|g|gm|l|ltr|ml|pack|pkt|pcs|pc|tablets|capsules))\b/i
+      );
+      if (suffixMatch) {
+        unit = suffixMatch[1].trim();
+        name = name.replace(suffixMatch[0], "").trim();
+      }
+    }
+  } else {
+    name = name.replace(/\([^)]+\)/, "").trim();
+  }
+
+  return { displayName: name || item.name, displayUnit: unit };
+}
 
 export default function CartPage({
   cartItems,
+  user,
+  selectedAddress,
+  onSelectAddress,
+  selectedPaymentMethod = "cod",
+  onSelectPaymentMethod,
+  onOpenPaymentPage,
+  onProceedToPay,
   onAdd,
   onRemove,
+  onUpdateQty,
   onProceedToCheckout,
   onContinueShopping,
+  onPaymentSuccess,
 }: CartPageProps) {
-  const itemTotal = cartItems.reduce((sum, item) => sum + item.price * item.qty, 0);
-  const totalQty = cartItems.reduce((sum, item) => sum + item.qty, 0);
+  // Address State
+  const [addresses, setAddresses] = useState<Address[]>([]);
+  const [loadingAddresses, setLoadingAddresses] = useState(true);
+  const [activeAddress, setActiveAddress] = useState<Address | null>(selectedAddress || null);
+  const [isSelectModalOpen, setIsSelectModalOpen] = useState(false);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [editingAddr, setEditingAddr] = useState<Address | null>(null);
+  const [isPhonePeGatewayOpen, setIsPhonePeGatewayOpen] = useState(false);
+
+  // Sync with prop if passed
+  useEffect(() => {
+    if (selectedAddress) {
+      setActiveAddress(selectedAddress);
+    }
+  }, [selectedAddress]);
+
+  // Fetch saved addresses from Supabase on mount
+  useEffect(() => {
+    async function loadAddresses() {
+      if (!user?.id) {
+        setAddresses([]);
+        setLoadingAddresses(false);
+        return;
+      }
+      setLoadingAddresses(true);
+      try {
+        const fetched = await apiFetchAddresses(user.id);
+        setAddresses(fetched);
+        if (fetched.length > 0 && !activeAddress) {
+          const defaultAddr = fetched.find((a) => a.is_default || a.isDefault) || fetched[0];
+          setActiveAddress(defaultAddr);
+          if (onSelectAddress) onSelectAddress(defaultAddr);
+        }
+      } catch (err) {
+        console.error("Failed to load saved addresses:", err);
+      } finally {
+        setLoadingAddresses(false);
+      }
+    }
+    loadAddresses();
+  }, [user]);
+
+  // Future GPS proximity matching on Cart open
+  useEffect(() => {
+    if (!navigator.geolocation || !user?.id || addresses.length === 0) return;
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude } = pos.coords;
+        const match = findNearbySavedAddress(latitude, longitude, addresses, 200);
+        if (match && (!activeAddress || activeAddress.id !== match.address.id)) {
+          setActiveAddress(match.address);
+          if (onSelectAddress) onSelectAddress(match.address);
+        }
+      },
+      () => {},
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+  }, [addresses, user]);
+
+  // Calculations
+  const { itemTotal, totalQty, savings } = useMemo(() => {
+    let total = 0;
+    let qty = 0;
+    let saved = 0;
+
+    cartItems.forEach((item) => {
+      const validPrice = Math.max(0, Number(item.price) || 0);
+      const validQty = Math.max(0, Number(item.qty) || 0);
+      total += validPrice * validQty;
+      qty += validQty;
+
+      const mrp =
+        item.mrp && Number(item.mrp) > validPrice
+          ? Number(item.mrp)
+          : Math.round(validPrice * 1.15);
+      if (mrp > validPrice) {
+        saved += (mrp - validPrice) * validQty;
+      }
+    });
+
+    return { itemTotal: total, totalQty: qty, savings: saved };
+  }, [cartItems]);
+
   const deliveryFee = itemTotal >= 199 || itemTotal === 0 ? 0 : 40;
   const packagingFee = itemTotal > 0 ? 7 : 0;
   const platformFee = itemTotal > 0 ? 6 : 0;
   const totalPayable = itemTotal + deliveryFee + packagingFee + platformFee;
-  const savings = cartItems.reduce((sum, item) => {
-    const mrp = item.mrp || Math.round(item.price * 1.15);
-    return sum + (mrp > item.price ? (mrp - item.price) * item.qty : 0);
-  }, 0);
+  const freeDeliveryThreshold = 199;
+  const amountForFreeDelivery = Math.max(0, freeDeliveryThreshold - itemTotal);
+  const freeDeliveryProgress = Math.min(
+    100,
+    Math.round((itemTotal / freeDeliveryThreshold) * 100)
+  );
 
-  // Group by shop
-  const byShop: Record<string, CartItem[]> = {};
-  cartItems.forEach((item) => {
-    const shop = item.shop || "Mohalla Store";
-    if (!byShop[shop]) byShop[shop] = [];
-    byShop[shop].push(item);
-  });
+  // Group items by shop
+  const byShop = useMemo(() => {
+    const map: Record<string, CartItem[]> = {};
+    cartItems.forEach((item) => {
+      const shop = item.shop || "Mohalla Kirana Store";
+      if (!map[shop]) map[shop] = [];
+      map[shop].push(item);
+    });
+    return map;
+  }, [cartItems]);
 
+  // State A: User HAS a saved address
+  // State B: User DOES NOT have a saved address
+  const hasSavedAddress = addresses.length > 0 || Boolean(activeAddress);
+
+  const getTagEmoji = (tag?: string) => {
+    switch ((tag || "Home").toLowerCase()) {
+      case "work":
+      case "office":
+        return "🏢";
+      case "hotel":
+        return "🏨";
+      case "other":
+        return "👥";
+      case "home":
+      default:
+        return "🏠";
+    }
+  };
+
+  // AREA 1: Clicking the amount/left section ("₹333 Total to Pay") opens Payment Page
+  const handleAmountClick = () => {
+    if (!user) {
+      onProceedToCheckout();
+      return;
+    }
+    // If no saved address, trigger address creation first
+    if (!hasSavedAddress || !activeAddress) {
+      setEditingAddr(null);
+      setIsAddModalOpen(true);
+      return;
+    }
+    if (onOpenPaymentPage) {
+      onOpenPaymentPage();
+    } else {
+      onProceedToCheckout(activeAddress);
+    }
+  };
+
+  // AREA 2: Clicking the right Pay button directly opens default PhonePe gateway
+  const handlePayClick = () => {
+    if (!user) {
+      onProceedToCheckout();
+      return;
+    }
+
+    // FLOW — NO SAVED ADDRESS:
+    if (!hasSavedAddress || !activeAddress) {
+      setEditingAddr(null);
+      setIsAddModalOpen(true);
+      return;
+    }
+
+    // FLOW — SAVED ADDRESS:
+    // Direct click on Pay -> Open PhonePe gateway default!
+    setIsPhonePeGatewayOpen(true);
+  };
+
+  // Legacy handler fallback
+  const handleProceedClick = handlePayClick;
+
+  // Handle saving new address from modal
+  const handleSaveAddress = async (addr: Address) => {
+    let updatedList: Address[] = [];
+    if (addr.id) {
+      updatedList = await apiUpdateAddress(addr.id, addr, user?.id);
+    } else {
+      const res = await apiSaveAddress(addr, user?.id);
+      updatedList = res.addresses || [];
+    }
+    setAddresses(updatedList);
+    const matched = (addr.id ? updatedList.find((a) => a.id === addr.id) : updatedList[0]) || addr;
+    setActiveAddress(matched);
+    if (onSelectAddress) onSelectAddress(matched);
+    setIsAddModalOpen(false);
+
+    // Immediately return to checkout with the newly saved address
+    onProceedToCheckout(matched);
+  };
+
+  const handleDeleteAddress = async (id: number) => {
+    try {
+      await apiDeleteAddress(id, user?.id);
+      const updated = addresses.filter((a) => a.id !== id);
+      setAddresses(updated);
+      if (activeAddress?.id === id) {
+        const next = updated[0] || null;
+        setActiveAddress(next);
+        if (onSelectAddress && next) onSelectAddress(next);
+      }
+    } catch (err) {
+      console.error("Delete address failed:", err);
+    }
+  };
+
+  // ─── EMPTY CART STATE ──────────────────────────────────────────────────────────
   if (cartItems.length === 0) {
     return (
-      <div className="max-w-xl mx-auto px-4 py-16 text-center animate-fade-in">
-        <div className="w-24 h-24 mx-auto mb-6 bg-[#F0EEFF] rounded-3xl flex items-center justify-center p-3 shadow-inner">
-          <CartIcon className="w-16 h-16 drop-shadow-md" />
+      <div className="max-w-2xl mx-auto px-4 py-16 sm:py-24 text-center animate-fade-in">
+        <div className="w-24 h-24 sm:w-28 sm:h-28 mx-auto mb-6 bg-[#F0EEFF] rounded-3xl flex items-center justify-center p-4 shadow-inner border border-[#E4E0F5]">
+          <CartIcon className="w-16 h-16 sm:w-20 sm:h-20 text-[#5B21F5] drop-shadow-md" />
         </div>
-        <h2 className="text-2xl font-black text-[#1A1A2E] font-display mb-2">
+        <h1 className="text-2xl sm:text-3xl font-black text-[#1A1A2E] font-display mb-2">
           Your cart is empty
-        </h2>
-        <p className="text-sm text-[#7C6FA0] mb-8 max-w-sm mx-auto">
-          Explore nearby local neighborhood stores and add your daily essentials with superfast 10–15 min delivery.
+        </h1>
+        <p className="text-sm sm:text-base text-[#7C6FA0] mb-8 max-w-md mx-auto leading-relaxed">
+          Explore local neighborhood stores near you and add daily essentials with superfast 10–15 min Mohalla delivery.
         </p>
         <button
           type="button"
           onClick={onContinueShopping}
-          className="inline-flex items-center justify-center gap-2 bg-[#5B21F5] hover:bg-[#4A17D4] text-white font-bold px-8 py-3.5 rounded-2xl shadow-lg shadow-[#5B21F5]/25 transition-all text-sm cursor-pointer"
+          className="inline-flex items-center justify-center gap-2.5 bg-[#5B21F5] hover:bg-[#4A17D4] active:scale-[0.98] text-white font-bold px-8 py-3.5 rounded-2xl shadow-lg shadow-[#5B21F5]/25 transition-all text-sm sm:text-base cursor-pointer"
         >
           <span>🏪</span>
-          <span>Continue Shopping</span>
+          <span>Explore Neighborhood Shops</span>
         </button>
       </div>
     );
   }
 
+  // ─── DEDICATED CART PAGE ───────────────────────────────────────────────────────
   return (
-    <div className="max-w-5xl mx-auto px-4 py-6 animate-fade-in pb-28">
-      {/* Top Header */}
-      <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-        <div>
-          <h1 className="text-2xl font-black text-[#1A1A2E] font-display flex items-center gap-2.5">
-            <CartIcon className="w-7 h-7 drop-shadow-sm" />
-            <span>Shopping Cart</span>
-            <span className="text-xs bg-[#EDE9FE] text-[#5B21F5] px-2.5 py-0.5 rounded-full font-bold">
-              {totalQty} {totalQty === 1 ? "item" : "items"}
-            </span>
-          </h1>
-          <p className="text-xs text-[#7C6FA0] mt-0.5">
-            Review your basket before proceeding to address and checkout
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={onContinueShopping}
-          className="text-xs sm:text-sm font-bold text-[#5B21F5] hover:underline flex items-center gap-1 cursor-pointer"
-        >
-          <span>←</span>
-          <span>Continue Shopping</span>
-        </button>
+    <div className="w-full max-w-6xl mx-auto px-0 sm:px-2 pt-1 sm:pt-4 pb-36 lg:pb-12 animate-fade-in">
+      {/* Page Title */}
+      <div className="flex items-center gap-2.5 mb-2.5 sm:mb-4 px-1 sm:px-0">
+        <h1 className="text-xl sm:text-2xl font-black text-[#1A1A2E] font-display tracking-tight">
+          Shopping Cart
+        </h1>
+        {totalQty > 0 && (
+          <span className="text-xs sm:text-sm font-bold bg-[#EDE9FE] text-[#5B21F5] px-2.5 py-0.5 rounded-full">
+            {totalQty} {totalQty === 1 ? "item" : "items"}
+          </span>
+        )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left: Cart Items by Shop */}
-        <div className="lg:col-span-7 space-y-4">
+      {/* Main Grid: Left Items / Right Bill Summary */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-8 items-start">
+        {/* LEFT: Cart Items Grouped by Shop (lg:col-span-7) */}
+        <div className="lg:col-span-7 space-y-3 sm:space-y-4">
+          {/* ══════════════════════════════════════════════════════
+              STATE B: NO SAVED ADDRESS -> SHOW TOP DELIVERY OPTIONS
+             ══════════════════════════════════════════════════════ */}
+          {!hasSavedAddress && !loadingAddresses && (
+            <div className="w-full bg-white border border-[#E4E0F5] rounded-xl sm:rounded-2xl p-3.5 sm:p-4 shadow-xs">
+              <div className="flex items-center justify-between mb-2.5">
+                <h2 className="text-xs sm:text-sm font-extrabold text-[#1A1A2E] uppercase tracking-wider flex items-center gap-1.5">
+                  <span className="text-emerald-600">⚡</span>
+                  <span>Delivery Options</span>
+                </h2>
+                <span className="text-[10px] sm:text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                  Superfast 10–15 Min Delivery
+                </span>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <div className="p-2 sm:p-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50/60">
+                  <span className="text-base block mb-0.5">⚡</span>
+                  <span className="text-xs font-extrabold text-[#1A1A2E] block">Instant</span>
+                  <span className="text-[10px] text-emerald-700 font-bold block">10–15 mins</span>
+                </div>
+
+                <div className="p-2 sm:p-2.5 rounded-xl border border-[#E4E0F5] bg-white hover:border-emerald-300 transition-all">
+                  <span className="text-base block mb-0.5">⏱️</span>
+                  <span className="text-xs font-bold text-[#1A1A2E] block">Schedule</span>
+                  <span className="text-[10px] text-[#7C6FA0] block">Select slot</span>
+                </div>
+
+                <div className="p-2 sm:p-2.5 rounded-xl border border-[#E4E0F5] bg-white hover:border-emerald-300 transition-all">
+                  <span className="text-base block mb-0.5">🏪</span>
+                  <span className="text-xs font-bold text-[#1A1A2E] block">Self Pickup</span>
+                  <span className="text-[10px] text-[#7C6FA0] block">Choose time</span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Free Delivery Banner with Progress Bar */}
+          <div className="w-full bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl sm:rounded-2xl px-3.5 py-3 sm:px-5 sm:py-3.5 shadow-2xs">
+            <div className="flex items-center justify-between gap-2.5">
+              <div className="flex items-center gap-2 min-w-0 flex-1">
+                <span className="text-base sm:text-lg flex-shrink-0 leading-none">
+                  {amountForFreeDelivery > 0 ? "🛵" : "🎉"}
+                </span>
+                <div className="min-w-0 flex-1">
+                  {amountForFreeDelivery > 0 ? (
+                    <span className="text-[11px] sm:text-xs font-bold text-[#1A1A2E] leading-tight block">
+                      Add <span className="text-[#5B21F5]">₹{amountForFreeDelivery}</span> for <span className="text-[#16A34A]">FREE Delivery</span>
+                    </span>
+                  ) : (
+                    <span className="text-[11px] sm:text-xs font-bold text-[#16A34A] leading-tight block">
+                      FREE Delivery Unlocked!
+                    </span>
+                  )}
+                </div>
+              </div>
+              <span className="text-[10.5px] sm:text-xs font-black text-[#5B21F5] flex-shrink-0 bg-[#EDE9FE] px-2.5 py-1 rounded-full leading-normal">
+                ₹{itemTotal}/₹199
+              </span>
+            </div>
+
+            {/* Progress track */}
+            <div className="w-full bg-[#E8E4F8] h-2 rounded-full overflow-hidden mt-2.5">
+              <div
+                className="h-full bg-gradient-to-r from-[#7C3AED] to-[#5B21F5] rounded-full transition-all duration-300"
+                style={{ width: `${freeDeliveryProgress}%` }}
+              />
+            </div>
+          </div>
+
+          {/* Shop Sections */}
           {Object.entries(byShop).map(([shopName, items]) => (
-            <div
+            <section
               key={shopName}
-              className="bg-white rounded-2xl border border-[#E4E0F5] overflow-hidden shadow-xs"
+              className="bg-white rounded-2xl sm:rounded-3xl border border-[#E4E0F5] overflow-hidden shadow-xs"
             >
               {/* Shop Header */}
-              <div className="bg-[#FAF9FF] px-4 py-3 border-b border-[#E4E0F5] flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-white border border-[#E4E0F5] flex items-center justify-center text-base">
+              <div className="bg-[#FAF9FF] px-3.5 sm:px-5 py-2.5 sm:py-3.5 border-b border-[#E4E0F5] flex items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <div className="w-8 h-8 rounded-xl bg-white border border-[#E4E0F5] flex items-center justify-center text-base flex-shrink-0 shadow-2xs">
                     🏪
                   </div>
-                  <div>
-                    <h2 className="text-sm font-bold text-[#1A1A2E]">{shopName}</h2>
-                    <p className="text-[11px] text-[#7C6FA0]">
-                      Instant Mohalla Delivery · 10–15 mins
+                  <div className="min-w-0 flex-1">
+                    <h2 className="text-xs sm:text-base font-bold text-[#1A1A2E] leading-snug">
+                      {shopName}
+                    </h2>
+                    <p className="text-[10px] text-[#7C6FA0] flex items-center gap-1.5 mt-0.5 leading-none">
+                      <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#16A34A] flex-shrink-0" />
+                      <span>Instant Delivery · 10–15 mins</span>
                     </p>
                   </div>
                 </div>
-                <span className="text-[10px] font-bold bg-[#DCFCE7] text-[#16A34A] px-2 py-0.5 rounded-full">
-                  Fast Dispatch
+
+                <span className="text-[9.5px] sm:text-xs font-bold bg-[#DCFCE7] text-[#15803D] px-2 py-0.5 rounded-full flex-shrink-0 whitespace-nowrap">
+                  ✓ Verified
                 </span>
               </div>
 
-              {/* Items List */}
+              {/* Items in this shop */}
               <div className="divide-y divide-[#F0EEFF]">
                 {items.map((item) => {
-                  const mrp = item.mrp || Math.round(item.price * 1.15);
+                  const { displayName, displayUnit } = getProductDisplay(item);
+                  const validPrice = Math.max(0, Number(item.price) || 0);
+                  const validQty = Math.max(1, Number(item.qty) || 1);
+                  const mrp =
+                    item.mrp && Number(item.mrp) > validPrice
+                      ? Number(item.mrp)
+                      : Math.round(validPrice * 1.15);
+                  const hasSavings = mrp > validPrice;
+                  const itemSavings = hasSavings ? (mrp - validPrice) * validQty : 0;
+
                   return (
-                    <div
+                    <article
                       key={item.name}
-                      className="p-4 flex items-center gap-3.5 hover:bg-[#FAF9FF]/50 transition-colors"
+                      className="p-3 sm:p-4 hover:bg-[#FAF9FF]/60 transition-colors"
                     >
-                      {/* Item Image */}
-                      <div className="w-16 h-16 rounded-xl bg-[#F0EEFF] overflow-hidden flex-shrink-0 relative border border-[#E4E0F5]">
-                        {item.img ? (
-                          <img
-                            src={item.img}
-                            alt={item.name}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center text-2xl">
-                            {item.emoji || "🛍️"}
+                      <div className="flex items-center justify-between gap-2.5 sm:gap-4">
+                        {/* Image & Product Info */}
+                        <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
+                          <div className="w-13 h-13 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-[#F8F7FF] overflow-hidden flex-shrink-0 relative border border-[#E4E0F5] p-1 flex items-center justify-center">
+                            {item.img ? (
+                              <img
+                                src={item.img}
+                                alt={item.name}
+                                className="w-full h-full object-contain"
+                                loading="lazy"
+                              />
+                            ) : (
+                              <span className="text-2xl sm:text-3xl">{item.emoji || "🛍️"}</span>
+                            )}
                           </div>
-                        )}
-                      </div>
 
-                      {/* Item Info */}
-                      <div className="flex-1 min-w-0">
-                        <h3 className="text-sm font-bold text-[#1A1A2E] truncate">
-                          {item.name}
-                        </h3>
-                        <div className="flex items-center gap-2 mt-1">
-                          <span className="text-sm font-black text-[#1A1A2E]">
-                            ₹{item.price}
-                          </span>
-                          {mrp > item.price && (
-                            <span className="text-xs text-[#94A3B8] line-through">
-                              ₹{mrp}
-                            </span>
-                          )}
-                          {mrp > item.price && (
-                            <span className="text-[10px] font-bold text-[#16A34A] bg-[#DCFCE7] px-1.5 py-0.2 rounded">
-                              Save ₹{mrp - item.price}
-                            </span>
-                          )}
-                        </div>
-                      </div>
+                          <div className="min-w-0 flex-1">
+                            <h3
+                              className="text-xs sm:text-sm font-bold text-[#1A1A2E] leading-snug break-words"
+                              title={item.name}
+                            >
+                              {displayName}
+                            </h3>
 
-                      {/* Stepper (+ / -) */}
-                      <div className="flex items-center gap-2 flex-shrink-0">
-                        <div className="flex items-center bg-[#5B21F5] rounded-xl overflow-hidden shadow-xs">
-                          <button
-                            type="button"
-                            onClick={() => onRemove(item.name)}
-                            className="text-white px-2.5 py-1 hover:bg-[#4A17D4] transition-colors font-bold text-sm cursor-pointer"
-                            title="Decrease quantity"
-                          >
-                            −
-                          </button>
-                          <span className="text-white font-bold text-xs px-2 min-w-[20px] text-center">
-                            {item.qty}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onAdd({
-                                name: item.name,
-                                price: item.price,
-                                shop: item.shop,
-                                emoji: item.emoji,
-                                img: item.img,
-                                mrp: item.mrp,
-                              })
-                            }
-                            className="text-white px-2.5 py-1 hover:bg-[#4A17D4] transition-colors font-bold text-sm cursor-pointer"
-                            title="Increase quantity"
-                          >
-                            +
-                          </button>
+                            {displayUnit ? (
+                              <div className="mt-0.5">
+                                <span className="inline-flex items-center text-[10px] sm:text-xs font-semibold text-[#5B21F5] bg-[#EDE9FE] px-1.5 py-0.2 rounded">
+                                  {displayUnit}
+                                </span>
+                              </div>
+                            ) : null}
+
+                            <div className="flex items-baseline gap-1.5 mt-1">
+                              <span className="text-xs sm:text-sm font-extrabold text-[#1A1A2E]">
+                                ₹{validPrice}
+                              </span>
+                              {hasSavings && (
+                                <span className="text-[10px] sm:text-xs text-[#9E93BE] line-through">
+                                  ₹{mrp}
+                                </span>
+                              )}
+                            </div>
+                          </div>
                         </div>
-                        <div className="text-sm font-black text-[#1A1A2E] min-w-[50px] text-right">
-                          ₹{item.price * item.qty}
+
+                        {/* Quantity Stepper & Subtotal */}
+                        <div className="flex flex-col items-end gap-1 flex-shrink-0">
+                          <div className="flex items-center border border-[#D4CEF2] rounded-xl bg-white shadow-2xs overflow-hidden">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (validQty === 1) onRemove(item.name);
+                                else onUpdateQty(item.name, validQty - 1);
+                              }}
+                              className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center text-[#5B21F5] hover:bg-[#F0EEFF] font-bold text-sm transition-colors cursor-pointer"
+                              aria-label="Decrease quantity"
+                            >
+                              −
+                            </button>
+                            <span className="w-6 sm:w-8 text-center text-xs sm:text-sm font-extrabold text-[#1A1A2E]">
+                              {validQty}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => onUpdateQty(item.name, validQty + 1)}
+                              className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center text-[#5B21F5] hover:bg-[#F0EEFF] font-bold text-sm transition-colors cursor-pointer"
+                              aria-label="Increase quantity"
+                            >
+                              +
+                            </button>
+                          </div>
+
+                          <span className="text-xs font-extrabold text-[#1A1A2E]">
+                            ₹{validPrice * validQty}
+                          </span>
                         </div>
                       </div>
-                    </div>
+                    </article>
                   );
                 })}
               </div>
-            </div>
+            </section>
           ))}
-
-          {/* Delivery Note */}
-          <div className="bg-[#EFF6FF] border border-[#BFDBFE] rounded-2xl p-4 flex items-center gap-3">
-            <span className="text-xl">🛵</span>
-            <div className="text-xs text-[#1E40AF]">
-              <span className="font-bold">Free Delivery on orders above ₹199!</span>
-              {itemTotal < 199 && (
-                <span className="block text-[#3B82F6] mt-0.5">
-                  Add ₹{199 - itemTotal} more items to get free delivery.
-                </span>
-              )}
-            </div>
-          </div>
         </div>
 
-        {/* Right: Bill Summary & Checkout Button */}
-        <div className="lg:col-span-5 space-y-4">
-          <div className="bg-white rounded-2xl border border-[#E4E0F5] p-5 shadow-xs space-y-4">
-            <h2 className="text-sm font-bold text-[#1A1A2E] uppercase tracking-wider">
-              Price Details
+        {/* RIGHT: Bill Summary & Desktop Delivery Section (lg:col-span-5) */}
+        <aside className="lg:col-span-5 space-y-4">
+          {/* ══════════════════════════════════════════════════════
+              STATE A: COMPACT DELIVERING TO HOME (DESKTOP)
+             ══════════════════════════════════════════════════════ */}
+          {hasSavedAddress && activeAddress && (
+            <div className="bg-white rounded-2xl border border-[#E4E0F5] p-4 shadow-xs">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="text-base text-emerald-600 flex-shrink-0">
+                    {getTagEmoji(activeAddress.tag)}
+                  </span>
+                  <div className="min-w-0">
+                    <span className="text-xs sm:text-sm font-extrabold text-[#1A1A2E] truncate block">
+                      Delivering to {activeAddress.tag || "Home"}
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setIsSelectModalOpen(true)}
+                  className="text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100/80 px-3 py-1 rounded-xl transition-all cursor-pointer shadow-xs active:scale-[0.97] flex-shrink-0"
+                >
+                  Change
+                </button>
+              </div>
+
+              <p className="text-xs text-[#4A4560] font-medium mt-2 leading-relaxed">
+                {[
+                  activeAddress.complete_address || activeAddress.house,
+                  activeAddress.street,
+                  activeAddress.area,
+                  activeAddress.city,
+                  activeAddress.pincode,
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
+              </p>
+            </div>
+          )}
+
+          {/* Bill Details Box */}
+          <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E4E0F5] p-4 sm:p-6 shadow-xs space-y-4">
+            <h2 className="text-xs sm:text-sm font-bold text-[#1A1A2E] uppercase tracking-wider flex items-center gap-2">
+              <span>🧾</span>
+              <span>Bill Details</span>
             </h2>
 
             <div className="space-y-2.5 text-xs sm:text-sm">
-              <div className="flex justify-between text-[#7C6FA0]">
-                <span>Items Subtotal ({totalQty} items)</span>
+              <div className="flex justify-between text-[#524B66]">
+                <span>Items Subtotal</span>
                 <span className="font-semibold text-[#1A1A2E]">₹{itemTotal}</span>
               </div>
-              <div className="flex justify-between text-[#7C6FA0]">
-                <span>Delivery Partner Fee</span>
+
+              <div className="flex justify-between text-[#524B66]">
+                <div className="flex items-center gap-1">
+                  <span>Delivery Partner Fee</span>
+                  {deliveryFee === 0 && (
+                    <span className="text-[10px] text-[#16A34A] font-bold bg-[#DCFCE7] px-1.5 py-0.2 rounded">
+                      OFFER
+                    </span>
+                  )}
+                </div>
                 {deliveryFee === 0 ? (
                   <span className="font-bold text-[#16A34A]">FREE</span>
                 ) : (
                   <span className="font-semibold text-[#1A1A2E]">₹{deliveryFee}</span>
                 )}
               </div>
-              <div className="flex justify-between text-[#7C6FA0]">
+
+              <div className="flex justify-between text-[#524B66]">
                 <span>Packaging & Safe Bag</span>
                 <span className="font-semibold text-[#1A1A2E]">₹{packagingFee}</span>
               </div>
-              <div className="flex justify-between text-[#7C6FA0]">
+
+              <div className="flex justify-between text-[#524B66]">
                 <span>Platform Support Fee</span>
                 <span className="font-semibold text-[#1A1A2E]">₹{platformFee}</span>
               </div>
 
               {savings > 0 && (
-                <div className="flex justify-between text-[#16A34A] font-bold bg-[#DCFCE7]/60 p-2 rounded-xl">
+                <div className="flex justify-between text-[#15803D] font-bold bg-[#DCFCE7]/70 p-2.5 rounded-xl text-xs sm:text-sm">
                   <span>Total Discount Savings</span>
                   <span>-₹{savings}</span>
                 </div>
@@ -256,37 +603,176 @@ export default function CartPage({
               <div className="h-px bg-[#E4E0F5] my-2" />
 
               <div className="flex justify-between items-center text-base sm:text-lg font-black text-[#1A1A2E] font-display">
-                <span>Total Amount</span>
-                <span className="text-[#5B21F5]">₹{totalPayable}</span>
+                <span>To Pay</span>
+                <span className="text-emerald-700 font-black">₹{totalPayable}</span>
               </div>
             </div>
 
-            {/* CTA Button: Proceed to Checkout ONLY */}
+            {/* Desktop Proceed Button */}
+            <div className="hidden lg:flex flex-col gap-2 pt-1">
+              <button
+                type="button"
+                onClick={handleProceedClick}
+                className="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-extrabold py-3.5 sm:py-4 px-4 rounded-xl sm:rounded-2xl shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2.5 transition-all cursor-pointer text-sm sm:text-base font-display active:scale-[0.98]"
+              >
+                <span>{user ? "Proceed to Checkout" : "Login to Proceed"}</span>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2.5}
+                  className="w-4 h-4 sm:w-5 sm:h-5"
+                >
+                  <path d="M5 12h14M12 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+
+              <p className="text-[11px] text-[#7C6FA0] text-center">
+                {user
+                  ? hasSavedAddress
+                    ? "Proceed to review delivery slot and payment method"
+                    : "Add your delivery address to proceed"
+                  : "Login via mobile or email OTP to confirm your order"}
+              </p>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      {/* ══════════════════════════════════════════════════════
+          MOBILE STICKY ACTION BAR (With Compact Address in State A)
+         ══════════════════════════════════════════════════════ */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E4E0F5] px-4 py-3 shadow-lg shadow-black/10 transition-all pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="max-w-md mx-auto">
+          {/* Mobile Address Strip (Shown in State A) */}
+          {hasSavedAddress && activeAddress && (
+            <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[#E4E0F5]/70 text-xs">
+              <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                <span className="text-sm text-emerald-600 flex-shrink-0">
+                  {getTagEmoji(activeAddress.tag)}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <span className="font-extrabold text-[#1A1A2E] leading-none block">
+                    Delivering to {activeAddress.tag || "Home"}
+                  </span>
+                  <p className="text-[10px] text-[#7C6FA0] truncate mt-0.5 leading-none">
+                    {[
+                      activeAddress.complete_address || activeAddress.house,
+                      activeAddress.area,
+                      activeAddress.city,
+                    ]
+                      .filter(Boolean)
+                      .join(", ")}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsSelectModalOpen(true)}
+                className="text-[11px] font-extrabold text-emerald-700 bg-emerald-50 hover:bg-emerald-100/80 px-2.5 py-1 rounded-lg flex-shrink-0 cursor-pointer shadow-2xs"
+              >
+                Change
+              </button>
+            </div>
+          )}
+
+          {/* Action Row */}
+          <div className="flex items-center justify-between gap-3">
+            {/* AREA 1: Amount section on the LEFT. Clicking opens Payment Page */}
+            <div
+              onClick={handleAmountClick}
+              className="cursor-pointer hover:opacity-90 active:scale-[0.98] transition-all group"
+              title="Click to inspect or change payment method"
+            >
+              <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider flex items-center gap-1">
+                <span>Total to Pay</span>
+                <span className="text-[10px] text-emerald-700 font-extrabold bg-emerald-50 px-1.5 py-0.5 rounded group-hover:bg-emerald-100">
+                  {selectedPaymentMethod === "cod" ? "COD" : (selectedPaymentMethod || "COD").toUpperCase()} ▾
+                </span>
+              </div>
+              <div className="text-lg font-black text-[#1A1A2E] font-display flex items-baseline gap-1.5">
+                <span>₹{totalPayable}</span>
+                {savings > 0 && (
+                  <span className="text-[10px] font-bold text-[#15803D]">
+                    (Saved ₹{savings})
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* AREA 2: Action button on the RIGHT. Clicking Pay uses PhonePe default gateway */}
             <button
               type="button"
-              onClick={onProceedToCheckout}
-              className="w-full bg-[#5B21F5] hover:bg-[#4A17D4] text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-[#5B21F5]/25 flex items-center justify-center gap-2 transition-all cursor-pointer text-sm"
+              onClick={handlePayClick}
+              className="flex-1 max-w-[220px] bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-extrabold py-3 px-4 rounded-xl shadow-md shadow-emerald-600/30 flex items-center justify-center gap-1.5 transition-all cursor-pointer text-sm font-display active:scale-[0.98]"
             >
-              <span>Proceed to Checkout</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-4 h-4">
-                <path d="M5 12h14M12 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              <span>
+                {!user
+                  ? "Login to Proceed"
+                  : `Pay ₹${totalPayable} →`}
+              </span>
             </button>
-
-            <p className="text-[11px] text-[#7C6FA0] text-center">
-              Next step: Select or add your delivery address
-            </p>
-          </div>
-
-          <div className="bg-[#FAF9FF] border border-[#E4E0F5] rounded-2xl p-4 flex items-center gap-3 text-xs text-[#524B66]">
-            <span className="text-lg">🛡️</span>
-            <div>
-              <span className="font-bold block text-[#1A1A2E]">100% Genuine Local Products</span>
-              Directly sourced from trusted verified merchants in your Mohalla.
-            </div>
           </div>
         </div>
       </div>
+
+      {/* Select Address Modal (Change Address Flow) */}
+      <SelectAddressModal
+        isOpen={isSelectModalOpen}
+        onClose={() => setIsSelectModalOpen(false)}
+        addresses={addresses}
+        selectedAddressId={activeAddress?.id}
+        onSelectAddress={(addr) => {
+          setActiveAddress(addr);
+          if (onSelectAddress) onSelectAddress(addr);
+          setIsSelectModalOpen(false);
+        }}
+        onAddNewAddress={() => {
+          setEditingAddr(null);
+          setIsSelectModalOpen(false);
+          setIsAddModalOpen(true);
+        }}
+        onEditAddress={(addr) => {
+          setEditingAddr(addr);
+          setIsSelectModalOpen(false);
+          setIsAddModalOpen(true);
+        }}
+        onDeleteAddress={handleDeleteAddress}
+      />
+
+      {/* Add Address Modal (Google Map + Address Form Flow) */}
+      <AddAddressModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        user={user}
+        editingAddress={editingAddr}
+        onSaveAddress={handleSaveAddress}
+      />
+
+      {/* PhonePe Payment Gateway Modal */}
+      {activeAddress && (
+        <PhonePeGatewayModal
+          isOpen={isPhonePeGatewayOpen}
+          onClose={() => setIsPhonePeGatewayOpen(false)}
+          amount={totalPayable}
+          cartItems={cartItems}
+          user={user}
+          selectedAddress={activeAddress}
+          onChangePaymentMethod={() => {
+            setIsPhonePeGatewayOpen(false);
+            handleAmountClick();
+          }}
+          onSuccess={(order, orderId, orderNumber) => {
+            setIsPhonePeGatewayOpen(false);
+            if (onPaymentSuccess) {
+              onPaymentSuccess(order, orderId, orderNumber);
+            } else if (onProceedToPay) {
+              onProceedToPay(activeAddress, "upi");
+            }
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -64,7 +64,7 @@ export default function Header({
     <header className="app-header">
       {/* TOP ROW: Logo & Location on Left, Search Bar in Middle on Desktop, Cart & Login on Right */}
       <div className="header-top-row">
-        {/* LEFT: Logo + Delivery Location Pill */}
+        {/* LEFT: Logo/Back + Delivery Location Pill OR Cart Title */}
         <div className="header-left-col">
           {view === "home" ? (
             <div className="header-brand-wrap">
@@ -82,22 +82,26 @@ export default function Header({
             <button
               onClick={onBack}
               className="header-back-btn"
+              title="Return to previous page"
             >
               ← Back
             </button>
           )}
 
-          {/* LOCATION PILL DIRECTLY NEXT TO LOGO */}
-          <HeaderLocation
-            isLocating={isLocating}
-            deliveryTime={deliveryTime}
-            deliveryAddress={deliveryAddress}
-            onRequestLocation={onRequestLocation}
-          />
+          {/* Top navbar left: Location pill on browsing views, clean Back button on cart/checkout/payment */}
+          {view === "cart" || view === "checkout" || view === "payment" ? null : (
+            /* LOCATION PILL: Rendered on Home, Shop, Categories, Search, etc. */
+            <HeaderLocation
+              isLocating={isLocating}
+              deliveryTime={deliveryTime}
+              deliveryAddress={deliveryAddress}
+              onRequestLocation={onRequestLocation}
+            />
+          )}
         </div>
 
-        {/* DESKTOP SEARCH BAR: In middle on screens sm and above (hidden on account page) */}
-        {view !== "account" ? (
+        {/* DESKTOP SEARCH BAR: Hidden on account, cart, and checkout flows */}
+        {view !== "account" && view !== "cart" && view !== "checkout" && view !== "payment" ? (
           <div className="header-search-desktop">
             <HeaderSearchBar
               searchInputRef={searchInputRef}
@@ -110,7 +114,7 @@ export default function Header({
           <div className="header-search-desktop-empty" />
         )}
 
-        {/* RIGHT: Cart icon + Login / Profile */}
+        {/* RIGHT: Cart icon (hidden on cart page) + Login / Profile */}
         <HeaderActions
           cartCount={cartCount}
           onCartClick={onCartClick}
@@ -121,8 +125,8 @@ export default function Header({
         />
       </div>
 
-      {/* MOBILE ROW 2: Search Bar Full Width underneath Logo and Cart/Login */}
-      {view !== "account" && (
+      {/* MOBILE ROW 2: Search Bar Full Width (Hidden on account, cart, and checkout flows) */}
+      {view !== "account" && view !== "cart" && view !== "checkout" && view !== "payment" && (
         <div className="header-search-mobile">
           <HeaderSearchBar
             searchInputRef={searchInputRef}

@@ -50,6 +50,7 @@ export default function ProductCard({
                   emoji: product.emoji,
                   img: product.img,
                   mrp: product.mrp,
+                  unit: product.qty,
                 })
               }
               className="btn-product-add"
@@ -73,6 +74,8 @@ export default function ProductCard({
                     shop: product.shop,
                     emoji: product.emoji,
                     img: product.img,
+                    mrp: product.mrp,
+                    unit: product.qty,
                   })
                 }
                 className="btn-stepper"
