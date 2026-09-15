@@ -9,6 +9,7 @@ html {
   font-family: var(--font-body);
   -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
+  letter-spacing: -0.012em;
 }
 
 body {
@@ -17,11 +18,16 @@ body {
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   overflow-x: hidden;
 }
 
 .font-display {
   font-family: var(--font-display);
+}
+
+button, input, optgroup, select, textarea {
+  font-family: inherit;
 }
 
 .font-mono-data {

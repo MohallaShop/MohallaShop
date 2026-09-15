@@ -22,6 +22,7 @@ type CartPageProps = {
   onUpdateQty: (name: string, qty: number) => void;
   onProceedToCheckout: (address?: Address) => void;
   onContinueShopping: () => void;
+  onBack?: () => void;
   onPaymentSuccess?: (order: OrderRecord, orderId: number, orderNumber: string) => void;
 };
 
@@ -65,6 +66,7 @@ export default function CartPage({
   onUpdateQty,
   onProceedToCheckout,
   onContinueShopping,
+  onBack,
   onPaymentSuccess,
 }: CartPageProps) {
   // Address State
@@ -267,7 +269,32 @@ export default function CartPage({
   // ─── EMPTY CART STATE ──────────────────────────────────────────────────────────
   if (cartItems.length === 0) {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-16 sm:py-24 text-center animate-fade-in">
+      <div className="max-w-2xl mx-auto px-4 py-16 sm:py-24 text-center animate-fade-in relative">
+        {onBack && (
+          <div className="text-left mb-4">
+            <button
+              type="button"
+              onClick={onBack}
+              aria-label="Go Back"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white hover:bg-[#F0EEFF] text-[#5B21F5] inline-flex items-center justify-center font-bold text-sm transition-all cursor-pointer shadow-2xs border border-[#E4E0F5] active:scale-95"
+              title="Go back"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.5}
+                className="w-4 h-4"
+              >
+                <path
+                  d="M15 19l-7-7 7-7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
+        )}
         <div className="w-24 h-24 sm:w-28 sm:h-28 mx-auto mb-6 bg-[#F0EEFF] rounded-3xl flex items-center justify-center p-4 shadow-inner border border-[#E4E0F5]">
           <CartIcon className="w-16 h-16 sm:w-20 sm:h-20 text-[#5B21F5] drop-shadow-md" />
         </div>
@@ -292,58 +319,47 @@ export default function CartPage({
   // ─── DEDICATED CART PAGE ───────────────────────────────────────────────────────
   return (
     <div className="w-full max-w-6xl mx-auto px-0 sm:px-2 pt-1 sm:pt-4 pb-36 lg:pb-12 animate-fade-in">
-      {/* Page Title */}
-      <div className="flex items-center gap-2.5 mb-2.5 sm:mb-4 px-1 sm:px-0">
-        <h1 className="text-xl sm:text-2xl font-black text-[#1A1A2E] font-display tracking-tight">
-          Shopping Cart
-        </h1>
-        {totalQty > 0 && (
-          <span className="text-xs sm:text-sm font-bold bg-[#EDE9FE] text-[#5B21F5] px-2.5 py-0.5 rounded-full">
-            {totalQty} {totalQty === 1 ? "item" : "items"}
-          </span>
+      {/* Page Title & Compact Back Action */}
+      <div className="flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-4 px-1 sm:px-0">
+        {onBack && (
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label="Go Back"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white hover:bg-[#F0EEFF] text-[#5B21F5] flex items-center justify-center font-bold text-sm transition-all cursor-pointer shadow-2xs border border-[#E4E0F5] flex-shrink-0 active:scale-95"
+            title="Go back"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2.5}
+              className="w-4 h-4"
+            >
+              <path
+                d="M15 19l-7-7 7-7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
         )}
+        <div className="flex items-center gap-2 min-w-0">
+          <h1 className="text-xl sm:text-2xl font-black text-[#1A1A2E] font-display tracking-tight truncate">
+            Cart
+          </h1>
+          {totalQty > 0 && (
+            <span className="text-xs sm:text-sm font-bold bg-[#EDE9FE] text-[#5B21F5] px-2.5 py-0.5 rounded-full flex-shrink-0">
+              {totalQty} {totalQty === 1 ? "item" : "items"}
+            </span>
+          )}
+        </div>
       </div>
 
       {/* Main Grid: Left Items / Right Bill Summary */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-8 items-start">
         {/* LEFT: Cart Items Grouped by Shop (lg:col-span-7) */}
         <div className="lg:col-span-7 space-y-3 sm:space-y-4">
-          {/* ══════════════════════════════════════════════════════
-              STATE B: NO SAVED ADDRESS -> SHOW TOP DELIVERY OPTIONS
-             ══════════════════════════════════════════════════════ */}
-          {!hasSavedAddress && !loadingAddresses && (
-            <div className="w-full bg-white border border-[#E4E0F5] rounded-xl sm:rounded-2xl p-3.5 sm:p-4 shadow-xs">
-              <div className="flex items-center justify-between mb-2.5">
-                <h2 className="text-xs sm:text-sm font-extrabold text-[#1A1A2E] uppercase tracking-wider flex items-center gap-1.5">
-                  <span className="text-emerald-600">⚡</span>
-                  <span>Delivery Options</span>
-                </h2>
-                <span className="text-[10px] sm:text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                  Superfast 10–15 Min Delivery
-                </span>
-              </div>
-
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="p-2 sm:p-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50/60">
-                  <span className="text-base block mb-0.5">⚡</span>
-                  <span className="text-xs font-extrabold text-[#1A1A2E] block">Instant</span>
-                  <span className="text-[10px] text-emerald-700 font-bold block">10–15 mins</span>
-                </div>
-
-                <div className="p-2 sm:p-2.5 rounded-xl border border-[#E4E0F5] bg-white hover:border-emerald-300 transition-all">
-                  <span className="text-base block mb-0.5">⏱️</span>
-                  <span className="text-xs font-bold text-[#1A1A2E] block">Schedule</span>
-                  <span className="text-[10px] text-[#7C6FA0] block">Select slot</span>
-                </div>
-
-                <div className="p-2 sm:p-2.5 rounded-xl border border-[#E4E0F5] bg-white hover:border-emerald-300 transition-all">
-                  <span className="text-base block mb-0.5">🏪</span>
-                  <span className="text-xs font-bold text-[#1A1A2E] block">Self Pickup</span>
-                  <span className="text-[10px] text-[#7C6FA0] block">Choose time</span>
-                </div>
-              </div>
-            </div>
-          )}
 
           {/* Free Delivery Banner with Progress Bar */}
           <div className="w-full bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl sm:rounded-2xl px-3.5 py-3 sm:px-5 sm:py-3.5 shadow-2xs">
@@ -512,13 +528,13 @@ export default function CartPage({
         {/* RIGHT: Bill Summary (lg:col-span-5) */}
         <aside className="lg:col-span-5 space-y-4">
           {/* Bill Details Box */}
-          <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E4E0F5] p-4 sm:p-6 shadow-xs space-y-4">
+          <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E4E0F5] p-3.5 pb-2.5 sm:p-6 shadow-xs flex flex-col gap-2.5 sm:gap-4">
             <h2 className="text-xs sm:text-sm font-bold text-[#1A1A2E] uppercase tracking-wider flex items-center gap-2">
               <span>🧾</span>
               <span>Bill Details</span>
             </h2>
 
-            <div className="space-y-2.5 text-xs sm:text-sm">
+            <div className="space-y-2 sm:space-y-2.5 text-xs sm:text-sm">
               <div className="flex justify-between text-[#524B66]">
                 <span>Items Subtotal</span>
                 <span className="font-semibold text-[#1A1A2E]">₹{itemTotal}</span>

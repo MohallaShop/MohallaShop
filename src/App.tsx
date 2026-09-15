@@ -36,6 +36,8 @@ import {
   ShopCards as HomeShopCards,
 } from "@/components/HomeSections";
 import AppCartBar from "@/components/CartBar";
+import DesktopCartDrawer from "@/components/DesktopCartDrawer";
+import { flyItemToCart } from "@/lib/cartAnimation";
 import { BottomNavBar } from "@/components/BottomNavBar";
 import TopProgressBar from "@/components/TopProgressBar";
 import {
@@ -1322,9 +1324,9 @@ function HeroBanner() {
         {/* Left Side: Headline, Subtext, Action Buttons & Features */}
         <div className="hero-content-col">
           <h1 className="hero-main-heading">
-            Apne Mohalle Ki Dukan.
+            <span className="whitespace-nowrap">Apne Mohalle Ki Dukan.</span>
             <br />
-            Ab Apne <span className="hero-brand-highlight">Mobile Per.</span>
+            <span className="whitespace-nowrap">Ab Apne <span className="hero-brand-highlight">Mobile Per.</span></span>
           </h1>
 
           <p className="hero-subtext-para">
@@ -4611,6 +4613,7 @@ export default function App() {
   const [deliveryTime, setDeliveryTime] = useState<string>("8 minutes");
   const [isLocating, setIsLocating] = useState<boolean>(false);
   const [showLocationModal, setShowLocationModal] = useState<boolean>(false);
+  const [isDesktopCartDrawerOpen, setIsDesktopCartDrawerOpen] = useState<boolean>(false);
 
   const fetchAddressFromCoords = useCallback(
     async (lat: number, lon: number, isInteractive = false) => {
@@ -4631,7 +4634,7 @@ export default function App() {
         setIsLocating(false);
       }
     },
-    [],
+    [setDeliveryAddress],
   );
 
   const requestLocation = useCallback(
@@ -4682,7 +4685,7 @@ export default function App() {
   }, [requestLocation]);
 
   const addToCart = useCallback(
-    (item: Omit<CartItem, "qty">) => {
+    (item: Omit<CartItem, "qty">, sourceEvent?: React.MouseEvent | HTMLElement | DOMRect) => {
       if (!item || !item.name) return;
 
       // Extract unit from item name if not explicitly provided
@@ -4707,6 +4710,7 @@ export default function App() {
         weight: itemUnit || undefined,
       };
 
+      // 1. Update real cart state immediately (Cart State Rule)
       setCartItems((prev) => {
         const existing = prev.find((i) => i.name === cleanItem.name);
         if (existing)
@@ -4718,6 +4722,9 @@ export default function App() {
         return [...prev, { ...cleanItem, qty: 1 }];
       });
       apiAddToCart(cleanItem, user?.id || null, 1).catch(console.error);
+
+      // 2. Trigger non-blocking GPU flying item animation
+      flyItemToCart(sourceEvent, cleanItem);
     },
     [user],
   );
@@ -4903,6 +4910,7 @@ export default function App() {
         setSelectedPaymentMethod(options.paymentMethod);
       }
 
+      setIsDesktopCartDrawerOpen(false);
       try {
         window.history.pushState({ view: newView, ...options }, "", path);
       } catch { }
@@ -5307,7 +5315,14 @@ export default function App() {
             goHome();
           }
         }}
-        onCartClick={goCart}
+        onHomeClick={goHome}
+        onCartClick={() => {
+          if (isMobile) {
+            goCart();
+          } else {
+            setIsDesktopCartDrawerOpen(true);
+          }
+        }}
         cartCount={totalItems}
         user={user}
         onSignIn={goLogin}
@@ -5449,6 +5464,10 @@ export default function App() {
                     else navigateTo("checkout");
                   }}
                   onContinueShopping={() => navigateTo("home")}
+                  onBack={() => {
+                    if (activeShop) setView("shop");
+                    else goHome();
+                  }}
                 />
               )}
 
@@ -5511,6 +5530,14 @@ export default function App() {
                     setCompletedOrderId(orderId);
                     setCompletedOrderRecord(order);
                     navigateTo("order-confirmation", { orderId, order });
+                  }}
+                  onContinueShopping={() => {
+                    setCartItems([]);
+                    try {
+                      localStorage.removeItem("mohallamart.cart");
+                    } catch { }
+                    apiClearCart(user?.id || 1).catch(console.error);
+                    navigateTo("home");
                   }}
                 />
               )}

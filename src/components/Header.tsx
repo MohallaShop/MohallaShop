@@ -11,6 +11,7 @@ const LOGO_STYLE: React.CSSProperties = {
 
 type HeaderProps = {
   onBack?: () => void;
+  onHomeClick?: () => void;
   onCartClick: () => void;
   view: View;
   cartCount: number;
@@ -32,6 +33,7 @@ type HeaderProps = {
 
 export default function Header({
   onBack,
+  onHomeClick,
   onCartClick,
   view,
   cartCount,
@@ -64,7 +66,7 @@ export default function Header({
     <header className="app-header">
       {/* TOP ROW: Logo & Location on Left, Search Bar in Middle on Desktop, Cart & Login on Right */}
       <div className="header-top-row">
-        {/* LEFT: Logo/Back + Delivery Location Pill OR Cart Title */}
+        {/* LEFT: Logo/Back + Delivery Location Pill OR Cart/Payment Header */}
         <div className="header-left-col">
           {view === "home" ? (
             <div className="header-brand-wrap">
@@ -78,6 +80,35 @@ export default function Header({
                 MohallaMart
               </span>
             </div>
+          ) : view === "cart" || view === "payment" ? (
+            /* CART & PAYMENT COMPACT HOME + LOCATION HEADER (Reference Screenshot 1) */
+            <div className="header-cart-nav-location">
+              <button
+                type="button"
+                onClick={onHomeClick || onBack}
+                className="header-home-btn"
+                title="Go to Home"
+                aria-label="Home"
+              >
+                <span className="header-home-icon">🏠</span>
+                <span className="header-home-text">Home</span>
+              </button>
+
+              <span className="header-nav-divider" aria-hidden="true">|</span>
+
+              <button
+                type="button"
+                onClick={onRequestLocation}
+                className="header-nav-location-btn"
+                title="Change delivery location"
+                aria-label="Change delivery location"
+              >
+                <span className="header-nav-location-text">
+                  {isLocating ? "Detecting live location..." : deliveryAddress}
+                </span>
+                <span className="header-nav-location-arrow">▾</span>
+              </button>
+            </div>
           ) : (
             <button
               onClick={onBack}
@@ -88,7 +119,7 @@ export default function Header({
             </button>
           )}
 
-          {/* Top navbar left: Location pill on browsing views, clean Back button on cart/checkout/payment */}
+          {/* Top navbar left: Location pill on browsing views, clean Back button on other views */}
           {view === "cart" || view === "checkout" || view === "payment" ? null : (
             /* LOCATION PILL: Rendered on Home, Shop, Categories, Search, etc. */
             <HeaderLocation

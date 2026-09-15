@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { OrderRecord } from "@/types";
 import { apiFetchOrderDetails } from "@/lib/api";
 import OrderInvoiceGenerator from "./OrderInvoiceGenerator";
+import PaymentConfirmation from "./PaymentConfirmation";
 
 type OrderConfirmationPageProps = {
   orderId: number | string;
@@ -24,6 +25,7 @@ export default function OrderConfirmationPage({
   const [loading, setLoading] = useState(!initialOrder);
   const [error, setError] = useState("");
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
+  const [showReceiptModal, setShowReceiptModal] = useState(false);
 
   useEffect(() => {
     async function load() {
@@ -188,6 +190,14 @@ export default function OrderConfirmationPage({
           >
             <span>📋</span>
             <span>View Order Details</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowReceiptModal(true)}
+            className="flex-1 min-w-[140px] bg-[#FAF9FF] border border-[#E4E0F5] hover:bg-[#F0EEFF] text-[#5B21F5] font-bold py-3 px-4 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer transition-all shadow-xs"
+          >
+            <span>🧾</span>
+            <span>Thermal Receipt</span>
           </button>
           <button
             type="button"
@@ -408,6 +418,15 @@ export default function OrderConfirmationPage({
         <OrderInvoiceGenerator
           order={order}
           onClose={() => setShowInvoiceModal(false)}
+        />
+      )}
+
+      {/* Animated Thermal Receipt Modal */}
+      {showReceiptModal && order && (
+        <PaymentConfirmation
+          order={order}
+          onViewOrder={() => setShowReceiptModal(false)}
+          onContinueShopping={onBackHome}
         />
       )}
     </div>
