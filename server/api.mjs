@@ -462,8 +462,25 @@ const server = createServer(async (request, response) => {
       }
 
       const cleanLandmark = a.landmark?.replace(/\[Map:\s*[^\]]+\]/, "").trim() || a.landmark || "";
-      const compAddr = a.complete_address || [a.house, a.street].filter(Boolean).join(", ");
-      const formAddr = a.formatted_address || [compAddr, a.area, a.city, a.state, a.pincode].filter(Boolean).join(", ");
+      const compAddr = (a.complete_address || a.house || a.street || "").trim();
+
+      // Clean deduplicated parts
+      const addrTokens = [
+        compAddr,
+        a.street && a.street !== compAddr ? a.street : null,
+        a.area && a.area !== a.street && a.area !== compAddr ? a.area : null,
+        a.city,
+        a.state,
+        a.pincode,
+      ].filter(Boolean);
+
+      const uniqueTokens = [];
+      for (const t of addrTokens.join(", ").replace(/,(\s*,)+/g, ", ").split(",").map((s) => s.trim()).filter(Boolean)) {
+        if (!uniqueTokens.some((u) => u.toLowerCase() === t.toLowerCase())) {
+          uniqueTokens.push(t);
+        }
+      }
+      const formAddr = a.formatted_address ? cleanDuplicateTokens(a.formatted_address) : uniqueTokens.join(", ");
 
       return {
         ...a,
@@ -479,6 +496,19 @@ const server = createServer(async (request, response) => {
         latitude: lat,
         longitude: lon,
       };
+    }
+
+    function cleanDuplicateTokens(text) {
+      if (!text) return "";
+      const raw = text.replace(/,(\s*,)+/g, ", ").trim();
+      const parts = raw.split(",").map((p) => p.trim()).filter(Boolean);
+      const unique = [];
+      for (const p of parts) {
+        if (!unique.some((u) => u.toLowerCase() === p.toLowerCase())) {
+          unique.push(p);
+        }
+      }
+      return unique.join(", ");
     }
 
     if (url.pathname === "/api/addresses") {

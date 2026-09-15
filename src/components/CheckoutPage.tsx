@@ -1,12 +1,13 @@
 import { useState, useEffect, useRef } from "react";
 import type { CartItem, User, Address, OrderRecord } from "@/types";
+import type { PaymentMethod } from "@/lib/payment";
 import {
   apiFetchAddresses,
   apiSaveAddress,
   apiUpdateAddress,
   apiDeleteAddress,
 } from "@/lib/api";
-import { findNearbySavedAddress } from "@/lib/location";
+import { findNearbySavedAddress, formatAddressDisplay } from "@/lib/location";
 import DeliveryOptionsSelector, { DeliverySelection } from "./DeliveryOptionsSelector";
 import { SelectAddressModal } from "./SelectAddressModal";
 import { AddAddressModal } from "./AddAddressModal";
@@ -16,6 +17,8 @@ type CheckoutPageProps = {
   cartItems: CartItem[];
   user: User | null;
   initialAddress?: Address | null;
+  selectedPaymentMethod?: PaymentMethod;
+  onSelectPaymentMethod?: (method: PaymentMethod) => void;
   onBackToCart: () => void;
   onProceedToPayment: (selectedAddress: Address, deliverySelection?: DeliverySelection, defaultGateway?: "phonepe" | "upi" | "cod") => void;
   onOpenPaymentMethodPage?: (selectedAddress: Address, deliverySelection?: DeliverySelection) => void;
@@ -26,6 +29,8 @@ export default function CheckoutPage({
   cartItems,
   user,
   initialAddress,
+  selectedPaymentMethod = "upi",
+  onSelectPaymentMethod,
   onBackToCart,
   onProceedToPayment,
   onOpenPaymentMethodPage,
@@ -193,14 +198,18 @@ export default function CheckoutPage({
     }
   };
 
-  // RIGHT side Pay button click handler -> opens PhonePe payment gateway
+  // RIGHT side Pay button click handler -> opens PhonePe payment gateway or proceeds with selected method
   const handlePayClick = () => {
     const addr = isPickup ? pickupAddress : selectedAddress;
     if (!addr) {
       setIsSelectModalOpen(true);
       return;
     }
-    setIsPhonePeGatewayOpen(true);
+    if (selectedPaymentMethod === "cod") {
+      onProceedToPayment(addr, delivery, "cod");
+    } else {
+      setIsPhonePeGatewayOpen(true);
+    }
   };
 
   // Legacy fallback
@@ -259,7 +268,7 @@ export default function CheckoutPage({
               {/* Header: "Delivering to [Home]" + [Change] Button */}
               <div className="flex items-center justify-between gap-2 mb-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-base text-emerald-600 flex-shrink-0">
+                  <span className="text-base text-[#5B21F5] flex-shrink-0">
                     {getTagEmoji(selectedAddress?.tag)}
                   </span>
                   <div className="min-w-0">
@@ -268,7 +277,7 @@ export default function CheckoutPage({
                     </h2>
                   </div>
                   {autoDetectedNotice && (
-                    <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-full flex-shrink-0">
+                    <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold text-[#5B21F5] bg-[#EDE9FE] px-2 py-0.5 rounded-full flex-shrink-0">
                       <span>●</span> {autoDetectedNotice}
                     </span>
                   )}
@@ -278,7 +287,7 @@ export default function CheckoutPage({
                 <button
                   type="button"
                   onClick={() => setIsSelectModalOpen(true)}
-                  className="text-xs sm:text-sm font-extrabold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100/80 px-3.5 py-1.5 rounded-xl transition-all cursor-pointer shadow-xs active:scale-[0.97] flex-shrink-0"
+                  className="text-xs sm:text-sm font-extrabold text-[#5B21F5] hover:text-[#4A17D4] bg-[#F4F1FF] hover:bg-[#EDE9FE] border border-[#E4E0F5] px-3.5 py-1.5 rounded-xl transition-all cursor-pointer shadow-xs active:scale-[0.97] flex-shrink-0"
                 >
                   Change
                 </button>
@@ -287,7 +296,7 @@ export default function CheckoutPage({
               {/* Saved Address Details */}
               {loadingAddresses ? (
                 <div className="py-4 text-center text-xs text-[#7C6FA0] flex items-center justify-center gap-2">
-                  <div className="w-4 h-4 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
+                  <div className="w-4 h-4 border-2 border-[#5B21F5] border-t-transparent rounded-full animate-spin" />
                   <span>Loading saved address...</span>
                 </div>
               ) : selectedAddress ? (
@@ -304,15 +313,7 @@ export default function CheckoutPage({
 
                   {/* Complete Address */}
                   <p className="text-xs text-[#4A4560] leading-relaxed font-medium">
-                    {[
-                      selectedAddress.complete_address || selectedAddress.house,
-                      selectedAddress.street,
-                      selectedAddress.area,
-                      selectedAddress.city,
-                      selectedAddress.pincode,
-                    ]
-                      .filter(Boolean)
-                      .join(", ")}
+                    {formatAddressDisplay(selectedAddress)}
                   </p>
 
                   {/* Contact Number */}
@@ -326,7 +327,7 @@ export default function CheckoutPage({
                   {/* Mobile Auto-detection Notice */}
                   {autoDetectedNotice && (
                     <div className="sm:hidden pt-1">
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-md">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#5B21F5] bg-[#EDE9FE] px-2 py-0.5 rounded-md">
                         <span>📍</span> {autoDetectedNotice}
                       </span>
                     </div>
@@ -347,7 +348,7 @@ export default function CheckoutPage({
                       setEditingAddr(null);
                       setIsAddModalOpen(true);
                     }}
-                    className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md transition-all cursor-pointer inline-flex items-center gap-1.5 active:scale-[0.98]"
+                    className="px-4 py-2 bg-[#5B21F5] hover:bg-[#4A17D4] text-white font-bold text-xs rounded-xl shadow-md transition-all cursor-pointer inline-flex items-center gap-1.5 active:scale-[0.98]"
                   >
                     <span>+</span>
                     <span>Add New Address</span>
@@ -434,12 +435,12 @@ export default function CheckoutPage({
 
               <div className="flex justify-between items-center text-base sm:text-lg font-black text-[#1A1A2E]">
                 <span>Order Total</span>
-                <span className="text-emerald-700 font-extrabold">₹{totalPayable}</span>
+                <span className="text-[#5B21F5] font-extrabold">₹{totalPayable}</span>
               </div>
             </div>
 
             <div className="pt-1 text-[11px] text-[#7C6FA0] text-center flex items-center justify-center gap-1.5 bg-[#F0EEFF]/60 p-2 rounded-xl border border-[#E4E0F5]/70">
-              <span className="text-emerald-700 font-bold">🔒 100% Safe Payment:</span>
+              <span className="text-[#5B21F5] font-bold">🔒 100% Safe Payment:</span>
               <span>Tap Pay for PhonePe or tap amount to choose COD / Cards</span>
             </div>
           </div>
@@ -451,37 +452,52 @@ export default function CheckoutPage({
          ══════════════════════════════════════════════════════ */}
       <div className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E4E0F5] px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">
-          {/* LEFT: Amount to be paid - Clicking opens Payment Page */}
+          {/* LEFT: Amount to be paid + Recommended Gateway Icon (Tappable to change) */}
           <div
             onClick={handleAmountClick}
             className="cursor-pointer hover:opacity-90 active:scale-[0.98] transition-all group select-none min-w-0"
-            title="Click to view and choose payment methods (COD, UPI, Cards, Net Banking)"
+            title="Click to change payment method (PhonePe, COD, Cards, Net Banking)"
           >
-            <div className="text-[10px] sm:text-xs font-bold text-[#7C6FA0] uppercase tracking-wider flex items-center gap-1">
-              <span>Total to Pay</span>
-              <span className="text-[10px] text-emerald-700 font-extrabold bg-emerald-50 px-1.5 py-0.5 rounded group-hover:bg-emerald-100 flex items-center gap-0.5">
-                <span>Payment Options</span>
-                <span className="text-[9px]">▾</span>
-              </span>
+            <div className="text-[10px] sm:text-xs font-bold text-[#7C6FA0] uppercase tracking-wider">
+              Total to Pay
             </div>
-            <div className="text-lg sm:text-xl font-black text-[#1A1A2E] font-display flex items-baseline gap-1.5 truncate">
-              <span>₹{totalPayable}</span>
-              {savings > 0 && (
-                <span className="text-[10px] sm:text-xs font-bold text-emerald-700">
-                  (Saved ₹{savings})
-                </span>
-              )}
+            <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+              <span className="text-xl sm:text-2xl font-black text-[#1A1A2E] font-display leading-none">
+                ₹{totalPayable}
+              </span>
+
+              {/* Recommended Payment Gateway Icon Badge (Customer can tap to change) */}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleAmountClick();
+                }}
+                className="inline-flex items-center gap-1 px-2 py-0.5 sm:py-1 rounded-xl bg-[#F4F1FF] hover:bg-[#EDE9FE] border border-[#E4E0F5] transition-all cursor-pointer group/btn active:scale-95 shadow-2xs"
+                title="Tap to change payment method"
+              >
+                {selectedPaymentMethod === "cod" ? (
+                  <span className="text-sm">💵</span>
+                ) : selectedPaymentMethod === "card" ? (
+                  <span className="text-sm">💳</span>
+                ) : (
+                  <span className="w-6 h-6 rounded-full bg-[#5f259f] text-white flex items-center justify-center text-xs font-black shadow-xs flex-shrink-0">
+                    पे
+                  </span>
+                )}
+                <span className="text-[10px] text-gray-500 group-hover/btn:text-[#5B21F5] font-bold">▾</span>
+              </button>
             </div>
           </div>
 
-          {/* RIGHT: Pay Button - Clicking directly opens default PhonePe gateway */}
+          {/* RIGHT: Pay Button - Clicking directly opens default PhonePe gateway or confirms COD */}
           <button
             type="button"
             onClick={handlePayClick}
             disabled={!isPickup && !selectedAddress}
-            className="flex-1 max-w-[200px] sm:max-w-[240px] bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 disabled:opacity-50 text-white font-extrabold py-3.5 px-4 sm:px-6 rounded-xl sm:rounded-2xl shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition-all cursor-pointer text-sm sm:text-base font-display active:scale-[0.98]"
+            className="flex-1 max-w-[180px] sm:max-w-[220px] bg-[#5B21F5] hover:bg-[#4A17D4] active:bg-[#3B11B8] disabled:opacity-50 text-white font-extrabold py-3.5 px-4 sm:px-6 rounded-xl sm:rounded-2xl shadow-lg shadow-[#5B21F5]/25 flex items-center justify-center gap-2 transition-all cursor-pointer text-sm sm:text-base font-display active:scale-[0.98]"
           >
-            <span>Pay ₹{totalPayable}</span>
+            <span>Pay</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-4 h-4 sm:w-5 sm:h-5">
               <path d="M5 12h14M12 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
             </svg>

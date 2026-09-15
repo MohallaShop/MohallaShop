@@ -113,6 +113,131 @@
   color: #4A17D4;
 }
 
+/* CART & PAYMENT PAGE HEADER: [ Home icon ] Home | [ Current Location ... ] [ ▼ ] */
+.header-cart-nav-location {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  max-width: 100%;
+  flex: 1;
+}
+
+@media (min-width: 640px) {
+  .header-cart-nav-location {
+    gap: 0.5rem;
+    flex: initial;
+    max-width: 480px;
+  }
+}
+
+.header-home-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0.25rem 0.35rem;
+  border-radius: 0.5rem;
+  transition: all 150ms ease-in-out;
+  flex-shrink: 0;
+  color: #1A1A2E;
+}
+
+.header-home-btn:hover {
+  background-color: #F0EEFF;
+  color: #5B21F5;
+}
+
+.header-home-icon {
+  font-size: 0.95rem;
+  line-height: 1;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.header-home-text {
+  font-family: var(--font-display, inherit);
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: inherit;
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 640px) {
+  .header-home-text {
+    font-size: 0.95rem;
+  }
+}
+
+.header-nav-divider {
+  color: #D4CEF2;
+  font-weight: 300;
+  font-size: 0.9rem;
+  user-select: none;
+  flex-shrink: 0;
+  margin: 0 0.05rem;
+}
+
+.header-nav-location-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0.25rem 0.4rem;
+  border-radius: 0.5rem;
+  transition: all 150ms ease-in-out;
+  min-width: 0;
+  max-width: 100%;
+  flex: 1;
+  text-align: left;
+}
+
+.header-nav-location-btn:hover {
+  background-color: #F5F4FF;
+}
+
+.header-nav-location-text {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #524B66;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  flex: 1;
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 640px) {
+  .header-nav-location-text {
+    font-size: 0.875rem;
+    color: #4A4458;
+  }
+}
+
+.header-nav-location-btn:hover .header-nav-location-text {
+  color: #1A1A2E;
+}
+
+.header-nav-location-arrow {
+  color: #524B66;
+  font-size: 0.85rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  line-height: 1;
+  transition: transform 150ms;
+}
+
+.header-nav-location-btn:hover .header-nav-location-arrow {
+  color: #5B21F5;
+  transform: translateY(1px);
+}
+
 /* LOCATION PILL */
 .header-location-btn {
   display: flex;

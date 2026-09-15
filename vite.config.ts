@@ -21,15 +21,20 @@ export default defineConfig(({ mode }) => {
   // .figma/make/deploy-preview passes `--mode development` for cached-preview builds.
   const emitSourcemaps = mode === "development";
 
-  const certFile = path.resolve(__dirname, ".cert/localhost.pem");
-  const keyFile = path.resolve(__dirname, ".cert/localhost-key.pem");
+  const rootDir = import.meta.dirname || path.resolve(".");
+  const certFile = path.resolve(rootDir, ".cert/localhost.pem");
+  const keyFile = path.resolve(rootDir, ".cert/localhost-key.pem");
   const hasHttpsCerts = fs.existsSync(certFile) && fs.existsSync(keyFile);
-  const httpsConfig = hasHttpsCerts
+  const useHttps = (process.env.HTTPS === "true" || !!process.env.FIGMA_DEV_SERVER_HOST) && hasHttpsCerts;
+  const httpsConfig = useHttps
     ? {
         cert: fs.readFileSync(certFile),
         key: fs.readFileSync(keyFile),
       }
     : undefined;
+
+  const defaultPort = 8444;
+  const serverPort = parseInt(process.env.PORT || String(defaultPort), 10);
 
   return {
     base: process.env.FIGMA_PUBLIC_URL
@@ -49,13 +54,13 @@ export default defineConfig(({ mode }) => {
     ],
     resolve: {
       alias: {
-        "@": path.resolve(__dirname, "./src"),
+        "@": path.resolve(rootDir, "./src"),
       },
     },
     server: {
-      host: process.env.FIGMA_DEV_SERVER_HOST || "0.0.0.0",
-      port: parseInt(process.env.PORT || "8444"),
-      strictPort: true,
+      host: process.env.FIGMA_DEV_SERVER_HOST || "localhost",
+      port: serverPort,
+      strictPort: false,
       watch: { ignored: ["**/.figma/**"] },
       https: httpsConfig,
       proxy: {
@@ -66,8 +71,8 @@ export default defineConfig(({ mode }) => {
       },
     },
     preview: {
-      host: process.env.FIGMA_DEV_SERVER_HOST || "0.0.0.0",
-      port: parseInt(process.env.PORT || "8444"),
+      host: process.env.FIGMA_DEV_SERVER_HOST || "localhost",
+      port: serverPort,
       https: httpsConfig,
     },
   };

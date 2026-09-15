@@ -109,93 +109,20 @@ export default function SearchPage({
 
   return (
     <div className="min-h-[85vh] animate-in fade-in duration-200 pb-20">
-      {/* FILTER & CATEGORY TABS BAR */}
-      <div className="bg-white rounded-2xl border border-[#E4E0F5] p-3 sm:p-4 shadow-xs mb-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onBack}
-              className="flex items-center gap-1 text-xs sm:text-sm font-bold text-[#5B21F5] hover:text-[#4A17D4] bg-[#F0EEFF] px-2.5 py-1.5 rounded-xl transition-all flex-shrink-0"
-            >
-              ← Back
-            </button>
-            <div className="text-xs sm:text-sm text-[#1A1A2E] font-bold truncate">
-              {cleanQuery ? (
-                <span>
-                  Results for <span className="text-[#5B21F5]">"{query}"</span>{" "}
-                  <span className="text-[#7C6FA0] font-medium text-xs">({totalResults} items)</span>
-                </span>
-              ) : (
-                <span className="text-[#7C6FA0] font-semibold text-xs sm:text-sm">
-                  Search MohallaMart ({totalResults} items available)
-                </span>
-              )}
-            </div>
-          </div>
-
-          {/* TAB FILTER BUTTONS */}
-          <div className="flex items-center gap-2 overflow-x-auto text-xs" style={{ scrollbarWidth: "none" }}>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab("all");
-                setSelectedCategory(null);
-              }}
-              className={`px-3 py-1.5 rounded-xl font-bold transition-all whitespace-nowrap ${
-                activeTab === "all" && !selectedCategory
-                  ? "bg-[#5B21F5] text-white shadow-xs"
-                  : "bg-[#F5F3FF] text-[#5B21F5] hover:bg-[#EDE9FE]"
-              }`}
-            >
-              ✨ All ({totalResults})
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("categories")}
-              className={`px-3 py-1.5 rounded-xl font-bold transition-all whitespace-nowrap ${
-                activeTab === "categories"
-                  ? "bg-[#5B21F5] text-white shadow-xs"
-                  : "bg-[#F5F3FF] text-[#5B21F5] hover:bg-[#EDE9FE]"
-              }`}
-            >
-              🏷️ By Categories ({matchedCategories.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("shops")}
-              className={`px-3 py-1.5 rounded-xl font-bold transition-all whitespace-nowrap ${
-                activeTab === "shops"
-                  ? "bg-[#5B21F5] text-white shadow-xs"
-                  : "bg-[#F5F3FF] text-[#5B21F5] hover:bg-[#EDE9FE]"
-              }`}
-            >
-              🏪 By Shops ({matchedShops.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("products")}
-              className={`px-3 py-1.5 rounded-xl font-bold transition-all whitespace-nowrap ${
-                activeTab === "products"
-                  ? "bg-[#5B21F5] text-white shadow-xs"
-                  : "bg-[#F5F3FF] text-[#5B21F5] hover:bg-[#EDE9FE]"
-              }`}
-            >
-              📦 By Products ({matchedProducts.length})
-            </button>
-            {selectedCategory && (
-              <button
-                type="button"
-                onClick={() => setSelectedCategory(null)}
-                className="px-2.5 py-1.5 rounded-xl font-bold text-xs bg-red-50 text-red-600 hover:bg-red-100 transition-all flex items-center gap-1 whitespace-nowrap"
-              >
-                <span>Filter: {selectedCategory}</span>
-                <span>✕</span>
-              </button>
-            )}
-          </div>
+      {/* Selected Category Pill (if active) */}
+      {selectedCategory && (
+        <div className="mb-3.5 flex items-center gap-2">
+          <span className="text-xs text-[#7C6FA0] font-medium">Filtered by:</span>
+          <button
+            type="button"
+            onClick={() => setSelectedCategory(null)}
+            className="px-3 py-1 rounded-xl font-bold text-xs bg-[#EDE9FE] text-[#5B21F5] hover:bg-rose-50 hover:text-rose-600 transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
+          >
+            <span>{selectedCategory}</span>
+            <span className="font-black">✕</span>
+          </button>
         </div>
-      </div>
+      )}
 
       {/* WHEN QUERY IS EMPTY: Show Popular Searches + Categories + Featured Shops */}
       {!cleanQuery && !selectedCategory && (
