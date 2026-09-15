@@ -838,4 +838,71 @@ export function findNearbySavedAddress<
   return closest;
 }
 
+/**
+ * Deduplicates repeated address tokens, cleans double commas ",,", and trims parts.
+ * e.g. "Singhal Basti, Bhanu,, Bhanu,, Bhanu" -> "Singhal Basti, Bhanu"
+ */
+export function cleanDuplicateAddressText(text: string): string {
+  if (!text) return "";
+  // Clean double commas and redundant whitespace
+  const normalized = text.replace(/,(\s*,)+/g, ", ").trim();
+  const rawParts = normalized.split(",").map((p) => p.trim()).filter(Boolean);
+
+  const uniqueParts: string[] = [];
+  for (const part of rawParts) {
+    if (!uniqueParts.some((u) => u.toLowerCase() === part.toLowerCase())) {
+      uniqueParts.push(part);
+    }
+  }
+  return uniqueParts.join(", ");
+}
+
+/**
+ * Format any Address object into a clean, human-friendly display string
+ * with ZERO repeated parts, no double commas, and intelligent fallback.
+ */
+export function formatAddressDisplay(addr: any): string {
+  if (!addr) return "";
+
+  const parts: string[] = [];
+
+  const house = (addr.complete_address || addr.house || "").trim();
+  if (house) parts.push(house);
+
+  const street = (addr.street || "").trim();
+  const area = (addr.area || "").trim();
+
+  if (street && area) {
+    if (street.toLowerCase() === area.toLowerCase()) {
+      parts.push(street);
+    } else if (street.toLowerCase().includes(area.toLowerCase())) {
+      parts.push(street);
+    } else if (area.toLowerCase().includes(street.toLowerCase())) {
+      parts.push(area);
+    } else {
+      parts.push(street, area);
+    }
+  } else if (street) {
+    parts.push(street);
+  } else if (area) {
+    parts.push(area);
+  }
+
+  if (addr.city) parts.push(addr.city.trim());
+  if (addr.pincode) parts.push(addr.pincode.trim());
+
+  // Join and clean all parts
+  const rawJoined = parts.join(", ").replace(/,(\s*,)+/g, ", ");
+  const splitParts = rawJoined.split(",").map((s) => s.trim()).filter(Boolean);
+
+  const finalParts: string[] = [];
+  for (const part of splitParts) {
+    if (!finalParts.some((fp) => fp.toLowerCase() === part.toLowerCase())) {
+      finalParts.push(part);
+    }
+  }
+
+  return finalParts.join(", ");
+}
+
 

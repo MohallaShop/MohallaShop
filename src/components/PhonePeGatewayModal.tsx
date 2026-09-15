@@ -53,6 +53,31 @@ export default function PhonePeGatewayModal({
   const seconds = countdown % 60;
   const formattedTime = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 
+  const handleLaunchUpiApp = (app: "phonepe" | "gpay" | "paytm" | "any") => {
+    const pa = "6263266817@axl";
+    const pn = encodeURIComponent("BHANU PRATAP JONWAR");
+    const am = amount;
+    const tn = encodeURIComponent("MohallaMart Order");
+    const baseParams = `pa=${pa}&pn=${pn}&mc=0000&mode=02&purpose=00&am=${am}&cu=INR&tn=${tn}`;
+
+    let url = `upi://pay?${baseParams}`;
+    if (app === "phonepe") {
+      url = `phonepe://pay?${baseParams}`;
+    } else if (app === "gpay") {
+      url = `gpay://upi/pay?${baseParams}`;
+    } else if (app === "paytm") {
+      url = `paytmmp://pay?${baseParams}`;
+    }
+
+    window.location.href = url;
+
+    if (app !== "any") {
+      setTimeout(() => {
+        window.location.href = `upi://pay?${baseParams}`;
+      }, 1000);
+    }
+  };
+
   const handlePayNow = async () => {
     setErrorMsg("");
     setProcessingState("authorizing");
@@ -287,58 +312,99 @@ export default function PhonePeGatewayModal({
               {activeTab === "qr" && (
                 <div className="text-center space-y-3 py-1">
                   <div className="inline-block p-3.5 bg-white rounded-2xl border-2 border-purple-200 shadow-md relative group">
-                    {/* Stylized QR Code Graphic */}
-                    <div className="w-48 h-48 sm:w-52 sm:h-52 bg-gradient-to-br from-purple-50 to-white flex items-center justify-center relative p-2">
-                      <svg viewBox="0 0 160 160" className="w-full h-full">
-                        {/* QR Matrix Elements */}
-                        <rect x="10" y="10" width="40" height="40" rx="6" fill="#1A1A2E" />
-                        <rect x="18" y="18" width="24" height="24" rx="3" fill="white" />
-                        <rect x="22" y="22" width="16" height="16" rx="2" fill="#5F259F" />
-
-                        <rect x="110" y="10" width="40" height="40" rx="6" fill="#1A1A2E" />
-                        <rect x="118" y="18" width="24" height="24" rx="3" fill="white" />
-                        <rect x="122" y="22" width="16" height="16" rx="2" fill="#5F259F" />
-
-                        <rect x="10" y="110" width="40" height="40" rx="6" fill="#1A1A2E" />
-                        <rect x="18" y="118" width="24" height="24" rx="3" fill="white" />
-                        <rect x="22" y="22" width="16" height="16" rx="2" fill="#5F259F" />
-
-                        {/* Pixel dots pattern */}
-                        <rect x="60" y="15" width="10" height="10" fill="#1A1A2E" rx="2" />
-                        <rect x="80" y="15" width="10" height="10" fill="#5F259F" rx="2" />
-                        <rect x="60" y="35" width="10" height="10" fill="#5F259F" rx="2" />
-                        <rect x="80" y="35" width="10" height="10" fill="#1A1A2E" rx="2" />
-                        <rect x="95" y="25" width="10" height="10" fill="#1A1A2E" rx="2" />
-
-                        <rect x="15" y="60" width="10" height="10" fill="#1A1A2E" rx="2" />
-                        <rect x="35" y="60" width="10" height="10" fill="#5F259F" rx="2" />
-                        <rect x="25" y="80" width="10" height="10" fill="#1A1A2E" rx="2" />
-                        <rect x="45" y="75" width="10" height="10" fill="#5F259F" rx="2" />
-
-                        <rect x="110" y="60" width="10" height="10" fill="#5F259F" rx="2" />
-                        <rect x="130" y="65" width="10" height="10" fill="#1A1A2E" rx="2" />
-                        <rect x="115" y="85" width="10" height="10" fill="#1A1A2E" rx="2" />
-                        <rect x="135" y="85" width="10" height="10" fill="#5F259F" rx="2" />
-
-                        <rect x="60" y="115" width="10" height="10" fill="#1A1A2E" rx="2" />
-                        <rect x="80" y="115" width="10" height="10" fill="#5F259F" rx="2" />
-                        <rect x="60" y="135" width="10" height="10" fill="#5F259F" rx="2" />
-                        <rect x="80" y="135" width="10" height="10" fill="#1A1A2E" rx="2" />
-                        <rect x="95" y="125" width="10" height="10" fill="#1A1A2E" rx="2" />
-
-                        {/* Center PhonePe Brand Chip */}
-                        <rect x="62" y="62" width="36" height="36" rx="8" fill="#5F259F" />
-                        <text x="80" y="84" textAnchor="middle" fill="white" fontSize="16" fontWeight="bold">पे</text>
-                      </svg>
+                    {/* PhonePe QR Image Display */}
+                    <div className="w-52 h-auto max-w-[220px] mx-auto flex items-center justify-center p-1">
+                      <img
+                        src="/phonepe-qr.png"
+                        alt="PhonePe Accepted Here QR Code"
+                        className="w-full h-auto rounded-xl object-contain shadow-xs"
+                      />
                     </div>
 
                     {/* Scan Badge */}
-                    <div className="text-[11px] font-bold text-gray-700 mt-1">
+                    <div className="text-[11px] font-bold text-gray-700 mt-2">
                       Scan with PhonePe, GPay, Paytm or any UPI App
+                    </div>
+                    <div className="text-[11px] font-extrabold text-[#5f259f]">
+                      BHANU PRATAP JONWAR
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-center gap-2 text-xs text-gray-500 font-medium">
+                  {/* Direct UPI Apps: Click to open app & auto scan/pay */}
+                  <div className="w-full pt-2">
+                    <div className="flex items-center justify-center gap-2 mb-2">
+                      <div className="h-px bg-purple-200 flex-1" />
+                      <span className="text-[10px] font-extrabold text-[#7C6FA0] uppercase tracking-wider px-1">
+                        Tap to Pay via App
+                      </span>
+                      <div className="h-px bg-purple-200 flex-1" />
+                    </div>
+
+                    <div className="grid grid-cols-4 gap-2 w-full">
+                      {/* 1. PhonePe */}
+                      <button
+                        type="button"
+                        onClick={() => handleLaunchUpiApp("phonepe")}
+                        className="flex flex-col items-center justify-center p-2 rounded-xl border border-[#5f259f]/30 bg-[#5f259f]/5 hover:bg-[#5f259f]/10 active:scale-95 transition-all cursor-pointer shadow-2xs group"
+                        title="Open PhonePe with payment pre-filled"
+                      >
+                        <div className="w-8 h-8 rounded-full bg-[#5f259f] text-white flex items-center justify-center text-sm font-black shadow-xs group-hover:scale-110 transition-transform">
+                          पे
+                        </div>
+                        <span className="text-[10px] font-extrabold text-[#1A1A2E] mt-1">
+                          PhonePe
+                        </span>
+                      </button>
+
+                      {/* 2. Google Pay */}
+                      <button
+                        type="button"
+                        onClick={() => handleLaunchUpiApp("gpay")}
+                        className="flex flex-col items-center justify-center p-2 rounded-xl border border-blue-200 bg-blue-50/50 hover:bg-blue-100/70 active:scale-95 transition-all cursor-pointer shadow-2xs group"
+                        title="Open Google Pay with payment pre-filled"
+                      >
+                        <div className="w-8 h-8 rounded-full bg-white border border-gray-200 flex items-center justify-center text-xs font-black shadow-xs group-hover:scale-110 transition-transform overflow-hidden">
+                          <span className="text-[#4285F4] font-black">G</span>
+                          <span className="text-[#EA4335] font-black">P</span>
+                        </div>
+                        <span className="text-[10px] font-extrabold text-[#1A1A2E] mt-1">
+                          GPay
+                        </span>
+                      </button>
+
+                      {/* 3. Paytm */}
+                      <button
+                        type="button"
+                        onClick={() => handleLaunchUpiApp("paytm")}
+                        className="flex flex-col items-center justify-center p-2 rounded-xl border border-cyan-200 bg-cyan-50/50 hover:bg-cyan-100/70 active:scale-95 transition-all cursor-pointer shadow-2xs group"
+                        title="Open Paytm with payment pre-filled"
+                      >
+                        <div className="w-8 h-8 rounded-full bg-[#002E6E] text-white flex items-center justify-center text-[8px] font-black tracking-tight shadow-xs group-hover:scale-110 transition-transform">
+                          Paytm
+                        </div>
+                        <span className="text-[10px] font-extrabold text-[#1A1A2E] mt-1">
+                          Paytm
+                        </span>
+                      </button>
+
+                      {/* 4. Any UPI App */}
+                      <button
+                        type="button"
+                        onClick={() => handleLaunchUpiApp("any")}
+                        className="flex flex-col items-center justify-center p-2 rounded-xl border border-purple-200 bg-purple-50/50 hover:bg-purple-100/70 active:scale-95 transition-all cursor-pointer shadow-2xs group"
+                        title="Open Any UPI App"
+                      >
+                        <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#5B21F5] to-purple-600 text-white flex items-center justify-center text-sm font-black shadow-xs group-hover:scale-110 transition-transform">
+                          ⚡
+                        </div>
+                        <span className="text-[10px] font-extrabold text-[#1A1A2E] mt-1">
+                          Any UPI
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-center gap-2 text-xs text-gray-500 font-medium pt-1">
                     <span>Session expires in:</span>
                     <span className="font-extrabold text-[#5f259f] bg-purple-50 px-2 py-0.5 rounded-md border border-purple-100">
                       ⏱ {formattedTime}

@@ -36,6 +36,7 @@ import {
   ShopCards as HomeShopCards,
 } from "@/components/HomeSections";
 import AppCartBar from "@/components/CartBar";
+import { BottomNavBar } from "@/components/BottomNavBar";
 import TopProgressBar from "@/components/TopProgressBar";
 import {
   ShopSkeleton,
@@ -3503,7 +3504,7 @@ function LoginPage({
         // If not a reload or expired, clear and remain on initial login screen
         sessionStorage.removeItem("mohallamart_pending_login");
       }
-    } catch {}
+    } catch { }
   }, []);
 
   const sendOtp = async () => {
@@ -3612,7 +3613,7 @@ function LoginPage({
           mobile: targetMobile,
           sentAt: Date.now(),
         }));
-      } catch {}
+      } catch { }
 
       setInfoMsg(`Verification code sent to ${targetEmail}`);
       setStep("otp");
@@ -3696,7 +3697,7 @@ function LoginPage({
         avatar: userMeta.avatar || cachedProfile?.avatar || "",
       };
 
-      try { sessionStorage.removeItem("mohallamart_pending_login"); } catch {}
+      try { sessionStorage.removeItem("mohallamart_pending_login"); } catch { }
       saveStoredProfile(supaUser.id, loggedInUser);
       onLogin(loggedInUser);
     } catch {
@@ -3712,7 +3713,7 @@ function LoginPage({
       <div className="flex items-center gap-3 px-6 py-4 border-b border-[#E4E0F5] bg-white/80 backdrop-blur-sm">
         <button
           onClick={() => {
-            try { sessionStorage.removeItem("mohallamart_pending_login"); } catch {}
+            try { sessionStorage.removeItem("mohallamart_pending_login"); } catch { }
             onBack();
           }}
           className="p-2 rounded-xl hover:bg-[#F0EEFF] transition-colors text-[#7C6FA0]"
@@ -3942,7 +3943,7 @@ function LoginPage({
                     <button
                       type="button"
                       onClick={() => {
-                        try { sessionStorage.removeItem("mohallamart_pending_login"); } catch {}
+                        try { sessionStorage.removeItem("mohallamart_pending_login"); } catch { }
                         setOtp("");
                         setStep("details");
                         setError("");
@@ -4037,7 +4038,7 @@ function RegisterPage({
           sessionStorage.removeItem("mohallamart_pending_reg");
         }
       }
-    } catch {}
+    } catch { }
   }, []);
 
   const validate = () => {
@@ -4094,7 +4095,7 @@ function RegisterPage({
           mobile: mobile.replace(/\D/g, ""),
           sentAt: Date.now(),
         }));
-      } catch {}
+      } catch { }
 
       setInfoMsg(`Verification code sent to ${cleanEmail}`);
       setStep("otp");
@@ -4152,7 +4153,7 @@ function RegisterPage({
       // Update Supabase user metadata and application profiles table
       await supabase.auth.updateUser({
         data: { name: cleanName, mobile: cleanMobile },
-      }).catch(() => {});
+      }).catch(() => { });
 
       try {
         await supabase.from("profiles").upsert({
@@ -4174,7 +4175,7 @@ function RegisterPage({
         email: cleanEmail,
       };
 
-      try { sessionStorage.removeItem("mohallamart_pending_reg"); } catch {}
+      try { sessionStorage.removeItem("mohallamart_pending_reg"); } catch { }
       saveStoredProfile(supaUser.id, loggedInUser);
       onLogin(loggedInUser);
     } catch {
@@ -4189,7 +4190,7 @@ function RegisterPage({
       <div className="flex items-center gap-3 px-6 py-4 border-b border-[#E4E0F5] bg-white/80 backdrop-blur-sm">
         <button
           onClick={() => {
-            try { sessionStorage.removeItem("mohallamart_pending_reg"); } catch {}
+            try { sessionStorage.removeItem("mohallamart_pending_reg"); } catch { }
             onBack();
           }}
           className="p-2 rounded-xl hover:bg-[#F0EEFF] transition-colors text-[#7C6FA0]"
@@ -4471,7 +4472,7 @@ function RegisterPage({
                     <button
                       type="button"
                       onClick={() => {
-                        try { sessionStorage.removeItem("mohallamart_pending_reg"); } catch {}
+                        try { sessionStorage.removeItem("mohallamart_pending_reg"); } catch { }
                         setStep("details");
                       }}
                       className="text-[#7C6FA0] hover:text-[#1A1A2E] underline mt-1"
@@ -4503,57 +4504,7 @@ function RegisterPage({
 
 
 
-// ─── Mobile Bottom Nav ────────────────────────────────────────────────────────
-function MobileBottomNav({
-  view,
-  onHome,
-  onCart,
-  cartCount,
-  onSignIn,
-  user,
-}: {
-  view: View;
-  onHome: () => void;
-  onCart: () => void;
-  cartCount: number;
-  onSignIn: () => void;
-  user: User | null;
-}) {
-  const tabs = [
-    { icon: "home", label: "Home", action: onHome, active: view === "home" },
-    { icon: "shop", label: "Shops", action: onHome, active: false },
-    { icon: "grid", label: "Categories", action: onHome, active: false },
-    { icon: "orders", label: "Orders", action: onHome, active: false },
-  ];
-  return (
-    <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#E4E0F5] flex items-center shadow-lg shadow-black/5">
-      {tabs.map((tab) => (
-        <button
-          key={tab.label}
-          onClick={tab.action}
-          className={`flex-1 flex flex-col items-center py-2 gap-0.5 transition-colors ${tab.active ? "text-[#5B21F5]" : "text-[#7C6FA0]"}`}
-        >
-          <Icon name={tab.icon} />
-          <span className="text-[10px] font-semibold">{tab.label}</span>
-        </button>
-      ))}
-      <button
-        onClick={onCart}
-        className={`flex-1 flex flex-col items-center py-2 gap-0.5 relative transition-colors ${view === "cart" ? "text-[#5B21F5]" : "text-[#7C6FA0]"}`}
-      >
-        <div className="relative">
-          <CartIcon className="w-5 h-5 drop-shadow-sm" />
-          {cartCount > 0 && (
-            <span className="absolute -top-1 -right-1.5 w-4 h-4 bg-[#5B21F5] text-white text-[8px] font-bold rounded-full flex items-center justify-center shadow-sm">
-              {cartCount}
-            </span>
-          )}
-        </div>
-        <span className="text-[10px] font-semibold">Cart</span>
-      </button>
-    </div>
-  );
-}
+
 
 // ─── App ──────────────────────────────────────────────────────────────────────
 export default function App() {
@@ -4583,7 +4534,7 @@ export default function App() {
   const [detailOrderId, setDetailOrderId] = useState<number | string | null>(null);
   const [selectedDeliveryAddress, setSelectedDeliveryAddress] = useState<Address | null>(null);
   const [selectedDeliveryOption, setSelectedDeliveryOption] = useState<DeliverySelection | null>(null);
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethod>("cod");
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethod>("upi");
   const [policyModalOpen, setPolicyModalOpen] = useState(false);
   const [policyModalTab, setPolicyModalTab] = useState<PolicyTab>("terms");
   const [partnerPortalOpen, setPartnerPortalOpen] = useState(false);
@@ -4672,7 +4623,7 @@ export default function App() {
           setDeliveryAddress(cleanAddress);
           try {
             localStorage.setItem("mohallamart.delivery_address", cleanAddress);
-          } catch {}
+          } catch { }
         }
       } catch {
         // Retain existing English address fallback cleanly
@@ -5123,7 +5074,7 @@ export default function App() {
     ) {
       try {
         window.history.replaceState(null, "", window.location.pathname);
-      } catch {}
+      } catch { }
     }
 
     // Restore active Supabase session
@@ -5238,7 +5189,7 @@ export default function App() {
   const goLogin = useCallback(() => {
     try {
       sessionStorage.removeItem("mohallamart_pending_login");
-    } catch {}
+    } catch { }
     setPostLoginView(view);
     setView("login");
   }, [view]);
@@ -5271,7 +5222,7 @@ export default function App() {
         onGoLogin={() => {
           try {
             sessionStorage.removeItem("mohallamart_pending_login");
-          } catch {}
+          } catch { }
           setView("login");
         }}
         onBack={() => {
@@ -5346,6 +5297,12 @@ export default function App() {
             navigateTo("cart");
           } else if (view === "payment") {
             navigateTo("checkout");
+          } else if (view === "account") {
+            if (accountSection !== "menu") {
+              setAccountSection("menu");
+            } else {
+              goHome();
+            }
           } else {
             goHome();
           }
@@ -5369,24 +5326,27 @@ export default function App() {
       />
 
       <main
-        className={`${
-          view === "cart" || view === "checkout" || view === "payment"
+        className={`${view === "cart" || view === "checkout" || view === "payment"
             ? "pt-14 sm:pt-16"
             : view === "account"
-            ? "pt-16 sm:pt-20"
-            : "pt-[98px] sm:pt-16"
-        } transition-all duration-300`}
+              ? "pt-16 sm:pt-20"
+              : "pt-[98px] sm:pt-16"
+          } transition-all duration-300`}
         style={{
           marginLeft: effectiveSidebarWidth,
-          paddingBottom: totalItems > 0 && view !== "cart" && view !== "checkout" && view !== "payment" ? "6rem" : "0",
+          paddingBottom:
+            view === "checkout" || view === "payment"
+              ? "1rem"
+              : totalItems > 0
+              ? "7.5rem"
+              : "4.5rem",
         }}
       >
         <div
-          className={`w-full ${
-            view === "cart" || view === "checkout" || view === "payment"
+          className={`w-full ${view === "cart" || view === "checkout" || view === "payment"
               ? "px-2 sm:px-6 pt-0 sm:pt-1 pb-2 sm:pb-3 space-y-2 sm:space-y-3"
               : "px-3 sm:px-6 pt-1 sm:pt-3 pb-2 sm:pb-3 space-y-3 sm:space-y-5"
-          }`}
+            }`}
         >
           {/* Halfway Fake Layout / Skeleton Screen (Ghost UI) */}
           {navTransition.active && navTransition.phase === "skeleton" ? (
@@ -5497,6 +5457,8 @@ export default function App() {
                   cartItems={cartItems}
                   user={user}
                   initialAddress={selectedDeliveryAddress}
+                  selectedPaymentMethod={selectedPaymentMethod}
+                  onSelectPaymentMethod={setSelectedPaymentMethod}
                   onBackToCart={() => navigateTo("cart")}
                   onProceedToPayment={(addr, deliveryOpt) => {
                     setSelectedDeliveryAddress(addr);
@@ -5668,6 +5630,35 @@ export default function App() {
             onViewCart={goCart}
           />
         )}
+
+      {/* ─── BOTTOM NAVIGATION BAR (Home, Shops, Orders, Wishlist, Profile) ─── */}
+      <BottomNavBar
+        currentView={view}
+        accountSection={accountSection}
+        onNavigateHome={() => {
+          setView("home");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+        onNavigateShops={() => {
+          setView("all-shops");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+        onNavigateOrders={() => {
+          setView("account");
+          setAccountSection("orders");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+        onNavigateWishlist={() => {
+          setView("account");
+          setAccountSection("favourites");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+        onNavigateProfile={() => {
+          setView("account");
+          setAccountSection("menu");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+      />
 
       {/* MODERN LOCATION SELECTOR MODAL */}
       <LocationModal

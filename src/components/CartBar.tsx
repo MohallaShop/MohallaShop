@@ -21,7 +21,7 @@ export default function CartBar({
   const remainingCount = cartItems.length - preview.length;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 p-2 sm:p-4 pointer-events-none pb-[max(0.625rem,env(safe-area-inset-bottom))] transition-all duration-300">
+    <div className="fixed bottom-[56px] sm:bottom-[60px] left-0 right-0 z-40 p-2 sm:p-3 pointer-events-none transition-all duration-300 animate-slide-up">
       <div className="max-w-4xl mx-auto pointer-events-auto">
         <div className="bg-[#5B21F5] text-white rounded-2xl sm:rounded-2xl p-2.5 sm:px-5 sm:py-3.5 shadow-2xl shadow-[#5B21F5]/40 border border-white/15 flex items-center justify-between gap-2.5 sm:gap-4 transition-all">
           {/* Left: Thumbnails + Item count + Price + Summary */}

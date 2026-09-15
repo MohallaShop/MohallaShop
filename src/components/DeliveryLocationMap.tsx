@@ -33,14 +33,14 @@ export const DeliveryLocationMap: React.FC<DeliveryLocationMapProps> = ({
   const debounceTimerRef = useRef<any>(null);
   const isProgrammaticMoveRef = useRef(false);
 
-  // Helper to get Google tile layer URL
+  // Helper to get Google tile layer URL with POIs (hotels, restaurants) hidden
   const getTileUrl = (type: "satellite" | "roadmap") => {
     if (type === "satellite") {
-      // Google Hybrid: Real Satellite Imagery + Streets + Labels
-      return "https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}";
+      // Google Hybrid Satellite Imagery with POIs (hotels, restaurants) disabled
+      return "https://mt{s}.google.com/vt/lyrs=y&apistyle=s.t:3|p.v:off&x={x}&y={y}&z={z}";
     }
-    // Google Roadmap: Clean Street View
-    return "https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}";
+    // Google Roadmap with POIs disabled
+    return "https://mt{s}.google.com/vt/lyrs=m&apistyle=s.t:3|p.v:off&x={x}&y={y}&z={z}";
   };
 
   const initialLat = deliveryLat ?? currentGps?.lat ?? 26.5083;
@@ -225,40 +225,18 @@ export const DeliveryLocationMap: React.FC<DeliveryLocationMapProps> = ({
   return (
     <div className="relative w-full rounded-2xl overflow-hidden border border-[#E4E0F5] shadow-sm bg-[#1A1A2E]">
       {/* Top Floating Controls */}
-      <div className="absolute top-2.5 left-2.5 right-2.5 z-[400] flex items-center justify-between pointer-events-none gap-2">
-        {/* Location Status Badge */}
-        <div className="bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-xl shadow-md border border-[#E4E0F5] text-xs font-bold text-[#1A1A2E] flex items-center gap-1.5 pointer-events-auto max-w-[65%] truncate">
-          <span className="text-emerald-600 flex-shrink-0">📍</span>
-          <span className="truncate">
-            {isDetecting ? "Acquiring GPS location..." : locationTitle || "Move map to set pin"}
-          </span>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex items-center gap-1.5 pointer-events-auto">
-          {/* Satellite Toggle */}
-          <button
-            type="button"
-            onClick={toggleMapType}
-            className="bg-white/95 hover:bg-emerald-50 text-[#1A1A2E] text-xs font-bold px-2.5 py-1.5 rounded-xl shadow-md border border-[#E4E0F5] flex items-center gap-1 transition-all cursor-pointer"
-            title="Toggle between Satellite and Street map"
-          >
-            <span>{mapType === "satellite" ? "🛰️" : "🗺️"}</span>
-            <span className="hidden sm:inline">{mapType === "satellite" ? "Satellite" : "Roads"}</span>
-          </button>
-
-          {/* Current Location Button */}
-          <button
-            type="button"
-            onClick={handleUseCurrentLocation}
-            disabled={isDetecting}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-md flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-60"
-            title="Move map to your live GPS position"
-          >
-            <span>{isDetecting ? "⏳" : "🎯"}</span>
-            <span className="whitespace-nowrap">My Location</span>
-          </button>
-        </div>
+      <div className="absolute top-2.5 right-2.5 z-[400] flex items-center pointer-events-none">
+        {/* Current Location Button */}
+        <button
+          type="button"
+          onClick={handleUseCurrentLocation}
+          disabled={isDetecting}
+          className="pointer-events-auto bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-lg flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-60 active:scale-95"
+          title="Move map to your live GPS position"
+        >
+          <span>{isDetecting ? "⏳" : "🎯"}</span>
+          <span className="whitespace-nowrap font-bold">My Location</span>
+        </button>
       </div>
 
       {/* Map Canvas */}
@@ -276,12 +254,26 @@ export const DeliveryLocationMap: React.FC<DeliveryLocationMapProps> = ({
         </div>
 
         {/* Center Pin Icon */}
-        <div className="relative flex flex-col items-center">
-          <div className="w-9 h-9 bg-emerald-600 border-[3px] border-white rounded-full rounded-br-none -rotate-45 shadow-2xl flex items-center justify-center transition-transform transform -translate-y-1">
-            <div className="w-3 h-3 bg-white rounded-full rotate-45" />
-          </div>
+        <div className="relative flex flex-col items-center -translate-y-5">
+          <svg
+            width="38"
+            height="46"
+            viewBox="0 0 38 46"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="filter drop-shadow-[0_4px_8px_rgba(0,0,0,0.35)]"
+          >
+            <path
+              d="M19 0C8.50659 0 0 8.50659 0 19C0 29.8 19 46 19 46C19 46 38 29.8 38 19C38 8.50659 29.4934 0 19 0Z"
+              fill="#059669"
+              stroke="#FFFFFF"
+              strokeWidth="2.5"
+            />
+            <circle cx="19" cy="18" r="7" fill="#FFFFFF" />
+            <circle cx="19" cy="18" r="3.5" fill="#059669" />
+          </svg>
           {/* Ground Contact Pulse / Shadow */}
-          <div className="w-4 h-1.5 bg-black/40 rounded-full blur-[1px] -mt-0.5" />
+          <div className="w-4 h-1.5 bg-black/40 rounded-full blur-[1px] mt-0.5" />
         </div>
       </div>
 

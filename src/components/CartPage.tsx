@@ -2,7 +2,7 @@ import React, { useMemo, useState, useEffect } from "react";
 import type { CartItem, User, Address, OrderRecord } from "@/types";
 import CartIcon from "./CartIcon";
 import { apiFetchAddresses, apiSaveAddress, apiUpdateAddress, apiDeleteAddress } from "@/lib/api";
-import { findNearbySavedAddress } from "@/lib/location";
+import { findNearbySavedAddress, formatAddressDisplay } from "@/lib/location";
 import { PaymentMethod } from "@/lib/payment";
 import { SelectAddressModal } from "./SelectAddressModal";
 import { AddAddressModal } from "./AddAddressModal";
@@ -247,9 +247,6 @@ export default function CartPage({
     setActiveAddress(matched);
     if (onSelectAddress) onSelectAddress(matched);
     setIsAddModalOpen(false);
-
-    // Immediately return to checkout with the newly saved address
-    onProceedToCheckout(matched);
   };
 
   const handleDeleteAddress = async (id: number) => {
@@ -512,48 +509,8 @@ export default function CartPage({
           ))}
         </div>
 
-        {/* RIGHT: Bill Summary & Desktop Delivery Section (lg:col-span-5) */}
+        {/* RIGHT: Bill Summary (lg:col-span-5) */}
         <aside className="lg:col-span-5 space-y-4">
-          {/* ══════════════════════════════════════════════════════
-              STATE A: COMPACT DELIVERING TO HOME (DESKTOP)
-             ══════════════════════════════════════════════════════ */}
-          {hasSavedAddress && activeAddress && (
-            <div className="bg-white rounded-2xl border border-[#E4E0F5] p-4 shadow-xs">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-base text-emerald-600 flex-shrink-0">
-                    {getTagEmoji(activeAddress.tag)}
-                  </span>
-                  <div className="min-w-0">
-                    <span className="text-xs sm:text-sm font-extrabold text-[#1A1A2E] truncate block">
-                      Delivering to {activeAddress.tag || "Home"}
-                    </span>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setIsSelectModalOpen(true)}
-                  className="text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100/80 px-3 py-1 rounded-xl transition-all cursor-pointer shadow-xs active:scale-[0.97] flex-shrink-0"
-                >
-                  Change
-                </button>
-              </div>
-
-              <p className="text-xs text-[#4A4560] font-medium mt-2 leading-relaxed">
-                {[
-                  activeAddress.complete_address || activeAddress.house,
-                  activeAddress.street,
-                  activeAddress.area,
-                  activeAddress.city,
-                  activeAddress.pincode,
-                ]
-                  .filter(Boolean)
-                  .join(", ")}
-              </p>
-            </div>
-          )}
-
           {/* Bill Details Box */}
           <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E4E0F5] p-4 sm:p-6 shadow-xs space-y-4">
             <h2 className="text-xs sm:text-sm font-bold text-[#1A1A2E] uppercase tracking-wider flex items-center gap-2">
@@ -648,7 +605,7 @@ export default function CartPage({
           {hasSavedAddress && activeAddress && (
             <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[#E4E0F5]/70 text-xs">
               <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                <span className="text-sm text-emerald-600 flex-shrink-0">
+                <span className="text-sm text-[#5B21F5] flex-shrink-0">
                   {getTagEmoji(activeAddress.tag)}
                 </span>
                 <div className="min-w-0 flex-1">
@@ -656,13 +613,7 @@ export default function CartPage({
                     Delivering to {activeAddress.tag || "Home"}
                   </span>
                   <p className="text-[10px] text-[#7C6FA0] truncate mt-0.5 leading-none">
-                    {[
-                      activeAddress.complete_address || activeAddress.house,
-                      activeAddress.area,
-                      activeAddress.city,
-                    ]
-                      .filter(Boolean)
-                      .join(", ")}
+                    {formatAddressDisplay(activeAddress)}
                   </p>
                 </div>
               </div>
@@ -670,7 +621,7 @@ export default function CartPage({
               <button
                 type="button"
                 onClick={() => setIsSelectModalOpen(true)}
-                className="text-[11px] font-extrabold text-emerald-700 bg-emerald-50 hover:bg-emerald-100/80 px-2.5 py-1 rounded-lg flex-shrink-0 cursor-pointer shadow-2xs"
+                className="text-[11px] font-extrabold text-[#5B21F5] bg-[#F4F1FF] hover:bg-[#EDE9FE] px-2.5 py-1 rounded-lg flex-shrink-0 cursor-pointer shadow-2xs border border-[#E4E0F5]"
               >
                 Change
               </button>
@@ -682,35 +633,49 @@ export default function CartPage({
             {/* AREA 1: Amount section on the LEFT. Clicking opens Payment Page */}
             <div
               onClick={handleAmountClick}
-              className="cursor-pointer hover:opacity-90 active:scale-[0.98] transition-all group"
+              className="cursor-pointer hover:opacity-90 active:scale-[0.98] transition-all group min-w-0"
               title="Click to inspect or change payment method"
             >
-              <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider flex items-center gap-1">
-                <span>Total to Pay</span>
-                <span className="text-[10px] text-emerald-700 font-extrabold bg-emerald-50 px-1.5 py-0.5 rounded group-hover:bg-emerald-100">
-                  {selectedPaymentMethod === "cod" ? "COD" : (selectedPaymentMethod || "COD").toUpperCase()} ▾
-                </span>
+              <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider">
+                Total to Pay
               </div>
-              <div className="text-lg font-black text-[#1A1A2E] font-display flex items-baseline gap-1.5">
-                <span>₹{totalPayable}</span>
-                {savings > 0 && (
-                  <span className="text-[10px] font-bold text-[#15803D]">
-                    (Saved ₹{savings})
-                  </span>
-                )}
+              <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                <span className="text-lg sm:text-xl font-black text-[#1A1A2E] font-display leading-none">
+                  ₹{totalPayable}
+                </span>
+
+                {/* Recommended Payment Gateway Button (Customer can tap to change) */}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleAmountClick();
+                  }}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 sm:py-1 rounded-xl bg-[#F4F1FF] hover:bg-[#EDE9FE] border border-[#E4E0F5] transition-all cursor-pointer group/btn active:scale-95 shadow-2xs"
+                  title="Tap to change payment method"
+                >
+                  {selectedPaymentMethod === "cod" ? (
+                    <span className="text-sm">💵</span>
+                  ) : selectedPaymentMethod === "card" ? (
+                    <span className="text-sm">💳</span>
+                  ) : (
+                    <span className="w-6 h-6 rounded-full bg-[#5f259f] text-white flex items-center justify-center text-xs font-black shadow-xs flex-shrink-0">
+                      पे
+                    </span>
+                  )}
+                  <span className="text-[10px] text-gray-500 group-hover/btn:text-[#5B21F5] font-bold">▾</span>
+                </button>
               </div>
             </div>
 
-            {/* AREA 2: Action button on the RIGHT. Clicking Pay uses PhonePe default gateway */}
+            {/* AREA 2: Action button on the RIGHT. Theme-colored Pay button */}
             <button
               type="button"
               onClick={handlePayClick}
-              className="flex-1 max-w-[220px] bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-extrabold py-3 px-4 rounded-xl shadow-md shadow-emerald-600/30 flex items-center justify-center gap-1.5 transition-all cursor-pointer text-sm font-display active:scale-[0.98]"
+              className="flex-1 max-w-[200px] bg-[#5B21F5] hover:bg-[#4A17D4] active:bg-[#3B11B8] text-white font-extrabold py-3 px-6 rounded-xl shadow-md shadow-[#5B21F5]/25 flex items-center justify-center gap-1.5 transition-all cursor-pointer text-sm sm:text-base font-display active:scale-[0.98]"
             >
               <span>
-                {!user
-                  ? "Login to Proceed"
-                  : `Pay ₹${totalPayable} →`}
+                {!user ? "Login to Proceed" : "Pay"}
               </span>
             </button>
           </div>

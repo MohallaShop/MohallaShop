@@ -1,5 +1,6 @@
 import React from "react";
 import type { Address } from "@/types";
+import { formatAddressDisplay } from "@/lib/location";
 
 interface SelectAddressModalProps {
   isOpen: boolean;
@@ -39,22 +40,6 @@ export const SelectAddressModal: React.FC<SelectAddressModalProps> = ({
     }
   };
 
-  const handleShareAddressRequest = () => {
-    const url = window.location.origin;
-    if (navigator.share) {
-      navigator
-        .share({
-          title: "Send delivery address on MohallaMart",
-          text: "Please share your delivery address with me on MohallaMart so I can order for you!",
-          url,
-        })
-        .catch(() => {});
-    } else {
-      navigator.clipboard?.writeText(url);
-      alert("Link copied! You can share this link with friends or family to request their address.");
-    }
-  };
-
   return (
     <div className="fixed inset-0 z-[600] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
       {/* Backdrop */}
@@ -85,28 +70,17 @@ export const SelectAddressModal: React.FC<SelectAddressModalProps> = ({
 
         {/* Scrollable Body */}
         <div className="p-5 overflow-y-auto space-y-4 flex-1">
-          {/* Action Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {/* + Add New Address Button */}
+          {/* Action Row: Full-width Add New Address Button */}
+          <div>
             <button
               type="button"
               onClick={onAddNewAddress}
-              className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 text-emerald-800 font-bold text-xs sm:text-sm rounded-2xl transition-all shadow-xs cursor-pointer active:scale-[0.98]"
+              className="w-full flex items-center justify-center gap-2.5 px-4 py-3.5 bg-[#5B21F5] hover:bg-[#4A17D4] active:scale-[0.98] text-white font-extrabold text-sm rounded-2xl transition-all shadow-md shadow-[#5B21F5]/25 cursor-pointer"
             >
-              <span className="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-sm font-black shadow-xs">
+              <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-base font-black">
                 +
               </span>
               <span>Add new address</span>
-            </button>
-
-            {/* Request Address Button */}
-            <button
-              type="button"
-              onClick={handleShareAddressRequest}
-              className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#F4F1FF] hover:bg-[#EBE6FD] border border-[#E4E0F5] text-[#5B21F5] font-bold text-xs sm:text-sm rounded-2xl transition-all shadow-xs cursor-pointer active:scale-[0.98]"
-            >
-              <span className="text-base">✉️</span>
-              <span className="truncate">Request address from someone else</span>
             </button>
           </div>
 
@@ -131,7 +105,7 @@ export const SelectAddressModal: React.FC<SelectAddressModalProps> = ({
                 <button
                   type="button"
                   onClick={onAddNewAddress}
-                  className="mt-4 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md transition-all cursor-pointer inline-flex items-center gap-2"
+                  className="mt-4 px-5 py-2.5 bg-[#5B21F5] hover:bg-[#4A17D4] text-white font-bold text-xs rounded-xl shadow-md transition-all cursor-pointer inline-flex items-center gap-2"
                 >
                   <span>+</span>
                   <span>Add Your First Address</span>
@@ -142,15 +116,7 @@ export const SelectAddressModal: React.FC<SelectAddressModalProps> = ({
                 {addresses.map((addr) => {
                   const isSelected = selectedAddressId === addr.id;
                   const displayTag = addr.tag || "Home";
-                  const fullAddress = [
-                    addr.complete_address || addr.house,
-                    addr.street,
-                    addr.area,
-                    addr.city,
-                    addr.pincode,
-                  ]
-                    .filter(Boolean)
-                    .join(", ");
+                  const fullAddress = formatAddressDisplay(addr);
 
                   return (
                     <div
@@ -158,8 +124,8 @@ export const SelectAddressModal: React.FC<SelectAddressModalProps> = ({
                       onClick={() => onSelectAddress(addr)}
                       className={`relative p-3.5 sm:p-4 rounded-2xl border-2 transition-all cursor-pointer text-left ${
                         isSelected
-                          ? "border-emerald-500 bg-emerald-50/40 shadow-sm"
-                          : "border-[#E4E0F5] bg-white hover:border-emerald-300 hover:bg-[#FAF9FF]"
+                          ? "border-[#5B21F5] bg-[#FAF9FF] shadow-sm"
+                          : "border-[#E4E0F5] bg-white hover:border-[#5B21F5]/40 hover:bg-[#FAF9FF]"
                       }`}
                     >
                       {/* Top Bar: Tag & Actions */}
@@ -170,7 +136,7 @@ export const SelectAddressModal: React.FC<SelectAddressModalProps> = ({
                             {displayTag}
                           </span>
                           {isSelected && (
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
+                            <span className="px-2 py-0.5 rounded-full bg-[#5B21F5] text-white text-[10px] font-extrabold uppercase tracking-wider">
                               Delivering Here
                             </span>
                           )}
@@ -225,7 +191,7 @@ export const SelectAddressModal: React.FC<SelectAddressModalProps> = ({
 
                         {/* GPS Coordinates Badge if available */}
                         {(addr.latitude || addr.longitude) && (
-                          <span className="inline-flex items-center gap-1 text-[10px] text-emerald-700 font-bold bg-emerald-100/60 px-2 py-0.5 rounded-md">
+                          <span className="inline-flex items-center gap-1 text-[10px] text-[#5B21F5] font-bold bg-[#EDE9FE] px-2 py-0.5 rounded-md">
                             <span>🛰️</span>
                             <span>GPS Pin Set</span>
                           </span>

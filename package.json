@@ -4,7 +4,8 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/dev.mjs",
+    "dev:frontend": "vite",
     "db:init": "node server/database.mjs",
     "backend": "node server/api.mjs",
     "build": "vite build",
