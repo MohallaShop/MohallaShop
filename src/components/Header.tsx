@@ -101,8 +101,8 @@ export default function Header({
                 MohallaMart
               </span>
             </div>
-          ) : view === "cart" || view === "checkout" || view === "payment" ? (
-            /* CART, CHECKOUT & PAYMENT COMPACT HOME + LOCATION HEADER WITH BACK ON LEFT */
+          ) : view === "cart" || view === "payment" ? (
+            /* CART & PAYMENT COMPACT HOME + LOCATION HEADER WITH BACK ON LEFT */
             <div className="header-cart-nav-location flex items-center gap-1 sm:gap-1.5">
               {onBack && (
                 <button
@@ -165,7 +165,7 @@ export default function Header({
           )}
 
           {/* Top navbar left: Location pill on browsing views, clean Back button on other views */}
-          {view === "cart" || view === "checkout" || view === "payment" ? null : (
+          {view === "cart" || view === "payment" ? null : (
             /* LOCATION PILL: Rendered on Home, Shop, Categories, Search, etc. */
             <HeaderLocation
               isLocating={isLocating}
@@ -177,7 +177,7 @@ export default function Header({
         </div>
 
         {/* DESKTOP SEARCH BAR: Hidden on account, cart, and checkout flows */}
-        {view !== "account" && view !== "cart" && view !== "checkout" && view !== "payment" ? (
+        {view !== "account" && view !== "cart" && view !== "payment" ? (
           <div className="header-search-desktop">
             <HeaderSearchBar
               searchInputRef={searchInputRef}
@@ -201,8 +201,8 @@ export default function Header({
         />
       </div>
 
-      {/* MOBILE ROW 2: Search Bar Full Width (Hidden on account, cart, and checkout flows) */}
-      {view !== "account" && view !== "cart" && view !== "checkout" && view !== "payment" && (
+      {/* MOBILE ROW 2: Search Bar Full Width (Hidden on account, cart, and payment flows) */}
+      {view !== "account" && view !== "cart" && view !== "payment" && (
         <div className="header-search-mobile">
           <HeaderSearchBar
             searchInputRef={searchInputRef}

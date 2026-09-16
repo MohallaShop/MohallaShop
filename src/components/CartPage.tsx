@@ -183,7 +183,7 @@ export default function CartPage({
   }, [cartItems]);
 
   const deliveryFee = itemTotal >= 199 || itemTotal === 0 ? 0 : 40;
-  const packagingFee = itemTotal > 0 ? 7 : 0;
+  const packagingFee = 0;
   const platformFee = itemTotal > 0 ? 6 : 0;
   const totalPayable = itemTotal + deliveryFee + packagingFee + platformFee;
   const freeDeliveryThreshold = 199;
@@ -566,11 +566,6 @@ export default function CartPage({
                 ) : (
                   <span className="font-semibold text-[#1A1A2E]">₹{deliveryFee}</span>
                 )}
-              </div>
-
-              <div className="flex justify-between text-[#524B66]">
-                <span>Packaging & Safe Bag</span>
-                <span className="font-semibold text-[#1A1A2E]">₹{packagingFee}</span>
               </div>
 
               <div className="flex justify-between text-[#524B66]">

@@ -78,7 +78,7 @@ export default function OrderInvoiceGenerator({ order, onClose }: OrderInvoiceGe
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto animate-fade-in print:p-0 print:bg-white print:static">
       {/* Container Dialog */}
       <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[96vh] overflow-y-auto shadow-2xl border border-[#D5D9D9] flex flex-col relative print:max-w-none print:max-h-none print:shadow-none print:border-none print:rounded-none">
-        
+
         {/* Sticky Action Bar (Hidden on Print) */}
         <div className="sticky top-0 z-20 bg-[#F0F2F2] border-b border-[#D5D9D9] px-4 py-3 flex items-center justify-between gap-3 print:hidden flex-wrap">
           <div className="flex items-center gap-2">
@@ -159,10 +159,10 @@ export default function OrderInvoiceGenerator({ order, onClose }: OrderInvoiceGe
               </div>
               <div className="text-[11px] text-[#333] space-y-0.5">
                 <p className="font-semibold text-black">Registered Head Office & Fulfillment Hub:</p>
-                <p className="font-bold text-[#0F1111]">395, Singhal Basti, Nai Aabadi</p>
+                <p className="font-bold text-[#0F1111]"> Singhal Basti, Nai Aabadi</p>
                 <p>Morena, Madhya Pradesh – 476001, India</p>
-                <p><span className="font-semibold">GSTIN / UIN:</span> 23AABCM9876M1Z5</p>
-                <p><span className="font-semibold">CIN:</span> U52100MP2026PTC048912</p>
+                <p><span className="font-semibold">GSTIN / UIN:</span> 23AA**********</p>
+                <p><span className="font-semibold">CIN:</span> U521************</p>
                 <p><span className="font-semibold">State Code:</span> 23 (Madhya Pradesh)</p>
                 <p><span className="font-semibold">Support:</span> Mohallashop2026@gmail.com | +91 6263266817</p>
               </div>

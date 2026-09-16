@@ -1,21 +1,15 @@
 import React, { useState, type ReactNode } from "react";
+import { apiVerifySitePassword } from "@/lib/api";
 
 interface SitePasswordGateProps {
   children: ReactNode;
 }
 
 const STORAGE_KEY = "mohallamart_site_access";
-// Read the shared secret password from Vite's client-side environment variable
-const REQUIRED_PASSWORD = import.meta.env.VITE_SITE_PASSWORD;
 
 export default function SitePasswordGate({ children }: SitePasswordGateProps) {
-  // If VITE_SITE_PASSWORD is not configured, pass through without blocking
-  const isGateConfigured = Boolean(
-    REQUIRED_PASSWORD && typeof REQUIRED_PASSWORD === "string" && REQUIRED_PASSWORD.trim().length > 0
-  );
-
+  // Check if session already has valid site access for the current browser session
   const [isAuthorized, setIsAuthorized] = useState<boolean>(() => {
-    if (!isGateConfigured) return true;
     try {
       return sessionStorage.getItem(STORAGE_KEY) === "granted";
     } catch {
@@ -23,197 +17,105 @@ export default function SitePasswordGate({ children }: SitePasswordGateProps) {
     }
   });
 
-  const [passwordInput, setPasswordInput] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [isVerifying, setIsVerifying] = useState(false);
 
-  // If gate is not configured or already unlocked for this session, render children
-  if (!isGateConfigured || isAuthorized) {
+  // If already authorized in this browser session, render website directly
+  if (isAuthorized) {
     return <>{children}</>;
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMessage("");
+    const cleanPassword = password.trim();
 
-    if (!passwordInput) {
-      setErrorMessage("Please enter the access password.");
+    if (!cleanPassword) {
+      setError("Please enter the access password.");
       return;
     }
 
-    if (passwordInput === REQUIRED_PASSWORD) {
-      try {
-        sessionStorage.setItem(STORAGE_KEY, "granted");
-      } catch {
-        // Gracefully handle environments with restricted storage
+    setIsVerifying(true);
+    setError("");
+
+    try {
+      const result = await apiVerifySitePassword(cleanPassword);
+
+      if (result.success) {
+        try {
+          sessionStorage.setItem(STORAGE_KEY, "granted");
+        } catch {
+          // Fallback if sessionStorage is restricted
+        }
+        setIsAuthorized(true);
+      } else {
+        setError(result.error || "Incorrect password. Please try again.");
+        setPassword("");
       }
-      setIsAuthorized(true);
-    } else {
-      setErrorMessage("Incorrect password. Please try again.");
-      setPasswordInput("");
+    } catch {
+      setError("Incorrect password. Please try again.");
+      setPassword("");
+    } finally {
+      setIsVerifying(false);
     }
   };
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: "#0F0C20",
-        backgroundImage: "radial-gradient(ellipse at 50% 30%, #20134D 0%, #0F0C20 70%)",
-        fontFamily: "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
-        padding: "20px",
-        color: "#FAF9FF",
-      }}
-    >
-      <div
-        style={{
-          width: "100%",
-          maxWidth: "380px",
-          background: "rgba(26, 20, 56, 0.85)",
-          backdropFilter: "blur(16px)",
-          WebkitBackdropFilter: "blur(16px)",
-          border: "1px solid rgba(124, 111, 160, 0.25)",
-          borderRadius: "20px",
-          padding: "32px 24px",
-          boxShadow: "0 20px 40px rgba(0, 0, 0, 0.45)",
-          textAlign: "center",
-        }}
-      >
-        {/* Lock Icon Badge */}
-        <div
-          style={{
-            width: "52px",
-            height: "52px",
-            margin: "0 auto 16px",
-            background: "linear-gradient(135deg, #7C3AED, #5B21F5)",
-            borderRadius: "14px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: "22px",
-            boxShadow: "0 8px 20px rgba(91, 33, 245, 0.35)",
-          }}
-        >
-          🔒
-        </div>
+    <div className="min-h-screen w-full flex items-center justify-center p-4 bg-[#0F0C20] relative overflow-hidden font-sans antialiased select-none">
+      {/* MohallaMart Ambient Brand Background Glows */}
+      <div className="absolute -top-32 -left-32 w-80 h-80 rounded-full bg-[#5B21F5]/20 blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-32 -right-32 w-80 h-80 rounded-full bg-blue-600/15 blur-3xl pointer-events-none" />
 
-        <h1
-          style={{
-            fontSize: "19px",
-            fontWeight: 700,
-            margin: "0 0 6px",
-            letterSpacing: "-0.02em",
-            color: "#FFFFFF",
-          }}
-        >
-          Access Restricted
-        </h1>
-
-        <p
-          style={{
-            fontSize: "13px",
-            color: "#A79BC8",
-            margin: "0 0 22px",
-            lineHeight: 1.4,
-          }}
-        >
-          Enter the access password to view the site.
-        </p>
-
-        <form onSubmit={handleSubmit} style={{ textAlign: "left" }}>
-          <div style={{ marginBottom: "16px" }}>
-            <label
-              htmlFor="site-gate-password"
-              style={{
-                display: "block",
-                fontSize: "12px",
-                fontWeight: 600,
-                color: "#D4CEF2",
-                marginBottom: "8px",
+      {/* Main Card Container */}
+      <div className="relative z-10 w-full max-w-sm bg-[rgba(26,20,56,0.88)] backdrop-blur-xl rounded-2xl sm:rounded-3xl border border-[#7C6FA0]/25 p-6 sm:p-8 shadow-2xl text-center space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-4 text-left">
+          <div>
+            <input
+              id="site-access-password"
+              type="password"
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (error) setError("");
               }}
-            >
-              Access Password
-            </label>
-            <div style={{ position: "relative" }}>
-              <input
-                id="site-gate-password"
-                type={showPassword ? "text" : "password"}
-                value={passwordInput}
-                onChange={(e) => {
-                  setPasswordInput(e.target.value);
-                  if (errorMessage) setErrorMessage("");
-                }}
-                placeholder="Enter access password"
-                autoFocus
-                autoComplete="current-password"
-                style={{
-                  width: "100%",
-                  padding: "11px 42px 11px 13px",
-                  fontSize: "14px",
-                  borderRadius: "12px",
-                  border: errorMessage
-                    ? "1.5px solid #EF4444"
-                    : "1.5px solid rgba(124, 111, 160, 0.35)",
-                  background: "rgba(15, 12, 32, 0.7)",
-                  color: "#FFFFFF",
-                  outline: "none",
-                  boxSizing: "border-box",
-                }}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                style={{
-                  position: "absolute",
-                  right: "10px",
-                  top: "50%",
-                  transform: "translateY(-50%)",
-                  background: "none",
-                  border: "none",
-                  color: "#A79BC8",
-                  cursor: "pointer",
-                  fontSize: "12px",
-                  padding: "4px 6px",
-                }}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-              >
-                {showPassword ? "Hide" : "Show"}
-              </button>
-            </div>
-            {errorMessage && (
+              placeholder="Enter password"
+              autoFocus
+              autoComplete="current-password"
+              disabled={isVerifying}
+              aria-label="Password"
+              className={`w-full px-3.5 py-3 text-sm rounded-xl bg-[#0F0C20]/80 text-white placeholder-[#7C6FA0] border outline-none transition-all ${
+                error
+                  ? "border-rose-500 focus:border-rose-500 ring-1 ring-rose-500/30"
+                  : "border-[#7C6FA0]/30 focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/30"
+              }`}
+            />
+
+            {error && (
               <p
                 role="alert"
-                style={{
-                  fontSize: "12px",
-                  color: "#F87171",
-                  margin: "8px 0 0",
-                  fontWeight: 500,
-                }}
+                className="text-xs font-semibold text-rose-400 mt-2 text-center animate-fade-in"
               >
-                {errorMessage}
+                {error}
               </p>
             )}
           </div>
 
           <button
             type="submit"
-            style={{
-              width: "100%",
-              padding: "11px 16px",
-              fontSize: "14px",
-              fontWeight: 600,
-              borderRadius: "12px",
-              border: "none",
-              background: "linear-gradient(135deg, #7C3AED, #5B21F5)",
-              color: "#FFFFFF",
-              cursor: "pointer",
-              boxShadow: "0 4px 14px rgba(91, 33, 245, 0.4)",
-            }}
+            disabled={isVerifying}
+            className="w-full py-3 px-4 rounded-xl font-display font-extrabold text-sm text-white bg-gradient-to-r from-[#7C3AED] to-[#5B21F5] hover:from-[#6D28D9] hover:to-[#4A17D4] active:scale-[0.99] transition-all duration-150 cursor-pointer shadow-lg shadow-[#5B21F5]/30 disabled:opacity-60 flex items-center justify-center gap-2"
           >
-            Unlock Site
+            {isVerifying ? (
+              <>
+                <svg className="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24" fill="none">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                </svg>
+                <span>Verifying...</span>
+              </>
+            ) : (
+              <span>Unlock Website</span>
+            )}
           </button>
         </form>
       </div>

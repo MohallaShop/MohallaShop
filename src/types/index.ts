@@ -14,7 +14,6 @@ export type View =
   | "home"
   | "shop"
   | "cart"
-  | "checkout"
   | "payment"
   | "order-confirmation"
   | "track-order"

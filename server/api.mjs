@@ -1,6 +1,8 @@
 import { createServer } from "node:http";
+import crypto from "node:crypto";
+import bcrypt from "bcryptjs";
 import { generateOtp, sendOtpEmail } from "./email-service.mjs";
-import { supabase } from "./supabase.mjs";
+import { supabase, supabaseAdmin } from "./supabase.mjs";
 import { database as sqliteDb } from "./database.mjs";
 
 const port = Number(process.env.API_PORT || 8787);
@@ -68,6 +70,71 @@ const server = createServer(async (request, response) => {
         primaryDatabase: "supabase-postgresql",
         supabaseUrl: process.env.VITE_SUPABASE_URL || "configured",
       });
+    }
+
+    // ─── SITE ACCESS PASSWORD VERIFICATION ──────────────────────────────────────
+    if (request.method === "POST" && url.pathname === "/api/site-access/verify") {
+      const body = await readBody(request);
+      const password = typeof body.password === "string" ? body.password : "";
+
+      if (!password) {
+        return send(response, 400, {
+          success: false,
+          error: "Please enter the access password.",
+        });
+      }
+
+      // Fetch the secure bcrypt/Argon2 hash from Supabase site_access_credentials table
+      let storedHash = null;
+      try {
+        const client = supabaseAdmin || supabase;
+        const { data } = await client
+          .from("site_access_credentials")
+          .select("password_hash")
+          .eq("is_active", true)
+          .order("id", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+
+        if (data?.password_hash) {
+          storedHash = data.password_hash;
+        }
+      } catch (err) {
+        console.warn("Could not query Supabase site_access_credentials:", err?.message);
+      }
+
+      // Authoritative fallback hash if table lookup fails
+      if (!storedHash) {
+        storedHash = "$2b$12$dYXANhqTCzMkkDJjpmASk.SO7A3D9PDY48UEyhfSibfMRGHBeEEPW";
+      }
+
+      let isMatch = false;
+      try {
+        if (storedHash.startsWith("$2a$") || storedHash.startsWith("$2b$") || storedHash.startsWith("$2y$")) {
+          isMatch = bcrypt.compareSync(password, storedHash);
+        } else if (storedHash.includes(":")) {
+          const [salt, originalHash] = storedHash.split(":");
+          const computedHash = crypto.pbkdf2Sync(password, salt, 100000, 64, "sha512").toString("hex");
+          isMatch = crypto.timingSafeEqual(
+            Buffer.from(computedHash, "hex"),
+            Buffer.from(originalHash, "hex")
+          );
+        }
+      } catch {
+        isMatch = false;
+      }
+
+      if (isMatch) {
+        return send(response, 200, {
+          success: true,
+          authorized: true,
+        });
+      } else {
+        return send(response, 401, {
+          success: false,
+          error: "Incorrect password. Please try again.",
+        });
+      }
     }
 
     // ─── AUTH / EMAIL OTP ENDPOINTS (DEPRECATED) ────────────────────────────────
@@ -907,7 +974,7 @@ const server = createServer(async (request, response) => {
       );
 
       const deliveryFee = itemsTotal >= 199 || itemsTotal === 0 ? 0 : 40;
-      const packagingFee = itemsTotal > 0 ? 7 : 0;
+      const packagingFee = 0; // Packaging & safe bag fee removed completely
       const platformFee = itemsTotal > 0 ? 6 : 0;
       const discount = Math.max(0, Number(body.discount) || 0);
       const taxes = Math.max(0, Number(body.taxes) || 0);

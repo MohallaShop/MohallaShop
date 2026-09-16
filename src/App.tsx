@@ -13,7 +13,6 @@ import LocationModal from "./components/LocationModal";
 import ProductCard from "./components/ProductCard";
 import CartPage from "./components/CartPage";
 import CartIcon from "./components/CartIcon";
-import CheckoutPage from "./components/CheckoutPage";
 import PaymentPage from "./components/PaymentPage";
 import type { DeliverySelection } from "./components/DeliveryOptionsSelector";
 import type { PaymentMethod } from "@/lib/payment";
@@ -4598,9 +4597,9 @@ export default function App() {
     }
   }, [view, user]);
 
-  // Guard: if navigating to checkout or payment with empty cart, redirect to cart
+  // Guard: if navigating to payment with empty cart, redirect to cart
   useEffect(() => {
-    if ((view === "checkout" || view === "payment") && cartItems.length === 0) {
+    if (view === "payment" && cartItems.length === 0) {
       setView("cart");
       try {
         window.history.replaceState({ view: "cart" }, "", "/cart");
@@ -4886,9 +4885,6 @@ export default function App() {
           case "cart":
             path = "/cart";
             break;
-          case "checkout":
-            path = "/checkout";
-            break;
           case "payment":
             path = "/payment";
             break;
@@ -4936,6 +4932,15 @@ export default function App() {
         setSelectedPaymentMethod(options.paymentMethod);
       }
 
+      if (newView === "payment") {
+        setNavTransition({
+          active: false,
+          progress: 0,
+          phase: "ready",
+          skeletonType: null,
+        });
+      }
+
       try {
         window.history.pushState({ view: newView, ...options }, "", path);
       } catch { }
@@ -4966,7 +4971,10 @@ export default function App() {
       } else if (path === "/cart") {
         setView("cart");
       } else if (path === "/checkout") {
-        setView("checkout");
+        setView("cart");
+        try {
+          window.history.replaceState({ view: "cart" }, "", "/cart");
+        } catch { }
       } else if (path === "/payment") {
         setView("payment");
       } else if (path === "/all-shops") {
@@ -5223,7 +5231,7 @@ export default function App() {
     try {
       sessionStorage.removeItem("mohallamart_pending_login");
     } catch { }
-    setPostLoginView(targetView || (view === "cart" ? "checkout" : view));
+    setPostLoginView(targetView || view);
     setView("login");
   }, [view]);
 
@@ -5326,10 +5334,8 @@ export default function App() {
           if (view === "cart") {
             if (activeShop) setView("shop");
             else goHome();
-          } else if (view === "checkout") {
-            navigateTo("cart");
           } else if (view === "payment") {
-            navigateTo("checkout");
+            navigateTo("cart");
           } else if (view === "account") {
             if (accountSection !== "menu") {
               setAccountSection("menu");
@@ -5361,7 +5367,7 @@ export default function App() {
       />
 
       <main
-        className={`${view === "cart" || view === "checkout" || view === "payment"
+        className={`${view === "cart" || view === "payment"
             ? "pt-14 sm:pt-16"
             : view === "account"
               ? "pt-16 sm:pt-20"
@@ -5370,7 +5376,7 @@ export default function App() {
         style={{
           marginLeft: effectiveSidebarWidth,
           paddingBottom:
-            view === "checkout" || view === "payment"
+            view === "payment"
               ? "1rem"
               : view === "account"
               ? "3.75rem"
@@ -5380,13 +5386,13 @@ export default function App() {
         }}
       >
         <div
-          className={`w-full ${view === "cart" || view === "checkout" || view === "payment"
+          className={`w-full ${view === "cart" || view === "payment"
               ? "px-2 sm:px-6 pt-0 sm:pt-1 pb-2 sm:pb-3 space-y-2 sm:space-y-3"
               : "px-3 sm:px-6 pt-1 sm:pt-3 pb-2 sm:pb-3 space-y-3 sm:space-y-5"
             }`}
         >
           {/* Halfway Fake Layout / Skeleton Screen (Ghost UI) */}
-          {navTransition.active && navTransition.phase === "skeleton" ? (
+          {view !== "payment" && navTransition.active && navTransition.phase === "skeleton" ? (
             navTransition.skeletonType === "shop" ? (
               <ShopSkeleton />
             ) : navTransition.skeletonType === "account" ? (
@@ -5493,55 +5499,15 @@ export default function App() {
                   onProceedToCheckout={(addr) => {
                     if (addr) setSelectedDeliveryAddress(addr);
                     if (!user) {
-                      goLogin("checkout");
+                      goLogin("payment");
                       return;
                     }
-                    navigateTo("checkout");
+                    navigateTo("payment", { address: addr || selectedDeliveryAddress });
                   }}
                   onContinueShopping={() => navigateTo("home")}
                   onBack={() => {
                     if (activeShop) setView("shop");
                     else goHome();
-                  }}
-                />
-              )}
-
-              {view === "checkout" && (
-                <CheckoutPage
-                  cartItems={cartItems}
-                  user={user}
-                  initialAddress={selectedDeliveryAddress}
-                  selectedPaymentMethod={selectedPaymentMethod}
-                  onSelectPaymentMethod={setSelectedPaymentMethod}
-                  onBackToCart={() => navigateTo("cart")}
-                  onProceedToPayment={(addr, deliveryOpt) => {
-                    if (!user) {
-                      goLogin("payment");
-                      return;
-                    }
-                    setSelectedDeliveryAddress(addr);
-                    if (deliveryOpt) setSelectedDeliveryOption(deliveryOpt);
-                    navigateTo("payment", { address: addr, deliveryOption: deliveryOpt });
-                  }}
-                  onOpenPaymentMethodPage={(addr, deliveryOpt) => {
-                    if (!user) {
-                      goLogin("payment");
-                      return;
-                    }
-                    setSelectedDeliveryAddress(addr);
-                    if (deliveryOpt) setSelectedDeliveryOption(deliveryOpt);
-                    navigateTo("payment", { address: addr, deliveryOption: deliveryOpt });
-                  }}
-                  onPaymentSuccess={(order, orderId, orderNumber) => {
-                    setCartItems([]);
-                    try {
-                      localStorage.removeItem("mohallamart.cart");
-                    } catch { }
-                    apiClearCart(user?.id || 1).catch(console.error);
-
-                    setCompletedOrderId(orderId);
-                    setCompletedOrderRecord(order);
-                    navigateTo("order-confirmation", { orderId, order });
                   }}
                 />
               )}
@@ -5688,7 +5654,6 @@ export default function App() {
       </main>
 
       {view !== "cart" &&
-        view !== "checkout" &&
         view !== "payment" &&
         view !== "order-confirmation" &&
         view !== "track-order" &&
@@ -5700,8 +5665,8 @@ export default function App() {
             totalPrice={totalPrice}
             onViewCart={goCart}
             onProceedToCheckout={() => {
-              if (!user) goLogin();
-              else navigateTo("checkout");
+              if (!user) goLogin("cart");
+              else goCart();
             }}
             onAdd={addToCart}
             onRemove={removeFromCart}

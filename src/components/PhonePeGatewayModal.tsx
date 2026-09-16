@@ -144,7 +144,7 @@ export default function PhonePeGatewayModal({
 
       const itemTotal = cartItems.reduce((sum, item) => sum + item.price * item.qty, 0);
       const deliveryFee = delivery.type === "pickup" ? 0 : itemTotal >= 199 || itemTotal === 0 ? 0 : 40;
-      const packagingFee = delivery.type === "pickup" ? 0 : itemTotal > 0 ? 7 : 0;
+      const packagingFee = 0;
       const platformFee = itemTotal > 0 ? 6 : 0;
 
       const payload = {

@@ -1,4 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import crypto from "node:crypto";
+import bcrypt from "npm:bcryptjs@2.4.3";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -117,6 +119,62 @@ Deno.serve(async (req: Request) => {
         primaryDatabase: "supabase-postgresql",
         supabaseUrl: SUPABASE_URL,
       });
+    }
+
+    // ---------------------------------------------------------
+    // SITE ACCESS PASSWORD VERIFICATION
+    // ---------------------------------------------------------
+
+    if (req.method === "POST" && path === "/api/site-access/verify") {
+      const data = await body(req);
+      const password = typeof data.password === "string" ? data.password : "";
+
+      if (!password) {
+        return json({ success: false, error: "Please enter the access password." }, 400);
+      }
+
+      let storedHash: string | null = null;
+      try {
+        const { data: record } = await supabase
+          .from("site_access_credentials")
+          .select("password_hash")
+          .eq("is_active", true)
+          .order("id", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+
+        if (record?.password_hash) {
+          storedHash = record.password_hash;
+        }
+      } catch (_err) {
+        // Fallback below
+      }
+
+      if (!storedHash) {
+        storedHash = "$2b$12$dYXANhqTCzMkkDJjpmASk.SO7A3D9PDY48UEyhfSibfMRGHBeEEPW";
+      }
+
+      let isMatch = false;
+      try {
+        if (storedHash.startsWith("$2a$") || storedHash.startsWith("$2b$") || storedHash.startsWith("$2y$")) {
+          isMatch = bcrypt.compareSync(password, storedHash);
+        } else if (storedHash.includes(":")) {
+          const [salt, originalHash] = storedHash.split(":");
+          const computedHash = crypto.pbkdf2Sync(password, salt, 100000, 64, "sha512").toString("hex");
+          isMatch = crypto.timingSafeEqual(
+            Buffer.from(computedHash, "hex"),
+            Buffer.from(originalHash, "hex")
+          );
+        }
+      } catch {
+        isMatch = false;
+      }
+
+      if (isMatch) {
+        return json({ success: true, authorized: true });
+      } else {
+        return json({ success: false, error: "Incorrect password. Please try again." }, 401);
+      }
     }
 
     // ---------------------------------------------------------
@@ -1036,7 +1094,7 @@ Deno.serve(async (req: Request) => {
         (itemsTotal >= 199 ? 0 : 40);
 
       const packagingFee =
-        Number(data.packagingFee) || 7;
+        Number(data.packagingFee) || 0;
 
       const platformFee =
         Number(data.platformFee) || 6;
