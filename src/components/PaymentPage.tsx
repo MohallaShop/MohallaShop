@@ -86,16 +86,14 @@ export default function PaymentPage({
   const walletBalance = walletData.balance;
 
   const toggleSection = (section: Section, paymentMethod: PaymentMethod) => {
+    setOpenSection((prev) => (prev === section ? null : section));
+    setMethod(paymentMethod);
+    onSelectPaymentMethod?.(paymentMethod);
     if (paymentMethod !== "cod") {
-      setError("Online payment methods (UPI, Card, Net Banking) are temporarily disabled pending Razorpay gateway integration. Please place your order using Cash on Delivery (COD).");
-      setOpenSection("cod");
-      setMethod("cod");
-      return;
+      setError("Note: Online payment methods (Card, UPI) are in preview mode pending Razorpay integration. Please select Cash on Delivery (COD) to place your order.");
+    } else {
+      setError("");
     }
-    setOpenSection("cod");
-    setMethod("cod");
-    onSelectPaymentMethod?.("cod");
-    setError("");
   };
 
   const handleLaunchUpiApp = (_app: "phonepe" | "gpay" | "paytm" | "any") => {
@@ -249,36 +247,17 @@ export default function PaymentPage({
       />
 
       {/* ════════════════════════════════════════════════════════════════
-          A. PAYMENT STEP HEADER (Compact)
+          A. PAYMENT STEP HEADER (Compact - No redundant back button)
          ════════════════════════════════════════════════════════════════ */}
       <div className="mb-2 sm:mb-2.5">
         <header className="px-3.5 sm:px-5 py-2 sm:py-2.5 bg-white rounded-xl sm:rounded-2xl border border-[#E4E0F5] shadow-xs flex items-center justify-between">
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <button
-              type="button"
-              onClick={onBackToCheckout}
-              aria-label="Go Back"
-              className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white hover:bg-[#F0EEFF] text-[#5B21F5] flex items-center justify-center font-bold text-xs transition-all cursor-pointer shadow-2xs border border-[#E4E0F5] flex-shrink-0 active:scale-95"
-              title="Go back to checkout"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2.5}
-                className="w-3.5 h-3.5"
-              >
-                <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-            <div className="min-w-0">
-              <span className="text-[9.5px] font-bold text-[#7C6FA0] tracking-wider uppercase block leading-none">
-                Step 3 of 3
-              </span>
-              <h1 className="text-sm sm:text-base font-black text-[#1A1A2E] tracking-tight leading-snug truncate font-display">
-                Payment
-              </h1>
-            </div>
+          <div className="min-w-0">
+            <span className="text-[9.5px] font-bold text-[#7C6FA0] tracking-wider uppercase block leading-none">
+              Step 3 of 3
+            </span>
+            <h1 className="text-sm sm:text-base font-black text-[#1A1A2E] tracking-tight leading-snug truncate font-display">
+              Payment
+            </h1>
           </div>
 
           <div className="flex items-center gap-1.5 bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold border border-emerald-200 shadow-2xs">
@@ -289,23 +268,23 @@ export default function PaymentPage({
       </div>
 
       {/* ════════════════════════════════════════════════════════════════
-          B. MAIN PAYMENT CONTAINER (UNIFIED 2-PANEL CARD)
+          B. MAIN PAYMENT CONTAINER (UNIFIED 2-PANEL CARD FOR TABLETS & DESKTOPS)
          ════════════════════════════════════════════════════════════════ */}
       <main className="bg-white rounded-2xl sm:rounded-3xl border border-[#E4E0F5] shadow-sm overflow-hidden">
-        <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch min-h-0">
+        <div className="grid grid-cols-1 md:grid-cols-12 items-stretch min-h-0">
           
           {/* ════════════════════════════════════════════════════════════
               LEFT PAYMENT SHOWCASE PANEL (Full-panel blue/purple background)
-              - Covers the complete left side from top to bottom
-              - UPI/COD Showcase Stage on Top
-              - Payment Details / Bill Breakdown resting on the SAME panel
+              - On Tablets (md:) & Desktops: Shows full showcase stage + bill breakdown
+              - On Mobile (< md): Animation stage hidden per user request; shows bill details
              ════════════════════════════════════════════════════════════ */}
-          <div className="lg:col-span-5 bg-gradient-to-b from-[#F2F6FE] via-[#EDF3FD] to-[#E5EDFB] border-b lg:border-b-0 lg:border-r border-[#DCE4F5] p-3.5 sm:p-4 lg:p-5 flex flex-col justify-between relative">
+          <div className="md:col-span-5 bg-gradient-to-b from-[#F2F6FE] via-[#EDF3FD] to-[#E5EDFB] border-b md:border-b-0 md:border-r border-[#DCE4F5] p-3.5 sm:p-4 md:p-5 flex flex-col justify-between relative">
             {/* Subtle background glows */}
             <div className="absolute -right-8 -bottom-8 w-40 h-40 rounded-full bg-[#5B21F5]/10 blur-xl pointer-events-none" />
             <div className="absolute -left-8 -top-8 w-40 h-40 rounded-full bg-blue-500/10 blur-xl pointer-events-none" />
 
-            <div className="relative z-10 space-y-3">
+            {/* Animation Showcase Stage - Hidden on Mobile (< md), visible on Tablet & Desktop (md:) */}
+            <div className="hidden md:block relative z-10 space-y-3">
               {/* Showcase Stage Header Badge */}
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#5B21F5] bg-white/90 backdrop-blur-xs px-2.5 py-0.5 rounded-full border border-purple-100 shadow-2xs">
@@ -365,7 +344,7 @@ export default function PaymentPage({
                       <span className="text-[10px] text-[#7C6FA0] font-medium bg-white/80 px-2.5 py-0.5 rounded-full border border-purple-100 inline-block shadow-2xs">
                         {isCardFlipped
                           ? "🔄 Viewing Security Panel"
-                          : "💡 Tip: Click CVV input to flip card"}
+                          : "💡 Tip: Click CVV input to flip card in 3D"}
                       </span>
                     </div>
                   </div>
@@ -436,7 +415,7 @@ export default function PaymentPage({
             </div>
 
             {/* ─── PAYMENT DETAILS / BILL DETAILS CARD (Resting over the SAME left background) ─── */}
-            <div className="relative z-10 mt-3.5 bg-white/95 backdrop-blur-xs rounded-xl p-3 sm:p-3.5 border border-[#D8E1F3] shadow-xs space-y-2">
+            <div className="relative z-10 mt-2 md:mt-3.5 bg-white/95 backdrop-blur-xs rounded-xl p-3 sm:p-3.5 border border-[#D8E1F3] shadow-xs space-y-2">
               <div className="flex items-center justify-between pb-1.5 border-b border-[#F0EEFF]">
                 <div className="flex items-center gap-1.5">
                   <span className="text-sm">🧾</span>
@@ -513,7 +492,7 @@ export default function PaymentPage({
           {/* ════════════════════════════════════════════════════════════
               RIGHT PAYMENT METHOD PANEL (White background, compact)
              ════════════════════════════════════════════════════════════ */}
-          <div className="lg:col-span-7 p-3.5 sm:p-4 lg:p-5 flex flex-col justify-between space-y-3 bg-white">
+          <div className="md:col-span-7 p-3.5 sm:p-4 md:p-5 flex flex-col justify-between space-y-3 bg-white">
             <div className="space-y-2.5">
               {/* Header */}
               <div className="flex items-center justify-between pb-1.5 border-b border-[#F0EEFF]">
@@ -570,14 +549,16 @@ export default function PaymentPage({
                 </button>
               </div>
 
-              {/* Online payment methods container (Compact, disabled for now pending Razorpay) */}
+              {/* Online payment methods container */}
               <div className="space-y-1.5">
                 {/* C2. UPI Option */}
-                <div className="rounded-xl border border-gray-200 bg-gray-50/60 opacity-70 transition-all overflow-hidden cursor-not-allowed">
+                <div className={`rounded-xl border transition-all overflow-hidden ${
+                  method === "upi" ? "border-purple-300 bg-purple-50/40" : "border-gray-200 bg-gray-50/60"
+                }`}>
                   <button
                     type="button"
                     onClick={() => toggleSection("upi", "upi")}
-                    className="w-full p-2 sm:p-2.5 flex items-center justify-between text-left cursor-not-allowed transition-colors"
+                    className="w-full p-2 sm:p-2.5 flex items-center justify-between text-left cursor-pointer transition-colors"
                   >
                     <div className="flex items-center gap-2.5">
                       <div className="w-7 h-7 rounded-lg bg-purple-100 text-[#5f259f] flex items-center justify-center text-xs font-black shadow-2xs flex-shrink-0">
@@ -585,7 +566,7 @@ export default function PaymentPage({
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-xs font-bold text-gray-700">
+                          <span className="text-xs font-bold text-gray-800">
                             UPI (PhonePe, GPay, Paytm)
                           </span>
                           <span className="text-[8px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300 px-1 py-0.1 rounded">
@@ -593,29 +574,42 @@ export default function PaymentPage({
                           </span>
                         </div>
                         <p className="text-[10px] text-gray-500 leading-tight">
-                          1-tap app pay or QR (Temporarily unavailable)
+                          1-tap app pay or QR (Preview)
                         </p>
                       </div>
                     </div>
-                    <span className="text-xs text-gray-400 font-bold ml-2">🔒</span>
+                    <div className="flex items-center gap-1 ml-2">
+                      <span className="text-xs text-gray-400 font-bold">🔒</span>
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2.5}
+                        className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 ${
+                          openSection === "upi" ? "rotate-180 text-[#5B21F5]" : ""
+                        }`}
+                      >
+                        <path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </div>
                   </button>
 
                   {openSection === "upi" && (
-                    <div className="px-3 pb-2.5 pt-1 border-t border-gray-200 space-y-2 pointer-events-none">
+                    <div className="px-3 pb-2.5 pt-1 border-t border-gray-200 space-y-2 animate-fade-in">
                       <div className="grid grid-cols-4 gap-1.5 w-full">
-                        <button type="button" onClick={() => handleLaunchUpiApp("phonepe")} className="flex flex-col items-center justify-center p-1.5 rounded-lg border border-gray-200 bg-white">
+                        <button type="button" onClick={() => handleLaunchUpiApp("phonepe")} className="flex flex-col items-center justify-center p-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 cursor-pointer">
                           <div className="w-5 h-5 rounded-full bg-[#5f259f] text-white flex items-center justify-center text-[9px] font-black">पे</div>
                           <span className="text-[9px] font-bold text-gray-600 mt-0.5">PhonePe</span>
                         </button>
-                        <button type="button" onClick={() => handleLaunchUpiApp("gpay")} className="flex flex-col items-center justify-center p-1.5 rounded-lg border border-gray-200 bg-white">
+                        <button type="button" onClick={() => handleLaunchUpiApp("gpay")} className="flex flex-col items-center justify-center p-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 cursor-pointer">
                           <div className="w-5 h-5 rounded-full bg-white border border-gray-200 flex items-center justify-center text-[8px] font-black">G</div>
                           <span className="text-[9px] font-bold text-gray-600 mt-0.5">GPay</span>
                         </button>
-                        <button type="button" onClick={() => handleLaunchUpiApp("paytm")} className="flex flex-col items-center justify-center p-1.5 rounded-lg border border-gray-200 bg-white">
+                        <button type="button" onClick={() => handleLaunchUpiApp("paytm")} className="flex flex-col items-center justify-center p-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 cursor-pointer">
                           <div className="w-5 h-5 rounded-full bg-[#002E6E] text-white flex items-center justify-center text-[7px] font-black">P</div>
                           <span className="text-[9px] font-bold text-gray-600 mt-0.5">Paytm</span>
                         </button>
-                        <button type="button" onClick={() => handleLaunchUpiApp("any")} className="flex flex-col items-center justify-center p-1.5 rounded-lg border border-gray-200 bg-white">
+                        <button type="button" onClick={() => handleLaunchUpiApp("any")} className="flex flex-col items-center justify-center p-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 cursor-pointer">
                           <div className="w-5 h-5 rounded-full bg-purple-200 text-purple-700 flex items-center justify-center text-[9px] font-bold">⚡</div>
                           <span className="text-[9px] font-bold text-gray-600 mt-0.5">Any UPI</span>
                         </button>
@@ -623,10 +617,10 @@ export default function PaymentPage({
                       <div>
                         <input
                           type="text"
-                          disabled
                           value={upiId}
-                          placeholder="yourname@upi (Temporarily unavailable)"
-                          className="w-full px-2.5 py-1.5 bg-gray-100 border border-gray-300 rounded-lg text-[11px] text-gray-500 font-medium cursor-not-allowed"
+                          onChange={(e) => setUpiId(e.target.value)}
+                          placeholder="yourname@okhdfcbank"
+                          className="w-full px-2.5 py-1.5 bg-white border border-gray-300 focus:border-[#5B21F5] rounded-lg text-[11px] text-gray-800 font-medium outline-none"
                         />
                       </div>
                     </div>
@@ -634,11 +628,13 @@ export default function PaymentPage({
                 </div>
 
                 {/* C3. Card Payment Option */}
-                <div className="rounded-xl border border-gray-200 bg-gray-50/60 opacity-70 transition-all overflow-hidden cursor-not-allowed">
+                <div className={`rounded-xl border transition-all overflow-hidden ${
+                  method === "card" ? "border-purple-300 bg-purple-50/40" : "border-gray-200 bg-gray-50/60"
+                }`}>
                   <button
                     type="button"
                     onClick={() => toggleSection("card", "card")}
-                    className="w-full p-2 sm:p-2.5 flex items-center justify-between text-left cursor-not-allowed transition-colors"
+                    className="w-full p-2 sm:p-2.5 flex items-center justify-between text-left cursor-pointer transition-colors"
                   >
                     <div className="flex items-center gap-2.5">
                       <div className="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shadow-2xs flex-shrink-0">
@@ -646,7 +642,7 @@ export default function PaymentPage({
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-xs font-bold text-gray-700 block">
+                          <span className="text-xs font-bold text-gray-800 block">
                             Credit / Debit / ATM Card
                           </span>
                           <span className="text-[8px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300 px-1 py-0.1 rounded">
@@ -654,37 +650,116 @@ export default function PaymentPage({
                           </span>
                         </div>
                         <p className="text-[10px] text-gray-500 leading-tight">
-                          RuPay, Visa, Mastercard (Temporarily unavailable)
+                          RuPay, Visa, Mastercard (Interactive 3D Card)
                         </p>
                       </div>
                     </div>
-                    <span className="text-xs text-gray-400 font-bold ml-2">🔒</span>
+                    <div className="flex items-center gap-1 ml-2">
+                      <span className="text-xs text-gray-400 font-bold">🔒</span>
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2.5}
+                        className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 ${
+                          openSection === "card" ? "rotate-180 text-[#5B21F5]" : ""
+                        }`}
+                      >
+                        <path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </div>
                   </button>
 
                   {openSection === "card" && (
-                    <div className="px-3 pb-3 pt-1 border-t border-gray-200 space-y-2 pointer-events-none">
-                      <input
-                        type="text"
-                        disabled
-                        value={cardNumber}
-                        placeholder="4532 •••• •••• ••••"
-                        className="w-full px-2.5 py-1.5 bg-gray-100 border border-gray-300 rounded-lg text-xs font-mono cursor-not-allowed"
-                      />
-                      <div className="grid grid-cols-2 gap-2">
-                        <input
-                          type="text"
-                          disabled
-                          value={cardExpiry}
-                          placeholder="MM/YY"
-                          className="w-full px-2.5 py-1.5 bg-gray-100 border border-gray-300 rounded-lg text-xs font-mono text-center cursor-not-allowed"
-                        />
-                        <input
-                          type="password"
-                          disabled
-                          value={cardCvv}
-                          placeholder="CVV"
-                          className="w-full px-2.5 py-1.5 bg-gray-100 border border-gray-300 rounded-lg text-xs font-mono text-center cursor-not-allowed"
-                        />
+                    <div className="px-3 pb-3 pt-2 border-t border-gray-200 space-y-2.5 animate-fade-in">
+                      {/* 3D Card Animation Stage on Mobile (< md) */}
+                      <div className="block md:hidden pb-1">
+                        <div className="transform scale-[0.82] sm:scale-90 origin-center -my-2">
+                          <InteractivePaymentCard
+                            cardNumber={cardNumber}
+                            cardHolder={cardHolder}
+                            cardExpiry={cardExpiry}
+                            cardCvv={cardCvv}
+                            isFlipped={isCardFlipped}
+                          />
+                        </div>
+                        <div className="text-center mt-1">
+                          <span className="text-[9.5px] text-[#7C6FA0] font-medium bg-white/90 px-2.5 py-0.5 rounded-full border border-purple-100 inline-block shadow-2xs">
+                            {isCardFlipped
+                              ? "🔄 Viewing Security Panel (CVV)"
+                              : "💡 Tip: Click CVV input below to flip card in 3D"}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Card Details Inputs (Editable and interactive) */}
+                      <div className="space-y-2 pt-1">
+                        <div>
+                          <label className="block text-[10px] font-bold text-gray-500 mb-0.5 uppercase tracking-wider">
+                            Card Number
+                          </label>
+                          <input
+                            type="text"
+                            maxLength={19}
+                            value={cardNumber}
+                            onChange={(e) => {
+                              const v = e.target.value.replace(/\D/g, "").slice(0, 16);
+                              const formatted = v.match(/.{1,4}/g)?.join(" ") || v;
+                              setCardNumber(formatted);
+                            }}
+                            placeholder="4532 •••• •••• ••••"
+                            className="w-full px-2.5 py-1.5 bg-white border border-gray-300 focus:border-[#5B21F5] rounded-lg text-xs font-mono tracking-wider text-[#1A1A2E] outline-none transition-colors"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] font-bold text-gray-500 mb-0.5 uppercase tracking-wider">
+                            Cardholder Name
+                          </label>
+                          <input
+                            type="text"
+                            value={cardHolder}
+                            onChange={(e) => setCardHolder(e.target.value.toUpperCase())}
+                            placeholder="e.g. RAMESH KUMAR"
+                            className="w-full px-2.5 py-1.5 bg-white border border-gray-300 focus:border-[#5B21F5] rounded-lg text-xs uppercase tracking-wide text-[#1A1A2E] outline-none transition-colors"
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="block text-[10px] font-bold text-gray-500 mb-0.5 uppercase tracking-wider">
+                              Valid Thru (MM/YY)
+                            </label>
+                            <input
+                              type="text"
+                              maxLength={5}
+                              value={cardExpiry}
+                              onChange={(e) => {
+                                let v = e.target.value.replace(/\D/g, "").slice(0, 4);
+                                if (v.length >= 2) v = v.slice(0, 2) + "/" + v.slice(2);
+                                setCardExpiry(v);
+                              }}
+                              placeholder="MM/YY"
+                              className="w-full px-2.5 py-1.5 bg-white border border-gray-300 focus:border-[#5B21F5] rounded-lg text-xs font-mono text-center text-[#1A1A2E] outline-none transition-colors"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-[10px] font-bold text-gray-500 mb-0.5 uppercase tracking-wider">
+                              CVV (3 Digits)
+                            </label>
+                            <input
+                              type="password"
+                              maxLength={4}
+                              value={cardCvv}
+                              onFocus={() => setIsCardFlipped(true)}
+                              onBlur={() => setIsCardFlipped(false)}
+                              onChange={(e) => setCardCvv(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                              placeholder="•••"
+                              className="w-full px-2.5 py-1.5 bg-white border border-gray-300 focus:border-[#5B21F5] rounded-lg text-xs font-mono text-center text-[#1A1A2E] outline-none transition-colors"
+                            />
+                          </div>
+                        </div>
                       </div>
                     </div>
                   )}
