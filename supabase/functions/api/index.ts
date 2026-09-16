@@ -1057,13 +1057,19 @@ Deno.serve(async (req: Request) => {
             discount +
             taxes;
 
-      const paymentMethod =
-        data.paymentMethod || "cod";
+      const requestedMethod = String(data.paymentMethod || "cod").toLowerCase();
+      if (requestedMethod !== "cod") {
+        return new Response(
+          JSON.stringify({
+            error: "Online payment methods are temporarily unavailable pending Razorpay gateway integration. Please place your order using Cash on Delivery (COD).",
+            code: "PAYMENT_METHOD_UNAVAILABLE",
+          }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
 
-      const paymentStatus =
-        paymentMethod === "cod"
-          ? "cod"
-          : "paid";
+      const paymentMethod = "cod";
+      const paymentStatus = "pending";
 
       const deliveryAddress =
         data.deliveryAddress || {

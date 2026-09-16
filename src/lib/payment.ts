@@ -68,88 +68,39 @@ class ModularPaymentService implements IPaymentService {
   }): Promise<PaymentResult> {
     const { paymentOrderId, details, method, upiApp } = options;
 
-    // Cash on Delivery
+    // Cash on Delivery - Active payment method
     if (method === "cod") {
       return {
         success: true,
         paymentMethod: "cod",
         status: "cod",
         transactionId: `COD-${paymentOrderId.slice(-8).toUpperCase()}`,
-        message: "Order placed via Cash on Delivery",
+        message: "Order placed via Cash on Delivery. Payment pending at doorstep.",
       };
     }
 
-    // UPI Payment Method
-    if (method === "upi") {
-      // In production, opens Razorpay UPI or invokes intent link: upi://pay?pa=...
-      // For local development, simulates the secure gateway callback verification
-      const txId = `UPI-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
-      return {
-        success: true,
-        paymentMethod: "upi",
-        status: "paid",
-        transactionId: txId,
-        message: `Authorized successfully via ${upiApp || "UPI"}`,
-        gatewayResponse: {
-          app: upiApp || "UPI",
-          upiTxnRef: txId,
-          timestamp: new Date().toISOString(),
-        },
-      };
-    }
-
-    // Card Payment Method
-    if (method === "card") {
-      const txId = `CARD-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
-      return {
-        success: true,
-        paymentMethod: "card",
-        status: "paid",
-        transactionId: txId,
-        message: "Card transaction authorized securely",
-        gatewayResponse: {
-          scheme: "VISA/MasterCard",
-          authCode: `AUTH${Math.floor(100000 + Math.random() * 900000)}`,
-        },
-      };
-    }
-
-    // Wallet Payment Method
-    if (method === "wallet") {
-      const txId = `WALLET-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
-      return {
-        success: true,
-        paymentMethod: "wallet",
-        status: "paid",
-        transactionId: txId,
-        message: "Wallet balance deducted successfully",
-      };
-    }
-
-    // Net Banking Payment Method
-    if (method === "netbanking") {
-      const txId = `NB-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
-      return {
-        success: true,
-        paymentMethod: "netbanking",
-        status: "paid",
-        transactionId: txId,
-        message: "Net banking payment authorized securely",
-      };
-    }
-
-    throw new Error(`Unsupported payment method: ${method}`);
+    // Online payment methods are temporarily unavailable pending Razorpay integration
+    // Client-side simulation disabled per audit & security policy (PAY-01)
+    return {
+      success: false,
+      paymentMethod: method,
+      status: "failed",
+      message: "Online payment methods (UPI, Card, Net Banking, Wallet) are temporarily unavailable pending official Razorpay gateway integration. Please select Cash on Delivery (COD).",
+    };
   }
 
   /**
    * 3. Verify payment (Server-side validation before confirming order)
    */
   async verifyPayment(paymentResult: PaymentResult): Promise<{ verified: boolean; error?: string }> {
-    if (!paymentResult.success) {
-      return { verified: false, error: paymentResult.message || "Payment transaction was not successful." };
+    if (!paymentResult || !paymentResult.success) {
+      return { verified: false, error: paymentResult?.message || "Payment transaction was not successful." };
     }
-    if (paymentResult.status === "failed" || paymentResult.status === "cancelled") {
-      return { verified: false, error: "Payment was cancelled or failed by user." };
+    if (paymentResult.paymentMethod !== "cod") {
+      return {
+        verified: false,
+        error: "Non-COD payment method cannot be marked as verified without authoritative gateway webhook confirmation.",
+      };
     }
     return { verified: true };
   }

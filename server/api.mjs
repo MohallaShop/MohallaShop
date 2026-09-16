@@ -913,8 +913,16 @@ const server = createServer(async (request, response) => {
       const taxes = Math.max(0, Number(body.taxes) || 0);
       const total = itemsTotal + deliveryFee + packagingFee + platformFee - discount + taxes;
 
-      const paymentMethod = body.paymentMethod || "cod";
-      const paymentStatus = paymentMethod === "cod" ? "cod" : "paid";
+      const requestedMethod = String(body.paymentMethod || "cod").toLowerCase();
+      if (requestedMethod !== "cod") {
+        return sendJson(res, 400, {
+          error: "Online payment methods are temporarily unavailable pending Razorpay gateway integration. Please place your order using Cash on Delivery (COD).",
+          code: "PAYMENT_METHOD_UNAVAILABLE",
+        });
+      }
+
+      const paymentMethod = "cod";
+      const paymentStatus = "pending";
       const orderStatus = "placed";
       const deliveryStatus = "pending";
 

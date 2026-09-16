@@ -87,15 +87,21 @@ export default function PaymentConfirmation({
     return order.payment_method || "Online Payment";
   })();
 
-  const isPaid = order.payment_status === "paid" || order.payment_method !== "cod";
+  const isPaid = order.payment_status === "paid";
 
   return (
     <div className="fixed inset-0 z-50 bg-[#FAF9FF]/95 backdrop-blur-md flex flex-col items-center justify-start overflow-y-auto px-3 py-5 sm:py-8 antialiased animate-fade-in select-none">
       {/* Top Bar with Status & Skip button */}
       <div className="w-full max-w-[360px] flex items-center justify-between mb-3 px-2">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 shadow-2xs">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span>Payment Verified</span>
+        <div
+          className={`flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border shadow-2xs ${
+            isPaid
+              ? "text-emerald-700 bg-emerald-50 border-emerald-200"
+              : "text-amber-800 bg-amber-50 border-amber-200"
+          }`}
+        >
+          <span className={`w-2 h-2 rounded-full ${isPaid ? "bg-emerald-500 animate-pulse" : "bg-amber-500"}`} />
+          <span>{isPaid ? "Payment Verified" : "Order Placed (Cash on Delivery)"}</span>
         </div>
 
         {phase !== "completed" ? (
@@ -263,7 +269,9 @@ export default function PaymentConfirmation({
               )}
               <div className="h-px bg-slate-200 my-1" />
               <div className="flex justify-between items-baseline pt-0.5">
-                <span className="font-extrabold text-sm text-[#1A1A2E]">Total Paid</span>
+                <span className="font-extrabold text-sm text-[#1A1A2E]">
+                  {isPaid ? "Total Paid" : "Total Due on Delivery"}
+                </span>
                 <span className="font-extrabold text-base text-[#5B21F5]">
                   ₹{totalAmount.toLocaleString("en-IN")}
                 </span>
