@@ -11,6 +11,7 @@ import AccountPages from "@/components/AccountPages";
 import AllShopsPage from "@/components/AllShopsPage";
 import LocationModal from "./components/LocationModal";
 import ProductCard from "./components/ProductCard";
+import AddToCartButton from "./components/AddToCartButton";
 import CartPage from "./components/CartPage";
 import CartIcon from "./components/CartIcon";
 import PaymentPage from "./components/PaymentPage";
@@ -2813,52 +2814,22 @@ function Deals({
                   </div>
                 </div>
                 <div className="product-actions">
-                  {qty === 0 ? (
-                    <button
-                      onClick={(e) =>
-                        onAdd(
-                          {
-                            name: deal.name,
-                            price: deal.price,
-                            shop: deal.shop,
-                            emoji: deal.emoji,
-                            img: deal.img,
-                          },
-                          e
-                        )
-                      }
-                      className="btn-product-add active:scale-90 transition-transform select-none"
-                    >
-                      ADD
-                    </button>
-                  ) : (
-                    <div className="product-qty-stepper">
-                      <button
-                        onClick={() => onRemove(deal.name)}
-                        className="btn-stepper active:scale-90 transition-transform select-none"
-                      >
-                        −
-                      </button>
-                      <span className="stepper-count">{qty}</span>
-                      <button
-                        onClick={(e) =>
-                          onAdd(
-                            {
-                              name: deal.name,
-                              price: deal.price,
-                              shop: deal.shop,
-                              emoji: deal.emoji,
-                              img: deal.img,
-                            },
-                            e
-                          )
-                        }
-                        className="btn-stepper active:scale-90 transition-transform select-none"
-                      >
-                        +
-                      </button>
-                    </div>
-                  )}
+                  <AddToCartButton
+                    cartQty={qty}
+                    onAdd={(e) =>
+                      onAdd(
+                        {
+                          name: deal.name,
+                          price: deal.price,
+                          shop: deal.shop,
+                          emoji: deal.emoji,
+                          img: deal.img,
+                        },
+                        e
+                      )
+                    }
+                    onRemove={() => onRemove(deal.name)}
+                  />
                 </div>
               </div>
             </div>
@@ -3279,54 +3250,22 @@ function ShopPage({
                   </div>
                 </div>
                 <div className="product-actions">
-                  {qty === 0 ? (
-                    <button
-                      onClick={(e) =>
-                        onAdd(
-                          {
-                            name: p.name,
-                            price: p.price,
-                            shop: shop.name,
-                            emoji: p.emoji,
-                            img: p.img,
-                          },
-                          e
-                        )
-                      }
-                      className="btn-product-add active:scale-90 transition-transform select-none"
-                    >
-                      ADD
-                    </button>
-                  ) : (
-                    <div className="product-qty-stepper">
-                      <button
-                        onClick={() => onRemove(p.name)}
-                        className="btn-stepper active:scale-90 transition-transform select-none"
-                      >
-                        −
-                      </button>
-                      <span className="stepper-count">
-                        {qty}
-                      </span>
-                      <button
-                        onClick={(e) =>
-                          onAdd(
-                            {
-                              name: p.name,
-                              price: p.price,
-                              shop: shop.name,
-                              emoji: p.emoji,
-                              img: p.img,
-                            },
-                            e
-                          )
-                        }
-                        className="btn-stepper active:scale-90 transition-transform select-none"
-                      >
-                        +
-                      </button>
-                    </div>
-                  )}
+                  <AddToCartButton
+                    cartQty={qty}
+                    onAdd={(e) =>
+                      onAdd(
+                        {
+                          name: p.name,
+                          price: p.price,
+                          shop: shop.name,
+                          emoji: p.emoji,
+                          img: p.img,
+                        },
+                        e
+                      )
+                    }
+                    onRemove={() => onRemove(p.name)}
+                  />
                 </div>
               </div>
             </div>

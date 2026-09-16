@@ -334,7 +334,7 @@
   overflow: hidden;
   pointer-events: none;
   z-index: 99999;
-  animation: flyArcToCart 0.44s cubic-bezier(0.18, 0.8, 0.25, 1) forwards;
+  animation: flyArcToCart 0.38s cubic-bezier(0.18, 0.8, 0.25, 1) forwards;
   will-change: transform, opacity;
 }
 
@@ -432,3 +432,62 @@
 .animate-btn-add {
   animation: productAddClick 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
+
+/* ==========================================================================
+   Button Morph & Checkmark Draw (Pink "+ Add" -> Green "✓ Added")
+   ========================================================================== */
+
+@keyframes buttonMorphPop {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+
+.btn-add-morph-added {
+  animation: buttonMorphPop 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform;
+}
+
+@keyframes checkDraw {
+  0% {
+    transform: scale(0.6) rotate(-15deg);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.animate-check-draw {
+  animation: checkDraw 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ==========================================================================
+   Accessibility: Reduced Motion
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .btn-add-morph,
+  .btn-add-morph-added,
+  .animate-check-draw,
+  .flying-cart-particle,
+  .cart-bar-bump,
+  .animate-cart-bar-enter,
+  .animate-badge-pop {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+  .flying-cart-particle {
+    display: none !important;
+  }
+}
+

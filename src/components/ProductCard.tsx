@@ -1,5 +1,6 @@
 import type { ProductItem } from "@/types";
 import ProductCardImage from "./ProductCardImage";
+import AddToCartButton from "./AddToCartButton";
 
 export type ProductCardProps = {
   product: ProductItem;
@@ -40,56 +41,24 @@ export default function ProductCard({
           </div>
         </div>
         <div className="product-actions">
-          {cartQty === 0 ? (
-            <button
-              onClick={(e) =>
-                onAdd(
-                  {
-                    name: product.name,
-                    price: product.price,
-                    shop: product.shop,
-                    emoji: product.emoji,
-                    img: product.img,
-                    mrp: product.mrp,
-                    unit: product.qty,
-                  },
-                  e
-                )
-              }
-              className="btn-product-add active:scale-90 transition-transform select-none"
-            >
-              ADD
-            </button>
-          ) : (
-            <div className="product-qty-stepper">
-              <button
-                onClick={() => onRemove(product.name)}
-                className="btn-stepper active:scale-90 transition-transform select-none"
-              >
-                −
-              </button>
-              <span className="stepper-count">{cartQty}</span>
-              <button
-                onClick={(e) =>
-                  onAdd(
-                    {
-                      name: product.name,
-                      price: product.price,
-                      shop: product.shop,
-                      emoji: product.emoji,
-                      img: product.img,
-                      mrp: product.mrp,
-                      unit: product.qty,
-                    },
-                    e
-                  )
-                }
-                className="btn-stepper active:scale-90 transition-transform select-none"
-              >
-                +
-              </button>
-            </div>
-          )}
+          <AddToCartButton
+            cartQty={cartQty}
+            onAdd={(e) =>
+              onAdd(
+                {
+                  name: product.name,
+                  price: product.price,
+                  shop: product.shop,
+                  emoji: product.emoji,
+                  img: product.img,
+                  mrp: product.mrp,
+                  unit: product.qty,
+                },
+                e
+              )
+            }
+            onRemove={() => onRemove(product.name)}
+          />
         </div>
       </div>
     </div>
