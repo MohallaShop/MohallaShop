@@ -10,7 +10,8 @@
     "backend": "node server/api.mjs",
     "build": "vite build",
     "preview": "vite preview",
-    "format": "oxfmt"
+    "format": "oxfmt",
+    "doctor": "npx react-doctor@latest"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.116.0",
