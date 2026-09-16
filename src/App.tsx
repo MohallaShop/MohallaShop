@@ -30,6 +30,7 @@ import {
   apiUpdateCartQty,
   apiRemoveFromCart,
   apiClearCart,
+  apiFetchAddresses,
 } from "@/lib/api";
 import {
   Categories as HomeCategories,
@@ -4544,6 +4545,10 @@ export default function App() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [view]);
+  const [user, setUser] = useState<User | null>(
+    () => readAuthSession()?.user ?? null,
+  );
+  const [savedAddress, setSavedAddress] = useState<Address | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategoryIndex, setSelectedCategoryIndex] = useState(0);
   const [activeShop, setActiveShop] = useState<(typeof SHOPS)[0] | null>(null);
@@ -4554,7 +4559,7 @@ export default function App() {
   const [detailOrderId, setDetailOrderId] = useState<number | string | null>(null);
   const [selectedDeliveryAddress, setSelectedDeliveryAddress] = useState<Address | null>(null);
   const [selectedDeliveryOption, setSelectedDeliveryOption] = useState<DeliverySelection | null>(null);
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethod>("upi");
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethod>("cod");
 
   // Auto-sync user's active/default saved address into selectedDeliveryAddress
   useEffect(() => {
@@ -4587,11 +4592,6 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem("mohallamart.cart", JSON.stringify(cartItems));
   }, [cartItems]);
-
-  const [user, setUser] = useState<User | null>(
-    () => readAuthSession()?.user ?? null,
-  );
-  const [savedAddress, setSavedAddress] = useState<Address | null>(null);
 
   // Sync cart with backend database on mount & when user changes
   useEffect(() => {
