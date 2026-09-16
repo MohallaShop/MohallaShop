@@ -4455,17 +4455,18 @@ function RegisterPage({
 // ─── App ──────────────────────────────────────────────────────────────────────
 export default function App() {
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
-  const [view, setView] = useState<View>(() => {
-    try {
-      const saved = localStorage.getItem("mohallamart.view");
-      return (saved as View) || "home";
-    } catch {
-      return "home";
-    }
-  });
+  // Default to 'home' so every new visit or reopen always starts on the Home page
+  const [view, setView] = useState<View>("home");
+
+  // Always clean up any legacy persisted view from localStorage & configure manual scroll restoration
   useEffect(() => {
-    localStorage.setItem("mohallamart.view", view);
-  }, [view]);
+    try {
+      localStorage.removeItem("mohallamart.view");
+    } catch { }
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+  }, []);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -4928,9 +4929,32 @@ export default function App() {
     };
 
     window.addEventListener("popstate", handlePopState);
-    if (window.location.pathname !== "/" && window.location.pathname !== "") {
+
+    // Detect fresh session (when user opens the website anew after leaving/closing)
+    let isFreshSession = false;
+    try {
+      if (!sessionStorage.getItem("mohallamart.session_active")) {
+        isFreshSession = true;
+        sessionStorage.setItem("mohallamart.session_active", "1");
+      }
+    } catch { }
+
+    const pathname = window.location.pathname;
+    const isSpecificOrderLink =
+      pathname.startsWith("/track-order/") || pathname.startsWith("/order-success/");
+
+    // If user opened the website fresh, always direct them to the Home page
+    if (isFreshSession && !isSpecificOrderLink) {
+      setView("home");
+      if (pathname !== "/" && pathname !== "") {
+        try {
+          window.history.replaceState({ view: "home" }, "", "/");
+        } catch { }
+      }
+    } else if (pathname !== "/" && pathname !== "") {
       handlePopState();
     }
+
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
