@@ -5232,11 +5232,11 @@ export default function App() {
     }
   }, [user, handleSignOut]);
 
-  const goLogin = useCallback(() => {
+  const goLogin = useCallback((targetView?: View) => {
     try {
       sessionStorage.removeItem("mohallamart_pending_login");
     } catch { }
-    setPostLoginView(view);
+    setPostLoginView(targetView || (view === "cart" ? "checkout" : view));
     setView("login");
   }, [view]);
 
@@ -5485,9 +5485,17 @@ export default function App() {
                   selectedPaymentMethod={selectedPaymentMethod}
                   onSelectPaymentMethod={setSelectedPaymentMethod}
                   onOpenPaymentPage={() => {
+                    if (!user) {
+                      goLogin("payment");
+                      return;
+                    }
                     navigateTo("payment", { address: selectedDeliveryAddress, paymentMethod: selectedPaymentMethod });
                   }}
                   onProceedToPay={(addr, pMethod) => {
+                    if (!user) {
+                      goLogin("payment");
+                      return;
+                    }
                     setSelectedDeliveryAddress(addr);
                     setSelectedPaymentMethod(pMethod);
                     navigateTo("payment", { address: addr, paymentMethod: pMethod });
@@ -5497,8 +5505,11 @@ export default function App() {
                   onUpdateQty={updateCartQty}
                   onProceedToCheckout={(addr) => {
                     if (addr) setSelectedDeliveryAddress(addr);
-                    if (!user) goLogin();
-                    else navigateTo("checkout");
+                    if (!user) {
+                      goLogin("checkout");
+                      return;
+                    }
+                    navigateTo("checkout");
                   }}
                   onContinueShopping={() => navigateTo("home")}
                   onBack={() => {
@@ -5517,11 +5528,19 @@ export default function App() {
                   onSelectPaymentMethod={setSelectedPaymentMethod}
                   onBackToCart={() => navigateTo("cart")}
                   onProceedToPayment={(addr, deliveryOpt) => {
+                    if (!user) {
+                      goLogin("payment");
+                      return;
+                    }
                     setSelectedDeliveryAddress(addr);
                     if (deliveryOpt) setSelectedDeliveryOption(deliveryOpt);
                     navigateTo("payment", { address: addr, deliveryOption: deliveryOpt });
                   }}
                   onOpenPaymentMethodPage={(addr, deliveryOpt) => {
+                    if (!user) {
+                      goLogin("payment");
+                      return;
+                    }
                     setSelectedDeliveryAddress(addr);
                     if (deliveryOpt) setSelectedDeliveryOption(deliveryOpt);
                     navigateTo("payment", { address: addr, deliveryOption: deliveryOpt });
