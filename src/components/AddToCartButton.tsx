@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React from "react";
 
 export type AddToCartButtonProps = {
   cartQty: number;
@@ -15,61 +15,17 @@ export default function AddToCartButton({
   className = "",
   size = "md",
 }: AddToCartButtonProps) {
-  const [isJustAdded, setIsJustAdded] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
   const handleAddClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-
-    // 1. Immediately call onAdd to preserve real cart state & launch fly animation
     onAdd(e);
-
-    // 2. Trigger visual morph to "✓ Added" state
-    setIsJustAdded(true);
-    if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => {
-      setIsJustAdded(false);
-    }, 900);
   };
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, []);
 
   const sizeClasses =
     size === "sm"
       ? "text-[11px] h-7 px-2.5"
       : "text-xs h-7 sm:h-8 px-3 sm:px-3.5";
 
-  // STATE 2: JUST ADDED (Green "✓ Added" with smooth scale pop)
-  if (isJustAdded) {
-    return (
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          handleAddClick(e);
-        }}
-        className={`btn-add-morph btn-add-morph-added w-full font-extrabold rounded-full flex items-center justify-center gap-1.5 shadow-sm bg-emerald-500 hover:bg-emerald-600 text-white border border-emerald-600 transition-all duration-300 transform scale-[1.04] select-none cursor-pointer ${sizeClasses} ${className}`}
-        aria-label="Item Added"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={3}
-          className="w-3.5 h-3.5 animate-check-draw flex-shrink-0"
-        >
-          <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        <span className="font-display tracking-wide">Added</span>
-      </button>
-    );
-  }
-
-  // STATE 3: STEPPER (Item in cart, user can adjust quantity)
+  // STATE 2: STEPPER (Item in cart, user can adjust quantity)
   if (cartQty > 0) {
     return (
       <div

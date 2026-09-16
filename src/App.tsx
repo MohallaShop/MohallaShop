@@ -37,7 +37,6 @@ import {
   ShopCards as HomeShopCards,
 } from "@/components/HomeSections";
 import AppCartBar from "@/components/CartBar";
-import { FlyToCartOverlay, triggerFlyToCart } from "@/lib/cartAnimation";
 import { BottomNavBar } from "@/components/BottomNavBar";
 import TopProgressBar from "@/components/TopProgressBar";
 import {
@@ -4595,6 +4594,15 @@ export default function App() {
     [],
   );
 
+  const [cartError, setCartError] = useState<string | null>(null);
+  const cartErrorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showCartError = useCallback((msg: string) => {
+    setCartError(msg);
+    if (cartErrorTimerRef.current) clearTimeout(cartErrorTimerRef.current);
+    cartErrorTimerRef.current = setTimeout(() => setCartError(null), 3500);
+  }, []);
+
   const requestLocation = useCallback(
     (interactive = false) => {
       if (!navigator.geolocation) {
@@ -4682,16 +4690,12 @@ export default function App() {
           );
         return [...prev, { ...cleanItem, qty: 1 }];
       });
-      apiAddToCart(cleanItem, user?.id || null, 1).catch(console.error);
-
-      // 2. TRIGGER FLYING ANIMATION TOWARDS FLOATING CART
-      try {
-        triggerFlyToCart(cleanItem, sourceEvent);
-      } catch (err) {
-        console.warn("Fly to cart animation error:", err);
-      }
+      apiAddToCart(cleanItem, user?.id || null, 1).catch((err) => {
+        console.error("Cart sync error:", err);
+        showCartError("Could not sync item with server. Please check your connection.");
+      });
     },
-    [user],
+    [user, showCartError],
   );
 
   const removeFromCart = useCallback(
@@ -4699,24 +4703,30 @@ export default function App() {
       setCartItems((prev) => {
         const target = prev.find((i) => i.name === name);
         const nextQty = target ? target.qty - 1 : 0;
-        apiUpdateCartQty(name, nextQty, user?.id || 1).catch(console.error);
+        apiUpdateCartQty(name, nextQty, user?.id || 1).catch((err) => {
+          console.error("Cart update error:", err);
+          showCartError("Failed to update cart quantity on server.");
+        });
         return prev
           .map((i) => (i.name === name ? { ...i, qty: i.qty - 1 } : i))
           .filter((i) => i.qty > 0);
       });
     },
-    [user],
+    [user, showCartError],
   );
 
   const updateCartQty = useCallback(
     (name: string, qty: number) => {
       setCartItems((prev) => {
-        apiUpdateCartQty(name, qty, user?.id || 1).catch(console.error);
+        apiUpdateCartQty(name, qty, user?.id || 1).catch((err) => {
+          console.error("Cart update error:", err);
+          showCartError("Failed to update cart quantity on server.");
+        });
         if (qty <= 0) return prev.filter((i) => i.name !== name);
         return prev.map((i) => (i.name === name ? { ...i, qty } : i));
       });
     },
-    [user],
+    [user, showCartError],
   );
 
   const totalItems = cartItems.reduce((s, i) => s + i.qty, 0);
@@ -5638,8 +5648,24 @@ export default function App() {
           />
         )}
 
-      {/* ─── FLY-TO-CART ANIMATION OVERLAY ─── */}
-      <FlyToCartOverlay />
+      {/* ─── USER-VISIBLE CART ERROR TOAST ─── */}
+      {cartError && (
+        <div
+          role="alert"
+          className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-rose-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 animate-fade-in max-w-[90vw]"
+        >
+          <span>⚠️</span>
+          <span>{cartError}</span>
+          <button
+            type="button"
+            onClick={() => setCartError(null)}
+            className="ml-2 text-white/80 hover:text-white cursor-pointer"
+            aria-label="Dismiss cart error"
+          >
+            ✕
+          </button>
+        </div>
+      )}
 
       {/* ─── BOTTOM NAVIGATION BAR (Home, Shops, Orders, Wishlist, Profile) ─── */}
       <BottomNavBar
