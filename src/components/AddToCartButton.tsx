@@ -104,15 +104,15 @@ export default function AddToCartButton({
     );
   }
 
-  // STATE 1: DEFAULT "+ Add" (Pink pill styling matching reference design)
+  // STATE 1: DEFAULT "+ Add" (Purple pill styling matching Back button theme)
   return (
     <button
       type="button"
       onClick={handleAddClick}
-      className={`btn-add-morph btn-add-morph-default w-full font-bold rounded-full flex items-center justify-center gap-1 bg-[#FFF0F5] hover:bg-[#FFE4EE] text-[#E11D48] border border-[#FECDD3] transition-all duration-300 active:scale-95 shadow-2xs cursor-pointer select-none ${sizeClasses} ${className}`}
+      className={`btn-add-morph btn-add-morph-default w-full font-bold rounded-full flex items-center justify-center gap-1 bg-[#F0EEFF] hover:bg-[#EDE9FE] text-[#5B21F5] hover:text-[#4A17D4] border border-[#E4E0F5] transition-all duration-200 active:scale-95 shadow-2xs cursor-pointer select-none ${sizeClasses} ${className}`}
       aria-label="Add to Cart"
     >
-      <span className="text-sm leading-none font-black text-[#E11D48]">+</span>
+      <span className="text-sm leading-none font-black text-[#5B21F5]">+</span>
       <span className="font-display tracking-wide">Add</span>
     </button>
   );
