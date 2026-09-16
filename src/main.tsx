@@ -1,6 +1,7 @@
 import React, { Component, type ErrorInfo, type ReactNode } from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
+import SitePasswordGate from "./components/SitePasswordGate";
 import "leaflet/dist/leaflet.css";
 import "./styles/index.css";
 
@@ -59,7 +60,9 @@ class ErrorBoundary extends Component<Props, State> {
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <ErrorBoundary>
-      <App />
+      <SitePasswordGate>
+        <App />
+      </SitePasswordGate>
     </ErrorBoundary>
   </React.StrictMode>,
 );
