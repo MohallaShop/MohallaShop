@@ -344,3 +344,30 @@ export async function apiFetchTracking(idOrNumber: string | number): Promise<any
   if (!res.ok) throw new Error("Tracking not found");
   return res.json();
 }
+
+// ─── SITE ACCESS PASSWORD VERIFICATION ──────────────────────────────────────
+export async function apiVerifySitePassword(password: string): Promise<{ success: boolean; error?: string }> {
+  try {
+    const res = await fetch(`${API_BASE}/site-access/verify`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ password }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.success) {
+      return { success: true };
+    }
+    return {
+      success: false,
+      error: data.error || "Incorrect password. Please try again.",
+    };
+  } catch (_err) {
+    return {
+      success: false,
+      error: "Unable to verify password. Please check your network connection and try again.",
+    };
+  }
+}
+

@@ -15,7 +15,6 @@ interface BottomNavBarProps {
 
 const HIDDEN_VIEWS: View[] = [
   "cart",
-  "checkout",
   "payment",
   "order-confirmation",
   "track-order",

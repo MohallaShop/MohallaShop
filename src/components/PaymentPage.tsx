@@ -6,6 +6,7 @@ import type { DeliverySelection } from "./DeliveryOptionsSelector";
 import PaymentConfirmation from "./PaymentConfirmation";
 import InteractivePaymentCard from "./InteractivePaymentCard";
 import PaymentProcessingModal, { type PaymentStatus } from "./PaymentProcessingModal";
+import { getWalletData } from "@/lib/wallet";
 
 type Props = {
   cartItems: CartItem[];
@@ -21,27 +22,98 @@ type Props = {
 
 type Section = "upi" | "card" | "wallet" | "netbanking" | "cod" | null;
 
+/**
+ * Reusable price breakdown rows for Payment Details
+ * Excludes any packaging fees and guarantees 100% mathematical consistency
+ */
+function PaymentBreakdownTable({
+  subtotal,
+  deliveryFee,
+  platformFee,
+  total,
+}: {
+  subtotal: number;
+  deliveryFee: number;
+  platformFee: number;
+  total: number;
+}) {
+  return (
+    <div className="space-y-1.5 text-[11px] sm:text-xs text-[#524B66]">
+      <div className="flex items-center justify-between">
+        <span>Items Subtotal</span>
+        <span className="font-bold text-[#1A1A2E]">₹{subtotal.toLocaleString("en-IN")}</span>
+      </div>
+
+      <div className="flex items-center justify-between">
+        <span className="flex items-center gap-1">
+          <span>Delivery Partner Fee</span>
+          {deliveryFee === 0 && (
+            <span className="text-[9px] font-black text-[#15803D] bg-[#DCFCE7] px-1.5 py-0.2 rounded">
+              FREE
+            </span>
+          )}
+        </span>
+        <span className={`font-bold ${deliveryFee === 0 ? "text-[#15803D]" : "text-[#1A1A2E]"}`}>
+          {deliveryFee === 0 ? "₹0 (Free)" : `₹${deliveryFee}`}
+        </span>
+      </div>
+
+      <div className="flex items-center justify-between">
+        <span>Handling/Platform Fee</span>
+        <span className="font-bold text-[#1A1A2E]">₹{platformFee}</span>
+      </div>
+
+      <div className="flex items-center justify-between">
+        <span>GST & Local Taxes</span>
+        <span className="font-bold text-[#15803D]">Included</span>
+      </div>
+
+      <div className="flex items-center justify-between">
+        <span>Special Mohalla Discount</span>
+        <span className="font-bold text-[#15803D]">-₹0</span>
+      </div>
+
+      <div className="pt-2 border-t border-[#F0EEFF] flex items-baseline justify-between">
+        <div>
+          <span className="text-[10px] sm:text-[10.5px] text-[#7C6FA0] block font-semibold leading-tight">
+            Total Amount Payable
+          </span>
+          <span className="text-[9px] text-emerald-600 font-bold">
+            ✓ All taxes & charges included
+          </span>
+        </div>
+        <span className="text-base sm:text-lg font-black text-[#5B21F5] font-display tracking-tight">
+          ₹{total.toLocaleString("en-IN")}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export default function PaymentPage({
   cartItems,
   user,
   selectedAddress,
   deliverySelection,
-  selectedPaymentMethod = "upi",
+  selectedPaymentMethod = "cod",
   onSelectPaymentMethod,
   onBackToCheckout,
   onPaymentSuccess,
   onContinueShopping,
 }: Props) {
-  const [openSection, setOpenSection] = useState<Section>("upi");
-  const [method, setMethod] = useState<PaymentMethod>(
-    selectedPaymentMethod === "cod" ? "cod" : "upi"
-  );
-  const [upiSubOption, setUpiSubOption] = useState<"qr" | "phonepe" | "gpay" | "paytm" | "id">("qr");
+  const [openSection, setOpenSection] = useState<Section>("cod");
+  const [method, setMethod] = useState<PaymentMethod>("cod");
+  const [upiSubOption, setUpiSubOption] = useState<"qr" | "phonepe" | "gpay" | "paytm" | "id">("phonepe");
   const [upiId, setUpiId] = useState("");
-  const [showBillDetails, setShowBillDetails] = useState(false);
+
+  // Mobile Collapsible Payment Details state (collapsed by default)
+  const [mobileBillExpanded, setMobileBillExpanded] = useState(false);
 
   // Card form state & 3D flip animation
   const [cardNumber, setCardNumber] = useState("");
+  const [cardHolder, setCardHolder] = useState(
+    user?.name || selectedAddress?.receiver_name || selectedAddress?.name || "Customer Name"
+  );
   const [cardExpiry, setCardExpiry] = useState("");
   const [cardCvv, setCardCvv] = useState("");
   const [isCardFlipped, setIsCardFlipped] = useState(false);
@@ -78,45 +150,25 @@ export default function PaymentPage({
     0
   );
   const deliveryFee = delivery.type === "pickup" || subtotal >= 199 || !subtotal ? 0 : 40;
-  const packagingFee = delivery.type === "pickup" || !subtotal ? 0 : 7;
+  const packagingFee = 0; // Completely removed per requirements
   const platformFee = subtotal > 0 ? 6 : 0;
   const total = subtotal + deliveryFee + packagingFee + platformFee;
+  const walletData = getWalletData(user?.id);
+  const walletBalance = walletData.balance;
 
   const toggleSection = (section: Section, paymentMethod: PaymentMethod) => {
-    if (openSection === section) {
-      setOpenSection(null);
-    } else {
-      setOpenSection(section);
-    }
+    setOpenSection((prev) => (prev === section ? null : section));
     setMethod(paymentMethod);
     onSelectPaymentMethod?.(paymentMethod);
-    setError("");
+    if (paymentMethod !== "cod") {
+      setError("Note: Online payment methods (Card, UPI) are in preview mode pending Razorpay integration. Please select Cash on Delivery (COD) to place your order.");
+    } else {
+      setError("");
+    }
   };
 
-  const handleLaunchUpiApp = (app: "phonepe" | "gpay" | "paytm" | "any") => {
-    const pa = "6263266817@axl";
-    const pn = encodeURIComponent("BHANU PRATAP JONWAR");
-    const am = total;
-    const tn = encodeURIComponent("MohallaMart Order");
-    const baseParams = `pa=${pa}&pn=${pn}&mc=0000&mode=02&purpose=00&am=${am}&cu=INR&tn=${tn}`;
-
-    let url = `upi://pay?${baseParams}`;
-    if (app === "phonepe") {
-      url = `phonepe://pay?${baseParams}`;
-    } else if (app === "gpay") {
-      url = `gpay://upi/pay?${baseParams}`;
-    } else if (app === "paytm") {
-      url = `paytmmp://pay?${baseParams}`;
-    }
-
-    window.location.href = url;
-
-    // Universal fallback for devices with differing schemes
-    if (app !== "any") {
-      setTimeout(() => {
-        window.location.href = `upi://pay?${baseParams}`;
-      }, 1000);
-    }
+  const handleLaunchUpiApp = (_app: "phonepe" | "gpay" | "paytm" | "any") => {
+    setError("Online payment via UPI is temporarily unavailable pending Razorpay integration. Please select Cash on Delivery (COD).");
   };
 
   const handlePay = async () => {
@@ -128,17 +180,11 @@ export default function PaymentPage({
       return;
     }
 
-    if (method === "upi" && upiSubOption === "id" && !upiId.includes("@")) {
-      setError("Please enter a valid UPI ID (e.g. mobile@upi).");
+    if (method !== "cod") {
+      setError("Online payment methods (UPI, Card, Net Banking) are temporarily unavailable pending Razorpay gateway integration. Please place your order using Cash on Delivery (COD).");
+      setMethod("cod");
+      setOpenSection("cod");
       return;
-    }
-
-    if (method === "card") {
-      const cleanCard = cardNumber.replace(/\s/g, "");
-      if (cleanCard.length < 15 || cardExpiry.length < 5 || cardCvv.length < 3) {
-        setError("Please enter complete and valid card details.");
-        return;
-      }
     }
 
     setLoading(true);
@@ -147,9 +193,9 @@ export default function PaymentPage({
 
     try {
       const customerName =
-        selectedAddress.receiver_name || selectedAddress.name || user?.name || "Customer";
+        selectedAddress?.receiver_name || selectedAddress?.name || user?.name || "Customer";
       const customerPhone =
-        selectedAddress.receiver_phone || selectedAddress.phone || user?.mobile || "9999999999";
+        selectedAddress?.receiver_phone || selectedAddress?.phone || user?.mobile || "9999999999";
 
       // 1. Create Payment Order Session
       const session = await paymentService.createPaymentOrder({
@@ -179,7 +225,7 @@ export default function PaymentPage({
         throw new Error(verification.error || "Payment verification failed.");
       }
 
-      // 5. Create actual Order record in Supabase / SQLite
+      // 5. Create actual Order record in Supabase / SQLite (Packaging fee: 0)
       const response = await apiCreateOrder({
         userId: user?.id,
         idempotencyKey,
@@ -190,13 +236,13 @@ export default function PaymentPage({
         items: cartItems,
         itemsTotal: subtotal,
         deliveryFee,
-        packagingFee,
+        packagingFee: 0,
         platformFee,
         discount: 0,
         taxes: 0,
         total,
-        paymentMethod: method,
-        paymentStatus: method === "cod" ? "pending" : "paid",
+        paymentMethod: "cod",
+        paymentStatus: "pending",
         deliveryAddress: selectedAddress,
         deliveryOption: delivery.type,
         scheduledSlot:
@@ -253,7 +299,7 @@ export default function PaymentPage({
   const shopName = cartItems[0]?.shop || "Mohalla Kirana Store";
 
   return (
-    <div className="min-h-screen bg-[#F8F9FD] py-2 sm:py-6 text-[#1A1A2E] font-sans antialiased animate-fade-in">
+    <div className="w-full max-w-5xl mx-auto px-2 sm:px-4 py-1 sm:py-2 text-[#1A1A2E] font-sans antialiased">
       {/* ─── Method-Specific Payment Processing & Status Modal ─── */}
       <PaymentProcessingModal
         isOpen={processingStatus !== "idle"}
@@ -271,634 +317,602 @@ export default function PaymentPage({
         }}
       />
 
-      <main className="mx-auto w-full max-w-md md:max-w-4xl lg:max-w-5xl bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-[#E4E0F5] overflow-hidden">
-        {/* Top Header */}
-        <header className="px-3.5 sm:px-6 py-3 sm:py-3.5 border-b border-[#F0EEFF] flex items-center justify-between bg-white sticky top-0 z-20 shadow-2xs">
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <button
-              type="button"
-              onClick={onBackToCheckout}
-              aria-label="Go Back"
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white hover:bg-[#F0EEFF] text-[#5B21F5] flex items-center justify-center font-bold text-sm transition-all cursor-pointer shadow-2xs border border-[#E4E0F5] flex-shrink-0 active:scale-95"
-              title="Go back"
-            >
+      {/* ════════════════════════════════════════════════════════════════
+          STEP 3 OF 3 & COMPACT PAYMENT DETAILS ROW
+         ════════════════════════════════════════════════════════════════ */}
+      <div className="mb-2">
+        <div className="px-1 mb-1">
+          <span className="text-[10px] sm:text-[11px] font-bold text-[#7C6FA0] tracking-wider uppercase">
+            Step 3 of 3
+          </span>
+        </div>
+
+        {/* Compact Payment Details Accordion Row */}
+        <div className="bg-white rounded-xl border border-[#E4E0F5] shadow-xs overflow-hidden transition-all">
+          <button
+            type="button"
+            onClick={() => setMobileBillExpanded((prev) => !prev)}
+            aria-expanded={mobileBillExpanded}
+            aria-label="Toggle payment details breakdown"
+            className="w-full px-3 py-2 flex items-center justify-between text-left cursor-pointer transition-colors hover:bg-gray-50/80 active:bg-gray-100/80"
+          >
+            <div className="flex items-center gap-1.5">
+              <span className="text-xs">🧾</span>
+              <span className="font-display font-extrabold text-xs text-[#1A1A2E]">
+                Payment Details
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="font-display font-black text-xs sm:text-sm text-[#5B21F5]">
+                ₹{total.toLocaleString("en-IN")}
+              </span>
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth={2.5}
-                className="w-4 h-4"
+                className={`w-3.5 h-3.5 text-[#7C6FA0] transition-transform duration-300 ${
+                  mobileBillExpanded ? "rotate-180 text-[#5B21F5]" : ""
+                }`}
               >
-                <path
-                  d="M15 19l-7-7 7-7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
+                <path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-            </button>
-            <div className="min-w-0">
-              <span className="text-[10px] font-bold text-[#7C6FA0] tracking-wider uppercase block leading-tight">
-                Step 3 of 3
-              </span>
-              <h1 className="text-base sm:text-lg font-black text-[#1A1A2E] tracking-tight leading-snug truncate">
-                Payment
-              </h1>
             </div>
-          </div>
+          </button>
 
-          <div className="flex items-center gap-1.5 bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full text-[10.5px] font-bold border border-emerald-200 shadow-2xs">
-            <span>🛡️</span>
-            <span>100% RBI Certified & Safe</span>
+          <div
+            className={`transition-all duration-300 ease-in-out px-3 ${
+              mobileBillExpanded
+                ? "max-h-96 opacity-100 pb-2.5 pt-1 border-t border-[#F0EEFF]"
+                : "max-h-0 opacity-0 py-0 pointer-events-none overflow-hidden"
+            }`}
+          >
+            <PaymentBreakdownTable
+              subtotal={subtotal}
+              deliveryFee={deliveryFee}
+              platformFee={platformFee}
+              total={total}
+            />
           </div>
-        </header>
+        </div>
+      </div>
 
-        {/* ─── Responsive Desktop 2-Column Grid / Mobile Single Column ─── */}
-        <div className="md:grid md:grid-cols-12 md:divide-x md:divide-[#F0EEFF]">
+      {/* ════════════════════════════════════════════════════════════════
+          B. MAIN PAYMENT CONTAINER (2-PANEL ON TABLET/DESKTOP, COMPACT)
+         ════════════════════════════════════════════════════════════════ */}
+      <main className="bg-white rounded-2xl border border-[#E4E0F5] shadow-xs overflow-hidden">
+        <div className="grid grid-cols-1 md:grid-cols-12 items-stretch min-h-0 divide-y md:divide-y-0 md:divide-x divide-[#E4E0F5]">
+          
           {/* ════════════════════════════════════════════════════════════
-              LEFT COLUMN: PAYMENT METHODS & INPUTS
+              LEFT PANEL (DESKTOP/TABLET):
+              Interactive Visual Showcase Container
              ════════════════════════════════════════════════════════════ */}
-          <div className="md:col-span-7 p-3.5 sm:p-6 space-y-4">
-            {/* Error Notification */}
-            {error && (
-              <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl flex items-center gap-2 animate-fade-in">
-                <span>⚠️</span>
-                <span className="font-semibold">{error}</span>
+          <div className="hidden md:flex md:col-span-5 bg-[#F9FBFF] p-3 sm:p-3.5 flex-col justify-center space-y-2.5">
+            {/* 1. Full-coverage Blue/Purple Visual Container */}
+            <div className="relative overflow-hidden rounded-xl border border-[#D5E2F8] bg-gradient-to-br from-[#F2F6FE] via-[#EDF3FD] to-[#E5EDFB] p-3 text-center shadow-xs">
+              {/* Internal ambient glows bounded inside card */}
+              <div className="absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-[#5B21F5]/10 blur-lg pointer-events-none" />
+              <div className="absolute -left-6 -top-6 w-28 h-28 rounded-full bg-blue-500/10 blur-lg pointer-events-none" />
+
+              {/* Stage header badge */}
+              <div className="relative z-10 flex items-center justify-between mb-2">
+                <span className="text-[9.5px] font-extrabold uppercase tracking-wider text-[#5B21F5] bg-white/90 backdrop-blur-xs px-2 py-0.5 rounded-full border border-purple-100 shadow-2xs">
+                  {method === "card"
+                    ? "Card Stage"
+                    : method === "upi"
+                    ? "UPI Showcase"
+                    : method === "netbanking"
+                    ? "Net Banking"
+                    : method === "wallet"
+                    ? "Digital Wallet"
+                    : "Doorstep Cash & UPI"}
+                </span>
+
+                <span className="text-[9.5px] font-bold text-[#7C6FA0] flex items-center gap-1 bg-white/85 px-2 py-0.5 rounded-full border border-purple-50">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span>256-Bit SSL</span>
+                </span>
               </div>
-            )}
 
-            {/* Total Amount Card (Mobile visible, hidden on desktop summary) */}
-            <div className="md:hidden">
-              <div className="bg-[#FAF9FF] rounded-xl p-3 border border-[#E4E0F5]">
-                <div
-                  className="flex items-center justify-between cursor-pointer select-none"
-                  onClick={() => setShowBillDetails(!showBillDetails)}
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm">🧾</span>
-                    <span className="text-xs font-bold text-[#1A1A2E]">Total Amount Payable</span>
-                    <span className="text-[10px] text-[#7C6FA0]">{showBillDetails ? "▲" : "▼"}</span>
-                  </div>
-                  <span className="text-sm sm:text-base font-extrabold text-[#5B21F5]">
-                    ₹{total.toLocaleString("en-IN")}
-                  </span>
-                </div>
-
-                {showBillDetails && (
-                  <div className="mt-2.5 pt-2.5 border-t border-[#F0EEFF] space-y-1.5 text-[11px] text-[#524B66] animate-fade-in">
-                    <div className="flex justify-between">
-                      <span>Items Subtotal</span>
-                      <span className="font-semibold text-[#1A1A2E]">₹{subtotal}</span>
+              {/* Centered Visual Showcase Body */}
+              <div className="relative z-10">
+                {/* 1. COD Stage */}
+                {method === "cod" && (
+                  <div className="space-y-1 py-0.5">
+                    <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg mx-auto shadow-2xs border border-emerald-200">
+                      🛵
                     </div>
-                    <div className="flex justify-between">
-                      <span>Delivery Fee</span>
-                      <span className="font-semibold text-[#1A1A2E]">
-                        {deliveryFee === 0 ? <span className="text-emerald-600 font-bold">FREE</span> : `₹${deliveryFee}`}
-                      </span>
+                    <div>
+                      <h3 className="font-display font-extrabold text-xs text-[#1A1A2E]">
+                        Pay ₹{total.toLocaleString("en-IN")} at Your Doorstep
+                      </h3>
+                      <p className="text-[10.5px] text-[#524B66] mt-0.5 leading-snug">
+                        Inspect items upon arrival. Pay cash or scan rider's QR.
+                      </p>
                     </div>
-                    <div className="flex justify-between">
-                      <span>Packaging & Handling</span>
-                      <span className="font-semibold text-[#1A1A2E]">₹{packagingFee}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Platform Fee</span>
-                      <span className="font-semibold text-[#1A1A2E]">₹{platformFee}</span>
+                    <div className="inline-flex items-center gap-1 text-[9.5px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                      <span>✓</span>
+                      <span>Zero Advance Payment</span>
                     </div>
                   </div>
                 )}
-              </div>
-            </div>
 
-            {/* Methods Accordion */}
-            <div className="space-y-3">
-              {/* ──────────────────────────────────────────────────────────
-                  1. UPI / PHONEPE QR & INTENT
-                 ────────────────────────────────────────────────────────── */}
-              <div
-                className={`rounded-2xl border transition-all overflow-hidden ${
-                  openSection === "upi"
-                    ? "border-[#5B21F5] shadow-xs bg-[#FAF9FF]/60"
-                    : "border-[#E4E0F5] bg-white hover:border-[#D4CEF2]"
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => toggleSection("upi", "upi")}
-                  className="w-full p-3.5 sm:p-4 flex items-center justify-between text-left cursor-pointer transition-colors"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#5f259f]/10 text-[#5f259f] flex items-center justify-center text-lg font-black shadow-2xs flex-shrink-0">
+                {/* 2. UPI Stage */}
+                {method === "upi" && (
+                  <div className="space-y-1.5 py-0.5">
+                    <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#5f259f] to-[#7B33C6] text-white flex items-center justify-center text-sm font-black mx-auto shadow-xs">
                       पे
                     </div>
                     <div>
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-xs sm:text-sm font-bold text-[#1A1A2E]">
-                          UPI (PhonePe, GPay, Paytm, QR)
-                        </span>
-                        <span className="text-[9.5px] font-bold bg-[#EDE9FE] text-[#5B21F5] px-2 py-0.5 rounded-full">
-                          Instant ⚡
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-[#7C6FA0] mt-0.5">
-                        Scan QR code or pay directly with any UPI App
+                      <h3 className="font-display font-extrabold text-xs text-[#1A1A2E]">
+                        Instant UPI Payment
+                      </h3>
+                      <p className="text-[10.5px] text-[#524B66]">
+                        Amount: <span className="font-extrabold text-[#5B21F5]">₹{total.toLocaleString("en-IN")}</span> • Direct Bank Transfer
                       </p>
                     </div>
-                  </div>
-                  <span className="text-xs text-[#7C6FA0] font-bold">
-                    {openSection === "upi" ? "▲" : "▼"}
-                  </span>
-                </button>
-
-                {openSection === "upi" && (
-                  <div className="px-3.5 pb-4 pt-1 border-t border-[#F0EEFF] space-y-3.5 animate-fade-in">
-                    {/* Sub-tabs: Scan QR vs Enter UPI ID */}
-                    <div className="flex bg-[#F0EEFF]/60 p-1 rounded-xl gap-1">
-                      <button
-                        type="button"
-                        onClick={() => setUpiSubOption("qr")}
-                        className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
-                          upiSubOption === "qr"
-                            ? "bg-white text-[#5B21F5] shadow-2xs"
-                            : "text-[#7C6FA0] hover:text-[#1A1A2E]"
-                        }`}
-                      >
-                        ⚡ Scan PhonePe QR
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setUpiSubOption("id")}
-                        className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
-                          upiSubOption === "id"
-                            ? "bg-white text-[#5B21F5] shadow-2xs"
-                            : "text-[#7C6FA0] hover:text-[#1A1A2E]"
-                        }`}
-                      >
-                        ✏️ Enter UPI ID
-                      </button>
+                    <div className="flex items-center justify-center gap-1 pt-0.5">
+                      <span className="px-2 py-0.5 rounded bg-white/90 text-[#5f259f] font-bold text-[10px] border border-purple-100 shadow-2xs">
+                        पे PhonePe
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-white/90 text-blue-700 font-bold text-[10px] border border-blue-100 shadow-2xs">
+                        🇬 GPay
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-white/90 text-[#002E6E] font-bold text-[10px] border border-cyan-100 shadow-2xs">
+                        🅿️ Paytm
+                      </span>
                     </div>
-
-                    {/* QR View */}
-                    {upiSubOption === "qr" && (
-                      <div className="bg-white p-4 rounded-2xl border border-[#E4E0F5] shadow-2xs flex flex-col items-center text-center">
-                        <div className="relative p-2 bg-white rounded-xl border border-slate-200 shadow-sm mb-2">
-                          <img
-                            src="/phonepe-qr.png"
-                            alt="PhonePe QR Code"
-                            className="w-36 h-36 sm:w-44 sm:h-44 object-contain rounded-lg"
-                          />
-                          <div className="absolute inset-x-2 bottom-2 bg-black/70 backdrop-blur-xs text-white text-[9.5px] font-bold py-1 rounded text-center">
-                            Scan with Any UPI App
-                          </div>
-                        </div>
-
-                        <p className="text-[11.5px] text-[#524B66]">
-                          Scan using <b className="text-[#5f259f]">PhonePe</b>, Google Pay, Paytm, or tap below:
-                        </p>
-
-                        {/* 1-Tap App Buttons */}
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full mt-3">
-                          <button
-                            type="button"
-                            onClick={() => handleLaunchUpiApp("phonepe")}
-                            className="flex flex-col items-center justify-center p-2 rounded-xl border border-[#5f259f]/20 bg-[#5f259f]/5 hover:bg-[#5f259f]/10 active:scale-95 transition-all cursor-pointer"
-                          >
-                            <div className="w-8 h-8 rounded-full bg-[#5f259f] text-white flex items-center justify-center text-sm font-bold shadow-2xs">
-                              पे
-                            </div>
-                            <span className="text-[11px] font-bold text-[#1A1A2E] mt-1">PhonePe</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => handleLaunchUpiApp("gpay")}
-                            className="flex flex-col items-center justify-center p-2 rounded-xl border border-blue-200 bg-blue-50/40 hover:bg-blue-100/60 active:scale-95 transition-all cursor-pointer"
-                          >
-                            <div className="w-8 h-8 rounded-full bg-white border border-gray-200 flex items-center justify-center text-xs font-bold shadow-2xs">
-                              <span className="text-[#4285F4]">G</span>
-                              <span className="text-[#EA4335]">P</span>
-                              <span className="text-[#FBBC05]">a</span>
-                              <span className="text-[#34A853]">y</span>
-                            </div>
-                            <span className="text-[11px] font-bold text-[#1A1A2E] mt-1">Google Pay</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => handleLaunchUpiApp("paytm")}
-                            className="flex flex-col items-center justify-center p-2 rounded-xl border border-cyan-200 bg-cyan-50/40 hover:bg-cyan-100/60 active:scale-95 transition-all cursor-pointer"
-                          >
-                            <div className="w-8 h-8 rounded-full bg-[#002E6E] text-white flex items-center justify-center text-[9px] font-bold tracking-tight shadow-2xs">
-                              Paytm
-                            </div>
-                            <span className="text-[11px] font-bold text-[#1A1A2E] mt-1">Paytm</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => handleLaunchUpiApp("any")}
-                            className="flex flex-col items-center justify-center p-2 rounded-xl border border-purple-200 bg-purple-50/40 hover:bg-purple-100/60 active:scale-95 transition-all cursor-pointer"
-                          >
-                            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#5B21F5] to-purple-600 text-white flex items-center justify-center text-sm font-bold shadow-2xs">
-                              ⚡
-                            </div>
-                            <span className="text-[11px] font-bold text-[#1A1A2E] mt-1">Any UPI</span>
-                          </button>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Enter UPI ID */}
-                    {upiSubOption === "id" && (
-                      <div className="space-y-2.5 bg-white p-4 rounded-2xl border border-[#E4E0F5]">
-                        <label className="block text-xs font-bold text-[#1A1A2E]">
-                          Enter UPI ID (VPA)
-                        </label>
-                        <input
-                          type="text"
-                          value={upiId}
-                          onChange={(e) => setUpiId(e.target.value)}
-                          placeholder="yourname@okhdfcbank / mobile@ybl"
-                          className="w-full px-3.5 py-2.5 bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl text-xs text-[#1A1A2E] font-medium focus:border-[#5B21F5] focus:bg-white focus:outline-none"
-                        />
-                        <p className="text-[10.5px] text-[#7C6FA0]">
-                          A payment request will be sent directly to your UPI app for authorization.
-                        </p>
-                      </div>
-                    )}
                   </div>
                 )}
-              </div>
 
-              {/* ──────────────────────────────────────────────────────────
-                  2. CREDIT / DEBIT / ATM CARDS WITH 3D FLIP ANIMATION
-                 ────────────────────────────────────────────────────────── */}
-              <div
-                className={`rounded-2xl border transition-all overflow-hidden ${
-                  openSection === "card"
-                    ? "border-[#5B21F5] shadow-xs bg-[#FAF9FF]/60"
-                    : "border-[#E4E0F5] bg-white hover:border-[#D4CEF2]"
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => toggleSection("card", "card")}
-                  className="w-full p-3.5 sm:p-4 flex items-center justify-between text-left cursor-pointer transition-colors"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg font-bold shadow-2xs flex-shrink-0">
-                      💳
-                    </div>
-                    <div>
-                      <span className="text-xs sm:text-sm font-bold text-[#1A1A2E] block">
-                        Credit / Debit / ATM Card
-                      </span>
-                      <p className="text-[11px] text-[#7C6FA0] mt-0.5">
-                        RuPay, Visa, Mastercard & Maestro (3D Secure)
-                      </p>
-                    </div>
-                  </div>
-                  <span className="text-xs text-[#7C6FA0] font-bold">
-                    {openSection === "card" ? "▲" : "▼"}
-                  </span>
-                </button>
-
-                {openSection === "card" && (
-                  <div className="px-3.5 pb-4 pt-2 border-t border-[#F0EEFF] space-y-3.5 animate-fade-in">
-                    {/* 3D Interactive Card Preview with Flip on CVV Focus */}
-                    <div className="py-1">
+                {/* 3. Card Stage */}
+                {method === "card" && (
+                  <div className="space-y-1">
+                    <div className="transform scale-[0.82] origin-center -my-3">
                       <InteractivePaymentCard
                         cardNumber={cardNumber}
-                        cardHolder={user?.name || selectedAddress.name || "Customer"}
+                        cardHolder={cardHolder}
                         cardExpiry={cardExpiry}
                         cardCvv={cardCvv}
                         isFlipped={isCardFlipped}
                       />
-                      <div className="text-center mt-1.5">
-                        <span className="text-[10.5px] text-[#7C6FA0] font-medium">
-                          {isCardFlipped ? "Viewing CVV Security Panel (Back)" : "Live Interactive Card Preview"}
-                        </span>
-                      </div>
                     </div>
-
-                    {/* Card Form Inputs */}
-                    <div className="space-y-3 bg-white p-4 rounded-2xl border border-[#E4E0F5]">
-                      <div>
-                        <label className="block text-[11px] font-bold text-[#1A1A2E] mb-1">
-                          Card Number
-                        </label>
-                        <input
-                          type="text"
-                          maxLength={19}
-                          value={cardNumber}
-                          onFocus={() => setIsCardFlipped(false)}
-                          onChange={(e) => {
-                            const v = e.target.value.replace(/\D/g, "").slice(0, 16);
-                            setCardNumber(v.replace(/(\d{4})/g, "$1 ").trim());
-                          }}
-                          placeholder="4532 •••• •••• ••••"
-                          className="w-full px-3.5 py-2.5 bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl text-xs font-mono tracking-wider focus:border-[#5B21F5] focus:bg-white focus:outline-none"
-                        />
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-3">
-                        <div>
-                          <label className="block text-[11px] font-bold text-[#1A1A2E] mb-1">
-                            Valid Thru (MM/YY)
-                          </label>
-                          <input
-                            type="text"
-                            maxLength={5}
-                            value={cardExpiry}
-                            onFocus={() => setIsCardFlipped(false)}
-                            onChange={(e) => {
-                              let v = e.target.value.replace(/\D/g, "").slice(0, 4);
-                              if (v.length > 2) v = `${v.slice(0, 2)}/${v.slice(2)}`;
-                              setCardExpiry(v);
-                            }}
-                            placeholder="MM/YY"
-                            className="w-full px-3.5 py-2.5 bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl text-xs font-mono text-center focus:border-[#5B21F5] focus:bg-white focus:outline-none"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-[11px] font-bold text-[#1A1A2E] mb-1">
-                            CVV / CVC (3 Digits)
-                          </label>
-                          <input
-                            type="password"
-                            maxLength={4}
-                            value={cardCvv}
-                            onFocus={() => setIsCardFlipped(true)}
-                            onBlur={() => setIsCardFlipped(false)}
-                            onChange={(e) => setCardCvv(e.target.value.replace(/\D/g, "").slice(0, 4))}
-                            placeholder="•••"
-                            className="w-full px-3.5 py-2.5 bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl text-xs font-mono text-center focus:border-[#5B21F5] focus:bg-white focus:outline-none"
-                          />
-                        </div>
-                      </div>
-
-                      <p className="text-[10.5px] text-[#7C6FA0] flex items-center gap-1 pt-1">
-                        <span>🔒</span>
-                        <span>Processed securely under RBI tokenization guidelines.</span>
-                      </p>
+                    <div className="text-center">
+                      <span className="text-[9px] text-[#7C6FA0] font-medium bg-white/85 px-2 py-0.5 rounded-full border border-purple-100 inline-block shadow-2xs">
+                        {isCardFlipped ? "🔄 Security Panel Active" : "💡 Focus CVV to flip in 3D"}
+                      </span>
                     </div>
                   </div>
                 )}
-              </div>
 
-              {/* ──────────────────────────────────────────────────────────
-                  3. MOHALLAMART WALLET
-                 ────────────────────────────────────────────────────────── */}
-              <div
-                className={`rounded-2xl border transition-all overflow-hidden ${
-                  method === "wallet"
-                    ? "border-amber-500 bg-amber-50/40 shadow-xs"
-                    : "border-[#E4E0F5] bg-white hover:border-[#D4CEF2]"
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOpenSection("wallet");
-                    setMethod("wallet");
-                    onSelectPaymentMethod?.("wallet");
-                    setError("");
-                  }}
-                  className="w-full p-3.5 sm:p-4 flex items-center justify-between text-left cursor-pointer transition-colors"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg font-bold shadow-2xs flex-shrink-0">
-                      👛
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-xs sm:text-sm font-bold text-[#1A1A2E]">
-                          MohallaMart Wallet
-                        </span>
-                        <span className="text-[9px] font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">
-                          Balance: ₹250
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-[#7C6FA0] mt-0.5">
-                        Instant 1-tap checkout with wallet balance
-                      </p>
-                    </div>
-                  </div>
-                  <div
-                    className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
-                      method === "wallet" ? "border-amber-600 bg-amber-600" : "border-[#D4CEF2]"
-                    }`}
-                  >
-                    {method === "wallet" && <span className="text-white text-[8px] font-black">✓</span>}
-                  </div>
-                </button>
-              </div>
-
-              {/* ──────────────────────────────────────────────────────────
-                  4. NET BANKING
-                 ────────────────────────────────────────────────────────── */}
-              <div
-                className={`rounded-2xl border transition-all overflow-hidden ${
-                  openSection === "netbanking"
-                    ? "border-[#5B21F5] shadow-xs bg-[#FAF9FF]/60"
-                    : "border-[#E4E0F5] bg-white hover:border-[#D4CEF2]"
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => toggleSection("netbanking", "netbanking")}
-                  className="w-full p-3.5 sm:p-4 flex items-center justify-between text-left cursor-pointer transition-colors"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-lg font-bold shadow-2xs flex-shrink-0">
+                {/* 4. Net Banking Stage */}
+                {method === "netbanking" && (
+                  <div className="space-y-1 py-0.5">
+                    <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-base mx-auto shadow-2xs border border-blue-100">
                       🏦
                     </div>
-                    <div>
-                      <span className="text-xs sm:text-sm font-bold text-[#1A1A2E] block">
-                        Net Banking
-                      </span>
-                      <p className="text-[11px] text-[#7C6FA0] mt-0.5">
-                        SBI, HDFC, ICICI, Axis, Kotak, PNB & others
-                      </p>
-                    </div>
+                    <h3 className="font-display font-extrabold text-xs text-[#1A1A2E]">
+                      {selectedBank} Net Banking
+                    </h3>
+                    <p className="text-[10px] text-[#524B66]">
+                      256-Bit SSL Encrypted Banking
+                    </p>
                   </div>
-                  <span className="text-xs text-[#7C6FA0] font-bold">
-                    {openSection === "netbanking" ? "▲" : "▼"}
-                  </span>
-                </button>
+                )}
 
-                {openSection === "netbanking" && (
-                  <div className="px-3.5 pb-4 pt-2 border-t border-[#F0EEFF] space-y-2.5 animate-fade-in">
-                    <div className="grid grid-cols-3 gap-2">
-                      {["SBI", "HDFC", "ICICI", "Axis", "Kotak", "PNB"].map((b) => (
-                        <button
-                          key={b}
-                          type="button"
-                          onClick={() => setSelectedBank(b)}
-                          className={`p-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
-                            selectedBank === b
-                              ? "border-[#5B21F5] bg-[#EDE9FE] text-[#5B21F5] shadow-2xs"
-                              : "border-[#E4E0F5] bg-white text-[#524B66] hover:bg-[#FAF9FF]"
-                          }`}
-                        >
-                          {b}
-                        </button>
-                      ))}
+                {/* 5. Wallet Stage */}
+                {method === "wallet" && (
+                  <div className="space-y-1 py-0.5">
+                    <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center text-base mx-auto shadow-2xs border border-amber-200">
+                      👛
                     </div>
+                    <h3 className="font-display font-extrabold text-xs text-[#1A1A2E]">
+                      MohallaMart Wallet
+                    </h3>
+                    <p className="text-[10px] text-[#524B66]">
+                      Balance: <span className="font-extrabold text-amber-700">₹{walletBalance.toFixed(2)}</span>
+                    </p>
                   </div>
                 )}
               </div>
 
-              {/* ──────────────────────────────────────────────────────────
-                  5. CASH ON DELIVERY (COD)
-                 ────────────────────────────────────────────────────────── */}
-              <div
-                className={`rounded-2xl border transition-all overflow-hidden ${
-                  method === "cod"
-                    ? "border-emerald-600 bg-emerald-50/40 shadow-xs"
-                    : "border-[#E4E0F5] bg-white hover:border-[#D4CEF2]"
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOpenSection(null);
-                    setMethod("cod");
-                    onSelectPaymentMethod?.("cod");
-                    setError("");
-                  }}
-                  className="w-full p-3.5 sm:p-4 flex items-center justify-between text-left cursor-pointer transition-colors"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg font-bold shadow-2xs flex-shrink-0">
-                      💵
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-xs sm:text-sm font-bold text-[#1A1A2E]">
-                          Cash on Delivery (COD)
-                        </span>
-                        {method === "cod" && (
-                          <span className="text-[9px] font-bold bg-emerald-200 text-emerald-800 px-2 py-0.5 rounded-full">
-                            Selected
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-[11px] text-[#7C6FA0] mt-0.5">
-                        Pay with Cash or UPI to rider upon doorstep delivery
-                      </p>
-                    </div>
-                  </div>
-                  <div
-                    className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
-                      method === "cod" ? "border-emerald-600 bg-emerald-600" : "border-[#D4CEF2]"
-                    }`}
-                  >
-                    {method === "cod" && <span className="text-white text-[8px] font-black">✓</span>}
-                  </div>
-                </button>
+              {/* Supported Payment Apps Indicator */}
+              <div className="relative z-10 flex items-center justify-center gap-1 flex-wrap pt-1.5 mt-1.5 border-t border-purple-100/70">
+                <span className="text-[9px] font-bold text-[#7C6FA0]">Supported:</span>
+                <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-white/90 text-gray-700 border border-gray-200/60 shadow-2xs">UPI</span>
+                <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-white/90 text-[#5f259f] border border-gray-200/60 shadow-2xs">PhonePe</span>
+                <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-white/90 text-blue-600 border border-gray-200/60 shadow-2xs">GPay</span>
+                <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-white/90 text-[#002E6E] border border-gray-200/60 shadow-2xs">Paytm</span>
+                <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-white/90 text-emerald-700 border border-gray-200/60 shadow-2xs">Cash</span>
               </div>
-            </div>
-
-            {/* Desktop / Mobile Pay CTA Button */}
-            <div className="pt-2">
-              <button
-                type="button"
-                onClick={handlePay}
-                disabled={loading}
-                className="w-full py-3.5 bg-gradient-to-r from-[#5B21F5] via-[#4A17D4] to-[#3B11B8] hover:from-[#4A17D4] hover:to-[#3B11B8] active:scale-[0.98] disabled:opacity-60 text-white font-bold text-sm rounded-xl shadow-lg shadow-[#5B21F5]/25 transition-all cursor-pointer flex items-center justify-center gap-2 select-none"
-              >
-                {loading ? (
-                  <>
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    <span>Verifying with Gateway...</span>
-                  </>
-                ) : method === "cod" ? (
-                  <>
-                    <span>Confirm COD Order (₹{total.toLocaleString("en-IN")})</span>
-                    <span>➔</span>
-                  </>
-                ) : (
-                  <>
-                    <span>Pay ₹{total.toLocaleString("en-IN")} Securely</span>
-                    <span>➔</span>
-                  </>
-                )}
-              </button>
             </div>
           </div>
 
           {/* ════════════════════════════════════════════════════════════
-              RIGHT COLUMN (DESKTOP STICKY ORDER & BILL SUMMARY)
+              RIGHT PANEL: PAYMENT METHODS & IMMEDIATE ACTION
              ════════════════════════════════════════════════════════════ */}
-          <div className="hidden md:block md:col-span-5 p-5 sm:p-6 bg-[#FAF9FF] space-y-4">
-            {/* Store & Delivery Overview */}
-            <div className="bg-white p-4 rounded-2xl border border-[#E4E0F5] shadow-2xs space-y-2">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#1A1A2E]">
-                <span>🏪</span>
-                <span className="truncate">{shopName}</span>
-              </div>
-              <div className="text-[11px] text-[#7C6FA0] leading-relaxed">
-                📍 {selectedAddress.house}, {selectedAddress.area}, {selectedAddress.city}
-              </div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10.5px] font-bold">
-                <span>⚡</span>
-                <span>Est. Delivery: {delivery.summaryLabel || "10–15 mins"}</span>
-              </div>
-            </div>
-
-            {/* Bill Details */}
-            <div className="bg-white p-4 rounded-2xl border border-[#E4E0F5] shadow-2xs space-y-2.5">
-              <h4 className="text-xs font-bold text-[#1A1A2E] flex items-center justify-between">
-                <span>Detailed Bill</span>
-                <span className="text-[#7C6FA0] font-medium text-[11px]">
-                  {cartItems.length} {cartItems.length === 1 ? "item" : "items"}
-                </span>
-              </h4>
-
-              <div className="space-y-1.5 text-xs text-[#524B66]">
-                <div className="flex justify-between">
-                  <span>Items Subtotal</span>
-                  <span className="font-semibold text-[#1A1A2E]">₹{subtotal}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Delivery Partner Fee</span>
-                  <span className="font-semibold text-[#1A1A2E]">
-                    {deliveryFee === 0 ? <span className="text-emerald-600 font-bold">FREE</span> : `₹${deliveryFee}`}
-                  </span>
-                </div>
-                {packagingFee > 0 && (
-                  <div className="flex justify-between">
-                    <span>Packaging & Bag</span>
-                    <span className="font-semibold text-[#1A1A2E]">₹{packagingFee}</span>
-                  </div>
-                )}
-                {platformFee > 0 && (
-                  <div className="flex justify-between">
-                    <span>Platform Support Fee</span>
-                    <span className="font-semibold text-[#1A1A2E]">₹{platformFee}</span>
-                  </div>
-                )}
-              </div>
-
-              <div className="h-px bg-[#E4E0F5] my-2" />
-
-              <div className="flex justify-between items-baseline">
-                <span className="text-sm font-extrabold text-[#1A1A2E]">Total Payable</span>
-                <span className="text-lg font-black text-[#5B21F5]">
-                  ₹{total.toLocaleString("en-IN")}
+          <div className="md:col-span-7 p-3 sm:p-3.5 flex flex-col justify-between space-y-2 bg-white">
+            <div className="space-y-2">
+              {/* Header */}
+              <div className="flex items-center justify-between pb-1 border-b border-[#F0EEFF]">
+                <h2 className="font-display font-black text-xs text-[#1A1A2E] flex items-center gap-1.5">
+                  <span>💳</span>
+                  <span>Payment Method</span>
+                </h2>
+                <span className="text-[9.5px] font-bold text-[#7C6FA0]">
+                  Select Option
                 </span>
               </div>
+
+              {/* Error Notification */}
+              {error && (
+                <div className="p-2 bg-rose-50 border border-rose-200 text-rose-700 text-[10.5px] rounded-lg flex items-center gap-1.5 animate-fade-in">
+                  <span className="text-xs">⚠️</span>
+                  <span className="font-semibold leading-tight">{error}</span>
+                </div>
+              )}
+
+              {/* C1. CASH ON DELIVERY (COD) - ACTIVE & DEFAULT */}
+              <div className="rounded-xl border-2 border-emerald-600 bg-emerald-50/70 shadow-2xs transition-all overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenSection("cod");
+                    setMethod("cod");
+                    onSelectPaymentMethod?.("cod");
+                    setError("");
+                  }}
+                  className="w-full p-2.5 flex items-center justify-between text-left cursor-pointer transition-colors"
+                >
+                  <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs font-bold shadow-xs flex-shrink-0">
+                      💵
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="text-xs font-black text-[#1A1A2E]">
+                          Cash on Delivery (COD)
+                        </span>
+                        <span className="text-[8px] font-extrabold bg-emerald-200 text-emerald-900 px-1.5 py-0.2 rounded-full">
+                          Active & Available ✓
+                        </span>
+                      </div>
+                      <p className="text-[10px] text-emerald-800 font-medium mt-0.5 leading-tight">
+                        Pay cash or scan rider's UPI QR at your doorstep. Zero advance payment.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="w-4 h-4 rounded-full border-2 border-emerald-600 bg-emerald-600 flex items-center justify-center flex-shrink-0 shadow-xs ml-2">
+                    <span className="text-white text-[8px] font-black">✓</span>
+                  </div>
+                </button>
+              </div>
+
+              {/* Online payment methods container */}
+              <div className="space-y-1.5">
+                {/* C2. UPI Option */}
+                <div className={`rounded-xl border transition-all overflow-hidden ${
+                  method === "upi" ? "border-purple-300 bg-purple-50/40" : "border-gray-200 bg-gray-50/60"
+                }`}>
+                  <button
+                    type="button"
+                    onClick={() => toggleSection("upi", "upi")}
+                    className="w-full p-2 flex items-center justify-between text-left cursor-pointer transition-colors"
+                  >
+                    <div className="flex items-center gap-2">
+                      <div className="w-6 h-6 rounded-lg bg-purple-100 text-[#5f259f] flex items-center justify-center text-[10.5px] font-black shadow-2xs flex-shrink-0">
+                        पे
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-xs font-bold text-gray-800">
+                            UPI (PhonePe, GPay, Paytm)
+                          </span>
+                          <span className="text-[8px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300 px-1 py-0.1 rounded">
+                            Coming Soon (Razorpay)
+                          </span>
+                        </div>
+                        <p className="text-[9.5px] text-gray-500 leading-tight">
+                          1-tap app pay or QR (Preview)
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1 ml-2">
+                      <span className="text-[11px] text-gray-400 font-bold">🔒</span>
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2.5}
+                        className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 ${
+                          openSection === "upi" ? "rotate-180 text-[#5B21F5]" : ""
+                        }`}
+                      >
+                        <path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </div>
+                  </button>
+
+                  {openSection === "upi" && (
+                    <div className="p-2 border-t border-gray-200 space-y-2 animate-fade-in">
+                      {/* Mobile Full Blue/Purple Gradient Showcase Container */}
+                      <div className="block md:hidden relative overflow-hidden rounded-xl border border-[#D5E2F8] bg-gradient-to-br from-[#F2F6FE] via-[#EDF3FD] to-[#E5EDFB] p-2.5 text-center shadow-xs">
+                        <div className="flex items-center justify-center gap-1.5 mb-1">
+                          <div className="w-5 h-5 rounded-md bg-[#5f259f] text-white flex items-center justify-center text-[9px] font-black">
+                            पे
+                          </div>
+                          <span className="text-xs font-extrabold text-[#1A1A2E]">Instant UPI Transfer</span>
+                        </div>
+                        <p className="text-[10px] text-[#524B66]">
+                          Amount: <span className="font-bold text-[#5B21F5]">₹{total.toLocaleString("en-IN")}</span>
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-4 gap-1.5 w-full">
+                        <button type="button" onClick={() => handleLaunchUpiApp("phonepe")} className="flex flex-col items-center justify-center p-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 cursor-pointer">
+                          <div className="w-5 h-5 rounded-full bg-[#5f259f] text-white flex items-center justify-center text-[9px] font-black">पे</div>
+                          <span className="text-[9px] font-bold text-gray-600 mt-0.5">PhonePe</span>
+                        </button>
+                        <button type="button" onClick={() => handleLaunchUpiApp("gpay")} className="flex flex-col items-center justify-center p-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 cursor-pointer">
+                          <div className="w-5 h-5 rounded-full bg-white border border-gray-200 flex items-center justify-center text-[8px] font-black">G</div>
+                          <span className="text-[9px] font-bold text-gray-600 mt-0.5">GPay</span>
+                        </button>
+                        <button type="button" onClick={() => handleLaunchUpiApp("paytm")} className="flex flex-col items-center justify-center p-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 cursor-pointer">
+                          <div className="w-5 h-5 rounded-full bg-[#002E6E] text-white flex items-center justify-center text-[7px] font-black">P</div>
+                          <span className="text-[9px] font-bold text-gray-600 mt-0.5">Paytm</span>
+                        </button>
+                        <button type="button" onClick={() => handleLaunchUpiApp("any")} className="flex flex-col items-center justify-center p-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 cursor-pointer">
+                          <div className="w-5 h-5 rounded-full bg-purple-200 text-purple-700 flex items-center justify-center text-[9px] font-bold">⚡</div>
+                          <span className="text-[9px] font-bold text-gray-600 mt-0.5">Any UPI</span>
+                        </button>
+                      </div>
+                      <div>
+                        <input
+                          type="text"
+                          value={upiId}
+                          onChange={(e) => setUpiId(e.target.value)}
+                          placeholder="yourname@okhdfcbank"
+                          className="w-full px-2.5 py-1.5 bg-white border border-gray-300 focus:border-[#5B21F5] rounded-lg text-[10.5px] text-gray-800 font-medium outline-none"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* C3. Card Payment Option */}
+                <div className={`rounded-xl border transition-all overflow-hidden ${
+                  method === "card" ? "border-purple-300 bg-purple-50/40" : "border-gray-200 bg-gray-50/60"
+                }`}>
+                  <button
+                    type="button"
+                    onClick={() => toggleSection("card", "card")}
+                    className="w-full p-2 flex items-center justify-between text-left cursor-pointer transition-colors"
+                  >
+                    <div className="flex items-center gap-2">
+                      <div className="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shadow-2xs flex-shrink-0">
+                        💳
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-xs font-bold text-gray-800 block">
+                            Credit / Debit / ATM Card
+                          </span>
+                          <span className="text-[8px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300 px-1 py-0.1 rounded">
+                            Coming Soon (Razorpay)
+                          </span>
+                        </div>
+                        <p className="text-[9.5px] text-gray-500 leading-tight">
+                          RuPay, Visa, Mastercard (Interactive 3D Card)
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1 ml-2">
+                      <span className="text-[11px] text-gray-400 font-bold">🔒</span>
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2.5}
+                        className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 ${
+                          openSection === "card" ? "rotate-180 text-[#5B21F5]" : ""
+                        }`}
+                      >
+                        <path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </div>
+                  </button>
+
+                  {openSection === "card" && (
+                    <div className="p-2.5 border-t border-gray-200 space-y-2 animate-fade-in">
+                      {/* 3D Card Animation Stage on Mobile (< md) */}
+                      <div className="block md:hidden pb-1">
+                        <div className="transform scale-[0.8] sm:scale-85 origin-center -my-3">
+                          <InteractivePaymentCard
+                            cardNumber={cardNumber}
+                            cardHolder={cardHolder}
+                            cardExpiry={cardExpiry}
+                            cardCvv={cardCvv}
+                            isFlipped={isCardFlipped}
+                          />
+                        </div>
+                        <div className="text-center mt-0.5">
+                          <span className="text-[9px] text-[#7C6FA0] font-medium bg-white/90 px-2 py-0.5 rounded-full border border-purple-100 inline-block shadow-2xs">
+                            {isCardFlipped
+                              ? "🔄 Security Panel (CVV)"
+                              : "💡 Focus CVV to flip card in 3D"}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Card Details Inputs */}
+                      <div className="space-y-1.5 pt-0.5">
+                        <div>
+                          <label className="block text-[9.5px] font-bold text-gray-500 mb-0.5 uppercase tracking-wider">
+                            Card Number
+                          </label>
+                          <input
+                            type="text"
+                            maxLength={19}
+                            value={cardNumber}
+                            onChange={(e) => {
+                              const v = e.target.value.replace(/\D/g, "").slice(0, 16);
+                              const formatted = v.match(/.{1,4}/g)?.join(" ") || v;
+                              setCardNumber(formatted);
+                            }}
+                            placeholder="4532 •••• •••• ••••"
+                            className="w-full px-2.5 py-1 bg-white border border-gray-300 focus:border-[#5B21F5] rounded-lg text-[11px] font-mono tracking-wider text-[#1A1A2E] outline-none transition-colors"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[9.5px] font-bold text-gray-500 mb-0.5 uppercase tracking-wider">
+                            Cardholder Name
+                          </label>
+                          <input
+                            type="text"
+                            value={cardHolder}
+                            onChange={(e) => setCardHolder(e.target.value.toUpperCase())}
+                            placeholder="e.g. RAMESH KUMAR"
+                            className="w-full px-2.5 py-1 bg-white border border-gray-300 focus:border-[#5B21F5] rounded-lg text-[11px] uppercase tracking-wide text-[#1A1A2E] outline-none transition-colors"
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="block text-[9.5px] font-bold text-gray-500 mb-0.5 uppercase tracking-wider">
+                              Valid Thru (MM/YY)
+                            </label>
+                            <input
+                              type="text"
+                              maxLength={5}
+                              value={cardExpiry}
+                              onChange={(e) => {
+                                let v = e.target.value.replace(/\D/g, "").slice(0, 4);
+                                if (v.length >= 2) v = v.slice(0, 2) + "/" + v.slice(2);
+                                setCardExpiry(v);
+                              }}
+                              placeholder="MM/YY"
+                              className="w-full px-2.5 py-1 bg-white border border-gray-300 focus:border-[#5B21F5] rounded-lg text-[11px] font-mono text-center text-[#1A1A2E] outline-none transition-colors"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-[9.5px] font-bold text-gray-500 mb-0.5 uppercase tracking-wider">
+                              CVV (3 Digits)
+                            </label>
+                            <input
+                              type="password"
+                              maxLength={4}
+                              value={cardCvv}
+                              onFocus={() => setIsCardFlipped(true)}
+                              onBlur={() => setIsCardFlipped(false)}
+                              onChange={(e) => setCardCvv(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                              placeholder="•••"
+                              className="w-full px-2.5 py-1 bg-white border border-gray-300 focus:border-[#5B21F5] rounded-lg text-[11px] font-mono text-center text-[#1A1A2E] outline-none transition-colors"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* C4. Net Banking Option */}
+                <div className="rounded-xl border border-gray-200 bg-gray-50/60 opacity-70 transition-all overflow-hidden cursor-not-allowed">
+                  <button
+                    type="button"
+                    onClick={() => toggleSection("netbanking", "netbanking")}
+                    className="w-full p-2 flex items-center justify-between text-left cursor-not-allowed transition-colors"
+                  >
+                    <div className="flex items-center gap-2">
+                      <div className="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center text-xs font-bold shadow-2xs flex-shrink-0">
+                        🏦
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-xs font-bold text-gray-700 block">
+                            Net Banking
+                          </span>
+                          <span className="text-[8px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300 px-1 py-0.1 rounded">
+                            Coming Soon (Razorpay)
+                          </span>
+                        </div>
+                        <p className="text-[9.5px] text-gray-500 leading-tight">
+                          SBI, HDFC, ICICI & others
+                        </p>
+                      </div>
+                    </div>
+                    <span className="text-[11px] text-gray-400 font-bold ml-2">🔒</span>
+                  </button>
+                </div>
+
+                {/* C5. MohallaMart Wallet */}
+                <div className="rounded-xl border border-gray-200 bg-gray-50/60 opacity-70 transition-all overflow-hidden cursor-not-allowed">
+                  <button
+                    type="button"
+                    onClick={() => toggleSection("wallet", "wallet")}
+                    className="w-full p-2 flex items-center justify-between text-left cursor-not-allowed transition-colors"
+                  >
+                    <div className="flex items-center gap-2">
+                      <div className="w-6 h-6 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center text-xs font-bold shadow-2xs flex-shrink-0">
+                        👛
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-xs font-bold text-gray-700">
+                            MohallaMart Wallet
+                          </span>
+                          <span className="text-[8px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300 px-1 py-0.1 rounded">
+                            Coming Soon (Razorpay)
+                          </span>
+                        </div>
+                        <p className="text-[9.5px] text-gray-500 leading-tight">
+                          Balance: ₹{walletBalance.toFixed(2)} (Unavailable)
+                        </p>
+                      </div>
+                    </div>
+                    <span className="text-[11px] text-gray-400 font-bold ml-2">🔒</span>
+                  </button>
+                </div>
+              </div>
+
             </div>
 
-            {/* Security Guarantee Card */}
-            <div className="p-3.5 bg-white rounded-2xl border border-[#E4E0F5] shadow-2xs space-y-2 text-xs">
-              <div className="flex items-center gap-2 font-bold text-emerald-700">
-                <span>🛡️</span>
-                <span>MohallaMart Payment Protection</span>
-              </div>
-              <p className="text-[11px] text-[#7C6FA0] leading-relaxed">
-                Transactions are end-to-end encrypted under RBI directives. Your card details are never stored on plain text servers.
-              </p>
+            {/* Final Payment CTA - Single Primary Action */}
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={handlePay}
+                disabled={loading}
+                className="w-full bg-[#5B21F5] hover:bg-[#4A17D4] active:bg-[#3B11B8] disabled:opacity-50 text-white font-extrabold py-2.5 px-4 rounded-xl shadow-md shadow-[#5B21F5]/20 flex items-center justify-center gap-2 transition-all cursor-pointer text-xs sm:text-sm font-display active:scale-[0.99]"
+              >
+                {loading ? (
+                  <>
+                    <svg className="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24" fill="none">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                    </svg>
+                    <span>Authorizing Order...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>
+                      {method === "cod"
+                        ? `Confirm Order (₹${total.toLocaleString("en-IN")} on Delivery)`
+                        : `Confirm Order (₹${total.toLocaleString("en-IN")})`}
+                    </span>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2.5}
+                      className="w-4 h-4"
+                    >
+                      <path d="M5 12h14M12 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </>
+                )}
+              </button>
             </div>
           </div>
         </div>

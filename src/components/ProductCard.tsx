@@ -1,10 +1,11 @@
 import type { ProductItem } from "@/types";
 import ProductCardImage from "./ProductCardImage";
+import AddToCartButton from "./AddToCartButton";
 
 export type ProductCardProps = {
   product: ProductItem;
   cartQty: number;
-  onAdd: (product: Omit<ProductItem, "qty">) => void;
+  onAdd: (product: Omit<ProductItem, "qty">, event?: React.MouseEvent) => void;
   onRemove: (name: string) => void;
   onImageClick?: () => void;
 };
@@ -40,10 +41,11 @@ export default function ProductCard({
           </div>
         </div>
         <div className="product-actions">
-          {cartQty === 0 ? (
-            <button
-              onClick={() =>
-                onAdd({
+          <AddToCartButton
+            cartQty={cartQty}
+            onAdd={(e) =>
+              onAdd(
+                {
                   name: product.name,
                   price: product.price,
                   shop: product.shop,
@@ -51,39 +53,12 @@ export default function ProductCard({
                   img: product.img,
                   mrp: product.mrp,
                   unit: product.qty,
-                })
-              }
-              className="btn-product-add"
-            >
-              ADD
-            </button>
-          ) : (
-            <div className="product-qty-stepper">
-              <button
-                onClick={() => onRemove(product.name)}
-                className="btn-stepper"
-              >
-                −
-              </button>
-              <span className="stepper-count">{cartQty}</span>
-              <button
-                onClick={() =>
-                  onAdd({
-                    name: product.name,
-                    price: product.price,
-                    shop: product.shop,
-                    emoji: product.emoji,
-                    img: product.img,
-                    mrp: product.mrp,
-                    unit: product.qty,
-                  })
-                }
-                className="btn-stepper"
-              >
-                +
-              </button>
-            </div>
-          )}
+                },
+                e
+              )
+            }
+            onRemove={() => onRemove(product.name)}
+          />
         </div>
       </div>
     </div>

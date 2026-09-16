@@ -11,9 +11,9 @@ import AccountPages from "@/components/AccountPages";
 import AllShopsPage from "@/components/AllShopsPage";
 import LocationModal from "./components/LocationModal";
 import ProductCard from "./components/ProductCard";
+import AddToCartButton from "./components/AddToCartButton";
 import CartPage from "./components/CartPage";
 import CartIcon from "./components/CartIcon";
-import CheckoutPage from "./components/CheckoutPage";
 import PaymentPage from "./components/PaymentPage";
 import type { DeliverySelection } from "./components/DeliveryOptionsSelector";
 import type { PaymentMethod } from "@/lib/payment";
@@ -30,14 +30,13 @@ import {
   apiUpdateCartQty,
   apiRemoveFromCart,
   apiClearCart,
+  apiFetchAddresses,
 } from "@/lib/api";
 import {
   Categories as HomeCategories,
   ShopCards as HomeShopCards,
 } from "@/components/HomeSections";
 import AppCartBar from "@/components/CartBar";
-import DesktopCartDrawer from "@/components/DesktopCartDrawer";
-import { flyItemToCart } from "@/lib/cartAnimation";
 import { BottomNavBar } from "@/components/BottomNavBar";
 import TopProgressBar from "@/components/TopProgressBar";
 import {
@@ -1324,9 +1323,10 @@ function HeroBanner() {
         {/* Left Side: Headline, Subtext, Action Buttons & Features */}
         <div className="hero-content-col">
           <h1 className="hero-main-heading">
-            <span className="whitespace-nowrap">Apne Mohalle Ki Dukan.</span>
-            <br />
-            <span className="whitespace-nowrap">Ab Apne <span className="hero-brand-highlight">Mobile Per.</span></span>
+            <span className="block mb-1 sm:mb-1.5 whitespace-nowrap">Apne Mohalle Ki Dukan.</span>
+            <span className="block whitespace-nowrap">
+              Ab Apne <span className="hero-brand-highlight">Mobile Per.</span>
+            </span>
           </h1>
 
           <p className="hero-subtext-para">
@@ -1356,18 +1356,24 @@ function HeroBanner() {
             </button>
           </div>
 
-          <div className="hero-features-row">
-            <div className="hero-feature-item">
-              <span className="hero-feature-icon">🏪</span>
-              <span>500+ Local Shops</span>
+          <div className="hero-features-flow flex flex-col gap-1 sm:gap-1.5 pt-0.5">
+            {/* Top row: Left 500+ Shops, Right 15–30 Min Delivery */}
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+              <div className="hero-feature-item">
+                <span className="hero-feature-icon">🏪</span>
+                <span>500+ Local Shops</span>
+              </div>
+              <div className="hero-feature-item">
+                <span className="hero-feature-icon">⚡</span>
+                <span>15–30 Min Delivery</span>
+              </div>
             </div>
-            <div className="hero-feature-item">
-              <span className="hero-feature-icon">⚡</span>
-              <span>15–30 Min Delivery</span>
-            </div>
-            <div className="hero-feature-item">
-              <span className="hero-feature-icon">📍</span>
-              <span>Fresh & Local Products</span>
+            {/* Bottom row: Fresh & Local Products */}
+            <div className="flex items-center">
+              <div className="hero-feature-item">
+                <span className="hero-feature-icon">📍</span>
+                <span>Fresh & Local Products</span>
+              </div>
             </div>
           </div>
         </div>
@@ -2807,46 +2813,22 @@ function Deals({
                   </div>
                 </div>
                 <div className="product-actions">
-                  {qty === 0 ? (
-                    <button
-                      onClick={() =>
-                        onAdd({
+                  <AddToCartButton
+                    cartQty={qty}
+                    onAdd={(e) =>
+                      onAdd(
+                        {
                           name: deal.name,
                           price: deal.price,
                           shop: deal.shop,
                           emoji: deal.emoji,
                           img: deal.img,
-                        })
-                      }
-                      className="btn-product-add"
-                    >
-                      ADD
-                    </button>
-                  ) : (
-                    <div className="product-qty-stepper">
-                      <button
-                        onClick={() => onRemove(deal.name)}
-                        className="btn-stepper"
-                      >
-                        −
-                      </button>
-                      <span className="stepper-count">{qty}</span>
-                      <button
-                        onClick={() =>
-                          onAdd({
-                            name: deal.name,
-                            price: deal.price,
-                            shop: deal.shop,
-                            emoji: deal.emoji,
-                            img: deal.img,
-                          })
-                        }
-                        className="btn-stepper"
-                      >
-                        +
-                      </button>
-                    </div>
-                  )}
+                        },
+                        e
+                      )
+                    }
+                    onRemove={() => onRemove(deal.name)}
+                  />
                 </div>
               </div>
             </div>
@@ -3267,48 +3249,22 @@ function ShopPage({
                   </div>
                 </div>
                 <div className="product-actions">
-                  {qty === 0 ? (
-                    <button
-                      onClick={() =>
-                        onAdd({
+                  <AddToCartButton
+                    cartQty={qty}
+                    onAdd={(e) =>
+                      onAdd(
+                        {
                           name: p.name,
                           price: p.price,
                           shop: shop.name,
                           emoji: p.emoji,
                           img: p.img,
-                        })
-                      }
-                      className="btn-product-add"
-                    >
-                      ADD
-                    </button>
-                  ) : (
-                    <div className="product-qty-stepper">
-                      <button
-                        onClick={() => onRemove(p.name)}
-                        className="btn-stepper"
-                      >
-                        −
-                      </button>
-                      <span className="stepper-count">
-                        {qty}
-                      </span>
-                      <button
-                        onClick={() =>
-                          onAdd({
-                            name: p.name,
-                            price: p.price,
-                            shop: shop.name,
-                            emoji: p.emoji,
-                            img: p.img,
-                          })
-                        }
-                        className="btn-stepper"
-                      >
-                        +
-                      </button>
-                    </div>
-                  )}
+                        },
+                        e
+                      )
+                    }
+                    onRemove={() => onRemove(p.name)}
+                  />
                 </div>
               </div>
             </div>
@@ -3382,22 +3338,9 @@ function CartBar({
             </div>
             <button
               onClick={onViewCart}
-              className="bg-white text-[#5B21F5] font-bold text-sm px-5 py-2.5 rounded-xl hover:bg-[#EDE9FE] transition-colors flex items-center gap-1.5"
+              className="bg-white text-[#5B21F5] font-bold text-sm px-5 py-2.5 rounded-xl hover:bg-[#EDE9FE] transition-colors flex items-center justify-center"
             >
               View Cart
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2.5}
-                className="w-4 h-4"
-              >
-                <path
-                  d="M9 5l7 7-7 7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
             </button>
           </div>
         </div>
@@ -4511,21 +4454,26 @@ function RegisterPage({
 // ─── App ──────────────────────────────────────────────────────────────────────
 export default function App() {
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
-  const [view, setView] = useState<View>(() => {
-    try {
-      const saved = localStorage.getItem("mohallamart.view");
-      return (saved as View) || "home";
-    } catch {
-      return "home";
-    }
-  });
+  // Default to 'home' so every new visit or reopen always starts on the Home page
+  const [view, setView] = useState<View>("home");
+
+  // Always clean up any legacy persisted view from localStorage & configure manual scroll restoration
   useEffect(() => {
-    localStorage.setItem("mohallamart.view", view);
-  }, [view]);
+    try {
+      localStorage.removeItem("mohallamart.view");
+    } catch { }
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+  }, []);
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [view]);
+  const [user, setUser] = useState<User | null>(
+    () => readAuthSession()?.user ?? null,
+  );
+  const [savedAddress, setSavedAddress] = useState<Address | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategoryIndex, setSelectedCategoryIndex] = useState(0);
   const [activeShop, setActiveShop] = useState<(typeof SHOPS)[0] | null>(null);
@@ -4536,7 +4484,22 @@ export default function App() {
   const [detailOrderId, setDetailOrderId] = useState<number | string | null>(null);
   const [selectedDeliveryAddress, setSelectedDeliveryAddress] = useState<Address | null>(null);
   const [selectedDeliveryOption, setSelectedDeliveryOption] = useState<DeliverySelection | null>(null);
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethod>("upi");
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethod>("cod");
+
+  // Auto-sync user's active/default saved address into selectedDeliveryAddress
+  useEffect(() => {
+    if (!user?.id) return;
+    apiFetchAddresses(user.id)
+      .then((list) => {
+        if (list && list.length > 0) {
+          const def = list.find((a: Address) => a.is_default || a.isDefault) || list[0];
+          if (def) {
+            setSelectedDeliveryAddress((prev) => prev || def);
+          }
+        }
+      })
+      .catch(() => {});
+  }, [user]);
   const [policyModalOpen, setPolicyModalOpen] = useState(false);
   const [policyModalTab, setPolicyModalTab] = useState<PolicyTab>("terms");
   const [partnerPortalOpen, setPartnerPortalOpen] = useState(false);
@@ -4554,11 +4517,6 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem("mohallamart.cart", JSON.stringify(cartItems));
   }, [cartItems]);
-
-  const [user, setUser] = useState<User | null>(
-    () => readAuthSession()?.user ?? null,
-  );
-  const [savedAddress, setSavedAddress] = useState<Address | null>(null);
 
   // Sync cart with backend database on mount & when user changes
   useEffect(() => {
@@ -4578,9 +4536,9 @@ export default function App() {
     }
   }, [view, user]);
 
-  // Guard: if navigating to checkout or payment with empty cart, redirect to cart
+  // Guard: if navigating to payment with empty cart, redirect to cart
   useEffect(() => {
-    if ((view === "checkout" || view === "payment") && cartItems.length === 0) {
+    if (view === "payment" && cartItems.length === 0) {
       setView("cart");
       try {
         window.history.replaceState({ view: "cart" }, "", "/cart");
@@ -4613,7 +4571,6 @@ export default function App() {
   const [deliveryTime, setDeliveryTime] = useState<string>("8 minutes");
   const [isLocating, setIsLocating] = useState<boolean>(false);
   const [showLocationModal, setShowLocationModal] = useState<boolean>(false);
-  const [isDesktopCartDrawerOpen, setIsDesktopCartDrawerOpen] = useState<boolean>(false);
 
   const fetchAddressFromCoords = useCallback(
     async (lat: number, lon: number, isInteractive = false) => {
@@ -4634,8 +4591,17 @@ export default function App() {
         setIsLocating(false);
       }
     },
-    [setDeliveryAddress],
+    [],
   );
+
+  const [cartError, setCartError] = useState<string | null>(null);
+  const cartErrorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showCartError = useCallback((msg: string) => {
+    setCartError(msg);
+    if (cartErrorTimerRef.current) clearTimeout(cartErrorTimerRef.current);
+    cartErrorTimerRef.current = setTimeout(() => setCartError(null), 3500);
+  }, []);
 
   const requestLocation = useCallback(
     (interactive = false) => {
@@ -4685,7 +4651,10 @@ export default function App() {
   }, [requestLocation]);
 
   const addToCart = useCallback(
-    (item: Omit<CartItem, "qty">, sourceEvent?: React.MouseEvent | HTMLElement | DOMRect) => {
+    (
+      item: Omit<CartItem, "qty">,
+      sourceEvent?: React.MouseEvent | HTMLElement | { clientX: number; clientY: number }
+    ) => {
       if (!item || !item.name) return;
 
       // Extract unit from item name if not explicitly provided
@@ -4710,7 +4679,7 @@ export default function App() {
         weight: itemUnit || undefined,
       };
 
-      // 1. Update real cart state immediately (Cart State Rule)
+      // 1. UPDATE REAL CART STATE FIRST (CART STATE RULE)
       setCartItems((prev) => {
         const existing = prev.find((i) => i.name === cleanItem.name);
         if (existing)
@@ -4721,12 +4690,12 @@ export default function App() {
           );
         return [...prev, { ...cleanItem, qty: 1 }];
       });
-      apiAddToCart(cleanItem, user?.id || null, 1).catch(console.error);
-
-      // 2. Trigger non-blocking GPU flying item animation
-      flyItemToCart(sourceEvent, cleanItem);
+      apiAddToCart(cleanItem, user?.id || null, 1).catch((err) => {
+        console.error("Cart sync error:", err);
+        showCartError("Could not sync item with server. Please check your connection.");
+      });
     },
-    [user],
+    [user, showCartError],
   );
 
   const removeFromCart = useCallback(
@@ -4734,24 +4703,30 @@ export default function App() {
       setCartItems((prev) => {
         const target = prev.find((i) => i.name === name);
         const nextQty = target ? target.qty - 1 : 0;
-        apiUpdateCartQty(name, nextQty, user?.id || 1).catch(console.error);
+        apiUpdateCartQty(name, nextQty, user?.id || 1).catch((err) => {
+          console.error("Cart update error:", err);
+          showCartError("Failed to update cart quantity on server.");
+        });
         return prev
           .map((i) => (i.name === name ? { ...i, qty: i.qty - 1 } : i))
           .filter((i) => i.qty > 0);
       });
     },
-    [user],
+    [user, showCartError],
   );
 
   const updateCartQty = useCallback(
     (name: string, qty: number) => {
       setCartItems((prev) => {
-        apiUpdateCartQty(name, qty, user?.id || 1).catch(console.error);
+        apiUpdateCartQty(name, qty, user?.id || 1).catch((err) => {
+          console.error("Cart update error:", err);
+          showCartError("Failed to update cart quantity on server.");
+        });
         if (qty <= 0) return prev.filter((i) => i.name !== name);
         return prev.map((i) => (i.name === name ? { ...i, qty } : i));
       });
     },
-    [user],
+    [user, showCartError],
   );
 
   const totalItems = cartItems.reduce((s, i) => s + i.qty, 0);
@@ -4860,9 +4835,6 @@ export default function App() {
           case "cart":
             path = "/cart";
             break;
-          case "checkout":
-            path = "/checkout";
-            break;
           case "payment":
             path = "/payment";
             break;
@@ -4910,7 +4882,15 @@ export default function App() {
         setSelectedPaymentMethod(options.paymentMethod);
       }
 
-      setIsDesktopCartDrawerOpen(false);
+      if (newView === "payment") {
+        setNavTransition({
+          active: false,
+          progress: 0,
+          phase: "ready",
+          skeletonType: null,
+        });
+      }
+
       try {
         window.history.pushState({ view: newView, ...options }, "", path);
       } catch { }
@@ -4941,7 +4921,10 @@ export default function App() {
       } else if (path === "/cart") {
         setView("cart");
       } else if (path === "/checkout") {
-        setView("checkout");
+        setView("cart");
+        try {
+          window.history.replaceState({ view: "cart" }, "", "/cart");
+        } catch { }
       } else if (path === "/payment") {
         setView("payment");
       } else if (path === "/all-shops") {
@@ -4956,9 +4939,32 @@ export default function App() {
     };
 
     window.addEventListener("popstate", handlePopState);
-    if (window.location.pathname !== "/" && window.location.pathname !== "") {
+
+    // Detect fresh session (when user opens the website anew after leaving/closing)
+    let isFreshSession = false;
+    try {
+      if (!sessionStorage.getItem("mohallamart.session_active")) {
+        isFreshSession = true;
+        sessionStorage.setItem("mohallamart.session_active", "1");
+      }
+    } catch { }
+
+    const pathname = window.location.pathname;
+    const isSpecificOrderLink =
+      pathname.startsWith("/track-order/") || pathname.startsWith("/order-success/");
+
+    // If user opened the website fresh, always direct them to the Home page
+    if (isFreshSession && !isSpecificOrderLink) {
+      setView("home");
+      if (pathname !== "/" && pathname !== "") {
+        try {
+          window.history.replaceState({ view: "home" }, "", "/");
+        } catch { }
+      }
+    } else if (pathname !== "/" && pathname !== "") {
       handlePopState();
     }
+
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
@@ -5194,11 +5200,11 @@ export default function App() {
     }
   }, [user, handleSignOut]);
 
-  const goLogin = useCallback(() => {
+  const goLogin = useCallback((targetView?: View) => {
     try {
       sessionStorage.removeItem("mohallamart_pending_login");
     } catch { }
-    setPostLoginView(view);
+    setPostLoginView(targetView || view);
     setView("login");
   }, [view]);
 
@@ -5301,10 +5307,8 @@ export default function App() {
           if (view === "cart") {
             if (activeShop) setView("shop");
             else goHome();
-          } else if (view === "checkout") {
-            navigateTo("cart");
           } else if (view === "payment") {
-            navigateTo("checkout");
+            navigateTo("cart");
           } else if (view === "account") {
             if (accountSection !== "menu") {
               setAccountSection("menu");
@@ -5316,13 +5320,7 @@ export default function App() {
           }
         }}
         onHomeClick={goHome}
-        onCartClick={() => {
-          if (isMobile) {
-            goCart();
-          } else {
-            setIsDesktopCartDrawerOpen(true);
-          }
-        }}
+        onCartClick={goCart}
         cartCount={totalItems}
         user={user}
         onSignIn={goLogin}
@@ -5338,10 +5336,11 @@ export default function App() {
         onOpenSearch={goSearch}
         deliveryAddress={deliveryAddress}
         deliveryTime={deliveryTime}
+        addressTag={selectedDeliveryAddress?.tag || "Home"}
       />
 
       <main
-        className={`${view === "cart" || view === "checkout" || view === "payment"
+        className={`${view === "cart" || view === "payment"
             ? "pt-14 sm:pt-16"
             : view === "account"
               ? "pt-16 sm:pt-20"
@@ -5350,21 +5349,23 @@ export default function App() {
         style={{
           marginLeft: effectiveSidebarWidth,
           paddingBottom:
-            view === "checkout" || view === "payment"
+            view === "payment"
               ? "1rem"
+              : view === "account"
+              ? "3.75rem"
               : totalItems > 0
               ? "7.5rem"
               : "4.5rem",
         }}
       >
         <div
-          className={`w-full ${view === "cart" || view === "checkout" || view === "payment"
+          className={`w-full ${view === "cart" || view === "payment"
               ? "px-2 sm:px-6 pt-0 sm:pt-1 pb-2 sm:pb-3 space-y-2 sm:space-y-3"
               : "px-3 sm:px-6 pt-1 sm:pt-3 pb-2 sm:pb-3 space-y-3 sm:space-y-5"
             }`}
         >
           {/* Halfway Fake Layout / Skeleton Screen (Ghost UI) */}
-          {navTransition.active && navTransition.phase === "skeleton" ? (
+          {view !== "payment" && navTransition.active && navTransition.phase === "skeleton" ? (
             navTransition.skeletonType === "shop" ? (
               <ShopSkeleton />
             ) : navTransition.skeletonType === "account" ? (
@@ -5445,12 +5446,22 @@ export default function App() {
                   user={user}
                   selectedAddress={selectedDeliveryAddress}
                   onSelectAddress={setSelectedDeliveryAddress}
+                  deliverySelection={selectedDeliveryOption || undefined}
+                  onSelectDeliveryOption={setSelectedDeliveryOption}
                   selectedPaymentMethod={selectedPaymentMethod}
                   onSelectPaymentMethod={setSelectedPaymentMethod}
                   onOpenPaymentPage={() => {
+                    if (!user) {
+                      goLogin("payment");
+                      return;
+                    }
                     navigateTo("payment", { address: selectedDeliveryAddress, paymentMethod: selectedPaymentMethod });
                   }}
                   onProceedToPay={(addr, pMethod) => {
+                    if (!user) {
+                      goLogin("payment");
+                      return;
+                    }
                     setSelectedDeliveryAddress(addr);
                     setSelectedPaymentMethod(pMethod);
                     navigateTo("payment", { address: addr, paymentMethod: pMethod });
@@ -5460,45 +5471,16 @@ export default function App() {
                   onUpdateQty={updateCartQty}
                   onProceedToCheckout={(addr) => {
                     if (addr) setSelectedDeliveryAddress(addr);
-                    if (!user) goLogin();
-                    else navigateTo("checkout");
+                    if (!user) {
+                      goLogin("payment");
+                      return;
+                    }
+                    navigateTo("payment", { address: addr || selectedDeliveryAddress });
                   }}
                   onContinueShopping={() => navigateTo("home")}
                   onBack={() => {
                     if (activeShop) setView("shop");
                     else goHome();
-                  }}
-                />
-              )}
-
-              {view === "checkout" && (
-                <CheckoutPage
-                  cartItems={cartItems}
-                  user={user}
-                  initialAddress={selectedDeliveryAddress}
-                  selectedPaymentMethod={selectedPaymentMethod}
-                  onSelectPaymentMethod={setSelectedPaymentMethod}
-                  onBackToCart={() => navigateTo("cart")}
-                  onProceedToPayment={(addr, deliveryOpt) => {
-                    setSelectedDeliveryAddress(addr);
-                    if (deliveryOpt) setSelectedDeliveryOption(deliveryOpt);
-                    navigateTo("payment", { address: addr, deliveryOption: deliveryOpt });
-                  }}
-                  onOpenPaymentMethodPage={(addr, deliveryOpt) => {
-                    setSelectedDeliveryAddress(addr);
-                    if (deliveryOpt) setSelectedDeliveryOption(deliveryOpt);
-                    navigateTo("payment", { address: addr, deliveryOption: deliveryOpt });
-                  }}
-                  onPaymentSuccess={(order, orderId, orderNumber) => {
-                    setCartItems([]);
-                    try {
-                      localStorage.removeItem("mohallamart.cart");
-                    } catch { }
-                    apiClearCart(user?.id || 1).catch(console.error);
-
-                    setCompletedOrderId(orderId);
-                    setCompletedOrderRecord(order);
-                    navigateTo("order-confirmation", { orderId, order });
                   }}
                 />
               )}
@@ -5645,18 +5627,45 @@ export default function App() {
       </main>
 
       {view !== "cart" &&
-        view !== "checkout" &&
         view !== "payment" &&
         view !== "order-confirmation" &&
         view !== "track-order" &&
-        view !== "order-details" && (
+        view !== "order-details" &&
+        view !== "account" && (
           <AppCartBar
             cartItems={cartItems}
             totalItems={totalItems}
             totalPrice={totalPrice}
             onViewCart={goCart}
+            onProceedToCheckout={() => {
+              if (!user) goLogin("cart");
+              else goCart();
+            }}
+            onAdd={addToCart}
+            onRemove={removeFromCart}
+            onUpdateQty={updateCartQty}
+            isMobile={isMobile}
           />
         )}
+
+      {/* ─── USER-VISIBLE CART ERROR TOAST ─── */}
+      {cartError && (
+        <div
+          role="alert"
+          className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-rose-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 animate-fade-in max-w-[90vw]"
+        >
+          <span>⚠️</span>
+          <span>{cartError}</span>
+          <button
+            type="button"
+            onClick={() => setCartError(null)}
+            className="ml-2 text-white/80 hover:text-white cursor-pointer"
+            aria-label="Dismiss cart error"
+          >
+            ✕
+          </button>
+        </div>
+      )}
 
       {/* ─── BOTTOM NAVIGATION BAR (Home, Shops, Orders, Wishlist, Profile) ─── */}
       <BottomNavBar

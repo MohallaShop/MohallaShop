@@ -27,7 +27,8 @@ export default function PhonePeGatewayModal({
   onChangePaymentMethod,
   onSuccess,
 }: PhonePeGatewayModalProps) {
-  const [activeTab, setActiveTab] = useState<"qr" | "app" | "upi_id">("qr");
+  const isMobile = typeof window !== "undefined" ? window.innerWidth < 768 : false;
+  const [activeTab, setActiveTab] = useState<"qr" | "app" | "upi_id">(isMobile ? "app" : "qr");
   const [upiId, setUpiId] = useState(user?.mobile ? `${user.mobile}@ybl` : "");
   const [countdown, setCountdown] = useState(300); // 5 minutes timer
   const [processingState, setProcessingState] = useState<"idle" | "authorizing" | "success" | "failed">("idle");
@@ -40,6 +41,10 @@ export default function PhonePeGatewayModal({
       setProcessingState("idle");
       setCountdown(300);
       return;
+    }
+    const mobile = typeof window !== "undefined" ? window.innerWidth < 768 : false;
+    if (mobile) {
+      setActiveTab("app");
     }
     const timer = setInterval(() => {
       setCountdown((prev) => (prev > 0 ? prev - 1 : 0));
@@ -79,6 +84,9 @@ export default function PhonePeGatewayModal({
   };
 
   const handlePayNow = async () => {
+    if (activeTab === "app" || isMobile) {
+      handleLaunchUpiApp("phonepe");
+    }
     setErrorMsg("");
     setProcessingState("authorizing");
     setStatusMessage("Opening PhonePe Secure UPI Gateway...");
@@ -136,7 +144,7 @@ export default function PhonePeGatewayModal({
 
       const itemTotal = cartItems.reduce((sum, item) => sum + item.price * item.qty, 0);
       const deliveryFee = delivery.type === "pickup" ? 0 : itemTotal >= 199 || itemTotal === 0 ? 0 : 40;
-      const packagingFee = delivery.type === "pickup" ? 0 : itemTotal > 0 ? 7 : 0;
+      const packagingFee = 0;
       const platformFee = itemTotal > 0 ? 6 : 0;
 
       const payload = {
@@ -277,30 +285,30 @@ export default function PhonePeGatewayModal({
                 </div>
               )}
 
-              {/* Sub-tabs: QR Code | Open App | UPI ID */}
+              {/* Sub-tabs: UPI Apps | Scan QR | UPI ID */}
               <div className="grid grid-cols-3 gap-1.5 p-1 bg-gray-100 rounded-xl text-xs font-bold text-gray-600">
                 <button
                   type="button"
-                  onClick={() => setActiveTab("qr")}
-                  className={`py-2 px-2 rounded-lg transition-all text-center cursor-pointer ${
-                    activeTab === "qr" ? "bg-white text-[#5f259f] shadow-xs" : "hover:text-gray-900"
-                  }`}
-                >
-                  Scan QR
-                </button>
-                <button
-                  type="button"
                   onClick={() => setActiveTab("app")}
-                  className={`py-2 px-2 rounded-lg transition-all text-center cursor-pointer ${
+                  className={`py-2 px-1.5 rounded-lg transition-all text-center cursor-pointer ${
                     activeTab === "app" ? "bg-white text-[#5f259f] shadow-xs" : "hover:text-gray-900"
                   }`}
                 >
-                  PhonePe App
+                  {isMobile ? "⚡ UPI Apps" : "PhonePe App"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("qr")}
+                  className={`py-2 px-1.5 rounded-lg transition-all text-center cursor-pointer ${
+                    activeTab === "qr" ? "bg-white text-[#5f259f] shadow-xs" : "hover:text-gray-900"
+                  }`}
+                >
+                  {isMobile ? "Scan QR" : "Scan QR"}
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab("upi_id")}
-                  className={`py-2 px-2 rounded-lg transition-all text-center cursor-pointer ${
+                  className={`py-2 px-1.5 rounded-lg transition-all text-center cursor-pointer ${
                     activeTab === "upi_id" ? "bg-white text-[#5f259f] shadow-xs" : "hover:text-gray-900"
                   }`}
                 >
@@ -415,18 +423,88 @@ export default function PhonePeGatewayModal({
 
               {/* TAB 2: PHONEPE APP DIRECT */}
               {activeTab === "app" && (
-                <div className="p-4 rounded-2xl bg-purple-50/70 border border-purple-200 text-center space-y-3">
-                  <div className="w-12 h-12 mx-auto rounded-2xl bg-[#5f259f] text-white flex items-center justify-center text-xl font-bold shadow-md">
-                    पे
-                  </div>
-                  <div>
-                    <h4 className="font-extrabold text-sm text-gray-900">PhonePe Direct UPI Intent</h4>
-                    <p className="text-xs text-gray-500 mt-1">
-                      Tap the button below to trigger payment directly on the PhonePe application on this device.
+                <div className="space-y-3 py-1">
+                  <div className="p-3.5 rounded-2xl bg-gradient-to-br from-purple-50 to-indigo-50/60 border border-purple-200/80 text-center">
+                    <div className="w-10 h-10 mx-auto rounded-2xl bg-[#5f259f] text-white flex items-center justify-center text-lg font-bold shadow-md mb-1.5">
+                      पे
+                    </div>
+                    <h4 className="font-extrabold text-sm text-gray-900">
+                      Tap App to Pay Instantly
+                    </h4>
+                    <p className="text-xs text-gray-500 mt-0.5">
+                      Select your installed UPI app to pay ₹{amount} directly on this phone
                     </p>
                   </div>
-                  <div className="text-[11px] text-emerald-700 bg-emerald-50 py-1.5 px-2 rounded-lg font-bold border border-emerald-200/60">
-                    ✓ Instant Bank-to-Bank Transfer via NPCI
+
+                  {/* 4 1-Tap UPI Apps */}
+                  <div className="grid grid-cols-4 gap-2 w-full">
+                    {/* 1. PhonePe */}
+                    <button
+                      type="button"
+                      onClick={() => handleLaunchUpiApp("phonepe")}
+                      className="flex flex-col items-center justify-center p-2 rounded-xl border border-[#5f259f]/40 bg-[#5f259f]/5 hover:bg-[#5f259f]/15 active:scale-95 transition-all cursor-pointer shadow-2xs group"
+                      title="Open PhonePe app"
+                    >
+                      <div className="w-8 h-8 rounded-full bg-[#5f259f] text-white flex items-center justify-center text-xs font-black shadow-xs group-hover:scale-110 transition-transform">
+                        पे
+                      </div>
+                      <span className="text-[10px] font-extrabold text-[#1A1A2E] mt-1">
+                        PhonePe
+                      </span>
+                    </button>
+
+                    {/* 2. Google Pay */}
+                    <button
+                      type="button"
+                      onClick={() => handleLaunchUpiApp("gpay")}
+                      className="flex flex-col items-center justify-center p-2 rounded-xl border border-blue-200 bg-blue-50/50 hover:bg-blue-100/70 active:scale-95 transition-all cursor-pointer shadow-2xs group"
+                      title="Open Google Pay"
+                    >
+                      <div className="w-8 h-8 rounded-full bg-white border border-gray-200 flex items-center justify-center text-xs font-black shadow-xs group-hover:scale-110 transition-transform overflow-hidden">
+                        <span className="text-[#4285F4] font-black">G</span>
+                        <span className="text-[#EA4335] font-black">P</span>
+                      </div>
+                      <span className="text-[10px] font-extrabold text-[#1A1A2E] mt-1">
+                        GPay
+                      </span>
+                    </button>
+
+                    {/* 3. Paytm */}
+                    <button
+                      type="button"
+                      onClick={() => handleLaunchUpiApp("paytm")}
+                      className="flex flex-col items-center justify-center p-2 rounded-xl border border-cyan-200 bg-cyan-50/50 hover:bg-cyan-100/70 active:scale-95 transition-all cursor-pointer shadow-2xs group"
+                      title="Open Paytm"
+                    >
+                      <div className="w-8 h-8 rounded-full bg-[#002E6E] text-white flex items-center justify-center text-[8px] font-black tracking-tight shadow-xs group-hover:scale-110 transition-transform">
+                        Paytm
+                      </div>
+                      <span className="text-[10px] font-extrabold text-[#1A1A2E] mt-1">
+                        Paytm
+                      </span>
+                    </button>
+
+                    {/* 4. Any UPI App */}
+                    <button
+                      type="button"
+                      onClick={() => handleLaunchUpiApp("any")}
+                      className="flex flex-col items-center justify-center p-2 rounded-xl border border-purple-200 bg-purple-50/50 hover:bg-purple-100/70 active:scale-95 transition-all cursor-pointer shadow-2xs group"
+                      title="Open Any UPI App"
+                    >
+                      <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#5B21F5] to-purple-600 text-white flex items-center justify-center text-sm font-black shadow-xs group-hover:scale-110 transition-transform">
+                        ⚡
+                      </div>
+                      <span className="text-[10px] font-extrabold text-[#1A1A2E] mt-1">
+                        Any UPI
+                      </span>
+                    </button>
+                  </div>
+
+                  <div className="flex items-center justify-center gap-2 text-[11px] text-gray-500 font-medium">
+                    <span>Session valid for:</span>
+                    <span className="font-extrabold text-[#5f259f] bg-purple-50 px-2 py-0.5 rounded-md border border-purple-100">
+                      ⏱ {formattedTime}
+                    </span>
                   </div>
                 </div>
               )}
