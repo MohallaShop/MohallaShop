@@ -29,7 +29,7 @@ export default function CheckoutPage({
   cartItems,
   user,
   initialAddress,
-  selectedPaymentMethod = "upi",
+  selectedPaymentMethod = "cod",
   onSelectPaymentMethod,
   onBackToCart,
   onProceedToPayment,
