@@ -191,7 +191,6 @@ export default function CartBar({
               >
                 <CartIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#5B21F5] flex-shrink-0" />
                 <span className="font-display">View Cart</span>
-                <span className="text-xs sm:text-sm leading-none font-bold">→</span>
               </button>
 
               {/* Close / Dismiss (X) Button */}

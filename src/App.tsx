@@ -3401,22 +3401,9 @@ function CartBar({
             </div>
             <button
               onClick={onViewCart}
-              className="bg-white text-[#5B21F5] font-bold text-sm px-5 py-2.5 rounded-xl hover:bg-[#EDE9FE] transition-colors flex items-center gap-1.5"
+              className="bg-white text-[#5B21F5] font-bold text-sm px-5 py-2.5 rounded-xl hover:bg-[#EDE9FE] transition-colors flex items-center justify-center"
             >
               View Cart
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2.5}
-                className="w-4 h-4"
-              >
-                <path
-                  d="M9 5l7 7-7 7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
             </button>
           </div>
         </div>
