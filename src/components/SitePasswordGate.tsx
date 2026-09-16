@@ -1,5 +1,6 @@
 import React, { useState, type ReactNode } from "react";
 import { apiVerifySitePassword } from "@/lib/api";
+import ownerProfileImg from "@/imports/owner_profile.jpg";
 
 interface SitePasswordGateProps {
   children: ReactNode;
@@ -67,7 +68,21 @@ export default function SitePasswordGate({ children }: SitePasswordGateProps) {
       <div className="absolute -bottom-32 -right-32 w-80 h-80 rounded-full bg-blue-600/15 blur-3xl pointer-events-none" />
 
       {/* Main Card Container */}
-      <div className="relative z-10 w-full max-w-sm bg-[rgba(26,20,56,0.88)] backdrop-blur-xl rounded-2xl sm:rounded-3xl border border-[#7C6FA0]/25 p-6 sm:p-8 shadow-2xl text-center space-y-5">
+      <div className="relative z-10 w-full max-w-sm bg-[rgba(26,20,56,0.88)] backdrop-blur-xl rounded-2xl sm:rounded-3xl border border-[#7C6FA0]/25 p-6 sm:p-8 shadow-2xl text-center space-y-6">
+        {/* Owner Profile Section */}
+        <div className="flex flex-col items-center">
+          <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-gradient-to-b from-[#7C3AED] to-[#5B21F5] shadow-lg shadow-[#5B21F5]/30 mb-3.5">
+            <img
+              src={ownerProfileImg}
+              alt="Bhanu Pratap Jonwar"
+              className="w-full h-full rounded-full object-cover object-[center_18%]"
+            />
+          </div>
+          <h2 className="text-lg sm:text-xl font-bold font-display text-white tracking-wide">
+            Bhanu Pratap Jonwar
+          </h2>
+        </div>
+
         <form onSubmit={handleSubmit} className="space-y-4 text-left">
           <div>
             <input
