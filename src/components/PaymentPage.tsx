@@ -41,7 +41,7 @@ export default function PaymentPage({
   // Card form state & 3D flip animation
   const [cardNumber, setCardNumber] = useState("");
   const [cardHolder, setCardHolder] = useState(
-    user?.name || selectedAddress.receiver_name || selectedAddress.name || "Customer Name"
+    user?.name || selectedAddress?.receiver_name || selectedAddress?.name || "Customer Name"
   );
   const [cardExpiry, setCardExpiry] = useState("");
   const [cardCvv, setCardCvv] = useState("");
@@ -124,9 +124,9 @@ export default function PaymentPage({
 
     try {
       const customerName =
-        selectedAddress.receiver_name || selectedAddress.name || user?.name || "Customer";
+        selectedAddress?.receiver_name || selectedAddress?.name || user?.name || "Customer";
       const customerPhone =
-        selectedAddress.receiver_phone || selectedAddress.phone || user?.mobile || "9999999999";
+        selectedAddress?.receiver_phone || selectedAddress?.phone || user?.mobile || "9999999999";
 
       // 1. Create Payment Order Session
       const session = await paymentService.createPaymentOrder({
