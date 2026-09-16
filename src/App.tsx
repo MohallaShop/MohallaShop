@@ -36,8 +36,7 @@ import {
   ShopCards as HomeShopCards,
 } from "@/components/HomeSections";
 import AppCartBar from "@/components/CartBar";
-import DesktopCartDrawer from "@/components/DesktopCartDrawer";
-import { flyItemToCart } from "@/lib/cartAnimation";
+import { FlyToCartOverlay, triggerFlyToCart } from "@/lib/cartAnimation";
 import { BottomNavBar } from "@/components/BottomNavBar";
 import TopProgressBar from "@/components/TopProgressBar";
 import {
@@ -1324,9 +1323,10 @@ function HeroBanner() {
         {/* Left Side: Headline, Subtext, Action Buttons & Features */}
         <div className="hero-content-col">
           <h1 className="hero-main-heading">
-            <span className="whitespace-nowrap">Apne Mohalle Ki Dukan.</span>
-            <br />
-            <span className="whitespace-nowrap">Ab Apne <span className="hero-brand-highlight">Mobile Per.</span></span>
+            <span className="block mb-1 sm:mb-1.5 whitespace-nowrap">Apne Mohalle Ki Dukan.</span>
+            <span className="block whitespace-nowrap">
+              Ab Apne <span className="hero-brand-highlight">Mobile Per.</span>
+            </span>
           </h1>
 
           <p className="hero-subtext-para">
@@ -1356,18 +1356,24 @@ function HeroBanner() {
             </button>
           </div>
 
-          <div className="hero-features-row">
-            <div className="hero-feature-item">
-              <span className="hero-feature-icon">🏪</span>
-              <span>500+ Local Shops</span>
+          <div className="hero-features-flow flex flex-col gap-1 sm:gap-1.5 pt-0.5">
+            {/* Top row: Left 500+ Shops, Right 15–30 Min Delivery */}
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+              <div className="hero-feature-item">
+                <span className="hero-feature-icon">🏪</span>
+                <span>500+ Local Shops</span>
+              </div>
+              <div className="hero-feature-item">
+                <span className="hero-feature-icon">⚡</span>
+                <span>15–30 Min Delivery</span>
+              </div>
             </div>
-            <div className="hero-feature-item">
-              <span className="hero-feature-icon">⚡</span>
-              <span>15–30 Min Delivery</span>
-            </div>
-            <div className="hero-feature-item">
-              <span className="hero-feature-icon">📍</span>
-              <span>Fresh & Local Products</span>
+            {/* Bottom row: Fresh & Local Products */}
+            <div className="flex items-center">
+              <div className="hero-feature-item">
+                <span className="hero-feature-icon">📍</span>
+                <span>Fresh & Local Products</span>
+              </div>
             </div>
           </div>
         </div>
@@ -2809,16 +2815,19 @@ function Deals({
                 <div className="product-actions">
                   {qty === 0 ? (
                     <button
-                      onClick={() =>
-                        onAdd({
-                          name: deal.name,
-                          price: deal.price,
-                          shop: deal.shop,
-                          emoji: deal.emoji,
-                          img: deal.img,
-                        })
+                      onClick={(e) =>
+                        onAdd(
+                          {
+                            name: deal.name,
+                            price: deal.price,
+                            shop: deal.shop,
+                            emoji: deal.emoji,
+                            img: deal.img,
+                          },
+                          e
+                        )
                       }
-                      className="btn-product-add"
+                      className="btn-product-add active:scale-90 transition-transform select-none"
                     >
                       ADD
                     </button>
@@ -2826,22 +2835,25 @@ function Deals({
                     <div className="product-qty-stepper">
                       <button
                         onClick={() => onRemove(deal.name)}
-                        className="btn-stepper"
+                        className="btn-stepper active:scale-90 transition-transform select-none"
                       >
                         −
                       </button>
                       <span className="stepper-count">{qty}</span>
                       <button
-                        onClick={() =>
-                          onAdd({
-                            name: deal.name,
-                            price: deal.price,
-                            shop: deal.shop,
-                            emoji: deal.emoji,
-                            img: deal.img,
-                          })
+                        onClick={(e) =>
+                          onAdd(
+                            {
+                              name: deal.name,
+                              price: deal.price,
+                              shop: deal.shop,
+                              emoji: deal.emoji,
+                              img: deal.img,
+                            },
+                            e
+                          )
                         }
-                        className="btn-stepper"
+                        className="btn-stepper active:scale-90 transition-transform select-none"
                       >
                         +
                       </button>
@@ -3269,16 +3281,19 @@ function ShopPage({
                 <div className="product-actions">
                   {qty === 0 ? (
                     <button
-                      onClick={() =>
-                        onAdd({
-                          name: p.name,
-                          price: p.price,
-                          shop: shop.name,
-                          emoji: p.emoji,
-                          img: p.img,
-                        })
+                      onClick={(e) =>
+                        onAdd(
+                          {
+                            name: p.name,
+                            price: p.price,
+                            shop: shop.name,
+                            emoji: p.emoji,
+                            img: p.img,
+                          },
+                          e
+                        )
                       }
-                      className="btn-product-add"
+                      className="btn-product-add active:scale-90 transition-transform select-none"
                     >
                       ADD
                     </button>
@@ -3286,7 +3301,7 @@ function ShopPage({
                     <div className="product-qty-stepper">
                       <button
                         onClick={() => onRemove(p.name)}
-                        className="btn-stepper"
+                        className="btn-stepper active:scale-90 transition-transform select-none"
                       >
                         −
                       </button>
@@ -3294,16 +3309,19 @@ function ShopPage({
                         {qty}
                       </span>
                       <button
-                        onClick={() =>
-                          onAdd({
-                            name: p.name,
-                            price: p.price,
-                            shop: shop.name,
-                            emoji: p.emoji,
-                            img: p.img,
-                          })
+                        onClick={(e) =>
+                          onAdd(
+                            {
+                              name: p.name,
+                              price: p.price,
+                              shop: shop.name,
+                              emoji: p.emoji,
+                              img: p.img,
+                            },
+                            e
+                          )
                         }
-                        className="btn-stepper"
+                        className="btn-stepper active:scale-90 transition-transform select-none"
                       >
                         +
                       </button>
@@ -4537,6 +4555,21 @@ export default function App() {
   const [selectedDeliveryAddress, setSelectedDeliveryAddress] = useState<Address | null>(null);
   const [selectedDeliveryOption, setSelectedDeliveryOption] = useState<DeliverySelection | null>(null);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethod>("upi");
+
+  // Auto-sync user's active/default saved address into selectedDeliveryAddress
+  useEffect(() => {
+    if (!user?.id) return;
+    apiFetchAddresses(user.id)
+      .then((list) => {
+        if (list && list.length > 0) {
+          const def = list.find((a: Address) => a.is_default || a.isDefault) || list[0];
+          if (def) {
+            setSelectedDeliveryAddress((prev) => prev || def);
+          }
+        }
+      })
+      .catch(() => {});
+  }, [user]);
   const [policyModalOpen, setPolicyModalOpen] = useState(false);
   const [policyModalTab, setPolicyModalTab] = useState<PolicyTab>("terms");
   const [partnerPortalOpen, setPartnerPortalOpen] = useState(false);
@@ -4613,7 +4646,6 @@ export default function App() {
   const [deliveryTime, setDeliveryTime] = useState<string>("8 minutes");
   const [isLocating, setIsLocating] = useState<boolean>(false);
   const [showLocationModal, setShowLocationModal] = useState<boolean>(false);
-  const [isDesktopCartDrawerOpen, setIsDesktopCartDrawerOpen] = useState<boolean>(false);
 
   const fetchAddressFromCoords = useCallback(
     async (lat: number, lon: number, isInteractive = false) => {
@@ -4634,7 +4666,7 @@ export default function App() {
         setIsLocating(false);
       }
     },
-    [setDeliveryAddress],
+    [],
   );
 
   const requestLocation = useCallback(
@@ -4685,7 +4717,10 @@ export default function App() {
   }, [requestLocation]);
 
   const addToCart = useCallback(
-    (item: Omit<CartItem, "qty">, sourceEvent?: React.MouseEvent | HTMLElement | DOMRect) => {
+    (
+      item: Omit<CartItem, "qty">,
+      sourceEvent?: React.MouseEvent | HTMLElement | { clientX: number; clientY: number }
+    ) => {
       if (!item || !item.name) return;
 
       // Extract unit from item name if not explicitly provided
@@ -4710,7 +4745,7 @@ export default function App() {
         weight: itemUnit || undefined,
       };
 
-      // 1. Update real cart state immediately (Cart State Rule)
+      // 1. UPDATE REAL CART STATE FIRST (CART STATE RULE)
       setCartItems((prev) => {
         const existing = prev.find((i) => i.name === cleanItem.name);
         if (existing)
@@ -4723,8 +4758,12 @@ export default function App() {
       });
       apiAddToCart(cleanItem, user?.id || null, 1).catch(console.error);
 
-      // 2. Trigger non-blocking GPU flying item animation
-      flyItemToCart(sourceEvent, cleanItem);
+      // 2. TRIGGER FLYING ANIMATION TOWARDS FLOATING CART
+      try {
+        triggerFlyToCart(cleanItem, sourceEvent);
+      } catch (err) {
+        console.warn("Fly to cart animation error:", err);
+      }
     },
     [user],
   );
@@ -4910,7 +4949,6 @@ export default function App() {
         setSelectedPaymentMethod(options.paymentMethod);
       }
 
-      setIsDesktopCartDrawerOpen(false);
       try {
         window.history.pushState({ view: newView, ...options }, "", path);
       } catch { }
@@ -5316,13 +5354,7 @@ export default function App() {
           }
         }}
         onHomeClick={goHome}
-        onCartClick={() => {
-          if (isMobile) {
-            goCart();
-          } else {
-            setIsDesktopCartDrawerOpen(true);
-          }
-        }}
+        onCartClick={goCart}
         cartCount={totalItems}
         user={user}
         onSignIn={goLogin}
@@ -5338,6 +5370,7 @@ export default function App() {
         onOpenSearch={goSearch}
         deliveryAddress={deliveryAddress}
         deliveryTime={deliveryTime}
+        addressTag={selectedDeliveryAddress?.tag || "Home"}
       />
 
       <main
@@ -5352,6 +5385,8 @@ export default function App() {
           paddingBottom:
             view === "checkout" || view === "payment"
               ? "1rem"
+              : view === "account"
+              ? "3.75rem"
               : totalItems > 0
               ? "7.5rem"
               : "4.5rem",
@@ -5445,6 +5480,8 @@ export default function App() {
                   user={user}
                   selectedAddress={selectedDeliveryAddress}
                   onSelectAddress={setSelectedDeliveryAddress}
+                  deliverySelection={selectedDeliveryOption || undefined}
+                  onSelectDeliveryOption={setSelectedDeliveryOption}
                   selectedPaymentMethod={selectedPaymentMethod}
                   onSelectPaymentMethod={setSelectedPaymentMethod}
                   onOpenPaymentPage={() => {
@@ -5649,14 +5686,26 @@ export default function App() {
         view !== "payment" &&
         view !== "order-confirmation" &&
         view !== "track-order" &&
-        view !== "order-details" && (
+        view !== "order-details" &&
+        view !== "account" && (
           <AppCartBar
             cartItems={cartItems}
             totalItems={totalItems}
             totalPrice={totalPrice}
             onViewCart={goCart}
+            onProceedToCheckout={() => {
+              if (!user) goLogin();
+              else navigateTo("checkout");
+            }}
+            onAdd={addToCart}
+            onRemove={removeFromCart}
+            onUpdateQty={updateCartQty}
+            isMobile={isMobile}
           />
         )}
+
+      {/* ─── FLY-TO-CART ANIMATION OVERLAY ─── */}
+      <FlyToCartOverlay />
 
       {/* ─── BOTTOM NAVIGATION BAR (Home, Shops, Orders, Wishlist, Profile) ─── */}
       <BottomNavBar

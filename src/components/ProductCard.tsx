@@ -4,7 +4,7 @@ import ProductCardImage from "./ProductCardImage";
 export type ProductCardProps = {
   product: ProductItem;
   cartQty: number;
-  onAdd: (product: Omit<ProductItem, "qty">) => void;
+  onAdd: (product: Omit<ProductItem, "qty">, event?: React.MouseEvent) => void;
   onRemove: (name: string) => void;
   onImageClick?: () => void;
 };
@@ -42,33 +42,9 @@ export default function ProductCard({
         <div className="product-actions">
           {cartQty === 0 ? (
             <button
-              onClick={() =>
-                onAdd({
-                  name: product.name,
-                  price: product.price,
-                  shop: product.shop,
-                  emoji: product.emoji,
-                  img: product.img,
-                  mrp: product.mrp,
-                  unit: product.qty,
-                })
-              }
-              className="btn-product-add"
-            >
-              ADD
-            </button>
-          ) : (
-            <div className="product-qty-stepper">
-              <button
-                onClick={() => onRemove(product.name)}
-                className="btn-stepper"
-              >
-                −
-              </button>
-              <span className="stepper-count">{cartQty}</span>
-              <button
-                onClick={() =>
-                  onAdd({
+              onClick={(e) =>
+                onAdd(
+                  {
                     name: product.name,
                     price: product.price,
                     shop: product.shop,
@@ -76,9 +52,39 @@ export default function ProductCard({
                     img: product.img,
                     mrp: product.mrp,
                     unit: product.qty,
-                  })
+                  },
+                  e
+                )
+              }
+              className="btn-product-add active:scale-90 transition-transform select-none"
+            >
+              ADD
+            </button>
+          ) : (
+            <div className="product-qty-stepper">
+              <button
+                onClick={() => onRemove(product.name)}
+                className="btn-stepper active:scale-90 transition-transform select-none"
+              >
+                −
+              </button>
+              <span className="stepper-count">{cartQty}</span>
+              <button
+                onClick={(e) =>
+                  onAdd(
+                    {
+                      name: product.name,
+                      price: product.price,
+                      shop: product.shop,
+                      emoji: product.emoji,
+                      img: product.img,
+                      mrp: product.mrp,
+                      unit: product.qty,
+                    },
+                    e
+                  )
                 }
-                className="btn-stepper"
+                className="btn-stepper active:scale-90 transition-transform select-none"
               >
                 +
               </button>

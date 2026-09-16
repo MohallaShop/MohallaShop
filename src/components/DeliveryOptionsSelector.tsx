@@ -122,9 +122,16 @@ export default function DeliveryOptionsSelector({
   }, [delivery, dateType, customDate, selectedSlot, isCustomTime, customTime]);
 
   return (
-    <div className="bg-white rounded-xl sm:rounded-2xl border border-[#E4E0F5] p-2.5 sm:p-3 shadow-xs">
-      <div className="text-[10.5px] font-bold text-[#7C6FA0] uppercase tracking-wider mb-1.5">
-        Delivery Options
+    <div className="bg-white rounded-xl sm:rounded-2xl border border-[#E4E0F5] p-3 sm:p-3.5 shadow-xs">
+      {/* Header: ⚡ DELIVERY OPTIONS + [Superfast 10-15 Min Delivery] (Matching Reference Image 1) */}
+      <div className="flex items-center justify-between gap-2 mb-2.5">
+        <div className="flex items-center gap-1.5 text-xs sm:text-[13px] font-extrabold text-[#1A1A2E] tracking-tight">
+          <span className="text-amber-500">⚡</span>
+          <span>DELIVERY OPTIONS</span>
+        </div>
+        <span className="text-[10px] sm:text-[11px] font-bold bg-[#DCFCE7] text-[#15803D] px-2.5 py-0.5 rounded-full whitespace-nowrap">
+          Superfast 10–15 Min Delivery
+        </span>
       </div>
 
       {/* 3 Compact Options Grid */}
@@ -133,15 +140,19 @@ export default function DeliveryOptionsSelector({
         <button
           type="button"
           onClick={() => setDelivery("instant")}
-          className={`flex flex-col items-center justify-center py-1.5 px-1 sm:py-2 sm:px-2 rounded-xl border-[1.5px] transition-all text-center cursor-pointer ${
+          className={`flex flex-col items-center justify-center py-2 px-1.5 sm:py-2.5 sm:px-2 rounded-xl sm:rounded-2xl border-[1.5px] transition-all text-center cursor-pointer ${
             delivery === "instant"
-              ? "border-[#5B21F5] bg-[#F4F1FF] text-[#5B21F5] shadow-xs"
-              : "border-[#E4E0F5] bg-white hover:border-[#5B21F5]/40 text-[#1A1A2E]"
+              ? "border-[#059669] bg-[#F0FDF4] shadow-xs"
+              : "border-[#E4E0F5] bg-white hover:border-[#059669]/40 text-[#1A1A2E]"
           }`}
         >
           <span className="text-base sm:text-lg mb-0.5">⚡</span>
-          <span className="text-[11.5px] sm:text-xs font-bold leading-tight">Instant</span>
-          <span className="text-[9px] sm:text-[10px] text-[#7C6FA0] mt-0.5 leading-tight">
+          <span className="text-[11.5px] sm:text-xs font-bold leading-tight text-[#1A1A2E]">Instant</span>
+          <span
+            className={`text-[9.5px] sm:text-[10px] mt-0.5 leading-tight font-semibold ${
+              delivery === "instant" ? "text-[#15803D]" : "text-[#7C6FA0]"
+            }`}
+          >
             10–15 mins
           </span>
         </button>
@@ -150,7 +161,7 @@ export default function DeliveryOptionsSelector({
         <button
           type="button"
           onClick={() => setDelivery("schedule")}
-          className={`flex flex-col items-center justify-center py-1.5 px-1 sm:py-2 sm:px-2 rounded-xl border-[1.5px] transition-all text-center cursor-pointer ${
+          className={`flex flex-col items-center justify-center py-2 px-1.5 sm:py-2.5 sm:px-2 rounded-xl sm:rounded-2xl border-[1.5px] transition-all text-center cursor-pointer ${
             delivery === "schedule"
               ? "border-[#5B21F5] bg-[#F4F1FF] text-[#5B21F5] shadow-xs"
               : "border-[#E4E0F5] bg-white hover:border-[#5B21F5]/40 text-[#1A1A2E]"
@@ -158,7 +169,7 @@ export default function DeliveryOptionsSelector({
         >
           <span className="text-base sm:text-lg mb-0.5">⏱️</span>
           <span className="text-[11.5px] sm:text-xs font-bold leading-tight">Schedule</span>
-          <span className="text-[9px] sm:text-[10px] text-[#7C6FA0] mt-0.5 leading-tight">
+          <span className="text-[9.5px] sm:text-[10px] text-[#7C6FA0] mt-0.5 leading-tight">
             Select slot
           </span>
         </button>
@@ -167,7 +178,7 @@ export default function DeliveryOptionsSelector({
         <button
           type="button"
           onClick={() => setDelivery("pickup")}
-          className={`flex flex-col items-center justify-center py-1.5 px-1 sm:py-2 sm:px-2 rounded-xl border-[1.5px] transition-all text-center cursor-pointer ${
+          className={`flex flex-col items-center justify-center py-2 px-1.5 sm:py-2.5 sm:px-2 rounded-xl sm:rounded-2xl border-[1.5px] transition-all text-center cursor-pointer ${
             delivery === "pickup"
               ? "border-[#5B21F5] bg-[#F4F1FF] text-[#5B21F5] shadow-xs"
               : "border-[#E4E0F5] bg-white hover:border-[#5B21F5]/40 text-[#1A1A2E]"
@@ -175,8 +186,8 @@ export default function DeliveryOptionsSelector({
         >
           <span className="text-base sm:text-lg mb-0.5">🏪</span>
           <span className="text-[11.5px] sm:text-xs font-bold leading-tight">Self Pickup</span>
-          <span className="text-[9px] sm:text-[10px] text-[#7C6FA0] mt-0.5 leading-tight">
-            {delivery === "pickup" ? "Slot chosen" : "Choose time"}
+          <span className="text-[9.5px] sm:text-[10px] text-[#7C6FA0] mt-0.5 leading-tight">
+            Choose time
           </span>
         </button>
       </div>

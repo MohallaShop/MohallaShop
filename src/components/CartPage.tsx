@@ -7,12 +7,15 @@ import { PaymentMethod } from "@/lib/payment";
 import { SelectAddressModal } from "./SelectAddressModal";
 import { AddAddressModal } from "./AddAddressModal";
 import PhonePeGatewayModal from "./PhonePeGatewayModal";
+import DeliveryOptionsSelector, { DeliverySelection } from "./DeliveryOptionsSelector";
 
 type CartPageProps = {
   cartItems: CartItem[];
   user: User | null;
   selectedAddress?: Address | null;
   onSelectAddress?: (addr: Address) => void;
+  deliverySelection?: DeliverySelection;
+  onSelectDeliveryOption?: (sel: DeliverySelection) => void;
   selectedPaymentMethod?: PaymentMethod;
   onSelectPaymentMethod?: (method: PaymentMethod) => void;
   onOpenPaymentPage?: () => void;
@@ -57,6 +60,8 @@ export default function CartPage({
   user,
   selectedAddress,
   onSelectAddress,
+  deliverySelection,
+  onSelectDeliveryOption,
   selectedPaymentMethod = "cod",
   onSelectPaymentMethod,
   onOpenPaymentPage,
@@ -77,6 +82,30 @@ export default function CartPage({
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingAddr, setEditingAddr] = useState<Address | null>(null);
   const [isPhonePeGatewayOpen, setIsPhonePeGatewayOpen] = useState(false);
+
+  // Delivery Options State (Instant 10-15 mins / Schedule / Pickup)
+  const [delivery, setDelivery] = useState<DeliverySelection>(
+    deliverySelection || {
+      type: "instant",
+      dateType: "today",
+      customDate: new Date().toISOString().split("T")[0],
+      slot: "10:00 AM – 12:00 PM",
+      effectiveDateLabel: "Today",
+      effectiveTimeLabel: "10–15 mins",
+      summaryLabel: "10–15 mins",
+    }
+  );
+
+  useEffect(() => {
+    if (deliverySelection) {
+      setDelivery(deliverySelection);
+    }
+  }, [deliverySelection]);
+
+  const handleDeliveryChange = (newVal: DeliverySelection) => {
+    setDelivery(newVal);
+    onSelectDeliveryOption?.(newVal);
+  };
 
   // Sync with prop if passed
   useEffect(() => {
@@ -213,7 +242,7 @@ export default function CartPage({
     }
   };
 
-  // AREA 2: Clicking the right Pay button directly opens default PhonePe gateway
+  // AREA 2: Clicking the right Pay button directly opens default PhonePe gateway or routes to payment method
   const handlePayClick = () => {
     if (!user) {
       onProceedToCheckout();
@@ -227,9 +256,8 @@ export default function CartPage({
       return;
     }
 
-    // FLOW — SAVED ADDRESS:
-    // Direct click on Pay -> Open PhonePe gateway default!
-    setIsPhonePeGatewayOpen(true);
+    // Direct navigate to dedicated Payment Page (STEP 3 OF 3 Payment)
+    onProceedToPay(activeAddress, selectedPaymentMethod);
   };
 
   // Legacy handler fallback
@@ -321,32 +349,10 @@ export default function CartPage({
     <div className="w-full max-w-6xl mx-auto px-0 sm:px-2 pt-1 sm:pt-4 pb-36 lg:pb-12 animate-fade-in">
       {/* Page Title & Compact Back Action */}
       <div className="flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-4 px-1 sm:px-0">
-        {onBack && (
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label="Go Back"
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white hover:bg-[#F0EEFF] text-[#5B21F5] flex items-center justify-center font-bold text-sm transition-all cursor-pointer shadow-2xs border border-[#E4E0F5] flex-shrink-0 active:scale-95"
-            title="Go back"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2.5}
-              className="w-4 h-4"
-            >
-              <path
-                d="M15 19l-7-7 7-7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>
-        )}
+
         <div className="flex items-center gap-2 min-w-0">
           <h1 className="text-xl sm:text-2xl font-black text-[#1A1A2E] font-display tracking-tight truncate">
-            Cart
+            Shopping Cart
           </h1>
           {totalQty > 0 && (
             <span className="text-xs sm:text-sm font-bold bg-[#EDE9FE] text-[#5B21F5] px-2.5 py-0.5 rounded-full flex-shrink-0">
@@ -360,6 +366,12 @@ export default function CartPage({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-8 items-start">
         {/* LEFT: Cart Items Grouped by Shop (lg:col-span-7) */}
         <div className="lg:col-span-7 space-y-3 sm:space-y-4">
+          {/* ⚡ TOP DELIVERY OPTIONS SELECTOR (Instant, Schedule, Self Pickup) */}
+          <DeliveryOptionsSelector
+            value={delivery}
+            onChange={handleDeliveryChange}
+            shopName={Object.keys(byShop)[0] || "Ramesh Kirana Store"}
+          />
 
           {/* Free Delivery Banner with Progress Bar */}
           <div className="w-full bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl sm:rounded-2xl px-3.5 py-3 sm:px-5 sm:py-3.5 shadow-2xs">

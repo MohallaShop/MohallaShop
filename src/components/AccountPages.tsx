@@ -472,7 +472,7 @@ export default function AccountPages({
   ];
 
   return (
-    <div className="max-w-4xl mx-auto pb-20 animate-in fade-in duration-200">
+    <div className="max-w-4xl mx-auto pb-2 sm:pb-3 animate-in fade-in duration-200">
       {/* ============================================================ */}
       {/* 1. ROOT PROFILE VIEW: SHOWS CUSTOMER CARD + SETTINGS LIST   */}
       {/* ============================================================ */}

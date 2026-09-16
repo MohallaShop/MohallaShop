@@ -198,18 +198,14 @@ export default function CheckoutPage({
     }
   };
 
-  // RIGHT side Pay button click handler -> opens PhonePe payment gateway or proceeds with selected method
+  // RIGHT side Pay button click handler -> navigates to dedicated Payment Page
   const handlePayClick = () => {
     const addr = isPickup ? pickupAddress : selectedAddress;
     if (!addr) {
       setIsSelectModalOpen(true);
       return;
     }
-    if (selectedPaymentMethod === "cod") {
-      onProceedToPayment(addr, delivery, "cod");
-    } else {
-      setIsPhonePeGatewayOpen(true);
-    }
+    onProceedToPayment(addr, delivery, selectedPaymentMethod);
   };
 
   // Legacy fallback
