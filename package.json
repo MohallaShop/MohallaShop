@@ -10,6 +10,7 @@
     "backend": "node server/api.mjs",
     "build": "vite build",
     "preview": "vite preview",
+    "deploy:functions": "supabase functions deploy api --no-verify-jwt",
     "format": "oxfmt",
     "doctor": "npx react-doctor@latest"
   },

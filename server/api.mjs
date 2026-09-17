@@ -73,7 +73,7 @@ const server = createServer(async (request, response) => {
     }
 
     // ─── SITE ACCESS PASSWORD VERIFICATION ──────────────────────────────────────
-    if (request.method === "POST" && url.pathname === "/api/site-access/verify") {
+    if (request.method === "POST" && (url.pathname === "/api/site-access/verify" || url.pathname === "/site-access/verify")) {
       const body = await readBody(request);
       const password = typeof body.password === "string" ? body.password : "";
 
