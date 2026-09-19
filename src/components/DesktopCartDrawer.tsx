@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import type { CartItem } from "@/types";
 import CartIcon from "./CartIcon";
 
@@ -28,13 +28,13 @@ export default function DesktopCartDrawer({
   const [isClosing, setIsClosing] = useState(false);
 
   // Close with reverse animation
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     setIsClosing(true);
     setTimeout(() => {
       setIsClosing(false);
       onClose();
     }, 220);
-  };
+  }, [onClose]);
 
   // Close on Escape key
   useEffect(() => {
@@ -44,7 +44,7 @@ export default function DesktopCartDrawer({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isOpen]);
+  }, [isOpen, handleClose]);
 
   if (!isOpen) return null;
 

@@ -104,6 +104,8 @@ export type ProductItem = {
   id?: number;
   name: string;
   qty?: string;
+  unit?: string;
+  weight?: string;
   price: number;
   emoji: string;
   off?: string;
@@ -175,6 +177,8 @@ export type OrderRecord = {
     | "cancelled"
     | string;
   delivery_status: string;
+  delivery_option?: string;
+  scheduled_slot?: string;
   delivery_address_snapshot?: string;
   deliveryAddress?: Address;
   idempotency_key?: string;

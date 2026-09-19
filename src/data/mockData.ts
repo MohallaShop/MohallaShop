@@ -877,20 +877,16 @@ export const DEALS_DATA: DealItem[] = [
   },
 ];
 
-export const ALL_SEARCH_PRODUCTS: ProductItem[] = [
-  ...SHOP_PRODUCTS,
-  ...DEALS_DATA.filter(
-    (d) => !SHOP_PRODUCTS.some((p) => p.name === d.name),
-  ).map((d) => ({
-    name: d.name,
-    qty: "1 pack",
-    price: d.price,
-    emoji: d.emoji,
-    off: d.off,
-    shop: d.shop,
-    img: d.img,
-  })),
-];
+export const ALL_SEARCH_PRODUCTS: ProductItem[] = DEALS_DATA.map((d) => ({
+  name: d.name,
+  qty: d.qty || "1 pack",
+  price: d.price,
+  emoji: d.emoji,
+  off: d.off,
+  shop: d.shop,
+  img: d.img,
+  mrp: d.mrp,
+}));
 
 export function matchesCategory(
   categoryLabel: string,

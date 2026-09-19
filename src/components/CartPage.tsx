@@ -257,7 +257,11 @@ export default function CartPage({
     }
 
     // Direct navigate to dedicated Payment Page (STEP 3 OF 3 Payment)
-    onProceedToPay(activeAddress, selectedPaymentMethod);
+    if (onProceedToPay) {
+      onProceedToPay(activeAddress, selectedPaymentMethod);
+    } else {
+      onProceedToCheckout(activeAddress);
+    }
   };
 
   // Legacy handler fallback

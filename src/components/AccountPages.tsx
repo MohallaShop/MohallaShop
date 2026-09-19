@@ -131,6 +131,11 @@ const pageInfo: Record<
     icon: "🏪",
     subtitle: "List your local neighborhood store on MohallaMart",
   },
+  refer: {
+    title: "Refer & Earn",
+    icon: "🎁",
+    subtitle: "Invite friends and earn rewards on MohallaMart",
+  },
   favourites: {
     title: "My Favourites",
     icon: "❤️",
@@ -1735,7 +1740,13 @@ export default function AccountPages({
                       <button
                         type="button"
                         onClick={() => {
-                          onAddToCart?.({ name: item.name, price: item.price });
+                          onAddToCart?.({
+                            name: item.name,
+                            price: item.price,
+                            shop: item.shop || "Mohalla Store",
+                            emoji: item.emoji || "🛍️",
+                            img: "",
+                          });
                           setNotice(`Added "${item.name}" to cart!`);
                           setTimeout(() => setNotice(""), 3000);
                         }}

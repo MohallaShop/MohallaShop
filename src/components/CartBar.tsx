@@ -69,12 +69,7 @@ export default function CartBar({
     prevTotalItemsRef.current = totalItems;
   }, [totalItems]);
 
-  // Close drawer if cart becomes empty
-  useEffect(() => {
-    if (totalItems === 0) {
-      setIsDrawerOpen(false);
-    }
-  }, [totalItems]);
+  const isEffectiveDrawerOpen = isDrawerOpen && totalItems > 0;
 
   if (!shouldRender || !cartItems.length) return null;
 
@@ -103,7 +98,7 @@ export default function CartBar({
       {/* ─── DESKTOP CART PREVIEW PANEL (Anchored directly above the bottom-right floating bar) ─── */}
       {!isMobile && (
         <DesktopCartDrawer
-          isOpen={isDrawerOpen}
+          isOpen={isEffectiveDrawerOpen}
           onClose={() => setIsDrawerOpen(false)}
           cartItems={cartItems}
           totalItems={totalItems}
@@ -145,20 +140,26 @@ export default function CartBar({
           className={`bg-[#5B21F5] text-white rounded-2xl sm:rounded-full p-2.5 sm:px-4 sm:py-2.5 shadow-2xl shadow-[#5B21F5]/40 border border-white/20 flex items-center justify-between gap-2.5 sm:gap-3.5 transition-all cursor-pointer select-none ${
             isBumping ? "cart-bar-bump" : ""
           }`}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              handleBarClick();
-            }
-          }}
-          aria-label={`Shopping cart bar with ${totalItems} items for ₹${totalPrice}. Tap to ${
-            isMobile ? "view cart" : "toggle cart preview"
-          }`}
         >
           {/* Left: Overlapping Circular Thumbnails + Price & Item Count */}
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              handleBarClick();
+            }}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                handleBarClick();
+              }
+            }}
+            aria-label={`Shopping cart bar with ${totalItems} items for ₹${totalPrice}. Tap to ${
+              isMobile ? "view cart" : "toggle cart preview"
+            }`}
+            className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 cursor-pointer"
+          >
             {/* Circular Product Thumbnails (Image 5 Style) */}
             <div className="flex -space-x-2 flex-shrink-0">
               {preview.map((item, idx) => (
@@ -239,7 +240,7 @@ export default function CartBar({
             <button
               type="button"
               onClick={handleDismiss}
-              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/15 hover:bg-white/25 active:scale-90 text-white flex items-center justify-center transition-all cursor-pointer border border-white/20 flex-shrink-0"
+              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/15 hover:bg-white/25 active:scale-90 text-white flex items-center justify-center transition-[transform,background-color] cursor-pointer border border-white/20 flex-shrink-0"
               aria-label="Dismiss cart bar"
               title="Dismiss cart bar"
             >

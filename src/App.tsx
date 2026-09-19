@@ -47,7 +47,7 @@ import {
 } from "@/components/PageSkeletons";
 import useIsMobile from "@/hooks/useIsMobile";
 import useCountdown from "@/hooks/useCountdown";
-import type { AccountSection, Address, CartItem, OrderRecord, User, View } from "@/types";
+import type { AccountSection, Address, CartItem, OrderRecord, Shop, User, View } from "@/types";
 import { supabase } from "@/lib/supabase";
 import {
   reverseGeocodeToEnglish,
@@ -412,7 +412,7 @@ function Header({
   onCartClick: () => void;
   view: View;
   cartCount: number;
-  user: { name: string } | null;
+  user: User | null;
   onSignIn: () => void;
   onSignOut: () => void;
   isMobile: boolean;
@@ -1511,7 +1511,7 @@ function DeliveryStatusBanner({
   shop,
   onClose,
 }: {
-  shop: (typeof SHOPS)[0];
+  shop: Shop;
   onClose?: () => void;
 }) {
   return (
@@ -1526,7 +1526,7 @@ function DeliveryStatusBanner({
             {shop.name}
           </div>
           <div className="text-[10px] sm:text-[11px] text-[#7C6FA0] flex items-center gap-1.5 flex-wrap mt-0.5 text-left">
-            <span className="font-semibold text-[#1E293B]">📍 {shop.dist}</span>
+            <span className="font-semibold text-[#1E293B]">📍 {shop.dist || shop.distance || ""}</span>
             <span className="text-[#DDD6FE]">•</span>
             <span className="text-[#16A34A] font-semibold">⚡ {shop.time}</span>
             <span className="text-[#DDD6FE] hidden sm:inline">•</span>
@@ -1576,8 +1576,8 @@ function ShopCards({
   onShopDetail,
   selectedShopName,
 }: {
-  onShopSelect: (shop: (typeof SHOPS)[0]) => void;
-  onShopDetail: (shop: (typeof SHOPS)[0]) => void;
+  onShopSelect: (shop: Shop) => void;
+  onShopDetail: (shop: Shop) => void;
   selectedShopName?: string;
 }) {
   return (
@@ -1711,11 +1711,11 @@ function InlineShopProducts({
   onRemove,
   onViewDetail,
 }: {
-  shop: (typeof SHOPS)[0];
+  shop: Shop;
   cartItems: CartItem[];
   onAdd: (item: Omit<CartItem, "qty">) => void;
   onRemove: (name: string) => void;
-  onViewDetail: (shop: (typeof SHOPS)[0]) => void;
+  onViewDetail: (shop: Shop) => void;
 }) {
   const products = SHOP_PRODUCTS.filter((p) => p.shop === shop.name);
   const getQty = (name: string) =>
@@ -2713,7 +2713,7 @@ function Deals({
   onResetCategory,
 }: {
   cartItems: CartItem[];
-  onAdd: (item: Omit<CartItem, "qty">) => void;
+  onAdd: (item: Omit<CartItem, "qty">, event?: React.MouseEvent) => void;
   onRemove: (name: string) => void;
   countdown: string;
   shopName?: string;
@@ -3125,9 +3125,9 @@ function ShopPage({
   onAdd,
   onRemove,
 }: {
-  shop: (typeof SHOPS)[0];
+  shop: Shop;
   cartItems: CartItem[];
-  onAdd: (item: Omit<CartItem, "qty">) => void;
+  onAdd: (item: Omit<CartItem, "qty">, event?: React.MouseEvent) => void;
   onRemove: (name: string) => void;
 }) {
   const [activeTab, setActiveTab] = useState("All");
@@ -4476,8 +4476,8 @@ export default function App() {
   const [savedAddress, setSavedAddress] = useState<Address | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategoryIndex, setSelectedCategoryIndex] = useState(0);
-  const [activeShop, setActiveShop] = useState<(typeof SHOPS)[0] | null>(null);
-  const [inlineShop, setInlineShop] = useState<(typeof SHOPS)[0] | null>(null);
+  const [activeShop, setActiveShop] = useState<Shop | null>(null);
+  const [inlineShop, setInlineShop] = useState<Shop | null>(null);
   const [completedOrderId, setCompletedOrderId] = useState<number | string | null>(null);
   const [completedOrderRecord, setCompletedOrderRecord] = useState<OrderRecord | null>(null);
   const [trackingOrderId, setTrackingOrderId] = useState<number | string | null>(null);
@@ -4703,7 +4703,7 @@ export default function App() {
       setCartItems((prev) => {
         const target = prev.find((i) => i.name === name);
         const nextQty = target ? target.qty - 1 : 0;
-        apiUpdateCartQty(name, nextQty, user?.id || 1).catch((err) => {
+        apiUpdateCartQty(name, nextQty, user?.id || null).catch((err) => {
           console.error("Cart update error:", err);
           showCartError("Failed to update cart quantity on server.");
         });
@@ -4718,7 +4718,7 @@ export default function App() {
   const updateCartQty = useCallback(
     (name: string, qty: number) => {
       setCartItems((prev) => {
-        apiUpdateCartQty(name, qty, user?.id || 1).catch((err) => {
+        apiUpdateCartQty(name, qty, user?.id || null).catch((err) => {
           console.error("Cart update error:", err);
           showCartError("Failed to update cart quantity on server.");
         });
@@ -4800,7 +4800,7 @@ export default function App() {
   );
 
   const goToShop = useCallback(
-    (shop: (typeof SHOPS)[0]) => {
+    (shop: Shop) => {
       startPageTransition("shop", () => {
         setActiveShop(shop);
         setView("shop");
@@ -4809,7 +4809,7 @@ export default function App() {
     [startPageTransition],
   );
 
-  const selectInlineShop = useCallback((shop: (typeof SHOPS)[0]) => {
+  const selectInlineShop = useCallback((shop: Shop) => {
     setInlineShop((prev) => (prev?.name === shop.name ? null : shop));
   }, []);
 
@@ -4820,7 +4820,7 @@ export default function App() {
         orderId?: number | string;
         order?: OrderRecord;
         section?: AccountSection;
-        address?: Address;
+        address?: Address | null;
         deliveryOption?: DeliverySelection;
         paymentMethod?: PaymentMethod;
         path?: string;
@@ -5507,7 +5507,7 @@ export default function App() {
                     try {
                       localStorage.removeItem("mohallamart.cart");
                     } catch { }
-                    apiClearCart(user?.id || 1).catch(console.error);
+                    apiClearCart(user?.id || null).catch(console.error);
 
                     setCompletedOrderId(orderId);
                     setCompletedOrderRecord(order);
@@ -5518,7 +5518,7 @@ export default function App() {
                     try {
                       localStorage.removeItem("mohallamart.cart");
                     } catch { }
-                    apiClearCart(user?.id || 1).catch(console.error);
+                    apiClearCart(user?.id || null).catch(console.error);
                     navigateTo("home");
                   }}
                 />

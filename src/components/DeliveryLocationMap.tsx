@@ -133,6 +133,8 @@ export const DeliveryLocationMap: React.FC<DeliveryLocationMapProps> = ({
       clearTimeout(t2);
       clearTimeout(t3);
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+      map.off("move", handleMove);
+      map.off("moveend", handleMove);
       if (mapInstanceRef.current) {
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;
@@ -197,13 +199,17 @@ export const DeliveryLocationMap: React.FC<DeliveryLocationMapProps> = ({
 
     const center = mapInstanceRef.current.getCenter();
     const dist = Math.hypot(center.lat - deliveryLat, center.lng - deliveryLon);
+    let timer: ReturnType<typeof setTimeout> | undefined;
     if (dist > 0.0001) {
       isProgrammaticMoveRef.current = true;
       mapInstanceRef.current.setView([deliveryLat, deliveryLon], 18, { animate: true });
-      setTimeout(() => {
+      timer = setTimeout(() => {
         isProgrammaticMoveRef.current = false;
       }, 500);
     }
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
   }, [deliveryLat, deliveryLon]);
 
   const toggleMapType = () => {

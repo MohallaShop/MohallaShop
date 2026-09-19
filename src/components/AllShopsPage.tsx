@@ -27,7 +27,7 @@ export default function AllShopsPage({ shops, onSelectShop, onBack }: Props) {
         !q ||
         shop.name.toLowerCase().includes(q) ||
         shop.tag.toLowerCase().includes(q) ||
-        shop.dist.toLowerCase().includes(q);
+        (shop.dist || shop.distance || "").toLowerCase().includes(q);
 
       if (!matchesQuery) return false;
 

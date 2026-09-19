@@ -355,8 +355,15 @@ export async function apiVerifySitePassword(password: string): Promise<{ success
       },
       body: JSON.stringify({ password }),
     });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      return {
+        success: false,
+        error: data.error || "Incorrect password. Please try again.",
+      };
+    }
     const data = await res.json().catch(() => ({}));
-    if (res.ok && data.success) {
+    if (data.success) {
       return { success: true };
     }
     return {

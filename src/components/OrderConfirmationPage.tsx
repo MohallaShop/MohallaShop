@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { OrderRecord } from "@/types";
+import type { OrderRecord, Address } from "@/types";
 import { apiFetchOrderDetails } from "@/lib/api";
 import OrderInvoiceGenerator from "./OrderInvoiceGenerator";
 import PaymentConfirmation from "./PaymentConfirmation";
@@ -86,7 +86,7 @@ export default function OrderConfirmationPage({
   }
 
   const items = order.items || [];
-  const addr = order.deliveryAddress || {};
+  const addr: Partial<Address> = order.deliveryAddress || {};
   const orderNumber = order.order_number || `MM-2026-${order.id}`;
   const orderDate = new Date(order.created_at).toLocaleString("en-IN", {
     dateStyle: "medium",

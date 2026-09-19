@@ -74,7 +74,7 @@ export default function SearchPage({
       return (
         s.name.toLowerCase().includes(cleanQuery) ||
         s.tag.toLowerCase().includes(cleanQuery) ||
-        s.dist.toLowerCase().includes(cleanQuery)
+        (s.dist || s.distance || "").toLowerCase().includes(cleanQuery)
       );
     });
   }, [shops, cleanQuery, selectedCategory]);
