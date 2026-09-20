@@ -493,7 +493,7 @@ export function ShopByCategory({
             handleCardClick(cat);
           }
         }}
-        className={`relative flex flex-col items-center justify-between p-1.5 rounded-xl border transition-all cursor-pointer group hover-lift text-center w-[64px] min-w-[62px] sm:w-[74px] md:w-auto h-[88px] sm:h-[96px] flex-shrink-0 shadow-2xs ${
+        className={`relative flex flex-col items-center justify-between p-1.5 sm:p-2 md:py-3.5 md:px-2.5 rounded-xl md:rounded-2xl border transition-all cursor-pointer group hover-lift text-center w-[66px] min-w-[64px] sm:w-[78px] md:w-auto h-[92px] sm:h-[102px] md:h-auto md:min-h-[132px] lg:min-h-[144px] flex-shrink-0 shadow-2xs ${
           cat.bgColor
         } ${cat.borderColor} ${cat.hoverBg} ${
           isSelected
@@ -504,23 +504,23 @@ export function ShopByCategory({
         {/* Badge in corner (Fresh or Popular) */}
         {cat.badge && (
           <span
-            className={`absolute top-1 ${
-              cat.badge === "Fresh" ? "right-1 bg-[#10B981]" : "left-1 bg-[#EF4444]"
-            } text-white text-[6.5px] sm:text-[7px] font-extrabold px-1 py-0.2 rounded-full shadow-2xs z-10 leading-tight`}
+            className={`absolute top-1 sm:top-1.5 ${
+              cat.badge === "Fresh" ? "right-1 sm:right-1.5 bg-[#10B981]" : "left-1 sm:left-1.5 bg-[#EF4444]"
+            } text-white text-[7px] sm:text-[7.5px] md:text-[9px] font-extrabold px-1.5 py-0.2 md:px-2 md:py-0.5 rounded-full shadow-2xs z-10 leading-tight`}
           >
             {cat.badge}
           </span>
         )}
 
         {/* Product / Category Image */}
-        <div className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center my-0.5">
+        <div className="w-10 h-10 sm:w-11 sm:h-11 md:w-16 md:h-16 lg:w-20 lg:h-20 flex items-center justify-center my-0.5 md:my-1 flex-shrink-0">
           {cat.isMore ? (
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#E9DFFF] flex items-center justify-center shadow-2xs">
-              <div className="grid grid-cols-2 gap-1">
-                <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-xs bg-[#6C2BD9]" />
-                <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-xs bg-[#6C2BD9]" />
-                <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-xs bg-[#6C2BD9]" />
-                <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-xs bg-[#6C2BD9]" />
+            <div className="w-8 h-8 sm:w-9 sm:h-9 md:w-14 md:h-14 lg:w-16 lg:h-16 rounded-lg md:rounded-xl bg-[#E9DFFF] flex items-center justify-center shadow-2xs">
+              <div className="grid grid-cols-2 gap-1 md:gap-1.5">
+                <div className="w-2 h-2 md:w-3 md:h-3 rounded-xs md:rounded-sm bg-[#6C2BD9]" />
+                <div className="w-2 h-2 md:w-3 md:h-3 rounded-xs md:rounded-sm bg-[#6C2BD9]" />
+                <div className="w-2 h-2 md:w-3 md:h-3 rounded-xs md:rounded-sm bg-[#6C2BD9]" />
+                <div className="w-2 h-2 md:w-3 md:h-3 rounded-xs md:rounded-sm bg-[#6C2BD9]" />
               </div>
             </div>
           ) : (
@@ -535,8 +535,8 @@ export function ShopByCategory({
 
         {/* 2-line Category Name */}
         <div
-          className={`text-[8.5px] sm:text-[9.5px] leading-tight font-bold text-center whitespace-pre-line h-5 sm:h-6 flex items-center justify-center ${
-            isSelected ? "text-[#6C2BD9] font-extrabold" : "text-[#171329]"
+          className={`text-[9px] sm:text-[10px] md:text-xs lg:text-[13px] leading-tight md:leading-snug font-bold md:font-extrabold text-center whitespace-pre-line h-5 sm:h-6 md:h-auto flex items-center justify-center ${
+            isSelected ? "text-[#6C2BD9] font-black" : "text-[#171329]"
           }`}
         >
           {cat.name}
@@ -575,7 +575,7 @@ export function ShopByCategory({
 
       {/* 2-ROW HORIZONTAL SCROLL / RESPONSIVE GRID (5-5 LAYOUT ON MOBILE) */}
       <div className="overflow-x-auto pb-1.5 -mx-1 px-1" style={{ scrollbarWidth: "none" }}>
-        <div className="flex flex-col gap-1.5 w-max md:w-full md:grid md:grid-cols-6">
+        <div className="flex flex-col gap-1.5 w-max md:w-full md:grid md:grid-cols-6 md:gap-2.5 lg:gap-3">
           {/* Row 1 */}
           <div className="flex gap-1.5 md:contents">
             {ROW_1_CATEGORIES.map(renderCard)}
