@@ -106,13 +106,16 @@ Deno.serve(async (req: Request) => {
     // /functions/v1/api/api/shops
     // /functions/v1/api/api/products
     //
-    const path = url.pathname.replace(/^\/functions\/v1\/api/, "") || "/";
+    let path = url.pathname.replace(/^\/functions\/v1\/api/, "") || "/";
+    if (!path.startsWith("/api")) {
+      path = "/api" + (path.startsWith("/") ? path : `/${path}`);
+    }
 
     // ---------------------------------------------------------
     // HEALTH
     // ---------------------------------------------------------
 
-    if (req.method === "GET" && path === "/api/health") {
+    if (req.method === "GET" && (path === "/api/health" || path === "/health")) {
       return json({
         ok: true,
         service: "mohallamart-api",
@@ -125,7 +128,7 @@ Deno.serve(async (req: Request) => {
     // SITE ACCESS PASSWORD VERIFICATION
     // ---------------------------------------------------------
 
-    if (req.method === "POST" && path === "/api/site-access/verify") {
+    if (req.method === "POST" && (path === "/api/site-access/verify" || path === "/site-access/verify")) {
       const data = await body(req);
       const password = typeof data.password === "string" ? data.password : "";
 

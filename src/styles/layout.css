@@ -107,3 +107,60 @@
     gap: 1rem;
   }
 }
+
+/* Mobile-specific size reductions */
+@media (max-width: 639px) {
+  .category-card {
+    width: 72px !important;
+    padding: 0.25rem !important;
+  }
+  .category-card .category-emoji {
+    font-size: 1.1rem !important;
+  }
+  .category-card .category-label {
+    font-size: 8px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .category-card {
+    width: 64px !important;
+    padding: 0.2rem !important;
+  }
+  .category-card .category-emoji {
+    font-size: 1rem !important;
+  }
+  .category-card .category-label {
+    font-size: 7px !important;
+  }
+}
+
+@media (max-width: 639px) {
+  .shop-card {
+    width: 42vw !important;
+    min-width: 130px !important;
+    max-width: 160px !important;
+  }
+  .shop-card .shop-img {
+    height: 28px !important;
+  }
+  .shop-card .shop-name {
+    font-size: 10px !important;
+  }
+  .shop-card .shop-info {
+    font-size: 8px !important;
+  }
+}
+
+@media (max-width: 639px) {
+  .hero-visual-col {
+    min-height: 160px !important;
+  }
+  .hero-content-col {
+    padding: 0.4rem 0.3rem 0.4rem 0.6rem !important;
+  }
+  .hero-main-heading {
+    font-size: 0.78rem !important;
+    line-height: 1.25 !important;
+  }
+}

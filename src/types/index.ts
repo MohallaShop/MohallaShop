@@ -22,7 +22,11 @@ export type View =
   | "register"
   | "account"
   | "search"
-  | "all-shops";
+  | "all-shops"
+  | "combo-offers"
+  | "categories"
+  | "products"
+  | "not-found";
 
 export type AccountSection =
   | "menu"
@@ -94,8 +98,15 @@ export type Shop = {
   rating: string | number;
   img?: string;
   image_url?: string;
+  profileImage?: string;
+  shopImage?: string;
+  logo?: string;
   address?: string;
   phone?: string;
+  shop_phone?: string;
+  contactNumber?: string;
+  reviews_count?: number;
+  review_count?: number;
   lat?: number;
   lng?: number;
 };
@@ -104,6 +115,8 @@ export type ProductItem = {
   id?: number;
   name: string;
   qty?: string;
+  unit?: string;
+  weight?: string;
   price: number;
   emoji: string;
   off?: string;
@@ -175,6 +188,8 @@ export type OrderRecord = {
     | "cancelled"
     | string;
   delivery_status: string;
+  delivery_option?: string;
+  scheduled_slot?: string;
   delivery_address_snapshot?: string;
   deliveryAddress?: Address;
   idempotency_key?: string;

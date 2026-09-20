@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { OrderRecord } from "@/types";
+import type { OrderRecord, Address } from "@/types";
 import { apiCancelOrder } from "@/lib/api";
 import OrderInvoiceGenerator from "./OrderInvoiceGenerator";
 
@@ -26,7 +26,7 @@ export default function OrderDetailModal({
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
 
   const items = order.items || [];
-  const addr = order.deliveryAddress || {};
+  const addr: Partial<Address> = order.deliveryAddress || {};
   const isCancellable =
     order.order_status === "placed" || order.order_status === "accepted";
 

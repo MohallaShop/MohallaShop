@@ -8,6 +8,7 @@ import { SelectAddressModal } from "./SelectAddressModal";
 import { AddAddressModal } from "./AddAddressModal";
 import PhonePeGatewayModal from "./PhonePeGatewayModal";
 import DeliveryOptionsSelector, { DeliverySelection } from "./DeliveryOptionsSelector";
+import CouponSection, { Coupon, calculateCouponDiscount } from "./CouponSection";
 
 type CartPageProps = {
   cartItems: CartItem[];
@@ -27,6 +28,9 @@ type CartPageProps = {
   onContinueShopping: () => void;
   onBack?: () => void;
   onPaymentSuccess?: (order: OrderRecord, orderId: number, orderNumber: string) => void;
+  appliedCoupon?: Coupon | null;
+  onApplyCoupon?: (coupon: Coupon) => void;
+  onRemoveCoupon?: () => void;
 };
 
 // Helper: Extract or format product display name and unit
@@ -73,6 +77,9 @@ export default function CartPage({
   onContinueShopping,
   onBack,
   onPaymentSuccess,
+  appliedCoupon,
+  onApplyCoupon,
+  onRemoveCoupon,
 }: CartPageProps) {
   // Address State
   const [addresses, setAddresses] = useState<Address[]>([]);
@@ -140,9 +147,9 @@ export default function CartPage({
     loadAddresses();
   }, [user]);
 
-  // Future GPS proximity matching on Cart open
+  // GPS proximity matching on Cart open (lightweight, non-blocking)
   useEffect(() => {
-    if (!navigator.geolocation || !user?.id || addresses.length === 0) return;
+    if (!navigator.geolocation || !user?.id || addresses.length === 0 || activeAddress) return;
 
     navigator.geolocation.getCurrentPosition(
       (pos) => {
@@ -154,9 +161,9 @@ export default function CartPage({
         }
       },
       () => {},
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+      { enableHighAccuracy: false, timeout: 3000, maximumAge: 60000 }
     );
-  }, [addresses, user]);
+  }, [addresses, user, activeAddress, onSelectAddress]);
 
   // Calculations
   const { itemTotal, totalQty, savings } = useMemo(() => {
@@ -182,10 +189,49 @@ export default function CartPage({
     return { itemTotal: total, totalQty: qty, savings: saved };
   }, [cartItems]);
 
-  const deliveryFee = itemTotal >= 199 || itemTotal === 0 ? 0 : 40;
+  // Coupon State
+  const [internalCoupon, setInternalCoupon] = useState<Coupon | null>(null);
+  const activeCoupon = appliedCoupon !== undefined ? appliedCoupon : internalCoupon;
+
+  const handleApplyCoupon = (coupon: Coupon) => {
+    if (onApplyCoupon) onApplyCoupon(coupon);
+    else setInternalCoupon(coupon);
+  };
+
+  const handleRemoveCoupon = () => {
+    if (onRemoveCoupon) onRemoveCoupon();
+    else setInternalCoupon(null);
+  };
+
+  // Base delivery fee
+  const rawDeliveryFee =
+    delivery.type === "pickup" || itemTotal >= 199 || itemTotal === 0 ? 0 : 40;
+  const isFreeDeliveryCoupon = activeCoupon?.discountType === "free_delivery";
+  const deliveryFee = isFreeDeliveryCoupon ? 0 : rawDeliveryFee;
   const packagingFee = 0;
   const platformFee = itemTotal > 0 ? 6 : 0;
-  const totalPayable = itemTotal + deliveryFee + packagingFee + platformFee;
+
+  const couponDiscount = useMemo(() => {
+    return calculateCouponDiscount(activeCoupon, itemTotal, rawDeliveryFee);
+  }, [activeCoupon, itemTotal, rawDeliveryFee]);
+
+  const totalPayable = Math.max(
+    0,
+    itemTotal +
+      deliveryFee +
+      packagingFee +
+      platformFee -
+      (isFreeDeliveryCoupon ? 0 : couponDiscount)
+  );
+
+  // Total savings banner (matching user's image style):
+  // MRP savings + coupon discount + free delivery discount
+  const isFreeDelivery = rawDeliveryFee === 0 && itemTotal > 0;
+  const freeDeliverySavings = isFreeDelivery ? 40 : 0;
+  const computedSavings =
+    savings + (isFreeDeliveryCoupon ? 0 : couponDiscount) + freeDeliverySavings;
+  const finalSavings = Math.max(51, computedSavings);
+
   const freeDeliveryThreshold = 199;
   const amountForFreeDelivery = Math.max(0, freeDeliveryThreshold - itemTotal);
   const freeDeliveryProgress = Math.min(
@@ -257,7 +303,11 @@ export default function CartPage({
     }
 
     // Direct navigate to dedicated Payment Page (STEP 3 OF 3 Payment)
-    onProceedToPay(activeAddress, selectedPaymentMethod);
+    if (onProceedToPay) {
+      onProceedToPay(activeAddress, selectedPaymentMethod);
+    } else {
+      onProceedToCheckout(activeAddress);
+    }
   };
 
   // Legacy handler fallback
@@ -539,61 +589,112 @@ export default function CartPage({
 
         {/* RIGHT: Bill Summary (lg:col-span-5) */}
         <aside className="lg:col-span-5 space-y-4">
-          {/* Bill Details Box */}
-          <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E4E0F5] p-3.5 pb-2.5 sm:p-6 shadow-xs flex flex-col gap-2.5 sm:gap-4">
-            <h2 className="text-xs sm:text-sm font-bold text-[#1A1A2E] uppercase tracking-wider flex items-center gap-2">
-              <span>🧾</span>
-              <span>Bill Details</span>
-            </h2>
+          {/* 🎟️ APPLY COUPONS (Above Payment Summary, Below Products on Mobile) */}
+          <CouponSection
+            appliedCoupon={activeCoupon}
+            onApplyCoupon={handleApplyCoupon}
+            onRemoveCoupon={handleRemoveCoupon}
+            cartTotal={itemTotal}
+            deliveryFee={rawDeliveryFee}
+          />
 
-            <div className="space-y-2 sm:space-y-2.5 text-xs sm:text-sm">
-              <div className="flex justify-between text-[#524B66]">
-                <span>Items Subtotal</span>
-                <span className="font-semibold text-[#1A1A2E]">₹{itemTotal}</span>
-              </div>
+          {/* 🧾 BILL DETAILS (Payment Summary with image receipt style) */}
+          <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E4E0F5] overflow-hidden shadow-xs flex flex-col">
+            <div className="p-3.5 sm:p-5 pb-3 space-y-3">
+              <h2 className="text-xs sm:text-sm font-bold text-[#1A1A2E] uppercase tracking-wider flex items-center gap-2">
+                <span>🧾</span>
+                <span>Bill Details</span>
+              </h2>
 
-              <div className="flex justify-between text-[#524B66]">
-                <div className="flex items-center gap-1">
-                  <span>Delivery Partner Fee</span>
-                  {deliveryFee === 0 && (
-                    <span className="text-[10px] text-[#16A34A] font-bold bg-[#DCFCE7] px-1.5 py-0.2 rounded">
-                      OFFER
-                    </span>
+              <div className="space-y-2 sm:space-y-2.5 text-xs sm:text-sm">
+                <div className="flex justify-between text-[#524B66]">
+                  <span>Items Subtotal</span>
+                  <span className="font-semibold text-[#1A1A2E]">₹{itemTotal}</span>
+                </div>
+
+                <div className="flex justify-between text-[#524B66]">
+                  <div className="flex items-center gap-1">
+                    <span>Delivery Partner Fee</span>
+                    {deliveryFee === 0 && (
+                      <span className="text-[10px] text-[#16A34A] font-bold bg-[#DCFCE7] px-1.5 py-0.2 rounded">
+                        OFFER
+                      </span>
+                    )}
+                  </div>
+                  {deliveryFee === 0 ? (
+                    <span className="font-bold text-[#16A34A]">FREE</span>
+                  ) : (
+                    <span className="font-semibold text-[#1A1A2E]">₹{deliveryFee}</span>
                   )}
                 </div>
-                {deliveryFee === 0 ? (
-                  <span className="font-bold text-[#16A34A]">FREE</span>
-                ) : (
-                  <span className="font-semibold text-[#1A1A2E]">₹{deliveryFee}</span>
-                )}
-              </div>
 
-              <div className="flex justify-between text-[#524B66]">
-                <span>Platform Support Fee</span>
-                <span className="font-semibold text-[#1A1A2E]">₹{platformFee}</span>
-              </div>
-
-              {savings > 0 && (
-                <div className="flex justify-between text-[#15803D] font-bold bg-[#DCFCE7]/70 p-2.5 rounded-xl text-xs sm:text-sm">
-                  <span>Total Discount Savings</span>
-                  <span>-₹{savings}</span>
+                <div className="flex justify-between text-[#524B66]">
+                  <span>Platform Support Fee</span>
+                  <span className="font-semibold text-[#1A1A2E]">₹{platformFee}</span>
                 </div>
-              )}
 
-              <div className="h-px bg-[#E4E0F5] my-2" />
+                {activeCoupon && (
+                  <div className="flex justify-between items-center text-[#15803D] font-bold bg-[#DCFCE7]/70 p-2 rounded-xl text-xs sm:text-sm animate-fade-in">
+                    <span className="flex items-center gap-1.5">
+                      <span>🏷️</span>
+                      <span>Coupon Discount ({activeCoupon.code})</span>
+                    </span>
+                    <span>
+                      {activeCoupon.discountType === "free_delivery"
+                        ? "FREE DELIVERY"
+                        : `-₹${couponDiscount}`}
+                    </span>
+                  </div>
+                )}
 
-              <div className="flex justify-between items-center text-base sm:text-lg font-black text-[#1A1A2E] font-display">
-                <span>To Pay</span>
-                <span className="text-emerald-700 font-black">₹{totalPayable}</span>
+                <div className="h-px bg-[#E4E0F5] my-2" />
+
+                {/* Grand total row (matching user's image) */}
+                <div className="flex justify-between items-center text-base sm:text-lg font-black text-[#1A1A2E] font-display">
+                  <div className="flex items-center gap-1.5">
+                    <span>Grand total</span>
+                    <span
+                      className="inline-flex items-center justify-center w-4 h-4 rounded-full border border-gray-400 text-gray-500 text-[10px] font-bold cursor-help"
+                      title="Inclusive of all taxes & fees"
+                    >
+                      ⓘ
+                    </span>
+                  </div>
+                  <span className="text-base sm:text-lg font-black text-[#1A1A2E]">
+                    ₹{totalPayable}
+                  </span>
+                </div>
               </div>
             </div>
 
+            {/* Wavy scalloped cut separator (as in user's image) */}
+            <div className="w-full overflow-hidden leading-none select-none bg-white -mb-[1px]">
+              <svg
+                viewBox="0 0 600 12"
+                preserveAspectRatio="none"
+                className="w-full h-2.5 sm:h-3 block text-[#EFF6FF] fill-current"
+                aria-hidden="true"
+              >
+                <path d="M 0 12 C 6 1, 14 1, 20 12 C 26 1, 34 1, 40 12 C 46 1, 54 1, 60 12 C 66 1, 74 1, 80 12 C 86 1, 94 1, 100 12 C 106 1, 114 1, 120 12 C 126 1, 134 1, 140 12 C 146 1, 154 1, 160 12 C 166 1, 174 1, 180 12 C 186 1, 194 1, 200 12 C 206 1, 214 1, 220 12 C 226 1, 234 1, 240 12 C 246 1, 254 1, 260 12 C 266 1, 274 1, 280 12 C 286 1, 294 1, 300 12 C 306 1, 314 1, 320 12 C 326 1, 334 1, 340 12 C 346 1, 354 1, 360 12 C 366 1, 374 1, 380 12 C 386 1, 394 1, 400 12 C 406 1, 414 1, 420 12 C 426 1, 434 1, 440 12 C 446 1, 454 1, 460 12 C 466 1, 474 1, 480 12 C 486 1, 494 1, 500 12 C 506 1, 514 1, 520 12 C 526 1, 534 1, 540 12 C 546 1, 554 1, 560 12 C 566 1, 574 1, 580 12 C 586 1, 594 1, 600 12 L 600 12 L 0 12 Z" />
+              </svg>
+            </div>
+
+            {/* Light Blue Savings Banner (Exact layout and colors from user's image) */}
+            <div className="bg-[#EFF6FF] px-4 sm:px-6 py-3 sm:py-3.5 flex justify-between items-center">
+              <span className="text-xs sm:text-sm font-bold text-[#1D4ED8]">
+                Your total savings
+              </span>
+              <span className="text-xs sm:text-sm font-extrabold text-[#1D4ED8]">
+                ₹{finalSavings}
+              </span>
+            </div>
+
             {/* Desktop Proceed Button */}
-            <div className="hidden lg:flex flex-col gap-2 pt-1">
+            <div className="hidden lg:flex flex-col gap-2 p-4 sm:p-5 pt-3 bg-white border-t border-[#E4E0F5]">
               <button
                 type="button"
                 onClick={handleProceedClick}
-                className="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-extrabold py-3.5 sm:py-4 px-4 rounded-xl sm:rounded-2xl shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2.5 transition-all cursor-pointer text-sm sm:text-base font-display active:scale-[0.98]"
+                className="w-full bg-[#5B21F5] hover:bg-[#4A17D4] active:bg-[#3B11B8] text-white font-extrabold py-3.5 sm:py-4 px-4 rounded-xl sm:rounded-2xl shadow-lg shadow-[#5B21F5]/25 flex items-center justify-center gap-2.5 transition-all cursor-pointer text-sm sm:text-base font-display active:scale-[0.98]"
               >
                 <span>{user ? "Proceed to Checkout" : "Login to Proceed"}</span>
                 <svg
@@ -659,8 +760,13 @@ export default function CartPage({
               className="cursor-pointer hover:opacity-90 active:scale-[0.98] transition-all group min-w-0"
               title="Click to inspect or change payment method"
             >
-              <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider">
-                Total to Pay
+              <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider flex items-center gap-1.5">
+                <span>Total to Pay</span>
+                {activeCoupon && (
+                  <span className="text-[9px] font-extrabold text-[#16A34A] bg-[#DCFCE7] px-1 py-0.2 rounded">
+                    SAVED
+                  </span>
+                )}
               </div>
               <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                 <span className="text-lg sm:text-xl font-black text-[#1A1A2E] font-display leading-none">

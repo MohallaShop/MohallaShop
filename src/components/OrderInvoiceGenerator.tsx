@@ -1,5 +1,5 @@
 import React from "react";
-import type { OrderRecord } from "@/types";
+import type { OrderRecord, Address } from "@/types";
 import logoImg from "@/imports/mohallashop.jpg";
 
 export type OrderInvoiceGeneratorProps = {
@@ -34,14 +34,12 @@ function numberToWordsINR(amount: number): string {
     return str.trim();
   };
 
-  let result = "";
   const crore = Math.floor(num / 10000000);
-  let remainder = num % 10000000;
-  const lakh = Math.floor(remainder / 100000);
-  remainder %= 100000;
-  const thousand = Math.floor(remainder / 1000);
-  remainder %= 1000;
+  const lakh = Math.floor((num % 10000000) / 100000);
+  const thousand = Math.floor((num % 100000) / 1000);
+  const remainder = num % 1000;
 
+  let result = "";
   if (crore > 0) result += convertLessThanOneThousand(crore) + " Crore ";
   if (lakh > 0) result += convertLessThanOneThousand(lakh) + " Lakh ";
   if (thousand > 0) result += convertLessThanOneThousand(thousand) + " Thousand ";
@@ -52,7 +50,7 @@ function numberToWordsINR(amount: number): string {
 
 export default function OrderInvoiceGenerator({ order, onClose }: OrderInvoiceGeneratorProps) {
   const items = order.items || [];
-  const addr = order.deliveryAddress || {};
+  const addr: Partial<Address> = order.deliveryAddress || {};
   const orderNumber = order.order_number || `MM-2026-${order.id}`;
   const invoiceNumber = `INV-${orderNumber.replace("MM-", "")}`;
 

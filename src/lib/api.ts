@@ -41,13 +41,23 @@ async function getAuthHeaders(userId?: string | number | null): Promise<Record<s
   return headers;
 }
 
+async function fetchWithTimeout(url: string, options: RequestInit = {}, timeoutMs = 800): Promise<Response> {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(id);
+  }
+}
+
 // ─── CART API ──────────────────────────────────────────────────────────────────
 export async function apiFetchCart(userId?: string | number | null): Promise<CartItem[]> {
   try {
     const sid = getSessionId();
     const headers = await getAuthHeaders(userId);
     const uParam = userId ? `&userId=${encodeURIComponent(String(userId))}` : "";
-    const res = await fetch(`${API_BASE}/cart?sessionId=${sid}${uParam}`, { headers });
+    const res = await fetchWithTimeout(`${API_BASE}/cart?sessionId=${sid}${uParam}`, { headers });
     if (!res.ok) throw new Error("Failed to fetch cart");
     const data = await res.json();
     return (data.cart || []).map((item: any) => ({
@@ -80,7 +90,7 @@ export async function apiAddToCart(
   try {
     const sid = getSessionId();
     const headers = await getAuthHeaders(userId);
-    const res = await fetch(`${API_BASE}/cart`, {
+    const res = await fetchWithTimeout(`${API_BASE}/cart`, {
       method: "POST",
       headers,
       body: JSON.stringify({
@@ -123,7 +133,7 @@ export async function apiUpdateCartQty(
   try {
     const sid = getSessionId();
     const headers = await getAuthHeaders(userId);
-    const res = await fetch(`${API_BASE}/cart/item`, {
+    const res = await fetchWithTimeout(`${API_BASE}/cart/item`, {
       method: "PUT",
       headers,
       body: JSON.stringify({ userId: userId || undefined, sessionId: sid, name, qty }),
@@ -155,7 +165,7 @@ export async function apiRemoveFromCart(
     const sid = getSessionId();
     const headers = await getAuthHeaders(userId);
     const uParam = userId ? `&userId=${encodeURIComponent(String(userId))}` : "";
-    const res = await fetch(
+    const res = await fetchWithTimeout(
       `${API_BASE}/cart/item?sessionId=${sid}&name=${encodeURIComponent(name)}${uParam}`,
       { method: "DELETE", headers }
     );
@@ -355,8 +365,15 @@ export async function apiVerifySitePassword(password: string): Promise<{ success
       },
       body: JSON.stringify({ password }),
     });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      return {
+        success: false,
+        error: data.error || "Incorrect password. Please try again.",
+      };
+    }
     const data = await res.json().catch(() => ({}));
-    if (res.ok && data.success) {
+    if (data.success) {
       return { success: true };
     }
     return {

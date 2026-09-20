@@ -306,22 +306,22 @@ export default function DeliveryOptionsSelector({
                     ? formatShortDate(new Date(customDate))
                     : dayAfterStr}
                 </div>
-
-                <input
-                  ref={dateInputRef}
-                  type="date"
-                  min={dayAfterIso}
-                  value={customDate || dayAfterIso}
-                  onChange={(e) => {
-                    if (e.target.value) {
-                      setCustomDate(e.target.value);
-                      setDateType("dayAfter");
-                    }
-                  }}
-                  className="absolute inset-0 opacity-0 pointer-events-none w-full h-full"
-                  tabIndex={-1}
-                />
               </button>
+              <input
+                ref={dateInputRef}
+                type="date"
+                min={dayAfterIso}
+                value={customDate || dayAfterIso}
+                onChange={(e) => {
+                  if (e.target.value) {
+                    setCustomDate(e.target.value);
+                    setDateType("dayAfter");
+                  }
+                }}
+                className="sr-only"
+                tabIndex={-1}
+                aria-hidden="true"
+              />
             </div>
           </div>
 

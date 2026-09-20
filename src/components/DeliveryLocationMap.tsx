@@ -133,6 +133,8 @@ export const DeliveryLocationMap: React.FC<DeliveryLocationMapProps> = ({
       clearTimeout(t2);
       clearTimeout(t3);
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+      map.off("move", handleMove);
+      map.off("moveend", handleMove);
       if (mapInstanceRef.current) {
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;
@@ -197,13 +199,17 @@ export const DeliveryLocationMap: React.FC<DeliveryLocationMapProps> = ({
 
     const center = mapInstanceRef.current.getCenter();
     const dist = Math.hypot(center.lat - deliveryLat, center.lng - deliveryLon);
+    let timer: ReturnType<typeof setTimeout> | undefined;
     if (dist > 0.0001) {
       isProgrammaticMoveRef.current = true;
       mapInstanceRef.current.setView([deliveryLat, deliveryLon], 18, { animate: true });
-      setTimeout(() => {
+      timer = setTimeout(() => {
         isProgrammaticMoveRef.current = false;
       }, 500);
     }
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
   }, [deliveryLat, deliveryLon]);
 
   const toggleMapType = () => {
@@ -231,7 +237,7 @@ export const DeliveryLocationMap: React.FC<DeliveryLocationMapProps> = ({
           type="button"
           onClick={handleUseCurrentLocation}
           disabled={isDetecting}
-          className="pointer-events-auto bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-lg flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-60 active:scale-95"
+          className="pointer-events-auto bg-[#5B21F5] hover:bg-[#4A17D4] active:bg-[#3B11B8] text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-lg shadow-[#5B21F5]/25 flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-60 active:scale-95"
           title="Move map to your live GPS position"
         >
           <span>{isDetecting ? "⏳" : "🎯"}</span>
@@ -280,7 +286,7 @@ export const DeliveryLocationMap: React.FC<DeliveryLocationMapProps> = ({
       {/* Detecting Overlay when GPS is first acquiring */}
       {isDetecting && (
         <div className="absolute inset-0 z-[480] bg-black/40 backdrop-blur-xs flex flex-col items-center justify-center text-white pointer-events-none animate-fade-in">
-          <div className="w-9 h-9 border-3 border-emerald-400 border-t-transparent rounded-full animate-spin mb-2" />
+          <div className="w-9 h-9 border-3 border-[#5B21F5] border-t-transparent rounded-full animate-spin mb-2" />
           <span className="text-xs font-bold tracking-wide">Acquiring High-Accuracy GPS...</span>
           <span className="text-[10px] text-white/80 mt-0.5">Connecting directly to device satellite</span>
         </div>

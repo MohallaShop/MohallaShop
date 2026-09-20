@@ -24,13 +24,15 @@ export default function InteractivePaymentCard({
     return "RuPay / Visa";
   })();
 
-  // Format card number with bullet placeholders
+  // Format card number with bullet placeholders and stable slot identifiers
   const cleanNumber = cardNumber.replace(/\s/g, "");
-  const formattedGroups = [0, 4, 8, 12].map((start) => {
+  const formattedGroups = [0, 4, 8, 12].map((start, slotIndex) => {
     const chunk = cleanNumber.slice(start, start + 4);
-    if (chunk.length === 4) return chunk;
-    if (chunk.length > 0) return chunk.padEnd(4, "•");
-    return "••••";
+    const value = chunk.length === 4 ? chunk : chunk.length > 0 ? chunk.padEnd(4, "•") : "••••";
+    return {
+      slot: `card-chunk-pos-${slotIndex}`,
+      value,
+    };
   });
 
   const displayName = cardHolder.trim() || "CARDHOLDER NAME";
@@ -110,8 +112,8 @@ export default function InteractivePaymentCard({
           {/* Middle Row: Card Number */}
           <div className="relative z-10 my-auto">
             <div className="font-mono text-base sm:text-lg font-black tracking-widest text-slate-800 drop-shadow-xs flex justify-between px-0.5">
-              {formattedGroups.map((group, idx) => (
-                <span key={idx} className="drop-shadow-xs">{group}</span>
+              {formattedGroups.map((group) => (
+                <span key={group.slot} className="drop-shadow-xs">{group.value}</span>
               ))}
             </div>
           </div>

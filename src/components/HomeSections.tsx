@@ -1,72 +1,15 @@
 import { useState, useRef } from "react";
+import type { Shop } from "@/types";
 
-type Category = { emoji: string; label: string };
-export type Shop = {
-  name: string;
-  tag: string;
-  dist: string;
-  time: string;
-  min: string;
-  rating: string;
-  img: string;
-};
+export type Category = { emoji?: string; label: string; image?: string };
+export type { Shop };
 
-type CategoriesProps = {
-  items: Category[];
-  activeCategoryIndex?: number;
-  onSelectCategory?: (index: number, category: Category) => void;
-};
 
-export function Categories({
-  items,
-  activeCategoryIndex = 0,
-  onSelectCategory,
-}: CategoriesProps) {
-  const [internalActive, setInternalActive] = useState(0);
-  const active =
-    activeCategoryIndex !== undefined ? activeCategoryIndex : internalActive;
+// ============================================================================
+// SECTION 1: NEARBY SHOPS FOR YOU
+// ============================================================================
 
-  const handleClick = (index: number, category: Category) => {
-    setInternalActive(index);
-    if (onSelectCategory) {
-      onSelectCategory(index, category);
-    }
-  };
-
-  return (
-    <div
-      className="flex gap-2 overflow-x-auto py-2.5 -my-2.5 px-2 animate-slide-up stagger-2"
-      style={{ scrollbarWidth: "none" }}
-    >
-      {items.map((category, index) => {
-        const isSelected = active === index;
-        return (
-          <button
-            key={index}
-            type="button"
-            onClick={() => handleClick(index, category)}
-            className={`flex h-[72px] sm:h-20 flex-col items-center gap-1 sm:gap-2 p-1.5 sm:p-3 rounded-xl flex-shrink-0 w-[72px] sm:w-20 transition-all hover-lift cursor-pointer ${
-              isSelected
-                ? "bg-[#EDE9FE] border-2 border-[#5B21F5] shadow-sm shadow-[#5B21F5]/25 font-bold scale-[1.03]"
-                : "bg-white border-2 border-[#E4E0F5] hover:border-[#5B21F5]/40"
-            }`}
-          >
-            <div className="text-base sm:text-2xl">{category.emoji}</div>
-            <div
-              className={`max-h-6 overflow-hidden text-[10px] font-medium text-center leading-tight whitespace-pre-line ${
-                isSelected ? "text-[#5B21F5] font-bold" : "text-[#1A1A2E]"
-              }`}
-            >
-              {category.label}
-            </div>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-type ShopCardsProps = {
+export type NearbyShopsProps = {
   shops: Shop[];
   onShopSelect: (shop: Shop) => void;
   onShopDetail: (shop: Shop) => void;
@@ -76,7 +19,7 @@ type ShopCardsProps = {
   onViewAllShops?: () => void;
 };
 
-export function ShopCards({
+export function NearbyShops({
   shops,
   onShopSelect,
   onShopDetail,
@@ -84,7 +27,28 @@ export function ShopCards({
   activeCategoryLabel,
   onResetCategory,
   onViewAllShops,
-}: ShopCardsProps) {
+}: NearbyShopsProps) {
+  const shopScrollRef = useRef<HTMLDivElement>(null);
+  const [favorites, setFavorites] = useState<string[]>([]);
+
+  const toggleFavorite = (shopName: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setFavorites((prev) =>
+      prev.includes(shopName)
+        ? prev.filter((n) => n !== shopName)
+        : [...prev, shopName]
+    );
+  };
+
+  const scrollShops = (dir: "left" | "right") => {
+    if (shopScrollRef.current) {
+      shopScrollRef.current.scrollBy({
+        left: dir === "right" ? 280 : -280,
+        behavior: "smooth",
+      });
+    }
+  };
+
   const cleanCat =
     activeCategoryLabel?.replace(/\n/g, " ").trim().toLowerCase() || "";
   const isFiltered = Boolean(cleanCat && !cleanCat.includes("all"));
@@ -108,7 +72,13 @@ export function ShopCards({
             nameLower.includes("fresh bazaar")
           );
         }
-        if (cleanCat.includes("grocery") || cleanCat.includes("staples")) {
+        if (
+          cleanCat.includes("grocery") ||
+          cleanCat.includes("staples") ||
+          cleanCat.includes("atta") ||
+          cleanCat.includes("rice") ||
+          cleanCat.includes("dal")
+        ) {
           return (
             tagLower.includes("grocery") ||
             nameLower.includes("kirana") ||
@@ -129,180 +99,497 @@ export function ShopCards({
             nameLower.includes("daily")
           );
         }
-        if (cleanCat.includes("pharmacy")) {
+        if (cleanCat.includes("pharmacy") || cleanCat.includes("medicine")) {
           return (
             tagLower.includes("pharmacy") ||
             nameLower.includes("pharmacy") ||
             nameLower.includes("medplus")
           );
         }
-        if (cleanCat.includes("electronics")) {
+        if (cleanCat.includes("bakery") || cleanCat.includes("bread")) {
           return (
-            tagLower.includes("electronics") || nameLower.includes("gadget")
+            nameLower.includes("bakery") ||
+            tagLower.includes("grocery") ||
+            nameLower.includes("kirana")
+          );
+        }
+        if (cleanCat.includes("meat") || cleanCat.includes("chicken") || cleanCat.includes("fish")) {
+          return (
+            nameLower.includes("bazaar") ||
+            tagLower.includes("produce") ||
+            tagLower.includes("grocery")
+          );
+        }
+        if (cleanCat.includes("oil") || cleanCat.includes("ghee") || cleanCat.includes("masala")) {
+          return (
+            tagLower.includes("grocery") ||
+            nameLower.includes("kirana") ||
+            nameLower.includes("daily")
           );
         }
         return true;
       })
     : shops;
 
-  // Fallback to all shops if no match
   const displayShops = filteredShops.length > 0 ? filteredShops : shops;
 
-  const shopScrollRef = useRef<HTMLDivElement>(null);
+  const getReviewCount = (name: string) => {
+    if (name.includes("Ramesh")) return 320;
+    if (name.includes("Fresh Bazaar")) return 210;
+    if (name.includes("Daily Needs") || name.includes("Gupta")) return 150;
+    if (name.includes("MedPlus") || name.includes("Singh")) return 98;
+    if (name.includes("Gadget")) return 142;
+    return 185;
+  };
 
-  const scrollShops = (dir: "left" | "right") => {
-    if (shopScrollRef.current) {
-      shopScrollRef.current.scrollBy({
-        left: dir === "right" ? 300 : -300,
-        behavior: "smooth",
-      });
-    }
+  const formatDistance = (rawDist?: string) => {
+    if (!rawDist) return "0.4 km";
+    return rawDist.split("·")[0].trim();
   };
 
   return (
-    <div id="shops">
-      <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
-        <div className="flex items-center gap-2">
-          <h2 className="font-display font-bold text-[#1A1A2E] text-lg">
-            Popular Local Shops
-          </h2>
-          {isFiltered && (
-            <button
-              type="button"
-              onClick={onResetCategory}
-              className="text-xs bg-[#EDE9FE] hover:bg-[#DDD6FE] text-[#5B21F5] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 transition-colors"
-              title="Reset category filter"
-            >
-              <span>{activeCategoryLabel?.replace(/\n/g, " ")}</span>
-              <span>✕</span>
-            </button>
-          )}
+    <section id="nearby-shops" className="animate-slide-up stagger-1">
+      {/* SECTION HEADER */}
+      <div className="flex items-center justify-between mb-1.5 sm:mb-2 flex-wrap gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-[#E9DFFF] text-[#6C2BD9] flex items-center justify-center text-xs sm:text-sm shadow-2xs">
+            🏪
+          </div>
+          <div>
+            <div className="flex items-center gap-1 sm:gap-1.5">
+              <h2 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
+                Nearby Shops for You
+              </h2>
+              {isFiltered && (
+                <button
+                  type="button"
+                  onClick={onResetCategory}
+                  className="text-[8.5px] sm:text-[9.5px] bg-[#E9DFFF] hover:bg-[#E8DFFF] text-[#6C2BD9] font-black px-1.5 py-0.2 rounded-full flex items-center gap-0.5 transition-colors"
+                  title="Reset category filter"
+                >
+                  <span>{activeCategoryLabel?.replace(/\n/g, " ")}</span>
+                  <span>✕</span>
+                </button>
+              )}
+            </div>
+            <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
+              Fresh products from trusted local shops
+            </p>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          {/* Desktop scroll arrows — hidden on touch/mobile */}
+
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Desktop Left/Right Scroll Arrows */}
           <div className="hidden sm:flex items-center gap-1">
             <button
               type="button"
               onClick={() => scrollShops("left")}
               aria-label="Scroll shops left"
-              className="w-7 h-7 flex items-center justify-center rounded-full bg-[#F0EEFF] hover:bg-[#5B21F5] text-[#5B21F5] hover:text-white border border-[#DDD6FE] transition-all shadow-xs active:scale-95"
+              className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-xs active:scale-95 cursor-pointer"
             >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2.5}
-                className="w-4 h-4"
-              >
-                <path
-                  d="M15 19l-7-7 7-7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+                <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
             <button
               type="button"
               onClick={() => scrollShops("right")}
               aria-label="Scroll shops right"
-              className="w-7 h-7 flex items-center justify-center rounded-full bg-[#F0EEFF] hover:bg-[#5B21F5] text-[#5B21F5] hover:text-white border border-[#DDD6FE] transition-all shadow-xs active:scale-95"
+              className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-xs active:scale-95 cursor-pointer"
             >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2.5}
-                className="w-4 h-4"
-              >
-                <path
-                  d="M9 5l7 7-7 7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+                <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
           </div>
+
           <button
             type="button"
             onClick={onViewAllShops}
-            className="text-xs sm:text-sm text-[#5B21F5] font-bold hover:underline cursor-pointer flex items-center gap-0.5"
+            className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
           >
-            View all shops →
+            <span>View all shops</span>
+            <span>→</span>
           </button>
         </div>
       </div>
+
+      {/* HORIZONTAL SCROLL SHOP CARDS */}
       <div
         ref={shopScrollRef}
-        className="shop-scroll-row flex gap-2 sm:gap-3 overflow-x-auto snap-x snap-mandatory pb-1"
+        className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pb-2 -mx-1 px-1"
         style={{ scrollbarWidth: "none" }}
       >
         {displayShops.map((shop) => {
-          const selected = selectedShopName === shop.name;
+          const isSelected = selectedShopName === shop.name;
+          const isFav = favorites.includes(shop.name);
+
           return (
             <div
               key={shop.name}
               onClick={() => onShopSelect(shop)}
-              className={`flex w-[48vw] min-w-[155px] max-w-[185px] sm:w-[260px] sm:max-w-none lg:w-[280px] flex-shrink-0 snap-start flex-col bg-white rounded-xl sm:rounded-2xl border overflow-hidden transition-all cursor-pointer group hover-lift animate-slide-up ${
-                selected
-                  ? "border-[#5B21F5] shadow-md shadow-[#5B21F5]/10"
-                  : "border-[#E4E0F5] hover:border-[#5B21F5]/40"
+              className={`flex w-[140px] min-w-[135px] max-w-[155px] sm:w-[170px] lg:w-[190px] flex-shrink-0 snap-start flex-col bg-white rounded-xl sm:rounded-2xl border overflow-hidden transition-all cursor-pointer group hover-lift shadow-2xs ${
+                isSelected
+                  ? "border-[#6C2BD9] ring-2 ring-[#6C2BD9]/25 shadow-md shadow-[#6C2BD9]/15"
+                  : "border-[#E8DFFF] hover:border-[#6C2BD9]/40"
               }`}
             >
-              <div className="relative h-20 sm:h-32 bg-[#F0EEFF]">
+              {/* 1. Real Shop Image with Delivery Time & Wishlist Overlay */}
+              <div className="relative h-18 sm:h-22 bg-[#F8F5FF] overflow-hidden">
                 <img
-                  src={shop.img}
+                  src={shop.img || shop.image_url || "/images/1655522060985-6769176edff7.jpg"}
                   alt={shop.name}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   onError={(e) => {
                     const img = e.currentTarget;
-
                     if (!img.dataset.retried) {
                       img.dataset.retried = "true";
                       img.src = `${shop.img}?retry=${Date.now()}`;
                     }
                   }}
                 />
-                <div className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 bg-white/90 backdrop-blur text-[9px] sm:text-[10px] font-bold text-[#5B21F5] px-1.5 py-0.5 sm:px-2 rounded-full border border-[#5B21F5]/20">
+
+                {/* Delivery Time Badge (Top Left Pill) */}
+                <div className="absolute top-1.5 left-1.5 bg-white/95 backdrop-blur-xs text-[8px] sm:text-[9px] font-extrabold text-[#171329] px-1.5 py-0.2 rounded-full shadow-2xs border border-[#E8DFFF] leading-tight">
+                  {shop.time || "10–15 min"}
+                </div>
+
+                {/* Wishlist Heart Toggle (Top Right) */}
+                <button
+                  type="button"
+                  onClick={(e) => toggleFavorite(shop.name, e)}
+                  className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-black/35 hover:bg-black/55 backdrop-blur-xs flex items-center justify-center text-[10px] text-white transition-transform active:scale-90 cursor-pointer"
+                  title="Save shop to wishlist"
+                >
+                  {isFav ? "❤️" : "🤍"}
+                </button>
+
+                {/* Shop Category Badge (Bottom Left) */}
+                <div className="absolute bottom-1.5 left-1.5 bg-black/50 backdrop-blur-xs text-[7.5px] sm:text-[8px] font-bold text-white px-1.5 py-0.2 rounded-full leading-none">
                   {shop.tag}
                 </div>
-                {selected && (
-                  <div className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 bg-[#5B21F5] text-white text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 sm:px-2 rounded-full">
-                    Selected
-                  </div>
-                )}
               </div>
-              <div className="flex-1 px-2.5 py-2 sm:px-4 sm:py-3 text-left">
-                <h3 className="font-display font-bold text-[#1A1A2E] text-xs sm:text-sm group-hover:text-[#5B21F5] transition-colors leading-tight mb-1 sm:mb-2 truncate sm:whitespace-normal text-left">
+
+              {/* 2. Shop Details */}
+              <div className="p-2 text-left flex flex-col gap-0.5">
+                <h3 className="font-display font-black text-[#171329] text-[11.5px] sm:text-xs group-hover:text-[#6C2BD9] transition-colors leading-tight truncate">
                   {shop.name}
                 </h3>
-                <div className="flex items-center gap-1 text-[9px] sm:text-[10px] text-[#5B21F5] font-semibold mb-1 text-left">
-                  <span>★ {shop.rating}</span>
-                  <span className="text-[#E4E0F5]">·</span>
-                  <span className="text-[#7C6FA0] font-medium text-left">
-                    📍 {shop.dist}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-1 text-[9px] sm:text-[10px] text-[#7C6FA0]">
-                  <span>{shop.time}</span>
-                  <span>Min {shop.min}</span>
-                  <span className="shrink-0 rounded-full bg-[#DCFCE7] px-1.5 py-0.5 sm:px-2 sm:py-1 font-bold text-[#16A34A]">
+
+                {/* Rating + Open Status */}
+                <div className="flex items-center justify-between text-[8px] sm:text-[8.5px]">
+                  <div className="flex items-center gap-0.5 font-bold text-[#6C2BD9]">
+                    <span className="text-amber-500 text-[9px]">★</span>
+                    <span>{shop.rating}</span>
+                    <span className="text-gray-400 font-normal text-[7.5px]">({getReviewCount(shop.name)})</span>
+                  </div>
+                  <span className="bg-[#DCFCE7] text-[#16A34A] font-extrabold text-[7.5px] px-1.5 py-0.2 rounded-full border border-emerald-200 leading-none">
                     Open
                   </span>
                 </div>
+
+                {/* Distance & Delivery Info */}
+                <div className="flex items-center gap-1 text-[8px] sm:text-[8.5px] text-[#6B6580] leading-none">
+                  <span>📍 {formatDistance(shop.dist)}</span>
+                </div>
+                <div className="text-[8px] sm:text-[8.5px] text-[#16A34A] font-bold truncate leading-none">
+                  🛵 Free delivery above {shop.name.includes("Fresh") ? "₹79" : "₹99"}
+                </div>
               </div>
+
+              {/* 3. View Detail Button */}
               <button
-                onClick={(event) => {
-                  event.stopPropagation();
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
                   onShopDetail(shop);
                 }}
-                className="w-full border-t border-[#E4E0F5] bg-[#EDE9FE] px-2 py-1.5 sm:px-2.5 sm:py-2 text-[9px] sm:text-[10px] font-semibold text-[#5B21F5] transition-all hover:bg-[#5B21F5] hover:text-white"
+                className="w-full border-t border-[#E8DFFF] bg-[#FAF8FF] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white py-1.5 text-[9px] sm:text-[9.5px] font-extrabold transition-colors flex items-center justify-center gap-0.5 cursor-pointer"
               >
-                View Detail →
+                <span>View Detail</span>
+                <span>→</span>
               </button>
             </div>
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }
+
+// ============================================================================
+// SECTION 2: SHOP BY CATEGORY (2-ROW RICH GRID - 5-5 COMPACT LAYOUT)
+// ============================================================================
+
+export type CategoryCardData = {
+  name: string;
+  cleanQuery: string;
+  image?: string;
+  badge?: "Fresh" | "Popular";
+  bgColor: string;
+  borderColor: string;
+  hoverBg: string;
+  isMore?: boolean;
+};
+
+export const ROW_1_CATEGORIES: CategoryCardData[] = [
+  {
+    name: "Fruits &\nVegetables",
+    cleanQuery: "fruits & vegetables",
+    image: "/categories/fruits-veg.jpg",
+    badge: "Fresh",
+    bgColor: "bg-[#E8F8EE]",
+    borderColor: "border-[#B7F4CE]/80",
+    hoverBg: "hover:bg-[#DCFCE7]",
+  },
+  {
+    name: "Dairy &\nMilk",
+    cleanQuery: "dairy & milk",
+    image: "/categories/dairy-milk.jpg",
+    bgColor: "bg-[#EBF5FE]",
+    borderColor: "border-[#BEDDFE]/80",
+    hoverBg: "hover:bg-[#DBEAFE]",
+  },
+  {
+    name: "Atta, Rice\n& Dal",
+    cleanQuery: "atta, rice & dal",
+    image: "/categories/atta-rice-dal.jpg",
+    bgColor: "bg-[#FEF8E7]",
+    borderColor: "border-[#FEE69A]/80",
+    hoverBg: "hover:bg-[#FEF3C7]",
+  },
+  {
+    name: "Snacks &\nDrinks",
+    cleanQuery: "snacks & drinks",
+    image: "/categories/snacks-drinks.jpg",
+    badge: "Popular",
+    bgColor: "bg-[#FDF0F0]",
+    borderColor: "border-[#FECDD3]/80",
+    hoverBg: "hover:bg-[#FFE4E6]",
+  },
+  {
+    name: "Bakery &\nBreads",
+    cleanQuery: "bakery & breads",
+    image: "/categories/bakery-bread.jpg",
+    bgColor: "bg-[#FEF3E8]",
+    borderColor: "border-[#FED7AA]/80",
+    hoverBg: "hover:bg-[#FFEDD5]",
+  },
+  {
+    name: "Personal\nCare",
+    cleanQuery: "personal care",
+    image: "/categories/personal-care.jpg",
+    bgColor: "bg-[#EBF8F6]",
+    borderColor: "border-[#A7F3E5]/80",
+    hoverBg: "hover:bg-[#CCFBF1]",
+  },
+];
+
+export const ROW_2_CATEGORIES: CategoryCardData[] = [
+  {
+    name: "Medicines &\nWellness",
+    cleanQuery: "pharmacy",
+    image: "/categories/medicines.jpg",
+    bgColor: "bg-[#FDF0F3]",
+    borderColor: "border-[#FECDD3]/80",
+    hoverBg: "hover:bg-[#FFE4E6]",
+  },
+  {
+    name: "Household\nEssentials",
+    cleanQuery: "household essentials",
+    image: "/categories/household.jpg",
+    bgColor: "bg-[#F3F0FD]",
+    borderColor: "border-[#DDD6FE]/80",
+    hoverBg: "hover:bg-[#EDE9FE]",
+  },
+  {
+    name: "Meat, Chicken\n& Fish",
+    cleanQuery: "meat, chicken & fish",
+    image: "/categories/meat-fish.jpg",
+    bgColor: "bg-[#FDF0F0]",
+    borderColor: "border-[#FED7D7]/80",
+    hoverBg: "hover:bg-[#FEE2E2]",
+  },
+  {
+    name: "Oil, Ghee\n& Masala",
+    cleanQuery: "oil, ghee & masala",
+    image: "/categories/oil-masala.jpg",
+    bgColor: "bg-[#FEFAE7]",
+    borderColor: "border-[#FEF08A]/80",
+    hoverBg: "hover:bg-[#FEF9C3]",
+  },
+  {
+    name: "Pet\nCare",
+    cleanQuery: "pet care",
+    image: "/categories/pet-care.jpg",
+    bgColor: "bg-[#EBF5FE]",
+    borderColor: "border-[#BAE6FD]/80",
+    hoverBg: "hover:bg-[#E0F2FE]",
+  },
+  {
+    name: "More\nCategories",
+    cleanQuery: "more",
+    isMore: true,
+    bgColor: "bg-[#F3E8FF]",
+    borderColor: "border-[#E9D5FF]/80",
+    hoverBg: "hover:bg-[#EDE9FE]",
+  },
+];
+
+export type ShopByCategoryProps = {
+  selectedCategory?: string;
+  activeCategoryIndex?: number;
+  items?: Category[];
+  onSelectCategory: (category: string | number) => void;
+  onViewAll?: () => void;
+};
+
+export function ShopByCategory({
+  selectedCategory = "",
+  activeCategoryIndex,
+  items,
+  onSelectCategory,
+  onViewAll,
+}: ShopByCategoryProps) {
+  const activeLabel =
+    selectedCategory ||
+    (activeCategoryIndex !== undefined && items && items[activeCategoryIndex]
+      ? items[activeCategoryIndex].label
+      : "");
+  const cleanSelected = activeLabel.replace(/\n/g, " ").trim().toLowerCase();
+
+  const handleCardClick = (cat: CategoryCardData) => {
+    if (cat.isMore) {
+      if (onViewAll) onViewAll();
+      else onSelectCategory("All Categories");
+      return;
+    }
+    if (items) {
+      const matchingIndex = items.findIndex((item) => {
+        const label = item.label.replace(/\n/g, " ").trim().toLowerCase();
+        return label.includes(cat.cleanQuery) || cat.cleanQuery.includes(label);
+      });
+      if (matchingIndex !== -1) {
+        onSelectCategory(matchingIndex);
+        return;
+      }
+    }
+    onSelectCategory(cat.cleanQuery);
+  };
+
+  const renderCard = (cat: CategoryCardData) => {
+    const isSelected =
+      Boolean(cleanSelected) &&
+      (cleanSelected === cat.cleanQuery || cleanSelected === cat.name.replace(/\n/g, " ").toLowerCase());
+
+    return (
+      <button
+        key={cat.name}
+        type="button"
+        onClick={() => {
+          if (cat.isMore && onViewAll) {
+            onViewAll();
+          } else {
+            handleCardClick(cat);
+          }
+        }}
+        className={`relative flex flex-col items-center justify-between p-1.5 sm:p-2 md:py-3.5 md:px-2.5 rounded-xl md:rounded-2xl border transition-all cursor-pointer group hover-lift text-center w-[66px] min-w-[64px] sm:w-[78px] md:w-auto h-[92px] sm:h-[102px] md:h-auto md:min-h-[132px] lg:min-h-[144px] flex-shrink-0 shadow-2xs ${
+          cat.bgColor
+        } ${cat.borderColor} ${cat.hoverBg} ${
+          isSelected
+            ? "ring-2 ring-[#6C2BD9] shadow-sm shadow-[#6C2BD9]/25 !border-[#6C2BD9] scale-[1.03]"
+            : "hover:border-[#6C2BD9]/40 hover:shadow-xs"
+        }`}
+      >
+        {/* Badge in corner (Fresh or Popular) */}
+        {cat.badge && (
+          <span
+            className={`absolute top-1 sm:top-1.5 ${
+              cat.badge === "Fresh" ? "right-1 sm:right-1.5 bg-[#10B981]" : "left-1 sm:left-1.5 bg-[#EF4444]"
+            } text-white text-[7px] sm:text-[7.5px] md:text-[9px] font-extrabold px-1.5 py-0.2 md:px-2 md:py-0.5 rounded-full shadow-2xs z-10 leading-tight`}
+          >
+            {cat.badge}
+          </span>
+        )}
+
+        {/* Product / Category Image */}
+        <div className="w-10 h-10 sm:w-11 sm:h-11 md:w-16 md:h-16 lg:w-20 lg:h-20 flex items-center justify-center my-0.5 md:my-1 flex-shrink-0">
+          {cat.isMore ? (
+            <div className="w-8 h-8 sm:w-9 sm:h-9 md:w-14 md:h-14 lg:w-16 lg:h-16 rounded-lg md:rounded-xl bg-[#E9DFFF] flex items-center justify-center shadow-2xs">
+              <div className="grid grid-cols-2 gap-1 md:gap-1.5">
+                <div className="w-2 h-2 md:w-3 md:h-3 rounded-xs md:rounded-sm bg-[#6C2BD9]" />
+                <div className="w-2 h-2 md:w-3 md:h-3 rounded-xs md:rounded-sm bg-[#6C2BD9]" />
+                <div className="w-2 h-2 md:w-3 md:h-3 rounded-xs md:rounded-sm bg-[#6C2BD9]" />
+                <div className="w-2 h-2 md:w-3 md:h-3 rounded-xs md:rounded-sm bg-[#6C2BD9]" />
+              </div>
+            </div>
+          ) : (
+            <img
+              src={cat.image}
+              alt={cat.name.replace(/\n/g, " ")}
+              className="w-full h-full object-contain drop-shadow-2xs group-hover:scale-105 transition-transform duration-200"
+              loading="lazy"
+            />
+          )}
+        </div>
+
+        {/* 2-line Category Name */}
+        <div
+          className={`text-[9px] sm:text-[10px] md:text-xs lg:text-[13px] leading-tight md:leading-snug font-bold md:font-extrabold text-center whitespace-pre-line h-5 sm:h-6 md:h-auto flex items-center justify-center ${
+            isSelected ? "text-[#6C2BD9] font-black" : "text-[#171329]"
+          }`}
+        >
+          {cat.name}
+        </div>
+      </button>
+    );
+  };
+
+  return (
+    <section id="categories" className="animate-slide-up stagger-2">
+      {/* SECTION HEADER */}
+      <div className="flex items-center justify-between mb-2 sm:mb-2.5 flex-wrap gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-[#E9DFFF] text-[#6C2BD9] flex items-center justify-center text-xs sm:text-sm shadow-2xs">
+            🛍️
+          </div>
+          <div>
+            <h2 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
+              Shop by Category
+            </h2>
+            <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
+              Har zaroorat ka samaan, ek hi jagah
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={onViewAll}
+          className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
+        >
+          <span>View all</span>
+          <span>→</span>
+        </button>
+      </div>
+
+      {/* 2-ROW HORIZONTAL SCROLL / RESPONSIVE GRID (5-5 LAYOUT ON MOBILE) */}
+      <div className="overflow-x-auto pb-1.5 -mx-1 px-1" style={{ scrollbarWidth: "none" }}>
+        <div className="flex flex-col gap-1.5 w-max md:w-full md:grid md:grid-cols-6 md:gap-2.5 lg:gap-3">
+          {/* Row 1 */}
+          <div className="flex gap-1.5 md:contents">
+            {ROW_1_CATEGORIES.map(renderCard)}
+          </div>
+          {/* Row 2 */}
+          <div className="flex gap-1.5 md:contents">
+            {ROW_2_CATEGORIES.map(renderCard)}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── Backwards Compatibility Aliases ──────────────────────────────────────────
+export { NearbyShops as ShopCards };
+export { ShopByCategory as Categories };

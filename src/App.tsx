@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { CATEGORIES, SHOPS, DEALS_DATA, ALL_SEARCH_PRODUCTS, matchesCategory as matchesCategoryData } from "@/data/mockData";
 import logoImg from "@/imports/mohallashop.jpg";
 import heroGraphicImg from "@/imports/hero-banner.jpg";
 import mohallaBgImg from "@/imports/mohalla_bg.jpg";
@@ -9,18 +10,27 @@ import AppHeader from "@/components/Header";
 import SearchPage from "@/components/SearchPage";
 import AccountPages from "@/components/AccountPages";
 import AllShopsPage from "@/components/AllShopsPage";
+import Deals from "./components/Deals";
+import HomeShowcases from "./components/HomeShowcases";
+import ShopPage from "./components/ShopPage";
 import LocationModal from "./components/LocationModal";
+import DeliveryStatusBanner from "./components/DeliveryStatusBanner";
 import ProductCard from "./components/ProductCard";
+import ProductCardImage from "./components/ProductCardImage";
 import AddToCartButton from "./components/AddToCartButton";
 import CartPage from "./components/CartPage";
 import CartIcon from "./components/CartIcon";
 import PaymentPage from "./components/PaymentPage";
 import type { DeliverySelection } from "./components/DeliveryOptionsSelector";
 import type { PaymentMethod } from "@/lib/payment";
+import type { Coupon } from "./components/CouponSection";
 import OrderConfirmationPage from "./components/OrderConfirmationPage";
 import OrderTrackingPage from "./components/OrderTrackingPage";
 import OrderDetailModal from "./components/OrderDetailModal";
 import OrderDetailsPage from "./components/OrderDetailsPage";
+import ComboOffersPage from "./components/ComboOffersPage";
+import CategoriesPage from "./components/CategoriesPage";
+import ProductListingPage from "./components/ProductListingPage";
 import Footer from "./components/Footer";
 import PolicyModal, { type PolicyTab } from "./components/PolicyModal";
 import PartnerPortalModal from "./components/PartnerPortalModal";
@@ -46,8 +56,7 @@ import {
   SearchSkeleton,
 } from "@/components/PageSkeletons";
 import useIsMobile from "@/hooks/useIsMobile";
-import useCountdown from "@/hooks/useCountdown";
-import type { AccountSection, Address, CartItem, OrderRecord, User, View } from "@/types";
+import type { AccountSection, Address, CartItem, OrderRecord, Shop, User, View } from "@/types";
 import { supabase } from "@/lib/supabase";
 import {
   reverseGeocodeToEnglish,
@@ -412,7 +421,7 @@ function Header({
   onCartClick: () => void;
   view: View;
   cartCount: number;
-  user: { name: string } | null;
+  user: User | null;
   onSignIn: () => void;
   onSignOut: () => void;
   isMobile: boolean;
@@ -1344,7 +1353,7 @@ function HeroBanner() {
                 fill="none"
                 stroke="currentColor"
                 strokeWidth={2.5}
-                className="w-4 h-4"
+                className="w-3.5 h-3.5 sm:w-4 sm:h-4"
               >
                 <path
                   d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
@@ -1356,24 +1365,18 @@ function HeroBanner() {
             </button>
           </div>
 
-          <div className="hero-features-flow flex flex-col gap-1 sm:gap-1.5 pt-0.5">
-            {/* Top row: Left 500+ Shops, Right 15–30 Min Delivery */}
-            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-              <div className="hero-feature-item">
-                <span className="hero-feature-icon">🏪</span>
-                <span>500+ Local Shops</span>
-              </div>
-              <div className="hero-feature-item">
-                <span className="hero-feature-icon">⚡</span>
-                <span>15–30 Min Delivery</span>
-              </div>
+          <div className="hero-features-flow flex items-center gap-1 sm:gap-1.5 pt-0.5 sm:pt-1 flex-wrap">
+            <div className="hero-feature-item">
+              <span className="hero-feature-icon">🏪</span>
+              <span>500+ Local Shops</span>
             </div>
-            {/* Bottom row: Fresh & Local Products */}
-            <div className="flex items-center">
-              <div className="hero-feature-item">
-                <span className="hero-feature-icon">📍</span>
-                <span>Fresh & Local Products</span>
-              </div>
+            <div className="hero-feature-item">
+              <span className="hero-feature-icon">⚡</span>
+              <span>15–30 Min Delivery</span>
+            </div>
+            <div className="hero-feature-item">
+              <span className="hero-feature-icon">🌿</span>
+              <span>Fresh & Local</span>
             </div>
           </div>
         </div>
@@ -1422,21 +1425,7 @@ function HeroBanner() {
       </div>
     </section>
   );
-}
-
-const CATEGORIES = [
-  { emoji: "🏪", label: "All\nCategories" },
-  { emoji: "🍎", label: "Fruits &\nVegetables" },
-  { emoji: "🥛", label: "Dairy &\nMilk" },
-  { emoji: "🧅", label: "Grocery &\nStaples" },
-  { emoji: "🥤", label: "Snacks &\nDrinks" },
-  { emoji: "🧴", label: "Personal\nCare" },
-  { emoji: "💊", label: "Pharmacy" },
-  { emoji: "📱", label: "Electronics" },
-  { emoji: "•••", label: "More" },
-];
-
-function Categories() {
+}function Categories() {
   const [active, setActive] = useState(0);
   return (
     <div
@@ -1459,1895 +1448,7 @@ function Categories() {
   );
 }
 
-const SHOPS = [
-  {
-    name: "Ramesh Kirana Store",
-    tag: "Grocery",
-    dist: "0.3 km · Civil Lines",
-    time: "15–25 min",
-    min: "₹99",
-    rating: "4.8",
-    img: "/images/1655522060985-6769176edff7.jpg",
-  },
-  {
-    name: "Fresh Bazaar",
-    tag: "Fresh Produce",
-    dist: "0.4 km · Civil Lines",
-    time: "10–20 min",
-    min: "₹79",
-    rating: "4.9",
-    img: "/images/1542838132-92c53300491e.jpg",
-  },
-  {
-    name: "Daily Needs Store",
-    tag: "Grocery",
-    dist: "0.5 km · Civil Lines",
-    time: "20–30 min",
-    min: "₹149",
-    rating: "4.9",
-    img: "/images/1698466632366-09fa1d925de6.jpg",
-  },
-  {
-    name: "MedPlus Pharmacy",
-    tag: "Pharmacy",
-    dist: "0.7 km · Civil Lines",
-    time: "15–20 min",
-    min: "₹199",
-    rating: "4.9",
-    img: "/images/1642055514517-7b52288890ec.jpg",
-  },
-  {
-    name: "Gadget Hub",
-    tag: "Electronics",
-    dist: "1.0 km · Civil Lines",
-    time: "25–35 min",
-    min: "₹299",
-    rating: "4.6",
-    img: "/images/1606824722920-4c652a70f348.jpg",
-  },
-];
-
-function DeliveryStatusBanner({
-  shop,
-  onClose,
-}: {
-  shop: (typeof SHOPS)[0];
-  onClose?: () => void;
-}) {
-  return (
-    <div className="mb-3 flex items-center justify-between rounded-2xl border border-[#E4E0F5] bg-white px-3.5 py-2.5 sm:px-5 sm:py-3 shadow-xs animate-slide-up transition-all">
-      {/* LEFT: Shop Name & Address Grouped Together */}
-      <div className="flex items-center gap-3 min-w-0 flex-1 text-left">
-        <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-[#EDE9FE] border border-[#DDD6FE] text-[#5B21F5] font-bold text-lg">
-          🏪
-        </div>
-        <div className="min-w-0 flex-1 text-left">
-          <div className="font-display font-black text-xs sm:text-sm text-[#1A1A2E] truncate text-left">
-            {shop.name}
-          </div>
-          <div className="text-[10px] sm:text-[11px] text-[#7C6FA0] flex items-center gap-1.5 flex-wrap mt-0.5 text-left">
-            <span className="font-semibold text-[#1E293B]">📍 {shop.dist}</span>
-            <span className="text-[#DDD6FE]">•</span>
-            <span className="text-[#16A34A] font-semibold">⚡ {shop.time}</span>
-            <span className="text-[#DDD6FE] hidden sm:inline">•</span>
-            <span className="text-[#64748B] hidden sm:inline">Min {shop.min}</span>
-          </div>
-        </div>
-      </div>
-
-      {/* RIGHT: Status Badge & Optional Close */}
-      <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0 pl-2">
-        <span className="hidden sm:inline text-[10px] font-bold text-[#16A34A] bg-[#DCFCE7] px-2 py-0.5 rounded-full">
-          Free delivery above {shop.min}
-        </span>
-        {onClose && (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onClose();
-            }}
-            className="rounded-full p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition-colors cursor-pointer"
-            title="Deselect shop"
-            aria-label="Close delivery banner"
-          >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function ShopCards({
-  onShopSelect,
-  onShopDetail,
-  selectedShopName,
-}: {
-  onShopSelect: (shop: (typeof SHOPS)[0]) => void;
-  onShopDetail: (shop: (typeof SHOPS)[0]) => void;
-  selectedShopName?: string;
-}) {
-  return (
-    <div>
-      <div className="flex items-center justify-between mb-3">
-        <h2 className="font-display font-bold text-[#1A1A2E] text-lg">
-          Popular Local Shops
-        </h2>
-        <button className="text-sm text-[#5B21F5] font-semibold hover:underline flex items-center gap-1">
-          View all shops
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            className="w-3.5 h-3.5"
-          >
-            <path
-              d="M9 5l7 7-7 7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
-      </div>
-      <div className="shop-scroll-row flex gap-3 overflow-x-auto snap-x snap-mandatory">
-        {SHOPS.map((shop) => {
-          const isSelected = selectedShopName === shop.name;
-          return (
-            <div
-              key={shop.name}
-              onClick={() => onShopSelect(shop)}
-              className={`w-[48vw] min-w-[155px] max-w-[185px] sm:w-[260px] lg:w-[280px] flex-shrink-0 snap-start bg-white rounded-xl sm:rounded-2xl border overflow-hidden transition-all cursor-pointer group relative hover-lift animate-slide-up ${isSelected ? "border-[#5B21F5] shadow-md shadow-[#5B21F5]/10" : "border-[#E4E0F5] hover:border-[#5B21F5]/40"}`}
-            >
-              <div className="relative h-20 sm:h-32 bg-[#F0EEFF]">
-                <img
-                  src={shop.img}
-                  alt={shop.name}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute top-2 right-2 bg-white/90 backdrop-blur text-[10px] font-bold text-[#5B21F5] px-2 py-0.5 rounded-full border border-[#5B21F5]/20">
-                  {shop.tag}
-                </div>
-                {isSelected && (
-                  <div className="absolute top-2 left-2 bg-[#5B21F5] text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
-                    Selected
-                  </div>
-                )}
-              </div>
-              <div className="p-3 pb-8 text-left">
-                <h3 className="font-display font-bold text-[#1A1A2E] text-sm group-hover:text-[#5B21F5] transition-colors leading-tight mb-1 text-left">
-                  {shop.name}
-                </h3>
-                <div className="flex items-center gap-1 text-[10px] text-[#5B21F5] font-semibold mb-1 text-left">
-                  <span>★ {shop.rating}</span>
-                  <span className="text-[#E4E0F5]">·</span>
-                  <span className="text-[#7C6FA0] font-medium text-left">
-                    📍 {shop.dist}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-[10px] text-[#7C6FA0]">
-                  <span>{shop.time}</span>
-                  <span>Min {shop.min}</span>
-                  <span className="bg-[#DCFCE7] text-[#16A34A] font-bold px-2 py-0.5 rounded-full">
-                    Open
-                  </span>
-                </div>
-              </div>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onShopDetail(shop);
-                }}
-                className="absolute bottom-2 right-2 text-[10px] font-semibold text-[#5B21F5] bg-[#EDE9FE] hover:bg-[#5B21F5] hover:text-white px-2.5 py-1 rounded-lg transition-all border border-[#5B21F5]/20"
-              >
-                View Detail →
-              </button>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-function ProductCardImage({
-  src,
-  alt,
-  emoji,
-  badge,
-}: {
-  src?: string;
-  alt: string;
-  emoji?: string;
-  badge?: string;
-}) {
-  const [hasError, setHasError] = useState(false);
-
-  return (
-    <div className="product-image-box">
-      {!hasError && src ? (
-        <img
-          src={src}
-          alt={alt}
-          loading="lazy"
-          onError={() => setHasError(true)}
-        />
-      ) : (
-        <div className="product-fallback-box">
-          <span className="product-fallback-emoji leading-none mb-1">
-            {emoji || "🛍️"}
-          </span>
-          <span className="product-fallback-name">
-            {alt}
-          </span>
-        </div>
-      )}
-      {badge && (
-        <span className="product-badge">
-          {badge}
-        </span>
-      )}
-    </div>
-  );
-}
-
-function InlineShopProducts({
-  shop,
-  cartItems,
-  onAdd,
-  onRemove,
-  onViewDetail,
-}: {
-  shop: (typeof SHOPS)[0];
-  cartItems: CartItem[];
-  onAdd: (item: Omit<CartItem, "qty">) => void;
-  onRemove: (name: string) => void;
-  onViewDetail: (shop: (typeof SHOPS)[0]) => void;
-}) {
-  const products = SHOP_PRODUCTS.filter((p) => p.shop === shop.name);
-  const getQty = (name: string) =>
-    cartItems.find((i) => i.name === name)?.qty || 0;
-  return (
-    <div className="bg-white rounded-2xl border border-[#5B21F5]/30 overflow-hidden shadow-sm animate-slide-up">
-      <div className="flex items-center justify-between px-5 py-4 border-b border-[#E4E0F5] bg-[#F8F6FF]">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl overflow-hidden border border-[#E4E0F5]">
-            <img
-              src={shop.img}
-              alt={shop.name}
-              className="w-full h-full object-cover"
-            />
-          </div>
-          <div>
-            <div className="font-display font-bold text-[#1A1A2E] text-sm">
-              {shop.name}
-            </div>
-            <div className="text-[10px] text-[#7C6FA0]">
-              ★ {shop.rating} · {shop.dist} · {shop.time}
-            </div>
-          </div>
-        </div>
-        <button
-          onClick={() => onViewDetail(shop)}
-          className="text-xs font-bold text-[#5B21F5] bg-[#EDE9FE] hover:bg-[#5B21F5] hover:text-white px-4 py-2 rounded-xl transition-all border border-[#5B21F5]/20"
-        >
-          View Full Shop →
-        </button>
-      </div>
-      <div className="product-grid p-2.5 sm:p-4">
-        {products.length === 0 ? (
-          <div className="col-span-full text-center py-8 text-[#7C6FA0] text-sm">
-            No products listed for this shop yet.
-          </div>
-        ) : (
-          products.map((p) => {
-            const qty = getQty(p.name);
-            return (
-              <ProductCard
-                key={p.name}
-                product={p}
-                cartQty={qty}
-                onAdd={onAdd}
-                onRemove={onRemove}
-              />
-            );
-          })
-        )}
-      </div>
-    </div>
-  );
-}
-
-const DEALS_DATA = [
-  {
-    name: "Banana (1 Dozen)",
-    price: 64,
-    old: "₹85",
-    off: "25% OFF",
-    emoji: "🍌",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1587132137056-bfbf0166836e.jpg",
-  },
-  {
-    name: "Amul Milk 1L",
-    price: 64,
-    old: "₹70",
-    off: "10% OFF",
-    emoji: "🥛",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1634141510639-d691d86f47be.jpg",
-  },
-  {
-    name: "Aashirvaad Atta 5kg",
-    price: 285,
-    old: "₹340",
-    off: "16% OFF",
-    emoji: "🌾",
-    shop: "Daily Needs Store",
-    img: "/images/1610725664285-7c57e6eeac3f.jpg",
-  },
-  {
-    name: "Red Apple 1kg",
-    price: 120,
-    old: "₹160",
-    off: "25% OFF",
-    emoji: "🍎",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1630563451961-ac2ff27616ab.jpg",
-  },
-  {
-    name: "Surf Excel 1kg",
-    price: 199,
-    old: "₹250",
-    off: "20% OFF",
-    emoji: "🧺",
-    shop: "Daily Needs Store",
-    img: "/images/1593095948071-474c5cc2989d.jpg",
-  },
-  {
-    name: "Basmati Rice 5kg",
-    price: 349,
-    old: "₹420",
-    off: "17% OFF",
-    emoji: "🍚",
-    shop: "Daily Needs Store",
-    img: "/images/1586201375761-83865001e31c.jpg",
-  },
-  {
-    name: "Tomato 1kg",
-    price: 25,
-    old: "₹35",
-    off: "28% OFF",
-    emoji: "🍅",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1582284540020-8acbe03f4924.jpg",
-  },
-  {
-    name: "Potato 1kg",
-    price: 22,
-    old: "₹30",
-    off: "26% OFF",
-    emoji: "🥔",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1590165482129-1b8b27698780.jpg",
-  },
-  {
-    name: "Onion 1kg",
-    price: 28,
-    old: "₹40",
-    off: "30% OFF",
-    emoji: "🧅",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1618512496248-a07fe83aa8cb.jpg",
-  },
-  {
-    name: "Toor Dal 1kg",
-    price: 128,
-    old: "₹155",
-    off: "17% OFF",
-    emoji: "🫘",
-    shop: "Daily Needs Store",
-    img: "/images/1515543237350-b3eea1ec8082.jpg",
-  },
-  {
-    name: "Mustard Oil 1L",
-    price: 158,
-    old: "₹190",
-    off: "16% OFF",
-    emoji: "🫙",
-    shop: "Daily Needs Store",
-    img: "/images/1474979266404-7eaacbcd87c5.jpg",
-  },
-  {
-    name: "Fresh Curd 400g",
-    price: 42,
-    old: "₹55",
-    off: "23% OFF",
-    emoji: "🥣",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1559598467-f8b76c8155d0.jpg",
-  },
-  {
-    name: "Spinach 500g",
-    price: 24,
-    old: "₹35",
-    off: "31% OFF",
-    emoji: "🥬",
-    shop: "Fresh Bazaar",
-    img: "/images/1576045057995-568f588f82fb.jpg",
-  },
-  {
-    name: "Carrot 1kg",
-    price: 38,
-    old: "₹50",
-    off: "24% OFF",
-    emoji: "🥕",
-    shop: "Fresh Bazaar",
-    img: "/images/1598170845058-32b9d6a5da37.jpg",
-  },
-  {
-    name: "Mango 1kg",
-    price: 110,
-    old: "₹145",
-    off: "24% OFF",
-    emoji: "🥭",
-    shop: "Fresh Bazaar",
-    img: "/images/1553279768-865429fa0078.jpg",
-  },
-  {
-    name: "Eggs (12 pcs)",
-    price: 84,
-    old: "₹100",
-    off: "16% OFF",
-    emoji: "🥚",
-    shop: "Fresh Bazaar",
-    img: "/images/1582722872445-44dc5f7e3c8f.jpg",
-  },
-  {
-    name: "Fresh Paneer 200g",
-    price: 78,
-    old: "₹95",
-    off: "17% OFF",
-    emoji: "🧀",
-    shop: "Fresh Bazaar",
-    img: "/images/1631452180519-c014fe946bc7.jpg",
-  },
-  {
-    name: "Chicken Breast 500g",
-    price: 179,
-    old: "₹220",
-    off: "18% OFF",
-    emoji: "🍗",
-    shop: "Fresh Bazaar",
-    img: "/images/1604503468506-a8da13d82791.jpg",
-  },
-  {
-    name: "Paracetamol 10 tabs",
-    price: 18,
-    old: "₹25",
-    off: "28% OFF",
-    emoji: "💊",
-    shop: "MedPlus Pharmacy",
-    img: "/images/1584308666744-24d5c474f2ae.jpg",
-  },
-  {
-    name: "Hand Sanitizer 300ml",
-    price: 79,
-    old: "₹99",
-    off: "20% OFF",
-    emoji: "🧴",
-    shop: "MedPlus Pharmacy",
-    img: "/images/1584744982491-665216d95f8b.jpg",
-  },
-  {
-    name: "Vitamin C 60 tabs",
-    price: 219,
-    old: "₹280",
-    off: "21% OFF",
-    emoji: "🍊",
-    shop: "MedPlus Pharmacy",
-    img: "/images/1550572017-4fcdbb59cc32.jpg",
-  },
-  {
-    name: "Face Mask 50 pcs",
-    price: 129,
-    old: "₹160",
-    off: "19% OFF",
-    emoji: "😷",
-    shop: "MedPlus Pharmacy",
-    img: "/images/1609501676725-7186f017a4b7.jpg",
-  },
-  {
-    name: "USB-C Charger 65W",
-    price: 699,
-    old: "₹899",
-    off: "22% OFF",
-    emoji: "🔌",
-    shop: "Gadget Hub",
-    img: "/images/1593642632559-0c6d3fc62b89.jpg",
-  },
-  {
-    name: "Wireless Earbuds",
-    price: 1299,
-    old: "₹1799",
-    off: "27% OFF",
-    emoji: "🎧",
-    shop: "Gadget Hub",
-    img: "/images/1590658268037-6bf12165a8df.jpg",
-  },
-  {
-    name: "Power Bank 20000mAh",
-    price: 1799,
-    old: "₹2499",
-    off: "28% OFF",
-    emoji: "🔋",
-    shop: "Gadget Hub",
-    img: "/images/1609091839311-d5365f9ff1c5.jpg",
-  },
-  {
-    name: "Phone Stand",
-    price: 249,
-    old: "₹349",
-    off: "28% OFF",
-    emoji: "📱",
-    shop: "Gadget Hub",
-    img: "/images/1586953208448-b95a79798f07.jpg",
-  },
-  {
-    name: "Moong Dal 1kg",
-    price: 118,
-    old: "₹145",
-    off: "18% OFF",
-    emoji: "🫘",
-    shop: "Daily Needs Store",
-    img: "/images/1543339308-43e59d6b73a6.jpg",
-  },
-  {
-    name: "Chana Dal 1kg",
-    price: 99,
-    old: "₹125",
-    off: "20% OFF",
-    emoji: "🫘",
-    shop: "Daily Needs Store",
-    img: "/images/1586201375761-83865001e31c.jpg",
-  },
-  {
-    name: "Sunflower Oil 1L",
-    price: 135,
-    old: "₹165",
-    off: "18% OFF",
-    emoji: "🌻",
-    shop: "Daily Needs Store",
-    img: "/images/1558618666-fcd25c85cd64.jpg",
-  },
-  {
-    name: "Maggi Noodles 4pk",
-    price: 68,
-    old: "₹85",
-    off: "20% OFF",
-    emoji: "🍜",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1569718212165-3a8278d5f624.jpg",
-  },
-  {
-    name: "Biscuits Pack",
-    price: 30,
-    old: "₹40",
-    off: "25% OFF",
-    emoji: "🍪",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1558961363-fa8fdf82db35.jpg",
-  },
-  {
-    name: "Tea Powder 500g",
-    price: 149,
-    old: "₹185",
-    off: "19% OFF",
-    emoji: "🍵",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1544787219-7f47ccb76574.jpg",
-  },
-  {
-    name: "Coffee 200g",
-    price: 229,
-    old: "₹285",
-    off: "19% OFF",
-    emoji: "☕",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1559056199-641a0ac8b55e.jpg",
-  },
-  {
-    name: "Salt 1kg",
-    price: 18,
-    old: "₹25",
-    off: "28% OFF",
-    emoji: "🧂",
-    shop: "Daily Needs Store",
-    img: "/images/1518110925495-5fe2fda0442c.jpg",
-  },
-  {
-    name: "Sugar 1kg",
-    price: 45,
-    old: "₹58",
-    off: "22% OFF",
-    emoji: "🍬",
-    shop: "Daily Needs Store",
-    img: "/images/1550159930-40066082a4fc.jpg",
-  },
-  {
-    name: "Dettol Soap 3pk",
-    price: 79,
-    old: "₹99",
-    off: "20% OFF",
-    emoji: "🧼",
-    shop: "Daily Needs Store",
-    img: "/images/1584464491033-06628f3a6b7b.jpg",
-  },
-  {
-    name: "Colgate 200g",
-    price: 89,
-    old: "₹110",
-    off: "19% OFF",
-    emoji: "🪥",
-    shop: "Daily Needs Store",
-    img: "/images/1598256989800-fe5f95da9787.jpg",
-  },
-  {
-    name: "Amla Hair Oil 200ml",
-    price: 65,
-    old: "₹85",
-    off: "23% OFF",
-    emoji: "💆",
-    shop: "Daily Needs Store",
-    img: "/images/1526045612212-70caf35c14df.jpg",
-  },
-  {
-    name: "Lemon 500g",
-    price: 35,
-    old: "₹48",
-    off: "27% OFF",
-    emoji: "🍋",
-    shop: "Fresh Bazaar",
-    img: "/images/1533038590840-1cde6e668a91.jpg",
-  },
-  {
-    name: "Brinjal 500g",
-    price: 22,
-    old: "₹32",
-    off: "31% OFF",
-    emoji: "🍆",
-    shop: "Fresh Bazaar",
-    img: "/images/1659261200833-ec8761558af7.jpg",
-  },
-  {
-    name: "Capsicum 3 pcs",
-    price: 45,
-    old: "₹60",
-    off: "25% OFF",
-    emoji: "🫑",
-    shop: "Fresh Bazaar",
-    img: "/images/1563565375-f3fdfdbefa83.jpg",
-  },
-  {
-    name: "Cucumber 4 pcs",
-    price: 28,
-    old: "₹38",
-    off: "26% OFF",
-    emoji: "🥒",
-    shop: "Fresh Bazaar",
-    img: "/images/1568584711075-3d021a7c3ca3.jpg",
-  },
-  {
-    name: "Watermelon 1pc",
-    price: 79,
-    old: "₹110",
-    off: "28% OFF",
-    emoji: "🍉",
-    shop: "Fresh Bazaar",
-    img: "/images/1563114773-84221bd62daa.jpg",
-  },
-  {
-    name: "BP Monitor",
-    price: 1199,
-    old: "₹1599",
-    off: "25% OFF",
-    emoji: "🩺",
-    shop: "MedPlus Pharmacy",
-    img: "/images/1615461066841-6116e61058f4.jpg",
-  },
-  {
-    name: "Glucose D 500g",
-    price: 89,
-    old: "₹115",
-    off: "22% OFF",
-    emoji: "⚡",
-    shop: "MedPlus Pharmacy",
-    img: "/images/1550572017-edd951b55104.jpg",
-  },
-  {
-    name: "Eye Drops 10ml",
-    price: 55,
-    old: "₹75",
-    off: "26% OFF",
-    emoji: "👁️",
-    shop: "MedPlus Pharmacy",
-    img: "/images/1559757148-5c350d0d3c56.jpg",
-  },
-  {
-    name: "Screen Protector",
-    price: 169,
-    old: "₹249",
-    off: "32% OFF",
-    emoji: "🛡️",
-    shop: "Gadget Hub",
-    img: "/images/1601784551446-20c9e07cdbdb.jpg",
-  },
-  {
-    name: "Bluetooth Speaker",
-    price: 999,
-    old: "₹1499",
-    off: "33% OFF",
-    emoji: "🔊",
-    shop: "Gadget Hub",
-    img: "/images/1608043152269-423dbba4e7e1.jpg",
-  },
-  {
-    name: "Selfie Stick",
-    price: 299,
-    old: "₹449",
-    off: "33% OFF",
-    emoji: "🤳",
-    shop: "Gadget Hub",
-    img: "/images/1585565804112-f201f68c48b4.jpg",
-  },
-  {
-    name: "Wheat Biscuits",
-    price: 40,
-    old: "₹55",
-    off: "27% OFF",
-    emoji: "🌾",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1534432182912-63863115e106.jpg",
-  },
-  {
-    name: "Peanut Butter 400g",
-    price: 199,
-    old: "₹260",
-    off: "23% OFF",
-    emoji: "🥜",
-    shop: "Daily Needs Store",
-    img: "/images/1590080875515-8a3a8dc5735e.jpg",
-  },
-  {
-    name: "Honey 500g",
-    price: 249,
-    old: "₹320",
-    off: "22% OFF",
-    emoji: "🍯",
-    shop: "Daily Needs Store",
-    img: "/images/1587049352846-4a222e784d38.jpg",
-  },
-  {
-    name: "Green Tea 25 bags",
-    price: 119,
-    old: "₹160",
-    off: "25% OFF",
-    emoji: "🍵",
-    shop: "Daily Needs Store",
-    img: "/images/1556679343-c7306c1976bc.jpg",
-  },
-  {
-    name: "Chips Lays 3pk",
-    price: 60,
-    old: "₹80",
-    off: "25% OFF",
-    emoji: "🥔",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1566478989037-eec170784d0b.jpg",
-  },
-  {
-    name: "Namkeen Mix 400g",
-    price: 75,
-    old: "₹100",
-    off: "25% OFF",
-    emoji: "🥨",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1599490659213-e2b9527bd087.jpg",
-  },
-  {
-    name: "Ghee 500ml",
-    price: 299,
-    old: "₹380",
-    off: "21% OFF",
-    emoji: "🫙",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1628088062854-d1870b4553da.jpg",
-  },
-  {
-    name: "Masala Chai 250g",
-    price: 99,
-    old: "₹130",
-    off: "23% OFF",
-    emoji: "☕",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1576092768241-dec231879fc3.jpg",
-  },
-  {
-    name: "Shampoo 200ml",
-    price: 129,
-    old: "₹170",
-    off: "24% OFF",
-    emoji: "🧴",
-    shop: "Daily Needs Store",
-    img: "/images/1585751119414-ef2636f8aede.jpg",
-  },
-  {
-    name: "Face Wash 100ml",
-    price: 89,
-    old: "₹120",
-    off: "25% OFF",
-    emoji: "🧖",
-    shop: "Daily Needs Store",
-    img: "/images/1556228720-195a672e8a03.jpg",
-  },
-  {
-    name: "Body Lotion 200ml",
-    price: 149,
-    old: "₹199",
-    off: "25% OFF",
-    emoji: "🧴",
-    shop: "Daily Needs Store",
-    img: "/images/1601049541289-9b1b7bbbfe19.jpg",
-  },
-  {
-    name: "Strawberry 250g",
-    price: 89,
-    old: "₹120",
-    off: "25% OFF",
-    emoji: "🍓",
-    shop: "Fresh Bazaar",
-    img: "/images/1464965911861-746a04b4bca6.jpg",
-  },
-  {
-    name: "Grapes 500g",
-    price: 75,
-    old: "₹100",
-    off: "25% OFF",
-    emoji: "🍇",
-    shop: "Fresh Bazaar",
-    img: "/images/1537640538966-79f369143f8f.jpg",
-  },
-  {
-    name: "Papaya 1kg",
-    price: 55,
-    old: "₹75",
-    off: "26% OFF",
-    emoji: "🍈",
-    shop: "Fresh Bazaar",
-    img: "/images/1526318896980-cf78c088247c.jpg",
-  },
-  {
-    name: "Cauliflower 1pc",
-    price: 30,
-    old: "₹45",
-    off: "33% OFF",
-    emoji: "🥦",
-    shop: "Fresh Bazaar",
-    img: "/images/1568584711271-6c929fb49b60.jpg",
-  },
-  {
-    name: "Peas 500g",
-    price: 35,
-    old: "₹50",
-    off: "30% OFF",
-    emoji: "🫛",
-    shop: "Fresh Bazaar",
-    img: "/images/1587486913049-53fc88980cfc.jpg",
-  },
-  {
-    name: "Corn 4 pcs",
-    price: 40,
-    old: "₹55",
-    off: "27% OFF",
-    emoji: "🌽",
-    shop: "Fresh Bazaar",
-    img: "/images/1551754655-cd27e38d2076.jpg",
-  },
-  {
-    name: "Coriander 100g",
-    price: 12,
-    old: "₹18",
-    off: "33% OFF",
-    emoji: "🌿",
-    shop: "Fresh Bazaar",
-    img: "/images/1585032226651-759b368d7246.jpg",
-  },
-  {
-    name: "Ginger 200g",
-    price: 22,
-    old: "₹32",
-    off: "31% OFF",
-    emoji: "🫚",
-    shop: "Fresh Bazaar",
-    img: "/images/1615485500704-8e990f9900f7.jpg",
-  },
-  {
-    name: "Garlic 200g",
-    price: 28,
-    old: "₹40",
-    off: "30% OFF",
-    emoji: "🧄",
-    shop: "Fresh Bazaar",
-    img: "/images/1615485290382-441e4d049cb5.jpg",
-  },
-  {
-    name: "Phenyl 500ml",
-    price: 49,
-    old: "₹65",
-    off: "24% OFF",
-    emoji: "🧹",
-    shop: "Daily Needs Store",
-    img: "/images/1583947581924-860bda6a26df.jpg",
-  },
-  {
-    name: "Detergent Powder 2kg",
-    price: 179,
-    old: "₹230",
-    off: "22% OFF",
-    emoji: "🫧",
-    shop: "Daily Needs Store",
-    img: "/images/1585771724684-38269d6639fd.jpg",
-  },
-  {
-    name: "Bathroom Cleaner",
-    price: 69,
-    old: "₹90",
-    off: "23% OFF",
-    emoji: "🚽",
-    shop: "Daily Needs Store",
-    img: "/images/1563453392212-326f5e854473.jpg",
-  },
-  {
-    name: "Dish Wash Gel 500ml",
-    price: 79,
-    old: "₹105",
-    off: "24% OFF",
-    emoji: "🍽️",
-    shop: "Daily Needs Store",
-    img: "/images/1585771724684-38269d6639fd.jpg",
-  },
-  {
-    name: "Ceiling Fan",
-    price: 1299,
-    old: "₹1799",
-    off: "27% OFF",
-    emoji: "🌀",
-    shop: "Gadget Hub",
-    img: "/images/1585771724684-38269d6639fd.jpg",
-  },
-  {
-    name: "LED Bulb 9W 4pk",
-    price: 189,
-    old: "₹260",
-    off: "27% OFF",
-    emoji: "💡",
-    shop: "Gadget Hub",
-    img: "/images/1555664424-778a1e5e1b48.jpg",
-  },
-  {
-    name: "Extension Cord 6m",
-    price: 349,
-    old: "₹480",
-    off: "27% OFF",
-    emoji: "🔌",
-    shop: "Gadget Hub",
-    img: "/images/1558618666-fcd25c85cd64.jpg",
-  },
-  {
-    name: "Notebook A4 3pk",
-    price: 79,
-    old: "₹110",
-    off: "28% OFF",
-    emoji: "📓",
-    shop: "Daily Needs Store",
-    img: "/images/1531346878377-a5be20888e57.jpg",
-  },
-  {
-    name: "Pen Set 10 pcs",
-    price: 45,
-    old: "₹65",
-    off: "30% OFF",
-    emoji: "🖊️",
-    shop: "Daily Needs Store",
-    img: "/images/1583485088034-697b5bc54ccd.jpg",
-  },
-  {
-    name: "Butter 500g",
-    price: 225,
-    old: "₹270",
-    off: "16% OFF",
-    emoji: "🧈",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1589985270826-4b7bb135bc9d.jpg",
-  },
-  {
-    name: "Bread Loaf",
-    price: 42,
-    old: "₹55",
-    off: "23% OFF",
-    emoji: "🍞",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1509440159596-0249088772ff.jpg",
-  },
-  {
-    name: "Jam Strawberry 500g",
-    price: 119,
-    old: "₹155",
-    off: "23% OFF",
-    emoji: "🍓",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1564501049412-61c2a3083791.jpg",
-  },
-  {
-    name: "Cornflakes 500g",
-    price: 149,
-    old: "₹199",
-    off: "25% OFF",
-    emoji: "🌽",
-    shop: "Daily Needs Store",
-    img: "/images/1517686469429-8bdb88b9f907.jpg",
-  },
-  {
-    name: "Oats 1kg",
-    price: 169,
-    old: "₹220",
-    off: "23% OFF",
-    emoji: "🥣",
-    shop: "Daily Needs Store",
-    img: "/images/1584285405429-136bf988919c.jpg",
-  },
-  {
-    name: "Juice Orange 1L",
-    price: 89,
-    old: "₹120",
-    off: "25% OFF",
-    emoji: "🍊",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1621506289937-a8e4df240d0b.jpg",
-  },
-  {
-    name: "Soft Drink 2L",
-    price: 65,
-    old: "₹85",
-    off: "23% OFF",
-    emoji: "🥤",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1622483767028-3f66f32aef97.jpg",
-  },
-  {
-    name: "Coconut Water 500ml",
-    price: 45,
-    old: "₹60",
-    off: "25% OFF",
-    emoji: "🥥",
-    shop: "Fresh Bazaar",
-    img: "/images/1546173159-315724a31696.jpg",
-  },
-  {
-    name: "Aloe Vera Gel 200ml",
-    price: 89,
-    old: "₹120",
-    off: "25% OFF",
-    emoji: "🌿",
-    shop: "MedPlus Pharmacy",
-    img: "/images/1570197788417-0e82375c9371.jpg",
-  },
-  {
-    name: "Multivitamin 30 tabs",
-    price: 199,
-    old: "₹260",
-    off: "23% OFF",
-    emoji: "💊",
-    shop: "MedPlus Pharmacy",
-    img: "/images/1584308666744-24d5c474f2ae.jpg",
-  },
-  {
-    name: "Bandage Roll 5m",
-    price: 35,
-    old: "₹50",
-    off: "30% OFF",
-    emoji: "🩹",
-    shop: "MedPlus Pharmacy",
-    img: "/images/1603398938378-e54eab446dde.jpg",
-  },
-  {
-    name: "Thermometer Digital",
-    price: 299,
-    old: "₹420",
-    off: "28% OFF",
-    emoji: "🌡️",
-    shop: "MedPlus Pharmacy",
-    img: "/images/1584308666744-24d5c474f2ae.jpg",
-  },
-];
-
-function matchesCategory(
-  categoryLabel: string,
-  item: { name: string; shop?: string },
-) {
-  const cleanCat = categoryLabel.replace(/\n/g, " ").trim().toLowerCase();
-  if (cleanCat.includes("all")) return true;
-
-  const text = `${item.name} ${item.shop || ""}`.toLowerCase();
-
-  if (cleanCat.includes("fruit") || cleanCat.includes("vegetable")) {
-    return (
-      text.includes("tomato") ||
-      text.includes("potato") ||
-      text.includes("onion") ||
-      text.includes("apple") ||
-      text.includes("banana") ||
-      text.includes("mango") ||
-      text.includes("spinach") ||
-      text.includes("carrot") ||
-      text.includes("cauliflower") ||
-      text.includes("peas") ||
-      text.includes("corn") ||
-      text.includes("coriander") ||
-      text.includes("ginger") ||
-      text.includes("garlic") ||
-      text.includes("papaya") ||
-      text.includes("grapes") ||
-      text.includes("strawberry") ||
-      text.includes("watermelon") ||
-      text.includes("fresh bazaar")
-    );
-  }
-
-  if (cleanCat.includes("dairy") || cleanCat.includes("milk")) {
-    return (
-      text.includes("milk") ||
-      text.includes("curd") ||
-      text.includes("paneer") ||
-      text.includes("ghee") ||
-      text.includes("butter") ||
-      text.includes("egg") ||
-      text.includes("cheese")
-    );
-  }
-
-  if (cleanCat.includes("grocery") || cleanCat.includes("staples")) {
-    return (
-      text.includes("atta") ||
-      text.includes("rice") ||
-      text.includes("dal") ||
-      text.includes("oil") ||
-      text.includes("sugar") ||
-      text.includes("salt") ||
-      text.includes("kirana")
-    );
-  }
-
-  if (cleanCat.includes("snack") || cleanCat.includes("drink")) {
-    return (
-      text.includes("maggi") ||
-      text.includes("biscuit") ||
-      text.includes("tea") ||
-      text.includes("chai") ||
-      text.includes("coffee") ||
-      text.includes("chips") ||
-      text.includes("lays") ||
-      text.includes("namkeen") ||
-      text.includes("peanut butter") ||
-      text.includes("honey")
-    );
-  }
-
-  if (cleanCat.includes("personal") || cleanCat.includes("care")) {
-    return (
-      text.includes("shampoo") ||
-      text.includes("face wash") ||
-      text.includes("lotion") ||
-      text.includes("soap") ||
-      text.includes("sanitizer") ||
-      text.includes("surf excel") ||
-      text.includes("detergent") ||
-      text.includes("phenyl") ||
-      text.includes("cleaner") ||
-      text.includes("dish wash")
-    );
-  }
-
-  if (cleanCat.includes("pharmacy")) {
-    return (
-      text.includes("pharmacy") ||
-      text.includes("medplus") ||
-      text.includes("paracetamol") ||
-      text.includes("bp monitor") ||
-      text.includes("glucose") ||
-      text.includes("vitamin") ||
-      text.includes("drops") ||
-      text.includes("mask") ||
-      text.includes("thermometer")
-    );
-  }
-
-  if (cleanCat.includes("electronics")) {
-    return (
-      text.includes("gadget") ||
-      text.includes("charger") ||
-      text.includes("earbuds") ||
-      text.includes("stand") ||
-      text.includes("protector") ||
-      text.includes("power bank") ||
-      text.includes("speaker") ||
-      text.includes("selfie") ||
-      text.includes("fan") ||
-      text.includes("bulb")
-    );
-  }
-
-  return true;
-}
-
-function Deals({
-  cartItems,
-  onAdd,
-  onRemove,
-  countdown,
-  shopName,
-  categoryLabel,
-  onResetCategory,
-}: {
-  cartItems: CartItem[];
-  onAdd: (item: Omit<CartItem, "qty">) => void;
-  onRemove: (name: string) => void;
-  countdown: string;
-  shopName?: string;
-  categoryLabel?: string;
-  onResetCategory?: () => void;
-}) {
-  const getQty = (name: string) =>
-    cartItems.find((i) => i.name === name)?.qty || 0;
-
-  const cleanCat = categoryLabel?.replace(/\n/g, " ").trim() || "";
-  const isFiltered = Boolean(cleanCat && !cleanCat.toLowerCase().includes("all"));
-
-  let deals = shopName
-    ? DEALS_DATA.filter((deal) => deal.shop === shopName)
-    : DEALS_DATA;
-
-  if (isFiltered) {
-    const categoryMatched = deals.filter((deal) => matchesCategory(cleanCat, deal));
-    if (categoryMatched.length > 0) {
-      deals = categoryMatched;
-    }
-  }
-
-  return (
-    <div id="deals" className="animate-slide-up stagger-3">
-      <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
-        <div className="flex items-center gap-2 flex-wrap">
-          <h2 className="font-display font-bold text-[#1A1A2E] text-lg">
-            {isFiltered
-              ? `${cleanCat} Deals & Items`
-              : shopName
-                ? `${shopName}'s Best Sellers`
-                : "Today's Super Deals"}
-          </h2>
-          {isFiltered && (
-            <button
-              type="button"
-              onClick={onResetCategory}
-              className="text-xs bg-[#EDE9FE] hover:bg-[#DDD6FE] text-[#5B21F5] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 transition-colors"
-              title="Reset category filter"
-            >
-              <span>{cleanCat} ({deals.length})</span>
-              <span>✕</span>
-            </button>
-          )}
-        </div>
-        <button
-          onClick={() =>
-            document
-              .getElementById("deals")
-              ?.scrollIntoView({ behavior: "smooth" })
-          }
-          className="text-sm text-[#5B21F5] font-semibold hover:underline flex items-center gap-1"
-        >
-          View all deals
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            className="w-3.5 h-3.5"
-          >
-            <path
-              d="M9 5l7 7-7 7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
-      </div>
-      <div className="product-grid">
-        {deals.map((deal) => {
-          const qty = getQty(deal.name);
-          return (
-            <div
-              key={deal.name}
-              className="product-card"
-            >
-              <ProductCardImage
-                src={deal.img}
-                alt={deal.name}
-                emoji={deal.emoji}
-                badge={deal.off}
-              />
-              <div className="product-body">
-                <div>
-                  <div className="product-title">
-                    {deal.name}
-                  </div>
-                  <div className="product-price-row">
-                    <span className="product-price">
-                      ₹{deal.price}
-                    </span>
-                    <span className="product-old-price">
-                      {deal.old}
-                    </span>
-                  </div>
-                </div>
-                <div className="product-actions">
-                  <AddToCartButton
-                    cartQty={qty}
-                    onAdd={(e) =>
-                      onAdd(
-                        {
-                          name: deal.name,
-                          price: deal.price,
-                          shop: deal.shop,
-                          emoji: deal.emoji,
-                          img: deal.img,
-                        },
-                        e
-                      )
-                    }
-                    onRemove={() => onRemove(deal.name)}
-                  />
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-// ─── Shop Detail Page ─────────────────────────────────────────────────────────
-const SHOP_TABS = [
-  "All",
-  "Fruits & Veg",
-  "Dairy & Eggs",
-  "Snacks",
-  "Beverages",
-  "Grocery",
-  "Personal Care",
-  "Household",
-];
-
-const SHOP_PRODUCTS = [
-  {
-    name: "Tomato",
-    qty: "1 kg",
-    price: 25,
-    emoji: "🍅",
-    off: "11% OFF",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1582284540020-8acbe03f4924.jpg",
-  },
-  {
-    name: "Potato",
-    qty: "1 kg",
-    price: 22,
-    emoji: "🥔",
-    off: "8% OFF",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1590165482129-1b8b27698780.jpg",
-  },
-  {
-    name: "Amul Milk",
-    qty: "500 ml",
-    price: 28,
-    emoji: "🥛",
-    off: "5% OFF",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1634141510639-d691d86f47be.jpg",
-  },
-  {
-    name: "Banana",
-    qty: "1 Dozen",
-    price: 36,
-    emoji: "🍌",
-    off: "13% OFF",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1587132137056-bfbf0166836e.jpg",
-  },
-  {
-    name: "Aashirvaad Atta",
-    qty: "5 kg",
-    price: 265,
-    emoji: "🌾",
-    off: "10% OFF",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1610725664285-7c57e6eeac3f.jpg",
-  },
-  {
-    name: "Onion",
-    qty: "1 kg",
-    price: 30,
-    emoji: "🧅",
-    off: "6% OFF",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1618512496248-a07fe83aa8cb.jpg",
-  },
-  {
-    name: "Toor Dal",
-    qty: "1 kg",
-    price: 140,
-    emoji: "🫘",
-    off: "9% OFF",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1786994060314-eccbdd13066d.jpg",
-  },
-  {
-    name: "Mustard Oil",
-    qty: "1 L",
-    price: 175,
-    emoji: "🫙",
-    off: "7% OFF",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1654245201134-49f7e8115817.jpg",
-  },
-  {
-    name: "Basmati Rice",
-    qty: "5 kg",
-    price: 349,
-    emoji: "🍚",
-    off: "12% OFF",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1586201375761-83865001e31c.jpg",
-  },
-  {
-    name: "Red Apple",
-    qty: "1 kg",
-    price: 120,
-    emoji: "🍎",
-    off: "8% OFF",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1630563451961-ac2ff27616ab.jpg",
-  },
-  {
-    name: "Surf Excel",
-    qty: "1 kg",
-    price: 199,
-    emoji: "🧺",
-    off: "11% OFF",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1593095948071-474c5cc2989d.jpg",
-  },
-  {
-    name: "Fresh Curd",
-    qty: "400 g",
-    price: 45,
-    emoji: "🥣",
-    off: "5% OFF",
-    shop: "Ramesh Kirana Store",
-    img: "/images/1488477181946-6428a0291777.jpg",
-  },
-  {
-    name: "Chicken Breast",
-    qty: "500 g",
-    price: 199,
-    emoji: "🍗",
-    off: "12% OFF",
-    shop: "Fresh Bazaar",
-    img: "/images/1604503468506-a8da13d82791.jpg",
-  },
-  {
-    name: "Fresh Paneer",
-    qty: "200 g",
-    price: 85,
-    emoji: "🧀",
-    off: "8% OFF",
-    shop: "Fresh Bazaar",
-    img: "/images/1631452180519-c014fe946bc7.jpg",
-  },
-  {
-    name: "Spinach",
-    qty: "500 g",
-    price: 28,
-    emoji: "🥬",
-    off: "15% OFF",
-    shop: "Fresh Bazaar",
-    img: "/images/1576045057995-568f588f82fb.jpg",
-  },
-  {
-    name: "Carrot",
-    qty: "1 kg",
-    price: 42,
-    emoji: "🥕",
-    off: "10% OFF",
-    shop: "Fresh Bazaar",
-    img: "/images/1598170845058-32b9d6a5da37.jpg",
-  },
-  {
-    name: "Eggs",
-    qty: "12 pcs",
-    price: 90,
-    emoji: "🥚",
-    off: "5% OFF",
-    shop: "Fresh Bazaar",
-    img: "/images/1582722872445-44dc5f7e3c8f.jpg",
-  },
-  {
-    name: "Mango",
-    qty: "1 kg",
-    price: 130,
-    emoji: "🥭",
-    off: "18% OFF",
-    shop: "Fresh Bazaar",
-    img: "/images/1553279768-865429fa0078.jpg",
-  },
-  {
-    name: "Paracetamol 500mg",
-    qty: "10 tabs",
-    price: 22,
-    emoji: "💊",
-    off: "5% OFF",
-    shop: "MedPlus Pharmacy",
-    img: "/images/1584308666744-24d5c474f2ae.jpg",
-  },
-  {
-    name: "Hand Sanitizer",
-    qty: "300 ml",
-    price: 89,
-    emoji: "🧴",
-    off: "10% OFF",
-    shop: "MedPlus Pharmacy",
-    img: "/images/1584744982491-665216d95f8b.jpg",
-  },
-  {
-    name: "Vitamin C",
-    qty: "60 tabs",
-    price: 249,
-    emoji: "🍊",
-    off: "12% OFF",
-    shop: "MedPlus Pharmacy",
-    img: "/images/1550572017-4fcdbb59cc32.jpg",
-  },
-  {
-    name: "BP Monitor",
-    qty: "1 pc",
-    price: 1299,
-    emoji: "🩺",
-    off: "15% OFF",
-    shop: "MedPlus Pharmacy",
-    img: "/images/1615461066841-6116e61058f4.jpg",
-  },
-  {
-    name: "Face Mask",
-    qty: "50 pcs",
-    price: 149,
-    emoji: "😷",
-    off: "8% OFF",
-    shop: "MedPlus Pharmacy",
-    img: "/images/1609501676725-7186f017a4b7.jpg",
-  },
-  {
-    name: "USB-C Charger",
-    qty: "65W",
-    price: 799,
-    emoji: "🔌",
-    off: "20% OFF",
-    shop: "Gadget Hub",
-    img: "/images/1593642632559-0c6d3fc62b89.jpg",
-  },
-  {
-    name: "Wireless Earbuds",
-    qty: "1 pair",
-    price: 1499,
-    emoji: "🎧",
-    off: "25% OFF",
-    shop: "Gadget Hub",
-    img: "/images/1590658268037-6bf12165a8df.jpg",
-  },
-  {
-    name: "Phone Stand",
-    qty: "1 pc",
-    price: 299,
-    emoji: "📱",
-    off: "10% OFF",
-    shop: "Gadget Hub",
-    img: "/images/1586953208448-b95a79798f07.jpg",
-  },
-  {
-    name: "Screen Protector",
-    qty: "2 pcs",
-    price: 199,
-    emoji: "🛡️",
-    off: "15% OFF",
-    shop: "Gadget Hub",
-    img: "/images/1601784551446-20c9e07cdbdb.jpg",
-  },
-  {
-    name: "Power Bank 20000",
-    qty: "1 pc",
-    price: 1999,
-    emoji: "🔋",
-    off: "18% OFF",
-    shop: "Gadget Hub",
-    img: "/images/1609091839311-d5365f9ff1c5.jpg",
-  },
-];
-
-const ALL_SEARCH_PRODUCTS = [
-  ...SHOP_PRODUCTS,
-  ...DEALS_DATA.filter((d: (typeof DEALS_DATA)[0]) => !SHOP_PRODUCTS.some((p) => p.name === d.name)).map((d: (typeof DEALS_DATA)[0]) => ({
-    name: d.name,
-    qty: "1 pack",
-    price: d.price,
-    emoji: d.emoji,
-    off: d.off,
-    shop: d.shop,
-    img: d.img,
-  })),
-];
-
-function ShopPage({
-  shop,
-  cartItems,
-  onAdd,
-  onRemove,
-}: {
-  shop: (typeof SHOPS)[0];
-  cartItems: CartItem[];
-  onAdd: (item: Omit<CartItem, "qty">) => void;
-  onRemove: (name: string) => void;
-}) {
-  const [activeTab, setActiveTab] = useState("All");
-  const getQty = (name: string) =>
-    cartItems.find((i) => i.name === name)?.qty || 0;
-  const shopProducts = SHOP_PRODUCTS.filter(
-    (product) => product.shop === shop.name,
-  );
-
-  return (
-    <div>
-      {/* Delivery status banner - hidden on mobile view as requested */}
-      <div className="hidden sm:block">
-        <DeliveryStatusBanner shop={shop} />
-      </div>
-
-      {/* Shop hero - compact on mobile similar to hero banner size */}
-      <div className="relative h-28 sm:h-44 md:h-48 bg-[#F0EEFF] rounded-xl sm:rounded-2xl overflow-hidden mb-0 shadow-sm">
-        <img
-          src={shop.img}
-          alt={shop.name}
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
-      </div>
-
-      {/* Shop info card - compact layout on mobile */}
-      <div className="bg-white rounded-xl sm:rounded-2xl border border-[#E4E0F5] p-3 sm:p-5 mb-3 sm:mb-4 -mt-3 sm:-mt-6 relative mx-0 shadow-sm sm:shadow-md">
-        <div className="flex items-start gap-3 sm:gap-4">
-          <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-[#EDE9FE] border-2 border-white shadow flex items-center justify-center text-xl sm:text-2xl flex-shrink-0 -mt-6 sm:-mt-8">
-            🏪
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-2">
-              <div className="min-w-0">
-                <h2 className="font-display font-black text-[#1A1A2E] text-base sm:text-xl leading-tight">
-                  {shop.name}
-                </h2>
-                <div className="flex items-center gap-2 sm:gap-3 text-[11px] sm:text-xs text-[#7C6FA0] mt-0.5 sm:mt-1 flex-wrap">
-                  <span className="flex items-center gap-1 text-amber-500 font-bold">
-                    ★ {shop.rating}{" "}
-                    <span className="text-[#7C6FA0] font-normal">(200+)</span>
-                  </span>
-                  <span>📍 {shop.dist}</span>
-                  <span>🕐 {shop.time}</span>
-                  <span>Min {shop.min} order</span>
-                </div>
-                <div className="flex items-center gap-1.5 sm:gap-2 mt-1 sm:mt-2">
-                  <span className="text-[10px] sm:text-xs font-bold text-[#16A34A] bg-[#DCFCE7] px-1.5 py-0.5 sm:px-2 rounded-full">
-                    Open
-                  </span>
-                  <span className="text-[11px] sm:text-xs text-[#7C6FA0]">
-                    Closes at 11:00 PM
-                  </span>
-                </div>
-              </div>
-              <div className="bg-[#EDE9FE] text-[#5B21F5] text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl flex-shrink-0 self-start">
-                5% extra off on orders above ₹99
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Category tabs */}
-      <div
-        className="flex gap-2 overflow-x-auto pb-2 mb-5"
-        style={{ scrollbarWidth: "none" }}
-      >
-        {SHOP_TABS.map((tab) => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={`px-4 py-2 rounded-full text-xs font-semibold flex-shrink-0 transition-all ${activeTab === tab ? "bg-[#5B21F5] text-white" : "bg-white border border-[#E4E0F5] text-[#7C6FA0] hover:border-[#5B21F5]/40"}`}
-          >
-            {tab}
-          </button>
-        ))}
-      </div>
-
-      {/* Best Sellers */}
-      <div className="flex items-center justify-between mb-3">
-        <h3 className="font-display font-bold text-[#1A1A2E] text-lg">
-          Best Sellers
-        </h3>
-        <button className="text-sm text-[#5B21F5] font-semibold hover:underline">
-          View all
-        </button>
-      </div>
-
-      <div className="product-grid">
-        {shopProducts.map((p) => {
-          const qty = getQty(p.name);
-          return (
-            <div
-              key={p.name}
-              className="product-card"
-            >
-              <ProductCardImage
-                src={p.img}
-                alt={p.name}
-                emoji={p.emoji}
-                badge={p.off}
-              />
-              <div className="product-body">
-                <div>
-                  {p.qty ? (
-                    <div className="product-qty-label">
-                      {p.qty}
-                    </div>
-                  ) : null}
-                  <div className="product-title">
-                    {p.name}
-                  </div>
-                  <div className="product-price-row">
-                    <span className="product-price">
-                      ₹{p.price}
-                    </span>
-                  </div>
-                </div>
-                <div className="product-actions">
-                  <AddToCartButton
-                    cartQty={qty}
-                    onAdd={(e) =>
-                      onAdd(
-                        {
-                          name: p.name,
-                          price: p.price,
-                          shop: shop.name,
-                          emoji: p.emoji,
-                          img: p.img,
-                        },
-                        e
-                      )
-                    }
-                    onRemove={() => onRemove(p.name)}
-                  />
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 // ─── Cart Page is modularly imported from "@/components/CartPage" ───────────────
-
-// ─── Cart Bar ─────────────────────────────────────────────────────────────────
-function CartBar({
-  cartItems = [],
-  totalItems,
-  totalPrice,
-  onViewCart,
-  sidebarWidth = 0,
-}: {
-  cartItems: CartItem[];
-  totalItems: number;
-  totalPrice: number;
-  onViewCart: () => void;
-  sidebarWidth?: number;
-}) {
-  if (totalItems === 0 || cartItems.length === 0) return null;
-  const preview = cartItems.slice(0, 3);
-  return (
-    <div
-      className="fixed bottom-0 right-0 z-40 transition-all duration-300"
-      style={{ left: sidebarWidth }}
-    >
-      <div className="max-w-5xl mx-auto px-6 pb-4">
-        <div className="bg-[#5B21F5] rounded-2xl flex items-center justify-between px-5 py-3.5 shadow-2xl shadow-[#5B21F5]/40 gap-4">
-          {/* Thumbnails + names */}
-          <div className="flex items-center gap-3 flex-1 min-w-0">
-            <div className="flex -space-x-2">
-              {preview.map((item) => (
-                <div
-                  key={item.name}
-                  className="w-9 h-9 rounded-lg border-2 border-[#5B21F5] overflow-hidden bg-white flex-shrink-0"
-                >
-                  <img
-                    src={item.img}
-                    alt={item.name}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-              ))}
-              {cartItems.length > 3 && (
-                <div className="w-9 h-9 rounded-lg border-2 border-[#5B21F5] bg-white/20 flex items-center justify-center text-white text-[10px] font-bold flex-shrink-0">
-                  +{cartItems.length - 3}
-                </div>
-              )}
-            </div>
-            <div className="min-w-0">
-              <div className="text-white/70 text-[10px] font-bold uppercase tracking-wider">
-                {totalItems} {totalItems === 1 ? "item" : "items"}
-              </div>
-              <div className="text-white text-xs font-medium truncate">
-                {preview.map((i) => i.name.split(" ")[0]).join(", ")}
-                {cartItems.length > 3 ? "…" : ""}
-              </div>
-            </div>
-          </div>
-          {/* Price + button */}
-          <div className="flex items-center gap-3 flex-shrink-0">
-            <div className="text-white font-display font-black text-xl">
-              ₹{totalPrice}
-            </div>
-            <button
-              onClick={onViewCart}
-              className="bg-white text-[#5B21F5] font-bold text-sm px-5 py-2.5 rounded-xl hover:bg-[#EDE9FE] transition-colors flex items-center justify-center"
-            >
-              View Cart
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 // ─── Helpers: Phone Normalization ──────────────────────────────────────────
 function normalizePhone(raw: string): string {
@@ -4476,8 +2577,8 @@ export default function App() {
   const [savedAddress, setSavedAddress] = useState<Address | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategoryIndex, setSelectedCategoryIndex] = useState(0);
-  const [activeShop, setActiveShop] = useState<(typeof SHOPS)[0] | null>(null);
-  const [inlineShop, setInlineShop] = useState<(typeof SHOPS)[0] | null>(null);
+  const [activeShop, setActiveShop] = useState<Shop | null>(null);
+  const [inlineShop, setInlineShop] = useState<Shop | null>(() => SHOPS[0] || null);
   const [completedOrderId, setCompletedOrderId] = useState<number | string | null>(null);
   const [completedOrderRecord, setCompletedOrderRecord] = useState<OrderRecord | null>(null);
   const [trackingOrderId, setTrackingOrderId] = useState<number | string | null>(null);
@@ -4518,6 +2619,9 @@ export default function App() {
     localStorage.setItem("mohallamart.cart", JSON.stringify(cartItems));
   }, [cartItems]);
 
+  // Global coupon state applied to cart & carried to checkout
+  const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
+
   // Sync cart with backend database on mount & when user changes
   useEffect(() => {
     apiFetchCart(user?.id || null).then((dbCart) => {
@@ -4527,14 +2631,16 @@ export default function App() {
     });
   }, [user]);
 
-  // When opening cart: re-verify with database to ensure zero stale items
+  // When opening cart: re-verify with database for logged-in users only in background
   useEffect(() => {
-    if (view === "cart") {
-      apiFetchCart(user?.id || null).then((dbCart) => {
-        setCartItems(dbCart || []);
-      });
+    if (view === "cart" && user?.id) {
+      apiFetchCart(user.id).then((dbCart) => {
+        if (dbCart && Array.isArray(dbCart) && dbCart.length > 0) {
+          setCartItems(dbCart);
+        }
+      }).catch(() => {});
     }
-  }, [view, user]);
+  }, [view, user?.id]);
 
   // Guard: if navigating to payment with empty cart, redirect to cart
   useEffect(() => {
@@ -4552,8 +2658,14 @@ export default function App() {
     useState<AccountSection | null>(null);
   const [accountSection, setAccountSection] =
     useState<AccountSection>("menu");
-  const countdown = useCountdown();
   const isMobile = useIsMobile();
+  const [productListingParams, setProductListingParams] = useState<{
+    title?: string;
+    subtitle?: string;
+    category?: string;
+    collection?: string;
+    shopName?: string;
+  }>({});
   const [locationStatus, setLocationStatus] = useState<
     "idle" | "granted" | "denied"
   >("idle");
@@ -4645,10 +2757,6 @@ export default function App() {
     [fetchAddressFromCoords],
   );
 
-  useEffect(() => {
-    // Non-blocking background check on mount (does not delay products or images)
-    requestLocation(false);
-  }, [requestLocation]);
 
   const addToCart = useCallback(
     (
@@ -4703,7 +2811,7 @@ export default function App() {
       setCartItems((prev) => {
         const target = prev.find((i) => i.name === name);
         const nextQty = target ? target.qty - 1 : 0;
-        apiUpdateCartQty(name, nextQty, user?.id || 1).catch((err) => {
+        apiUpdateCartQty(name, nextQty, user?.id || null).catch((err) => {
           console.error("Cart update error:", err);
           showCartError("Failed to update cart quantity on server.");
         });
@@ -4718,7 +2826,7 @@ export default function App() {
   const updateCartQty = useCallback(
     (name: string, qty: number) => {
       setCartItems((prev) => {
-        apiUpdateCartQty(name, qty, user?.id || 1).catch((err) => {
+        apiUpdateCartQty(name, qty, user?.id || null).catch((err) => {
           console.error("Cart update error:", err);
           showCartError("Failed to update cart quantity on server.");
         });
@@ -4747,69 +2855,25 @@ export default function App() {
 
   const startPageTransition = useCallback(
     (
-      skeletonType: "shop" | "account" | "all-shops" | "search" | "home",
+      _skeletonType: "shop" | "account" | "all-shops" | "search" | "home",
       action: () => void,
     ) => {
-      // Step 1: Start Chrome-style top progress bar immediately (0 -> 35%)
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      setNavTransition({
-        active: true,
-        progress: 35,
-        phase: "loading",
-        skeletonType,
-      });
-
-      // Step 2: At ~120ms (loading reached halfway ~65%), show the fake skeleton layout
-      const t1 = setTimeout(() => {
-        setNavTransition((prev) => ({
-          ...prev,
-          progress: 68,
-          phase: "skeleton",
-        }));
-      }, 120);
-
-      // Step 3: At ~340ms, apply real view state change and progress to 95%
-      const t2 = setTimeout(() => {
-        action();
-        setNavTransition((prev) => ({
-          ...prev,
-          progress: 95,
-        }));
-      }, 340);
-
-      // Step 4: At ~460ms, progress completes to 100% and real content fades in
-      const t3 = setTimeout(() => {
-        setNavTransition((prev) => ({
-          ...prev,
-          progress: 100,
-          phase: "ready",
-        }));
-      }, 460);
-
-      // Step 5: At ~650ms, hide progress bar and reset
-      const t4 = setTimeout(() => {
-        setNavTransition((prev) => ({
-          ...prev,
-          active: false,
-          progress: 0,
-          skeletonType: null,
-        }));
-      }, 650);
+      action();
+      window.scrollTo(0, 0);
     },
     [],
   );
 
   const goToShop = useCallback(
-    (shop: (typeof SHOPS)[0]) => {
-      startPageTransition("shop", () => {
-        setActiveShop(shop);
-        setView("shop");
-      });
+    (shop: Shop) => {
+      setActiveShop(shop);
+      setView("shop");
+      window.scrollTo(0, 0);
     },
-    [startPageTransition],
+    [],
   );
 
-  const selectInlineShop = useCallback((shop: (typeof SHOPS)[0]) => {
+  const selectInlineShop = useCallback((shop: Shop) => {
     setInlineShop((prev) => (prev?.name === shop.name ? null : shop));
   }, []);
 
@@ -4820,7 +2884,7 @@ export default function App() {
         orderId?: number | string;
         order?: OrderRecord;
         section?: AccountSection;
-        address?: Address;
+        address?: Address | null;
         deliveryOption?: DeliverySelection;
         paymentMethod?: PaymentMethod;
         path?: string;
@@ -4855,6 +2919,15 @@ export default function App() {
             break;
           case "account":
             path = options?.section === "orders" ? "/orders" : "/account";
+            break;
+          case "combo-offers":
+            path = "/combo-offers";
+            break;
+          case "categories":
+            path = "/categories";
+            break;
+          case "products":
+            path = "/products";
             break;
           default:
             path = "/";
@@ -4933,6 +3006,12 @@ export default function App() {
         setView("search");
       } else if (path === "/account") {
         setView("account");
+      } else if (path === "/combo-offers") {
+        setView("combo-offers");
+      } else if (path === "/categories") {
+        setView("categories");
+      } else if (path === "/products" || path === "/deals") {
+        setView("products");
       } else {
         setView("home");
       }
@@ -4988,8 +3067,43 @@ export default function App() {
     navigateTo("all-shops");
   }, [navigateTo]);
 
-  const handleCategorySelect = useCallback((index: number) => {
-    setSelectedCategoryIndex(index);
+  const goComboOffers = useCallback(() => {
+    navigateTo("combo-offers");
+  }, [navigateTo]);
+
+  const goCategories = useCallback(() => {
+    navigateTo("categories");
+  }, [navigateTo]);
+
+  const goProducts = useCallback(
+    (params?: {
+      title?: string;
+      subtitle?: string;
+      category?: string;
+      collection?: string;
+      shopName?: string;
+    }) => {
+      setProductListingParams(params || {});
+      navigateTo("products");
+    },
+    [navigateTo],
+  );
+
+  const handleCategorySelect = useCallback((category: number | string) => {
+    if (typeof category === "number") {
+      setSelectedCategoryIndex(category);
+      return;
+    }
+    const cleanCat = category.toLowerCase().replace(/\n/g, " ").trim();
+    if (cleanCat.includes("all")) {
+      setSelectedCategoryIndex(0);
+      return;
+    }
+    const idx = CATEGORIES.findIndex((c) => {
+      const label = c.label.toLowerCase().replace(/\n/g, " ").trim();
+      return label.includes(cleanCat) || cleanCat.includes(label);
+    });
+    setSelectedCategoryIndex(idx !== -1 ? idx : 0);
   }, []);
 
   const goAccountPage = useCallback(
@@ -5267,7 +3381,7 @@ export default function App() {
           : undefined;
 
   return (
-    <div className="min-h-screen bg-[#F5F6FA]">
+    <div className="min-h-screen bg-transparent">
       {/* Chrome-Style Glowing Top Progress Bar on Page Navigation */}
       <TopProgressBar
         progress={navTransition.progress}
@@ -5337,15 +3451,12 @@ export default function App() {
         deliveryAddress={deliveryAddress}
         deliveryTime={deliveryTime}
         addressTag={selectedDeliveryAddress?.tag || "Home"}
+        className="transition-[margin-left] duration-300 ease-in-out"
+        style={{ marginLeft: effectiveSidebarWidth }}
       />
 
       <main
-        className={`${view === "cart" || view === "payment"
-            ? "pt-14 sm:pt-16"
-            : view === "account"
-              ? "pt-16 sm:pt-20"
-              : "pt-[98px] sm:pt-16"
-          } transition-all duration-300`}
+        className="transition-[margin-left] duration-300 ease-in-out pt-0 sm:pt-1"
         style={{
           marginLeft: effectiveSidebarWidth,
           paddingBottom:
@@ -5353,16 +3464,21 @@ export default function App() {
               ? "1rem"
               : view === "account"
               ? "3.75rem"
+              : isMobile
+              ? totalItems > 0
+                ? "6.5rem"
+                : "4.5rem"
               : totalItems > 0
-              ? "7.5rem"
-              : "4.5rem",
+              ? "5rem"
+              : "2rem",
         }}
       >
         <div
-          className={`w-full ${view === "cart" || view === "payment"
+          className={`w-full ${
+            view === "cart" || view === "payment"
               ? "px-2 sm:px-6 pt-0 sm:pt-1 pb-2 sm:pb-3 space-y-2 sm:space-y-3"
-              : "px-3 sm:px-6 pt-1 sm:pt-3 pb-2 sm:pb-3 space-y-3 sm:space-y-5"
-            }`}
+              : "px-3 sm:px-6 pt-0.5 sm:pt-2 space-y-2.5 sm:space-y-4"
+          } ${view === "home" ? "pb-6 sm:pb-8 md:pb-12" : "pb-2 sm:pb-3"}`}
         >
           {/* Halfway Fake Layout / Skeleton Screen (Ghost UI) */}
           {view !== "payment" && navTransition.active && navTransition.phase === "skeleton" ? (
@@ -5397,14 +3513,10 @@ export default function App() {
                     <DeliveryStatusBanner
                       shop={inlineShop}
                       onClose={() => setInlineShop(null)}
+                      onShopDetail={goToShop}
                     />
                   )}
                   <HeroBanner />
-                  <HomeCategories
-                    items={CATEGORIES}
-                    activeCategoryIndex={selectedCategoryIndex}
-                    onSelectCategory={handleCategorySelect}
-                  />
                   <HomeShopCards
                     shops={SHOPS}
                     onShopSelect={selectInlineShop}
@@ -5414,22 +3526,91 @@ export default function App() {
                     activeCategoryLabel={CATEGORIES[selectedCategoryIndex]?.label}
                     onResetCategory={() => setSelectedCategoryIndex(0)}
                   />
+                  <HomeCategories
+                    items={CATEGORIES}
+                    activeCategoryIndex={selectedCategoryIndex}
+                    onSelectCategory={handleCategorySelect}
+                    onViewAll={goCategories}
+                  />
                   <Deals
                     cartItems={cartItems}
                     onAdd={addToCart}
                     onRemove={removeFromCart}
-                    countdown={countdown}
                     shopName={inlineShop?.name}
                     categoryLabel={CATEGORIES[selectedCategoryIndex]?.label}
                     onResetCategory={() => setSelectedCategoryIndex(0)}
+                    onViewAllDeals={() =>
+                      goProducts({
+                        title: "Hot Deals & Steals",
+                        subtitle: "Grab top-rated groceries & staples at lowest prices",
+                        collection: "deals",
+                      })
+                    }
                   />
+                  {!CATEGORIES[selectedCategoryIndex]?.label?.toLowerCase().includes("fruit") &&
+                   !CATEGORIES[selectedCategoryIndex]?.label?.toLowerCase().includes("dairy") &&
+                   !CATEGORIES[selectedCategoryIndex]?.label?.toLowerCase().includes("grocery") &&
+                   !CATEGORIES[selectedCategoryIndex]?.label?.toLowerCase().includes("snack") &&
+                   !CATEGORIES[selectedCategoryIndex]?.label?.toLowerCase().includes("pharmacy") && (
+                    <HomeShowcases
+                      cartItems={cartItems}
+                      onAdd={addToCart}
+                      onRemove={removeFromCart}
+                      shops={SHOPS}
+                      onShopDetail={goToShop}
+                      onOpenComboOffers={goComboOffers}
+                      onOpenProducts={goProducts}
+                      onViewAllDeals={() =>
+                        goProducts({
+                          title: "Hot Deals & Steals",
+                          subtitle: "Grab top-rated groceries & staples at lowest prices",
+                          collection: "deals",
+                        })
+                      }
+                    />
+                  )}
                 </>
+              )}
+              {view === "combo-offers" && (
+                <ComboOffersPage
+                  cartItems={cartItems}
+                  onAddToCart={addToCart}
+                  onRemoveFromCart={removeFromCart}
+                  onBack={goHome}
+                  onOpenCart={goCart}
+                />
+              )}
+              {view === "categories" && (
+                <CategoriesPage
+                  onBack={goHome}
+                  onSelectCategory={(catLabel) => {
+                    goProducts({
+                      category: catLabel,
+                      title: catLabel.replace(/\n/g, " "),
+                      subtitle: `Browse best products in ${catLabel.replace(/\n/g, " ")}`,
+                    });
+                  }}
+                />
+              )}
+              {view === "products" && (
+                <ProductListingPage
+                  initialCategory={productListingParams.category}
+                  initialCollection={productListingParams.collection}
+                  pageTitle={productListingParams.title}
+                  pageSubtitle={productListingParams.subtitle}
+                  cartItems={cartItems}
+                  onAddToCart={addToCart}
+                  onRemoveFromCart={removeFromCart}
+                  onBack={goHome}
+                  onOpenCart={goCart}
+                />
               )}
               {view === "all-shops" && (
                 <AllShopsPage
                   shops={SHOPS}
                   onSelectShop={goToShop}
                   onBack={goHome}
+                  searchQuery={searchQuery}
                 />
               )}
               {view === "shop" && activeShop && (
@@ -5438,6 +3619,7 @@ export default function App() {
                   cartItems={cartItems}
                   onAdd={addToCart}
                   onRemove={removeFromCart}
+                  onBack={goHome}
                 />
               )}
               {view === "cart" && (
@@ -5450,6 +3632,9 @@ export default function App() {
                   onSelectDeliveryOption={setSelectedDeliveryOption}
                   selectedPaymentMethod={selectedPaymentMethod}
                   onSelectPaymentMethod={setSelectedPaymentMethod}
+                  appliedCoupon={appliedCoupon}
+                  onApplyCoupon={setAppliedCoupon}
+                  onRemoveCoupon={() => setAppliedCoupon(null)}
                   onOpenPaymentPage={() => {
                     if (!user) {
                       goLogin("payment");
@@ -5501,13 +3686,15 @@ export default function App() {
                   selectedPaymentMethod={selectedPaymentMethod}
                   onSelectPaymentMethod={setSelectedPaymentMethod}
                   onBackToCheckout={() => navigateTo("cart")}
+                  appliedCoupon={appliedCoupon}
                   onPaymentSuccess={(order, orderId, orderNumber) => {
                     // Permanently clear cart in database & frontend
                     setCartItems([]);
+                    setAppliedCoupon(null);
                     try {
                       localStorage.removeItem("mohallamart.cart");
                     } catch { }
-                    apiClearCart(user?.id || 1).catch(console.error);
+                    apiClearCart(user?.id || null).catch(console.error);
 
                     setCompletedOrderId(orderId);
                     setCompletedOrderRecord(order);
@@ -5518,7 +3705,7 @@ export default function App() {
                     try {
                       localStorage.removeItem("mohallamart.cart");
                     } catch { }
-                    apiClearCart(user?.id || 1).catch(console.error);
+                    apiClearCart(user?.id || null).catch(console.error);
                     navigateTo("home");
                   }}
                 />
@@ -5590,40 +3777,38 @@ export default function App() {
           )}
         </div>
 
-        {/* MOHALLAMART FULL RESPONSIVE PROFESSIONAL FOOTER (ONLY on Index / Home Page) */}
-        {view === "home" && (
-          <Footer
-            currentView={view}
-            user={user}
-            cartCount={totalItems}
-            deliveryAddress={deliveryAddress}
-            onNavigate={navigateTo}
-            onAccountPage={goAccountPage}
-            onSignIn={goLogin}
-            onRegister={() => setView("register")}
-            onSignOut={handleSignOut}
-            onOpenSearch={goSearch}
-            onRequestLocation={() => setShowLocationModal(true)}
-            onTrackActiveOrder={() => {
-              if (completedOrderId) {
-                navigateTo("track-order", { orderId: completedOrderId });
-              } else if (trackingOrderId) {
-                navigateTo("track-order", { orderId: trackingOrderId });
-              } else {
-                alert("No active delivery in transit right now. Opening your past orders.");
-                goAccountPage("orders");
-              }
-            }}
-            onOpenPolicy={(tab) => {
-              setPolicyModalTab(tab);
-              setPolicyModalOpen(true);
-            }}
-            onOpenPartnerPortal={(type) => {
-              setPartnerPortalType(type);
-              setPartnerPortalOpen(true);
-            }}
-          />
-        )}
+        {/* MOHALLAMART FULL RESPONSIVE PROFESSIONAL FOOTER (Rendered across all pages) */}
+        <Footer
+          currentView={view}
+          user={user}
+          cartCount={totalItems}
+          deliveryAddress={deliveryAddress}
+          onNavigate={navigateTo}
+          onAccountPage={goAccountPage}
+          onSignIn={goLogin}
+          onRegister={() => setView("register")}
+          onSignOut={handleSignOut}
+          onOpenSearch={goSearch}
+          onRequestLocation={() => setShowLocationModal(true)}
+          onTrackActiveOrder={() => {
+            if (completedOrderId) {
+              navigateTo("track-order", { orderId: completedOrderId });
+            } else if (trackingOrderId) {
+              navigateTo("track-order", { orderId: trackingOrderId });
+            } else {
+              alert("No active delivery in transit right now. Opening your past orders.");
+              goAccountPage("orders");
+            }
+          }}
+          onOpenPolicy={(tab) => {
+            setPolicyModalTab(tab);
+            setPolicyModalOpen(true);
+          }}
+          onOpenPartnerPortal={(type) => {
+            setPartnerPortalType(type);
+            setPartnerPortalOpen(true);
+          }}
+        />
       </main>
 
       {view !== "cart" &&
@@ -5667,32 +3852,29 @@ export default function App() {
         </div>
       )}
 
-      {/* ─── BOTTOM NAVIGATION BAR (Home, Shops, Orders, Wishlist, Profile) ─── */}
+      {/* ─── BOTTOM NAVIGATION BAR (Home, Search, Shops, Orders, Profile) ─── */}
       <BottomNavBar
         currentView={view}
         accountSection={accountSection}
         onNavigateHome={() => {
           setView("home");
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          window.scrollTo(0, 0);
+        }}
+        onNavigateSearch={() => {
+          goSearch();
+          window.scrollTo(0, 0);
         }}
         onNavigateShops={() => {
-          setView("all-shops");
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          goAllShops();
+          window.scrollTo(0, 0);
         }}
         onNavigateOrders={() => {
-          setView("account");
-          setAccountSection("orders");
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }}
-        onNavigateWishlist={() => {
-          setView("account");
-          setAccountSection("favourites");
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          goAccountPage("orders");
+          window.scrollTo(0, 0);
         }}
         onNavigateProfile={() => {
-          setView("account");
-          setAccountSection("menu");
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          goAccountPage("menu");
+          window.scrollTo(0, 0);
         }}
       />
 
