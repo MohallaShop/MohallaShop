@@ -98,8 +98,15 @@ export type Shop = {
   rating: string | number;
   img?: string;
   image_url?: string;
+  profileImage?: string;
+  shopImage?: string;
+  logo?: string;
   address?: string;
   phone?: string;
+  shop_phone?: string;
+  contactNumber?: string;
+  reviews_count?: number;
+  review_count?: number;
   lat?: number;
   lng?: number;
 };

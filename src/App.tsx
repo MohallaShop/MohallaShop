@@ -3506,6 +3506,7 @@ export default function App() {
                     <DeliveryStatusBanner
                       shop={inlineShop}
                       onClose={() => setInlineShop(null)}
+                      onShopDetail={goToShop}
                     />
                   )}
                   <HeroBanner />
