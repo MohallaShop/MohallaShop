@@ -3776,40 +3776,38 @@ export default function App() {
           )}
         </div>
 
-        {/* MOHALLAMART FULL RESPONSIVE PROFESSIONAL FOOTER (ONLY on Index / Home Page) */}
-        {view === "home" && (
-          <Footer
-            currentView={view}
-            user={user}
-            cartCount={totalItems}
-            deliveryAddress={deliveryAddress}
-            onNavigate={navigateTo}
-            onAccountPage={goAccountPage}
-            onSignIn={goLogin}
-            onRegister={() => setView("register")}
-            onSignOut={handleSignOut}
-            onOpenSearch={goSearch}
-            onRequestLocation={() => setShowLocationModal(true)}
-            onTrackActiveOrder={() => {
-              if (completedOrderId) {
-                navigateTo("track-order", { orderId: completedOrderId });
-              } else if (trackingOrderId) {
-                navigateTo("track-order", { orderId: trackingOrderId });
-              } else {
-                alert("No active delivery in transit right now. Opening your past orders.");
-                goAccountPage("orders");
-              }
-            }}
-            onOpenPolicy={(tab) => {
-              setPolicyModalTab(tab);
-              setPolicyModalOpen(true);
-            }}
-            onOpenPartnerPortal={(type) => {
-              setPartnerPortalType(type);
-              setPartnerPortalOpen(true);
-            }}
-          />
-        )}
+        {/* MOHALLAMART FULL RESPONSIVE PROFESSIONAL FOOTER (Rendered across all pages) */}
+        <Footer
+          currentView={view}
+          user={user}
+          cartCount={totalItems}
+          deliveryAddress={deliveryAddress}
+          onNavigate={navigateTo}
+          onAccountPage={goAccountPage}
+          onSignIn={goLogin}
+          onRegister={() => setView("register")}
+          onSignOut={handleSignOut}
+          onOpenSearch={goSearch}
+          onRequestLocation={() => setShowLocationModal(true)}
+          onTrackActiveOrder={() => {
+            if (completedOrderId) {
+              navigateTo("track-order", { orderId: completedOrderId });
+            } else if (trackingOrderId) {
+              navigateTo("track-order", { orderId: trackingOrderId });
+            } else {
+              alert("No active delivery in transit right now. Opening your past orders.");
+              goAccountPage("orders");
+            }
+          }}
+          onOpenPolicy={(tab) => {
+            setPolicyModalTab(tab);
+            setPolicyModalOpen(true);
+          }}
+          onOpenPartnerPortal={(type) => {
+            setPartnerPortalType(type);
+            setPartnerPortalOpen(true);
+          }}
+        />
       </main>
 
       {view !== "cart" &&
