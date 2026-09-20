@@ -6,14 +6,13 @@ import {
   type ComboCategory,
   type ComboProduct,
 } from "@/data/combosData";
-import CartIcon from "./CartIcon";
 
 type ComboOffersPageProps = {
   cartItems: CartItem[];
   onAdd: (item: Omit<CartItem, "qty">, event?: React.MouseEvent) => void;
   onRemove: (name: string) => void;
   onBack: () => void;
-  onCartClick: () => void;
+  onCartClick?: () => void;
   onSelectShop?: (shopName: string) => void;
 };
 
@@ -21,8 +20,8 @@ export default function ComboOffersPage({
   cartItems,
   onAdd,
   onRemove,
-  onBack,
-  onCartClick,
+  onBack: _onBack,
+  onCartClick: _onCartClick,
   onSelectShop,
 }: ComboOffersPageProps) {
   const [selectedCategory, setSelectedCategory] = useState<ComboCategory>("All Combos");
@@ -74,90 +73,36 @@ export default function ComboOffersPage({
 
   return (
     <div className="w-full min-h-[85vh] animate-fade-in pb-16">
-      {/* ─── 1. MOBILE-FRIENDLY COMPACT TOP BAR ─── */}
-      <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4 bg-white/80 backdrop-blur-md rounded-2xl p-2.5 sm:p-3 border border-[#E8DFFF] shadow-xs">
-        <div className="flex items-center gap-2.5">
-          <div>
-            <h1 className="font-display font-black text-sm sm:text-base text-[#171329] leading-tight flex items-center gap-1.5">
+      {/* ─── 1. TOP BAR (Without duplicate cart button) ─── */}
+      <div className="flex items-center justify-between gap-3 mb-2.5 sm:mb-3 bg-white/90 backdrop-blur-md rounded-2xl p-2.5 sm:p-3 border border-[#E8DFFF] shadow-xs">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#EDE9FE] to-[#F5F3FF] border border-[#DDD6FE] text-[#6C2BD9] flex items-center justify-center text-base sm:text-lg flex-shrink-0 shadow-2xs">
+            🧺
+          </div>
+          <div className="min-w-0">
+            <h1 className="font-display font-black text-xs sm:text-sm md:text-base text-[#171329] leading-tight flex items-center gap-1.5 truncate">
               <span>Combo Offers</span>
-              <span className="text-[10px] sm:text-xs bg-[#6C2BD9] text-white font-bold px-2 py-0.5 rounded-full shadow-2xs">
+              <span className="text-[9px] sm:text-[10px] bg-[#6C2BD9] text-white font-extrabold px-2 py-0.5 rounded-full shadow-2xs flex-shrink-0">
                 Special Bundles
               </span>
             </h1>
-            <p className="text-[10px] sm:text-[11px] text-[#6B6580]">
-              Save more with everyday grocery bundles
+            <p className="text-[9.5px] sm:text-[11px] text-[#6B6580] truncate mt-0.5">
+              Save more with everyday grocery bundles ({filteredCombos.length} available)
             </p>
           </div>
         </div>
-
-        {/* Right Cart Pill */}
-        <button
-          type="button"
-          onClick={onCartClick}
-          className="relative flex items-center gap-1.5 bg-[#6C2BD9] hover:bg-[#5B21B6] text-white px-3 py-1.5 rounded-xl font-bold text-xs shadow-xs transition-transform active:scale-95 cursor-pointer flex-shrink-0"
-          title="View cart"
-        >
-          <CartIcon className="w-4 h-4 text-white" />
-          <span className="hidden sm:inline">Cart</span>
-          {totalCartCount > 0 && (
-            <span className="bg-white text-[#6C2BD9] text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center leading-none">
-              {totalCartCount}
-            </span>
-          )}
-        </button>
       </div>
 
-      {/* ─── 2. HERO POSTER BANNER ─── */}
-      <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#FFF4E5] via-[#FFF9F0] to-[#FDE8D0] border border-[#FDE68A] p-3.5 sm:p-5 mb-4 relative overflow-hidden shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="z-10 max-w-full sm:max-w-[62%] text-left">
-          <div className="inline-flex items-center gap-1.5 bg-[#9A3412]/10 text-[#9A3412] font-black text-[9px] sm:text-[10.5px] px-2.5 py-0.5 rounded-full mb-1.5 border border-[#9A3412]/20">
-            <span>⚡ LIMITED TIME VALUE PACKS</span>
-          </div>
-          <h2 className="font-display font-black text-[#5C1D06] text-base sm:text-xl md:text-2xl leading-tight">
-            Save More with Combo Offers
-          </h2>
-          <p className="text-[11px] sm:text-[13px] text-[#9A3412] mt-1 mb-3 leading-relaxed">
-            Get more, pay less. Enjoy handpicked bundles of atta, dairy, oil, vegetables, and tea-time snacks delivered fresh in 15–25 minutes.
-          </p>
-
-          <div className="flex items-center gap-3 text-[10px] sm:text-xs text-[#7C2D12] font-bold">
-            <span className="flex items-center gap-1">
-              <span className="text-emerald-600">✓</span> Free doorstep delivery
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="text-emerald-600">✓</span> 100% Genuine brands
-            </span>
-          </div>
-        </div>
-
-        {/* Hero Visual Right */}
-        <div className="relative flex items-center justify-center flex-shrink-0 w-full sm:w-auto">
-          {/* Starburst Badge */}
-          <div className="absolute -top-2 -left-2 sm:-top-3 sm:-left-3 z-20 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#EF4444] text-white flex flex-col items-center justify-center text-center font-black shadow-md border-2 border-dashed border-white animate-bounce-subtle">
-            <span className="text-[7px] leading-tight">UP TO</span>
-            <span className="text-[11px] sm:text-[13px] leading-none">30%</span>
-            <span className="text-[7px] leading-tight">OFF</span>
-          </div>
-          <div className="w-48 sm:w-56 h-32 sm:h-36 rounded-2xl overflow-hidden shadow-md bg-white border border-[#FDE68A]/60 p-1 flex items-center justify-center">
-            <img
-              src="/images/combo-basket.jpg"
-              alt="Combo Offers"
-              className="w-full h-full object-cover rounded-xl"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* ─── 3. SEARCH & CATEGORY FILTER TABS ─── */}
-      <div className="space-y-2.5 mb-4">
+      {/* ─── 2. SEARCH & CATEGORY FILTER TABS (PLACED ON TOP) ─── */}
+      <div className="space-y-2 mb-3">
         {/* Quick Search */}
-        <div className="relative w-full max-w-md">
+        <div className="relative w-full">
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search combo packages, atta, oil, tea..."
-            className="w-full bg-white border border-[#E8DFFF] focus:border-[#6C2BD9] rounded-xl pl-9 pr-8 py-2 text-xs sm:text-sm text-[#171329] placeholder:text-[#8E88A8] outline-none shadow-2xs transition-all"
+            className="w-full bg-white border border-[#E8DFFF] focus:border-[#6C2BD9] focus:ring-2 focus:ring-[#6C2BD9]/15 rounded-xl pl-9 pr-8 py-2 text-xs text-[#171329] placeholder:text-[#8E88A8] outline-none shadow-2xs transition-all"
           />
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8E88A8] text-xs">
             🔍
@@ -166,7 +111,7 @@ export default function ComboOffersPage({
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs font-bold w-5 h-5 flex items-center justify-center"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs font-bold w-5 h-5 flex items-center justify-center cursor-pointer"
             >
               ✕
             </button>
@@ -175,7 +120,7 @@ export default function ComboOffersPage({
 
         {/* Categories Bar */}
         <div
-          className="flex gap-1.5 sm:gap-2 overflow-x-auto pb-1 -mx-1 px-1 scroll-smooth"
+          className="flex gap-1.5 sm:gap-2 overflow-x-auto pb-1 -mx-0.5 px-0.5 scroll-smooth"
           style={{ scrollbarWidth: "none" }}
         >
           {COMBO_CATEGORIES.map((cat) => {
@@ -185,9 +130,9 @@ export default function ComboOffersPage({
                 key={cat.label}
                 type="button"
                 onClick={() => setSelectedCategory(cat.label)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-xs whitespace-nowrap transition-all cursor-pointer flex-shrink-0 active:scale-95 shadow-2xs ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-extrabold text-[11px] sm:text-xs whitespace-nowrap transition-all cursor-pointer flex-shrink-0 active:scale-95 shadow-2xs ${
                   isActive
-                    ? "bg-[#6C2BD9] text-white shadow-sm shadow-[#6C2BD9]/20"
+                    ? "bg-gradient-to-r from-[#5B21F5] to-[#7C3AED] text-white shadow-xs"
                     : "bg-white hover:bg-[#F3EDFF] text-[#6B6580] hover:text-[#6C2BD9] border border-[#E8DFFF]"
                 }`}
               >
@@ -196,6 +141,45 @@ export default function ComboOffersPage({
               </button>
             );
           })}
+        </div>
+      </div>
+
+      {/* ─── 3. COMPACT HERO PROMO BANNER ─── */}
+      <div className="rounded-2xl bg-gradient-to-r from-[#FFF4E5] via-[#FFF9F0] to-[#FDE8D0] border border-[#FDE68A] p-3 sm:p-4 mb-3.5 relative overflow-hidden shadow-2xs flex items-center justify-between gap-3">
+        <div className="z-10 min-w-0 flex-1">
+          <div className="inline-flex items-center gap-1 bg-[#9A3412]/10 text-[#9A3412] font-black text-[8.5px] sm:text-[9.5px] px-2 py-0.5 rounded-full mb-1 border border-[#9A3412]/20">
+            <span>⚡ LIMITED TIME VALUE PACKS</span>
+          </div>
+          <h2 className="font-display font-black text-[#5C1D06] text-sm sm:text-lg md:text-xl leading-tight">
+            Save More with Combo Offers
+          </h2>
+          <p className="text-[10px] sm:text-xs text-[#9A3412] mt-0.5 mb-1.5 leading-snug line-clamp-2">
+            Handpicked grocery bundles of atta, dairy, oil & snacks delivered in 15–25 mins.
+          </p>
+          <div className="flex items-center gap-2.5 text-[9.5px] sm:text-[10.5px] text-[#7C2D12] font-extrabold">
+            <span className="flex items-center gap-0.5">
+              <span className="text-emerald-600">✓</span> Free delivery
+            </span>
+            <span className="flex items-center gap-0.5">
+              <span className="text-emerald-600">✓</span> 100% Genuine
+            </span>
+          </div>
+        </div>
+
+        {/* Hero Visual Right: Compact Image with Starburst */}
+        <div className="relative flex-shrink-0">
+          <div className="absolute -top-1 -left-1 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#EF4444] text-white flex flex-col items-center justify-center text-center font-black shadow-md border border-white">
+            <span className="text-[6px] sm:text-[7px] leading-tight">UP TO</span>
+            <span className="text-[9px] sm:text-[11px] leading-none">30%</span>
+            <span className="text-[6px] sm:text-[7px] leading-tight">OFF</span>
+          </div>
+          <div className="w-20 h-20 sm:w-28 sm:h-24 rounded-xl overflow-hidden shadow-xs bg-white border border-[#FDE68A] p-0.5">
+            <img
+              src="/images/combo-basket.jpg"
+              alt="Combo Offers"
+              className="w-full h-full object-cover rounded-lg"
+            />
+          </div>
         </div>
       </div>
 
