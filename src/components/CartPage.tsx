@@ -147,9 +147,9 @@ export default function CartPage({
     loadAddresses();
   }, [user]);
 
-  // Future GPS proximity matching on Cart open
+  // GPS proximity matching on Cart open (lightweight, non-blocking)
   useEffect(() => {
-    if (!navigator.geolocation || !user?.id || addresses.length === 0) return;
+    if (!navigator.geolocation || !user?.id || addresses.length === 0 || activeAddress) return;
 
     navigator.geolocation.getCurrentPosition(
       (pos) => {
@@ -161,9 +161,9 @@ export default function CartPage({
         }
       },
       () => {},
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+      { enableHighAccuracy: false, timeout: 3000, maximumAge: 60000 }
     );
-  }, [addresses, user]);
+  }, [addresses, user, activeAddress, onSelectAddress]);
 
   // Calculations
   const { itemTotal, totalQty, savings } = useMemo(() => {

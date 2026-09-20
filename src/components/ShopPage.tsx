@@ -1479,7 +1479,7 @@ export default function ShopPage({
               return (
                 <div
                   key={p.name}
-                  className="bg-white rounded-2xl border border-[#E8DFFF] hover:border-[#6C2BD9]/40 p-2 sm:p-2.5 flex items-center gap-2.5 shadow-2xs hover-lift transition-all"
+                  className="bg-white rounded-2xl border border-[#E8DFFF] hover:border-[#6C2BD9]/40 p-2 sm:p-2.5 flex items-center justify-between gap-2.5 shadow-2xs hover-lift transition-all relative"
                 >
                   {/* Left: Product Image */}
                   <div className="relative w-18 h-18 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-[#FBFBFE] flex-shrink-0 flex items-center justify-center border border-gray-100/70">
@@ -1496,43 +1496,44 @@ export default function ShopPage({
                     />
                   </div>
 
-                  {/* Right: Info + Circular Add Button */}
-                  <div className="flex-1 min-w-0 flex flex-col justify-between h-18 sm:h-20 py-0.5">
-                    <div>
-                      <div className="flex items-start justify-between gap-1">
-                        <h4 className="font-display font-extrabold text-[#171329] text-[11px] sm:text-xs leading-tight truncate">
-                          {p.name}
-                        </h4>
-                        <button
-                          type="button"
-                          onClick={(e) => toggleFav(p.name, e)}
-                          className="text-gray-400 hover:text-red-500 text-xs flex-shrink-0 cursor-pointer transition-colors"
-                          title="Add to wishlist"
-                        >
-                          {isFav ? "❤️" : "♡"}
-                        </button>
-                      </div>
+                  {/* Middle: Product Info */}
+                  <div className="flex-1 min-w-0 pr-1 flex flex-col justify-center">
+                    <h4 className="font-display font-extrabold text-[#171329] text-[11.5px] sm:text-xs leading-tight truncate">
+                      {p.name}
+                    </h4>
 
-                      {/* Subtitle / Quantity */}
-                      <p className="text-[9px] sm:text-[9.5px] text-[#6B6580] mt-0.5 truncate">
-                        {p.qty || "Fresh stock"}
-                      </p>
+                    {/* Subtitle / Quantity */}
+                    <p className="text-[9.5px] sm:text-[10px] text-[#6B6580] mt-0.5 truncate">
+                      {p.qty || "Fresh stock"}
+                    </p>
 
-                      {/* Price */}
-                      <div className="flex items-baseline gap-1 mt-0.5">
-                        <span className="text-xs sm:text-[13px] font-black text-[#171329]">
-                          ₹{p.price}
+                    {/* Price */}
+                    <div className="flex items-baseline gap-1 mt-1">
+                      <span className="text-xs sm:text-[13px] font-black text-[#171329]">
+                        ₹{p.price}
+                      </span>
+                      {p.old && (
+                        <span className="text-[8.5px] sm:text-[9.5px] text-gray-400 line-through font-medium">
+                          {p.old}
                         </span>
-                        {p.old && (
-                          <span className="text-[8.5px] sm:text-[9.5px] text-gray-400 line-through font-medium">
-                            {p.old}
-                          </span>
-                        )}
-                      </div>
+                      )}
                     </div>
+                  </div>
 
-                    {/* Circular Add Button / Stepper (Matching Screenshot) */}
-                    <div className="self-end mt-1">
+                  {/* Right: Wishlist (top) + Add/Stepper in Middle-Right (vertically centered) */}
+                  <div className="flex flex-col items-end justify-between h-18 sm:h-20 py-0.5 flex-shrink-0">
+                    {/* Top right: Wishlist icon */}
+                    <button
+                      type="button"
+                      onClick={(e) => toggleFav(p.name, e)}
+                      className="text-gray-400 hover:text-red-500 text-xs flex-shrink-0 cursor-pointer transition-colors"
+                      title="Add to wishlist"
+                    >
+                      {isFav ? "❤️" : "♡"}
+                    </button>
+
+                    {/* Middle Right: + Add Button or Stepper */}
+                    <div className="my-auto">
                       {qty === 0 ? (
                         <button
                           type="button"
@@ -1548,21 +1549,22 @@ export default function ShopPage({
                               e
                             )
                           }
-                          className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#EDE9FE] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white flex items-center justify-center text-sm sm:text-base font-bold transition-all shadow-2xs cursor-pointer active:scale-90"
+                          className="px-2.5 sm:px-3 py-1 rounded-xl bg-[#EDE9FE] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#D8C5FF] hover:border-[#6C2BD9] flex items-center justify-center gap-1 text-[11px] sm:text-xs font-black transition-all shadow-2xs cursor-pointer active:scale-95"
                           title="Add to cart"
                         >
-                          +
+                          <span className="text-xs leading-none">+</span>
+                          <span className="leading-none">Add</span>
                         </button>
                       ) : (
-                        <div className="flex items-center gap-1.5 bg-[#6C2BD9] text-white rounded-full px-2 py-0.5 shadow-2xs text-[10.5px] font-bold">
+                        <div className="flex items-center gap-1.5 bg-[#6C2BD9] text-white rounded-xl px-2 py-1 shadow-2xs text-[11px] font-bold">
                           <button
                             type="button"
                             onClick={() => onRemove(p.name)}
-                            className="hover:opacity-80 px-0.5 cursor-pointer"
+                            className="hover:opacity-80 px-1 cursor-pointer font-bold"
                           >
                             −
                           </button>
-                          <span>{qty}</span>
+                          <span className="px-0.5">{qty}</span>
                           <button
                             type="button"
                             onClick={(e) =>
@@ -1577,13 +1579,16 @@ export default function ShopPage({
                                 e
                               )
                             }
-                            className="hover:opacity-80 px-0.5 cursor-pointer"
+                            className="hover:opacity-80 px-1 cursor-pointer font-bold"
                           >
                             +
                           </button>
                         </div>
                       )}
                     </div>
+
+                    {/* Spacer for bottom balance */}
+                    <div className="w-1 h-2 pointer-events-none" />
                   </div>
                 </div>
               );

@@ -1,9 +1,10 @@
-import { useRef, useEffect, useState } from "react";
+import { useRef } from "react";
 import logoImg from "@/imports/mohallashop.jpg";
 import type { AccountSection, User, View } from "@/types";
 import HeaderLocation from "@/components/HeaderLocation";
 import HeaderSearchBar from "@/components/HeaderSearchBar";
 import HeaderActions from "@/components/HeaderActions";
+import useScrollDirection from "@/hooks/useScrollDirection";
 
 const LOGO_STYLE: React.CSSProperties = {
   filter: "hue-rotate(148deg) saturate(1.2)",
@@ -54,38 +55,7 @@ export default function Header({
   className,
 }: HeaderProps & { addressTag?: string }) {
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const [mobileSearchVisible, setMobileSearchVisible] = useState(true);
-  const lastScrollYRef = useRef(0);
-
-  useEffect(() => {
-    let ticking = false;
-
-    const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          const currentY = window.scrollY || document.documentElement.scrollTop;
-          const diff = currentY - lastScrollYRef.current;
-
-          if (currentY <= 20) {
-            setMobileSearchVisible(true);
-          } else if (diff > 5 && currentY > 30) {
-            // Scrolling down -> hide search bar, top bar (logo, location, cart, avatar) stays pinned
-            setMobileSearchVisible(false);
-          } else if (diff < -3) {
-            // Scrolling up slightly -> immediately show search bar
-            setMobileSearchVisible(true);
-          }
-
-          lastScrollYRef.current = currentY;
-          ticking = false;
-        });
-        ticking = true;
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  const mobileSearchVisible = useScrollDirection(28, 14);
 
   const getAddressTagMeta = (rawTag?: string) => {
     const t = (rawTag || "Home").trim();

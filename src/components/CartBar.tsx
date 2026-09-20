@@ -26,7 +26,7 @@ export default function CartBar({
   onUpdateQty: _onUpdateQty,
   isMobile: _isMobileProp,
 }: Props) {
-  const isNavVisible = useScrollDirection(18);
+  const isNavVisible = useScrollDirection(24, 12);
   const [isBumping, setIsBumping] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const prevTotalItemsRef = useRef(totalItems);

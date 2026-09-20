@@ -2631,14 +2631,16 @@ export default function App() {
     });
   }, [user]);
 
-  // When opening cart: re-verify with database to ensure zero stale items
+  // When opening cart: re-verify with database for logged-in users only in background
   useEffect(() => {
-    if (view === "cart") {
-      apiFetchCart(user?.id || null).then((dbCart) => {
-        setCartItems(dbCart || []);
-      });
+    if (view === "cart" && user?.id) {
+      apiFetchCart(user.id).then((dbCart) => {
+        if (dbCart && Array.isArray(dbCart) && dbCart.length > 0) {
+          setCartItems(dbCart);
+        }
+      }).catch(() => {});
     }
-  }, [view, user]);
+  }, [view, user?.id]);
 
   // Guard: if navigating to payment with empty cart, redirect to cart
   useEffect(() => {

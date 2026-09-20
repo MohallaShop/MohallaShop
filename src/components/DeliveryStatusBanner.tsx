@@ -118,7 +118,7 @@ export default function DeliveryStatusBanner({
             e.stopPropagation();
             onClose();
           }}
-          className="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 z-20 w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-[#FAF5FF] hover:bg-white border border-[#E8DFFF] flex items-center justify-center text-[#6B6580] hover:text-[#171329] transition-all cursor-pointer shadow-2xs active:scale-95"
+          className="absolute top-2 right-2 sm:top-3 sm:right-3 z-20 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#FAF5FF]/90 hover:bg-white border border-[#E8DFFF] flex items-center justify-center text-[#6B6580] hover:text-[#171329] transition-all cursor-pointer shadow-2xs active:scale-90"
           title="Deselect shop"
           aria-label="Close shop card"
         >
@@ -129,7 +129,7 @@ export default function DeliveryStatusBanner({
             strokeWidth={2.4}
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="w-3 h-3 sm:w-3.5 sm:h-3.5"
+            className="w-2.5 h-2.5 sm:w-3 sm:h-3"
           >
             <line x1="18" y1="6" x2="6" y2="18" />
             <line x1="6" y1="6" x2="18" y2="18" />
@@ -137,57 +137,22 @@ export default function DeliveryStatusBanner({
         </button>
       )}
 
-      {/* MOBILE COMPACT VIEW (< 640px): 1:1 Match with Reference Screenshot */}
-      <div className="flex sm:hidden items-center gap-2.5 pr-7">
-        {/* Dynamic Shop Image/Icon Squircle */}
-        <div className="w-10 h-10 rounded-xl bg-[#FAF5FF] border border-[#E8DFFF] overflow-hidden flex items-center justify-center flex-shrink-0 shadow-2xs">
-          {!imageFailed && rawImage ? (
-            <img
-              src={rawImage}
-              alt={shop.name}
-              onError={() => setImageFailed(true)}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div className="flex items-center justify-center text-lg">
-              🏪
-            </div>
-          )}
-        </div>
-
-        {/* Shop Name & Subtitle */}
-        <div className="min-w-0 flex-1 text-left">
-          <div className="flex items-center gap-1.5">
-            <h2 className="font-display font-extrabold text-[13px] text-[#171329] tracking-tight truncate leading-tight group-hover:text-[#6C2BD9] transition-colors">
-              {shop.name}
-            </h2>
-          </div>
-          <div className="flex items-center gap-1 text-[10.5px] text-[#6B6580] truncate mt-0.5">
-            <span className="text-[#EF4444] text-[10px] leading-none">📍</span>
-            <span>{distance} · {locationArea}</span>
-            <span className="text-[#D8D0E8] font-light">•</span>
-            <span className="text-amber-500 text-[10px] leading-none">⚡</span>
-            <span className="text-[#16A34A] font-extrabold">{deliveryTime}</span>
-          </div>
-        </div>
-      </div>
-
-      {/* DESKTOP & TABLET VIEW (>= 640px): Full Rich Option 8 Layout */}
-      <div className="hidden sm:flex flex-row items-center justify-between gap-4 pr-14 md:pr-16">
-        <div className="flex items-center gap-4 min-w-0 flex-1">
-          {/* Dynamic Shop Profile Image */}
+      {/* COMPACT RESPONSIVE OPTION 8 LAYOUT (<640px Mobile & >=640px Desktop) */}
+      <div className="flex items-center justify-between gap-2.5 sm:gap-3.5 pr-6 sm:pr-8">
+        <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
+          {/* Shop Avatar */}
           <div className="relative flex-shrink-0">
             {!imageFailed && rawImage ? (
               <img
                 src={rawImage}
                 alt={shop.name}
                 onError={() => setImageFailed(true)}
-                className="w-16 h-16 md:w-20 md:h-20 rounded-2xl object-cover border-3 border-white shadow-md ring-1 ring-[#E8DFFF] transition-transform duration-300 group-hover:scale-[1.03]"
+                className="w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl object-cover border-2 border-white shadow-xs ring-1 ring-[#E8DFFF] transition-transform duration-200 group-hover:scale-[1.03]"
               />
             ) : (
-              <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl border-3 border-white shadow-md ring-1 ring-[#E8DFFF] bg-gradient-to-br from-[#E9DFFF] via-[#FAF7FF] to-[#D8C9FF] flex flex-col items-center justify-center text-[#6C2BD9] flex-shrink-0">
-                <span className="text-xl md:text-2xl">🏪</span>
-                <span className="text-[9px] font-black text-[#6C2BD9] uppercase tracking-wider">
+              <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl border-2 border-white shadow-xs ring-1 ring-[#E8DFFF] bg-gradient-to-br from-[#E9DFFF] via-[#FAF7FF] to-[#D8C9FF] flex flex-col items-center justify-center text-[#6C2BD9] flex-shrink-0">
+                <span className="text-base sm:text-xl">🏪</span>
+                <span className="text-[7.5px] sm:text-[8.5px] font-black text-[#6C2BD9] uppercase tracking-wider">
                   Store
                 </span>
               </div>
@@ -195,20 +160,20 @@ export default function DeliveryStatusBanner({
           </div>
 
           {/* Shop Details Column */}
-          <div className="min-w-0 flex-1 space-y-1 md:space-y-1.5 text-left">
+          <div className="min-w-0 flex-1 space-y-0.5 sm:space-y-1 text-left">
             {/* Shop Name */}
-            <h2 className="font-display font-black text-base md:text-lg text-[#171329] tracking-tight truncate leading-tight group-hover:text-[#6C2BD9] transition-colors">
+            <h2 className="font-display font-black text-[13px] sm:text-base text-[#171329] tracking-tight truncate leading-tight group-hover:text-[#6C2BD9] transition-colors">
               {shop.name}
             </h2>
 
             {/* Rating & Contact Number */}
-            <div className="flex items-center gap-2 text-xs md:text-[13px] flex-wrap">
-              <div className="flex items-center gap-1">
-                <span className="text-amber-500 text-sm leading-none">⭐</span>
+            <div className="flex items-center gap-1.5 text-[10.5px] sm:text-xs flex-wrap leading-tight">
+              <div className="flex items-center gap-0.5">
+                <span className="text-amber-500 text-[11px] leading-none">⭐</span>
                 <span className="font-black text-[#171329] leading-none">
                   {shop.rating || "4.8"}
                 </span>
-                <span className="text-[#6B6580] text-xs font-medium leading-none">
+                <span className="text-[#6B6580] text-[9.5px] sm:text-[10.5px] font-medium leading-none">
                   ({reviewCount})
                 </span>
               </div>
@@ -219,14 +184,14 @@ export default function DeliveryStatusBanner({
                 <svg
                   viewBox="0 0 24 24"
                   fill="currentColor"
-                  className="w-3.5 h-3.5 text-[#16A34A] flex-shrink-0"
+                  className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#16A34A] flex-shrink-0"
                 >
                   <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1.02l-2.2 2.2z" />
                 </svg>
                 <a
                   href={`tel:${displayPhone}`}
                   onClick={(e) => e.stopPropagation()}
-                  className="font-semibold text-xs md:text-[13px] text-[#373052] hover:text-[#16A34A] transition-colors"
+                  className="font-semibold text-[10.5px] sm:text-xs text-[#373052] hover:text-[#16A34A] transition-colors truncate"
                   title="Call Shop"
                 >
                   {displayPhone}
@@ -235,9 +200,9 @@ export default function DeliveryStatusBanner({
             </div>
 
             {/* Location & Delivery Time */}
-            <div className="flex items-center gap-2 text-xs text-[#4B4366] flex-wrap">
-              <div className="flex items-center gap-1">
-                <span className="text-[#EF4444] text-xs leading-none">📍</span>
+            <div className="flex items-center gap-1.5 text-[10px] sm:text-xs text-[#4B4366] flex-wrap leading-tight">
+              <div className="flex items-center gap-0.5">
+                <span className="text-[#EF4444] text-[10px] leading-none">📍</span>
                 <span className="font-semibold">
                   {distance} · {locationArea}
                 </span>
@@ -245,22 +210,22 @@ export default function DeliveryStatusBanner({
 
               <span className="text-[#D8D0E8] font-light leading-none">|</span>
 
-              <div className="flex items-center gap-1 font-bold">
-                <span className="text-amber-500 text-xs leading-none">⚡</span>
-                <span className="text-[#059669] font-black text-xs md:text-sm leading-none">
+              <div className="flex items-center gap-0.5 font-bold">
+                <span className="text-amber-500 text-[10px] leading-none">⚡</span>
+                <span className="text-[#059669] font-black text-[10.5px] sm:text-xs leading-none">
                   {deliveryTime}
                 </span>
               </div>
             </div>
 
-            {/* Category Tag Pills */}
-            <div className="flex items-center gap-1.5 md:gap-2 pt-0.5 flex-wrap">
+            {/* Category Tag Pills (Compact inline) */}
+            <div className="flex items-center gap-1 sm:gap-1.5 pt-0.5 flex-wrap">
               {tags.map((tag, idx) => (
                 <span
                   key={idx}
-                  className="inline-flex items-center gap-1 px-2.5 md:px-3 py-0.5 md:py-1 rounded-full bg-white/90 border border-[#E4DCF9] shadow-2xs text-[10px] md:text-[11.5px] font-bold text-[#171329] leading-tight"
+                  className="inline-flex items-center gap-0.5 px-2 py-0.2 sm:px-2.5 sm:py-0.5 rounded-full bg-white/90 border border-[#E4DCF9] shadow-2xs text-[9px] sm:text-[10px] font-bold text-[#171329] leading-tight"
                 >
-                  <span className="text-xs leading-none">{tag.icon}</span>
+                  <span className="text-[9.5px] sm:text-[11px] leading-none">{tag.icon}</span>
                   <span>{tag.label}</span>
                 </span>
               ))}
@@ -275,7 +240,7 @@ export default function DeliveryStatusBanner({
             e.stopPropagation();
             handleCardClick();
           }}
-          className="w-10 h-10 md:w-11 md:h-11 rounded-full bg-[#F3EDFF] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E0D4FC] flex items-center justify-center cursor-pointer transition-all duration-200 shadow-xs hover:scale-105 active:scale-95 group/arrow flex-shrink-0"
+          className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#F3EDFF] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E0D4FC] flex items-center justify-center cursor-pointer transition-all duration-150 shadow-2xs hover:scale-105 active:scale-95 group/arrow flex-shrink-0"
           title={`Visit ${shop.name}`}
           aria-label={`Open ${shop.name} details`}
         >
@@ -286,7 +251,7 @@ export default function DeliveryStatusBanner({
             strokeWidth={2.8}
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="w-4 h-4 md:w-5 md:h-5 transition-transform group-hover/arrow:translate-x-0.5"
+            className="w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform group-hover/arrow:translate-x-0.5"
           >
             <polyline points="9 18 15 12 9 6" />
           </svg>
