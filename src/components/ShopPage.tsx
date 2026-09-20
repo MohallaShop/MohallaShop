@@ -1210,11 +1210,21 @@ export default function ShopPage({
       {/* 2. TOP DEALS & BESTSELLERS (2 ROWS, 4 PRODUCTS ON SCREEN RESPONSIVE) */}
       {/* ==================================================================== */}
       {activeTab === "All" && activePill === "All" && !searchQuery && bestsellers.length > 0 && (
-        <section className="space-y-2.5">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
-              Top Deals & Bestsellers
-            </h2>
+        <section className="bg-white rounded-2xl sm:rounded-3xl border border-[#E8DFFF] p-2.5 sm:p-3.5 shadow-2xs">
+          <div className="flex items-center justify-between mb-2 sm:mb-2.5 pb-2 border-b border-gray-100">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center text-xs shadow-2xs">
+                🔥
+              </div>
+              <div>
+                <h2 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
+                  Top Deals & Bestsellers
+                </h2>
+                <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
+                  Top picks from this store
+                </p>
+              </div>
+            </div>
             <button
               type="button"
               onClick={() => {
@@ -1229,7 +1239,7 @@ export default function ShopPage({
 
           {/* 2 Rows, 4 products visible on mobile (2 cols x 2 rows), responsive swipeable */}
           <div
-            className="grid grid-rows-2 grid-flow-col auto-cols-[calc(50vw-20px)] sm:auto-cols-[calc(33.333vw-24px)] md:auto-cols-[220px] lg:auto-cols-[240px] overflow-x-auto gap-2 sm:gap-3 pb-2 -mx-0.5 px-0.5 scroll-smooth"
+            className="grid grid-rows-2 grid-flow-col auto-cols-[calc(50vw-28px)] sm:auto-cols-[calc(33.333vw-30px)] md:auto-cols-[210px] lg:auto-cols-[230px] overflow-x-auto gap-2 sm:gap-2.5 pb-1 -mx-0.5 px-0.5 scroll-smooth"
             style={{ scrollbarWidth: "none" }}
           >
             {bestsellers.map((p, idx) => {
