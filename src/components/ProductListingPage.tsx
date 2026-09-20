@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from "react";
 import type { CartItem, Shop } from "@/types";
 import { ALL_SEARCH_PRODUCTS, DEALS_DATA, SHOPS } from "@/data/mockData";
+import { getProductTheme } from "@/lib/productThemes";
 import CartIcon from "./CartIcon";
 
 type ProductListingPageProps = {
@@ -260,13 +261,13 @@ export default function ProductListingPage({
       <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4 bg-white/80 backdrop-blur-md rounded-2xl p-2.5 sm:p-3 border border-[#E8DFFF] shadow-xs">
         <div className="flex items-center gap-2.5">
           <div>
-            <h1 className="font-display font-black text-sm sm:text-base text-[#171329] leading-tight flex items-center gap-1.5">
+            <h1 className="font-display font-black text-[12px] sm:text-[13.5px] md:text-base text-[#171329] leading-tight flex items-center gap-1.5">
               <span>{title}</span>
-              <span className="text-[10px] sm:text-xs bg-[#6C2BD9] text-white font-bold px-2 py-0.5 rounded-full shadow-2xs">
+              <span className="text-[9px] sm:text-[10px] bg-[#6C2BD9] text-white font-black px-2 py-0.5 rounded-full shadow-2xs">
                 {filteredProducts.length} items
               </span>
             </h1>
-            <p className="text-[10px] sm:text-[11px] text-[#6B6580]">
+            <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580]">
               {subtitle}
             </p>
           </div>
@@ -406,15 +407,16 @@ export default function ProductListingPage({
           {filteredProducts.map((p, idx) => {
             const qty = getQty(p.name);
             const isFav = wishlist.includes(p.name);
+            const theme = getProductTheme(p.name, p.category);
 
             return (
               <div
                 key={`${p.name}-${idx}`}
-                className="bg-white rounded-2xl border border-[#E8DFFF] hover:border-[#6C2BD9]/40 p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs hover-lift transition-all group"
+                className={`${theme.cardBg} rounded-2xl border ${theme.border} hover:border-[#6C2BD9]/50 p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs hover-lift transition-all group`}
               >
                 <div>
                   {/* Image Container with Badges */}
-                  <div className="relative rounded-xl overflow-hidden aspect-square bg-[#FBFBFE] mb-1.5 border border-gray-100">
+                  <div className={`relative rounded-xl overflow-hidden aspect-square ${theme.bg} mb-1.5 border border-black/5`}>
                     <img
                       src={p.img || "/images/combo-basket.jpg"}
                       alt={p.name}

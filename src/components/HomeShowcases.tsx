@@ -1,5 +1,6 @@
 import React, { useState, useRef } from "react";
 import type { CartItem, Shop } from "@/types";
+import { getProductTheme } from "@/lib/productThemes";
 import AddToCartButton from "./AddToCartButton";
 import ShopInfoPill from "./ShopInfoPill";
 
@@ -1406,19 +1407,20 @@ export default function HomeShowcases({
   ) => {
     const qty = getQty(item.name);
     const isFav = favorites.includes(item.name);
+    const theme = getProductTheme(item.name);
 
     return (
       <div
         key={itemKey !== undefined ? itemKey : item.name}
         className={
           isGrid
-            ? `${isExtraDesktopOnly ? "hidden sm:flex" : "flex"} w-full flex-col justify-between bg-white hover:bg-[#FAF9FE] rounded-xl sm:rounded-2xl border border-[#E8DFFF] hover:border-[#6C2BD9]/40 p-1.5 sm:p-2 md:p-2.5 hover-lift shadow-2xs group transition-all`
-            : "w-[128px] sm:w-[145px] md:w-[155px] lg:w-[165px] xl:w-[175px] flex-shrink-0 snap-start flex flex-col justify-between bg-white rounded-xl sm:rounded-2xl border border-[#E8DFFF] hover:border-[#6C2BD9]/40 p-1.5 sm:p-2 hover-lift shadow-2xs group transition-all"
+            ? `${isExtraDesktopOnly ? "hidden sm:flex" : "flex"} w-full flex-col justify-between ${theme.cardBg} rounded-xl sm:rounded-2xl border ${theme.border} hover:border-[#6C2BD9]/50 p-1.5 sm:p-2 md:p-2.5 hover-lift shadow-2xs group transition-all`
+            : `w-[128px] sm:w-[145px] md:w-[155px] lg:w-[165px] xl:w-[175px] flex-shrink-0 snap-start flex flex-col justify-between ${theme.cardBg} rounded-xl sm:rounded-2xl border ${theme.border} hover:border-[#6C2BD9]/50 p-1.5 sm:p-2 hover-lift shadow-2xs group transition-all`
         }
       >
         <div>
           {/* Image Container with Badges & Shop Pill Overlay */}
-          <div className="relative rounded-lg sm:rounded-xl overflow-hidden aspect-square bg-[#FBFBFE] mb-1 sm:mb-1.5 border border-gray-100/70">
+          <div className={`relative rounded-lg sm:rounded-xl overflow-hidden aspect-square ${theme.bg} mb-1 sm:mb-1.5 border border-black/5`}>
             {/* Discount Badge */}
             {item.off && (
               <span className="absolute top-1 left-1 z-10 bg-[#6C2BD9] text-white text-[7px] sm:text-[8px] font-black px-1.5 py-0.5 rounded leading-none shadow-xs">
@@ -1503,15 +1505,15 @@ export default function HomeShowcases({
       {/* SECTION HEADER WITH TITLE + DESKTOP ARROWS + SEE ALL */}
       <div className="flex items-center justify-between mb-2 sm:mb-2.5">
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#E9DFFF] text-[#6C2BD9] flex items-center justify-center text-xs sm:text-sm shadow-2xs">
+          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-[#E9DFFF] text-[#6C2BD9] flex items-center justify-center text-xs sm:text-sm shadow-2xs">
             🏪
           </div>
-          <h3 className="font-display font-extrabold text-[#171329] text-xs sm:text-sm md:text-base leading-tight">
+          <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
             {sectionTitle}
           </h3>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           {/* Desktop Left/Right Navigation Arrows */}
           <div className="hidden sm:flex items-center gap-1">
             <button
@@ -1539,7 +1541,7 @@ export default function HomeShowcases({
           <button
             type="button"
             onClick={() => onShopDetail && onShopDetail(shop)}
-            className="text-xs sm:text-sm text-[#6C2BD9] font-extrabold hover:underline cursor-pointer flex items-center gap-0.5"
+            className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
           >
             <span>See all</span>
             <span>→</span>
@@ -1645,16 +1647,16 @@ export default function HomeShowcases({
       {/* 2. BESTSELLERS NEARBY (RESPONSIVE GRID: 3 cols on mobile = 9 items; 6 cols on desktop = 18 items) */}
       <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E8DFFF] p-2.5 sm:p-4 shadow-2xs">
         {/* Header inside the rounded box */}
-        <div className="flex items-center justify-between mb-2.5 sm:mb-3 pb-2 border-b border-gray-100">
+        <div className="flex items-center justify-between mb-2 sm:mb-2.5 pb-2 border-b border-gray-100">
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
+            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
               👑
             </div>
             <div>
-              <h3 className="font-display font-extrabold text-[#171329] text-xs sm:text-sm md:text-base leading-tight">
+              <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
                 Bestsellers Nearby
               </h3>
-              <p className="text-[8.5px] sm:text-[10px] text-[#6B6580] leading-none mt-0.5">
+              <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
                 Most loved products in your area
               </p>
             </div>
@@ -1670,7 +1672,7 @@ export default function HomeShowcases({
                   })
                 : onViewAllDeals?.()
             }
-            className="text-xs sm:text-sm text-[#6C2BD9] font-extrabold hover:underline cursor-pointer flex items-center gap-0.5"
+            className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
           >
             <span>See all</span>
             <span>→</span>
@@ -1692,20 +1694,20 @@ export default function HomeShowcases({
       <div className="bg-[#F0FDF4] border border-[#DCFCE7] rounded-2xl sm:rounded-3xl p-2.5 sm:p-4">
         <div className="flex items-center justify-between mb-2 sm:mb-2.5">
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-emerald-500/20 text-emerald-700 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
+            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-emerald-500/20 text-emerald-700 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
               🍃
             </div>
             <div>
-              <h3 className="font-display font-extrabold text-[#166534] text-xs sm:text-sm md:text-base leading-tight">
+              <h3 className="font-display font-black text-[#166534] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
                 Fresh Vegetables
               </h3>
-              <p className="text-[8.5px] sm:text-[10px] text-[#15803D] leading-none mt-0.5">
+              <p className="text-[8.5px] sm:text-[9.5px] text-[#15803D] leading-none mt-0.5">
                 Direct from Local Farms & Vendors
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             {/* Desktop Left/Right Navigation Arrows */}
             <div className="hidden sm:flex items-center gap-1">
               <button
@@ -1741,7 +1743,7 @@ export default function HomeShowcases({
                     })
                   : onViewAllDeals?.()
               }
-              className="text-xs sm:text-sm text-[#166534] font-extrabold hover:underline cursor-pointer flex items-center gap-0.5"
+              className="text-[10.5px] sm:text-xs text-[#166534] font-black hover:underline cursor-pointer flex items-center gap-0.5"
             >
               <span>See all</span>
               <span>→</span>
@@ -1766,20 +1768,20 @@ export default function HomeShowcases({
       <div className="animate-slide-up">
         <div className="flex items-center justify-between mb-2 sm:mb-2.5">
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-amber-500/15 text-amber-600 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
+            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
               ⚡
             </div>
             <div>
-              <h3 className="font-display font-extrabold text-[#171329] text-xs sm:text-sm md:text-base leading-tight">
+              <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
                 Quick Needs
               </h3>
-              <p className="text-[8.5px] sm:text-[10px] text-[#6B6580] leading-none mt-0.5">
+              <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
                 Everyday essentials, delivered in 15–30 min
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             {/* Desktop Left/Right Navigation Arrows */}
             <div className="hidden sm:flex items-center gap-1">
               <button
@@ -1815,7 +1817,7 @@ export default function HomeShowcases({
                     })
                   : onViewAllDeals?.()
               }
-              className="text-xs sm:text-sm text-[#6C2BD9] font-extrabold hover:underline cursor-pointer flex items-center gap-0.5"
+              className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
             >
               <span>See all</span>
               <span>→</span>
@@ -1840,20 +1842,20 @@ export default function HomeShowcases({
       <div className="animate-slide-up">
         <div className="flex items-center justify-between mb-2 sm:mb-2.5">
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-emerald-500/15 text-emerald-600 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
+            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
               🍃
             </div>
             <div>
-              <h3 className="font-display font-extrabold text-[#171329] text-xs sm:text-sm md:text-base leading-tight">
+              <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
                 Seasonal Picks
               </h3>
-              <p className="text-[8.5px] sm:text-[10px] text-[#6B6580] leading-none mt-0.5">
+              <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
                 Fresh seasonal fruits & harvests
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             {/* Desktop Left/Right Navigation Arrows */}
             <div className="hidden sm:flex items-center gap-1">
               <button
@@ -1889,7 +1891,7 @@ export default function HomeShowcases({
                     })
                   : onViewAllDeals?.()
               }
-              className="text-xs sm:text-sm text-[#6C2BD9] font-extrabold hover:underline cursor-pointer flex items-center gap-0.5"
+              className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
             >
               <span>See all</span>
               <span>→</span>
@@ -1914,20 +1916,20 @@ export default function HomeShowcases({
       <div className="animate-slide-up">
         <div className="flex items-center justify-between mb-2 sm:mb-2.5">
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-orange-500/15 text-orange-600 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
+            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-orange-500/15 text-orange-600 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
               🍟
             </div>
             <div>
-              <h3 className="font-display font-extrabold text-[#171329] text-xs sm:text-sm md:text-base leading-tight">
+              <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
                 Snacks & Munchies
               </h3>
-              <p className="text-[8.5px] sm:text-[10px] text-[#6B6580] leading-none mt-0.5">
+              <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
                 Crispy bites, noodles & tea-time favorites
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             {/* Desktop Left/Right Navigation Arrows */}
             <div className="hidden sm:flex items-center gap-1">
               <button
@@ -1963,7 +1965,7 @@ export default function HomeShowcases({
                     })
                   : onViewAllDeals?.()
               }
-              className="text-xs sm:text-sm text-[#6C2BD9] font-extrabold hover:underline cursor-pointer flex items-center gap-0.5"
+              className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
             >
               <span>See all</span>
               <span>→</span>
@@ -1985,20 +1987,20 @@ export default function HomeShowcases({
       <div className="animate-slide-up">
         <div className="flex items-center justify-between mb-2 sm:mb-2.5">
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-blue-500/15 text-blue-600 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
+            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-blue-500/15 text-blue-600 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
               🥛
             </div>
             <div>
-              <h3 className="font-display font-extrabold text-[#171329] text-xs sm:text-sm md:text-base leading-tight">
+              <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
                 Dairy & Breakfast
               </h3>
-              <p className="text-[8.5px] sm:text-[10px] text-[#6B6580] leading-none mt-0.5">
+              <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
                 Start your morning fresh with milk, bread & eggs
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             {/* Desktop Left/Right Navigation Arrows */}
             <div className="hidden sm:flex items-center gap-1">
               <button
@@ -2034,7 +2036,7 @@ export default function HomeShowcases({
                     })
                   : onViewAllDeals?.()
               }
-              className="text-xs sm:text-sm text-[#6C2BD9] font-extrabold hover:underline cursor-pointer flex items-center gap-0.5"
+              className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
             >
               <span>See all</span>
               <span>→</span>

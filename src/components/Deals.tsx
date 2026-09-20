@@ -1,6 +1,7 @@
 import React, { useRef } from "react";
 import type { CartItem } from "@/types";
 import { DEALS_DATA, matchesCategory } from "@/data/mockData";
+import { getProductTheme } from "@/lib/productThemes";
 import AddToCartButton from "./AddToCartButton";
 import ShopInfoPill from "./ShopInfoPill";
 
@@ -58,13 +59,13 @@ export default function Deals({
     <div id="deals" className="animate-slide-up stagger-3">
       {/* SECTION HEADER */}
       <div className="flex items-center justify-between mb-2 sm:mb-2.5 flex-wrap gap-2">
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-br from-rose-500 to-amber-500 text-white flex items-center justify-center text-[10px] sm:text-xs font-black shadow-2xs">
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-gradient-to-br from-rose-500 to-amber-500 text-white flex items-center justify-center text-[9px] sm:text-[10px] font-black shadow-2xs">
             ₹99
           </div>
           <div>
             <div className="flex items-center gap-1.5 sm:gap-2">
-              <h2 className="font-display font-extrabold text-[#171329] text-xs sm:text-sm md:text-base leading-tight">
+              <h2 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
                 {isFiltered
                   ? `${cleanCat} Deals & Items`
                   : shopName
@@ -72,7 +73,7 @@ export default function Deals({
                     : "₹99 Deals"}
               </h2>
               {!isFiltered && !shopName && (
-                <span className="bg-[#EF4444] text-white text-[7.5px] sm:text-[8.5px] font-black px-1.5 py-0.5 rounded-md leading-none shadow-2xs">
+                <span className="bg-[#EF4444] text-white text-[7px] sm:text-[8px] font-black px-1.5 py-0.5 rounded leading-none shadow-2xs">
                   UNDER ₹99
                 </span>
               )}
@@ -80,7 +81,7 @@ export default function Deals({
                 <button
                   type="button"
                   onClick={onResetCategory}
-                  className="text-[9.5px] bg-[#E9DFFF] hover:bg-[#E8DFFF] text-[#6C2BD9] font-extrabold px-2 py-0.5 rounded-full flex items-center gap-1 transition-colors"
+                  className="text-[8.5px] sm:text-[9.5px] bg-[#E9DFFF] hover:bg-[#E8DFFF] text-[#6C2BD9] font-black px-1.5 py-0.2 rounded-full flex items-center gap-0.5 transition-colors"
                   title="Reset category filter"
                 >
                   <span>{cleanCat} ({deals.length})</span>
@@ -88,7 +89,7 @@ export default function Deals({
                 </button>
               )}
             </div>
-            <p className="text-[8.5px] sm:text-[10px] text-[#6B6580] leading-none mt-0.5">
+            <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
               {isFiltered
                 ? "Best prices from nearby shops"
                 : shopName
@@ -98,7 +99,7 @@ export default function Deals({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           {/* Desktop Left/Right Navigation Arrows */}
           <div className="hidden sm:flex items-center gap-1">
             <button
@@ -134,7 +135,7 @@ export default function Deals({
                   ?.scrollIntoView({ behavior: "smooth" });
               }
             }}
-            className="text-xs sm:text-sm text-[#6C2BD9] font-extrabold hover:underline cursor-pointer flex items-center gap-1"
+            className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
           >
             <span>See all</span>
             <span>→</span>
@@ -150,17 +151,18 @@ export default function Deals({
       >
         {deals.map((deal, idx) => {
           const qty = getQty(deal.name);
+          const theme = getProductTheme(deal.name, deal.category);
           return (
             <div
               key={`deal-${deal.name}-${idx}`}
-              className="w-[126px] sm:w-[142px] md:w-[155px] lg:w-[165px] flex-shrink-0 snap-start flex flex-col justify-between bg-white rounded-xl sm:rounded-2xl border border-[#E8DFFF] hover:border-[#6C2BD9]/40 p-1.5 sm:p-2 hover-lift shadow-2xs group transition-all"
+              className={`w-[126px] sm:w-[142px] md:w-[155px] lg:w-[165px] flex-shrink-0 snap-start flex flex-col justify-between ${theme.cardBg} rounded-xl sm:rounded-2xl border ${theme.border} hover:border-[#6C2BD9]/50 p-1.5 sm:p-2 hover-lift shadow-2xs group transition-all`}
             >
               <div>
                 {/* Product Photo with Badges & Shop Pill */}
-                <div className="relative rounded-lg sm:rounded-xl overflow-hidden aspect-square bg-[#FBFBFE] mb-1 sm:mb-1.5 border border-gray-100/70">
+                <div className={`relative rounded-lg sm:rounded-xl overflow-hidden aspect-square ${theme.bg} mb-1 sm:mb-1.5 border border-black/5`}>
                   {/* Discount Badge */}
                   {deal.off && (
-                    <span className="absolute top-1 left-1 z-10 bg-[#6C2BD9] text-white text-[7px] sm:text-[8px] font-black px-1.5 py-0.5 rounded-md leading-none shadow-xs">
+                    <span className="absolute top-1 left-1 z-10 bg-[#6C2BD9] text-white text-[7px] sm:text-[8px] font-black px-1.5 py-0.5 rounded leading-none shadow-xs">
                       {deal.off}
                     </span>
                   )}

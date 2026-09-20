@@ -150,21 +150,21 @@ export function NearbyShops({
   return (
     <section id="nearby-shops" className="animate-slide-up stagger-1">
       {/* SECTION HEADER */}
-      <div className="flex items-center justify-between mb-2 sm:mb-2.5 flex-wrap gap-2">
-        <div className="flex items-center gap-2">
-          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#E9DFFF] text-[#6C2BD9] flex items-center justify-center text-sm sm:text-base shadow-2xs">
+      <div className="flex items-center justify-between mb-1.5 sm:mb-2 flex-wrap gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-[#E9DFFF] text-[#6C2BD9] flex items-center justify-center text-xs sm:text-sm shadow-2xs">
             🏪
           </div>
           <div>
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <h2 className="font-display font-extrabold text-[#171329] text-sm sm:text-base md:text-lg leading-tight">
+            <div className="flex items-center gap-1 sm:gap-1.5">
+              <h2 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
                 Nearby Shops for You
               </h2>
               {isFiltered && (
                 <button
                   type="button"
                   onClick={onResetCategory}
-                  className="text-[9.5px] sm:text-[10px] bg-[#E9DFFF] hover:bg-[#E8DFFF] text-[#6C2BD9] font-extrabold px-2 py-0.5 rounded-full flex items-center gap-1 transition-colors"
+                  className="text-[8.5px] sm:text-[9.5px] bg-[#E9DFFF] hover:bg-[#E8DFFF] text-[#6C2BD9] font-black px-1.5 py-0.2 rounded-full flex items-center gap-0.5 transition-colors"
                   title="Reset category filter"
                 >
                   <span>{activeCategoryLabel?.replace(/\n/g, " ")}</span>
@@ -172,22 +172,22 @@ export function NearbyShops({
                 </button>
               )}
             </div>
-            <p className="text-[9.5px] sm:text-[11px] text-[#6B6580] leading-none mt-0.5">
+            <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
               Fresh products from trusted local shops
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           {/* Desktop Left/Right Scroll Arrows */}
           <div className="hidden sm:flex items-center gap-1">
             <button
               type="button"
               onClick={() => scrollShops("left")}
               aria-label="Scroll shops left"
-              className="w-7 h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-xs active:scale-95 cursor-pointer"
+              className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-xs active:scale-95 cursor-pointer"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3.5 h-3.5">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
                 <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
@@ -195,9 +195,9 @@ export function NearbyShops({
               type="button"
               onClick={() => scrollShops("right")}
               aria-label="Scroll shops right"
-              className="w-7 h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-xs active:scale-95 cursor-pointer"
+              className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-xs active:scale-95 cursor-pointer"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3.5 h-3.5">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
                 <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
@@ -206,7 +206,7 @@ export function NearbyShops({
           <button
             type="button"
             onClick={onViewAllShops}
-            className="text-xs sm:text-sm text-[#6C2BD9] font-extrabold hover:underline cursor-pointer flex items-center gap-1"
+            className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
           >
             <span>View all shops</span>
             <span>→</span>
@@ -549,15 +549,15 @@ export function ShopByCategory({
     <section id="categories" className="animate-slide-up stagger-2">
       {/* SECTION HEADER */}
       <div className="flex items-center justify-between mb-2 sm:mb-2.5 flex-wrap gap-2">
-        <div className="flex items-center gap-2">
-          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#E9DFFF] text-[#6C2BD9] flex items-center justify-center text-sm sm:text-base shadow-2xs">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-[#E9DFFF] text-[#6C2BD9] flex items-center justify-center text-xs sm:text-sm shadow-2xs">
             🛍️
           </div>
           <div>
-            <h2 className="font-display font-extrabold text-[#171329] text-sm sm:text-base md:text-lg leading-tight">
+            <h2 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
               Shop by Category
             </h2>
-            <p className="text-[9.5px] sm:text-[11px] text-[#6B6580] leading-none mt-0.5">
+            <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
               Har zaroorat ka samaan, ek hi jagah
             </p>
           </div>
@@ -566,7 +566,7 @@ export function ShopByCategory({
         <button
           type="button"
           onClick={onViewAll}
-          className="text-xs sm:text-sm text-[#6C2BD9] font-extrabold hover:underline cursor-pointer flex items-center gap-1"
+          className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
         >
           <span>View all</span>
           <span>→</span>

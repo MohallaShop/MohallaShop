@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef } from "react";
 import type { CartItem, Shop } from "@/types";
+import { getProductTheme } from "@/lib/productThemes";
 import AddToCartButton from "./AddToCartButton";
 import DeliveryStatusBanner from "./DeliveryStatusBanner";
 
@@ -1211,7 +1212,7 @@ export default function ShopPage({
       {activeTab === "All" && activePill === "All" && !searchQuery && bestsellers.length > 0 && (
         <section className="space-y-2.5">
           <div className="flex items-center justify-between">
-            <h2 className="font-display font-black text-[#171329] text-sm sm:text-base md:text-lg leading-tight">
+            <h2 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
               Top Deals & Bestsellers
             </h2>
             <button
@@ -1219,7 +1220,7 @@ export default function ShopPage({
               onClick={() => {
                 document.getElementById("all-products-anchor")?.scrollIntoView({ behavior: "smooth" });
               }}
-              className="text-xs sm:text-sm font-extrabold text-[#6C2BD9] hover:underline cursor-pointer flex items-center gap-0.5"
+              className="text-[10.5px] sm:text-xs font-black text-[#6C2BD9] hover:underline cursor-pointer flex items-center gap-0.5"
             >
               <span>See all</span>
               <span>→</span>
@@ -1234,14 +1235,15 @@ export default function ShopPage({
             {bestsellers.map((p, idx) => {
               const qty = getQty(p.name);
               const isFav = favorites.includes(p.name);
+              const theme = getProductTheme(p.name, p.category);
 
               return (
                 <div
                   key={`${p.name}-${idx}`}
-                  className="bg-white rounded-2xl border border-[#E8DFFF] hover:border-[#6C2BD9]/40 p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs hover-lift transition-all group"
+                  className={`${theme.cardBg} rounded-2xl border ${theme.border} hover:border-[#6C2BD9]/50 p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs hover-lift transition-all group`}
                 >
                   {/* Top: Square Image Container with Badges */}
-                  <div className="relative w-full aspect-[4/3] rounded-xl bg-[#F8F5FF] flex-shrink-0 flex items-center justify-center border border-gray-100/70 overflow-hidden mb-1.5">
+                  <div className={`relative w-full aspect-[4/3] rounded-xl ${theme.bg} flex-shrink-0 flex items-center justify-center border border-black/5 overflow-hidden mb-1.5`}>
                     {/* Discount Badge */}
                     {p.off && (
                       <span className="absolute top-1 left-1 z-10 bg-[#6C2BD9] text-white text-[7.5px] sm:text-[8.5px] font-black px-1.5 py-0.5 rounded leading-none shadow-2xs">
@@ -1368,10 +1370,10 @@ export default function ShopPage({
         {/* Section Header with Sort Button */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <h2 className="font-display font-black text-[#171329] text-sm sm:text-base md:text-lg leading-tight">
+            <h2 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
               All Products
             </h2>
-            <span className="text-[10px] sm:text-[11px] font-extrabold text-[#6C2BD9] bg-[#E9DFFF] px-2 py-0.5 rounded-full">
+            <span className="text-[9px] sm:text-[10px] font-black text-[#6C2BD9] bg-[#E9DFFF] px-2 py-0.5 rounded-full">
               {allProductsList.length} items
             </span>
           </div>
@@ -1421,14 +1423,15 @@ export default function ShopPage({
             {allProductsList.map((p, idx) => {
               const qty = getQty(p.name);
               const isFav = favorites.includes(p.name);
+              const theme = getProductTheme(p.name, p.category);
 
               return (
                 <div
                   key={`${p.name}-${idx}`}
-                  className="bg-white rounded-2xl border border-[#E8DFFF] hover:border-[#6C2BD9]/40 p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs hover-lift transition-all relative group"
+                  className={`${theme.cardBg} rounded-2xl border ${theme.border} hover:border-[#6C2BD9]/50 p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs hover-lift transition-all relative group`}
                 >
                   {/* Top: Product Image with Discount Badge & Wishlist */}
-                  <div className="relative w-full aspect-square rounded-xl overflow-hidden bg-[#FBFBFE] flex items-center justify-center border border-gray-100/70 mb-1.5">
+                  <div className={`relative w-full aspect-square rounded-xl overflow-hidden ${theme.bg} flex items-center justify-center border border-black/5 mb-1.5`}>
                     {p.off && (
                       <span className="absolute top-1 left-1 z-10 bg-[#6C2BD9] text-white text-[7.5px] sm:text-[8.5px] font-black px-1 py-0.5 rounded leading-none shadow-2xs">
                         {p.off}
