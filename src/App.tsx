@@ -3853,12 +3853,16 @@ export default function App() {
         </div>
       )}
 
-      {/* ─── BOTTOM NAVIGATION BAR (Home, Shops, Orders, Wishlist, Profile) ─── */}
+      {/* ─── BOTTOM NAVIGATION BAR (Home, Search, Shops, Orders, Profile) ─── */}
       <BottomNavBar
         currentView={view}
         accountSection={accountSection}
         onNavigateHome={() => {
           setView("home");
+          window.scrollTo(0, 0);
+        }}
+        onNavigateSearch={() => {
+          goSearch();
           window.scrollTo(0, 0);
         }}
         onNavigateShops={() => {
@@ -3867,10 +3871,6 @@ export default function App() {
         }}
         onNavigateOrders={() => {
           goAccountPage("orders");
-          window.scrollTo(0, 0);
-        }}
-        onNavigateWishlist={() => {
-          goAccountPage("favourites");
           window.scrollTo(0, 0);
         }}
         onNavigateProfile={() => {
