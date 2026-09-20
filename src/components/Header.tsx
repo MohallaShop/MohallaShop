@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useEffect } from "react";
 import logoImg from "@/imports/mohallashop.jpg";
 import type { AccountSection, User, View } from "@/types";
 import HeaderLocation from "@/components/HeaderLocation";

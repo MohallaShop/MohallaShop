@@ -16,6 +16,8 @@ export default function DeliveryStatusBanner({
 }: DeliveryStatusBannerProps) {
   const [imageFailed, setImageFailed] = useState(false);
 
+  if (!shop) return null;
+
   // 1. Dynamic Shop Profile Image: inspect shop profile image fields
   const rawImage =
     shop.profileImage ||
@@ -60,39 +62,6 @@ export default function DeliveryStatusBanner({
   // 5. Delivery Time
   const deliveryTime = shop.time || shop.delivery_time || "15–25 min";
 
-  // 6. Dynamic Category Tags matching Option 8 Modern Gradient reference
-  const getCategoryTags = () => {
-    const tagLower = (shop.tag || "").toLowerCase();
-    if (tagLower.includes("produce") || tagLower.includes("fruit") || tagLower.includes("veg")) {
-      return [
-        { icon: "🥦", label: "Fresh Produce" },
-        { icon: "🍃", label: "Daily Essentials" },
-        { icon: "🛡️", label: "Best Quality" },
-      ];
-    }
-    if (tagLower.includes("pharmacy") || tagLower.includes("medicine")) {
-      return [
-        { icon: "💊", label: "Medicines" },
-        { icon: "🍃", label: "Health Essentials" },
-        { icon: "🛡️", label: "Best Quality" },
-      ];
-    }
-    if (tagLower.includes("electronics") || tagLower.includes("gadget")) {
-      return [
-        { icon: "🎧", label: "Electronics" },
-        { icon: "🍃", label: "Daily Essentials" },
-        { icon: "🛡️", label: "Best Quality" },
-      ];
-    }
-    return [
-      { icon: "🧺", label: "Groceries" },
-      { icon: "🍃", label: "Daily Essentials" },
-      { icon: "🛡️", label: "Best Quality" },
-    ];
-  };
-
-  const tags = getCategoryTags();
-
   const handleCardClick = () => {
     if (onShopDetail) {
       onShopDetail(shop);
@@ -102,7 +71,7 @@ export default function DeliveryStatusBanner({
   return (
     <div
       onClick={handleCardClick}
-      className={`relative w-full rounded-2xl sm:rounded-3xl border border-[#E8DFFF] p-2.5 sm:p-4 md:p-4.5 mb-2.5 sm:mb-3 transition-all duration-200 cursor-pointer group select-none overflow-hidden animate-slide-up shadow-2xs hover:shadow-md ${className}`}
+      className={`relative w-full rounded-2xl sm:rounded-3xl border border-[#E8DFFF] p-2 sm:p-3 mb-2 sm:mb-2.5 transition-all duration-200 cursor-pointer group select-none overflow-hidden animate-slide-up shadow-2xs hover:shadow-md ${className}`}
       style={{
         background:
           "radial-gradient(circle at 92% 50%, rgba(216, 196, 255, 0.35) 0%, rgba(243, 237, 255, 0.18) 45%, transparent 70%), linear-gradient(135deg, #FFFFFF 0%, #FAF8FF 50%, #FFFFFF 100%)",
@@ -147,10 +116,10 @@ export default function DeliveryStatusBanner({
                 src={rawImage}
                 alt={shop.name}
                 onError={() => setImageFailed(true)}
-                className="w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl object-cover border-2 border-white shadow-xs ring-1 ring-[#E8DFFF] transition-transform duration-200 group-hover:scale-[1.03]"
+                className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl object-cover border-2 border-white shadow-xs ring-1 ring-[#E8DFFF] transition-transform duration-200 group-hover:scale-[1.03]"
               />
             ) : (
-              <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl border-2 border-white shadow-xs ring-1 ring-[#E8DFFF] bg-gradient-to-br from-[#E9DFFF] via-[#FAF7FF] to-[#D8C9FF] flex flex-col items-center justify-center text-[#6C2BD9] flex-shrink-0">
+              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl border-2 border-white shadow-xs ring-1 ring-[#E8DFFF] bg-gradient-to-br from-[#E9DFFF] via-[#FAF7FF] to-[#D8C9FF] flex flex-col items-center justify-center text-[#6C2BD9] flex-shrink-0">
                 <span className="text-base sm:text-xl">🏪</span>
                 <span className="text-[7.5px] sm:text-[8.5px] font-black text-[#6C2BD9] uppercase tracking-wider">
                   Store
@@ -216,19 +185,6 @@ export default function DeliveryStatusBanner({
                   {deliveryTime}
                 </span>
               </div>
-            </div>
-
-            {/* Category Tag Pills (Compact inline) */}
-            <div className="flex items-center gap-1 sm:gap-1.5 pt-0.5 flex-wrap">
-              {tags.map((tag, idx) => (
-                <span
-                  key={idx}
-                  className="inline-flex items-center gap-0.5 px-2 py-0.2 sm:px-2.5 sm:py-0.5 rounded-full bg-white/90 border border-[#E4DCF9] shadow-2xs text-[9px] sm:text-[10px] font-bold text-[#171329] leading-tight"
-                >
-                  <span className="text-[9.5px] sm:text-[11px] leading-none">{tag.icon}</span>
-                  <span>{tag.label}</span>
-                </span>
-              ))}
             </div>
           </div>
         </div>

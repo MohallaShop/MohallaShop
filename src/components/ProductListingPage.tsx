@@ -414,13 +414,13 @@ export default function ProductListingPage({
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-3 md:gap-3.5">
-          {filteredProducts.map((p) => {
+          {filteredProducts.map((p, idx) => {
             const qty = getQty(p.name);
             const isFav = wishlist.includes(p.name);
 
             return (
               <div
-                key={p.name}
+                key={`${p.name}-${idx}`}
                 className="bg-white rounded-2xl border border-[#E8DFFF] hover:border-[#6C2BD9]/40 p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs hover-lift transition-all group"
               >
                 <div>

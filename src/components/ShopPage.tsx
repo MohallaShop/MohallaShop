@@ -1047,6 +1047,7 @@ export default function ShopPage({
 
   // Retrieve products catalog for this shop
   const products: ShopProduct[] = useMemo(() => {
+    if (!shop?.name) return CATALOG_BY_SHOP["Fresh Bazaar"] || [];
     const key = Object.keys(CATALOG_BY_SHOP).find(
       (k) =>
         k.toLowerCase() === shop.name.toLowerCase() ||
@@ -1056,17 +1057,19 @@ export default function ShopPage({
     if (key && CATALOG_BY_SHOP[key]) {
       return CATALOG_BY_SHOP[key];
     }
-    return CATALOG_BY_SHOP["Fresh Bazaar"];
-  }, [shop.name]);
+    return CATALOG_BY_SHOP["Fresh Bazaar"] || [];
+  }, [shop?.name]);
 
-  const squircleCategories = useMemo(() => getShopSquircleCategories(shop), [shop]);
-  const filterPills = useMemo(() => getShopFilterPills(shop), [shop]);
+  const squircleCategories = useMemo(() => (shop ? getShopSquircleCategories(shop) : []), [shop]);
+  const filterPills = useMemo(() => (shop ? getShopFilterPills(shop) : []), [shop]);
 
-  // Bestsellers list
-  const bestsellers = useMemo(
-    () => products.filter((p) => p.isBestseller),
-    [products]
-  );
+  // Bestsellers list (supplement to at least 6-8 items for smooth 2-row horizontal swipe)
+  const bestsellers = useMemo(() => {
+    const direct = products.filter((p) => p.isBestseller);
+    if (direct.length >= 6) return direct;
+    const others = products.filter((p) => !p.isBestseller);
+    return [...direct, ...others].slice(0, 8);
+  }, [products]);
 
   // Filtered & sorted products for "All Products" section
   const allProductsList = useMemo(() => {
@@ -1119,6 +1122,8 @@ export default function ShopPage({
     if (sortBy === "discount") return "Discount: High to Low";
     return "Sort";
   };
+
+  if (!shop) return null;
 
   return (
     <div className="animate-fade-in pb-20 space-y-4">
@@ -1316,19 +1321,22 @@ export default function ShopPage({
             </button>
           </div>
 
-          {/* 2-Column Responsive Grid with Horizontal Cards (Matching Screenshot 1:1) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2 gap-2.5 sm:gap-3.5">
-            {bestsellers.slice(0, 4).map((p) => {
+          {/* 2 Rows, Left-Swipeable (Horizontal Scroll) matching mobile 2 2 rows design */}
+          <div
+            className="grid grid-rows-2 grid-flow-col auto-cols-[calc(86vw)] sm:auto-cols-[330px] md:auto-cols-[350px] lg:auto-cols-[380px] overflow-x-auto gap-2.5 sm:gap-3.5 pb-2 -mx-0.5 px-0.5 scroll-smooth"
+            style={{ scrollbarWidth: "none" }}
+          >
+            {bestsellers.map((p, idx) => {
               const qty = getQty(p.name);
               const isFav = favorites.includes(p.name);
 
               return (
                 <div
-                  key={p.name}
+                  key={`${p.name}-${idx}`}
                   className="bg-white rounded-2xl border border-[#E8DFFF] hover:border-[#6C2BD9]/40 p-2.5 sm:p-3 flex items-center gap-3 shadow-2xs hover-lift transition-all"
                 >
                   {/* Left: Square Image Container with Badges */}
-                  <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl bg-[#F8F5FF] flex-shrink-0 flex items-center justify-center border border-gray-100/70 overflow-hidden">
+                  <div className="relative w-22 h-22 sm:w-26 sm:h-26 rounded-xl bg-[#F8F5FF] flex-shrink-0 flex items-center justify-center border border-gray-100/70 overflow-hidden">
                     {/* Discount Badge */}
                     {p.off && (
                       <span className="absolute top-1 left-1 z-10 bg-[#6C2BD9] text-white text-[8px] sm:text-[9px] font-black px-1.5 py-0.5 rounded leading-none shadow-2xs">
@@ -1352,7 +1360,7 @@ export default function ShopPage({
                   </div>
 
                   {/* Right: Info & Wide Add Button */}
-                  <div className="flex-1 min-w-0 flex flex-col justify-between h-24 sm:h-28 py-0.5">
+                  <div className="flex-1 min-w-0 flex flex-col justify-between h-22 sm:h-26 py-0.5">
                     <div>
                       <div className="flex items-start justify-between gap-1">
                         <h3 className="font-display font-extrabold text-[#171329] text-xs sm:text-sm leading-snug truncate">
@@ -1370,7 +1378,7 @@ export default function ShopPage({
 
                       {/* Subtitle / Quantity */}
                       <p className="text-[9.5px] sm:text-[10.5px] text-[#6B6580] mt-0.5 truncate">
-                        {p.qty || "Fresh farm stock"}
+                        {p.qty || "Fresh stock"}
                       </p>
 
                       {/* Price Row */}
@@ -1386,26 +1394,58 @@ export default function ShopPage({
                       </div>
                     </div>
 
-                    {/* Add to Cart Button */}
+                    {/* Wide Add Button / Stepper */}
                     <div className="w-full mt-1">
-                      <AddToCartButton
-                        cartQty={qty}
-                        size="sm"
-                        className="w-full h-7 sm:h-7.5 bg-[#F3EDFF] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white text-[11px] sm:text-xs font-black rounded-xl transition-all"
-                        onAdd={(e) =>
-                          onAdd(
-                            {
-                              name: p.name,
-                              price: p.price,
-                              shop: shop.name,
-                              emoji: p.emoji || "🛍️",
-                              img: p.img,
-                            },
-                            e
-                          )
-                        }
-                        onRemove={() => onRemove(p.name)}
-                      />
+                      {qty === 0 ? (
+                        <button
+                          type="button"
+                          onClick={(e) =>
+                            onAdd(
+                              {
+                                name: p.name,
+                                price: p.price,
+                                shop: shop.name,
+                                emoji: p.emoji || "🛍️",
+                                img: p.img,
+                              },
+                              e
+                            )
+                          }
+                          className="w-full py-1.5 px-3 rounded-xl bg-[#EDE9FE] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#D8C5FF] hover:border-[#6C2BD9] flex items-center justify-center gap-1 text-xs font-black transition-all shadow-2xs cursor-pointer active:scale-95"
+                        >
+                          <span className="text-sm font-bold leading-none">+</span>
+                          <span className="leading-none">Add</span>
+                        </button>
+                      ) : (
+                        <div className="flex items-center justify-between w-full bg-[#6C2BD9] text-white rounded-xl px-2.5 py-1 shadow-2xs text-xs font-bold">
+                          <button
+                            type="button"
+                            onClick={() => onRemove(p.name)}
+                            className="hover:opacity-80 px-2 cursor-pointer font-bold text-sm leading-none"
+                          >
+                            −
+                          </button>
+                          <span className="font-extrabold px-1 leading-none">{qty}</span>
+                          <button
+                            type="button"
+                            onClick={(e) =>
+                              onAdd(
+                                {
+                                  name: p.name,
+                                  price: p.price,
+                                  shop: shop.name,
+                                  emoji: p.emoji || "🛍️",
+                                  img: p.img,
+                                },
+                                e
+                              )
+                            }
+                            className="hover:opacity-80 px-2 cursor-pointer font-bold text-sm leading-none"
+                          >
+                            +
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -1469,25 +1509,33 @@ export default function ShopPage({
           })}
         </div>
 
-        {/* Product Cards Grid: As user scrolls, ALL PRODUCTS from shop are visible */}
+        {/* Product Cards Grid: 3-column on mobile, responsive up-scrollable catalog */}
         {allProductsList.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3">
-            {allProductsList.map((p) => {
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 sm:gap-2.5 md:gap-3">
+            {allProductsList.map((p, idx) => {
               const qty = getQty(p.name);
               const isFav = favorites.includes(p.name);
 
               return (
                 <div
-                  key={p.name}
-                  className="bg-white rounded-2xl border border-[#E8DFFF] hover:border-[#6C2BD9]/40 p-2 sm:p-2.5 flex items-center justify-between gap-2.5 shadow-2xs hover-lift transition-all relative"
+                  key={`${p.name}-${idx}`}
+                  className="bg-white rounded-2xl border border-[#E8DFFF] hover:border-[#6C2BD9]/40 p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs hover-lift transition-all relative group"
                 >
-                  {/* Left: Product Image */}
-                  <div className="relative w-18 h-18 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-[#FBFBFE] flex-shrink-0 flex items-center justify-center border border-gray-100/70">
+                  {/* Top: Product Image with Discount Badge & Wishlist */}
+                  <div className="relative w-full aspect-square rounded-xl overflow-hidden bg-[#FBFBFE] flex items-center justify-center border border-gray-100/70 mb-1.5">
                     {p.off && (
-                      <span className="absolute top-1 left-1 z-10 bg-[#6C2BD9] text-white text-[7px] sm:text-[7.5px] font-black px-1 py-0.2 rounded leading-none shadow-2xs">
+                      <span className="absolute top-1 left-1 z-10 bg-[#6C2BD9] text-white text-[7.5px] sm:text-[8.5px] font-black px-1 py-0.5 rounded leading-none shadow-2xs">
                         {p.off}
                       </span>
                     )}
+                    <button
+                      type="button"
+                      onClick={(e) => toggleFav(p.name, e)}
+                      className="absolute top-1 right-1 z-10 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white/85 backdrop-blur-xs flex items-center justify-center text-gray-400 hover:text-red-500 text-[10px] sm:text-xs transition-colors cursor-pointer"
+                      title="Add to wishlist"
+                    >
+                      {isFav ? "❤️" : "♡"}
+                    </button>
                     <img
                       src={p.img}
                       alt={p.name}
@@ -1496,75 +1544,33 @@ export default function ShopPage({
                     />
                   </div>
 
-                  {/* Middle: Product Info */}
-                  <div className="flex-1 min-w-0 pr-1 flex flex-col justify-center">
-                    <h4 className="font-display font-extrabold text-[#171329] text-[11.5px] sm:text-xs leading-tight truncate">
-                      {p.name}
-                    </h4>
-
-                    {/* Subtitle / Quantity */}
-                    <p className="text-[9.5px] sm:text-[10px] text-[#6B6580] mt-0.5 truncate">
-                      {p.qty || "Fresh stock"}
-                    </p>
-
-                    {/* Price */}
-                    <div className="flex items-baseline gap-1 mt-1">
-                      <span className="text-xs sm:text-[13px] font-black text-[#171329]">
-                        ₹{p.price}
-                      </span>
-                      {p.old && (
-                        <span className="text-[8.5px] sm:text-[9.5px] text-gray-400 line-through font-medium">
-                          {p.old}
-                        </span>
-                      )}
+                  {/* Info: Name & Quantity */}
+                  <div className="flex-1 flex flex-col justify-between min-w-0">
+                    <div>
+                      <h4 className="font-display font-extrabold text-[#171329] text-[11px] sm:text-xs leading-snug line-clamp-2">
+                        {p.name}
+                      </h4>
+                      <p className="text-[9px] sm:text-[10px] text-[#6B6580] mt-0.5 truncate">
+                        {p.qty || "Fresh stock"}
+                      </p>
                     </div>
-                  </div>
 
-                  {/* Right: Wishlist (top) + Add/Stepper in Middle-Right (vertically centered) */}
-                  <div className="flex flex-col items-end justify-between h-18 sm:h-20 py-0.5 flex-shrink-0">
-                    {/* Top right: Wishlist icon */}
-                    <button
-                      type="button"
-                      onClick={(e) => toggleFav(p.name, e)}
-                      className="text-gray-400 hover:text-red-500 text-xs flex-shrink-0 cursor-pointer transition-colors"
-                      title="Add to wishlist"
-                    >
-                      {isFav ? "❤️" : "♡"}
-                    </button>
+                    {/* Price & Add Action Row */}
+                    <div className="mt-1.5 pt-1 border-t border-gray-50 flex items-center justify-between gap-1">
+                      <div className="flex flex-col min-w-0">
+                        <span className="text-[11px] sm:text-xs font-black text-[#171329] leading-tight">
+                          ₹{p.price}
+                        </span>
+                        {p.old && (
+                          <span className="text-[8px] sm:text-[9px] text-gray-400 line-through font-medium leading-none">
+                            {p.old}
+                          </span>
+                        )}
+                      </div>
 
-                    {/* Middle Right: + Add Button or Stepper */}
-                    <div className="my-auto">
-                      {qty === 0 ? (
-                        <button
-                          type="button"
-                          onClick={(e) =>
-                            onAdd(
-                              {
-                                name: p.name,
-                                price: p.price,
-                                shop: shop.name,
-                                emoji: p.emoji || "🛍️",
-                                img: p.img,
-                              },
-                              e
-                            )
-                          }
-                          className="px-2.5 sm:px-3 py-1 rounded-xl bg-[#EDE9FE] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#D8C5FF] hover:border-[#6C2BD9] flex items-center justify-center gap-1 text-[11px] sm:text-xs font-black transition-all shadow-2xs cursor-pointer active:scale-95"
-                          title="Add to cart"
-                        >
-                          <span className="text-xs leading-none">+</span>
-                          <span className="leading-none">Add</span>
-                        </button>
-                      ) : (
-                        <div className="flex items-center gap-1.5 bg-[#6C2BD9] text-white rounded-xl px-2 py-1 shadow-2xs text-[11px] font-bold">
-                          <button
-                            type="button"
-                            onClick={() => onRemove(p.name)}
-                            className="hover:opacity-80 px-1 cursor-pointer font-bold"
-                          >
-                            −
-                          </button>
-                          <span className="px-0.5">{qty}</span>
+                      {/* Action: Circular + or Stepper */}
+                      <div className="flex-shrink-0">
+                        {qty === 0 ? (
                           <button
                             type="button"
                             onClick={(e) =>
@@ -1579,16 +1585,43 @@ export default function ShopPage({
                                 e
                               )
                             }
-                            className="hover:opacity-80 px-1 cursor-pointer font-bold"
+                            className="w-6 h-6 sm:w-7 sm:h-7 rounded-xl bg-[#EDE9FE] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#D8C5FF] hover:border-[#6C2BD9] flex items-center justify-center text-xs sm:text-sm font-black transition-all shadow-2xs cursor-pointer active:scale-90"
+                            title="Add to cart"
                           >
                             +
                           </button>
-                        </div>
-                      )}
+                        ) : (
+                          <div className="flex items-center gap-1 bg-[#6C2BD9] text-white rounded-xl px-1.5 py-0.5 shadow-2xs text-[10px] sm:text-[11px] font-bold">
+                            <button
+                              type="button"
+                              onClick={() => onRemove(p.name)}
+                              className="hover:opacity-80 px-0.5 cursor-pointer font-bold leading-none"
+                            >
+                              −
+                            </button>
+                            <span className="px-0.5 font-black leading-none">{qty}</span>
+                            <button
+                              type="button"
+                              onClick={(e) =>
+                                onAdd(
+                                  {
+                                    name: p.name,
+                                    price: p.price,
+                                    shop: shop.name,
+                                    emoji: p.emoji || "🛍️",
+                                    img: p.img,
+                                  },
+                                  e
+                                )
+                              }
+                              className="hover:opacity-80 px-0.5 cursor-pointer font-bold leading-none"
+                            >
+                              +
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </div>
-
-                    {/* Spacer for bottom balance */}
-                    <div className="w-1 h-2 pointer-events-none" />
                   </div>
                 </div>
               );
