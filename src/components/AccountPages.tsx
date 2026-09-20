@@ -409,13 +409,6 @@ export default function AccountPages({
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleBackToMenu = () => {
-    setActiveSection("menu");
-    onSectionChange?.("menu");
-    setNotice("");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
   const handleAddNewAddress = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newHouse || !newArea) return;
@@ -647,22 +640,22 @@ export default function AccountPages({
 
           <div className="bg-white rounded-2xl border border-[#E4E0F5] overflow-hidden shadow-xs">
             {/* Feature Header */}
-            <div className="bg-gradient-to-r from-[#F0EEFF] to-[#FFF3EC] px-5 sm:px-6 py-5 flex items-center gap-3.5 border-b border-[#E4E0F5]">
-              <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center text-2xl shadow-xs flex-shrink-0">
+            <div className="bg-gradient-to-r from-[#F0EEFF] to-[#FFF3EC] px-4 py-3.5 sm:px-6 sm:py-5 flex items-center gap-3 sm:gap-3.5 border-b border-[#E4E0F5]">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white flex items-center justify-center text-xl sm:text-2xl shadow-xs flex-shrink-0">
                 {info.icon}
               </div>
-              <div>
-                <h2 className="font-display font-black text-[#1A1A2E] text-lg sm:text-xl">
+              <div className="min-w-0">
+                <h2 className="font-display font-black text-[#1A1A2E] text-base sm:text-xl truncate">
                   {info.title}
                 </h2>
-                <p className="text-xs sm:text-sm text-[#7C6FA0] mt-0.5">
+                <p className="text-[11px] sm:text-sm text-[#7C6FA0] mt-0.5 truncate">
                   {info.subtitle}
                 </p>
               </div>
             </div>
 
             {/* Feature Content Body */}
-            <div className="p-4 sm:p-6">
+            <div className="p-3 sm:p-6">
               {/* 1. PERSONAL DETAILS */}
               {activeSection === "profile" && (
                 <div className="space-y-4 max-w-2xl">
@@ -1292,22 +1285,23 @@ export default function AccountPages({
 
               {/* 3. MY ORDERS */}
               {activeSection === "orders" && (
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#E4E0F5]">
-                    <div>
-                      <h3 className="font-bold text-sm text-[#1A1A2E]">
+                <div className="space-y-3 sm:space-y-4">
+                  <div className="flex items-center justify-between pb-2 border-b border-[#E4E0F5] gap-2">
+                    <div className="min-w-0">
+                      <h3 className="font-black text-xs sm:text-sm text-[#1A1A2E]">
                         Past Orders History ({orders.length})
                       </h3>
-                      <p className="text-xs text-[#7C6FA0]">
-                        Sorted newest first with complete status and receipt tracking
+                      <p className="text-[10px] sm:text-xs text-[#7C6FA0] truncate">
+                        Sorted newest first with complete status and tracking
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={reloadOrders}
-                      className="text-xs font-bold text-[#5B21F5] hover:underline flex items-center gap-1"
+                      className="px-2.5 py-1 bg-[#F0EEFF] hover:bg-[#E4E0F5] text-[11px] sm:text-xs font-bold text-[#5B21F5] rounded-lg transition-colors flex items-center gap-1 flex-shrink-0 cursor-pointer shadow-2xs"
                     >
-                      🔄 Refresh
+                      <span>🔄</span>
+                      <span>Refresh</span>
                     </button>
                   </div>
 
@@ -1316,7 +1310,7 @@ export default function AccountPages({
                       Loading your order history from database...
                     </div>
                   ) : orders.length > 0 ? (
-                    <div className="space-y-4">
+                    <div className="space-y-3">
                       {orders.map((order) => {
                         const items = order.items || [];
                         const itemSummary = items
@@ -1326,63 +1320,102 @@ export default function AccountPages({
                         const moreCount = items.length > 3 ? items.length - 3 : 0;
                         const orderNum = order.order_number || `MM-2026-${order.id}`;
 
+                        const formattedDate = (() => {
+                          try {
+                            const d = new Date(order.created_at);
+                            if (isNaN(d.getTime())) return String(order.created_at);
+                            return (
+                              d.toLocaleDateString("en-IN", { day: "numeric", month: "short" }) +
+                              ", " +
+                              d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true })
+                            );
+                          } catch {
+                            return String(order.created_at);
+                          }
+                        })();
+
+                        const statusConfig = (() => {
+                          const s = (order.order_status || "placed").toLowerCase();
+                          if (s === "delivered") {
+                            return { bg: "bg-[#DCFCE7] text-[#16A34A] border-emerald-200", icon: "✓", label: "Delivered" };
+                          }
+                          if (s === "cancelled") {
+                            return { bg: "bg-red-50 text-red-600 border-red-200", icon: "✕", label: "Cancelled" };
+                          }
+                          if (s === "out_for_delivery" || s === "out for delivery") {
+                            return { bg: "bg-[#EFF6FF] text-[#2563EB] border-blue-200", icon: "🚴", label: "On the way" };
+                          }
+                          if (s === "ready" || s === "preparing") {
+                            return { bg: "bg-[#FEF3C7] text-[#D97706] border-amber-200", icon: "⏳", label: "Packing" };
+                          }
+                          return { bg: "bg-[#EDE9FE] text-[#5B21F5] border-[#DDD6FE]", icon: "⚡", label: "Placed" };
+                        })();
+
                         return (
                           <div
                             key={order.id}
-                            className="p-5 rounded-2xl bg-[#FAF9FF] border border-[#E4E0F5] hover:border-[#5B21F5]/40 transition-all shadow-2xs space-y-3"
+                            className="p-3 sm:p-4 rounded-2xl bg-white border border-[#E6E2F5] hover:border-[#5B21F5]/40 transition-all shadow-xs hover:shadow-sm space-y-2.5"
                           >
-                            {/* Order Header */}
-                            <div className="flex items-center justify-between flex-wrap gap-2">
-                              <div className="flex items-center gap-2.5">
-                                <span className="text-xl">🏪</span>
-                                <div>
-                                  <span className="font-bold text-sm text-[#1A1A2E]">
+                            {/* Top Row: Shop Info (Left) + Status Pill (Right) - Clean single row on mobile */}
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#EDE9FE] to-[#F5F3FF] border border-[#DDD6FE] text-[#5B21F5] flex items-center justify-center text-base sm:text-lg flex-shrink-0 shadow-2xs">
+                                  🏪
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                  <div className="font-black text-xs sm:text-sm text-[#1A1A2E] truncate">
                                     {order.shop_name || "Mohalla Kirana"}
-                                  </span>
-                                  <div className="text-[11px] text-[#7C6FA0]">
-                                    Order #{orderNum} · {new Date(order.created_at).toLocaleString()}
+                                  </div>
+                                  <div className="text-[10px] sm:text-[11px] text-[#7C6FA0] truncate mt-0.5">
+                                    #{orderNum} · {formattedDate}
                                   </div>
                                 </div>
                               </div>
-                              <div className="text-right">
-                                <div className="text-sm font-black text-[#5B21F5]">
-                                  ₹{order.total}
+
+                              <span
+                                className={`text-[10px] sm:text-[11px] font-extrabold uppercase px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full border flex items-center gap-1 flex-shrink-0 ${statusConfig.bg}`}
+                              >
+                                <span>{statusConfig.icon}</span>
+                                <span>{statusConfig.label}</span>
+                              </span>
+                            </div>
+
+                            {/* Middle Row: Items preview strip */}
+                            <div className="p-2 sm:p-2.5 bg-[#FAF9FF] rounded-xl border border-[#F0EEFF] flex items-center gap-2">
+                              <span className="text-[9.5px] sm:text-[10px] font-bold text-[#5B21F5] bg-white px-2 py-0.5 rounded-lg border border-[#EDE9FE] flex-shrink-0 shadow-2xs">
+                                {items.length || 1} {(items.length || 1) === 1 ? "item" : "items"}
+                              </span>
+                              <div className="text-[11px] sm:text-xs text-[#475569] font-medium truncate flex-1 min-w-0">
+                                {itemSummary || "Grocery essentials"}
+                                {moreCount > 0 && (
+                                  <span className="text-[#5B21F5] font-bold"> +{moreCount} more</span>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* Bottom Row: Total Price + Payment on Left, Action Buttons on Right */}
+                            <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#F5F3FF]">
+                              <div className="min-w-0">
+                                <div className="text-sm sm:text-base font-black text-[#1A1A2E] leading-tight flex items-baseline gap-1">
+                                  <span>₹{order.total}</span>
                                 </div>
-                                <span
-                                  className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full ${
-                                    order.order_status === "delivered"
-                                      ? "bg-[#DCFCE7] text-[#16A34A]"
-                                      : order.order_status === "cancelled"
-                                      ? "bg-red-100 text-red-700"
-                                      : "bg-[#EDE9FE] text-[#5B21F5]"
-                                  }`}
-                                >
-                                  {order.order_status}
-                                </span>
+                                <div className="text-[10px] text-[#7C6FA0] flex items-center gap-1 mt-0.5 truncate">
+                                  <span className="uppercase font-semibold text-[#524B66]">
+                                    {order.payment_method || "UPI"}
+                                  </span>
+                                  <span>·</span>
+                                  <span className="font-bold text-[#16A34A] capitalize">
+                                    {order.payment_status || "paid"}
+                                  </span>
+                                </div>
                               </div>
-                            </div>
 
-                            {/* Items Preview */}
-                            <div className="p-3 bg-white rounded-xl border border-[#E4E0F5] text-xs text-[#475569]">
-                              <span className="font-bold text-[#1A1A2E]">Items: </span>
-                              <span>{itemSummary}</span>
-                              {moreCount > 0 && (
-                                <span className="text-[#5B21F5] font-bold"> +{moreCount} more</span>
-                              )}
-                            </div>
-
-                            {/* Action Buttons */}
-                            <div className="flex items-center justify-between pt-1 flex-wrap gap-2">
-                              <div className="text-[11px] text-[#7C6FA0]">
-                                Payment: <span className="font-bold uppercase text-[#1A1A2E]">{order.payment_method}</span> (
-                                <span className="font-medium text-[#16A34A]">{order.payment_status}</span>)
-                              </div>
-                              <div className="flex items-center gap-2">
+                              <div className="flex items-center gap-1.5 flex-shrink-0">
                                 {onTrackOrder && (
                                   <button
                                     type="button"
                                     onClick={() => onTrackOrder(order.id)}
-                                    className="px-3 py-1.5 bg-white border border-[#E4E0F5] hover:border-[#5B21F5] text-[#5B21F5] text-xs font-bold rounded-xl transition-all flex items-center gap-1 cursor-pointer"
+                                    className="px-2.5 sm:px-3 py-1.5 bg-[#F0EEFF] hover:bg-[#E4E0F5] active:scale-95 text-[#5B21F5] text-[11px] sm:text-xs font-bold rounded-xl transition-all flex items-center gap-1 cursor-pointer border border-[#DDD6FE]"
                                   >
                                     <span>🗺️</span>
                                     <span>Track</span>
@@ -1391,9 +1424,10 @@ export default function AccountPages({
                                 <button
                                   type="button"
                                   onClick={() => setSelectedOrderModal(order)}
-                                  className="px-4 py-1.5 bg-[#5B21F5] hover:bg-[#4A17D4] text-white text-xs font-bold rounded-xl shadow-xs transition-all cursor-pointer"
+                                  className="px-3 sm:px-3.5 py-1.5 bg-gradient-to-r from-[#5B21F5] to-[#7C3AED] hover:from-[#4A17D4] hover:to-[#6D28D9] active:scale-95 text-white text-[11px] sm:text-xs font-bold rounded-xl shadow-xs transition-all flex items-center gap-1 cursor-pointer"
                                 >
-                                  View Details →
+                                  <span>View Details</span>
+                                  <span>→</span>
                                 </button>
                               </div>
                             </div>
