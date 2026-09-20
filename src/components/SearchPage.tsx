@@ -149,32 +149,6 @@ export default function SearchPage({
             </div>
           </div>
 
-          {/* Browse Categories */}
-          <div className="bg-white rounded-2xl border border-[#E4E0F5] p-3.5 sm:p-5 shadow-xs">
-            <h3 className="text-xs sm:text-sm font-bold text-[#1A1A2E] uppercase tracking-wider mb-3 flex items-center gap-1.5">
-              <span>🏷️</span> Search by Categories
-            </h3>
-            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2.5">
-              {categories.map((cat, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => {
-                    const clean = cat.label.replace(/\n/g, " ");
-                    onQueryChange(clean);
-                  }}
-                  className="flex flex-col items-center justify-center p-2.5 sm:p-3 bg-[#FAF9FF] hover:bg-[#F0EEFF] border border-[#E4E0F5] hover:border-[#5B21F5]/40 rounded-xl transition-all group hover-lift text-center"
-                >
-                  <span className="text-2xl sm:text-3xl mb-1 group-hover:scale-110 transition-transform">
-                    {cat.emoji}
-                  </span>
-                  <span className="text-[11px] font-bold text-[#1A1A2E] leading-tight line-clamp-2">
-                    {cat.label.replace(/\n/g, " ")}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
 
           {/* All Local Shops */}
           <div className="bg-white rounded-2xl border border-[#E4E0F5] p-3.5 sm:p-5 shadow-xs">
