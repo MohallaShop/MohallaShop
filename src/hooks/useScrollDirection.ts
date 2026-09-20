@@ -7,8 +7,8 @@ import { useState, useEffect, useRef } from "react";
  * - Scrolling UP past reverse threshold or near top -> isVisible = true
  */
 export default function useScrollDirection(
-  downThreshold: number = 24,
-  upThreshold: number = 12
+  downThreshold: number = 20,
+  upThreshold: number = 6
 ) {
   const [isVisible, setIsVisible] = useState(true);
   const isVisibleRef = useRef(true);
@@ -19,18 +19,29 @@ export default function useScrollDirection(
     let ticking = false;
 
     // Initialize with current scroll position
-    lastScrollY.current = window.scrollY || document.documentElement.scrollTop;
+    lastScrollY.current = Math.max(0, window.scrollY || document.documentElement.scrollTop);
 
     const updateScroll = () => {
       const currentScrollY = Math.max(0, window.scrollY || document.documentElement.scrollTop);
 
       // Always show near the top of the page
-      if (currentScrollY < 50) {
+      if (currentScrollY < 40) {
         if (!isVisibleRef.current) {
           isVisibleRef.current = true;
           setIsVisible(true);
         }
         accumulatedDelta.current = 0;
+        lastScrollY.current = currentScrollY;
+        ticking = false;
+        return;
+      }
+
+      // Ignore overscroll bounce at bottom of page
+      const maxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight - 15
+      );
+      if (currentScrollY >= maxScroll) {
         lastScrollY.current = currentScrollY;
         ticking = false;
         return;

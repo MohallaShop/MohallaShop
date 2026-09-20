@@ -4,6 +4,7 @@ import type { AccountSection, User, View } from "@/types";
 import HeaderLocation from "@/components/HeaderLocation";
 import HeaderSearchBar from "@/components/HeaderSearchBar";
 import HeaderActions from "@/components/HeaderActions";
+import useScrollDirection from "@/hooks/useScrollDirection";
 
 const LOGO_STYLE: React.CSSProperties = {
   filter: "hue-rotate(148deg) saturate(1.2)",
@@ -87,8 +88,18 @@ export default function Header({
     }
   };
 
+  const isNavVisible = useScrollDirection(20, 6);
+  const isSearchActive =
+    Boolean(searchInputRef.current && document.activeElement === searchInputRef.current);
+  const isHeaderVisible = isNavVisible || isSearchActive;
+
   return (
-    <header className={`app-header relative overflow-hidden ${className || ""}`} style={style}>
+    <header
+      className={`app-header relative overflow-hidden ${
+        !isHeaderVisible ? "header-hidden" : ""
+      } ${className || ""}`}
+      style={style}
+    >
       {/* Decorative Wavy Background with White Flowing Line from Top-Left (matching reference design) */}
       <div className="header-wavy-bg-wrap" aria-hidden="true">
         <svg
