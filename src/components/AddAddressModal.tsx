@@ -389,7 +389,7 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                       value={searchQuery}
                       onChange={(e) => handleSearchChange(e.target.value)}
                       placeholder="Search for a new area, locality, street..."
-                      className="w-full pl-10 pr-10 py-3 bg-white border border-[#D4CEF2] focus:border-emerald-500 focus:bg-white focus:outline-none rounded-2xl text-xs sm:text-sm text-[#1A1A2E] placeholder-gray-400 font-medium transition-all shadow-xs"
+                      className="w-full pl-10 pr-10 py-3 bg-white border border-[#D4CEF2] focus:border-[#5B21F5] focus:bg-white focus:outline-none rounded-2xl text-xs sm:text-sm text-[#1A1A2E] placeholder-gray-400 font-medium transition-all shadow-xs"
                     />
                     {searchQuery && (
                       <button
@@ -412,9 +412,9 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                         <div
                           key={i}
                           onClick={() => handleSelectSuggestion(sug)}
-                          className="p-3 hover:bg-emerald-50/60 cursor-pointer transition-colors flex items-start gap-2.5 text-left"
+                          className="p-3 hover:bg-[#F4F1FF] cursor-pointer transition-colors flex items-start gap-2.5 text-left"
                         >
-                          <span className="text-sm mt-0.5 text-emerald-600 flex-shrink-0">📍</span>
+                          <span className="text-sm mt-0.5 text-[#5B21F5] flex-shrink-0">📍</span>
                           <div className="min-w-0 flex-1">
                             <p className="text-xs font-bold text-[#1A1A2E] truncate">{sug.title}</p>
                             <p className="text-[11px] text-[#7C6FA0] truncate">{sug.subtitle}</p>
@@ -443,8 +443,8 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                 {/* Detected Location Card & House Number + Area Inputs */}
                 <div className="p-4 sm:p-5 bg-white border border-[#E4E0F5] rounded-2xl shadow-xs space-y-4">
                   {/* Detected Location Card */}
-                  <div className="flex items-start gap-3 p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl">
-                    <span className="text-xl text-emerald-600 mt-0.5 flex-shrink-0">📍</span>
+                  <div className="flex items-start gap-3 p-3.5 bg-[#F8F5FF] border border-[#E8DFFF] rounded-xl">
+                    <span className="text-xl text-[#5B21F5] mt-0.5 flex-shrink-0">📍</span>
                     <div className="min-w-0 flex-1">
                       <p className="text-xs sm:text-sm font-extrabold text-[#1A1A2E] leading-snug">
                         {detectedAddressTitle || "Selected doorstep location"}
@@ -480,7 +480,7 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                             if (formError) setFormError("");
                           }}
                           placeholder="e.g. Flat 402, Shivam Enclave, 3rd Floor"
-                          className="w-full px-3.5 py-2.5 bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl text-xs sm:text-sm text-[#1A1A2E] font-medium focus:border-emerald-500 focus:bg-white focus:outline-none placeholder-gray-400 transition-all shadow-2xs"
+                          className="w-full px-3.5 py-2.5 bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl text-xs sm:text-sm text-[#1A1A2E] font-medium focus:border-[#5B21F5] focus:bg-white focus:outline-none placeholder-gray-400 transition-all shadow-2xs"
                         />
                       </div>
 
@@ -498,7 +498,7 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                             if (formError) setFormError("");
                           }}
                           placeholder="e.g. 20/649 Tranch Road, Dattpura"
-                          className="w-full px-3.5 py-2.5 bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl text-xs sm:text-sm text-[#1A1A2E] font-medium focus:border-emerald-500 focus:bg-white focus:outline-none placeholder-gray-400 transition-all shadow-2xs"
+                          className="w-full px-3.5 py-2.5 bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl text-xs sm:text-sm text-[#1A1A2E] font-medium focus:border-[#5B21F5] focus:bg-white focus:outline-none placeholder-gray-400 transition-all shadow-2xs"
                         />
                       </div>
                     </div>
@@ -513,7 +513,7 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                         value={landmark}
                         onChange={(e) => setLandmark(e.target.value)}
                         placeholder="e.g. Near Jain Temple, Opposite Water Tank"
-                        className="w-full px-3.5 py-2.5 bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl text-xs sm:text-sm text-[#1A1A2E] font-medium focus:border-emerald-500 focus:bg-white focus:outline-none placeholder-gray-400 transition-all shadow-2xs"
+                        className="w-full px-3.5 py-2.5 bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl text-xs sm:text-sm text-[#1A1A2E] font-medium focus:border-[#5B21F5] focus:bg-white focus:outline-none placeholder-gray-400 transition-all shadow-2xs"
                       />
                     </div>
 
@@ -534,8 +534,8 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                             onClick={() => setTag(t.key)}
                             className={`py-1.5 px-3 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition-all cursor-pointer ${
                               tag === t.key
-                                ? "border-emerald-600 bg-emerald-50 text-emerald-800 shadow-2xs"
-                                : "border-[#D4CEF2] bg-white text-[#5B5573] hover:border-emerald-300"
+                                ? "border-[#5B21F5] bg-[#F4F1FF] text-[#5B21F5] shadow-2xs"
+                                : "border-[#D4CEF2] bg-white text-[#5B5573] hover:border-[#5B21F5]/40"
                             }`}
                           >
                             <span>{t.emoji}</span>
@@ -564,7 +564,7 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                                 setReceiverName(user?.name || "");
                                 setReceiverPhone(user?.mobile || "");
                               }}
-                              className="accent-emerald-600 cursor-pointer"
+                              className="accent-[#5B21F5] cursor-pointer"
                             />
                             <span>Myself</span>
                           </label>
@@ -579,7 +579,7 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                                 setReceiverName("");
                                 setReceiverPhone("");
                               }}
-                              className="accent-emerald-600 cursor-pointer"
+                              className="accent-[#5B21F5] cursor-pointer"
                             />
                             <span>Someone else</span>
                           </label>
@@ -601,7 +601,7 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                               if (formError) setFormError("");
                             }}
                             placeholder="Full name of person receiving order"
-                            className="w-full px-3.5 py-2.5 bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl text-xs sm:text-sm text-[#1A1A2E] font-medium focus:border-emerald-500 focus:bg-white focus:outline-none placeholder-gray-400 shadow-2xs"
+                            className="w-full px-3.5 py-2.5 bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl text-xs sm:text-sm text-[#1A1A2E] font-medium focus:border-[#5B21F5] focus:bg-white focus:outline-none placeholder-gray-400 shadow-2xs"
                           />
                         </div>
 
@@ -619,7 +619,7 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                               if (formError) setFormError("");
                             }}
                             placeholder="10-digit mobile number for rider"
-                            className="w-full px-3.5 py-2.5 bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl text-xs sm:text-sm text-[#1A1A2E] font-medium focus:border-emerald-500 focus:bg-white focus:outline-none placeholder-gray-400 shadow-2xs"
+                            className="w-full px-3.5 py-2.5 bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl text-xs sm:text-sm text-[#1A1A2E] font-medium focus:border-[#5B21F5] focus:bg-white focus:outline-none placeholder-gray-400 shadow-2xs"
                           />
                         </div>
                       </div>
@@ -635,7 +635,7 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                           type="checkbox"
                           checked={isDefault}
                           onChange={(e) => setIsDefault(e.target.checked)}
-                          className="w-4 h-4 rounded-md accent-emerald-600 cursor-pointer"
+                          className="w-4 h-4 rounded-md accent-[#5B21F5] cursor-pointer"
                         />
                         <span>Make this my default delivery address</span>
                       </label>
@@ -645,7 +645,7 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-60 text-white font-extrabold text-sm rounded-xl shadow-md transition-all cursor-pointer flex items-center justify-center gap-2 mt-2"
+                      className="w-full py-3.5 bg-[#5B21F5] hover:bg-[#4A17D4] active:scale-[0.98] disabled:opacity-60 text-white font-extrabold text-sm rounded-xl shadow-md shadow-[#5B21F5]/25 transition-all cursor-pointer flex items-center justify-center gap-2 mt-2"
                     >
                       {isSubmitting ? (
                         <>

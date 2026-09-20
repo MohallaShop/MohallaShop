@@ -383,16 +383,16 @@ export default function PaymentPage({
               2. B2. Payment Details / Bill Details directly below
               (HIDDEN ON MOBILE PER USER REQUEST, FULLY ACTIVE ON DESKTOP)
              ════════════════════════════════════════════════════════════ */}
-          <div className="hidden lg:flex lg:col-span-7 bg-gradient-to-br from-[#EEF4FF] via-[#E6F0FE] to-[#DCE8FC] p-3 lg:p-3.5 flex-col justify-between border-b lg:border-b-0 lg:border-r border-[#D5E2F8] relative overflow-hidden h-full">
+          <div className="hidden lg:flex lg:col-span-7 bg-gradient-to-br from-[#FAF5FF] via-[#F3E8FF]/50 to-[#EDE9FE]/70 p-3 lg:p-3.5 flex-col justify-between border-b lg:border-b-0 lg:border-r border-[#E8DFFF] relative overflow-hidden h-full">
             {/* Ambient background glows */}
             <div className="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-[#5B21F5]/10 blur-3xl pointer-events-none" />
-            <div className="absolute -left-12 -bottom-12 w-64 h-64 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
+            <div className="absolute -left-12 -bottom-12 w-64 h-64 rounded-full bg-[#7C3AED]/10 blur-3xl pointer-events-none" />
 
             {/* B1. PAYMENT ANIMATION STAGE */}
             <div className="relative z-10">
               {/* Stage Header Badge */}
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#5B21F5] bg-white/90 backdrop-blur-xs px-2.5 py-0.5 rounded-full border border-blue-200/80 shadow-2xs flex items-center gap-1.5">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#5B21F5] bg-white/90 backdrop-blur-xs px-2.5 py-0.5 rounded-full border border-[#DDD6FE] shadow-2xs flex items-center gap-1.5">
                   <span>
                     {method === "card"
                       ? "💳"
@@ -417,7 +417,7 @@ export default function PaymentPage({
                   </span>
                 </span>
 
-                <span className="text-[10px] font-bold text-[#475569] flex items-center gap-1.5 bg-white/85 px-2.5 py-0.5 rounded-full border border-blue-200/60 shadow-2xs">
+                <span className="text-[10px] font-bold text-[#475569] flex items-center gap-1.5 bg-white/85 px-2.5 py-0.5 rounded-full border border-[#DDD6FE] shadow-2xs">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   <span>256-Bit SSL Encrypted</span>
                 </span>
@@ -458,7 +458,7 @@ export default function PaymentPage({
                 {/* 2. Cash on Delivery (COD) Doorstep Stage */}
                 {method === "cod" && (
                   <div className="space-y-1.5 py-1 text-center">
-                    <div className="w-10 h-10 rounded-xl bg-emerald-100/80 text-emerald-700 flex items-center justify-center text-xl mx-auto shadow-xs border border-emerald-200">
+                    <div className="w-10 h-10 rounded-xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center text-xl mx-auto shadow-xs border border-[#DDD6FE]">
                       🛵
                     </div>
                     <div>
@@ -469,7 +469,7 @@ export default function PaymentPage({
                         Inspect items upon arrival. Pay with cash or scan the delivery partner's UPI QR code directly at your door.
                       </p>
                     </div>
-                    <div className="inline-flex items-center gap-1 text-[9.5px] text-emerald-800 font-bold bg-emerald-100/90 px-2.5 py-0.5 rounded-full border border-emerald-300 shadow-2xs">
+                    <div className="inline-flex items-center gap-1 text-[9.5px] text-[#5B21F5] font-bold bg-[#EDE9FE] px-2.5 py-0.5 rounded-full border border-[#DDD6FE] shadow-2xs">
                       <span>✓</span>
                       <span>Zero Advance Payment Required</span>
                     </div>
@@ -578,32 +578,32 @@ export default function PaymentPage({
               </div>
 
               {/* Supported Payment Channels */}
-              <div className="flex items-center justify-center gap-1 flex-wrap pt-1 border-t border-blue-200/70 text-[8.5px] font-bold text-[#64748B]">
+              <div className="flex items-center justify-center gap-1 flex-wrap pt-1 border-t border-[#DDD6FE] text-[8.5px] font-bold text-[#64748B]">
                 <span>Supported:</span>
-                <span className="px-1.5 py-0.2 rounded bg-white/80 text-gray-700 border border-blue-200/60 shadow-2xs">UPI</span>
-                <span className="px-1.5 py-0.2 rounded bg-white/80 text-[#5f259f] border border-blue-200/60 shadow-2xs">PhonePe</span>
-                <span className="px-1.5 py-0.2 rounded bg-white/80 text-blue-600 border border-blue-200/60 shadow-2xs">GPay</span>
-                <span className="px-1.5 py-0.2 rounded bg-white/80 text-[#002E6E] border border-blue-200/60 shadow-2xs">Paytm</span>
-                <span className="px-1.5 py-0.2 rounded bg-white/80 text-[#5B21F5] border border-blue-200/60 shadow-2xs">Cards</span>
-                <span className="px-1.5 py-0.2 rounded bg-white/80 text-emerald-700 border border-blue-200/60 shadow-2xs">Cash</span>
+                <span className="px-1.5 py-0.2 rounded bg-white/80 text-gray-700 border border-[#DDD6FE] shadow-2xs">UPI</span>
+                <span className="px-1.5 py-0.2 rounded bg-white/80 text-[#5f259f] border border-[#DDD6FE] shadow-2xs">PhonePe</span>
+                <span className="px-1.5 py-0.2 rounded bg-white/80 text-blue-600 border border-[#DDD6FE] shadow-2xs">GPay</span>
+                <span className="px-1.5 py-0.2 rounded bg-white/80 text-[#002E6E] border border-[#DDD6FE] shadow-2xs">Paytm</span>
+                <span className="px-1.5 py-0.2 rounded bg-white/80 text-[#5B21F5] border border-[#DDD6FE] shadow-2xs">Cards</span>
+                <span className="px-1.5 py-0.2 rounded bg-white/80 text-[#5B21F5] border border-[#DDD6FE] shadow-2xs">Cash</span>
               </div>
             </div>
 
             {/* ════════════════════════════════════════════════════════════
-                B2. PAYMENT DETAILS / BILL DETAILS (CONTINUOUS ON SAME BLUE BG)
+                B2. PAYMENT DETAILS / BILL DETAILS (CONTINUOUS ON PURPLE BG)
                ════════════════════════════════════════════════════════════ */}
-            <div className="relative z-10 pt-2 mt-2 border-t border-blue-200/80">
+            <div className="relative z-10 pt-2 mt-2 border-t border-[#DDD6FE]">
               <div className="flex items-center justify-between mb-1">
                 <h3 className="font-display font-extrabold text-xs text-[#1E293B] flex items-center gap-1">
-                  <span className="w-4 h-4 rounded-md bg-blue-600/10 text-blue-700 flex items-center justify-center text-[10px]">🧾</span>
+                  <span className="w-4 h-4 rounded-md bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center text-[10px]">🧾</span>
                   <span>Payment Details</span>
                 </h3>
-                <span className="text-[9.5px] font-bold text-[#5B21F5] bg-white/80 px-2 py-0.2 rounded-full border border-blue-200/80 shadow-2xs">
+                <span className="text-[9.5px] font-bold text-[#5B21F5] bg-white/80 px-2 py-0.2 rounded-full border border-[#DDD6FE] shadow-2xs">
                   {totalItemCount} {totalItemCount === 1 ? "Item" : "Items"}
                 </span>
               </div>
 
-              {/* Price Breakdown over continuous blue background */}
+              {/* Price Breakdown over continuous purple background */}
               <div className="space-y-0.5 text-[10.5px] text-[#334155]">
                 <div className="flex items-center justify-between">
                   <span className="font-medium text-[#475569]">Items Subtotal</span>
@@ -614,12 +614,12 @@ export default function PaymentPage({
                   <span className="font-medium text-[#475569] flex items-center gap-1">
                     <span>Delivery Partner Fee</span>
                     {deliveryFee === 0 && (
-                      <span className="text-[8.5px] font-black text-[#15803D] bg-[#DCFCE7] px-1 py-0.1 rounded">
+                      <span className="text-[8.5px] font-black text-[#5B21F5] bg-[#EDE9FE] px-1 py-0.1 rounded">
                         FREE
                       </span>
                     )}
                   </span>
-                  <span className={`font-bold ${deliveryFee === 0 ? "text-[#15803D]" : "text-[#0F172A]"}`}>
+                  <span className={`font-bold ${deliveryFee === 0 ? "text-[#5B21F5]" : "text-[#0F172A]"}`}>
                     {deliveryFee === 0 ? "₹0 (Free)" : `₹${deliveryFee}`}
                   </span>
                 </div>
@@ -631,11 +631,11 @@ export default function PaymentPage({
 
                 <div className="flex items-center justify-between">
                   <span className="font-medium text-[#475569]">GST & Local Taxes</span>
-                  <span className="font-bold text-[#15803D]">Included</span>
+                  <span className="font-bold text-[#5B21F5]">Included</span>
                 </div>
 
                 {appliedCoupon && (
-                  <div className="flex items-center justify-between text-[#15803D] bg-emerald-50 px-2 py-1 rounded-lg">
+                  <div className="flex items-center justify-between text-[#5B21F5] bg-[#EDE9FE] px-2 py-1 rounded-lg">
                     <span className="font-semibold text-xs flex items-center gap-1">
                       <span>🏷️</span>
                       <span>Coupon Discount ({appliedCoupon.code})</span>
@@ -647,12 +647,12 @@ export default function PaymentPage({
                 )}
 
                 {/* Total Row */}
-                <div className="pt-1 mt-1 border-t border-blue-200/80 flex items-baseline justify-between">
+                <div className="pt-1 mt-1 border-t border-[#DDD6FE] flex items-baseline justify-between">
                   <div>
                     <span className="text-[10px] font-bold text-[#475569] block leading-tight">
                       Total Amount Payable
                     </span>
-                    <span className="text-[9px] text-emerald-700 font-semibold flex items-center gap-0.5">
+                    <span className="text-[9px] text-[#5B21F5] font-semibold flex items-center gap-0.5">
                       <span>✓</span>
                       <span>All taxes & charges included</span>
                     </span>
@@ -692,7 +692,7 @@ export default function PaymentPage({
             {/* Scrollable Middle Container for Options */}
             <div className="space-y-1.5 overflow-y-auto pr-1 flex-1 py-1.5 min-h-0 scrollbar-thin">
               {/* C2. Cash on Delivery (COD) - Default Active */}
-              <div className="rounded-xl border-2 border-emerald-500 bg-emerald-50/25 shadow-xs transition-all overflow-hidden">
+              <div className="rounded-xl border-2 border-[#5B21F5] bg-[#EDE9FE]/20 shadow-xs transition-all overflow-hidden">
                 <button
                   type="button"
                   onClick={() => {
@@ -704,7 +704,7 @@ export default function PaymentPage({
                   className="w-full p-2 sm:p-2.5 flex items-center justify-between text-left cursor-pointer transition-colors"
                 >
                   <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs shadow-xs flex-shrink-0">
+                    <div className="w-7 h-7 rounded-lg bg-[#5B21F5] text-white flex items-center justify-center text-xs shadow-xs flex-shrink-0">
                       💵
                     </div>
                     <div>
@@ -712,7 +712,7 @@ export default function PaymentPage({
                         <span className="text-xs font-black text-[#1A1A2E]">
                           Cash on Delivery (COD)
                         </span>
-                        <span className="text-[8.5px] font-extrabold bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded border border-emerald-200">
+                        <span className="text-[8.5px] font-extrabold bg-[#EDE9FE] text-[#5B21F5] px-1.5 py-0.2 rounded border border-[#DDD6FE]">
                           Active & Available ✓
                         </span>
                       </div>
@@ -721,7 +721,7 @@ export default function PaymentPage({
                       </p>
                     </div>
                   </div>
-                  <div className="w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center flex-shrink-0 shadow-xs ml-2 text-[10px]">
+                  <div className="w-4 h-4 rounded-full bg-[#5B21F5] text-white flex items-center justify-center flex-shrink-0 shadow-xs ml-2 text-[10px]">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} className="w-2.5 h-2.5">
                       <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>

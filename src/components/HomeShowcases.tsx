@@ -1691,17 +1691,17 @@ export default function HomeShowcases({
       </div>
 
       {/* 3. FRESH VEGETABLES SECTION */}
-      <div className="bg-[#F0FDF4] border border-[#DCFCE7] rounded-2xl sm:rounded-3xl p-2.5 sm:p-4">
+      <div className="bg-white border border-[#E8DFFF] rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 shadow-2xs">
         <div className="flex items-center justify-between mb-2 sm:mb-2.5">
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-emerald-500/20 text-emerald-700 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
+            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-[#EDE9FE] text-[#6C2BD9] flex items-center justify-center text-xs sm:text-sm shadow-2xs">
               🍃
             </div>
             <div>
-              <h3 className="font-display font-black text-[#166534] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
+              <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
                 Fresh Vegetables
               </h3>
-              <p className="text-[8.5px] sm:text-[9.5px] text-[#15803D] leading-none mt-0.5">
+              <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
                 Direct from Local Farms & Vendors
               </p>
             </div>
@@ -1842,7 +1842,7 @@ export default function HomeShowcases({
       <div className="animate-slide-up">
         <div className="flex items-center justify-between mb-2 sm:mb-2.5">
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
+            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-[#EDE9FE] text-[#6C2BD9] flex items-center justify-center text-xs sm:text-sm shadow-2xs">
               🍃
             </div>
             <div>

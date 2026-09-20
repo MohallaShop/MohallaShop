@@ -60,7 +60,7 @@ export default function Deals({
       {/* SECTION HEADER */}
       <div className="flex items-center justify-between mb-2 sm:mb-2.5 flex-wrap gap-2">
         <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-gradient-to-br from-rose-500 to-amber-500 text-white flex items-center justify-center text-[9px] sm:text-[10px] font-black shadow-2xs">
+          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-gradient-to-br from-[#5B21F5] to-[#8B5CF6] text-white flex items-center justify-center text-[9px] sm:text-[10px] font-black shadow-2xs">
             ₹99
           </div>
           <div>
@@ -73,7 +73,7 @@ export default function Deals({
                     : "₹99 Deals"}
               </h2>
               {!isFiltered && !shopName && (
-                <span className="bg-[#EF4444] text-white text-[7px] sm:text-[8px] font-black px-1.5 py-0.5 rounded leading-none shadow-2xs">
+                <span className="bg-[#6C2BD9] text-white text-[7px] sm:text-[8px] font-black px-1.5 py-0.5 rounded leading-none shadow-2xs">
                   UNDER ₹99
                 </span>
               )}

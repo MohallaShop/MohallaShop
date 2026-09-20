@@ -50,7 +50,7 @@ export default function OfflineScreen({
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-4 left-1/2 -translate-x-1/2 z-[99999] bg-emerald-600 text-white px-4 py-2.5 rounded-2xl shadow-xl shadow-emerald-600/30 flex items-center gap-2.5 text-xs font-bold animate-bounce-subtle select-none border border-emerald-400/40"
+          className="fixed top-4 left-1/2 -translate-x-1/2 z-[99999] bg-gradient-to-r from-[#5B21F5] to-[#7C3AED] text-white px-4 py-2.5 rounded-2xl shadow-xl shadow-[#5B21F5]/30 flex items-center gap-2.5 text-xs font-bold animate-bounce-subtle select-none border border-[#DDD6FE]/40"
         >
           <span className="w-2 h-2 rounded-full bg-white animate-ping" />
           <span className="text-base">📶</span>

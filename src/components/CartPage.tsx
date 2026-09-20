@@ -694,7 +694,7 @@ export default function CartPage({
               <button
                 type="button"
                 onClick={handleProceedClick}
-                className="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-extrabold py-3.5 sm:py-4 px-4 rounded-xl sm:rounded-2xl shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2.5 transition-all cursor-pointer text-sm sm:text-base font-display active:scale-[0.98]"
+                className="w-full bg-[#5B21F5] hover:bg-[#4A17D4] active:bg-[#3B11B8] text-white font-extrabold py-3.5 sm:py-4 px-4 rounded-xl sm:rounded-2xl shadow-lg shadow-[#5B21F5]/25 flex items-center justify-center gap-2.5 transition-all cursor-pointer text-sm sm:text-base font-display active:scale-[0.98]"
               >
                 <span>{user ? "Proceed to Checkout" : "Login to Proceed"}</span>
                 <svg
