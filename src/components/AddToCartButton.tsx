@@ -29,7 +29,7 @@ export default function AddToCartButton({
   if (cartQty > 0) {
     return (
       <div
-        className={`w-full bg-[#5B21F5] text-white font-bold rounded-full flex items-center justify-between shadow-xs transition-all duration-200 select-none overflow-hidden ${sizeClasses} ${className}`}
+        className={`w-full bg-[#6C2BD9] text-white font-bold rounded-full flex items-center justify-between shadow-xs transition-all duration-200 select-none overflow-hidden ${sizeClasses} ${className}`}
       >
         <button
           type="button"
@@ -65,10 +65,10 @@ export default function AddToCartButton({
     <button
       type="button"
       onClick={handleAddClick}
-      className={`btn-add-morph btn-add-morph-default w-full font-bold rounded-full flex items-center justify-center gap-1 bg-[#F0EEFF] hover:bg-[#EDE9FE] text-[#5B21F5] hover:text-[#4A17D4] border border-[#E4E0F5] transition-all duration-200 active:scale-95 shadow-2xs cursor-pointer select-none ${sizeClasses} ${className}`}
+      className={`btn-add-morph btn-add-morph-default w-full font-bold rounded-full flex items-center justify-center gap-1 bg-[#E9DFFF]/70 hover:bg-[#E9DFFF] text-[#6C2BD9] hover:text-[#5B21B6] border border-[#E8DFFF] transition-all duration-200 active:scale-95 shadow-2xs cursor-pointer select-none ${sizeClasses} ${className}`}
       aria-label="Add to Cart"
     >
-      <span className="text-sm leading-none font-black text-[#5B21F5]">+</span>
+      <span className="text-sm leading-none font-black text-[#6C2BD9]">+</span>
       <span className="font-display tracking-wide">Add</span>
     </button>
   );

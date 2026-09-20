@@ -50,6 +50,9 @@ export function triggerFlyToCart(
 ) {
   if (typeof window === "undefined") return;
 
+  // Desktop only: Do not play flying thumbnail animation on mobile or tablet (< 1024px)
+  if (window.innerWidth < 1024) return;
+
   // 1. Calculate Start Coordinates
   let startX = window.innerWidth / 2;
   let startY = window.innerHeight / 2;

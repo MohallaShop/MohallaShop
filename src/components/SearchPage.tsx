@@ -345,17 +345,17 @@ export default function SearchPage({
                 {matchedProducts.map((product, idx) => {
                   const qty = getCartQty(product.name);
                   return (
-                      <ProductCard
-                        key={`${product.name}-${product.shop}-${idx}`}
-                        product={product}
-                        cartQty={qty}
-                        onAdd={onAddToCart}
-                        onRemove={onRemoveFromCart}
-                        onImageClick={() => {
-                          const targetShop = shops.find((s) => s.name === product.shop);
-                          if (targetShop) onSelectShop(targetShop);
-                        }}
-                      />
+                    <ProductCard
+                      key={`${product.name}-${product.shop}-${idx}`}
+                      product={product}
+                      cartQty={qty}
+                      onAdd={onAddToCart}
+                      onRemove={onRemoveFromCart}
+                      onImageClick={() => {
+                        const targetShop = shops.find((s) => s.name === product.shop);
+                        if (targetShop) onSelectShop(targetShop);
+                      }}
+                    />
                   );
                 })}
               </div>

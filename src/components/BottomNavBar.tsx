@@ -161,7 +161,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
   return (
     <nav
       aria-label="Bottom Navigation"
-      className={`fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/80 shadow-[0_-4px_24px_rgba(0,0,0,0.06)] transition-transform duration-300 ease-in-out ${
+      className={`lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E8DFFF] shadow-[0_-4px_24px_rgba(108,43,217,0.06)] transition-transform duration-300 ease-in-out ${
         isVisible ? "translate-y-0" : "translate-y-full pointer-events-none"
       }`}
       style={{ paddingBottom: "max(0.35rem, env(safe-area-inset-bottom))" }}
@@ -169,8 +169,8 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
       <div className="max-w-md md:max-w-xl mx-auto px-2 pt-1 pb-0.5 flex items-center justify-between">
         {navItems.map((item) => {
           const isWishlist = item.id === "wishlist";
-          const activeTextColor = isWishlist ? "text-rose-600" : "text-[#5B21F5]";
-          const activePillBg = isWishlist ? "bg-rose-50 text-rose-600" : "bg-[#EDE9FE] text-[#5B21F5]";
+          const activeTextColor = isWishlist ? "text-rose-600" : "text-[#6C2BD9]";
+          const activePillBg = isWishlist ? "bg-rose-50 text-rose-600" : "bg-[#E9DFFF] text-[#6C2BD9]";
 
           return (
             <button
@@ -183,7 +183,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
               {/* Icon with modern active pill container */}
               <div
                 className={`relative flex items-center justify-center px-3.5 py-1 rounded-full transition-all duration-200 ${
-                  item.active ? activePillBg : "text-slate-500 group-hover:text-slate-900 group-hover:bg-slate-100/60"
+                  item.active ? activePillBg : "text-[#6B6580] group-hover:text-[#171329] group-hover:bg-[#E9DFFF]/40"
                 }`}
               >
                 {item.icon(item.active)}
@@ -192,7 +192,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
               {/* Label */}
               <span
                 className={`text-[10.5px] sm:text-[11px] mt-0.5 tracking-tight transition-colors duration-150 leading-tight ${
-                  item.active ? `${activeTextColor} font-bold` : "text-slate-500 font-medium group-hover:text-slate-800"
+                  item.active ? `${activeTextColor} font-bold` : "text-[#6B6580] font-medium group-hover:text-[#171329]"
                 }`}
               >
                 {item.label}

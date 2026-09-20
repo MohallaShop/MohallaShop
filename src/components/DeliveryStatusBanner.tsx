@@ -10,22 +10,22 @@ export default function DeliveryStatusBanner({
   onClose,
 }: DeliveryStatusBannerProps) {
   return (
-    <div className="mb-3 flex items-center justify-between rounded-2xl border border-[#E4E0F5] bg-white px-3.5 py-2.5 sm:px-5 sm:py-3 shadow-xs animate-slide-up transition-all">
+    <div className="mb-3 flex items-center justify-between rounded-2xl border border-[#E8DFFF] bg-white px-3.5 py-2.5 sm:px-5 sm:py-3 shadow-xs animate-slide-up transition-all">
       {/* LEFT: Shop Name & Address Grouped Together */}
       <div className="flex items-center gap-3 min-w-0 flex-1 text-left">
-        <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-[#EDE9FE] border border-[#DDD6FE] text-[#5B21F5] font-bold text-lg">
+        <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-[#E9DFFF] border border-[#E8DFFF] text-[#6C2BD9] font-bold text-lg">
           🏪
         </div>
         <div className="min-w-0 flex-1 text-left">
-          <div className="font-display font-black text-xs sm:text-sm text-[#1A1A2E] truncate text-left">
+          <div className="font-display font-black text-xs sm:text-sm text-[#171329] truncate text-left">
             {shop.name}
           </div>
-          <div className="text-[10px] sm:text-[11px] text-[#7C6FA0] flex items-center gap-1.5 flex-wrap mt-0.5 text-left">
-            <span className="font-semibold text-[#1E293B]">📍 {shop.dist}</span>
+          <div className="text-[10px] sm:text-[11px] text-[#6B6580] flex items-center gap-1.5 flex-wrap mt-0.5 text-left">
+            <span className="font-semibold text-[#E11D48]">📍 {shop.dist}</span>
             <span className="text-[#DDD6FE]">•</span>
             <span className="text-[#16A34A] font-semibold">⚡ {shop.time}</span>
             <span className="text-[#DDD6FE] hidden sm:inline">•</span>
-            <span className="text-[#64748B] hidden sm:inline">Min {shop.min}</span>
+            <span className="text-[#6B6580] hidden sm:inline">Min {shop.min}</span>
           </div>
         </div>
       </div>

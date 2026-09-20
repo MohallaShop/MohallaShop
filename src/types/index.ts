@@ -22,7 +22,8 @@ export type View =
   | "register"
   | "account"
   | "search"
-  | "all-shops";
+  | "all-shops"
+  | "not-found";
 
 export type AccountSection =
   | "menu"

@@ -29,6 +29,8 @@ type HeaderProps = {
   onOpenSearch?: (initialQuery?: string) => void;
   deliveryAddress?: string;
   deliveryTime?: string;
+  style?: React.CSSProperties;
+  className?: string;
 };
 
 export default function Header({
@@ -48,6 +50,8 @@ export default function Header({
   deliveryAddress = "GX5W+8VQ, Mahavirpura, Morena, Madhya Pradesh 4760...",
   deliveryTime = "8 minutes",
   addressTag = "Home",
+  style,
+  className,
 }: HeaderProps & { addressTag?: string }) {
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -84,7 +88,7 @@ export default function Header({
   };
 
   return (
-    <header className="app-header">
+    <header className={`app-header ${className || ""}`} style={style}>
       {/* TOP ROW: Logo & Location on Left, Search Bar in Middle on Desktop, Cart & Login on Right */}
       <div className="header-top-row">
         {/* LEFT: Logo/Back + Delivery Location Pill OR Cart/Payment Header */}

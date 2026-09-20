@@ -172,13 +172,13 @@
   }
 }
 
-/* Background smartphone floating smoothly (6-10px, 5s infinite loop) */
+/* Background smartphone floating smoothly (subtle 3-4px, 5s infinite loop) */
 @keyframes heroPhoneFloat {
   0%, 100% {
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-8px);
+    transform: translateY(-4px);
   }
 }
 
@@ -188,7 +188,7 @@
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-5px);
+    transform: translateY(-2.5px);
   }
 }
 
