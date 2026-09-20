@@ -71,20 +71,6 @@ export default function AllShopsPage({ shops, onSelectShop, onBack }: Props) {
 
   return (
     <div className="max-w-5xl mx-auto pb-24 animate-in fade-in duration-200">
-      {/* HEADER & BREADCRUMB */}
-      <div className="flex items-center justify-between gap-3 mb-4">
-        <button
-          type="button"
-          onClick={onBack}
-          className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#5B21F5] hover:text-[#4A17D4] bg-[#F0EEFF] px-3.5 py-2 rounded-xl transition-all cursor-pointer shadow-2xs"
-        >
-          ← Back to Home
-        </button>
-        <span className="text-xs text-[#7C6FA0] font-medium hidden sm:inline">
-          MohallaMart Local Stores Network
-        </span>
-      </div>
-
       {/* PAGE TITLE BANNER */}
       <div className="bg-white rounded-2xl border border-[#E4E0F5] p-4 sm:p-6 shadow-xs mb-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
