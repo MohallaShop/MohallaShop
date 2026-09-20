@@ -4,7 +4,6 @@ import type { AccountSection, User, View } from "@/types";
 import HeaderLocation from "@/components/HeaderLocation";
 import HeaderSearchBar from "@/components/HeaderSearchBar";
 import HeaderActions from "@/components/HeaderActions";
-import useScrollDirection from "@/hooks/useScrollDirection";
 
 const LOGO_STYLE: React.CSSProperties = {
   filter: "hue-rotate(148deg) saturate(1.2)",
@@ -55,7 +54,6 @@ export default function Header({
   className,
 }: HeaderProps & { addressTag?: string }) {
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const mobileSearchVisible = useScrollDirection(28, 14);
 
   const getAddressTagMeta = (rawTag?: string) => {
     const t = (rawTag || "Home").trim();
@@ -209,11 +207,7 @@ export default function Header({
 
       {/* MOBILE ROW 2: Search Bar Full Width (Hidden on account, cart, and payment flows) */}
       {view !== "account" && view !== "cart" && view !== "payment" && (
-        <div
-          className={`header-search-mobile ${
-            mobileSearchVisible ? "is-expanded" : "is-collapsed"
-          }`}
-        >
+        <div className="header-search-mobile">
           <HeaderSearchBar
             searchInputRef={searchInputRef}
             searchQuery={searchQuery}

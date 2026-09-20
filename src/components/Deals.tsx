@@ -148,11 +148,11 @@ export default function Deals({
         className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pb-2 -mx-1 px-1 scroll-smooth"
         style={{ scrollbarWidth: "none" }}
       >
-        {deals.map((deal) => {
+        {deals.map((deal, idx) => {
           const qty = getQty(deal.name);
           return (
             <div
-              key={deal.name}
+              key={`deal-${deal.name}-${idx}`}
               className="w-[126px] sm:w-[142px] md:w-[155px] lg:w-[165px] flex-shrink-0 snap-start flex flex-col justify-between bg-white rounded-xl sm:rounded-2xl border border-[#E8DFFF] hover:border-[#6C2BD9]/40 p-1.5 sm:p-2 hover-lift shadow-2xs group transition-all"
             >
               <div>

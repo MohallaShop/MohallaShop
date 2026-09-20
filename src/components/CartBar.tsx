@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
 import type { CartItem } from "@/types";
-import useScrollDirection from "@/hooks/useScrollDirection";
 import DesktopCartDrawer from "./DesktopCartDrawer";
 
 type Props = {
@@ -26,7 +25,6 @@ export default function CartBar({
   onUpdateQty: _onUpdateQty,
   isMobile: _isMobileProp,
 }: Props) {
-  const isNavVisible = useScrollDirection(24, 12);
   const [isBumping, setIsBumping] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const prevTotalItemsRef = useRef(totalItems);
@@ -115,22 +113,16 @@ export default function CartBar({
       {/* ─── FLOATING CART BUTTON (Compact floating pill matching Image 2 & Blinkit) ─── */}
       <div
         id="floating-cart-anchor"
-        className={`floating-cart-bar fixed z-50 transition-all duration-350 ease-out right-3.5 sm:right-6 left-auto w-auto max-w-fit ${
-          isDesktop ? "bottom-6" : ""
-        } ${
+        className={`floating-cart-bar fixed z-50 transition-all duration-200 ease-out right-3.5 sm:right-6 left-auto w-auto max-w-fit ${
           isVisible
             ? "opacity-100 translate-y-0 pointer-events-auto"
             : "opacity-0 translate-y-8 pointer-events-none"
         }`}
-        style={
-          !isDesktop
-            ? {
-                bottom: isNavVisible
-                  ? "calc(72px + env(safe-area-inset-bottom, 0px))"
-                  : "calc(16px + env(safe-area-inset-bottom, 0px))",
-              }
-            : undefined
-        }
+        style={{
+          bottom: isDesktop
+            ? "1.5rem"
+            : "calc(64px + env(safe-area-inset-bottom, 0px) + 10px)",
+        }}
       >
         {/* Compact Floating Pill (Matching Image 2 Reference & Blinkit Style) */}
         <div

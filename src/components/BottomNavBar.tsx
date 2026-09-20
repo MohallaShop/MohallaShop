@@ -1,6 +1,5 @@
 import React from "react";
 import type { View, AccountSection } from "@/types";
-import useScrollDirection from "@/hooks/useScrollDirection";
 
 interface BottomNavBarProps {
   currentView: View;
@@ -34,8 +33,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
   onNavigateProfile,
   forceVisible,
 }) => {
-  const isScrollVisible = useScrollDirection(24, 12);
-  const isVisible = forceVisible !== undefined ? forceVisible : isScrollVisible;
+  const isVisible = forceVisible !== undefined ? forceVisible : true;
 
   // Do not render bottom nav on cart, checkout, payment, or order tracking screens
   if (HIDDEN_VIEWS.includes(currentView)) {
@@ -163,7 +161,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
   return (
     <nav
       aria-label="Bottom Navigation"
-      className={`lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E8DFFF] shadow-[0_-4px_24px_rgba(108,43,217,0.06)] transition-transform duration-200 ease-out ${
+      className={`lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E8DFFF] shadow-[0_-4px_24px_rgba(108,43,217,0.06)] ${
         isVisible ? "translate-y-0" : "translate-y-full pointer-events-none"
       }`}
       style={{ paddingBottom: "max(0.35rem, env(safe-area-inset-bottom))" }}

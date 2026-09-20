@@ -3451,24 +3451,22 @@ export default function App() {
         deliveryAddress={deliveryAddress}
         deliveryTime={deliveryTime}
         addressTag={selectedDeliveryAddress?.tag || "Home"}
-        className="transition-all duration-300"
+        className="transition-[margin-left] duration-300 ease-in-out"
         style={{ marginLeft: effectiveSidebarWidth }}
       />
 
       <main
-        className="transition-all duration-300 pt-0 sm:pt-1"
+        className="transition-[margin-left] duration-300 ease-in-out pt-0 sm:pt-1"
         style={{
           marginLeft: effectiveSidebarWidth,
           paddingBottom:
-            view === "home"
-              ? "0"
-              : view === "payment"
+            view === "payment"
               ? "1rem"
               : view === "account"
               ? "3.75rem"
               : isMobile
               ? totalItems > 0
-                ? "7.5rem"
+                ? "6.5rem"
                 : "4.5rem"
               : totalItems > 0
               ? "5rem"

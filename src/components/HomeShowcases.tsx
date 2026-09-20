@@ -1401,14 +1401,15 @@ export default function HomeShowcases({
     item: ShowcaseProduct,
     hideShopPill = false,
     isGrid = false,
-    isExtraDesktopOnly = false
+    isExtraDesktopOnly = false,
+    itemKey?: string | number
   ) => {
     const qty = getQty(item.name);
     const isFav = favorites.includes(item.name);
 
     return (
       <div
-        key={item.name}
+        key={itemKey !== undefined ? itemKey : item.name}
         className={
           isGrid
             ? `${isExtraDesktopOnly ? "hidden sm:flex" : "flex"} w-full flex-col justify-between bg-white hover:bg-[#FAF9FE] rounded-xl sm:rounded-2xl border border-[#E8DFFF] hover:border-[#6C2BD9]/40 p-1.5 sm:p-2 md:p-2.5 hover-lift shadow-2xs group transition-all`
@@ -1587,7 +1588,7 @@ export default function HomeShowcases({
         </div>
 
         {/* Rich Product cards in the same scrolling row */}
-        {deals.map((item) => renderProductCard(item, true))}
+        {deals.map((item, idx) => renderProductCard(item, true, false, false, `deals-${item.name}-${idx}`))}
       </div>
     </div>
   );
@@ -1682,7 +1683,7 @@ export default function HomeShowcases({
         */}
         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-6 2xl:grid-cols-8 gap-1.5 sm:gap-2.5 md:gap-3">
           {BESTSELLER_ITEMS.slice(0, 18).map((item, index) =>
-            renderProductCard(item, false, true, index >= 9)
+            renderProductCard(item, false, true, index >= 9, `bestseller-${item.name}-${index}`)
           )}
         </div>
       </div>
@@ -1754,7 +1755,7 @@ export default function HomeShowcases({
           className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pb-1 -mx-1 px-1 scroll-smooth"
           style={{ scrollbarWidth: "none" }}
         >
-          {FRESH_VEGETABLES.map((item) => renderProductCard(item))}
+          {FRESH_VEGETABLES.map((item, idx) => renderProductCard(item, false, false, false, `veg-${item.name}-${idx}`))}
         </div>
       </div>
 
@@ -1828,7 +1829,7 @@ export default function HomeShowcases({
           className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pb-2 -mx-1 px-1 scroll-smooth"
           style={{ scrollbarWidth: "none" }}
         >
-          {QUICK_NEEDS.map((item) => renderProductCard(item))}
+          {QUICK_NEEDS.map((item, idx) => renderProductCard(item, false, false, false, `quick-${item.name}-${idx}`))}
         </div>
       </div>
 
@@ -1902,7 +1903,7 @@ export default function HomeShowcases({
           className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pb-2 -mx-1 px-1 scroll-smooth"
           style={{ scrollbarWidth: "none" }}
         >
-          {SEASONAL_PICKS.map((item) => renderProductCard(item))}
+          {SEASONAL_PICKS.map((item, idx) => renderProductCard(item, false, false, false, `seasonal-${item.name}-${idx}`))}
         </div>
       </div>
 
@@ -1976,7 +1977,7 @@ export default function HomeShowcases({
           className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pb-2 -mx-1 px-1 scroll-smooth"
           style={{ scrollbarWidth: "none" }}
         >
-          {SNACKS_MUNCHIES.map((item) => renderProductCard(item))}
+          {SNACKS_MUNCHIES.map((item, idx) => renderProductCard(item, false, false, false, `snacks-${item.name}-${idx}`))}
         </div>
       </div>
 
@@ -2047,7 +2048,7 @@ export default function HomeShowcases({
           className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pb-2 -mx-1 px-1 scroll-smooth"
           style={{ scrollbarWidth: "none" }}
         >
-          {DAIRY_BREAKFAST.map((item) => renderProductCard(item))}
+          {DAIRY_BREAKFAST.map((item, idx) => renderProductCard(item, false, false, false, `dairy-${item.name}-${idx}`))}
         </div>
       </div>
     </div>
