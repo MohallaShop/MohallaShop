@@ -23,6 +23,9 @@ export type View =
   | "account"
   | "search"
   | "all-shops"
+  | "combo-offers"
+  | "categories"
+  | "products"
   | "not-found";
 
 export type AccountSection =

@@ -486,7 +486,13 @@ export function ShopByCategory({
       <button
         key={cat.name}
         type="button"
-        onClick={() => handleCardClick(cat)}
+        onClick={() => {
+          if (cat.isMore && onViewAll) {
+            onViewAll();
+          } else {
+            handleCardClick(cat);
+          }
+        }}
         className={`relative flex flex-col items-center justify-between p-1.5 rounded-xl border transition-all cursor-pointer group hover-lift text-center w-[64px] min-w-[62px] sm:w-[74px] md:w-auto h-[88px] sm:h-[96px] flex-shrink-0 shadow-2xs ${
           cat.bgColor
         } ${cat.borderColor} ${cat.hoverBg} ${

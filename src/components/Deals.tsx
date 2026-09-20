@@ -8,10 +8,11 @@ export type DealsProps = {
   cartItems: CartItem[];
   onAdd: (item: Omit<CartItem, "qty">, event?: React.MouseEvent) => void;
   onRemove: (name: string) => void;
-  countdown: string;
+  countdown?: string;
   shopName?: string;
   categoryLabel?: string;
   onResetCategory?: () => void;
+  onViewAllDeals?: () => void;
 };
 
 export default function Deals({
@@ -21,6 +22,7 @@ export default function Deals({
   shopName,
   categoryLabel,
   onResetCategory,
+  onViewAllDeals,
 }: DealsProps) {
   const dealsScrollRef = useRef<HTMLDivElement>(null);
 
@@ -123,11 +125,15 @@ export default function Deals({
 
           <button
             type="button"
-            onClick={() =>
-              document
-                .getElementById("deals")
-                ?.scrollIntoView({ behavior: "smooth" })
-            }
+            onClick={() => {
+              if (onViewAllDeals) {
+                onViewAllDeals();
+              } else {
+                document
+                  .getElementById("deals")
+                  ?.scrollIntoView({ behavior: "smooth" });
+              }
+            }}
             className="text-xs sm:text-sm text-[#6C2BD9] font-extrabold hover:underline cursor-pointer flex items-center gap-1"
           >
             <span>See all</span>

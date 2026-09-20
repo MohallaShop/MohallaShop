@@ -28,6 +28,9 @@ import OrderConfirmationPage from "./components/OrderConfirmationPage";
 import OrderTrackingPage from "./components/OrderTrackingPage";
 import OrderDetailModal from "./components/OrderDetailModal";
 import OrderDetailsPage from "./components/OrderDetailsPage";
+import ComboOffersPage from "./components/ComboOffersPage";
+import CategoriesPage from "./components/CategoriesPage";
+import ProductListingPage from "./components/ProductListingPage";
 import Footer from "./components/Footer";
 import PolicyModal, { type PolicyTab } from "./components/PolicyModal";
 import PartnerPortalModal from "./components/PartnerPortalModal";
@@ -53,7 +56,6 @@ import {
   SearchSkeleton,
 } from "@/components/PageSkeletons";
 import useIsMobile from "@/hooks/useIsMobile";
-import useCountdown from "@/hooks/useCountdown";
 import type { AccountSection, Address, CartItem, OrderRecord, Shop, User, View } from "@/types";
 import { supabase } from "@/lib/supabase";
 import {
@@ -2654,8 +2656,14 @@ export default function App() {
     useState<AccountSection | null>(null);
   const [accountSection, setAccountSection] =
     useState<AccountSection>("menu");
-  const countdown = useCountdown();
   const isMobile = useIsMobile();
+  const [productListingParams, setProductListingParams] = useState<{
+    title?: string;
+    subtitle?: string;
+    category?: string;
+    collection?: string;
+    shopName?: string;
+  }>({});
   const [locationStatus, setLocationStatus] = useState<
     "idle" | "granted" | "denied"
   >("idle");
@@ -2747,10 +2755,6 @@ export default function App() {
     [fetchAddressFromCoords],
   );
 
-  useEffect(() => {
-    // Non-blocking background check on mount (does not delay products or images)
-    requestLocation(false);
-  }, [requestLocation]);
 
   const addToCart = useCallback(
     (
@@ -2849,66 +2853,22 @@ export default function App() {
 
   const startPageTransition = useCallback(
     (
-      skeletonType: "shop" | "account" | "all-shops" | "search" | "home",
+      _skeletonType: "shop" | "account" | "all-shops" | "search" | "home",
       action: () => void,
     ) => {
-      // Step 1: Start Chrome-style top progress bar immediately (0 -> 35%)
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      setNavTransition({
-        active: true,
-        progress: 35,
-        phase: "loading",
-        skeletonType,
-      });
-
-      // Step 2: At ~120ms (loading reached halfway ~65%), show the fake skeleton layout
-      const t1 = setTimeout(() => {
-        setNavTransition((prev) => ({
-          ...prev,
-          progress: 68,
-          phase: "skeleton",
-        }));
-      }, 120);
-
-      // Step 3: At ~340ms, apply real view state change and progress to 95%
-      const t2 = setTimeout(() => {
-        action();
-        setNavTransition((prev) => ({
-          ...prev,
-          progress: 95,
-        }));
-      }, 340);
-
-      // Step 4: At ~460ms, progress completes to 100% and real content fades in
-      const t3 = setTimeout(() => {
-        setNavTransition((prev) => ({
-          ...prev,
-          progress: 100,
-          phase: "ready",
-        }));
-      }, 460);
-
-      // Step 5: At ~650ms, hide progress bar and reset
-      const t4 = setTimeout(() => {
-        setNavTransition((prev) => ({
-          ...prev,
-          active: false,
-          progress: 0,
-          skeletonType: null,
-        }));
-      }, 650);
+      action();
+      window.scrollTo(0, 0);
     },
     [],
   );
 
   const goToShop = useCallback(
     (shop: Shop) => {
-      startPageTransition("shop", () => {
-        setActiveShop(shop);
-        setView("shop");
-      });
+      setActiveShop(shop);
+      setView("shop");
+      window.scrollTo(0, 0);
     },
-    [startPageTransition],
+    [],
   );
 
   const selectInlineShop = useCallback((shop: Shop) => {
@@ -2957,6 +2917,15 @@ export default function App() {
             break;
           case "account":
             path = options?.section === "orders" ? "/orders" : "/account";
+            break;
+          case "combo-offers":
+            path = "/combo-offers";
+            break;
+          case "categories":
+            path = "/categories";
+            break;
+          case "products":
+            path = "/products";
             break;
           default:
             path = "/";
@@ -3035,6 +3004,12 @@ export default function App() {
         setView("search");
       } else if (path === "/account") {
         setView("account");
+      } else if (path === "/combo-offers") {
+        setView("combo-offers");
+      } else if (path === "/categories") {
+        setView("categories");
+      } else if (path === "/products" || path === "/deals") {
+        setView("products");
       } else {
         setView("home");
       }
@@ -3089,6 +3064,28 @@ export default function App() {
   const goAllShops = useCallback(() => {
     navigateTo("all-shops");
   }, [navigateTo]);
+
+  const goComboOffers = useCallback(() => {
+    navigateTo("combo-offers");
+  }, [navigateTo]);
+
+  const goCategories = useCallback(() => {
+    navigateTo("categories");
+  }, [navigateTo]);
+
+  const goProducts = useCallback(
+    (params?: {
+      title?: string;
+      subtitle?: string;
+      category?: string;
+      collection?: string;
+      shopName?: string;
+    }) => {
+      setProductListingParams(params || {});
+      navigateTo("products");
+    },
+    [navigateTo],
+  );
 
   const handleCategorySelect = useCallback((category: number | string) => {
     if (typeof category === "number") {
@@ -3525,15 +3522,22 @@ export default function App() {
                     items={CATEGORIES}
                     activeCategoryIndex={selectedCategoryIndex}
                     onSelectCategory={handleCategorySelect}
+                    onViewAll={goCategories}
                   />
                   <Deals
                     cartItems={cartItems}
                     onAdd={addToCart}
                     onRemove={removeFromCart}
-                    countdown={countdown}
                     shopName={inlineShop?.name}
                     categoryLabel={CATEGORIES[selectedCategoryIndex]?.label}
                     onResetCategory={() => setSelectedCategoryIndex(0)}
+                    onViewAllDeals={() =>
+                      goProducts({
+                        title: "Hot Deals & Steals",
+                        subtitle: "Grab top-rated groceries & staples at lowest prices",
+                        collection: "deals",
+                      })
+                    }
                   />
                   {!CATEGORIES[selectedCategoryIndex]?.label?.toLowerCase().includes("fruit") &&
                    !CATEGORIES[selectedCategoryIndex]?.label?.toLowerCase().includes("dairy") &&
@@ -3546,12 +3550,52 @@ export default function App() {
                       onRemove={removeFromCart}
                       shops={SHOPS}
                       onShopDetail={goToShop}
-                      onViewAllDeals={() => {
-                        document.getElementById("deals")?.scrollIntoView({ behavior: "smooth" });
-                      }}
+                      onOpenComboOffers={goComboOffers}
+                      onOpenProducts={goProducts}
+                      onViewAllDeals={() =>
+                        goProducts({
+                          title: "Hot Deals & Steals",
+                          subtitle: "Grab top-rated groceries & staples at lowest prices",
+                          collection: "deals",
+                        })
+                      }
                     />
                   )}
                 </>
+              )}
+              {view === "combo-offers" && (
+                <ComboOffersPage
+                  cartItems={cartItems}
+                  onAddToCart={addToCart}
+                  onRemoveFromCart={removeFromCart}
+                  onBack={goHome}
+                  onOpenCart={goCart}
+                />
+              )}
+              {view === "categories" && (
+                <CategoriesPage
+                  onBack={goHome}
+                  onSelectCategory={(catLabel) => {
+                    goProducts({
+                      category: catLabel,
+                      title: catLabel.replace(/\n/g, " "),
+                      subtitle: `Browse best products in ${catLabel.replace(/\n/g, " ")}`,
+                    });
+                  }}
+                />
+              )}
+              {view === "products" && (
+                <ProductListingPage
+                  initialCategory={productListingParams.category}
+                  initialCollection={productListingParams.collection}
+                  pageTitle={productListingParams.title}
+                  pageSubtitle={productListingParams.subtitle}
+                  cartItems={cartItems}
+                  onAddToCart={addToCart}
+                  onRemoveFromCart={removeFromCart}
+                  onBack={goHome}
+                  onOpenCart={goCart}
+                />
               )}
               {view === "all-shops" && (
                 <AllShopsPage
@@ -3807,26 +3851,23 @@ export default function App() {
         accountSection={accountSection}
         onNavigateHome={() => {
           setView("home");
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          window.scrollTo(0, 0);
         }}
         onNavigateShops={() => {
-          setView("all-shops");
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          goAllShops();
+          window.scrollTo(0, 0);
         }}
         onNavigateOrders={() => {
-          setView("account");
-          setAccountSection("orders");
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          goAccountPage("orders");
+          window.scrollTo(0, 0);
         }}
         onNavigateWishlist={() => {
-          setView("account");
-          setAccountSection("favourites");
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          goAccountPage("favourites");
+          window.scrollTo(0, 0);
         }}
         onNavigateProfile={() => {
-          setView("account");
-          setAccountSection("menu");
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          goAccountPage("menu");
+          window.scrollTo(0, 0);
         }}
       />
 

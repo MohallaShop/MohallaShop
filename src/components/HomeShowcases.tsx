@@ -8,6 +8,8 @@ export type HomeShowcasesProps = {
   onAdd: (item: Omit<CartItem, "qty">, event?: React.MouseEvent) => void;
   onRemove: (name: string) => void;
   onViewAllDeals?: () => void;
+  onOpenComboOffers?: () => void;
+  onOpenProducts?: (params: { title?: string; subtitle?: string; category?: string; collection?: string }) => void;
   onShopDetail?: (shop: Shop) => void;
   shops?: Shop[];
 };
@@ -1328,6 +1330,8 @@ export default function HomeShowcases({
   onAdd,
   onRemove,
   onViewAllDeals,
+  onOpenComboOffers,
+  onOpenProducts,
   onShopDetail,
   shops,
 }: HomeShowcasesProps) {
@@ -1591,7 +1595,13 @@ export default function HomeShowcases({
   return (
     <div className="space-y-4 sm:space-y-5 my-2">
       {/* 1. COMBO OFFERS BANNER */}
-      <div className="rounded-2xl bg-[#FFF4E5] border border-[#FDE68A] p-3 sm:p-4.5 relative overflow-hidden flex items-center justify-between shadow-xs">
+      <div
+        onClick={() => {
+          if (onOpenComboOffers) onOpenComboOffers();
+          else onViewAllDeals?.();
+        }}
+        className="rounded-2xl bg-[#FFF4E5] border border-[#FDE68A] hover:border-[#F59E0B] p-3 sm:p-4.5 relative overflow-hidden flex items-center justify-between shadow-xs cursor-pointer transition-all active:scale-[0.99]"
+      >
         <div className="z-10 max-w-[62%]">
           <h3 className="font-display font-black text-[#5C1D06] text-sm sm:text-base md:text-lg leading-tight">
             Combo Offers<br />
@@ -1602,7 +1612,11 @@ export default function HomeShowcases({
           </p>
           <button
             type="button"
-            onClick={onViewAllDeals}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (onOpenComboOffers) onOpenComboOffers();
+              else onViewAllDeals?.();
+            }}
             className="bg-[#9A3412] hover:bg-[#7C2D12] text-white text-[10px] sm:text-[11px] font-extrabold px-3.5 py-1.5 sm:py-2 rounded-xl shadow-xs transition-colors flex items-center gap-1 cursor-pointer active:scale-95"
           >
             <span>Shop Combos</span>
@@ -1646,7 +1660,15 @@ export default function HomeShowcases({
           </div>
           <button
             type="button"
-            onClick={onViewAllDeals}
+            onClick={() =>
+              onOpenProducts
+                ? onOpenProducts({
+                    title: "Bestsellers Nearby",
+                    subtitle: "Most loved products delivered in 15–25 minutes",
+                    collection: "bestsellers",
+                  })
+                : onViewAllDeals?.()
+            }
             className="text-xs sm:text-sm text-[#6C2BD9] font-extrabold hover:underline cursor-pointer flex items-center gap-0.5"
           >
             <span>See all</span>
@@ -1709,7 +1731,15 @@ export default function HomeShowcases({
 
             <button
               type="button"
-              onClick={onViewAllDeals}
+              onClick={() =>
+                onOpenProducts
+                  ? onOpenProducts({
+                      title: "Fresh Vegetables & Fruits",
+                      subtitle: "Direct from local mandi and verified farms",
+                      category: "Fruits & Vegetables",
+                    })
+                  : onViewAllDeals?.()
+              }
               className="text-xs sm:text-sm text-[#166534] font-extrabold hover:underline cursor-pointer flex items-center gap-0.5"
             >
               <span>See all</span>
@@ -1775,7 +1805,15 @@ export default function HomeShowcases({
 
             <button
               type="button"
-              onClick={onViewAllDeals}
+              onClick={() =>
+                onOpenProducts
+                  ? onOpenProducts({
+                      title: "Quick Needs Essentials",
+                      subtitle: "Daily essentials delivered in 15–30 min",
+                      collection: "quick-needs",
+                    })
+                  : onViewAllDeals?.()
+              }
               className="text-xs sm:text-sm text-[#6C2BD9] font-extrabold hover:underline cursor-pointer flex items-center gap-0.5"
             >
               <span>See all</span>
@@ -1841,7 +1879,15 @@ export default function HomeShowcases({
 
             <button
               type="button"
-              onClick={onViewAllDeals}
+              onClick={() =>
+                onOpenProducts
+                  ? onOpenProducts({
+                      title: "Seasonal Picks & Fruits",
+                      subtitle: "Fresh seasonal fruits & harvests",
+                      collection: "seasonal",
+                    })
+                  : onViewAllDeals?.()
+              }
               className="text-xs sm:text-sm text-[#6C2BD9] font-extrabold hover:underline cursor-pointer flex items-center gap-0.5"
             >
               <span>See all</span>
@@ -1907,7 +1953,15 @@ export default function HomeShowcases({
 
             <button
               type="button"
-              onClick={onViewAllDeals}
+              onClick={() =>
+                onOpenProducts
+                  ? onOpenProducts({
+                      title: "Snacks & Munchies",
+                      subtitle: "Crispy bites, noodles & tea-time favorites",
+                      category: "Snacks & Drinks",
+                    })
+                  : onViewAllDeals?.()
+              }
               className="text-xs sm:text-sm text-[#6C2BD9] font-extrabold hover:underline cursor-pointer flex items-center gap-0.5"
             >
               <span>See all</span>
@@ -1970,7 +2024,15 @@ export default function HomeShowcases({
 
             <button
               type="button"
-              onClick={onViewAllDeals}
+              onClick={() =>
+                onOpenProducts
+                  ? onOpenProducts({
+                      title: "Dairy, Milk & Breakfast",
+                      subtitle: "Start your morning fresh with milk, bread & eggs",
+                      category: "Dairy & Milk",
+                    })
+                  : onViewAllDeals?.()
+              }
               className="text-xs sm:text-sm text-[#6C2BD9] font-extrabold hover:underline cursor-pointer flex items-center gap-0.5"
             >
               <span>See all</span>
