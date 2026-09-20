@@ -271,8 +271,8 @@ export function NearbyShops({
               </div>
 
               {/* 2. Shop Details */}
-              <div className="p-1.5 text-left flex flex-col gap-0.5">
-                <h3 className="font-display font-extrabold text-[#171329] text-[11px] sm:text-xs group-hover:text-[#6C2BD9] transition-colors leading-tight truncate">
+              <div className="p-2 text-left flex flex-col gap-0.5">
+                <h3 className="font-display font-black text-[#171329] text-[11.5px] sm:text-xs group-hover:text-[#6C2BD9] transition-colors leading-tight truncate">
                   {shop.name}
                 </h3>
 
@@ -283,17 +283,17 @@ export function NearbyShops({
                     <span>{shop.rating}</span>
                     <span className="text-gray-400 font-normal text-[7.5px]">({getReviewCount(shop.name)})</span>
                   </div>
-                  <span className="bg-[#DCFCE7] text-[#16A34A] font-extrabold text-[7.5px] px-1 py-0.1 rounded-full border border-emerald-200 leading-none">
+                  <span className="bg-[#DCFCE7] text-[#16A34A] font-extrabold text-[7.5px] px-1.5 py-0.2 rounded-full border border-emerald-200 leading-none">
                     Open
                   </span>
                 </div>
 
                 {/* Distance & Delivery Info */}
-                <div className="flex items-center gap-1 text-[7.5px] sm:text-[8px] text-[#6B6580] leading-none">
+                <div className="flex items-center gap-1 text-[8px] sm:text-[8.5px] text-[#6B6580] leading-none">
                   <span>📍 {formatDistance(shop.dist)}</span>
                 </div>
-                <div className="text-[7.5px] sm:text-[8px] text-[#16A34A] font-semibold truncate leading-none">
-                  🛵 Free delivery above {shop.min || "₹149"}
+                <div className="text-[8px] sm:text-[8.5px] text-[#16A34A] font-bold truncate leading-none">
+                  🛵 Free delivery above {shop.name.includes("Fresh") ? "₹79" : "₹99"}
                 </div>
               </div>
 
@@ -304,7 +304,7 @@ export function NearbyShops({
                   e.stopPropagation();
                   onShopDetail(shop);
                 }}
-                className="w-full border-t border-[#E8DFFF] bg-[#E9DFFF]/60 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white py-1 text-[8.5px] font-extrabold transition-colors flex items-center justify-center gap-0.5 cursor-pointer"
+                className="w-full border-t border-[#E8DFFF] bg-[#FAF8FF] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white py-1.5 text-[9px] sm:text-[9.5px] font-extrabold transition-colors flex items-center justify-center gap-0.5 cursor-pointer"
               >
                 <span>View Detail</span>
                 <span>→</span>

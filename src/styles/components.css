@@ -307,8 +307,8 @@
   display: grid;
   grid-template-columns: 58% 42%;
   width: 100%;
-  min-height: 165px;
-  max-height: 320px;
+  min-height: 140px;
+  max-height: 175px;
   height: auto;
   align-items: stretch;
   overflow: hidden;
@@ -317,15 +317,8 @@
 @media (min-width: 420px) {
   .hero-banner-container {
     grid-template-columns: 57% 43%;
-    min-height: 175px;
-    max-height: 340px;
-  }
-}
-
-@media (max-width: 639px) {
-  .hero-banner-container {
-    min-height: 165px;
-    max-height: 240px;
+    min-height: 155px;
+    max-height: 190px;
   }
 }
 
@@ -365,12 +358,12 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 0.45rem 0.3rem 0.45rem 0.65rem;
+  padding: 0.35rem 0.25rem 0.35rem 0.65rem;
 }
 
 @media (min-width: 420px) {
   .hero-content-col {
-    padding: 0.65rem 0.5rem 0.65rem 0.85rem;
+    padding: 0.55rem 0.45rem 0.55rem 0.85rem;
   }
 }
 
@@ -389,7 +382,7 @@
 .hero-main-heading {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(0.72rem, 2.7vw, 1.05rem);
+  font-size: clamp(0.76rem, 3vw, 1rem);
   line-height: 1.22;
   color: var(--text-primary, #171329);
   letter-spacing: -0.015em;
@@ -428,10 +421,10 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  margin-top: 0.15rem;
-  margin-bottom: 0.3rem;
-  font-size: 0.6rem;
-  line-height: 1.25;
+  margin-top: 0.12rem;
+  margin-bottom: 0.28rem;
+  font-size: 0.62rem;
+  line-height: 1.22;
   color: var(--text-secondary, #6B6580);
   max-width: 440px;
 }
@@ -496,15 +489,15 @@
 .btn-hero-primary {
   display: inline-flex;
   align-items: center;
-  gap: 0.22rem;
-  background: linear-gradient(135deg, var(--primary-purple, #6C2BD9) 0%, var(--accent-purple, #8B5CF6) 100%);
+  gap: 0.25rem;
+  background: var(--primary-purple, #6C2BD9);
   color: #FFFFFF;
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 0.58rem;
-  padding: 0.2rem 0.5rem;
+  font-size: 0.65rem;
+  padding: 0.25rem 0.65rem;
   border-radius: var(--radius-full);
-  box-shadow: 0 2px 8px rgba(108, 43, 217, 0.25);
+  box-shadow: 0 2px 6px rgba(108, 43, 217, 0.25);
   transition: all var(--transition-fast);
   cursor: pointer;
   border: none;
@@ -513,9 +506,9 @@
 
 @media (min-width: 420px) {
   .btn-hero-primary {
-    font-size: 0.65rem;
-    padding: 0.26rem 0.65rem;
-    gap: 0.28rem;
+    font-size: 0.7rem;
+    padding: 0.3rem 0.75rem;
+    gap: 0.3rem;
   }
 }
 
@@ -716,7 +709,7 @@
   position: relative;
   width: 100%;
   height: 100%;
-  min-height: 160px;
+  min-height: 140px;
   overflow: hidden;
   user-select: none;
   display: flex;
@@ -726,31 +719,31 @@
 
 @media (min-width: 420px) {
   .hero-visual-col {
-    min-height: 175px;
+    min-height: 155px;
   }
 }
 
 @media (min-width: 640px) {
   .hero-visual-col {
-    min-height: 250px;
+    min-height: 240px;
   }
 }
 
 @media (min-width: 768px) {
   .hero-visual-col {
-    min-height: 255px;
+    min-height: 250px;
   }
 }
 
 @media (min-width: 1024px) {
   .hero-visual-col {
-    min-height: 270px;
+    min-height: 260px;
   }
 }
 
 @media (min-width: 1280px) {
   .hero-visual-col {
-    min-height: 280px;
+    min-height: 270px;
   }
 }
 
@@ -768,7 +761,7 @@
 .hero-bg-fade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to right, #FFF6F0 0%, rgba(255, 246, 240, 0.75) 12%, rgba(255, 246, 240, 0) 35%);
+  background: linear-gradient(to right, #FFFFFF 0%, rgba(255, 255, 255, 0.85) 12%, rgba(255, 255, 255, 0) 35%);
   pointer-events: none;
   z-index: 1;
 }
@@ -879,19 +872,19 @@
 /* Floating 15-30 Min Delivery Badge */
 .hero-delivery-badge {
   position: absolute;
-  top: 0.35rem;
-  right: 0.45rem;
+  top: 0.25rem;
+  right: 0.35rem;
   z-index: 4;
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.2rem;
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(228, 224, 245, 0.9);
-  box-shadow: 0 3px 10px rgba(91, 33, 245, 0.12);
+  border: 1px solid rgba(232, 223, 255, 0.9);
+  box-shadow: 0 2px 8px rgba(108, 43, 217, 0.12);
   border-radius: 9999px !important;
-  padding: 0.15rem 0.45rem;
+  padding: 0.1rem 0.38rem;
   pointer-events: none;
   white-space: nowrap;
 }

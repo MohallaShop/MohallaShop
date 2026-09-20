@@ -4,37 +4,39 @@
 
 :root {
   /* Main Background */
-  --background: #F3EDFF;
-  --background-light: #F8F5FF;
+  --background: #F7F5FF;
+  --background-secondary: #F3EDFF;
+  --background-light: #FAF8FF;
   
   /* Header */
   --header-bg: transparent;
   
   /* Search Bar */
-  --search-bg: #FFFFFF;
+  --search-bg: #F0EBFF;
+  --search-border: #E2D7FF;
   
   /* Cards */
   --card-bg: #FFFFFF;
+  --card-tint: #FAF8FF;
   
   /* Primary Purple */
   --primary-purple: #6C2BD9;
-  
-  /* Accent Purple */
+  --deep-purple: #5420B8;
   --accent-purple: #8B5CF6;
-  
-  /* Light Purple */
-  --light-purple: #E9DFFF;
+  --light-purple: #E9E0FF;
+  --very-light-purple: #F0EBFF;
   
   /* Text Colors */
   --text-primary: #171329;
   --text-secondary: #6B6580;
+  --text-muted: #9690A8;
   
   /* Borders */
   --border-color: #E8DFFF;
 
   /* Semantic Aliases & Compatibility */
   --primary: var(--primary-purple);
-  --primary-hover: #5B21B6;
+  --primary-hover: var(--deep-purple);
   --primary-light: var(--light-purple);
   --primary-subtle: var(--background-light);
   --primary-border: var(--border-color);
