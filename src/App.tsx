@@ -3610,6 +3610,7 @@ export default function App() {
                   shops={SHOPS}
                   onSelectShop={goToShop}
                   onBack={goHome}
+                  searchQuery={searchQuery}
                 />
               )}
               {view === "shop" && activeShop && (
