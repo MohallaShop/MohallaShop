@@ -3458,20 +3458,27 @@ export default function App() {
         style={{
           marginLeft: effectiveSidebarWidth,
           paddingBottom:
-            view === "payment"
+            view === "home"
+              ? "0"
+              : view === "payment"
               ? "1rem"
               : view === "account"
               ? "3.75rem"
+              : isMobile
+              ? totalItems > 0
+                ? "7.5rem"
+                : "4.5rem"
               : totalItems > 0
-              ? "7.5rem"
-              : "4.5rem",
+              ? "5rem"
+              : "2rem",
         }}
       >
         <div
-          className={`w-full ${view === "cart" || view === "payment"
+          className={`w-full ${
+            view === "cart" || view === "payment"
               ? "px-2 sm:px-6 pt-0 sm:pt-1 pb-2 sm:pb-3 space-y-2 sm:space-y-3"
-              : "px-3 sm:px-6 pt-1 sm:pt-3 pb-2 sm:pb-3 space-y-3 sm:space-y-5"
-            }`}
+              : "px-3 sm:px-6 pt-1 sm:pt-3 space-y-3 sm:space-y-5"
+          } ${view === "home" ? "pb-6 sm:pb-8 md:pb-12" : "pb-2 sm:pb-3"}`}
         >
           {/* Halfway Fake Layout / Skeleton Screen (Ghost UI) */}
           {view !== "payment" && navTransition.active && navTransition.phase === "skeleton" ? (
