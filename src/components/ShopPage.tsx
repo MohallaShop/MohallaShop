@@ -1116,6 +1116,21 @@ export default function ShopPage({
     return "Sort";
   };
 
+  const bestsellersScrollRef = useRef<HTMLDivElement>(null);
+  const [bestsellersScrollProgress, setBestsellersScrollProgress] = useState(0);
+
+  const handleBestsellersScroll = () => {
+    const el = bestsellersScrollRef.current;
+    if (!el) return;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    if (maxScroll <= 0) {
+      setBestsellersScrollProgress(0);
+      return;
+    }
+    const progress = Math.min(1, Math.max(0, el.scrollLeft / maxScroll));
+    setBestsellersScrollProgress(progress);
+  };
+
   if (!shop) return null;
 
   return (
@@ -1210,8 +1225,8 @@ export default function ShopPage({
       {/* 2. TOP DEALS & BESTSELLERS (2 ROWS, 4 PRODUCTS ON SCREEN RESPONSIVE) */}
       {/* ==================================================================== */}
       {activeTab === "All" && activePill === "All" && !searchQuery && bestsellers.length > 0 && (
-        <section className="bg-white rounded-2xl sm:rounded-3xl border border-[#E8DFFF] p-2.5 sm:p-3.5 shadow-2xs">
-          <div className="flex items-center justify-between mb-2 sm:mb-2.5 pb-2 border-b border-gray-100">
+        <section className="bg-white rounded-l-2xl sm:rounded-3xl border-y border-l sm:border border-[#E8DFFF] -mr-3 sm:mr-0 rounded-r-none sm:rounded-r-3xl p-2.5 sm:p-3.5 pr-0 sm:pr-3.5 shadow-2xs overflow-hidden">
+          <div className="flex items-center justify-between mb-2 sm:mb-2.5 pb-2 border-b border-gray-100 pr-3 sm:pr-0">
             <div className="flex items-center gap-1.5 sm:gap-2">
               <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center text-xs shadow-2xs">
                 🔥
@@ -1239,7 +1254,9 @@ export default function ShopPage({
 
           {/* 2 Rows, 4 products visible on mobile (2 cols x 2 rows), responsive swipeable */}
           <div
-            className="grid grid-rows-2 grid-flow-col auto-cols-[calc(50vw-28px)] sm:auto-cols-[calc(33.333vw-30px)] md:auto-cols-[210px] lg:auto-cols-[230px] overflow-x-auto gap-2 sm:gap-2.5 pb-1 -mx-0.5 px-0.5 scroll-smooth"
+            ref={bestsellersScrollRef}
+            onScroll={handleBestsellersScroll}
+            className="grid grid-rows-2 grid-flow-col auto-cols-[calc(50vw-22px)] sm:auto-cols-[calc(33.333vw-30px)] md:auto-cols-[210px] lg:auto-cols-[230px] overflow-x-auto gap-2 sm:gap-2.5 pb-1 pr-3 sm:pr-0 -mx-0.5 px-0.5 scroll-smooth"
             style={{ scrollbarWidth: "none" }}
           >
             {bestsellers.map((p, idx) => {
@@ -1369,6 +1386,19 @@ export default function ShopPage({
                 </div>
               );
             })}
+          </div>
+
+          {/* Horizontal Scroll Indicator Bar (Visual feedback matching 2nd image request & Blinkit) */}
+          <div className="flex justify-center items-center pt-2 pb-0.5 pr-3 sm:pr-0">
+            <div className="w-14 sm:w-16 h-1 bg-[#EDE5FF] rounded-full overflow-hidden relative">
+              <div
+                className="h-full bg-gradient-to-r from-[#5B21F5] to-[#7C3AED] rounded-full transition-all duration-75"
+                style={{
+                  width: "35%",
+                  marginLeft: `${bestsellersScrollProgress * 65}%`,
+                }}
+              />
+            </div>
           </div>
         </section>
       )}
