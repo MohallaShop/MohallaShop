@@ -88,9 +88,55 @@ export default function Header({
   };
 
   return (
-    <header className={`app-header ${className || ""}`} style={style}>
+    <header className={`app-header relative overflow-hidden ${className || ""}`} style={style}>
+      {/* Decorative Wavy Background with White Flowing Line from Top-Left (matching reference design) */}
+      <div className="header-wavy-bg-wrap" aria-hidden="true">
+        <svg
+          className="header-wavy-svg"
+          preserveAspectRatio="none"
+          viewBox="0 0 400 135"
+          fill="none"
+        >
+          <defs>
+            <linearGradient id="headerBaseGrad" x1="0" y1="0" x2="0" y2="135" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#EDE5FF" />
+              <stop offset="65%" stopColor="#F5EFFF" />
+              <stop offset="100%" stopColor="#F7F5FF" />
+            </linearGradient>
+            <linearGradient id="headerPurpleWave" x1="0" y1="0" x2="260" y2="95" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#D4C0FF" stopOpacity="0.85" />
+              <stop offset="50%" stopColor="#E0D0FF" stopOpacity="0.6" />
+              <stop offset="100%" stopColor="#EFE6FF" stopOpacity="0.2" />
+            </linearGradient>
+            <filter id="whiteLineGlow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="1.5" stdDeviation="2" floodColor="#6C2BD9" floodOpacity="0.16" />
+            </filter>
+          </defs>
+          {/* Base soft lavender fill */}
+          <rect width="400" height="135" fill="url(#headerBaseGrad)" />
+          {/* Top-left organic soft purple wave shape */}
+          <path d="M0,0 L255,0 C210,42 130,88 0,98 Z" fill="url(#headerPurpleWave)" />
+          {/* Prominent flowing curved white line cutting through the purple */}
+          <path
+            d="M0,98 C130,88 210,42 255,0"
+            stroke="#FFFFFF"
+            strokeWidth="3"
+            strokeLinecap="round"
+            filter="url(#whiteLineGlow)"
+          />
+          {/* Secondary soft white contour line */}
+          <path
+            d="M0,114 C150,102 245,48 290,0"
+            stroke="#FFFFFF"
+            strokeWidth="1.5"
+            strokeOpacity="0.65"
+            strokeLinecap="round"
+          />
+        </svg>
+      </div>
+
       {/* TOP ROW: Logo & Location on Left, Search Bar in Middle on Desktop, Cart & Login on Right */}
-      <div className="header-top-row">
+      <div className="header-top-row relative z-10">
         {/* LEFT: Logo/Back + Delivery Location Pill OR Cart/Payment Header */}
         <div className="header-left-col">
           {view === "home" ? (

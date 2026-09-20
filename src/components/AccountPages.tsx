@@ -639,16 +639,8 @@ export default function AccountPages({
         /* 2. DEDICATED SEPARATE FEATURE PAGE WITH BACK BUTTON          */
         /* ============================================================ */
         <div className="space-y-4">
-          {/* Top navigation back to menu */}
-          <div className="flex items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={handleBackToMenu}
-              className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#5B21F5] hover:text-[#4A17D4] bg-[#F0EEFF] px-3.5 py-2 rounded-xl transition-all cursor-pointer shadow-2xs"
-            >
-              ← Back to Profile Menu
-            </button>
-            <div className="text-xs text-[#7C6FA0] font-medium hidden sm:inline">
+          <div className="text-xs text-[#7C6FA0] font-medium hidden sm:flex items-center justify-between">
+            <div>
               Account / <span className="font-bold text-[#1A1A2E]">{info.title}</span>
             </div>
           </div>
