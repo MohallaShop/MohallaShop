@@ -1959,14 +1959,15 @@ Deno.serve(async (req: Request) => {
 
     // 11. Admin Get Me
     if (req.method === "GET" && (path === "/api/admin/auth/me" || path === "/admin/auth/me")) {
+      const { data: user } = await supabase.from("admin_users").select("id, username, email, name, role").eq("username", "bhanujonwar").maybeSingle();
       return json({
         success: true,
         user: {
-          id: 1,
-          username: "bhanujonwar",
-          email: "bhanujonwar@mohallashop.in",
-          name: "Bhanu Pratap Jonwar",
-          role: "SUPER_ADMIN",
+          id: user?.id || 1,
+          username: user?.username || "bhanujonwar",
+          email: user?.email || "bhanupratapjonwar@gmail.com",
+          name: user?.name || "Bhanu Pratap Jonwar",
+          role: user?.role || "SUPER_ADMIN",
           permissions: ["*"],
         },
       });

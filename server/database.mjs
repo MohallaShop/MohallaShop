@@ -609,9 +609,9 @@ if (!bhanuAdmin) {
   database.prepare(`
     INSERT INTO admin_users (username, email, password_hash, name, role, status)
     VALUES (?, ?, ?, ?, ?, ?)
-  `).run("bhanujonwar", "bhanujonwar@mohallashop.in", adminHash, "Bhanu Pratap Jonwar", "SUPER_ADMIN", "active");
+  `).run("bhanujonwar", "bhanupratapjonwar@gmail.com", adminHash, "Bhanu Pratap Jonwar", "SUPER_ADMIN", "active");
 } else {
-  database.prepare("UPDATE admin_users SET password_hash = ?, role = 'SUPER_ADMIN', status = 'active' WHERE username = ?").run(adminHash, "bhanujonwar");
+  database.prepare("UPDATE admin_users SET email = 'bhanupratapjonwar@gmail.com', password_hash = ?, role = 'SUPER_ADMIN', status = 'active' WHERE username = ?").run(adminHash, "bhanujonwar");
   database.prepare("DELETE FROM admin_users WHERE username != 'bhanujonwar'").run();
 }
 

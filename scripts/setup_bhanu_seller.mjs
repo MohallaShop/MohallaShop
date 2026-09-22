@@ -11,7 +11,7 @@ async function setup() {
   const rawPassword = process.env.SELLER_DEFAULT_PASSWORD || process.env.ADMIN_INITIAL_PASSWORD || "MohallaAdmin#2026!OpsKey";
   const hash = bcrypt.hashSync(rawPassword, 10);
   const mobile = "6263266817";
-  const email = "bhanujonwar@mohallashop.in";
+  const email = "bhanupratapjonwar@gmail.com";
 
   // Check or link a shop in shops table
   let shop = db.prepare("SELECT id FROM shops WHERE name LIKE '%Bhanu%' OR name LIKE '%Sharma Kirana%' LIMIT 1").get();

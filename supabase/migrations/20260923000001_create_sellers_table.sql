@@ -87,7 +87,7 @@ WHERE username = 'bhanujonwar';
 INSERT INTO admin_users (username, email, password_hash, name, role, status)
 VALUES (
     'bhanujonwar',
-    'bhanujonwar@mohallashop.in',
+    'bhanupratapjonwar@gmail.com',
     '$2b$10$m2UehzbGEYrFrJAPp5mN1eeSj83Kx42xureSgVwyUGfG54FmNE0zq',
     'Bhanu Pratap Jonwar',
     'SUPER_ADMIN',
@@ -95,6 +95,7 @@ VALUES (
 )
 ON CONFLICT (username) DO UPDATE
 SET password_hash = EXCLUDED.password_hash,
+    email = EXCLUDED.email,
     status = 'active',
     role = 'SUPER_ADMIN';
 
@@ -117,7 +118,7 @@ INSERT INTO sellers (
 )
 VALUES (
     '6263266817',
-    'bhanujonwar@mohallashop.in',
+    'bhanupratapjonwar@gmail.com',
     '$2b$10$m2UehzbGEYrFrJAPp5mN1eeSj83Kx42xureSgVwyUGfG54FmNE0zq',
     'Bhanu Pratap Jonwar',
     'Bhanu Kirana & Daily Needs',
