@@ -70,10 +70,20 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   );
 };
 
+const fallbackThemeContext: ThemeContextType = {
+  theme: "light",
+  resolvedTheme: "light",
+  setTheme: (t: Theme) => {
+    try {
+      localStorage.setItem("admin_theme", t);
+      if (t === "dark") document.documentElement.classList.add("dark");
+      else if (t === "light") document.documentElement.classList.remove("dark");
+    } catch {}
+  },
+};
+
 export const useTheme = (): ThemeContextType => {
   const context = useContext(ThemeContext);
-  if (!context) {
-    throw new Error("useTheme must be used within a ThemeProvider");
-  }
-  return context;
+  return context || fallbackThemeContext;
 };
+
