@@ -1,0 +1,284 @@
+const TOKEN_KEY = "mohallashop_admin_token";
+
+export function getAdminToken(): string | null {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+export function setAdminToken(token: string) {
+  localStorage.setItem(TOKEN_KEY, token);
+}
+
+export function clearAdminToken() {
+  localStorage.removeItem(TOKEN_KEY);
+}
+
+async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+  const token = getAdminToken();
+  const headers = new Headers(options.headers || {});
+  
+  if (!headers.has("Content-Type") && !(options.body instanceof FormData)) {
+    headers.set("Content-Type", "application/json");
+  }
+  
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  const response = await fetch(endpoint, {
+    ...options,
+    headers,
+  });
+
+  if (response.status === 401) {
+    clearAdminToken();
+    const isUnderAdmin = typeof window !== "undefined" && window.location.pathname.startsWith("/admin");
+    const targetLogin = isUnderAdmin ? "/admin/login" : "/login";
+    if (typeof window !== "undefined" && !window.location.pathname.endsWith(targetLogin)) {
+      window.location.href = targetLogin;
+    }
+  }
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || `Request failed with status ${response.status}`);
+  }
+
+  return data;
+}
+
+export const adminApi = {
+  // Auth
+  login: (identifier: string, password: string) =>
+    request<{ success: boolean; token: string; user: any }>("/api/admin/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ username: identifier, password }),
+    }),
+
+  getMe: () => request<{ success: boolean; user: any }>("/api/admin/auth/me"),
+
+  logout: () => {
+    clearAdminToken();
+    return request<{ success: boolean }>("/api/admin/auth/logout", { method: "POST" });
+  },
+
+  // Dashboard
+  getDashboard: (range: "today" | "7d" | "30d" | "90d" = "7d") =>
+    request<any>(`/api/admin/dashboard?range=${range}`),
+
+  // Sellers
+  getSellers: (params: { search?: string; status?: string; category?: string; page?: number; limit?: number }) => {
+    const q = new URLSearchParams();
+    if (params.search) q.set("search", params.search);
+    if (params.status) q.set("status", params.status);
+    if (params.category) q.set("category", params.category);
+    if (params.page) q.set("page", String(params.page));
+    if (params.limit) q.set("limit", String(params.limit));
+    return request<any>(`/api/admin/sellers?${q.toString()}`);
+  },
+
+  getSeller: (id: number) => request<any>(`/api/admin/sellers/${id}`),
+
+  updateSellerStatus: (id: number, status: string, reason?: string) =>
+    request<any>(`/api/admin/sellers/${id}/status`, {
+      method: "POST",
+      body: JSON.stringify({ status, reason }),
+    }),
+
+  updateSellerDocStatus: (sellerId: number, docId: number, status: string, reason?: string) =>
+    request<any>(`/api/admin/sellers/${sellerId}/documents/${docId}/status`, {
+      method: "POST",
+      body: JSON.stringify({ status, reason }),
+    }),
+
+  // Products
+  getProducts: (params: { search?: string; category?: string; status?: string; shop_id?: string; stock?: string; page?: number; limit?: number }) => {
+    const q = new URLSearchParams();
+    if (params.search) q.set("search", params.search);
+    if (params.category) q.set("category", params.category);
+    if (params.status) q.set("status", params.status);
+    if (params.shop_id) q.set("shop_id", params.shop_id);
+    if (params.stock) q.set("stock", params.stock);
+    if (params.page) q.set("page", String(params.page));
+    if (params.limit) q.set("limit", String(params.limit));
+    return request<any>(`/api/admin/products?${q.toString()}`);
+  },
+
+  getProduct: (id: number) => request<any>(`/api/admin/products/${id}`),
+
+  updateProductStatus: (id: number, status: string, reason?: string) =>
+    request<any>(`/api/admin/products/${id}/status`, {
+      method: "POST",
+      body: JSON.stringify({ status, reason }),
+    }),
+
+  updateProduct: (id: number, data: any) =>
+    request<any>(`/api/admin/products/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }),
+
+  // Categories
+  getCategories: () => request<{ categories: any[] }>("/api/admin/categories"),
+
+  createCategory: (data: { name: string; slug?: string; icon?: string; sort_order?: number; parent_id?: number }) =>
+    request<any>("/api/admin/categories", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  updateCategory: (id: number, data: any) =>
+    request<any>(`/api/admin/categories/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }),
+
+  deleteCategory: (id: number) =>
+    request<any>(`/api/admin/categories/${id}`, { method: "DELETE" }),
+
+  // Inventory
+  getInventory: (params: { search?: string; stock?: string; shop_id?: string; category?: string }) => {
+    const q = new URLSearchParams();
+    if (params.search) q.set("search", params.search);
+    if (params.stock) q.set("stock", params.stock);
+    if (params.shop_id) q.set("shop_id", params.shop_id);
+    if (params.category) q.set("category", params.category);
+    return request<{ inventory: any[] }>(`/api/admin/inventory?${q.toString()}`);
+  },
+
+  adjustInventory: (id: number, adjustment: number, reason?: string) =>
+    request<any>(`/api/admin/inventory/${id}/adjust`, {
+      method: "POST",
+      body: JSON.stringify({ adjustment, reason }),
+    }),
+
+  // Orders
+  getOrders: (params: { search?: string; status?: string; payment_status?: string; date_from?: string; date_to?: string; page?: number; limit?: number }) => {
+    const q = new URLSearchParams();
+    if (params.search) q.set("search", params.search);
+    if (params.status) q.set("status", params.status);
+    if (params.payment_status) q.set("payment_status", params.payment_status);
+    if (params.date_from) q.set("date_from", params.date_from);
+    if (params.date_to) q.set("date_to", params.date_to);
+    if (params.page) q.set("page", String(params.page));
+    if (params.limit) q.set("limit", String(params.limit));
+    return request<any>(`/api/admin/orders?${q.toString()}`);
+  },
+
+  getOrder: (id: number) => request<any>(`/api/admin/orders/${id}`),
+
+  updateOrderStatus: (id: number, status: string, reason?: string) =>
+    request<any>(`/api/admin/orders/${id}/status`, {
+      method: "POST",
+      body: JSON.stringify({ status, reason }),
+    }),
+
+  // Customers
+  getCustomers: (params: { search?: string; page?: number; limit?: number }) => {
+    const q = new URLSearchParams();
+    if (params.search) q.set("search", params.search);
+    if (params.page) q.set("page", String(params.page));
+    if (params.limit) q.set("limit", String(params.limit));
+    return request<any>(`/api/admin/customers?${q.toString()}`);
+  },
+
+  getCustomer: (id: number) => request<any>(`/api/admin/customers/${id}`),
+
+  // Offers
+  getOffers: () => request<{ offers: any[] }>("/api/admin/offers"),
+  createOffer: (data: any) =>
+    request<any>("/api/admin/offers", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  updateOffer: (id: number, data: any) =>
+    request<any>(`/api/admin/offers/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }),
+  deleteOffer: (id: number) =>
+    request<any>(`/api/admin/offers/${id}`, { method: "DELETE" }),
+
+  // Reviews
+  getReviews: () => request<{ reviews: any[] }>("/api/admin/reviews"),
+  moderateReview: (id: number, status: string, reason?: string) =>
+    request<any>(`/api/admin/reviews/${id}/moderate`, {
+      method: "POST",
+      body: JSON.stringify({ status, reason }),
+    }),
+
+  // Finance
+  getPayments: () => request<{ payments: any[] }>("/api/admin/payments"),
+  getPayouts: () => request<{ payouts: any[] }>("/api/admin/payouts"),
+  processPayout: (sellerId: number, amount: number, transaction_ref: string, reason?: string) =>
+    request<any>(`/api/admin/payouts/${sellerId}/process`, {
+      method: "POST",
+      body: JSON.stringify({ amount, transaction_ref, reason }),
+    }),
+
+  // Analytics & Reports
+  getAnalytics: (range: string = "30d") =>
+    request<any>(`/api/admin/analytics?range=${range}`),
+
+  getReportRows: (type: string) =>
+    request<{ rows: any[]; count: number }>(`/api/admin/reports?type=${type}&format=json`),
+
+  downloadReportCsvUrl: (type: string) => `/api/admin/reports?type=${type}&format=csv`,
+
+  // Support
+  getSupportTickets: () => request<{ tickets: any[] }>("/api/admin/support"),
+  updateSupportTicket: (id: number, data: { status?: string; assigned_to?: string; internal_notes?: string }) =>
+    request<any>(`/api/admin/support/${id}/status`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  // Notifications
+  getNotifications: () => request<{ notifications: any[]; unreadCount: number }>("/api/admin/notifications"),
+  markNotificationsRead: (id?: number) =>
+    request<any>("/api/admin/notifications/mark-read", {
+      method: "POST",
+      body: JSON.stringify({ id }),
+    }),
+
+  // Admin Users
+  getAdminUsers: () => request<{ users: any[] }>("/api/admin/users"),
+  createAdminUser: (data: any) =>
+    request<any>("/api/admin/users", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  updateAdminUser: (id: number, data: any) =>
+    request<any>(`/api/admin/users/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }),
+
+  // Roles
+  getRoles: () => request<{ roles: any[] }>("/api/admin/roles"),
+  updateRole: (slug: string, data: { permissions?: string[]; description?: string }) =>
+    request<any>(`/api/admin/roles/${slug}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }),
+
+  // Audit Logs
+  getAuditLogs: (params: { action?: string; target_type?: string; page?: number; limit?: number }) => {
+    const q = new URLSearchParams();
+    if (params.action) q.set("action", params.action);
+    if (params.target_type) q.set("target_type", params.target_type);
+    if (params.page) q.set("page", String(params.page));
+    if (params.limit) q.set("limit", String(params.limit));
+    return request<any>(`/api/admin/audit-logs?${q.toString()}`);
+  },
+
+  // Settings
+  getSettings: () => request<{ settings: any[] }>("/api/admin/settings"),
+  saveSetting: (key: string, value: string) =>
+    request<any>("/api/admin/settings", {
+      method: "POST",
+      body: JSON.stringify({ key, value }),
+    }),
+
+  // Global Search
+  globalSearch: (q: string) => request<any>(`/api/admin/search?q=${encodeURIComponent(q)}`),
+};

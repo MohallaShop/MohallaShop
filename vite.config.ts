@@ -36,6 +36,7 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: {
         "@": path.resolve(rootDir, "./src"),
+        "@admin": path.resolve(rootDir, "./admin/src"),
       },
     },
     server: {
@@ -47,6 +48,11 @@ export default defineConfig(({ mode }) => {
         "/api": {
           target: "http://localhost:8787",
           changeOrigin: true,
+        },
+        "/admin": {
+          target: "http://localhost:8448",
+          changeOrigin: true,
+          ws: true,
         },
       },
     },

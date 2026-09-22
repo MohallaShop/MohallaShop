@@ -1,26 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#7C3AED" />
-      <stop offset="100%" stop-color="#581C87" />
-    </linearGradient>
-    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FBBF24" />
-      <stop offset="100%" stop-color="#F59E0B" />
-    </linearGradient>
-  </defs>
-  <!-- Background App Icon Shape -->
-  <rect width="64" height="64" rx="16" fill="url(#brandGrad)" />
-  
-  <!-- Shopping Bag Handle -->
-  <path d="M24 22C24 17.5817 27.5817 14 32 14C36.4183 14 40 17.5817 40 22" stroke="white" stroke-width="3.5" stroke-linecap="round" />
-  
-  <!-- Shopping Bag Body -->
-  <path d="M17 22H47L44.5 48C44.5 50.2091 42.7091 52 40.5 52H23.5C21.2909 52 19.5 50.2091 19.5 48L17 22Z" fill="white" fill-opacity="0.12" stroke="white" stroke-width="3" stroke-linejoin="round" />
-  
-  <!-- Brand Letter M -->
-  <path d="M25 43V30L32 37L39 30V43" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
-  
-  <!-- Sparkle Accent -->
-  <circle cx="45" cy="18" r="3.5" fill="url(#accentGrad)" />
+  <!-- Purple Squircle Outer -->
+  <rect width="64" height="64" rx="18" fill="#4A148C" />
+  <!-- White Squircle Inner Card -->
+  <rect x="11" y="11" width="42" height="42" rx="12" fill="#FFFFFF" />
+  <!-- Bold Purple Letter M -->
+  <path d="M22 41V23H26.8L32 32.8L37.2 23H42V41H37.8V30.2L33.6 38H30.4L26.2 30.2V41H22Z" fill="#4A148C" />
 </svg>

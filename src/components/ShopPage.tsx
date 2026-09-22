@@ -1256,7 +1256,7 @@ export default function ShopPage({
           <div
             ref={bestsellersScrollRef}
             onScroll={handleBestsellersScroll}
-            className="grid grid-rows-2 grid-flow-col auto-cols-[calc(50vw-22px)] sm:auto-cols-[calc(33.333vw-30px)] md:auto-cols-[210px] lg:auto-cols-[230px] overflow-x-auto gap-2 sm:gap-2.5 pb-1 pr-3 sm:pr-0 -mx-0.5 px-0.5 scroll-smooth"
+            className="grid grid-rows-2 grid-flow-col auto-cols-[calc(50vw-22px)] sm:auto-cols-[calc(33.333vw-30px)] md:auto-cols-[210px] lg:auto-cols-[230px] overflow-x-auto gap-2 sm:gap-2.5 pt-2.5 -mt-2 pb-2.5 pr-3 sm:pr-0 -mx-0.5 px-0.5 scroll-smooth"
             style={{ scrollbarWidth: "none" }}
           >
             {bestsellers.map((p, idx) => {
@@ -1432,7 +1432,7 @@ export default function ShopPage({
 
         {/* Category Filter Pills (Horizontal Scroll) */}
         <div
-          className="flex gap-2 overflow-x-auto pb-1 -mx-0.5 px-0.5 scroll-smooth"
+          className="flex gap-2 overflow-x-auto pt-1.5 -mt-1 pb-1.5 -mx-0.5 px-0.5 scroll-smooth"
           style={{ scrollbarWidth: "none" }}
         >
           {filterPills.map((pill) => {

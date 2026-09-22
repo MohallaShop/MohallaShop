@@ -168,3 +168,299 @@ export async function sendOtpEmail(email, otp, name = "Valued Customer") {
     };
   }
 }
+
+// ─── 1. Seller Application Submitted Email ─────────────────────────────────────
+export async function sendSellerApplicationSubmittedEmail(email, sellerName, shopName, applicationId) {
+  const transporter = getTransporter();
+  const fromAddress = process.env.SMTP_FROM || process.env.SMTP_USER || '"MohallaShop Seller Team" <Mohallashop2026@gmail.com>';
+  const subject = "MohallaShop Seller Application Submitted";
+
+  const html = `
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>${subject}</title></head>
+<body style="margin: 0; padding: 0; background-color: #F8F7FF; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #F8F7FF; padding: 30px 16px;">
+    <tr>
+      <td align="center">
+        <table width="100%" style="max-width: 540px; background-color: #FFFFFF; border-radius: 20px; border: 1px solid #E4E0F5; overflow: hidden; box-shadow: 0 4px 20px rgba(91,33,245,0.06);">
+          <tr><td style="height: 6px; background: #5B21F5;"></td></tr>
+          <tr>
+            <td style="padding: 28px 32px;">
+              <h2 style="margin: 0 0 16px 0; color: #1E1B4B; font-size: 20px; font-weight: 800;">
+                MohallaShop Seller Application
+              </h2>
+              <p style="color: #4A4560; font-size: 14px; line-height: 1.6; margin: 0 0 14px 0;">
+                Hello <strong>${sellerName || "Partner"}</strong>,
+              </p>
+              <p style="color: #4A4560; font-size: 14px; line-height: 1.6; margin: 0 0 16px 0;">
+                Your seller application for <strong>${shopName || "your shop"}</strong> has been successfully submitted to MohallaShop.
+              </p>
+              
+              <div style="background-color: #F8F7FF; border: 1px solid #E4E0F5; border-radius: 12px; padding: 16px 20px; margin: 18px 0;">
+                <div style="font-size: 12px; color: #7C6FA0; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Application ID</div>
+                <div style="font-size: 18px; color: #5B21F5; font-weight: 800; font-family: monospace; margin-top: 4px;">MS-${String(applicationId).padStart(6, "0")}</div>
+                
+                <div style="margin-top: 12px; font-size: 12px; color: #7C6FA0; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Current Status</div>
+                <div style="font-size: 14px; color: #D97706; font-weight: 700; margin-top: 2px;">● Under Review</div>
+              </div>
+
+              <p style="color: #4A4560; font-size: 14px; line-height: 1.6; margin: 0 0 12px 0;">
+                Our team will review the information and documents submitted by you.
+              </p>
+              <p style="color: #4A4560; font-size: 14px; line-height: 1.6; margin: 0 0 12px 0;">
+                Once verification is completed, your seller account will be activated if approved. You do not need to submit the application again unless we request changes.
+              </p>
+              <p style="color: #7C6FA0; font-size: 13px; line-height: 1.6; margin: 20px 0 0 0;">
+                Thank you,<br />
+                <strong style="color: #1E1B4B;">MohallaShop Seller Team</strong>
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: #FAF9FF; border-top: 1px solid #E4E0F5; padding: 14px 32px; text-align: center; color: #9E96B5; font-size: 11px;">
+              MohallaShop Technologies Pvt. Ltd. • Aapki Apni Local Market
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+  `;
+
+  if (transporter && email) {
+    try {
+      await transporter.sendMail({ from: fromAddress, to: email, subject, html });
+      console.log(`[EMAIL] Sent application submitted email to ${email}`);
+      return { success: true };
+    } catch (e) {
+      console.warn(`[EMAIL ERROR] Failed to send submitted email to ${email}:`, e.message);
+    }
+  } else {
+    console.log(`[EMAIL DISPATCH - SIMULATED] Application Submitted -> ${email} (App ID: MS-${applicationId})`);
+  }
+  return { success: true };
+}
+
+// ─── 2. Seller Approved Email ──────────────────────────────────────────────────
+export async function sendSellerApprovedEmail(email, sellerName, shopName) {
+  const transporter = getTransporter();
+  const fromAddress = process.env.SMTP_FROM || process.env.SMTP_USER || '"MohallaShop Seller Team" <Mohallashop2026@gmail.com>';
+  const subject = "Your MohallaShop Seller Account Has Been Approved";
+
+  const html = `
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>${subject}</title></head>
+<body style="margin: 0; padding: 0; background-color: #F8F7FF; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #F8F7FF; padding: 30px 16px;">
+    <tr>
+      <td align="center">
+        <table width="100%" style="max-width: 540px; background-color: #FFFFFF; border-radius: 20px; border: 1px solid #E4E0F5; overflow: hidden; box-shadow: 0 4px 20px rgba(91,33,245,0.06);">
+          <tr><td style="height: 6px; background: #16A34A;"></td></tr>
+          <tr>
+            <td style="padding: 28px 32px;">
+              <h2 style="margin: 0 0 16px 0; color: #1E1B4B; font-size: 20px; font-weight: 800;">
+                Congratulations! Your Seller Account is Approved
+              </h2>
+              <p style="color: #4A4560; font-size: 14px; line-height: 1.6; margin: 0 0 14px 0;">
+                Hello <strong>${sellerName || "Partner"}</strong>,
+              </p>
+              <p style="color: #4A4560; font-size: 14px; line-height: 1.6; margin: 0 0 16px 0;">
+                Great news! Your seller application for <strong>${shopName || "your shop"}</strong> has been verified and approved by the MohallaShop administrator.
+              </p>
+              
+              <div style="background-color: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 12px; padding: 16px 20px; margin: 18px 0;">
+                <div style="font-size: 14px; color: #15803D; font-weight: 700;">✓ Account Status: Active & Approved</div>
+                <div style="font-size: 13px; color: #166534; margin-top: 4px;">You can now sign in to your Seller Dashboard to add products, manage inventory, and fulfill customer orders.</div>
+              </div>
+
+              <div style="text-align: center; margin: 24px 0;">
+                <a href="https://mohallashop.in/seller" style="display: inline-block; background-color: #5B21F5; color: #FFFFFF; font-weight: 700; font-size: 14px; padding: 12px 28px; border-radius: 9999px; text-decoration: none; box-shadow: 0 4px 12px rgba(91,33,245,0.25);">
+                  Open Seller Dashboard
+                </a>
+              </div>
+
+              <p style="color: #7C6FA0; font-size: 13px; line-height: 1.6; margin: 20px 0 0 0;">
+                Welcome to the MohallaShop merchant family!<br />
+                <strong style="color: #1E1B4B;">MohallaShop Seller Team</strong>
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: #FAF9FF; border-top: 1px solid #E4E0F5; padding: 14px 32px; text-align: center; color: #9E96B5; font-size: 11px;">
+              MohallaShop Technologies Pvt. Ltd. • Aapki Apni Local Market
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+  `;
+
+  if (transporter && email) {
+    try {
+      await transporter.sendMail({ from: fromAddress, to: email, subject, html });
+      console.log(`[EMAIL] Sent approval email to ${email}`);
+      return { success: true };
+    } catch (e) {
+      console.warn(`[EMAIL ERROR] Failed to send approval email to ${email}:`, e.message);
+    }
+  } else {
+    console.log(`[EMAIL DISPATCH - SIMULATED] Seller Approved -> ${email}`);
+  }
+  return { success: true };
+}
+
+// ─── 3. Seller Changes Requested Email ─────────────────────────────────────────
+export async function sendSellerChangesRequestedEmail(email, sellerName, shopName, reason) {
+  const transporter = getTransporter();
+  const fromAddress = process.env.SMTP_FROM || process.env.SMTP_USER || '"MohallaShop Seller Team" <Mohallashop2026@gmail.com>';
+  const subject = "Changes Required in Your MohallaShop Seller Application";
+
+  const html = `
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>${subject}</title></head>
+<body style="margin: 0; padding: 0; background-color: #F8F7FF; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #F8F7FF; padding: 30px 16px;">
+    <tr>
+      <td align="center">
+        <table width="100%" style="max-width: 540px; background-color: #FFFFFF; border-radius: 20px; border: 1px solid #E4E0F5; overflow: hidden; box-shadow: 0 4px 20px rgba(91,33,245,0.06);">
+          <tr><td style="height: 6px; background: #EAB308;"></td></tr>
+          <tr>
+            <td style="padding: 28px 32px;">
+              <h2 style="margin: 0 0 16px 0; color: #1E1B4B; font-size: 20px; font-weight: 800;">
+                Changes Required for Seller Verification
+              </h2>
+              <p style="color: #4A4560; font-size: 14px; line-height: 1.6; margin: 0 0 14px 0;">
+                Hello <strong>${sellerName || "Partner"}</strong>,
+              </p>
+              <p style="color: #4A4560; font-size: 14px; line-height: 1.6; margin: 0 0 16px 0;">
+                Our administrative verification team reviewed your application for <strong>${shopName || "your shop"}</strong> and noted that some details require correction or updated documents.
+              </p>
+              
+              <div style="background-color: #FEFCE8; border: 1px solid #FEF08A; border-radius: 12px; padding: 16px 20px; margin: 18px 0;">
+                <div style="font-size: 12px; color: #854D0E; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Reason / Required Changes</div>
+                <div style="font-size: 14px; color: #713F12; margin-top: 4px; font-weight: 600;">${reason || "Please update your documents or business information."}</div>
+              </div>
+
+              <p style="color: #4A4560; font-size: 14px; line-height: 1.6; margin: 0 0 12px 0;">
+                Please sign in to your seller portal to update the requested information and re-submit your application for review.
+              </p>
+
+              <div style="text-align: center; margin: 24px 0;">
+                <a href="https://mohallashop.in/seller" style="display: inline-block; background-color: #5B21F5; color: #FFFFFF; font-weight: 700; font-size: 14px; padding: 12px 28px; border-radius: 9999px; text-decoration: none;">
+                  Update Application
+                </a>
+              </div>
+
+              <p style="color: #7C6FA0; font-size: 13px; line-height: 1.6; margin: 20px 0 0 0;">
+                Thank you,<br />
+                <strong style="color: #1E1B4B;">MohallaShop Seller Team</strong>
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: #FAF9FF; border-top: 1px solid #E4E0F5; padding: 14px 32px; text-align: center; color: #9E96B5; font-size: 11px;">
+              MohallaShop Technologies Pvt. Ltd. • Aapki Apni Local Market
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+  `;
+
+  if (transporter && email) {
+    try {
+      await transporter.sendMail({ from: fromAddress, to: email, subject, html });
+      console.log(`[EMAIL] Sent changes requested email to ${email}`);
+      return { success: true };
+    } catch (e) {
+      console.warn(`[EMAIL ERROR] Failed to send changes requested email to ${email}:`, e.message);
+    }
+  } else {
+    console.log(`[EMAIL DISPATCH - SIMULATED] Changes Requested -> ${email} (Reason: ${reason})`);
+  }
+  return { success: true };
+}
+
+// ─── 4. Seller Rejected Email ──────────────────────────────────────────────────
+export async function sendSellerRejectedEmail(email, sellerName, shopName, reason) {
+  const transporter = getTransporter();
+  const fromAddress = process.env.SMTP_FROM || process.env.SMTP_USER || '"MohallaShop Seller Team" <Mohallashop2026@gmail.com>';
+  const subject = "MohallaShop Seller Application Status Update";
+
+  const html = `
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>${subject}</title></head>
+<body style="margin: 0; padding: 0; background-color: #F8F7FF; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #F8F7FF; padding: 30px 16px;">
+    <tr>
+      <td align="center">
+        <table width="100%" style="max-width: 540px; background-color: #FFFFFF; border-radius: 20px; border: 1px solid #E4E0F5; overflow: hidden; box-shadow: 0 4px 20px rgba(91,33,245,0.06);">
+          <tr><td style="height: 6px; background: #DC2626;"></td></tr>
+          <tr>
+            <td style="padding: 28px 32px;">
+              <h2 style="margin: 0 0 16px 0; color: #1E1B4B; font-size: 20px; font-weight: 800;">
+                Seller Application Not Approved
+              </h2>
+              <p style="color: #4A4560; font-size: 14px; line-height: 1.6; margin: 0 0 14px 0;">
+                Hello <strong>${sellerName || "Partner"}</strong>,
+              </p>
+              <p style="color: #4A4560; font-size: 14px; line-height: 1.6; margin: 0 0 16px 0;">
+                Thank you for your interest in partnering with MohallaShop. After review, we regret to inform you that your seller application for <strong>${shopName || "your shop"}</strong> could not be approved at this time.
+              </p>
+              
+              ${reason ? `
+              <div style="background-color: #FEF2F2; border: 1px solid #FECACA; border-radius: 12px; padding: 16px 20px; margin: 18px 0;">
+                <div style="font-size: 12px; color: #991B1B; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Rejection Reason</div>
+                <div style="font-size: 14px; color: #B91C1C; margin-top: 4px;">${reason}</div>
+              </div>
+              ` : ""}
+
+              <p style="color: #4A4560; font-size: 14px; line-height: 1.6; margin: 0 0 12px 0;">
+                If you have questions regarding this decision, you may contact our merchant support team.
+              </p>
+
+              <p style="color: #7C6FA0; font-size: 13px; line-height: 1.6; margin: 20px 0 0 0;">
+                Regards,<br />
+                <strong style="color: #1E1B4B;">MohallaShop Seller Verification Team</strong>
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: #FAF9FF; border-top: 1px solid #E4E0F5; padding: 14px 32px; text-align: center; color: #9E96B5; font-size: 11px;">
+              MohallaShop Technologies Pvt. Ltd. • Aapki Apni Local Market
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+  `;
+
+  if (transporter && email) {
+    try {
+      await transporter.sendMail({ from: fromAddress, to: email, subject, html });
+      console.log(`[EMAIL] Sent rejection email to ${email}`);
+      return { success: true };
+    } catch (e) {
+      console.warn(`[EMAIL ERROR] Failed to send rejection email to ${email}:`, e.message);
+    }
+  } else {
+    console.log(`[EMAIL DISPATCH - SIMULATED] Seller Rejected -> ${email} (Reason: ${reason})`);
+  }
+  return { success: true };
+}
+

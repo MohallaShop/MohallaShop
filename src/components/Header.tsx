@@ -4,6 +4,7 @@ import type { AccountSection, User, View } from "@/types";
 import HeaderLocation from "@/components/HeaderLocation";
 import HeaderSearchBar from "@/components/HeaderSearchBar";
 import HeaderActions from "@/components/HeaderActions";
+import BackButton from "@/components/BackButton";
 import useScrollDirection from "@/hooks/useScrollDirection";
 
 const LOGO_STYLE: React.CSSProperties = {
@@ -17,6 +18,7 @@ type HeaderProps = {
   view: View;
   cartCount: number;
   user: User | null;
+  authInitializing?: boolean;
   onSignIn: () => void;
   onSignOut: () => void;
   isMobile: boolean;
@@ -41,6 +43,7 @@ export default function Header({
   view,
   cartCount,
   user,
+  authInitializing = false,
   onSignIn,
   onRequestLocation,
   isLocating = false,
@@ -166,27 +169,7 @@ export default function Header({
             /* CART & PAYMENT COMPACT HOME + LOCATION HEADER WITH BACK ON LEFT */
             <div className="header-cart-nav-location flex items-center gap-1 sm:gap-1.5">
               {onBack && (
-                <button
-                  type="button"
-                  onClick={onBack}
-                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-[#F4F1FF] hover:bg-[#EDE9FE] active:scale-95 text-[#5B21F5] flex items-center justify-center font-bold transition-all cursor-pointer border border-[#E4E0F5] flex-shrink-0"
-                  title="Go back"
-                  aria-label="Go back"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={2.5}
-                    className="w-3.5 h-3.5 sm:w-4 sm:h-4"
-                  >
-                    <path
-                      d="M15 19l-7-7 7-7"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </button>
+                <BackButton onClick={onBack} />
               )}
 
               <button
@@ -216,13 +199,7 @@ export default function Header({
               </button>
             </div>
           ) : (
-            <button
-              onClick={onBack}
-              className="header-back-btn"
-              title="Return to previous page"
-            >
-              ← Back
-            </button>
+            onBack && <BackButton onClick={onBack} />
           )}
 
           {/* Top navbar left: Location pill on browsing views, clean Back button on other views */}
@@ -256,6 +233,7 @@ export default function Header({
           cartCount={cartCount}
           onCartClick={onCartClick}
           user={user}
+          authInitializing={authInitializing}
           view={view}
           onAccountPage={onAccountPage}
           onSignIn={onSignIn}

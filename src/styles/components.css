@@ -305,7 +305,7 @@
 
 .hero-banner-container {
   display: grid;
-  grid-template-columns: 58% 42%;
+  grid-template-columns: 53% 47%;
   width: 100%;
   min-height: 140px;
   max-height: 175px;
@@ -316,7 +316,7 @@
 
 @media (min-width: 420px) {
   .hero-banner-container {
-    grid-template-columns: 57% 43%;
+    grid-template-columns: 51% 49%;
     min-height: 155px;
     max-height: 190px;
   }
@@ -324,7 +324,7 @@
 
 @media (min-width: 640px) {
   .hero-banner-container {
-    grid-template-columns: 55% 45%;
+    grid-template-columns: 52% 48%;
     min-height: 240px;
     max-height: 360px;
   }
@@ -332,21 +332,21 @@
 
 @media (min-width: 768px) {
   .hero-banner-container {
-    grid-template-columns: 54% 46%;
+    grid-template-columns: 50% 50%;
     min-height: 250px;
   }
 }
 
 @media (min-width: 1024px) {
   .hero-banner-container {
-    grid-template-columns: 52% 48%;
+    grid-template-columns: 49% 51%;
     min-height: 260px;
   }
 }
 
 @media (min-width: 1280px) {
   .hero-banner-container {
-    grid-template-columns: 50% 50%;
+    grid-template-columns: 48% 52%;
     min-height: 270px;
   }
 }
@@ -769,10 +769,10 @@
 /* Floating Smartphone */
 .hero-phone-wrap {
   position: absolute;
-  right: 3%;
+  right: 0.5%;
   bottom: 0;
-  height: 90%;
-  max-height: 210px;
+  height: 82%;
+  max-height: 140px;
   z-index: 2;
   pointer-events: none;
   display: flex;
@@ -780,18 +780,26 @@
   justify-content: center;
 }
 
+@media (min-width: 420px) {
+  .hero-phone-wrap {
+    right: 2%;
+    height: 84%;
+    max-height: 160px;
+  }
+}
+
 @media (min-width: 640px) {
   .hero-phone-wrap {
-    right: 8%;
+    right: 5%;
     bottom: 0;
-    height: 88%;
-    max-height: 340px;
+    height: 86%;
+    max-height: 280px;
   }
 }
 
 @media (min-width: 768px) {
   .hero-phone-wrap {
-    right: 10%;
+    right: 6%;
     bottom: 0;
     height: 87%;
     max-height: 260px;
@@ -800,10 +808,19 @@
 
 @media (min-width: 1024px) {
   .hero-phone-wrap {
-    right: 12%;
+    right: 8%;
     bottom: 0;
-    height: 85%;
-    max-height: 250px;
+    height: 88%;
+    max-height: 255px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .hero-phone-wrap {
+    right: 9%;
+    bottom: 0;
+    height: 90%;
+    max-height: 265px;
   }
 }
 
@@ -821,28 +838,40 @@
 /* Delivery Rider & Scooter */
 .hero-rider-wrap {
   position: absolute;
-  left: 5%;
+  left: -2%;
+  right: auto;
   bottom: 0;
-  height: 86%;
-  max-height: 195px;
+  height: 78%;
+  max-height: 130px;
   z-index: 3;
   pointer-events: none;
   display: flex;
   align-items: flex-end;
 }
 
+@media (min-width: 420px) {
+  .hero-rider-wrap {
+    left: 0%;
+    right: auto;
+    height: 80%;
+    max-height: 150px;
+  }
+}
+
 @media (min-width: 640px) {
   .hero-rider-wrap {
-    left: 4%;
+    left: auto;
+    right: 26%;
     bottom: 0;
     height: 86%;
-    max-height: 330px;
+    max-height: 275px;
   }
 }
 
 @media (min-width: 768px) {
   .hero-rider-wrap {
-    left: 8%;
+    left: auto;
+    right: 25%;
     bottom: 0;
     height: 86%;
     max-height: 250px;
@@ -851,10 +880,21 @@
 
 @media (min-width: 1024px) {
   .hero-rider-wrap {
-    left: 8%;
+    left: auto;
+    right: 25%;
     bottom: 0;
-    height: 85%;
-    max-height: 240px;
+    height: 88%;
+    max-height: 250px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .hero-rider-wrap {
+    left: auto;
+    right: 24%;
+    bottom: 0;
+    height: 90%;
+    max-height: 260px;
   }
 }
 
@@ -901,8 +941,8 @@
 
 @media (min-width: 1024px) {
   .hero-delivery-badge {
-    top: 1rem;
-    right: 1.25rem;
+    top: 0.85rem;
+    right: 7%;
     gap: 0.5rem;
     padding: 0.5rem 0.9rem;
   }

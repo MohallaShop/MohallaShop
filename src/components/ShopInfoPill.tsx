@@ -117,9 +117,9 @@ export default function ShopInfoPill({
 
   return (
     <div
-      className={`absolute bottom-1 left-1 right-1 bg-white/95 backdrop-blur-xs rounded-md sm:rounded-lg px-1.5 py-0.5 sm:py-1 flex items-center justify-between gap-1 shadow-2xs border border-gray-100/90 leading-none z-10 ${className}`}
+      className={`absolute bottom-1 left-1 right-1 bg-white/95 backdrop-blur-xs rounded-md sm:rounded-lg px-1.5 py-0.5 sm:py-1 flex items-center gap-1 shadow-2xs border border-gray-100/90 leading-none z-10 ${className}`}
     >
-      {/* Left: Shop DP Thumbnail + Shop Name */}
+      {/* Shop DP Thumbnail + Shop Name */}
       <div className="flex items-center gap-1 min-w-0 flex-1">
         <img
           src={info.img}
@@ -131,33 +131,10 @@ export default function ShopInfoPill({
               "/images/1542838132-92c53300491e.jpg";
           }}
         />
-        <span className="text-[7.5px] sm:text-[8.5px] font-bold text-[#171329] truncate">
+        <span className="text-[10px] sm:text-[11px] font-semibold text-[#171329] truncate">
           {info.name}
         </span>
       </div>
-
-      {/* Right: Location Icon + Distance */}
-      <span className="text-[6.5px] sm:text-[7.5px] font-semibold text-[#6B6580] whitespace-nowrap flex items-center gap-0.5 shrink-0">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2.5}
-          className="w-2.5 h-2.5 text-[#6C2BD9] shrink-0"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"
-          />
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"
-          />
-        </svg>
-        <span>{info.dist}</span>
-      </span>
     </div>
   );
 }

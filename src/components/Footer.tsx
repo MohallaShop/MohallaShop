@@ -82,7 +82,7 @@ export default function Footer({
 
   return (
     <footer
-      className="bg-[#121224] text-[#A198BD] text-xs pt-6 sm:pt-10 pb-24 sm:pb-10 border-t border-[#232338] transition-all select-none print:hidden mt-auto"
+      className="bg-[#121224] text-[#A198BD] text-xs pt-6 sm:pt-10 pb-20 sm:pb-8 border-t border-[#232338] transition-all select-none print:hidden mt-auto mb-0"
       role="contentinfo"
       aria-label="MohallaMart Website Footer"
     >

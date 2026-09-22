@@ -21,6 +21,7 @@ import AddToCartButton from "./components/AddToCartButton";
 import CartPage from "./components/CartPage";
 import CartIcon from "./components/CartIcon";
 import PaymentPage from "./components/PaymentPage";
+import BackButton from "./components/BackButton";
 import type { DeliverySelection } from "./components/DeliveryOptionsSelector";
 import type { PaymentMethod } from "@/lib/payment";
 import type { Coupon } from "./components/CouponSection";
@@ -34,6 +35,8 @@ import ProductListingPage from "./components/ProductListingPage";
 import Footer from "./components/Footer";
 import PolicyModal, { type PolicyTab } from "./components/PolicyModal";
 import PartnerPortalModal from "./components/PartnerPortalModal";
+import { SellerPortalApp } from "./components/seller/SellerPortalApp";
+import { AdminPortalApp } from "./components/admin/AdminPortalApp";
 import {
   apiFetchCart,
   apiAddToCart,
@@ -42,6 +45,12 @@ import {
   apiClearCart,
   apiFetchAddresses,
 } from "@/lib/api";
+import {
+  mergeCartItems,
+  addItemToCart,
+  removeItemFromCart,
+  updateItemQtyInCart,
+} from "@/lib/cartUtils";
 import {
   Categories as HomeCategories,
   ShopCards as HomeShopCards,
@@ -60,6 +69,7 @@ import type { AccountSection, Address, CartItem, OrderRecord, Shop, User, View }
 import { supabase } from "@/lib/supabase";
 import {
   reverseGeocodeToEnglish,
+  getDetailedLocationFromCoords,
   cleanEnglishAddress,
   isRawCoordinate,
   DEFAULT_ENGLISH_ADDRESS,
@@ -120,6 +130,58 @@ function saveStoredProfile(userId: string, profile: User) {
     profiles[userId] = profile;
     localStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(profiles));
   } catch { }
+}
+
+function getInitialSupabaseUser(): User | null {
+  if (typeof window === "undefined") return null;
+  try {
+    // 1. Check custom session first
+    const customSession = readAuthSession();
+    if (customSession?.user?.id) {
+      return customSession.user;
+    }
+
+    // 2. Check Supabase persisted auth token in localStorage synchronously
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && (key.startsWith("sb-") && key.endsWith("-auth-token"))) {
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const supaUser = parsed?.user || parsed?.currentSession?.user;
+          if (supaUser?.id) {
+            const cachedProfile = getStoredProfile(supaUser.id);
+            const userMeta = supaUser.user_metadata || {};
+            const supaEmail = supaUser.email || "";
+            return {
+              id: supaUser.id,
+              email: supaEmail,
+              name: userMeta.name || cachedProfile?.name || supaEmail.split("@")[0] || "Customer",
+              mobile: userMeta.mobile || cachedProfile?.mobile || "",
+              avatar: userMeta.avatar || cachedProfile?.avatar || "",
+            };
+          }
+        }
+      }
+    }
+  } catch (e) {
+    console.warn("Could not read initial Supabase session synchronously:", e);
+  }
+  return null;
+}
+
+function hasPotentialAuthSession(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    if (localStorage.getItem(AUTH_SESSION_KEY)) return true;
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && (key.startsWith("sb-") && key.endsWith("-auth-token"))) {
+        return true;
+      }
+    }
+  } catch { }
+  return false;
 }
 
 function getStoredProfileByEmail(email: string): Partial<User> | null {
@@ -465,25 +527,7 @@ function Header({
           </span>
         </div>
       ) : (
-        <button
-          onClick={onBack}
-          className="flex items-center gap-1.5 text-sm font-semibold text-[#5B21F5] hover:text-[#4A17D4] transition-colors flex-shrink-0"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2.5}
-            className="w-4 h-4"
-          >
-            <path
-              d="M15 19l-7-7 7-7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          Back
-        </button>
+        <BackButton onClick={onBack} />
       )}
 
       {/* Location */}
@@ -1757,27 +1801,12 @@ function LoginPage({
     <div className="min-h-screen bg-gradient-to-br from-[#F0EEFF] via-white to-[#EDE9FE] flex flex-col">
       {/* Header */}
       <div className="flex items-center gap-3 px-6 py-4 border-b border-[#E4E0F5] bg-white/80 backdrop-blur-sm">
-        <button
+        <BackButton
           onClick={() => {
             try { sessionStorage.removeItem("mohallamart_pending_login"); } catch { }
             onBack();
           }}
-          className="p-2 rounded-xl hover:bg-[#F0EEFF] transition-colors text-[#7C6FA0]"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2.5}
-            className="w-5 h-5"
-          >
-            <path
-              d="M15 19l-7-7 7-7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
+        />
         <div className="flex items-center gap-2">
           <img
             src={logoImg}
@@ -1795,7 +1824,6 @@ function LoginPage({
         <div className="w-full max-w-sm animate-scale-in">
           {/* Card */}
           <div className="bg-white rounded-3xl shadow-2xl shadow-[#5B21F5]/10 overflow-hidden">
-            <div className="h-1.5 bg-gradient-to-r from-[#5B21F5] via-[#7C3AED] to-[#A855F7]" />
             <div className="p-8">
               {/* Logo & Heading */}
               <div className="text-center mb-6">
@@ -2234,27 +2262,12 @@ function RegisterPage({
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#F0EEFF] via-white to-[#EDE9FE] flex flex-col">
       <div className="flex items-center gap-3 px-6 py-4 border-b border-[#E4E0F5] bg-white/80 backdrop-blur-sm">
-        <button
+        <BackButton
           onClick={() => {
             try { sessionStorage.removeItem("mohallamart_pending_reg"); } catch { }
             onBack();
           }}
-          className="p-2 rounded-xl hover:bg-[#F0EEFF] transition-colors text-[#7C6FA0]"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2.5}
-            className="w-5 h-5"
-          >
-            <path
-              d="M15 19l-7-7 7-7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
+        />
         <div className="flex items-center gap-2">
           <img
             src={logoImg}
@@ -2271,7 +2284,6 @@ function RegisterPage({
       <div className="flex-1 flex items-center justify-center p-6 py-8">
         <div className="w-full max-w-sm animate-scale-in">
           <div className="bg-white rounded-3xl shadow-2xl shadow-[#5B21F5]/10 overflow-hidden">
-            <div className="h-1.5 bg-gradient-to-r from-[#5B21F5] via-[#7C3AED] to-[#A855F7]" />
             <div className="p-8">
               <div className="text-center mb-6">
                 <div className="w-14 h-14 rounded-2xl overflow-hidden mx-auto mb-3 shadow-lg shadow-[#5B21F5]/30 animate-float">
@@ -2555,8 +2567,31 @@ function RegisterPage({
 // ─── App ──────────────────────────────────────────────────────────────────────
 export default function App() {
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
-  // Default to 'home' so every new visit or reopen always starts on the Home page
-  const [view, setView] = useState<View>("home");
+  const [sellerInitialMode, setSellerInitialMode] = useState<"intro" | "registration" | "dashboard" | "status" | "login">("intro");
+
+  // Default view: checks direct path (e.g. /seller) or falls back to 'home'
+  const [view, setView] = useState<View>(() => {
+    if (typeof window !== "undefined") {
+      const p = window.location.pathname.toLowerCase();
+      if (p.startsWith("/admin") || window.location.hostname.startsWith("admin.")) {
+        return "admin";
+      }
+      if (p.startsWith("/become-a-seller") || p.startsWith("/seller-partner") || p.startsWith("/seller") || window.location.hostname.startsWith("shop.")) {
+        return "seller";
+      }
+      if (p.startsWith("/cart") || p === "/checkout") return "cart";
+      if (p.startsWith("/track-order/")) return "track-order";
+      if (p.startsWith("/order-success/")) return "order-confirmation";
+      if (p.startsWith("/orders/")) return "order-details";
+      if (p === "/orders" || p === "/account") return "account";
+      if (p === "/search") return "search";
+      if (p === "/all-shops") return "all-shops";
+      if (p === "/combo-offers") return "combo-offers";
+      if (p === "/categories") return "categories";
+      if (p === "/products" || p === "/deals") return "products";
+    }
+    return "home";
+  });
 
   // Always clean up any legacy persisted view from localStorage & configure manual scroll restoration
   useEffect(() => {
@@ -2572,8 +2607,16 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [view]);
   const [user, setUser] = useState<User | null>(
-    () => readAuthSession()?.user ?? null,
+    () => getInitialSupabaseUser(),
   );
+  const [authInitializing, setAuthInitializing] = useState<boolean>(
+    () => hasPotentialAuthSession(),
+  );
+  const currentUserIdRef = useRef<string | null>(user?.id || null);
+
+  useEffect(() => {
+    currentUserIdRef.current = user?.id || null;
+  }, [user?.id]);
   const [savedAddress, setSavedAddress] = useState<Address | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategoryIndex, setSelectedCategoryIndex] = useState(0);
@@ -2609,7 +2652,7 @@ export default function App() {
   const [cartItems, setCartItems] = useState<CartItem[]>(() => {
     try {
       const stored = localStorage.getItem("mohallamart.cart");
-      return stored ? JSON.parse(stored) : [];
+      return stored ? mergeCartItems(JSON.parse(stored)) : [];
     } catch {
       return [];
     }
@@ -2626,7 +2669,7 @@ export default function App() {
   useEffect(() => {
     apiFetchCart(user?.id || null).then((dbCart) => {
       if (dbCart && Array.isArray(dbCart)) {
-        setCartItems(dbCart);
+        setCartItems(mergeCartItems(dbCart));
       }
     });
   }, [user]);
@@ -2636,7 +2679,7 @@ export default function App() {
     if (view === "cart" && user?.id) {
       apiFetchCart(user.id).then((dbCart) => {
         if (dbCart && Array.isArray(dbCart) && dbCart.length > 0) {
-          setCartItems(dbCart);
+          setCartItems(mergeCartItems(dbCart));
         }
       }).catch(() => {});
     }
@@ -2685,20 +2728,35 @@ export default function App() {
   const [showLocationModal, setShowLocationModal] = useState<boolean>(false);
 
   const fetchAddressFromCoords = useCallback(
-    async (lat: number, lon: number, isInteractive = false) => {
+    async (lat: number, lon: number, isInteractive = false, accuracy?: number) => {
       if (isInteractive) {
         setIsLocating(true);
       }
       try {
-        const cleanAddress = await reverseGeocodeToEnglish(lat, lon);
-        if (cleanAddress && !isRawCoordinate(cleanAddress)) {
-          setDeliveryAddress(cleanAddress);
+        const detailed = await getDetailedLocationFromCoords(lat, lon);
+        if (detailed && detailed.title && !isRawCoordinate(detailed.title)) {
+          setDeliveryAddress(detailed.title);
           try {
-            localStorage.setItem("mohallamart.delivery_address", cleanAddress);
+            localStorage.setItem("mohallamart.delivery_address", detailed.title);
+            if (detailed.fullAddress) {
+              localStorage.setItem("mohallamart.delivery_address_full", detailed.fullAddress);
+            }
+            localStorage.setItem(
+              "mohallamart.delivery_coords",
+              JSON.stringify({ lat, lon, accuracy, timestamp: Date.now() })
+            );
           } catch { }
         }
       } catch {
-        // Retain existing English address fallback cleanly
+        try {
+          const fallback = await reverseGeocodeToEnglish(lat, lon);
+          if (fallback && !isRawCoordinate(fallback)) {
+            setDeliveryAddress(fallback);
+            try {
+              localStorage.setItem("mohallamart.delivery_address", fallback);
+            } catch { }
+          }
+        } catch { }
       } finally {
         setIsLocating(false);
       }
@@ -2717,10 +2775,18 @@ export default function App() {
 
   const requestLocation = useCallback(
     (interactive = false) => {
+      // If running in background (non-interactive), respect user's manual address selection
+      if (!interactive) {
+        try {
+          const isManual = localStorage.getItem("mohallamart.manual_location_set") === "true";
+          if (isManual) return;
+        } catch { }
+      }
+
       if (!navigator.geolocation) {
         setLocationStatus("denied");
         if (interactive) {
-          alert("Geolocation is not supported by your browser.");
+          alert("Geolocation is not supported by your browser or device.");
         }
         return;
       }
@@ -2730,32 +2796,98 @@ export default function App() {
         setIsLocating(true);
       }
 
+      const highAccuracyOptions: PositionOptions = {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0,
+      };
+
+      const fallbackOptions: PositionOptions = {
+        enableHighAccuracy: false,
+        timeout: 6000,
+        maximumAge: 60000,
+      };
+
+      const handleSuccess = (pos: GeolocationPosition) => {
+        setLocationStatus("granted");
+        const { latitude, longitude, accuracy } = pos.coords;
+
+        // If user explicitly clicked "Use Current Location", clear manual lock
+        if (interactive) {
+          try {
+            localStorage.removeItem("mohallamart.manual_location_set");
+          } catch { }
+        }
+
+        fetchAddressFromCoords(latitude, longitude, interactive, accuracy);
+        setShowLocationModal(false);
+      };
+
+      const handleFallback = () => {
+        navigator.geolocation.getCurrentPosition(
+          handleSuccess,
+          (fallbackErr) => {
+            setLocationStatus("denied");
+            setIsLocating(false);
+            if (interactive && fallbackErr.code === fallbackErr.PERMISSION_DENIED) {
+              alert(
+                "Location permission was denied. Please allow location access in your browser settings to detect your address.",
+              );
+            }
+          },
+          fallbackOptions,
+        );
+      };
+
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          setLocationStatus("granted");
-          fetchAddressFromCoords(
-            pos.coords.latitude,
-            pos.coords.longitude,
-            interactive,
-          );
-          setShowLocationModal(false);
-        },
+        handleSuccess,
         (err) => {
-          setLocationStatus("denied");
-          setIsLocating(false);
-          if (interactive && err.code === 1) {
-            alert(
-              "Location permission is denied. Please allow location access in your browser settings to detect your live location.",
-            );
+          if (err.code === err.PERMISSION_DENIED) {
+            setLocationStatus("denied");
+            setIsLocating(false);
+            if (interactive) {
+              alert(
+                "Location permission is denied. Please allow location access in your browser settings to detect your live location.",
+              );
+            }
+          } else {
+            // High accuracy timed out or hardware unavailable -> fallback to network location
+            handleFallback();
           }
         },
-        interactive
-          ? { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
-          : { enableHighAccuracy: false, timeout: 3500, maximumAge: 300000 },
+        highAccuracyOptions,
       );
     },
     [fetchAddressFromCoords],
   );
+
+  // Background check: if location permission is already granted and no manual address locked, detect accurate locality
+  useEffect(() => {
+    try {
+      const isManual = localStorage.getItem("mohallamart.manual_location_set") === "true";
+      const stored = localStorage.getItem("mohallamart.delivery_address") || "";
+      const isOutdatedCityOnly =
+        stored === "Morena, Madhya Pradesh" ||
+        stored === "Morena" ||
+        stored === DEFAULT_ENGLISH_ADDRESS;
+
+      if ("permissions" in navigator && navigator.permissions?.query) {
+        navigator.permissions
+          .query({ name: "geolocation" as PermissionName })
+          .then((result) => {
+            if (result.state === "granted") {
+              setLocationStatus("granted");
+              if (!isManual || isOutdatedCityOnly) {
+                requestLocation(false);
+              }
+            } else if (result.state === "denied") {
+              setLocationStatus("denied");
+            }
+          })
+          .catch(() => { });
+      }
+    } catch { }
+  }, [requestLocation]);
 
 
   const addToCart = useCallback(
@@ -2787,17 +2919,8 @@ export default function App() {
         weight: itemUnit || undefined,
       };
 
-      // 1. UPDATE REAL CART STATE FIRST (CART STATE RULE)
-      setCartItems((prev) => {
-        const existing = prev.find((i) => i.name === cleanItem.name);
-        if (existing)
-          return prev.map((i) =>
-            i.name === cleanItem.name
-              ? { ...i, ...cleanItem, qty: Math.min(99, i.qty + 1) }
-              : i,
-          );
-        return [...prev, { ...cleanItem, qty: 1 }];
-      });
+      // 1. UPDATE REAL CART STATE FIRST (CART STATE RULE - NEVER DUPLICATE ITEMS)
+      setCartItems((prev) => addItemToCart(prev, cleanItem, 1));
       apiAddToCart(cleanItem, user?.id || null, 1).catch((err) => {
         console.error("Cart sync error:", err);
         showCartError("Could not sync item with server. Please check your connection.");
@@ -2809,15 +2932,11 @@ export default function App() {
   const removeFromCart = useCallback(
     (name: string) => {
       setCartItems((prev) => {
-        const target = prev.find((i) => i.name === name);
-        const nextQty = target ? target.qty - 1 : 0;
-        apiUpdateCartQty(name, nextQty, user?.id || null).catch((err) => {
+        apiUpdateCartQty(name, 0, user?.id || null).catch((err) => {
           console.error("Cart update error:", err);
           showCartError("Failed to update cart quantity on server.");
         });
-        return prev
-          .map((i) => (i.name === name ? { ...i, qty: i.qty - 1 } : i))
-          .filter((i) => i.qty > 0);
+        return removeItemFromCart(prev, name);
       });
     },
     [user, showCartError],
@@ -2830,8 +2949,7 @@ export default function App() {
           console.error("Cart update error:", err);
           showCartError("Failed to update cart quantity on server.");
         });
-        if (qty <= 0) return prev.filter((i) => i.name !== name);
-        return prev.map((i) => (i.name === name ? { ...i, qty } : i));
+        return updateItemQtyInCart(prev, name, qty);
       });
     },
     [user, showCartError],
@@ -2929,6 +3047,13 @@ export default function App() {
           case "products":
             path = "/products";
             break;
+          case "become-a-seller":
+          case "seller":
+            path = "/seller";
+            break;
+          case "admin":
+            path = "/admin";
+            break;
           default:
             path = "/";
         }
@@ -2975,29 +3100,33 @@ export default function App() {
 
   useEffect(() => {
     const handlePopState = () => {
-      const path = window.location.pathname;
-      if (path.startsWith("/order-success/")) {
-        const id = path.replace("/order-success/", "");
+      const path = (window.location.pathname || "").toLowerCase();
+      if (path.startsWith("/admin") || window.location.hostname.startsWith("admin.")) {
+        setView("admin");
+      } else if (path.startsWith("/seller") || path.startsWith("/become-a-seller") || path.startsWith("/seller-partner") || window.location.hostname.startsWith("shop.")) {
+        setView("seller");
+      } else if (path.startsWith("/order-success/")) {
+        const id = window.location.pathname.replace(/^\/order-success\//i, "");
         setCompletedOrderId(id);
         setView("order-confirmation");
       } else if (path.startsWith("/track-order/")) {
-        const id = path.replace("/track-order/", "");
+        const id = window.location.pathname.replace(/^\/track-order\//i, "");
         setTrackingOrderId(id);
         setView("track-order");
       } else if (path.startsWith("/orders/")) {
-        const id = path.replace("/orders/", "");
+        const id = window.location.pathname.replace(/^\/orders\//i, "");
         setDetailOrderId(id);
         setView("order-details");
       } else if (path === "/orders") {
         setAccountSection("orders");
         setView("account");
-      } else if (path === "/cart") {
+      } else if (path === "/cart" || path === "/checkout") {
         setView("cart");
-      } else if (path === "/checkout") {
-        setView("cart");
-        try {
-          window.history.replaceState({ view: "cart" }, "", "/cart");
-        } catch { }
+        if (path === "/checkout") {
+          try {
+            window.history.replaceState({ view: "cart" }, "", "/cart");
+          } catch { }
+        }
       } else if (path === "/payment") {
         setView("payment");
       } else if (path === "/all-shops") {
@@ -3028,19 +3157,24 @@ export default function App() {
       }
     } catch { }
 
-    const pathname = window.location.pathname;
-    const isSpecificOrderLink =
-      pathname.startsWith("/track-order/") || pathname.startsWith("/order-success/");
+    const pathname = (window.location.pathname || "").toLowerCase();
+    const isDirectLink =
+      pathname.startsWith("/become-a-seller") ||
+      pathname.startsWith("/seller-partner") ||
+      pathname.startsWith("/seller") ||
+      pathname.startsWith("/track-order/") ||
+      pathname.startsWith("/order-success/") ||
+      pathname.startsWith("/cart");
 
-    // If user opened the website fresh, always direct them to the Home page
-    if (isFreshSession && !isSpecificOrderLink) {
+    // If user opened the website fresh, only redirect to home if it wasn't a specific direct route
+    if (isFreshSession && !isDirectLink) {
       setView("home");
       if (pathname !== "/" && pathname !== "") {
         try {
           window.history.replaceState({ view: "home" }, "", "/");
         } catch { }
       }
-    } else if (pathname !== "/" && pathname !== "") {
+    } else {
       handlePopState();
     }
 
@@ -3108,6 +3242,10 @@ export default function App() {
 
   const goAccountPage = useCallback(
     (section: AccountSection) => {
+      if (section === "seller") {
+        navigateTo("seller");
+        return;
+      }
       setAccountSection(section);
       navigateTo("account", { section });
     },
@@ -3143,16 +3281,19 @@ export default function App() {
     [pendingAccountSection, postLoginView],
   );
 
-  const handleSignOut = useCallback(async () => {
-    try {
-      await supabase.auth.signOut();
-    } catch (e) {
-      console.error("Error signing out from Supabase:", e);
-    }
+  const handleSignOut = useCallback(() => {
+    // Immediately clear all user and session states without waiting for network
+    currentUserIdRef.current = null;
+    setUser(null);
+    setAuthInitializing(false);
     localStorage.removeItem(AUTH_SESSION_KEY);
     localStorage.removeItem("mohallamart.cart");
     setCartItems([]);
-    setUser(null);
+
+    // Call Supabase signOut in background asynchronously
+    supabase.auth.signOut().catch((e) => {
+      console.error("Error signing out from Supabase:", e);
+    });
   }, []);
 
   const handleUpdateUser = useCallback(async (updated: User) => {
@@ -3190,7 +3331,7 @@ export default function App() {
     } catch { }
   }, []);
 
-  // Supabase Session Restoration and Auth State Listener
+  // Supabase Session Restoration and Auth State Listener (Immediate Login State)
   useEffect(() => {
     let isMounted = true;
 
@@ -3205,91 +3346,112 @@ export default function App() {
       } catch { }
     }
 
-    // Restore active Supabase session
-    supabase.auth.getSession().then(async ({ data: { session }, error }) => {
+    // Helper: immediately apply user state from session, then hydrate profile in background
+    const applySessionUser = (supaUser: any, token?: string, expiresAt?: number) => {
+      if (!isMounted || !supaUser?.id) return;
+      const userMeta = supaUser.user_metadata || {};
+      const supaEmail = supaUser.email || "";
+      const cachedProfile = getStoredProfile(supaUser.id);
+
+      const immediateUser: User = {
+        id: supaUser.id,
+        email: supaEmail,
+        name: userMeta.name || cachedProfile?.name || supaEmail.split("@")[0] || "Customer",
+        mobile: userMeta.mobile || cachedProfile?.mobile || "",
+        avatar: userMeta.avatar || cachedProfile?.avatar || "",
+      };
+
+      currentUserIdRef.current = supaUser.id;
+      setUser(immediateUser);
+      setAuthInitializing(false);
+
+      if (token) {
+        const newLocalSession: StoredAuthSession = {
+          user: immediateUser,
+          token,
+          expiresAt: expiresAt || Date.now() + AUTH_SESSION_DAYS * 24 * 60 * 60 * 1000,
+        };
+        try {
+          localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(newLocalSession));
+        } catch { }
+      }
+
+      // Non-blocking background profile hydration
+      supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", supaUser.id)
+        .maybeSingle()
+        .then(({ data: dbProfile }) => {
+          if (!isMounted) return;
+          // Stale user protection: only apply if the active user ID still matches
+          if (currentUserIdRef.current !== supaUser.id) return;
+          if (dbProfile) {
+            const enrichedUser: User = {
+              id: supaUser.id,
+              email: supaEmail,
+              name: dbProfile.name || userMeta.name || cachedProfile?.name || immediateUser.name,
+              mobile: dbProfile.mobile || userMeta.mobile || cachedProfile?.mobile || immediateUser.mobile,
+              avatar: dbProfile.avatar_url || userMeta.avatar || cachedProfile?.avatar || immediateUser.avatar,
+            };
+            setUser(enrichedUser);
+            saveStoredProfile(supaUser.id, enrichedUser);
+            try {
+              const raw = localStorage.getItem(AUTH_SESSION_KEY);
+              if (raw) {
+                const s = JSON.parse(raw);
+                s.user = enrichedUser;
+                localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(s));
+              }
+            } catch { }
+          }
+        })
+        .catch(() => {});
+    };
+
+    // 1. Immediately restore active Supabase session
+    supabase.auth.getSession().then(({ data: { session }, error }) => {
       if (!isMounted) return;
       if (error) {
         console.warn("Supabase getSession error:", error.message);
+        setAuthInitializing(false);
         return;
       }
       if (session?.user) {
-        const supaUser = session.user;
-        const userMeta = supaUser.user_metadata || {};
-        const supaEmail = supaUser.email || "";
-
-        let dbProfile = null;
-        try {
-          const { data } = await supabase.from("profiles").select("*").eq("id", supaUser.id).maybeSingle();
-          dbProfile = data;
-        } catch { }
-
-        const cachedProfile = getStoredProfile(supaUser.id);
-
-        const restoredUser: User = {
-          id: supaUser.id,
-          email: supaEmail,
-          name: dbProfile?.name || userMeta.name || cachedProfile?.name || supaEmail.split("@")[0] || "Customer",
-          mobile: dbProfile?.mobile || userMeta.mobile || cachedProfile?.mobile || "",
-          avatar: dbProfile?.avatar_url || userMeta.avatar || cachedProfile?.avatar || "",
-        };
-
-        setUser(restoredUser);
-        saveStoredProfile(supaUser.id, restoredUser);
-        const newLocalSession: StoredAuthSession = {
-          user: restoredUser,
-          token: session.access_token || createAuthToken(),
-          expiresAt: session.expires_at ? session.expires_at * 1000 : Date.now() + AUTH_SESSION_DAYS * 24 * 60 * 60 * 1000,
-        };
-        try {
-          localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(newLocalSession));
-        } catch { }
+        applySessionUser(
+          session.user,
+          session.access_token || createAuthToken(),
+          session.expires_at ? session.expires_at * 1000 : undefined
+        );
       } else {
+        currentUserIdRef.current = null;
         localStorage.removeItem(AUTH_SESSION_KEY);
         setUser(null);
+        setAuthInitializing(false);
       }
     });
 
-    // Listen for auth changes (login, logout, token refresh)
+    // 2. Single auth change listener (login, logout, token refresh, user updated)
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       if (!isMounted) return;
-      if (event === "SIGNED_IN" && session?.user) {
-        const supaUser = session.user;
-        const userMeta = supaUser.user_metadata || {};
-        const supaEmail = supaUser.email || "";
-
-        let dbProfile = null;
-        try {
-          const { data } = await supabase.from("profiles").select("*").eq("id", supaUser.id).maybeSingle();
-          dbProfile = data;
-        } catch { }
-
-        const cachedProfile = getStoredProfile(supaUser.id);
-
-        const activeUser: User = {
-          id: supaUser.id,
-          email: supaEmail,
-          name: dbProfile?.name || userMeta.name || cachedProfile?.name || supaEmail.split("@")[0] || "Customer",
-          mobile: dbProfile?.mobile || userMeta.mobile || cachedProfile?.mobile || "",
-          avatar: dbProfile?.avatar_url || userMeta.avatar || cachedProfile?.avatar || "",
-        };
-
-        setUser(activeUser);
-        saveStoredProfile(supaUser.id, activeUser);
-        const newLocalSession: StoredAuthSession = {
-          user: activeUser,
-          token: session.access_token || createAuthToken(),
-          expiresAt: session.expires_at ? session.expires_at * 1000 : Date.now() + AUTH_SESSION_DAYS * 24 * 60 * 60 * 1000,
-        };
-        try {
-          localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(newLocalSession));
-        } catch { }
+      if (
+        (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED") &&
+        session?.user
+      ) {
+        applySessionUser(
+          session.user,
+          session.access_token || createAuthToken(),
+          session.expires_at ? session.expires_at * 1000 : undefined
+        );
       } else if (event === "SIGNED_OUT") {
+        currentUserIdRef.current = null;
         localStorage.removeItem(AUTH_SESSION_KEY);
         localStorage.removeItem("mohallamart.cart");
         setCartItems([]);
         setUser(null);
+        setAuthInitializing(false);
       }
     });
 
@@ -3366,19 +3528,34 @@ export default function App() {
       ? "Home"
       : view === "all-shops"
         ? "Browse Shops"
-        : view === "account"
-          ? accountSection === "orders"
-            ? "My Orders"
-            : accountSection === "favourites"
-              ? "Favourites"
-              : accountSection === "wallet"
-                ? "Wallet"
-                : accountSection === "seller"
-                  ? "Become a Seller"
-                  : accountSection === "help"
-                    ? "Support"
-                    : undefined
-          : undefined;
+        : view === "become-a-seller"
+          ? "Become a Seller"
+          : view === "account"
+            ? accountSection === "orders"
+              ? "My Orders"
+              : accountSection === "favourites"
+                ? "Favourites"
+                : accountSection === "wallet"
+                  ? "Wallet"
+                  : accountSection === "seller"
+                    ? "Become a Seller"
+                    : accountSection === "help"
+                      ? "Support"
+                      : undefined
+            : undefined;
+
+  if (view === "admin") {
+    return <AdminPortalApp />;
+  }
+
+  if (view === "seller" || view === "become-a-seller") {
+    return (
+      <SellerPortalApp
+        initialMode={sellerInitialMode}
+        onBackToStore={goHome}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-transparent">
@@ -3406,7 +3583,7 @@ export default function App() {
           } else if (label === "Wallet") {
             goAccountPage("wallet");
           } else if (label === "Become a Seller") {
-            goAccountPage("seller");
+            navigateTo("seller");
           } else if (label === "Support") {
             goAccountPage("help");
           } else {
@@ -3437,6 +3614,7 @@ export default function App() {
         onCartClick={goCart}
         cartCount={totalItems}
         user={user}
+        authInitializing={authInitializing}
         onSignIn={goLogin}
         onSignOut={handleSignOut}
         isMobile={isMobile}
@@ -3451,34 +3629,20 @@ export default function App() {
         deliveryAddress={deliveryAddress}
         deliveryTime={deliveryTime}
         addressTag={selectedDeliveryAddress?.tag || "Home"}
-        className="transition-[margin-left] duration-300 ease-in-out"
-        style={{ marginLeft: effectiveSidebarWidth }}
       />
 
       <main
-        className="transition-[margin-left] duration-300 ease-in-out pt-0 sm:pt-1"
+        className="transition-[margin-left] duration-300 ease-in-out pt-0 sm:pt-1 flex flex-col min-h-screen"
         style={{
           marginLeft: effectiveSidebarWidth,
-          paddingBottom:
-            view === "payment"
-              ? "1rem"
-              : view === "account"
-              ? "3.75rem"
-              : isMobile
-              ? totalItems > 0
-                ? "6.5rem"
-                : "4.5rem"
-              : totalItems > 0
-              ? "5rem"
-              : "2rem",
         }}
       >
         <div
-          className={`w-full ${
+          className={`w-full flex-1 ${
             view === "cart" || view === "payment"
               ? "px-2 sm:px-6 pt-0 sm:pt-1 pb-2 sm:pb-3 space-y-2 sm:space-y-3"
               : "px-3 sm:px-6 pt-0.5 sm:pt-2 space-y-2.5 sm:space-y-4"
-          } ${view === "home" ? "pb-6 sm:pb-8 md:pb-12" : "pb-2 sm:pb-3"}`}
+          } ${view === "home" ? "pb-6 sm:pb-8 md:pb-12" : "pb-4 sm:pb-6"}`}
         >
           {/* Halfway Fake Layout / Skeleton Screen (Ghost UI) */}
           {view !== "payment" && navTransition.active && navTransition.phase === "skeleton" ? (
@@ -3767,10 +3931,12 @@ export default function App() {
                     setDeliveryAddress(addr);
                     try {
                       localStorage.setItem("mohallamart.delivery_address", addr);
+                      localStorage.setItem("mohallamart.manual_location_set", "true");
                     } catch { }
                   }}
                   onUpdateUser={handleUpdateUser}
                   onTrackOrder={(id) => navigateTo("track-order", { orderId: id })}
+                  onNavigateToSeller={() => navigateTo("seller")}
                 />
               )}
             </>
@@ -3887,6 +4053,7 @@ export default function App() {
           setDeliveryAddress(addr);
           try {
             localStorage.setItem("mohallamart.delivery_address", addr);
+            localStorage.setItem("mohallamart.manual_location_set", "true");
           } catch { }
           setShowLocationModal(false);
         }}
@@ -3906,7 +4073,7 @@ export default function App() {
         isOpen={partnerPortalOpen}
         type={partnerPortalType}
         onClose={() => setPartnerPortalOpen(false)}
-        onNavigateToSellerRegistration={() => goAccountPage("seller")}
+        onNavigateToSellerRegistration={() => navigateTo("seller")}
       />
     </div>
   );

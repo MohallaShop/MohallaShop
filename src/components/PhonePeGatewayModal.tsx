@@ -3,6 +3,7 @@ import type { CartItem, User, Address, OrderRecord } from "@/types";
 import { apiCreateOrder } from "@/lib/api";
 import { paymentService } from "@/lib/payment";
 import type { DeliverySelection } from "./DeliveryOptionsSelector";
+import { buildUpiUri, MERCHANT_UPI_CONFIG, isMobileDevice } from "@/lib/upiUtils";
 
 type PhonePeGatewayModalProps = {
   isOpen: boolean;
@@ -59,27 +60,11 @@ export default function PhonePeGatewayModal({
   const formattedTime = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 
   const handleLaunchUpiApp = (app: "phonepe" | "gpay" | "paytm" | "any") => {
-    const pa = "6263266817@axl";
-    const pn = encodeURIComponent("BHANU PRATAP JONWAR");
-    const am = amount;
-    const tn = encodeURIComponent("MohallaMart Order");
-    const baseParams = `pa=${pa}&pn=${pn}&mc=0000&mode=02&purpose=00&am=${am}&cu=INR&tn=${tn}`;
-
-    let url = `upi://pay?${baseParams}`;
-    if (app === "phonepe") {
-      url = `phonepe://pay?${baseParams}`;
-    } else if (app === "gpay") {
-      url = `gpay://upi/pay?${baseParams}`;
-    } else if (app === "paytm") {
-      url = `paytmmp://pay?${baseParams}`;
-    }
-
-    window.location.href = url;
-
-    if (app !== "any") {
-      setTimeout(() => {
-        window.location.href = `upi://pay?${baseParams}`;
-      }, 1000);
+    const url = buildUpiUri({ amount, app });
+    try {
+      window.location.href = url;
+    } catch (err) {
+      console.warn("UPI launch error:", err);
     }
   };
 
