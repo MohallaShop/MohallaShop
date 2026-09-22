@@ -39,6 +39,8 @@ interface SellerIntroPageProps {
   onCheckStatus: () => void;
   onBackToStore: () => void;
   onAuthSuccess?: (seller: Seller) => void;
+  currentSeller?: Seller | null;
+  onGoToDashboard?: () => void;
 }
 
 export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
@@ -47,6 +49,8 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
   onCheckStatus,
   onBackToStore,
   onAuthSuccess,
+  currentSeller,
+  onGoToDashboard,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
@@ -504,22 +508,32 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
 
           {/* Desktop Right CTAs: Sign In & Start Selling */}
           <div className="hidden sm:flex items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                const el = document.getElementById("seller-login-card");
-                if (el) {
-                  el.scrollIntoView({ behavior: "smooth" });
-                  const inp = el.querySelector("input");
-                  if (inp) inp.focus();
-                } else {
-                  onLogin();
-                }
-              }}
-              className="px-4 sm:px-5 py-2 rounded-full border border-white/20 hover:border-white/40 hover:bg-white/10 text-xs font-bold text-white transition-colors cursor-pointer shadow-2xs"
-            >
-              Sign In
-            </button>
+            {currentSeller?.status === "approved" && onGoToDashboard ? (
+              <button
+                type="button"
+                onClick={onGoToDashboard}
+                className="px-4 sm:px-5 py-2 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/30 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+              >
+                <span>Dashboard ({currentSeller.store_name || "Active"}) →</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  const el = document.getElementById("seller-login-card");
+                  if (el) {
+                    el.scrollIntoView({ behavior: "smooth" });
+                    const inp = el.querySelector("input");
+                    if (inp) inp.focus();
+                  } else {
+                    onLogin();
+                  }
+                }}
+                className="px-4 sm:px-5 py-2 rounded-full border border-white/20 hover:border-white/40 hover:bg-white/10 text-xs font-bold text-white transition-colors cursor-pointer shadow-2xs"
+              >
+                Sign In
+              </button>
+            )}
 
             <button
               type="button"

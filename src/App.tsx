@@ -2567,7 +2567,16 @@ function RegisterPage({
 // ─── App ──────────────────────────────────────────────────────────────────────
 export default function App() {
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
-  const [sellerInitialMode, setSellerInitialMode] = useState<"intro" | "registration" | "dashboard" | "status" | "login">("intro");
+  const [sellerInitialMode, setSellerInitialMode] = useState<"intro" | "registration" | "dashboard" | "status" | "login">(() => {
+    if (typeof window !== "undefined") {
+      const p = window.location.pathname.toLowerCase();
+      if (p === "/seller/register" || p.startsWith("/seller/register")) return "registration";
+      if (p === "/seller/status" || p.startsWith("/seller/status")) return "status";
+      if (p === "/seller/dashboard" || p.startsWith("/seller/dashboard")) return "dashboard";
+      if (p === "/seller/login" || p.startsWith("/seller/login")) return "login";
+    }
+    return "intro";
+  });
 
   // Default view: checks direct path (e.g. /seller) or falls back to 'home'
   const [view, setView] = useState<View>(() => {
@@ -3006,6 +3015,7 @@ export default function App() {
         deliveryOption?: DeliverySelection;
         paymentMethod?: PaymentMethod;
         path?: string;
+        sellerMode?: "intro" | "registration" | "dashboard" | "status" | "login";
       },
     ) => {
       let path = options?.path;
@@ -3049,7 +3059,10 @@ export default function App() {
             break;
           case "become-a-seller":
           case "seller":
-            path = "/seller";
+            if (options?.sellerMode === "registration") path = "/seller/register";
+            else if (options?.sellerMode === "status") path = "/seller/status";
+            else if (options?.sellerMode === "dashboard") path = "/seller/dashboard";
+            else path = "/seller";
             break;
           case "admin":
             path = "/admin";
@@ -3059,6 +3072,9 @@ export default function App() {
         }
       }
 
+      if (options?.sellerMode) {
+        setSellerInitialMode(options.sellerMode);
+      }
       if (options?.orderId !== undefined) {
         setCompletedOrderId(options.orderId);
         setTrackingOrderId(options.orderId);
@@ -3104,6 +3120,17 @@ export default function App() {
       if (path.startsWith("/admin") || window.location.hostname.startsWith("admin.")) {
         setView("admin");
       } else if (path.startsWith("/seller") || path.startsWith("/become-a-seller") || path.startsWith("/seller-partner") || window.location.hostname.startsWith("shop.")) {
+        if (path === "/seller/register" || path.startsWith("/seller/register")) {
+          setSellerInitialMode("registration");
+        } else if (path === "/seller/status" || path.startsWith("/seller/status")) {
+          setSellerInitialMode("status");
+        } else if (path === "/seller/dashboard" || path.startsWith("/seller/dashboard")) {
+          setSellerInitialMode("dashboard");
+        } else if (path === "/seller/login" || path.startsWith("/seller/login")) {
+          setSellerInitialMode("login");
+        } else {
+          setSellerInitialMode("intro");
+        }
         setView("seller");
       } else if (path.startsWith("/order-success/")) {
         const id = window.location.pathname.replace(/^\/order-success\//i, "");
@@ -3159,12 +3186,24 @@ export default function App() {
 
     const pathname = (window.location.pathname || "").toLowerCase();
     const isDirectLink =
+      pathname.startsWith("/admin") ||
+      pathname.startsWith("/seller") ||
       pathname.startsWith("/become-a-seller") ||
       pathname.startsWith("/seller-partner") ||
-      pathname.startsWith("/seller") ||
       pathname.startsWith("/track-order/") ||
       pathname.startsWith("/order-success/") ||
-      pathname.startsWith("/cart");
+      pathname.startsWith("/orders/") ||
+      pathname === "/orders" ||
+      pathname === "/account" ||
+      pathname === "/cart" ||
+      pathname === "/checkout" ||
+      pathname === "/payment" ||
+      pathname === "/all-shops" ||
+      pathname === "/search" ||
+      pathname === "/combo-offers" ||
+      pathname === "/categories" ||
+      pathname === "/products" ||
+      pathname === "/deals";
 
     // If user opened the website fresh, only redirect to home if it wasn't a specific direct route
     if (isFreshSession && !isDirectLink) {
@@ -3270,7 +3309,15 @@ export default function App() {
         setPendingAccountSection(null);
         setView("account");
       } else {
-        setView(postLoginView);
+        const safeView =
+          postLoginView === "seller" ||
+          postLoginView === "admin" ||
+          postLoginView === "become-a-seller" ||
+          postLoginView === "login" ||
+          postLoginView === "register"
+            ? "home"
+            : postLoginView;
+        setView(safeView);
       }
       try {
         localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(session));

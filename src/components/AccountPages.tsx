@@ -177,6 +177,12 @@ export default function AccountPages({
   }, [section]);
 
   const handleSelectSection = (sec: AccountSection) => {
+    if (sec === "seller") {
+      if (onNavigateToSeller) {
+        onNavigateToSeller();
+        return;
+      }
+    }
     setActiveSection(sec);
     onSectionChange?.(sec);
     window.scrollTo({ top: 0, behavior: "smooth" });

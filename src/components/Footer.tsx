@@ -328,7 +328,7 @@ export default function Footer({
               <div>
                 <button
                   type="button"
-                  onClick={() => onAccountPage("seller")}
+                  onClick={() => onNavigate("seller")}
                   className="hover:text-white hover:underline transition-colors cursor-pointer text-left text-white font-semibold"
                 >
                   🏪 Become a Partner (Dukan Register)
@@ -337,7 +337,7 @@ export default function Footer({
               <div>
                 <button
                   type="button"
-                  onClick={() => onOpenPartnerPortal("merchant")}
+                  onClick={() => onNavigate("seller")}
                   className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
                 >
                   Merchant Dashboard
@@ -346,7 +346,7 @@ export default function Footer({
               <div>
                 <button
                   type="button"
-                  onClick={() => onOpenPartnerPortal("merchant")}
+                  onClick={() => onNavigate("seller")}
                   className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
                 >
                   Manage Products & Inventory
@@ -355,7 +355,7 @@ export default function Footer({
               <div>
                 <button
                   type="button"
-                  onClick={() => onOpenPartnerPortal("merchant")}
+                  onClick={() => onNavigate("seller")}
                   className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
                 >
                   Store Live Orders
@@ -364,7 +364,7 @@ export default function Footer({
               <div>
                 <button
                   type="button"
-                  onClick={() => onOpenPartnerPortal("merchant")}
+                  onClick={() => onNavigate("seller")}
                   className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
                 >
                   Merchant Support & Guidelines

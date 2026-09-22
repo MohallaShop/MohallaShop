@@ -49,17 +49,18 @@ export default defineConfig(({ mode }) => {
           target: "http://localhost:8787",
           changeOrigin: true,
         },
-        "/admin": {
-          target: "http://localhost:8448",
-          changeOrigin: true,
-          ws: true,
-        },
       },
     },
     preview: {
       host: "localhost",
       port: serverPort,
       https: httpsConfig,
+      proxy: {
+        "/api": {
+          target: "http://localhost:8787",
+          changeOrigin: true,
+        },
+      },
     },
   };
 });

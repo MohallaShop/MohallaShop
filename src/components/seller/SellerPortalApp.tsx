@@ -81,19 +81,96 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
     return s;
   });
 
+  // Screen resolution strictly adhering to the route
   const [activeScreen, setActiveScreen] = useState<"intro" | "registration" | "dashboard" | "status">(() => {
-    const s = getStoredSeller();
-    if (!s || (s.full_name === "Ramesh Sharma" && s.mobile === "9826011223")) {
-      return initialMode === "registration" ? "registration" : "intro";
+    if (initialMode === "registration") return "registration";
+    if (initialMode === "status") return "status";
+    if (initialMode === "dashboard") {
+      const s = getStoredSeller();
+      if (s && s.status === "approved") return "dashboard";
+      return "intro";
     }
-    if (s.status === "approved") return "dashboard";
-    if (s.status === "draft") return "registration";
-    return "status";
+    // Canonical /seller route: ALWAYS start on intro landing page
+    return "intro";
   });
 
   const [activeTab, setActiveTab] = useState<SellerTab>("dashboard");
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(initialMode === "login");
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(
+    initialMode === "login" || (initialMode === "dashboard" && (!getStoredSeller() || getStoredSeller()?.status !== "approved"))
+  );
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+
+  // Navigation helper that synchronizes browser URL and history
+  const navigateToScreen = (
+    screen: "intro" | "registration" | "dashboard" | "status",
+    options?: { replace?: boolean }
+  ) => {
+    let targetPath = "/seller";
+    if (screen === "registration") {
+      targetPath = "/seller/register";
+    } else if (screen === "status") {
+      targetPath = "/seller/status";
+    } else if (screen === "dashboard") {
+      const s = getStoredSeller();
+      if (!s || s.status !== "approved") {
+        setActiveScreen("intro");
+        setIsAuthModalOpen(true);
+        if (window.location.pathname !== "/seller") {
+          window.history.replaceState({ screen: "intro" }, "", "/seller");
+        }
+        return;
+      }
+      targetPath = "/seller/dashboard";
+    }
+
+    if (window.location.pathname !== targetPath) {
+      if (options?.replace) {
+        window.history.replaceState({ screen }, "", targetPath);
+      } else {
+        window.history.pushState({ screen }, "", targetPath);
+      }
+    }
+    setActiveScreen(screen);
+    window.scrollTo(0, 0);
+  };
+
+  // Sync activeScreen with browser popstate
+  useEffect(() => {
+    const handlePopState = () => {
+      const p = (window.location.pathname || "").toLowerCase();
+      if (p === "/seller/register" || p.startsWith("/seller/register")) {
+        setActiveScreen("registration");
+      } else if (p === "/seller/status" || p.startsWith("/seller/status")) {
+        setActiveScreen("status");
+      } else if (p === "/seller/dashboard" || p.startsWith("/seller/dashboard")) {
+        const s = getStoredSeller();
+        if (s && s.status === "approved") {
+          setActiveScreen("dashboard");
+        } else {
+          setActiveScreen("intro");
+          setIsAuthModalOpen(true);
+          window.history.replaceState({ screen: "intro" }, "", "/seller");
+        }
+      } else if (p.startsWith("/seller") || p.startsWith("/become-a-seller")) {
+        setActiveScreen("intro");
+      }
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  // Ensure unauthenticated direct access to /seller/dashboard redirects to /seller
+  useEffect(() => {
+    if (initialMode === "dashboard") {
+      const s = getStoredSeller();
+      if (!s || s.status !== "approved") {
+        if (window.location.pathname !== "/seller") {
+          window.history.replaceState({ screen: "intro" }, "", "/seller");
+        }
+      }
+    }
+  }, [initialMode]);
 
   // Dashboard Data State
   const [dashboardData, setDashboardData] = useState<SellerDashboardData | null>(null);
@@ -131,11 +208,11 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
   const handleAuthSuccess = (seller: Seller) => {
     setCurrentSeller(seller);
     if (seller.status === "approved") {
-      setActiveScreen("dashboard");
+      navigateToScreen("dashboard");
     } else if (seller.status === "draft") {
-      setActiveScreen("registration");
+      navigateToScreen("registration");
     } else {
-      setActiveScreen("status");
+      navigateToScreen("status");
     }
     loadData(seller);
   };
@@ -143,30 +220,30 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
   const handleLogout = () => {
     logoutSeller();
     setCurrentSeller(null);
-    setActiveScreen("intro");
+    navigateToScreen("intro", { replace: true });
     setDashboardData(null);
     setProducts([]);
     setOrders([]);
   };
 
-  // 1. INTRO / WELCOME PAGE
+  // 1. INTRO / WELCOME PAGE (Canonical /seller)
   if (activeScreen === "intro" || (!currentSeller && activeScreen !== "registration" && activeScreen !== "status")) {
     return (
       <>
         <SellerIntroPage
-          onStartRegistration={() => {
-            setActiveScreen("registration");
-          }}
+          onStartRegistration={() => navigateToScreen("registration")}
           onLogin={() => setIsAuthModalOpen(true)}
           onCheckStatus={() => {
             if (currentSeller) {
-              setActiveScreen("status");
+              navigateToScreen("status");
             } else {
               setIsAuthModalOpen(true);
             }
           }}
           onBackToStore={onBackToStore}
           onAuthSuccess={handleAuthSuccess}
+          currentSeller={currentSeller}
+          onGoToDashboard={() => navigateToScreen("dashboard")}
         />
         <SellerAuthModal
           isOpen={isAuthModalOpen}
@@ -185,13 +262,13 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
         onSuccess={(seller) => {
           setCurrentSeller(seller);
           if (seller.status === "approved") {
-            setActiveScreen("dashboard");
+            navigateToScreen("dashboard");
           } else {
-            setActiveScreen("status");
+            navigateToScreen("status");
           }
           loadData(seller);
         }}
-        onExit={() => setActiveScreen(currentSeller ? "dashboard" : "intro")}
+        onExit={() => navigateToScreen(currentSeller ? "dashboard" : "intro")}
       />
     );
   }
@@ -201,8 +278,8 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
     return (
       <SellerApplicationStatus
         seller={currentSeller}
-        onContinueRegistration={() => setActiveScreen("registration")}
-        onGoToDashboard={() => setActiveScreen("dashboard")}
+        onContinueRegistration={() => navigateToScreen("registration")}
+        onGoToDashboard={() => navigateToScreen("dashboard")}
         onLogout={handleLogout}
         onBackToStore={onBackToStore}
       />
@@ -210,15 +287,17 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
   }
 
   // 4. APPROVED SELLER PORTAL - STRICT GUARD
-  if (!currentSeller) {
+  if (!currentSeller || currentSeller.status !== "approved") {
     return (
       <>
         <SellerIntroPage
-          onStartRegistration={() => setActiveScreen("registration")}
+          onStartRegistration={() => navigateToScreen("registration")}
           onLogin={() => setIsAuthModalOpen(true)}
           onCheckStatus={() => setIsAuthModalOpen(true)}
           onBackToStore={onBackToStore}
           onAuthSuccess={handleAuthSuccess}
+          currentSeller={currentSeller}
+          onGoToDashboard={() => navigateToScreen("dashboard")}
         />
         <SellerAuthModal
           isOpen={isAuthModalOpen}
