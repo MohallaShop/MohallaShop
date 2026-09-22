@@ -87,7 +87,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                   setIdentifier(e.target.value);
                   if (error) setError("");
                 }}
-                placeholder="bhanujonwar"
+                placeholder="Username"
                 required
                 autoComplete="username"
                 className="w-full px-3.5 py-2.5 text-sm bg-[#F8F7FF] border border-[#E4E0F5] rounded-xl text-[#1E1B4B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B21F5] focus:border-[#5B21F5] transition-all font-medium placeholder-[#94A3B8]"

@@ -10,6 +10,7 @@ export interface AdminLayoutProps {
   currentRoute: string;
   onNavigate: (route: string, state?: any) => void;
   pageTitle: string;
+  isPageLoading?: boolean;
   children: React.ReactNode;
 }
 
@@ -17,6 +18,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   currentRoute,
   onNavigate,
   pageTitle,
+  isPageLoading = false,
   children,
 }) => {
   const [collapsed, setCollapsed] = useState<boolean>(() => {
@@ -85,7 +87,14 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
       />
 
       {/* Main Column */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
+        {/* Top Progress Loading Bar for Navigation */}
+        {isPageLoading && (
+          <div className="absolute top-0 left-0 right-0 h-1 z-50 overflow-hidden bg-purple-100 dark:bg-purple-950/50">
+            <div className="h-full w-full bg-gradient-to-r from-[#6C2BD9] via-[#A855F7] to-[#EC4899] animate-page-loading" />
+          </div>
+        )}
+
         <Header
           pageTitle={pageTitle}
           onOpenMobileMenu={() => setMobileOpen(true)}
@@ -100,9 +109,11 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           onNavigate={onNavigate}
         />
 
-        {/* Scrollable Page Body */}
+        {/* Scrollable Page Body with smooth transition */}
         <main className="flex-1 overflow-y-auto p-3.5 sm:p-6 lg:p-8">
-          <div className="max-w-7xl mx-auto w-full">{children}</div>
+          <div key={currentRoute} className="max-w-7xl mx-auto w-full animate-page-fade">
+            {children}
+          </div>
         </main>
       </div>
 

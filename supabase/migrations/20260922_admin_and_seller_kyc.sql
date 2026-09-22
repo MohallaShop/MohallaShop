@@ -98,7 +98,7 @@ ON CONFLICT (slug) DO UPDATE
 SET permissions_json = EXCLUDED.permissions_json, description = EXCLUDED.description;
 
 -- 6. SEED AUTHORIZED SUPER ADMIN USER (bhanujonwar)
--- Password hash: bcrypt 10 rounds of 'Bhanu@8889'
+-- Password hash: bcrypt 10 rounds of administrative password
 DELETE FROM admin_users WHERE username != 'bhanujonwar';
 
 INSERT INTO admin_users (username, email, password_hash, name, role, status)
@@ -142,4 +142,14 @@ CREATE POLICY "Service role access on admin_users" ON admin_users
 
 DROP POLICY IF EXISTS "Service role access on admin_audit_logs" ON admin_audit_logs;
 CREATE POLICY "Service role access on admin_audit_logs" ON admin_audit_logs
+    FOR ALL TO service_role USING (true) WITH CHECK (true);
+
+-- Seller documents: Strictly deny public/anonymous access
+DROP POLICY IF EXISTS "Public access denied on seller_documents" ON seller_documents;
+CREATE POLICY "Public access denied on seller_documents" ON seller_documents
+    FOR ALL TO anon USING (false);
+
+-- Service role has full access for backend processing & verification
+DROP POLICY IF EXISTS "Service role access on seller_documents" ON seller_documents;
+CREATE POLICY "Service role access on seller_documents" ON seller_documents
     FOR ALL TO service_role USING (true) WITH CHECK (true);

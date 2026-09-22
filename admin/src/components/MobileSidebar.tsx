@@ -69,7 +69,7 @@ export const MobileSidebar: React.FC<MobileSidebarProps> = ({
 
             return (
               <div key={group.group}>
-                <div className="px-3 mb-1.5 text-[10px] font-bold text-purple-200/70 tracking-wider uppercase">
+                <div className="px-3.5 mb-1.5 text-[11px] font-extrabold text-purple-200/80 tracking-wider uppercase">
                   {group.group}
                 </div>
                 <div className="space-y-1">
@@ -84,16 +84,16 @@ export const MobileSidebar: React.FC<MobileSidebarProps> = ({
                       <button
                         key={item.id}
                         onClick={() => handleSelect(item.route)}
-                        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+                        className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] font-semibold transition-colors cursor-pointer ${
                           isActive
-                            ? "bg-white text-[#4A148C] font-bold shadow-md shadow-purple-950/20"
+                            ? "bg-white text-[#4A148C] font-extrabold shadow-md shadow-purple-950/20"
                             : "text-purple-100/90 hover:text-white hover:bg-white/10"
                         }`}
                       >
-                        <span className="text-base shrink-0">{item.icon}</span>
+                        <span className="text-[17px] shrink-0">{item.icon}</span>
                         <span className="truncate flex-1 text-left">{item.name}</span>
                         {badge > 0 && (
-                          <span className="ml-auto px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-500 text-white shadow-xs">
+                          <span className="ml-auto px-2 py-0.5 text-[11px] font-black rounded-full bg-rose-500 text-white shadow-xs">
                             {badge}
                           </span>
                         )}

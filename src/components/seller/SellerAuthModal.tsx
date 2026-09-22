@@ -16,9 +16,9 @@ export const SellerAuthModal: React.FC<SellerAuthModalProps> = ({
   onSuccess,
   initialIdentifier = "",
 }) => {
-  const [identifier, setIdentifier] = useState(initialIdentifier || "6263266817");
+  const [identifier, setIdentifier] = useState(initialIdentifier || "");
   const [authMode, setAuthMode] = useState<"password" | "otp">("password");
-  const [password, setPassword] = useState("Bhanu@8889");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [otp, setOtp] = useState("");
   const [step, setStep] = useState<"identifier" | "otp">("identifier");
@@ -228,7 +228,7 @@ export const SellerAuthModal: React.FC<SellerAuthModalProps> = ({
                         setIdentifier(e.target.value);
                         if (errorMessage) setErrorMessage(null);
                       }}
-                      placeholder="e.g. 6263266817 or store@mohallashop.in"
+                      placeholder="e.g. 9876543210 or store@mohallashop.in"
                       className="w-full px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none"
                       autoFocus
                     />
@@ -257,7 +257,7 @@ export const SellerAuthModal: React.FC<SellerAuthModalProps> = ({
                         setPassword(e.target.value);
                         if (errorMessage) setErrorMessage(null);
                       }}
-                      placeholder="Enter password (e.g. Bhanu@8889)"
+                      placeholder="Enter your password"
                       className="w-full px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] rounded-xl border border-[#CBD5E1] focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 focus:outline-none transition-all"
                     />
                   </div>

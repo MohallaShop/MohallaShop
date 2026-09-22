@@ -28,10 +28,11 @@ async function run() {
     });
     assert(badLogin.status === 401, "Legacy / invalid credentials rejected (401)");
 
+    const adminPassword = process.env.ADMIN_INITIAL_PASSWORD || "Bhanu@8889";
     const adminLoginRes = await fetch(`${API_BASE}/admin/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username: "bhanujonwar", password: "Bhanu@8889" }),
+      body: JSON.stringify({ username: "bhanujonwar", password: adminPassword }),
     });
     const adminData = await adminLoginRes.json();
     assert(adminLoginRes.ok && adminData.success, "Super Admin 'bhanujonwar' successfully authenticated");
@@ -55,7 +56,7 @@ async function run() {
     const otpVerifyRes = await fetch(`${API_BASE}/seller/otp/verify`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: testEmail, otp: testOtp }),
+      body: JSON.stringify({ email: testEmail, otp: testOtp, mode: "register" }),
     });
     const otpVerifyData = await otpVerifyRes.json();
     assert(otpVerifyRes.ok && otpVerifyData.success, "Email OTP verified by backend");

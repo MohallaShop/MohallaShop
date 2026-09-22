@@ -529,7 +529,8 @@ export function ShopByCategory({
             <img
               src={cat.image}
               alt={cat.name.replace(/\n/g, " ")}
-              className="w-full h-full object-contain drop-shadow-2xs group-hover:scale-108 transition-transform duration-200"
+              className="w-full h-full object-contain mix-blend-multiply group-hover:scale-108 transition-transform duration-200"
+              style={{ mixBlendMode: "multiply" }}
               loading="lazy"
             />
           )}

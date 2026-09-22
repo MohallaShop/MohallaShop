@@ -291,21 +291,21 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] font-sans flex flex-col lg:flex-row antialiased">
       {/* Mobile Top Navigation Bar */}
-      <div className="lg:hidden sticky top-0 z-40 bg-white border-b border-[#E2E8F0] px-3 sm:px-4 h-14 flex items-center justify-between">
+      <div className="lg:hidden sticky top-0 z-40 bg-[#0B0F19] text-white border-b border-white/10 px-3 sm:px-4 h-14 flex items-center justify-between">
         <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
             onClick={() => setIsMobileSidebarOpen(true)}
-            className="p-2 rounded-lg text-[#475569] hover:bg-[#F1F5F9] transition-colors cursor-pointer"
+            className="p-2 rounded-lg text-purple-200 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
             aria-label="Open menu"
           >
-            <IconMenu className="w-5 h-5" size={20} />
+            <IconMenu className="w-5 h-5 text-white" size={20} />
           </button>
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="w-7 h-7 rounded-lg bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center shrink-0">
-              <IconStore className="w-3.5 h-3.5" size={14} />
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-7 h-7 rounded-lg bg-white text-[#4A148C] flex items-center justify-center font-black text-xs shrink-0 shadow-xs">
+              M
             </div>
-            <span className="font-bold text-xs sm:text-sm text-[#0F172A] truncate max-w-[140px] sm:max-w-[200px]">
+            <span className="font-bold text-xs sm:text-sm text-white truncate max-w-[140px] sm:max-w-[200px]">
               {seller.display_name || seller.store_name || "Seller Hub"}
             </span>
           </div>
@@ -315,14 +315,14 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
           <button
             type="button"
             onClick={onBackToStore}
-            className="text-xs font-semibold text-[#5B21F5] bg-[#EDE9FE] hover:bg-[#DDD6FE] px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+            className="text-xs font-semibold text-white bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
           >
             Store →
           </button>
           <button
             type="button"
             onClick={handleLogout}
-            className="p-1.5 rounded-lg text-[#64748B] hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-rose-300 hover:text-white hover:bg-rose-500/20 transition-colors cursor-pointer"
             title="Log Out"
           >
             <IconLogOut className="w-4 h-4" size={16} />
@@ -333,46 +333,59 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
       {/* Backdrop for mobile drawer */}
       {isMobileSidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-2xs lg:hidden animate-in fade-in duration-150"
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-2xs lg:hidden animate-in fade-in duration-150"
           onClick={() => setIsMobileSidebarOpen(false)}
         />
       )}
 
-      {/* DESKTOP & MOBILE SIDEBAR (260px) */}
+      {/* DESKTOP & MOBILE SIDEBAR (ADMIN PURPLE THEME) */}
       <aside
-        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-white border-r border-[#E2E8F0] p-4 flex flex-col justify-between transition-transform duration-200 overflow-y-auto ${
+        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-[275px] bg-gradient-to-b from-[#4A148C] via-[#351070] to-[#240A50] text-white border-r border-purple-900/40 shadow-2xl p-4 flex flex-col justify-between transition-transform duration-200 overflow-y-auto select-none ${
           isMobileSidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
         <div>
-          {/* Brand Header */}
-          <div className="flex items-center justify-between px-2.5 py-2 mb-2">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center shrink-0">
-                <IconStore className="w-4 h-4" size={16} />
+          {/* Brand Header with White Square Logo (Matching Admin Style) */}
+          <div className="flex items-center justify-between pb-3.5 mb-3 border-b border-white/10">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-white text-[#4A148C] flex items-center justify-center font-black text-lg shrink-0 shadow-md shadow-purple-950/30">
+                M
               </div>
-              <div>
-                <div className="font-bold text-sm text-[#0F172A] leading-tight">
+              <div className="truncate">
+                <div className="text-[15px] font-extrabold text-white tracking-tight leading-tight">
                   MohallaShop
                 </div>
-                <div className="text-[10px] text-[#5B21F5] font-semibold">Merchant Portal</div>
+                <div className="text-[10px] text-purple-200 font-bold tracking-widest uppercase mt-0.5">
+                  Merchant Portal
+                </div>
               </div>
             </div>
 
             <button
               type="button"
               onClick={() => setIsMobileSidebarOpen(false)}
-              className="lg:hidden p-1.5 text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] rounded-lg transition-colors cursor-pointer"
+              className="lg:hidden p-1.5 text-purple-200 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
             >
-              <IconClose className="w-4 h-4" size={16} />
+              <IconClose className="w-4 h-4 text-white" size={16} />
             </button>
+          </div>
+
+          {/* Store Info & Live Status Bar (Below Merchant Portal & Above Dashboard) */}
+          <div className="mb-3 p-3 rounded-2xl bg-white/10 border border-white/10 text-white backdrop-blur-xs shadow-xs">
+            <div className="text-xs font-extrabold text-white truncate tracking-tight">
+              {seller.display_name || seller.store_name || "My Store"}
+            </div>
+            <div className="text-[10px] text-emerald-300 font-semibold mt-1 flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+              <span>Store Active & Online</span>
+            </div>
           </div>
 
           {/* Structured Navigation Groups */}
           <nav className="space-y-3 pt-1">
             {SIDEBAR_SECTIONS.map((section) => (
               <div key={section.title} className="space-y-0.5">
-                <div className="text-[10px] font-bold text-[#94A3B8] uppercase tracking-wider px-2.5 pt-2 pb-0.5">
+                <div className="text-[11px] font-extrabold text-purple-200/80 tracking-wider uppercase px-2.5 pt-2 pb-0.5">
                   {section.title}
                 </div>
 
@@ -388,23 +401,28 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
                         setActiveTab(item.id as SellerTab);
                         setIsMobileSidebarOpen(false);
                       }}
-                      className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer group ${
                         isActive
-                          ? "bg-[#EDE9FE] text-[#5B21F5] font-bold shadow-2xs"
-                          : "text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]"
+                          ? "bg-white text-[#4A148C] font-extrabold shadow-md shadow-purple-950/20"
+                          : "text-purple-100/90 hover:text-white hover:bg-white/10"
                       }`}
                     >
-                      <div className="flex items-center gap-2.5">
-                        <ItemIcon className={`w-4 h-4 shrink-0 ${isActive ? "text-[#5B21F5]" : "text-[#64748B]"}`} size={16} />
-                        <span>{item.label}</span>
+                      <div className="flex items-center gap-3 min-w-0">
+                        <ItemIcon
+                          className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-110 ${
+                            isActive ? "text-[#4A148C]" : "text-purple-200 group-hover:text-white"
+                          }`}
+                          size={16}
+                        />
+                        <span className="truncate leading-snug">{item.label}</span>
                       </div>
 
                       {item.badge !== undefined && item.badge > 0 && (
                         <span
-                          className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                          className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
                             isActive
                               ? "bg-[#5B21F5] text-white"
-                              : "bg-[#F1F5F9] text-[#5B21F5]"
+                              : "bg-white/20 text-white"
                           }`}
                         >
                           {item.badge}
@@ -418,22 +436,40 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
           </nav>
         </div>
 
-        {/* Sidebar Bottom: Store Status, Switch/Logout & Back to Store */}
-        <div className="pt-3 border-t border-[#E2E8F0] space-y-2 shrink-0 mt-4">
-          <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
-            <div className="text-xs font-bold text-[#0F172A] truncate">
-              {seller.display_name || seller.store_name || "My Store"}
+        {/* Sidebar Bottom: Need Assistance & Quick Actions */}
+        <div className="pt-3 border-t border-white/10 space-y-2 shrink-0 mt-4">
+          {/* Need Assistance Card (Matching Image 2 Reference) */}
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab("help");
+              setIsMobileSidebarOpen(false);
+            }}
+            className="w-full flex items-center gap-3 p-3 rounded-2xl bg-white/10 hover:bg-white/15 transition-colors border border-white/10 text-white group cursor-pointer text-left"
+          >
+            <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center text-white shrink-0 group-hover:scale-105 transition-transform">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M3 18v-6a9 9 0 0 1 18 0v6M3 18a3 3 0 0 0 3 3h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H4M21 18a3 3 0 0 1-3 3h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"
+                />
+              </svg>
             </div>
-            <div className="text-[10px] text-[#16A34A] font-semibold mt-0.5 flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A] animate-pulse" />
-              Store Active & Online
+            <div className="flex-1 min-w-0">
+              <div className="text-xs font-bold text-white leading-tight">Need assistance?</div>
+              <div className="text-[10px] text-purple-200 truncate mt-0.5">Contact seller support</div>
             </div>
-          </div>
+            <span className="text-purple-200 group-hover:translate-x-0.5 transition-transform text-sm font-bold">
+              ›
+            </span>
+          </button>
 
           <button
             type="button"
             onClick={onBackToStore}
-            className="w-full py-2 px-3 rounded-lg border border-[#CBD5E1] hover:bg-[#F1F5F9] text-[#475569] hover:text-[#0F172A] text-xs font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-2.5 px-3 rounded-xl border border-white/20 hover:bg-white/10 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer"
           >
             <IconArrowLeft className="w-3.5 h-3.5" size={14} />
             <span>Back to MohallaShop</span>
@@ -442,7 +478,7 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full py-2 px-3 rounded-lg hover:bg-red-50 text-red-600 text-xs font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-2.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/30 text-rose-200 hover:text-white text-xs font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer"
           >
             <IconLogOut className="w-3.5 h-3.5" size={14} />
             <span>Sign Out</span>

@@ -160,27 +160,63 @@ export function DataTable<T>({
       </div>
 
       {/* Pagination Footer */}
-      {totalPages && totalPages > 1 && onPageChange && currentPage && (
-        <div className="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-600">
-          <div>
-            Showing Page <strong className="text-slate-900">{currentPage}</strong> of{" "}
-            <strong className="text-slate-900">{totalPages}</strong>
-            {totalItems ? ` (${totalItems} records)` : ""}
+      {(totalItems !== undefined || (totalPages && totalPages > 0)) && onPageChange && currentPage && (
+        <div className="p-3.5 bg-slate-50 dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-400">
+          <div className="text-center sm:text-left">
+            Showing Page <strong className="text-slate-900 dark:text-white font-bold">{currentPage}</strong> of{" "}
+            <strong className="text-slate-900 dark:text-white font-bold">{Math.max(1, totalPages || 1)}</strong>
+            {totalItems !== undefined ? (
+              <span className="text-slate-500 dark:text-slate-400 ml-1">
+                ({totalItems} total {totalItems === 1 ? "record" : "records"})
+              </span>
+            ) : null}
           </div>
-          <div className="flex items-center gap-1.5">
+
+          <div className="flex items-center gap-1.5 flex-wrap justify-center">
             <button
               onClick={() => onPageChange(currentPage - 1)}
               disabled={currentPage <= 1}
-              className="px-2.5 py-1 bg-white border border-slate-300 rounded text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer font-medium"
+              className="px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer font-semibold flex items-center gap-1 shadow-2xs"
             >
-              Previous
+              <span>←</span>
+              <span>Prev</span>
             </button>
+
+            {/* Numeric Page Buttons */}
+            {totalPages && totalPages > 1 && (
+              <div className="hidden sm:flex items-center gap-1">
+                {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                  let p = i + 1;
+                  if (totalPages > 5 && currentPage > 3) {
+                    p = currentPage - 2 + i;
+                    if (p > totalPages) p = totalPages - 4 + i;
+                  }
+                  if (p < 1 || p > totalPages) return null;
+                  const isCurrent = p === currentPage;
+                  return (
+                    <button
+                      key={p}
+                      onClick={() => onPageChange(p)}
+                      className={`w-7 h-7 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                        isCurrent
+                          ? "bg-[#6C2BD9] text-white shadow-xs"
+                          : "bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
+                      }`}
+                    >
+                      {p}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             <button
               onClick={() => onPageChange(currentPage + 1)}
-              disabled={currentPage >= totalPages}
-              className="px-2.5 py-1 bg-white border border-slate-300 rounded text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer font-medium"
+              disabled={!totalPages || currentPage >= totalPages}
+              className="px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer font-semibold flex items-center gap-1 shadow-2xs"
             >
-              Next
+              <span>Next</span>
+              <span>→</span>
             </button>
           </div>
         </div>

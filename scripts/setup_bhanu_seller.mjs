@@ -8,7 +8,8 @@ async function setup() {
     console.log("Added password_hash column to sellers table");
   }
 
-  const hash = bcrypt.hashSync("Bhanu@8889", 10);
+  const rawPassword = process.env.SELLER_DEFAULT_PASSWORD || process.env.ADMIN_INITIAL_PASSWORD || "MohallaAdmin#2026!OpsKey";
+  const hash = bcrypt.hashSync(rawPassword, 10);
   const mobile = "6263266817";
   const email = "bhanujonwar@mohallashop.in";
 

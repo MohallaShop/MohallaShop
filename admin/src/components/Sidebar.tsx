@@ -96,7 +96,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <aside
       className={`hidden md:flex flex-col bg-gradient-to-b from-[#4A148C] via-[#351070] to-[#240A50] text-white border-r border-purple-900/40 shadow-xl transition-all duration-200 select-none z-30 ${
-        collapsed ? "w-[72px]" : "w-[260px]"
+        collapsed ? "w-[76px]" : "w-[280px]"
       }`}
     >
       {/* ── Brand Header ── */}
@@ -104,20 +104,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {!collapsed ? (
           <div className="flex items-center gap-3 overflow-hidden">
             {/* White/light logo treatment with M */}
-            <div className="w-9 h-9 rounded-xl bg-white text-[#4A148C] flex items-center justify-center font-black text-base shrink-0 shadow-md shadow-purple-950/30">
+            <div className="w-10 h-10 rounded-xl bg-white text-[#4A148C] flex items-center justify-center font-black text-lg shrink-0 shadow-md shadow-purple-950/30">
               M
             </div>
             <div className="truncate">
-              <div className="text-sm font-extrabold text-white tracking-tight leading-tight">
+              <div className="text-[15px] font-extrabold text-white tracking-tight leading-tight">
                 MohallaShop
               </div>
-              <div className="text-[9px] text-purple-200 font-semibold tracking-widest uppercase">
+              <div className="text-[10px] text-purple-200 font-semibold tracking-widest uppercase">
                 Admin Control Center
               </div>
             </div>
           </div>
         ) : (
-          <div className="mx-auto w-9 h-9 rounded-xl bg-white text-[#4A148C] flex items-center justify-center font-black text-base shadow-md shadow-purple-950/30">
+          <div className="mx-auto w-10 h-10 rounded-xl bg-white text-[#4A148C] flex items-center justify-center font-black text-lg shadow-md shadow-purple-950/30">
             M
           </div>
         )}
@@ -144,7 +144,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           return (
             <div key={group.group}>
               {!collapsed ? (
-                <div className="px-3 mb-1.5 text-[10px] font-bold text-purple-200/70 tracking-wider uppercase">
+                <div className="px-3.5 mb-1.5 text-[11px] font-extrabold text-purple-200/80 tracking-wider uppercase">
                   {group.group}
                 </div>
               ) : (
@@ -164,13 +164,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       key={item.id}
                       onClick={() => onNavigate(item.route)}
                       title={collapsed ? item.name : undefined}
-                      className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-all duration-150 cursor-pointer group relative ${
+                      className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] font-semibold transition-all duration-150 cursor-pointer group relative ${
                         isActive
-                          ? "bg-white text-[#4A148C] font-bold shadow-md shadow-purple-950/20"
+                          ? "bg-white text-[#4A148C] font-extrabold shadow-md shadow-purple-950/20"
                           : "text-purple-100/90 hover:text-white hover:bg-white/10"
                       } ${collapsed ? "justify-center px-0" : ""}`}
                     >
-                      <span className={`text-base shrink-0 transition-transform group-hover:scale-110 ${
+                      <span className={`text-[17px] shrink-0 transition-transform group-hover:scale-110 ${
                         isActive ? "opacity-100" : "opacity-90 group-hover:opacity-100"
                       }`}>
                         {item.icon}
@@ -178,9 +178,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                       {!collapsed && (
                         <>
-                          <span className="truncate flex-1 text-left">{item.name}</span>
+                          <span className="truncate flex-1 text-left tracking-tight leading-snug">{item.name}</span>
                           {badge > 0 && (
-                            <span className="ml-auto px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-500 text-white shadow-xs">
+                            <span className="ml-auto px-2 py-0.5 text-[11px] font-black rounded-full bg-rose-500 text-white shadow-xs">
                               {badge}
                             </span>
                           )}

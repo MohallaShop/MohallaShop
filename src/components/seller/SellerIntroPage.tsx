@@ -52,9 +52,9 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   // Interactive Get Started / Login State (matching Image 2)
-  const [authIdentifier, setAuthIdentifier] = useState("6263266817");
+  const [authIdentifier, setAuthIdentifier] = useState("");
   const [authMethod, setAuthMethod] = useState<"password" | "otp">("password");
-  const [authPassword, setAuthPassword] = useState("Bhanu@8889");
+  const [authPassword, setAuthPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [authOtp, setAuthOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
@@ -421,78 +421,102 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] font-sans antialiased selection:bg-[#EDE9FE] selection:text-[#4C1D95]">
-      {/* ─── 2. PAGE HEADER ─── */}
-      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] shadow-2xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-3">
-          {/* Desktop Left / Mobile Left */}
-          <div className="flex items-center gap-2 sm:gap-3.5 min-w-0">
-            <button
-              type="button"
-              onClick={onBackToStore}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] hover:bg-[#F1F5F9] text-xs font-medium text-[#475569] transition-colors cursor-pointer shrink-0"
-              title="Return to MohallaShop Customer Store"
-            >
-              <IconArrowLeft className="w-3.5 h-3.5" size={14} />
-              <span className="hidden sm:inline">Store Home</span>
-            </button>
+      {/* ─── 1. TOP NAVBAR (DARK/BLACK ADMIN-STYLE AS IN REFERENCE IMAGE) ─── */}
+      <header className="sticky top-0 z-50 bg-[#0B0F19] text-white border-b border-white/10 shadow-lg">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 sm:h-20 flex items-center justify-between gap-3">
+          {/* Brand: [ M Logo ] MohallaShop | Seller Partner */}
+          <div className="flex items-center gap-3 min-w-0">
+            {/* White rounded square with purple M logo */}
+            <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow-md shrink-0">
+              <span className="text-[#5B21F5] font-black text-xl tracking-tight leading-none select-none">
+                M
+              </span>
+            </div>
 
-            <div className="h-5 w-px bg-[#E2E8F0] hidden sm:block" />
-
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center shrink-0 shadow-2xs border border-[#5B21F5]/20">
-                <IconStore className="w-4 h-4 sm:w-5 sm:h-5" size={18} />
-              </div>
-              <div className="flex flex-col">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-extrabold text-base sm:text-lg text-[#0F172A] tracking-tight leading-none">
-                    MohallaShop
-                  </span>
-                  <span className="text-[11px] font-bold text-[#4C1D95] bg-[#EDE9FE] px-2 py-0.5 rounded-md border border-[#5B21F5]/20">
-                    Seller Partner
-                  </span>
-                </div>
-                <span className="text-[10px] text-[#64748B] hidden sm:block font-medium">
-                  Local Merchant Onboarding Hub
+            <div className="flex flex-col min-w-0">
+              <div className="flex items-center gap-1.5 sm:gap-2 leading-none">
+                <span className="font-extrabold text-base sm:text-lg text-white tracking-tight">
+                  MohallaShop
+                </span>
+                <span className="text-white/30 text-sm font-light select-none">|</span>
+                <span className="bg-[#5B21F5] text-white text-[10px] sm:text-[11px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center whitespace-nowrap tracking-wide leading-none">
+                  Seller Partner
                 </span>
               </div>
+              <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium tracking-tight mt-1 truncate">
+                Local Merchant Onboarding Hub
+              </span>
             </div>
           </div>
 
-          {/* Desktop Center Links */}
-          <nav className="hidden xl:flex items-center gap-6 text-xs font-semibold text-[#475569]">
-            {navLinks.slice(0, 5).map((link) => (
-              <button
-                key={link.id}
-                type="button"
-                onClick={() => scrollToSection(link.id)}
-                className="hover:text-[#5B21F5] transition-colors cursor-pointer py-1"
-              >
-                {link.label}
-              </button>
-            ))}
+          {/* Desktop Center Navigation Links */}
+          <nav className="hidden lg:flex items-center gap-5 xl:gap-7 text-xs font-semibold text-slate-300">
+            <button
+              type="button"
+              onClick={() => scrollToSection("how-it-works")}
+              className="hover:text-white transition-colors cursor-pointer py-1"
+            >
+              How It Works
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection("benefits")}
+              className="hover:text-white transition-colors cursor-pointer py-1"
+            >
+              Benefits
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection("eligibility")}
+              className="hover:text-white transition-colors cursor-pointer py-1"
+            >
+              Eligibility
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection("documents")}
+              className="hover:text-white transition-colors cursor-pointer py-1"
+            >
+              Documents
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection("registration-steps")}
+              className="hover:text-white transition-colors cursor-pointer py-1"
+            >
+              Registration Steps
+            </button>
             <button
               type="button"
               onClick={() => scrollToSection("faqs")}
-              className="hover:text-[#5B21F5] transition-colors cursor-pointer py-1"
+              className="hover:text-white transition-colors cursor-pointer py-1"
             >
               FAQs
             </button>
-          </nav>
-
-          {/* Desktop Right CTAs */}
-          <div className="hidden sm:flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={onCheckStatus}
-              className="text-xs font-semibold text-[#475569] hover:text-[#0F172A] px-3 py-2 rounded-lg hover:bg-[#F1F5F9] transition-colors cursor-pointer"
+              className="hover:text-white transition-colors cursor-pointer py-1"
             >
               Check Status
             </button>
+          </nav>
 
+          {/* Desktop Right CTAs: Sign In & Start Selling */}
+          <div className="hidden sm:flex items-center gap-3 shrink-0">
             <button
               type="button"
-              onClick={onLogin}
-              className="px-3.5 py-2 rounded-xl border border-[#CBD5E1] hover:bg-[#F8FAFC] text-xs font-semibold text-[#334155] transition-colors cursor-pointer shadow-2xs"
+              onClick={() => {
+                const el = document.getElementById("seller-login-card");
+                if (el) {
+                  el.scrollIntoView({ behavior: "smooth" });
+                  const inp = el.querySelector("input");
+                  if (inp) inp.focus();
+                } else {
+                  onLogin();
+                }
+              }}
+              className="px-4 sm:px-5 py-2 rounded-full border border-white/20 hover:border-white/40 hover:bg-white/10 text-xs font-bold text-white transition-colors cursor-pointer shadow-2xs"
             >
               Sign In
             </button>
@@ -500,7 +524,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
             <button
               type="button"
               onClick={onStartRegistration}
-              className="px-4 py-2 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white text-xs font-semibold transition-all cursor-pointer shadow-xs flex items-center gap-1.5"
+              className="px-4 sm:px-5 py-2.5 rounded-full bg-gradient-to-r from-[#6C2BD9] to-[#5B21F5] hover:from-[#5B21B6] hover:to-[#4C1D95] text-white text-xs font-bold transition-all cursor-pointer shadow-lg shadow-[#5B21F5]/25 flex items-center gap-1.5 active:scale-95"
             >
               <span>Start Selling</span>
               <IconArrowRight className="w-3.5 h-3.5" size={14} />
@@ -508,11 +532,20 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
           </div>
 
           {/* Mobile Right Controls: Sign In + Hamburger */}
-          <div className="flex sm:hidden items-center gap-2 shrink-0">
+          <div className="flex lg:hidden items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={onLogin}
-              className="px-2.5 py-1.5 rounded-lg border border-[#CBD5E1] text-xs font-semibold text-[#334155] bg-white cursor-pointer"
+              onClick={() => {
+                const el = document.getElementById("seller-login-card");
+                if (el) {
+                  el.scrollIntoView({ behavior: "smooth" });
+                  const inp = el.querySelector("input");
+                  if (inp) inp.focus();
+                } else {
+                  onLogin();
+                }
+              }}
+              className="px-3 py-1.5 rounded-full border border-white/20 hover:bg-white/10 text-xs font-bold text-white cursor-pointer"
             >
               Sign In
             </button>
@@ -520,7 +553,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-lg border border-[#E2E8F0] hover:bg-[#F1F5F9] text-[#0F172A] cursor-pointer"
+              className="p-2 rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/20 transition-colors cursor-pointer"
               aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? (
@@ -534,40 +567,72 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="sm:hidden border-t border-[#E2E8F0] bg-white px-4 py-4 space-y-3 shadow-lg animate-in fade-in slide-in-from-top-2 duration-150">
-            <div className="grid grid-cols-1 gap-1 text-xs font-medium text-[#334155]">
-              {navLinks.map((link) => (
-                <button
-                  key={link.id}
-                  type="button"
-                  onClick={() => scrollToSection(link.id)}
-                  className="w-full text-left py-2 px-3 rounded-lg hover:bg-[#F1F5F9] transition-colors"
-                >
-                  {link.label}
-                </button>
-              ))}
+          <div className="lg:hidden border-t border-white/10 bg-[#0B0F19] px-4 py-4 space-y-3 shadow-2xl animate-in fade-in slide-in-from-top-2 duration-150">
+            <div className="grid grid-cols-1 gap-1 text-xs font-semibold text-slate-300">
+              <button
+                type="button"
+                onClick={() => scrollToSection("how-it-works")}
+                className="w-full text-left py-2 px-3 rounded-lg hover:bg-white/10 transition-colors"
+              >
+                How It Works
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection("benefits")}
+                className="w-full text-left py-2 px-3 rounded-lg hover:bg-white/10 transition-colors"
+              >
+                Benefits
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection("eligibility")}
+                className="w-full text-left py-2 px-3 rounded-lg hover:bg-white/10 transition-colors"
+              >
+                Eligibility
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection("documents")}
+                className="w-full text-left py-2 px-3 rounded-lg hover:bg-white/10 transition-colors"
+              >
+                Documents
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection("registration-steps")}
+                className="w-full text-left py-2 px-3 rounded-lg hover:bg-white/10 transition-colors"
+              >
+                Registration Steps
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection("faqs")}
+                className="w-full text-left py-2 px-3 rounded-lg hover:bg-white/10 transition-colors"
+              >
+                FAQs
+              </button>
               <button
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   onCheckStatus();
                 }}
-                className="w-full text-left py-2 px-3 rounded-lg hover:bg-[#F1F5F9] text-[#5B21F5] font-semibold"
+                className="w-full text-left py-2 px-3 rounded-lg hover:bg-white/10 text-purple-300 font-semibold"
               >
-                Track Existing Application Status
+                Check Status
               </button>
             </div>
 
-            <div className="pt-3 border-t border-[#E2E8F0] flex flex-col gap-2">
+            <div className="pt-3 border-t border-white/10 flex flex-col gap-2">
               <button
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   onStartRegistration();
                 }}
-                className="w-full py-2.5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white text-xs font-semibold text-center flex items-center justify-center gap-1.5"
+                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#6C2BD9] to-[#5B21F5] text-white text-xs font-bold text-center flex items-center justify-center gap-1.5 shadow-lg shadow-purple-900/30"
               >
-                <span>Start Seller Registration</span>
+                <span>Start Selling</span>
                 <IconArrowRight className="w-3.5 h-3.5" size={14} />
               </button>
             </div>
@@ -575,54 +640,54 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
         )}
       </header>
 
-      {/* ─── 3. HERO SECTION (MATCHING USER REFERENCE IMAGE 2) ─── */}
-      <section className="relative overflow-hidden bg-[#0A0E1A] text-white py-12 sm:py-16 lg:py-20 border-b border-slate-800">
+      {/* ─── 2. HERO SECTION (MATCHING EXACT REFERENCE IMAGE) ─── */}
+      <section className="relative overflow-hidden bg-[#0A0E17] text-white py-12 sm:py-16 lg:py-20 border-b border-white/10">
         {/* Subtle ambient merchant photo overlay */}
         <div 
           className="absolute inset-0 opacity-20 bg-cover bg-center pointer-events-none mix-blend-luminosity"
           style={{
-            backgroundImage: `radial-gradient(circle at 70% 30%, rgba(91, 33, 245, 0.35) 0%, transparent 60%), url('https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=1600&q=80')`
+            backgroundImage: `radial-gradient(circle at 75% 35%, rgba(91, 33, 245, 0.3) 0%, transparent 65%), url('https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=1600&q=80')`
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0A0E1A] via-[#0A0E1A]/95 to-[#0A0E1A]/80 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0A0E17] via-[#0A0E17]/95 to-[#0A0E17]/85 pointer-events-none" />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             
             {/* Left Content (7 cols on desktop) */}
             <div className="lg:col-span-7 space-y-6">
-              {/* Partner Tag (Swiggy Partner style with curved orange underline) */}
+              {/* Partner Tag: Purple circular icon + PARTNER WITH MOHALLASHOP! + purple underline */}
               <div className="inline-block">
-                <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-amber-400">
-                    <IconStore className="w-4 h-4" size={16} />
+                <div className="flex items-center gap-2.5">
+                  <div className="w-7 h-7 rounded-full bg-[#5B21F5] text-white flex items-center justify-center shadow-md">
+                    <IconStore className="w-4 h-4 text-white" size={16} />
                   </div>
-                  <span className="text-xs sm:text-sm font-extrabold tracking-wider uppercase text-slate-200">
+                  <span className="text-xs sm:text-sm font-black tracking-wider uppercase text-white">
                     PARTNER WITH MOHALLASHOP!
                   </span>
                 </div>
-                <div className="w-24 h-1 bg-gradient-to-r from-[#FF5200] to-amber-400 rounded-full mt-1" />
+                <div className="h-1 w-8 bg-[#5B21F5] rounded-full mt-1.5" />
               </div>
 
               {/* Main Headline */}
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.15]">
-                Reach customers far <br className="hidden sm:inline" />
-                away from you
+              <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-black text-white tracking-tight leading-[1.08]">
+                Reach customers far <br />
+                <span className="text-[#A855F7]">away</span> from you
               </h1>
 
-              <p className="text-sm sm:text-base text-slate-300 font-medium max-w-xl leading-relaxed">
+              <p className="text-sm sm:text-base text-slate-300 font-medium max-w-lg leading-relaxed">
                 Apne mohalle ki dukaan ab poore shahar ke mobile par. Receive verified neighborhood orders, manage live stock, and get instant payouts.
               </p>
 
               {/* Slider pagination dashes */}
               <div className="flex items-center gap-2 pt-1">
-                <span className="w-10 h-1.5 bg-white rounded-full transition-all" />
+                <span className="w-8 h-1.5 bg-white rounded-full transition-all" />
                 <span className="w-6 h-1.5 bg-white/30 rounded-full transition-all" />
               </div>
 
-              {/* Category Pills (Food Delivery / Dineout style toggle) */}
+              {/* Category Pills */}
               <div className="pt-2">
-                <div className="inline-flex flex-wrap p-1.5 rounded-full bg-black/40 backdrop-blur-md border border-white/15 gap-1.5">
+                <div className="inline-flex flex-wrap items-center p-1.5 rounded-full bg-black/40 backdrop-blur-md border border-white/10 gap-1.5">
                   {[
                     "Kirana & Grocery",
                     "Daily Essentials",
@@ -650,8 +715,8 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
             </div>
 
             {/* Right Card: Interactive "Get Started" Card (5 cols on desktop) */}
-            <div className="lg:col-span-5">
-              <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-2xl text-slate-900 border border-slate-100">
+            <div className="lg:col-span-5" id="seller-login-card">
+              <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-2xl text-slate-900 border border-slate-100 max-w-md w-full ml-auto">
                 <div className="flex items-start justify-between mb-4">
                   <div>
                     <h2 className="text-2xl font-black text-slate-900 tracking-tight">
@@ -659,7 +724,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                     </h2>
                     <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
                       <span>Enter mobile number or store ID to continue</span>
-                      <span className="cursor-help text-slate-400" title="Registered phone number or Store ID like 6263266817">ⓘ</span>
+                      <span className="cursor-help text-slate-400" title="Registered phone number, email, or Store ID">ⓘ</span>
                     </p>
                   </div>
                 </div>
@@ -703,29 +768,29 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                 >
                   {/* Identifier Input */}
                   <div>
-                    <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-1">
-                      Store ID / Mobile Number / Email
+                    <label className="text-[10px] font-extrabold text-slate-600 uppercase tracking-wider block mb-1.5">
+                      STORE ID / MOBILE NUMBER / EMAIL
                     </label>
                     <input
                       type="text"
                       value={authIdentifier}
                       onChange={(e) => setAuthIdentifier(e.target.value)}
                       placeholder="e.g. 6263266817 or store@mohallashop.in"
-                      className="w-full h-12 px-4 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/20 transition-all placeholder:text-slate-400 placeholder:font-normal"
+                      className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all placeholder:text-slate-400 placeholder:font-normal bg-white"
                     />
                   </div>
 
                   {/* Password Mode Fields */}
                   {authMethod === "password" && (
                     <div>
-                      <div className="flex items-center justify-between mb-1">
-                        <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
-                          Password
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="text-[10px] font-extrabold text-slate-600 uppercase tracking-wider">
+                          PASSWORD
                         </label>
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="text-[11px] font-semibold text-[#5B21F5] hover:underline"
+                          className="text-xs font-bold text-[#5B21F5] hover:underline cursor-pointer"
                         >
                           {showPassword ? "Hide" : "Show"}
                         </button>
@@ -734,8 +799,8 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                         type={showPassword ? "text" : "password"}
                         value={authPassword}
                         onChange={(e) => setAuthPassword(e.target.value)}
-                        placeholder="Enter password (e.g. Bhanu@8889)"
-                        className="w-full h-12 px-4 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/20 transition-all placeholder:text-slate-400 placeholder:font-normal"
+                        placeholder="Enter your password"
+                        className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all placeholder:text-slate-400 placeholder:font-normal bg-white"
                       />
                     </div>
                   )}
@@ -745,19 +810,19 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                     <div className="space-y-2">
                       {!otpSent ? (
                         <p className="text-xs text-slate-500">
-                          A 6-digit OTP will be dispatched to the email registered with this seller account.
+                          A 6-digit verification OTP will be sent to the email associated with your store.
                         </p>
                       ) : (
                         <div>
-                          <div className="flex items-center justify-between mb-1">
-                            <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
-                              Enter 6-Digit Email OTP
+                          <div className="flex items-center justify-between mb-1.5">
+                            <label className="text-[10px] font-extrabold text-slate-600 uppercase tracking-wider">
+                              ENTER 6-DIGIT EMAIL OTP
                             </label>
                             <button
                               type="button"
                               onClick={handleSendOtp}
                               disabled={authLoading}
-                              className="text-[11px] font-semibold text-[#5B21F5] hover:underline cursor-pointer"
+                              className="text-xs font-bold text-[#5B21F5] hover:underline cursor-pointer"
                             >
                               Resend OTP
                             </button>
@@ -768,7 +833,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                             value={authOtp}
                             onChange={(e) => setAuthOtp(e.target.value.replace(/\D/g, ""))}
                             placeholder="e.g. 123456"
-                            className="w-full h-12 px-4 rounded-xl border border-slate-300 text-center text-lg font-black tracking-widest text-slate-900 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/20 transition-all"
+                            className="w-full h-11 px-4 rounded-xl border border-slate-200 text-center text-lg font-black tracking-widest text-slate-900 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all bg-white"
                           />
                         </div>
                       )}
@@ -777,7 +842,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
 
                   {/* Feedback Messages */}
                   {authError && (
-                    <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
+                    <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
                       ⚠️ {authError}
                     </div>
                   )}
@@ -791,7 +856,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                   <button
                     type="submit"
                     disabled={authLoading}
-                    className="w-full h-12 rounded-xl bg-slate-900 hover:bg-[#5B21F5] text-white font-bold text-sm tracking-wide transition-all shadow-md hover:shadow-lg active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="w-full h-12 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold text-sm transition-all shadow-md active:scale-98 cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 mt-4"
                   >
                     {authLoading ? (
                       <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -801,38 +866,20 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                   </button>
                 </form>
 
-                {/* Pre-fill quick helper for Bhanu */}
-                <div className="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-                  <span>Demo seller account ready:</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAuthIdentifier("6263266817");
-                      setAuthPassword("Bhanu@8889");
-                      setAuthMethod("password");
-                      setAuthError(null);
-                    }}
-                    className="font-bold text-[#5B21F5] hover:underline cursor-pointer"
-                  >
-                    Load 6263266817 / Bhanu@8889
-                  </button>
-                </div>
-
                 {/* Terms text */}
-                <p className="mt-3 text-[11px] text-center text-slate-400 leading-normal">
+                <p className="mt-3 text-[11px] text-center text-slate-500 leading-normal">
                   By logging in, I agree to MohallaShop's{" "}
-                  <span className="text-slate-600 underline cursor-pointer">terms &amp; conditions</span>
+                  <span className="text-slate-700 underline cursor-pointer">terms &amp; conditions</span>
                 </p>
 
-                {/* Secondary Register link */}
-                <div className="mt-4 pt-3.5 border-t border-slate-100 text-center">
+                {/* Bottom CTA to 9-step registration */}
+                <div className="mt-5 pt-3.5 border-t border-slate-100 text-center">
                   <button
                     type="button"
                     onClick={onStartRegistration}
                     className="text-xs font-bold text-[#5B21F5] hover:text-[#4C1D95] hover:underline cursor-pointer inline-flex items-center gap-1"
                   >
-                    <span>New Seller? Register your store in 9 simple steps</span>
-                    <IconArrowRight className="w-3.5 h-3.5" size={14} />
+                    <span>New Seller? Register your store in 9 simple steps →</span>
                   </button>
                 </div>
               </div>
@@ -842,8 +889,8 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
         </div>
       </section>
 
-      {/* ─── 4. 3 EASY STEPS + DOCUMENTS CHECKLIST (MATCHING IMAGE 2 LOWER HALF) ─── */}
-      <section className="py-12 sm:py-16 bg-white border-b border-slate-200">
+      {/* ─── 3. 3 EASY STEPS + DOCUMENTS CHECKLIST ─── */}
+      <section id="how-it-works" className="py-12 sm:py-16 bg-white border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
             

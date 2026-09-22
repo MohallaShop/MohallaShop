@@ -36,7 +36,6 @@ import Footer from "./components/Footer";
 import PolicyModal, { type PolicyTab } from "./components/PolicyModal";
 import PartnerPortalModal from "./components/PartnerPortalModal";
 import { SellerPortalApp } from "./components/seller/SellerPortalApp";
-import { BecomeASellerPage } from "./components/BecomeASellerPage";
 import { AdminPortalApp } from "./components/admin/AdminPortalApp";
 import {
   apiFetchCart,
@@ -131,6 +130,58 @@ function saveStoredProfile(userId: string, profile: User) {
     profiles[userId] = profile;
     localStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(profiles));
   } catch { }
+}
+
+function getInitialSupabaseUser(): User | null {
+  if (typeof window === "undefined") return null;
+  try {
+    // 1. Check custom session first
+    const customSession = readAuthSession();
+    if (customSession?.user?.id) {
+      return customSession.user;
+    }
+
+    // 2. Check Supabase persisted auth token in localStorage synchronously
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && (key.startsWith("sb-") && key.endsWith("-auth-token"))) {
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const supaUser = parsed?.user || parsed?.currentSession?.user;
+          if (supaUser?.id) {
+            const cachedProfile = getStoredProfile(supaUser.id);
+            const userMeta = supaUser.user_metadata || {};
+            const supaEmail = supaUser.email || "";
+            return {
+              id: supaUser.id,
+              email: supaEmail,
+              name: userMeta.name || cachedProfile?.name || supaEmail.split("@")[0] || "Customer",
+              mobile: userMeta.mobile || cachedProfile?.mobile || "",
+              avatar: userMeta.avatar || cachedProfile?.avatar || "",
+            };
+          }
+        }
+      }
+    }
+  } catch (e) {
+    console.warn("Could not read initial Supabase session synchronously:", e);
+  }
+  return null;
+}
+
+function hasPotentialAuthSession(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    if (localStorage.getItem(AUTH_SESSION_KEY)) return true;
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && (key.startsWith("sb-") && key.endsWith("-auth-token"))) {
+        return true;
+      }
+    }
+  } catch { }
+  return false;
 }
 
 function getStoredProfileByEmail(email: string): Partial<User> | null {
@@ -2525,10 +2576,7 @@ export default function App() {
       if (p.startsWith("/admin") || window.location.hostname.startsWith("admin.")) {
         return "admin";
       }
-      if (p.startsWith("/become-a-seller") || p.startsWith("/seller-partner")) {
-        return "become-a-seller";
-      }
-      if (p.startsWith("/seller") || window.location.hostname.startsWith("shop.")) {
+      if (p.startsWith("/become-a-seller") || p.startsWith("/seller-partner") || p.startsWith("/seller") || window.location.hostname.startsWith("shop.")) {
         return "seller";
       }
       if (p.startsWith("/cart") || p === "/checkout") return "cart";
@@ -2559,8 +2607,16 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [view]);
   const [user, setUser] = useState<User | null>(
-    () => readAuthSession()?.user ?? null,
+    () => getInitialSupabaseUser(),
   );
+  const [authInitializing, setAuthInitializing] = useState<boolean>(
+    () => hasPotentialAuthSession(),
+  );
+  const currentUserIdRef = useRef<string | null>(user?.id || null);
+
+  useEffect(() => {
+    currentUserIdRef.current = user?.id || null;
+  }, [user?.id]);
   const [savedAddress, setSavedAddress] = useState<Address | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategoryIndex, setSelectedCategoryIndex] = useState(0);
@@ -2992,8 +3048,6 @@ export default function App() {
             path = "/products";
             break;
           case "become-a-seller":
-            path = "/become-a-seller";
-            break;
           case "seller":
             path = "/seller";
             break;
@@ -3049,9 +3103,7 @@ export default function App() {
       const path = (window.location.pathname || "").toLowerCase();
       if (path.startsWith("/admin") || window.location.hostname.startsWith("admin.")) {
         setView("admin");
-      } else if (path.startsWith("/become-a-seller") || path.startsWith("/seller-partner")) {
-        setView("become-a-seller");
-      } else if (path.startsWith("/seller") || window.location.hostname.startsWith("shop.")) {
+      } else if (path.startsWith("/seller") || path.startsWith("/become-a-seller") || path.startsWith("/seller-partner") || window.location.hostname.startsWith("shop.")) {
         setView("seller");
       } else if (path.startsWith("/order-success/")) {
         const id = window.location.pathname.replace(/^\/order-success\//i, "");
@@ -3191,7 +3243,7 @@ export default function App() {
   const goAccountPage = useCallback(
     (section: AccountSection) => {
       if (section === "seller") {
-        navigateTo("become-a-seller");
+        navigateTo("seller");
         return;
       }
       setAccountSection(section);
@@ -3229,16 +3281,19 @@ export default function App() {
     [pendingAccountSection, postLoginView],
   );
 
-  const handleSignOut = useCallback(async () => {
-    try {
-      await supabase.auth.signOut();
-    } catch (e) {
-      console.error("Error signing out from Supabase:", e);
-    }
+  const handleSignOut = useCallback(() => {
+    // Immediately clear all user and session states without waiting for network
+    currentUserIdRef.current = null;
+    setUser(null);
+    setAuthInitializing(false);
     localStorage.removeItem(AUTH_SESSION_KEY);
     localStorage.removeItem("mohallamart.cart");
     setCartItems([]);
-    setUser(null);
+
+    // Call Supabase signOut in background asynchronously
+    supabase.auth.signOut().catch((e) => {
+      console.error("Error signing out from Supabase:", e);
+    });
   }, []);
 
   const handleUpdateUser = useCallback(async (updated: User) => {
@@ -3276,7 +3331,7 @@ export default function App() {
     } catch { }
   }, []);
 
-  // Supabase Session Restoration and Auth State Listener
+  // Supabase Session Restoration and Auth State Listener (Immediate Login State)
   useEffect(() => {
     let isMounted = true;
 
@@ -3291,91 +3346,112 @@ export default function App() {
       } catch { }
     }
 
-    // Restore active Supabase session
-    supabase.auth.getSession().then(async ({ data: { session }, error }) => {
+    // Helper: immediately apply user state from session, then hydrate profile in background
+    const applySessionUser = (supaUser: any, token?: string, expiresAt?: number) => {
+      if (!isMounted || !supaUser?.id) return;
+      const userMeta = supaUser.user_metadata || {};
+      const supaEmail = supaUser.email || "";
+      const cachedProfile = getStoredProfile(supaUser.id);
+
+      const immediateUser: User = {
+        id: supaUser.id,
+        email: supaEmail,
+        name: userMeta.name || cachedProfile?.name || supaEmail.split("@")[0] || "Customer",
+        mobile: userMeta.mobile || cachedProfile?.mobile || "",
+        avatar: userMeta.avatar || cachedProfile?.avatar || "",
+      };
+
+      currentUserIdRef.current = supaUser.id;
+      setUser(immediateUser);
+      setAuthInitializing(false);
+
+      if (token) {
+        const newLocalSession: StoredAuthSession = {
+          user: immediateUser,
+          token,
+          expiresAt: expiresAt || Date.now() + AUTH_SESSION_DAYS * 24 * 60 * 60 * 1000,
+        };
+        try {
+          localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(newLocalSession));
+        } catch { }
+      }
+
+      // Non-blocking background profile hydration
+      supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", supaUser.id)
+        .maybeSingle()
+        .then(({ data: dbProfile }) => {
+          if (!isMounted) return;
+          // Stale user protection: only apply if the active user ID still matches
+          if (currentUserIdRef.current !== supaUser.id) return;
+          if (dbProfile) {
+            const enrichedUser: User = {
+              id: supaUser.id,
+              email: supaEmail,
+              name: dbProfile.name || userMeta.name || cachedProfile?.name || immediateUser.name,
+              mobile: dbProfile.mobile || userMeta.mobile || cachedProfile?.mobile || immediateUser.mobile,
+              avatar: dbProfile.avatar_url || userMeta.avatar || cachedProfile?.avatar || immediateUser.avatar,
+            };
+            setUser(enrichedUser);
+            saveStoredProfile(supaUser.id, enrichedUser);
+            try {
+              const raw = localStorage.getItem(AUTH_SESSION_KEY);
+              if (raw) {
+                const s = JSON.parse(raw);
+                s.user = enrichedUser;
+                localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(s));
+              }
+            } catch { }
+          }
+        })
+        .catch(() => {});
+    };
+
+    // 1. Immediately restore active Supabase session
+    supabase.auth.getSession().then(({ data: { session }, error }) => {
       if (!isMounted) return;
       if (error) {
         console.warn("Supabase getSession error:", error.message);
+        setAuthInitializing(false);
         return;
       }
       if (session?.user) {
-        const supaUser = session.user;
-        const userMeta = supaUser.user_metadata || {};
-        const supaEmail = supaUser.email || "";
-
-        let dbProfile = null;
-        try {
-          const { data } = await supabase.from("profiles").select("*").eq("id", supaUser.id).maybeSingle();
-          dbProfile = data;
-        } catch { }
-
-        const cachedProfile = getStoredProfile(supaUser.id);
-
-        const restoredUser: User = {
-          id: supaUser.id,
-          email: supaEmail,
-          name: dbProfile?.name || userMeta.name || cachedProfile?.name || supaEmail.split("@")[0] || "Customer",
-          mobile: dbProfile?.mobile || userMeta.mobile || cachedProfile?.mobile || "",
-          avatar: dbProfile?.avatar_url || userMeta.avatar || cachedProfile?.avatar || "",
-        };
-
-        setUser(restoredUser);
-        saveStoredProfile(supaUser.id, restoredUser);
-        const newLocalSession: StoredAuthSession = {
-          user: restoredUser,
-          token: session.access_token || createAuthToken(),
-          expiresAt: session.expires_at ? session.expires_at * 1000 : Date.now() + AUTH_SESSION_DAYS * 24 * 60 * 60 * 1000,
-        };
-        try {
-          localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(newLocalSession));
-        } catch { }
+        applySessionUser(
+          session.user,
+          session.access_token || createAuthToken(),
+          session.expires_at ? session.expires_at * 1000 : undefined
+        );
       } else {
+        currentUserIdRef.current = null;
         localStorage.removeItem(AUTH_SESSION_KEY);
         setUser(null);
+        setAuthInitializing(false);
       }
     });
 
-    // Listen for auth changes (login, logout, token refresh)
+    // 2. Single auth change listener (login, logout, token refresh, user updated)
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       if (!isMounted) return;
-      if (event === "SIGNED_IN" && session?.user) {
-        const supaUser = session.user;
-        const userMeta = supaUser.user_metadata || {};
-        const supaEmail = supaUser.email || "";
-
-        let dbProfile = null;
-        try {
-          const { data } = await supabase.from("profiles").select("*").eq("id", supaUser.id).maybeSingle();
-          dbProfile = data;
-        } catch { }
-
-        const cachedProfile = getStoredProfile(supaUser.id);
-
-        const activeUser: User = {
-          id: supaUser.id,
-          email: supaEmail,
-          name: dbProfile?.name || userMeta.name || cachedProfile?.name || supaEmail.split("@")[0] || "Customer",
-          mobile: dbProfile?.mobile || userMeta.mobile || cachedProfile?.mobile || "",
-          avatar: dbProfile?.avatar_url || userMeta.avatar || cachedProfile?.avatar || "",
-        };
-
-        setUser(activeUser);
-        saveStoredProfile(supaUser.id, activeUser);
-        const newLocalSession: StoredAuthSession = {
-          user: activeUser,
-          token: session.access_token || createAuthToken(),
-          expiresAt: session.expires_at ? session.expires_at * 1000 : Date.now() + AUTH_SESSION_DAYS * 24 * 60 * 60 * 1000,
-        };
-        try {
-          localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(newLocalSession));
-        } catch { }
+      if (
+        (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED") &&
+        session?.user
+      ) {
+        applySessionUser(
+          session.user,
+          session.access_token || createAuthToken(),
+          session.expires_at ? session.expires_at * 1000 : undefined
+        );
       } else if (event === "SIGNED_OUT") {
+        currentUserIdRef.current = null;
         localStorage.removeItem(AUTH_SESSION_KEY);
         localStorage.removeItem("mohallamart.cart");
         setCartItems([]);
         setUser(null);
+        setAuthInitializing(false);
       }
     });
 
@@ -3468,27 +3544,11 @@ export default function App() {
                       : undefined
             : undefined;
 
-  if (view === "become-a-seller") {
-    return (
-      <BecomeASellerPage
-        onStartRegistration={() => {
-          setSellerInitialMode("registration");
-          setView("seller");
-        }}
-        onLogin={() => {
-          setSellerInitialMode("login");
-          setView("seller");
-        }}
-        onBackToStore={goHome}
-      />
-    );
-  }
-
   if (view === "admin") {
     return <AdminPortalApp />;
   }
 
-  if (view === "seller") {
+  if (view === "seller" || view === "become-a-seller") {
     return (
       <SellerPortalApp
         initialMode={sellerInitialMode}
@@ -3523,7 +3583,7 @@ export default function App() {
           } else if (label === "Wallet") {
             goAccountPage("wallet");
           } else if (label === "Become a Seller") {
-            navigateTo("become-a-seller");
+            navigateTo("seller");
           } else if (label === "Support") {
             goAccountPage("help");
           } else {
@@ -3554,6 +3614,7 @@ export default function App() {
         onCartClick={goCart}
         cartCount={totalItems}
         user={user}
+        authInitializing={authInitializing}
         onSignIn={goLogin}
         onSignOut={handleSignOut}
         isMobile={isMobile}
@@ -3875,7 +3936,7 @@ export default function App() {
                   }}
                   onUpdateUser={handleUpdateUser}
                   onTrackOrder={(id) => navigateTo("track-order", { orderId: id })}
-                  onNavigateToSeller={() => navigateTo("become-a-seller")}
+                  onNavigateToSeller={() => navigateTo("seller")}
                 />
               )}
             </>
@@ -4012,7 +4073,7 @@ export default function App() {
         isOpen={partnerPortalOpen}
         type={partnerPortalType}
         onClose={() => setPartnerPortalOpen(false)}
-        onNavigateToSellerRegistration={() => goAccountPage("seller")}
+        onNavigateToSellerRegistration={() => navigateTo("seller")}
       />
     </div>
   );

@@ -600,17 +600,18 @@ if (roleCount === 0) {
 }
 
 // Seed Single Authorized Super Admin User (bhanujonwar)
+const adminInitialPassword = process.env.ADMIN_INITIAL_PASSWORD || "Bhanu@8889";
 const bhanuAdmin = database.prepare("SELECT * FROM admin_users WHERE username = ?").get("bhanujonwar");
+const adminHash = bcrypt.hashSync(adminInitialPassword, 10);
+
 if (!bhanuAdmin) {
   database.prepare("DELETE FROM admin_users").run();
-  const hash = bcrypt.hashSync("Bhanu@8889", 10);
   database.prepare(`
     INSERT INTO admin_users (username, email, password_hash, name, role, status)
     VALUES (?, ?, ?, ?, ?, ?)
-  `).run("bhanujonwar", "bhanujonwar@mohallashop.in", hash, "Bhanu Pratap Jonwar", "SUPER_ADMIN", "active");
+  `).run("bhanujonwar", "bhanujonwar@mohallashop.in", adminHash, "Bhanu Pratap Jonwar", "SUPER_ADMIN", "active");
 } else {
-  const hash = bcrypt.hashSync("Bhanu@8889", 10);
-  database.prepare("UPDATE admin_users SET password_hash = ?, role = 'SUPER_ADMIN', status = 'active' WHERE username = ?").run(hash, "bhanujonwar");
+  database.prepare("UPDATE admin_users SET password_hash = ?, role = 'SUPER_ADMIN', status = 'active' WHERE username = ?").run(adminHash, "bhanujonwar");
   database.prepare("DELETE FROM admin_users WHERE username != 'bhanujonwar'").run();
 }
 

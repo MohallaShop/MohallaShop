@@ -1912,12 +1912,12 @@ export default function AccountPages({
                           if (onNavigateToSeller) {
                             onNavigateToSeller();
                           } else {
-                            window.location.pathname = "/become-a-seller";
+                            window.location.pathname = "/seller";
                           }
                         }}
-                        className="w-full py-3.5 px-5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-sm shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-[0.99]"
+                        className="w-full py-3.5 px-5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-bold text-sm shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-[0.99]"
                       >
-                        <span>Open "Become a Seller" Information Page →</span>
+                        <span>Open Seller Partner Page →</span>
                       </button>
 
                       <div className="flex flex-col sm:flex-row items-center justify-between text-xs text-[#64748B] pt-1 gap-1">

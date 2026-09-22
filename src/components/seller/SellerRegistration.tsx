@@ -9,8 +9,7 @@ import {
   IconArrowRight,
   IconCheck,
   IconAlertCircle,
-  IconPhone,
-  IconClock,
+  IconStore,
   IconShieldCheck,
 } from "./SellerIcons";
 
@@ -178,262 +177,392 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
   const activeStepObj = STEPS.find((s) => s.id === currentStep) || STEPS[0];
   const progressPercent = Math.round((currentStep / 9) * 100);
 
+  const appId = `MS-2026-${(formData.id || 8910).toString().padStart(4, "0")}`;
+
+  const copyAppId = () => {
+    navigator.clipboard?.writeText(appId);
+  };
+
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] font-sans antialiased">
-      {/* ─── Responsive Header ─── */}
-      <header className="sticky top-0 z-40 bg-white border-b border-[#E2E8F0]">
-        <div className="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3">
-          {/* Top Row: Back Button + Title + Controls */}
-          <div className="flex items-center justify-between gap-2 sm:gap-4">
-            {/* Left: Back & Title */}
-            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-              <button
-                type="button"
-                onClick={onExit}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#CBD5E1] hover:bg-[#F1F5F9] text-xs font-semibold text-[#475569] hover:text-[#0F172A] transition-colors cursor-pointer shrink-0"
-              >
-                <IconArrowLeft className="w-3.5 h-3.5" size={14} />
-                <span>Back</span>
-              </button>
-
-              <div className="h-4 w-px bg-[#E2E8F0] hidden sm:block" />
-
-              <div className="min-w-0">
-                <h1 className="text-xs sm:text-base font-bold text-[#0F172A] truncate">
-                  <span className="hidden sm:inline">MohallaShop </span>Seller Registration
-                </h1>
-              </div>
-            </div>
-
-            {/* Right: Metadata + Voice Guide */}
-            <div className="flex items-center gap-2 shrink-0">
-              <div className="hidden md:flex flex-col text-right">
-                <span className="text-[11px] font-mono font-semibold text-[#475569]">
-                  App ID: MS-2026-8910
-                </span>
-                <span className="text-[10px] text-[#64748B]">
-                  {isSaving ? "Saving..." : lastSavedTime}
-                </span>
-              </div>
-
-              <VoiceGuideButton text={activeStepObj.voice} stepTitle={activeStepObj.title} />
-
-              <button
-                type="button"
-                onClick={() => triggerAutoSave(formData)}
-                className="hidden lg:inline-flex px-3 py-1.5 rounded-lg border border-[#CBD5E1] hover:bg-[#F8FAFC] text-xs font-medium text-[#475569] transition-colors cursor-pointer"
-              >
-                Save Draft
-              </button>
-            </div>
+    <div className="min-h-screen bg-[#F8F9FD] text-[#0F172A] font-sans antialiased flex flex-col lg:flex-row">
+      {/* ─────────────────────────────────────────────────────────────
+          1. PERMANENT DESKTOP LEFT SIDEBAR (Always Open, 320–340px)
+         ───────────────────────────────────────────────────────────── */}
+      <aside className="hidden lg:flex flex-col w-[320px] xl:w-[340px] h-screen sticky top-0 bg-gradient-to-b from-[#4A148C] via-[#351070] to-[#240A50] text-white p-6 shadow-2xl shrink-0 z-30 select-none overflow-y-auto">
+        {/* Brand Header */}
+        <div className="flex items-center gap-3 pb-6 border-b border-white/10 shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-white text-[#4A148C] flex items-center justify-center font-black text-lg shrink-0 shadow-md shadow-purple-950/30">
+            M
           </div>
-
-          {/* Mobile Second Row: App ID & Save Status */}
-          <div className="flex md:hidden items-center justify-between text-[11px] text-[#64748B] pt-2 border-t border-[#F1F5F9] mt-2">
-            <span className="font-mono text-[#475569]">ID: MS-2026-8910</span>
-            <span>{isSaving ? "Saving..." : lastSavedTime}</span>
+          <div className="truncate">
+            <div className="text-[15px] font-extrabold text-white tracking-tight leading-tight">
+              MohallaShop
+            </div>
+            <div className="text-[10px] text-purple-200 font-bold tracking-widest uppercase mt-0.5">
+              SELLER PORTAL
+            </div>
           </div>
         </div>
 
-        {/* Subtle Linear Progress Bar */}
-        <div className="h-1 bg-[#F1F5F9] w-full">
-          <div
-            className="h-full bg-[#5B21F5] transition-all duration-300"
-            style={{ width: `${progressPercent}%` }}
-          />
+        {/* Section Heading */}
+        <div className="mt-6 mb-3 px-2">
+          <span className="text-[11px] font-extrabold text-purple-200/80 tracking-wider uppercase">
+            ONBOARDING
+          </span>
         </div>
-      </header>
 
-      {/* ─── Main Content Layout ─── */}
-      <div className="max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
-        <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start">
-          {/* DESKTOP SIDEBAR (280px) — Hidden on mobile */}
-          <aside className="hidden lg:block w-72 shrink-0 bg-white rounded-2xl border border-[#E2E8F0] p-4 shadow-xs sticky top-24">
-            <div className="mb-3 pb-3 border-b border-[#F1F5F9]">
-              <div className="flex items-center justify-between text-xs font-semibold text-[#64748B] mb-1.5">
-                <span>Registration Progress</span>
-                <span className="text-[#5B21F5] font-bold">{progressPercent}%</span>
-              </div>
-              <div className="h-1.5 bg-[#F1F5F9] rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-[#5B21F5] rounded-full transition-all duration-300"
-                  style={{ width: `${progressPercent}%` }}
-                />
-              </div>
-            </div>
+        {/* All 9 Steps (Vertical connector line) */}
+        <nav className="flex-1 space-y-1 relative">
+          {STEPS.map((s, idx) => {
+            const isActive = currentStep === s.id;
+            const isCompleted = currentStep > s.id;
+            const isLast = idx === STEPS.length - 1;
 
-            {/* Stepper Navigation */}
-            <nav className="space-y-1">
-              {STEPS.map((step) => {
-                const isCompleted = step.id < currentStep;
-                const isActive = step.id === currentStep;
+            return (
+              <div key={s.id} className="relative">
+                {/* Vertical connector line */}
+                {!isLast && (
+                  <div
+                    className={`absolute left-[23px] top-[36px] w-[2px] h-[calc(100%-8px)] transition-colors z-0 ${
+                      isCompleted ? "bg-[#A855F7]" : "bg-white/15"
+                    }`}
+                  />
+                )}
 
-                return (
-                  <button
-                    key={step.id}
-                    type="button"
-                    onClick={() => goToStep(step.id)}
-                    className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left transition-colors cursor-pointer ${
+                <button
+                  type="button"
+                  onClick={() => goToStep(s.id)}
+                  className={`w-full flex items-center gap-3 p-2.5 sm:p-3 rounded-2xl text-left transition-all duration-150 cursor-pointer relative z-10 ${
+                    isActive
+                      ? "bg-white text-[#4A148C] shadow-lg shadow-purple-950/20 font-bold"
+                      : "text-white/90 hover:text-white hover:bg-white/10"
+                  }`}
+                >
+                  {/* Step Number Circle */}
+                  <div
+                    className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black shrink-0 transition-transform ${
                       isActive
-                        ? "bg-[#EDE9FE] text-[#4C1D95] font-semibold"
+                        ? "bg-[#5B21F5] text-white shadow-xs"
                         : isCompleted
-                        ? "text-[#334155] hover:bg-[#F8FAFC]"
-                        : "text-[#94A3B8] hover:bg-[#F8FAFC]"
+                        ? "bg-[#10B981] text-white font-bold"
+                        : "bg-white/10 text-white/90 border border-white/20"
                     }`}
                   >
+                    {isCompleted ? <IconCheck className="w-3.5 h-3.5" size={14} /> : s.id}
+                  </div>
+
+                  {/* Step Title & Subtitle */}
+                  <div className="min-w-0 flex-1">
                     <div
-                      className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 transition-colors ${
-                        isActive
-                          ? "bg-[#5B21F5] text-white"
-                          : isCompleted
-                          ? "bg-[#EDE9FE] text-[#4C1D95]"
-                          : "bg-[#F1F5F9] text-[#64748B]"
+                      className={`text-xs font-extrabold truncate leading-snug ${
+                        isActive ? "text-[#4A148C]" : "text-white"
                       }`}
                     >
-                      {isCompleted ? <IconCheck className="w-3.5 h-3.5 text-[#4C1D95]" size={14} /> : step.id}
+                      {s.title}
                     </div>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="text-xs font-semibold truncate">{step.title}</div>
-                      <div className="text-[10px] text-[#64748B] truncate">{step.subtitle}</div>
+                    <div
+                      className={`text-[10px] truncate leading-tight mt-0.5 ${
+                        isActive ? "text-[#6B46C1] font-medium" : "text-purple-200/70"
+                      }`}
+                    >
+                      {s.subtitle}
                     </div>
-                  </button>
-                );
-              })}
-            </nav>
-
-            <div className="mt-5 pt-3.5 border-t border-[#F1F5F9] text-center">
-              <span className="text-[11px] text-[#64748B]">Need assistance?</span>
-              <a
-                href="mailto:mohallashop2026@gmail.com"
-                className="block text-xs font-semibold text-[#5B21F5] hover:underline mt-0.5"
-              >
-                mohallashop2026@gmail.com
-              </a>
-            </div>
-          </aside>
-
-          {/* MAIN FORM CARD (Responsive: max-w-3xl on desktop, full width on mobile) */}
-          <main className="w-full lg:flex-1 bg-white rounded-2xl border border-[#E2E8F0] p-4 sm:p-6 md:p-8 shadow-xs">
-            {/* Step Header */}
-            <div className="pb-4 sm:pb-5 mb-5 sm:mb-6 border-b border-[#F1F5F9]">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-bold text-[#5B21F5] uppercase tracking-wider">
-                  Step {currentStep} of 9
-                </span>
-                <span className="text-xs font-semibold text-[#64748B] bg-[#F1F5F9] px-2 py-0.5 rounded-full">
-                  {progressPercent}% Complete
-                </span>
+                  </div>
+                </button>
               </div>
+            );
+          })}
+        </nav>
 
-              <h2 className="text-lg sm:text-2xl font-bold text-[#0F172A] mt-1">
-                {activeStepObj.title}
-              </h2>
-              <p className="text-xs sm:text-sm text-[#64748B] mt-0.5">{activeStepObj.subtitle}</p>
+        {/* Support Card at Sidebar Bottom */}
+        <div className="mt-auto pt-4 border-t border-white/10 shrink-0">
+          <a
+            href="mailto:mohallashop2026@gmail.com"
+            className="flex items-center gap-3 p-3 rounded-2xl bg-white/10 hover:bg-white/15 transition-colors border border-white/10 text-white group cursor-pointer"
+          >
+            <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center text-white shrink-0 group-hover:scale-105 transition-transform">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M3 18v-6a9 9 0 0 1 18 0v6M3 18a3 3 0 0 0 3 3h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H4M21 18a3 3 0 0 1-3 3h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"
+                />
+              </svg>
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="text-xs font-bold text-white leading-tight">Need assistance?</div>
+              <div className="text-[10px] text-purple-200 truncate mt-0.5">Contact seller support</div>
+            </div>
+            <span className="text-purple-200 group-hover:translate-x-0.5 transition-transform text-sm font-bold">
+              ›
+            </span>
+          </a>
+        </div>
+      </aside>
+
+      {/* ─────────────────────────────────────────────────────────────
+          2. MAIN CONTENT COLUMN
+         ───────────────────────────────────────────────────────────── */}
+      <div className="flex-1 min-w-0 flex flex-col min-h-screen">
+        {/* Top White Header (No seller avatar / profile) */}
+        <header className="sticky top-0 z-20 bg-white border-b border-slate-200/80 px-4 sm:px-8 py-3.5 flex items-center justify-between shadow-2xs">
+          {/* Left Title */}
+          <div className="flex items-center gap-3">
+            {/* Mobile menu logo indicator */}
+            <div className="lg:hidden w-8 h-8 rounded-lg bg-[#5B21F5] text-white flex items-center justify-center font-black text-sm shrink-0">
+              M
+            </div>
+            <h1 className="text-xs sm:text-sm md:text-base font-extrabold text-[#0F172A] tracking-tight">
+              MohallaShop Seller Registration
+            </h1>
+          </div>
+
+          {/* Right Controls: App ID + Voice Guide + Save Draft */}
+          <div className="flex items-center gap-2.5 sm:gap-4 shrink-0">
+            {/* App ID & Auto-save Status */}
+            <div className="hidden sm:flex flex-col text-right">
+              <div className="flex items-center gap-1 justify-end text-[11px] font-mono font-bold text-slate-700">
+                <span>App ID: {appId}</span>
+                <button
+                  type="button"
+                  onClick={copyAppId}
+                  title="Copy Application ID"
+                  className="text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
+                >
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                  </svg>
+                </button>
+              </div>
+              <span className="text-[10px] text-slate-400 leading-none mt-0.5">
+                {isSaving ? "Saving..." : lastSavedTime}
+              </span>
             </div>
 
-            {/* Error Message */}
+            {/* Voice Guide */}
+            <VoiceGuideButton text={activeStepObj.voice} stepTitle={activeStepObj.title} />
+
+            {/* Save Draft */}
+            <button
+              type="button"
+              onClick={() => triggerAutoSave(formData)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors cursor-pointer shadow-2xs"
+            >
+              <svg className="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                <polyline points="17 21 17 13 7 13 7 21" />
+                <polyline points="7 3 7 8 15 8" />
+              </svg>
+              <span className="hidden sm:inline">Save Draft</span>
+            </button>
+          </div>
+        </header>
+
+        {/* Mobile Horizontal Stepper Strip (< lg) */}
+        <div className="lg:hidden bg-white border-b border-slate-200 px-4 py-2.5 overflow-x-auto">
+          <div className="flex items-center gap-2 text-xs">
+            <span className="font-extrabold text-[#5B21F5] uppercase tracking-wider shrink-0">
+              Step {currentStep}/9
+            </span>
+            <span className="text-slate-400 font-bold">·</span>
+            <span className="font-bold text-slate-800 truncate">{activeStepObj.title}</span>
+            <span className="ml-auto text-[10px] bg-purple-50 text-[#5B21F5] font-extrabold px-2 py-0.5 rounded-full border border-purple-100 shrink-0">
+              {progressPercent}% Complete
+            </span>
+          </div>
+        </div>
+
+        {/* ─────────────────────────────────────────────────────────────
+            3. BACK ROW (Natural Alignment, No Excessive Whitespace)
+           ───────────────────────────────────────────────────────────── */}
+        <div className="px-4 sm:px-8 lg:px-12 pt-5 pb-3 flex items-center gap-3">
+          <button
+            type="button"
+            onClick={onExit}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors cursor-pointer shrink-0 shadow-2xs"
+          >
+            <IconArrowLeft className="w-3.5 h-3.5" size={14} />
+            <span>Back</span>
+          </button>
+
+          <span className="text-sm sm:text-base font-bold text-slate-800 tracking-tight">
+            MohallaShop Seller Registration
+          </span>
+        </div>
+
+        {/* ─────────────────────────────────────────────────────────────
+            4. MAIN FORM CARD (Dashboard White Card)
+           ───────────────────────────────────────────────────────────── */}
+        <div className="px-4 sm:px-8 lg:px-12 pb-12 flex-1">
+          <main className="w-full bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-8 md:p-10 shadow-xs max-w-5xl">
+            {/* Card Header: Step X of 9 & % Badge */}
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-xs font-black text-[#5B21F5] uppercase tracking-wider">
+                STEP {currentStep} OF 9
+              </span>
+              <span className="text-xs font-extrabold text-[#5B21F5] bg-purple-50 px-3 py-1 rounded-full border border-purple-100">
+                {progressPercent}% Complete
+              </span>
+            </div>
+
+            {/* Step Title & Subtitle */}
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-1.5">
+              {activeStepObj.title}
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-500 mt-1">{activeStepObj.subtitle}</p>
+
+            {/* Thin Divider */}
+            <hr className="border-slate-100 my-5 sm:my-6" />
+
+            {/* Error Banner */}
             {errorMessage && (
-              <div className="mb-5 p-3 sm:p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs sm:text-sm text-red-600 font-medium flex items-center gap-2">
-                <IconAlertCircle className="w-4 h-4 text-red-500 shrink-0" size={16} />
+              <div className="mb-6 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs sm:text-sm text-rose-600 font-semibold flex items-center gap-2.5">
+                <IconAlertCircle className="w-4 h-4 text-rose-500 shrink-0" size={16} />
                 <span>{errorMessage}</span>
               </div>
             )}
 
-            {/* ─── STEP 1: Basic Information ─── */}
+            {/* ══════════════════════════════════════════════════════════
+                STEP 1: Basic Information (Matching Reference Image 2)
+               ══════════════════════════════════════════════════════════ */}
             {currentStep === 1 && (
-              <div className="space-y-4">
+              <div className="space-y-5">
+                {/* Store Owner Full Name */}
                 <div>
-                  <label className="text-xs font-semibold text-[#334155] block mb-1">
-                    Store Owner Full Name (as per Aadhaar) <span className="text-red-500">*</span>
+                  <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                    Store Owner Full Name (as per Aadhaar) <span className="text-rose-500">*</span>
                   </label>
-                  <input
-                    required
-                    value={formData.full_name}
-                    onChange={(e) => handleFieldChange("full_name", e.target.value)}
-                    placeholder="e.g. Ramesh Chandra Sharma"
-                    className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-xs font-semibold text-[#334155] block mb-1">
-                      Registered Mobile Number <span className="text-red-500">*</span>
-                    </label>
+                  <div className="relative">
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                      </svg>
+                    </span>
                     <input
-                      disabled
-                      value={`+91 ${formData.mobile}`}
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm bg-[#F8FAFC] text-[#64748B] select-none"
+                      required
+                      value={formData.full_name}
+                      onChange={(e) => handleFieldChange("full_name", e.target.value)}
+                      placeholder="e.g. Ramesh Chandra Sharma"
+                      className="w-full h-12 pl-11 pr-4 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all bg-white"
                     />
                   </div>
+                </div>
+
+                {/* Mobile Row (2 Columns) */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                  {/* Registered Mobile Number */}
                   <div>
-                    <label className="text-xs font-semibold text-[#334155] block mb-1">
+                    <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                      Registered Mobile Number <span className="text-rose-500">*</span>
+                    </label>
+                    <div className="flex rounded-xl border border-slate-200 focus-within:border-[#5B21F5] focus-within:ring-2 focus-within:ring-[#5B21F5]/15 transition-all overflow-hidden bg-white">
+                      <span className="px-3.5 py-3 bg-slate-50 text-xs font-extrabold text-slate-700 border-r border-slate-200 flex items-center select-none shrink-0">
+                        +91
+                      </span>
+                      <div className="relative flex-1">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                          </svg>
+                        </span>
+                        <input
+                          value={formData.mobile}
+                          onChange={(e) => handleFieldChange("mobile", e.target.value.replace(/\D/g, ""))}
+                          placeholder="Enter 10 digit mobile number"
+                          maxLength={10}
+                          className="w-full h-12 pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none bg-transparent"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Alternate Mobile / Landline */}
+                  <div>
+                    <label className="text-xs font-bold text-slate-700 block mb-1.5">
                       Alternate Mobile / Landline
                     </label>
-                    <input
-                      type="tel"
-                      value={formData.alt_phone}
-                      onChange={(e) => handleFieldChange("alt_phone", e.target.value.replace(/\D/g, ""))}
-                      placeholder="Optional second number"
-                      maxLength={10}
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
-                    />
+                    <div className="relative">
+                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                        </svg>
+                      </span>
+                      <input
+                        type="tel"
+                        value={formData.alt_phone}
+                        onChange={(e) => handleFieldChange("alt_phone", e.target.value.replace(/\D/g, ""))}
+                        placeholder="Optional second number"
+                        maxLength={10}
+                        className="w-full h-12 pl-11 pr-4 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all bg-white"
+                      />
+                    </div>
                   </div>
                 </div>
 
+                {/* Email Address */}
                 <div>
-                  <label className="text-xs font-semibold text-[#334155] block mb-1">
+                  <label className="text-xs font-bold text-slate-700 block mb-1.5">
                     Email Address (For weekly statements & GST invoices)
                   </label>
-                  <input
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => handleFieldChange("email", e.target.value)}
-                    placeholder="e.g. rameshstore@gmail.com"
-                    className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
-                  />
+                  <div className="relative">
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                      </svg>
+                    </span>
+                    <input
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) => handleFieldChange("email", e.target.value)}
+                      placeholder="e.g. rameshstore@gmail.com"
+                      className="w-full h-12 pl-11 pr-4 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all bg-white"
+                    />
+                  </div>
                 </div>
               </div>
             )}
 
-            {/* ─── STEP 2: Shop Details ─── */}
+            {/* ══════════════════════════════════════════════════════════
+                STEP 2: Shop Details
+               ══════════════════════════════════════════════════════════ */}
             {currentStep === 2 && (
-              <div className="space-y-4">
+              <div className="space-y-5">
                 <div>
-                  <label className="text-xs font-semibold text-[#334155] block mb-1">
-                    Shop / Firm Legal Name <span className="text-red-500">*</span>
+                  <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                    Shop / Firm Legal Name <span className="text-rose-500">*</span>
                   </label>
                   <input
                     required
                     value={formData.store_name}
                     onChange={(e) => handleFieldChange("store_name", e.target.value)}
                     placeholder="e.g. Ramesh Kirana & General Store"
-                    className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
+                    className="w-full h-12 px-4 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-[#334155] block mb-1">
+                  <label className="text-xs font-bold text-slate-700 block mb-1.5">
                     Shop Display Name (Shown on customer app)
                   </label>
                   <input
                     value={formData.display_name}
                     onChange={(e) => handleFieldChange("display_name", e.target.value)}
                     placeholder="e.g. Ramesh Kirana"
-                    className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
+                    className="w-full h-12 px-4 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all"
                   />
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
                   <div>
-                    <label className="text-xs font-semibold text-[#334155] block mb-1">
-                      Primary Category <span className="text-red-500">*</span>
+                    <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                      Primary Category <span className="text-rose-500">*</span>
                     </label>
                     <select
                       value={formData.category}
                       onChange={(e) => handleFieldChange("category", e.target.value)}
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 bg-white transition-all"
+                      className="w-full h-12 px-4 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 bg-white transition-all cursor-pointer"
                     >
                       <option value="Grocery">Grocery & Kirana</option>
                       <option value="Atta & Flours">Atta, Rice & Flours</option>
@@ -449,7 +578,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                   </div>
 
                   <div>
-                    <label className="text-xs font-semibold text-[#334155] block mb-1">
+                    <label className="text-xs font-bold text-slate-700 block mb-1.5">
                       Year Established
                     </label>
                     <input
@@ -457,13 +586,13 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                       value={formData.year_established}
                       onChange={(e) => handleFieldChange("year_established", e.target.value)}
                       placeholder="e.g. 2018"
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
+                      className="w-full h-12 px-4 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-[#334155] block mb-1">
+                  <label className="text-xs font-bold text-slate-700 block mb-1.5">
                     Store Description
                   </label>
                   <textarea
@@ -471,15 +600,17 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                     value={formData.description}
                     onChange={(e) => handleFieldChange("description", e.target.value)}
                     placeholder="Short description of your store and specialities..."
-                    className="w-full p-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all resize-none"
+                    className="w-full p-4 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all resize-none"
                   />
                 </div>
               </div>
             )}
 
-            {/* ─── STEP 3: Location & Address ─── */}
+            {/* ══════════════════════════════════════════════════════════
+                STEP 3: Location & Address
+               ══════════════════════════════════════════════════════════ */}
             {currentStep === 3 && (
-              <div className="space-y-4">
+              <div className="space-y-5">
                 <LocationPickerStep
                   initialLat={formData.lat}
                   initialLng={formData.lng}
@@ -493,87 +624,89 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                 />
 
                 <div>
-                  <label className="text-xs font-semibold text-[#334155] block mb-1">
-                    Complete Shop Address <span className="text-red-500">*</span>
+                  <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                    Complete Shop Address <span className="text-rose-500">*</span>
                   </label>
                   <input
                     required
                     value={formData.address}
                     onChange={(e) => handleFieldChange("address", e.target.value)}
                     placeholder="Shop No., Building Name, Street"
-                    className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
+                    className="w-full h-12 px-4 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all"
                   />
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
                   <div>
-                    <label className="text-xs font-semibold text-[#334155] block mb-1">
+                    <label className="text-xs font-bold text-slate-700 block mb-1.5">
                       Area / Mohalla
                     </label>
                     <input
                       value={formData.area}
                       onChange={(e) => handleFieldChange("area", e.target.value)}
                       placeholder="e.g. Mahavirpura, Civil Lines"
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
+                      className="w-full h-12 px-4 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all"
                     />
                   </div>
 
                   <div>
-                    <label className="text-xs font-semibold text-[#334155] block mb-1">
+                    <label className="text-xs font-bold text-slate-700 block mb-1.5">
                       Nearest Landmark
                     </label>
                     <input
                       value={formData.landmark}
                       onChange={(e) => handleFieldChange("landmark", e.target.value)}
                       placeholder="e.g. Near Jain Mandir"
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
+                      className="w-full h-12 px-4 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <label className="text-xs font-semibold text-[#334155] block mb-1">City</label>
+                    <label className="text-xs font-bold text-slate-700 block mb-1.5">City</label>
                     <input
                       value={formData.city}
                       onChange={(e) => handleFieldChange("city", e.target.value)}
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
+                      className="w-full h-12 px-4 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-semibold text-[#334155] block mb-1">State</label>
+                    <label className="text-xs font-bold text-slate-700 block mb-1.5">State</label>
                     <input
                       value={formData.state}
                       onChange={(e) => handleFieldChange("state", e.target.value)}
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
+                      className="w-full h-12 px-4 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-semibold text-[#334155] block mb-1">PIN Code</label>
+                    <label className="text-xs font-bold text-slate-700 block mb-1.5">PIN Code</label>
                     <input
                       value={formData.pincode}
                       onChange={(e) => handleFieldChange("pincode", e.target.value.replace(/\D/g, ""))}
                       maxLength={6}
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all font-mono"
+                      className="w-full h-12 px-4 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all font-mono"
                     />
                   </div>
                 </div>
               </div>
             )}
 
-            {/* ─── STEP 4: Identity Verification ─── */}
+            {/* ══════════════════════════════════════════════════════════
+                STEP 4: Identity Verification
+               ══════════════════════════════════════════════════════════ */}
             {currentStep === 4 && (
-              <div className="space-y-4">
+              <div className="space-y-5">
                 <div>
-                  <label className="text-xs font-semibold text-[#334155] block mb-1">
-                    Owner PAN Number <span className="text-red-500">*</span>
+                  <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                    Owner PAN Number <span className="text-rose-500">*</span>
                   </label>
                   <input
                     value={formData.pan_number}
                     onChange={(e) => handleFieldChange("pan_number", e.target.value.toUpperCase())}
                     placeholder="ABCDE1234F"
                     maxLength={10}
-                    className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm font-mono uppercase text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
+                    className="w-full h-12 px-4 rounded-xl border border-slate-200 text-sm font-mono uppercase text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all"
                   />
                 </div>
 
@@ -617,11 +750,13 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
               </div>
             )}
 
-            {/* ─── STEP 5: Business & Tax ─── */}
+            {/* ══════════════════════════════════════════════════════════
+                STEP 5: Business & Tax
+               ══════════════════════════════════════════════════════════ */}
             {currentStep === 5 && (
-              <div className="space-y-4">
+              <div className="space-y-5">
                 <div>
-                  <label className="text-xs font-semibold text-[#334155] block mb-1">
+                  <label className="text-xs font-bold text-slate-700 block mb-1.5">
                     GSTIN (GST Number)
                   </label>
                   <input
@@ -629,7 +764,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                     onChange={(e) => handleFieldChange("gstin", e.target.value.toUpperCase())}
                     placeholder="15-digit GSTIN (Optional for turnover under ₹40L)"
                     maxLength={15}
-                    className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm font-mono uppercase text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
+                    className="w-full h-12 px-4 rounded-xl border border-slate-200 text-sm font-mono uppercase text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all"
                   />
                 </div>
 
@@ -646,7 +781,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                 />
 
                 <div>
-                  <label className="text-xs font-semibold text-[#334155] block mb-1">
+                  <label className="text-xs font-bold text-slate-700 block mb-1.5">
                     FSSAI License / Registration No. (For Food/Kirana)
                   </label>
                   <input
@@ -654,7 +789,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                     onChange={(e) => handleFieldChange("fssai_number", e.target.value)}
                     placeholder="14-digit FSSAI number"
                     maxLength={14}
-                    className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
+                    className="w-full h-12 px-4 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all"
                   />
                 </div>
 
@@ -672,76 +807,78 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
               </div>
             )}
 
-            {/* ─── STEP 6: Bank & Payout Details ─── */}
+            {/* ══════════════════════════════════════════════════════════
+                STEP 6: Bank & Payout Details
+               ══════════════════════════════════════════════════════════ */}
             {currentStep === 6 && (
-              <div className="space-y-4">
-                <div className="p-3.5 rounded-xl bg-[#F5F3FF] border border-[#5B21F5]/20 text-xs text-[#4C1D95] flex items-center gap-2">
+              <div className="space-y-5">
+                <div className="p-4 rounded-2xl bg-purple-50 border border-purple-200 text-xs text-[#4A148C] font-semibold flex items-center gap-2.5">
                   <IconShieldCheck className="w-4 h-4 text-[#5B21F5] shrink-0" size={16} />
                   <span>Daily order revenue is settled to this bank account every evening.</span>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
                   <div>
-                    <label className="text-xs font-semibold text-[#334155] block mb-1">
-                      Account Holder Name <span className="text-red-500">*</span>
+                    <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                      Account Holder Name <span className="text-rose-500">*</span>
                     </label>
                     <input
                       value={formData.account_holder || formData.full_name}
                       onChange={(e) => handleFieldChange("account_holder", e.target.value)}
                       placeholder="Name as per bank passbook"
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
+                      className="w-full h-12 px-4 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all"
                     />
                   </div>
 
                   <div>
-                    <label className="text-xs font-semibold text-[#334155] block mb-1">
-                      Bank Name <span className="text-red-500">*</span>
+                    <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                      Bank Name <span className="text-rose-500">*</span>
                     </label>
                     <input
                       value={formData.bank_name}
                       onChange={(e) => handleFieldChange("bank_name", e.target.value)}
                       placeholder="e.g. State Bank of India"
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
+                      className="w-full h-12 px-4 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all"
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
                   <div>
-                    <label className="text-xs font-semibold text-[#334155] block mb-1">
-                      Bank Account Number <span className="text-red-500">*</span>
+                    <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                      Bank Account Number <span className="text-rose-500">*</span>
                     </label>
                     <input
                       value={formData.account_number}
                       onChange={(e) => handleFieldChange("account_number", e.target.value.replace(/\D/g, ""))}
                       placeholder="Enter account number"
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm font-mono text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
+                      className="w-full h-12 px-4 rounded-xl border border-slate-200 text-sm font-mono text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all"
                     />
                   </div>
 
                   <div>
-                    <label className="text-xs font-semibold text-[#334155] block mb-1">
-                      IFSC Code <span className="text-red-500">*</span>
+                    <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                      IFSC Code <span className="text-rose-500">*</span>
                     </label>
                     <input
                       value={formData.ifsc_code}
                       onChange={(e) => handleFieldChange("ifsc_code", e.target.value.toUpperCase())}
                       placeholder="e.g. SBIN0001234"
                       maxLength={11}
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm uppercase font-mono text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
+                      className="w-full h-12 px-4 rounded-xl border border-slate-200 text-sm uppercase font-mono text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-[#334155] block mb-1">
+                  <label className="text-xs font-bold text-slate-700 block mb-1.5">
                     UPI ID (For instant digital payouts)
                   </label>
                   <input
                     value={formData.upi_id}
                     onChange={(e) => handleFieldChange("upi_id", e.target.value)}
                     placeholder="e.g. 9826011223@upi or store@okaxis"
-                    className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
+                    className="w-full h-12 px-4 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all"
                   />
                 </div>
 
@@ -759,44 +896,46 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
               </div>
             )}
 
-            {/* ─── STEP 7: Store Operations (NO DELIVERY MARKETING/RADIUS) ─── */}
+            {/* ══════════════════════════════════════════════════════════
+                STEP 7: Store Operations
+               ══════════════════════════════════════════════════════════ */}
             {currentStep === 7 && (
-              <div className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
                   <div>
-                    <label className="text-xs font-semibold text-[#334155] block mb-1">
-                      Daily Opening Time <span className="text-red-500">*</span>
+                    <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                      Daily Opening Time <span className="text-rose-500">*</span>
                     </label>
                     <input
                       value={formData.open_time}
                       onChange={(e) => handleFieldChange("open_time", e.target.value)}
                       placeholder="e.g. 07:30 AM"
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
+                      className="w-full h-12 px-4 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all"
                     />
                   </div>
 
                   <div>
-                    <label className="text-xs font-semibold text-[#334155] block mb-1">
-                      Daily Closing Time <span className="text-red-500">*</span>
+                    <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                      Daily Closing Time <span className="text-rose-500">*</span>
                     </label>
                     <input
                       value={formData.close_time}
                       onChange={(e) => handleFieldChange("close_time", e.target.value)}
                       placeholder="e.g. 10:30 PM"
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
+                      className="w-full h-12 px-4 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-xs font-semibold text-[#334155] block mb-1">
+                    <label className="text-xs font-bold text-slate-700 block mb-1.5">
                       Weekly Off Day
                     </label>
                     <select
                       value={formData.weekly_off}
                       onChange={(e) => handleFieldChange("weekly_off", e.target.value)}
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 bg-white transition-all"
+                      className="w-full h-12 px-4 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 bg-white transition-all cursor-pointer"
                     >
                       <option value="None">Open all 7 days (No weekly off)</option>
                       <option value="Sunday">Sunday</option>
@@ -812,9 +951,11 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
               </div>
             )}
 
-            {/* ─── STEP 8: Store Photos ─── */}
+            {/* ══════════════════════════════════════════════════════════
+                STEP 8: Store Photos
+               ══════════════════════════════════════════════════════════ */}
             {currentStep === 8 && (
-              <div className="space-y-4">
+              <div className="space-y-5">
                 <DocumentUploadCard
                   docType="shop_front"
                   title="Shop Front Photo (With Name Board) *"
@@ -841,46 +982,50 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
               </div>
             )}
 
-            {/* ─── STEP 9: Review & Submit ─── */}
+            {/* ══════════════════════════════════════════════════════════
+                STEP 9: Review & Submit
+               ══════════════════════════════════════════════════════════ */}
             {currentStep === 9 && (
-              <div className="space-y-4">
-                <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2.5 text-xs text-[#334155]">
-                  <h3 className="font-bold text-sm text-[#0F172A] border-b border-[#E2E8F0] pb-2">
+              <div className="space-y-5">
+                <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 text-xs text-slate-700">
+                  <h3 className="font-extrabold text-sm text-slate-900 border-b border-slate-200 pb-2.5">
                     Application Summary
                   </h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <span className="text-[#64748B]">Owner:</span>{" "}
-                      <span className="font-semibold text-[#0F172A]">{formData.full_name || "—"}</span>
+                      <span className="text-slate-400 block text-[10px] uppercase font-bold">Owner Name</span>
+                      <span className="font-bold text-slate-900 text-sm">{formData.full_name || "—"}</span>
                     </div>
                     <div>
-                      <span className="text-[#64748B]">Mobile:</span>{" "}
-                      <span className="font-semibold text-[#0F172A]">+91 {formData.mobile}</span>
+                      <span className="text-slate-400 block text-[10px] uppercase font-bold">Mobile</span>
+                      <span className="font-bold text-slate-900 text-sm font-mono">+91 {formData.mobile}</span>
                     </div>
                     <div>
-                      <span className="text-[#64748B]">Shop Name:</span>{" "}
-                      <span className="font-semibold text-[#0F172A]">{formData.store_name || "—"}</span>
+                      <span className="text-slate-400 block text-[10px] uppercase font-bold">Shop Name</span>
+                      <span className="font-bold text-slate-900 text-sm">{formData.store_name || "—"}</span>
                     </div>
                     <div>
-                      <span className="text-[#64748B]">Category:</span>{" "}
-                      <span className="font-semibold text-[#0F172A]">{formData.category}</span>
+                      <span className="text-slate-400 block text-[10px] uppercase font-bold">Category</span>
+                      <span className="font-bold text-slate-900 text-sm">{formData.category}</span>
                     </div>
                     <div className="sm:col-span-2">
-                      <span className="text-[#64748B]">Address:</span>{" "}
-                      <span className="font-semibold text-[#0F172A]">{formData.address || "—"}</span>
+                      <span className="text-slate-400 block text-[10px] uppercase font-bold">Address</span>
+                      <span className="font-semibold text-slate-900 text-xs">{formData.address || "—"}</span>
                     </div>
                     <div>
-                      <span className="text-[#64748B]">Bank:</span>{" "}
-                      <span className="font-semibold text-[#0F172A]">{formData.bank_name || "—"}</span>
+                      <span className="text-slate-400 block text-[10px] uppercase font-bold">Bank Name</span>
+                      <span className="font-bold text-slate-900 text-sm">{formData.bank_name || "—"}</span>
                     </div>
                     <div>
-                      <span className="text-[#64748B]">Account:</span>{" "}
-                      <span className="font-semibold font-mono text-[#0F172A]">{formData.account_number ? `••••${formData.account_number.slice(-4)}` : "—"}</span>
+                      <span className="text-slate-400 block text-[10px] uppercase font-bold">Account</span>
+                      <span className="font-bold font-mono text-slate-900 text-sm">
+                        {formData.account_number ? `••••${formData.account_number.slice(-4)}` : "—"}
+                      </span>
                     </div>
                   </div>
                 </div>
 
-                <div className="p-4 rounded-xl border border-[#CBD5E1] bg-white">
+                <div className="p-4 rounded-2xl border border-slate-200 bg-white">
                   <label className="flex items-start gap-3 cursor-pointer select-none">
                     <input
                       type="checkbox"
@@ -888,22 +1033,24 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                       onChange={(e) => handleFieldChange("agreedToTerms", e.target.checked)}
                       className="w-4 h-4 rounded text-[#5B21F5] focus:ring-[#5B21F5] mt-0.5"
                     />
-                    <span className="text-xs text-[#334155] leading-relaxed">
+                    <span className="text-xs text-slate-600 leading-relaxed font-medium">
                       I certify that all details submitted are accurate and I am authorized to operate this store.
-                      I agree to the <b>MohallaShop Merchant Terms & Conditions</b> and daily payout policies.
+                      I agree to the <b className="text-slate-900">MohallaShop Merchant Terms & Conditions</b> and daily payout policies.
                     </span>
                   </label>
                 </div>
               </div>
             )}
 
-            {/* ─── Form Footer Navigation ─── */}
-            <div className="mt-8 pt-5 border-t border-[#F1F5F9] flex flex-col sm:flex-row items-center justify-between gap-3">
+            {/* ─────────────────────────────────────────────────────────────
+                5. PRIMARY BUTTON (Bottom-Right "Save & Continue →")
+               ───────────────────────────────────────────────────────────── */}
+            <div className="mt-8 pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
               {currentStep > 1 ? (
                 <button
                   type="button"
                   onClick={() => goToStep(currentStep - 1)}
-                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-[#CBD5E1] hover:bg-[#F8FAFC] text-xs font-semibold text-[#475569] transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs"
                 >
                   <IconArrowLeft className="w-3.5 h-3.5" size={14} />
                   <span>Previous</span>
@@ -916,7 +1063,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                 type="button"
                 onClick={handleNext}
                 disabled={isSubmitting}
-                className="w-full sm:w-auto min-w-[160px] h-11 px-6 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer shadow-xs disabled:opacity-50 flex items-center justify-center gap-2"
+                className="w-full sm:w-auto min-w-[180px] h-12 px-8 rounded-xl bg-gradient-to-r from-[#6C2BD9] to-[#5B21F5] hover:from-[#5B21B6] hover:to-[#4C1D95] text-white text-sm font-bold transition-all cursor-pointer shadow-md shadow-[#6C2BD9]/25 hover:shadow-lg active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2.5"
               >
                 {isSubmitting ? (
                   <span>Submitting...</span>

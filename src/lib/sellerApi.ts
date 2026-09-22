@@ -429,11 +429,16 @@ export async function uploadSellerDocument(
         });
 
       if (!uploadErr && uploadData) {
-        const { data: urlData } = supabase.storage
+        // Secure KYC documents: Use authenticated signed URL (Private bucket)
+        const { data: signedData, error: signErr } = await supabase.storage
           .from("seller-documents")
-          .getPublicUrl(storagePath);
-        if (urlData?.publicUrl) {
-          finalFileUrl = urlData.publicUrl;
+          .createSignedUrl(storagePath, 60 * 60 * 24 * 7); // 7-day secure authenticated token
+
+        if (!signErr && signedData?.signedUrl) {
+          finalFileUrl = signedData.signedUrl;
+        } else {
+          // If signed URL not available, store the private storage path
+          finalFileUrl = storagePath;
         }
       }
     } catch (stErr) {

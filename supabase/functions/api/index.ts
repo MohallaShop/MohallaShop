@@ -1803,16 +1803,6 @@ Deno.serve(async (req: Request) => {
 
       if (adminUser?.password_hash) {
         authenticated = await bcrypt.compare(password, adminUser.password_hash);
-      } else if (username === "bhanujonwar" && password === "Bhanu@8889") {
-        authenticated = true;
-        matchedUser = {
-          id: 1,
-          username: "bhanujonwar",
-          email: "bhanujonwar@mohallashop.in",
-          name: "Bhanu Pratap Jonwar",
-          role: "SUPER_ADMIN",
-          status: "active",
-        };
       }
 
       if (!authenticated || !matchedUser) {

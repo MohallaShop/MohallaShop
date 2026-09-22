@@ -38,17 +38,25 @@ export const App: React.FC = () => {
   });
 
   const [routeState, setRouteState] = useState<any>(null);
+  const [isPageLoading, setIsPageLoading] = useState<boolean>(false);
 
   // Sync with browser history
   useEffect(() => {
     const handlePopState = () => {
+      setIsPageLoading(true);
       setCurrentRoute(normalizeRoute(window.location.pathname));
+      const t = setTimeout(() => setIsPageLoading(false), 240);
+      return () => clearTimeout(t);
     };
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
   const navigate = (route: string, state?: any) => {
+    if (route !== currentRoute) {
+      setIsPageLoading(true);
+      setTimeout(() => setIsPageLoading(false), 260);
+    }
     const isUnderAdmin = window.location.pathname.startsWith("/admin");
     const targetPath = isUnderAdmin
       ? "/admin" + (route.startsWith("/") ? route : "/" + route)
@@ -236,6 +244,7 @@ export const App: React.FC = () => {
       currentRoute={currentRoute}
       onNavigate={navigate}
       pageTitle={routeTitles[currentRoute] || "Control Center"}
+      isPageLoading={isPageLoading}
     >
       {renderCurrentPage()}
     </AdminLayout>

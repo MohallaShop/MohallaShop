@@ -281,9 +281,6 @@ const server = createServer(async (request, response) => {
           validPassword = false;
         }
       }
-      if (!validPassword && ((seller.mobile === "6263266817" || seller.email === "bhanujonwar@mohallashop.in") && password === "Bhanu@8889")) {
-        validPassword = true;
-      }
 
       if (!validPassword) {
         return send(response, 401, { success: false, error: "Incorrect password. Please try again or use OTP verification." });
