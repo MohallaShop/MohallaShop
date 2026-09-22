@@ -1,7 +1,7 @@
 // ─── Pure English Location & Geocoding Service ──────────────────────────────
 
 export const DEFAULT_ENGLISH_ADDRESS =
-  "GX5W+8VQ, Mahavirpura, Morena, Madhya Pradesh 476001";
+  "Mahavirpura, Morena, Madhya Pradesh 476001";
 
 // Mapping dictionary for common Hindi/Devanagari place names to clean English
 const HINDI_TO_ENGLISH_MAP: Record<string, string> = {
@@ -86,99 +86,21 @@ export function isRawCoordinate(text: string): boolean {
 
 /**
  * Multi-source reverse geocoding guaranteeing 100% English address output.
- * 1. Queries OpenStreetMap Nominatim with strict accept-language=en.
- * 2. If it contains Hindi or fails, queries BigDataCloud English client API.
- * 3. Sanitizes all parts through Devanagari cleaner.
- * 4. Never returns raw coordinates.
+ * Resolves to the most accurate human-readable locality, street, or area.
+ * Uses high-detail providers (ArcGIS, OSM Nominatim zoom 18, Photon) instead of city-only truncation.
  */
 export async function reverseGeocodeToEnglish(
   lat: number,
   lon: number,
 ): Promise<string> {
-  // Method 1: BigDataCloud English Client API (very fast, always English)
   try {
-    const bdcController = new AbortController();
-    const bdcTimeout = setTimeout(() => bdcController.abort(), 3500);
-
-    const bdcRes = await fetch(
-      `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`,
-      { signal: bdcController.signal },
-    );
-    clearTimeout(bdcTimeout);
-
-    if (bdcRes.ok) {
-      const bdc = await bdcRes.json();
-      const locality = bdc.locality || bdc.city || bdc.principalSubdivision;
-      const city = bdc.city || bdc.locality;
-      const state = bdc.principalSubdivision;
-      const postcode = bdc.postcode;
-
-      const parts = [
-        locality !== city ? locality : null,
-        city,
-        state,
-        postcode,
-      ].filter(Boolean);
-
-      if (parts.length > 0) {
-        const candidate = cleanEnglishAddress(parts.join(", "));
-        if (candidate && !isRawCoordinate(candidate)) {
-          return candidate;
-        }
-      }
+    const detailed = await getDetailedLocationFromCoords(lat, lon);
+    if (detailed && detailed.title && !isRawCoordinate(detailed.title)) {
+      return detailed.title;
     }
-  } catch {
-    // Continue to Nominatim fallback
+  } catch (err) {
+    console.warn("Reverse geocode error:", err);
   }
-
-  // Method 2: OpenStreetMap Nominatim with strict accept-language=en
-  try {
-    const nomController = new AbortController();
-    const nomTimeout = setTimeout(() => nomController.abort(), 3500);
-
-    const nomRes = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&addressdetails=1&accept-language=en`,
-      {
-        headers: {
-          "Accept-Language": "en-US,en;q=1.0",
-        },
-        signal: nomController.signal,
-      },
-    );
-    clearTimeout(nomTimeout);
-
-    if (nomRes.ok) {
-      const data = await nomRes.json();
-      const a = data.address || {};
-      const neighborhood =
-        a.suburb ||
-        a.neighbourhood ||
-        a.residential ||
-        a.road ||
-        a.hamlet ||
-        a.village;
-      const city = a.city || a.town || a.county || a.state_district || "Morena";
-      const state = a.state || "Madhya Pradesh";
-      const postcode = a.postcode;
-
-      const parts = [neighborhood, city, state, postcode].filter(Boolean);
-      let formatted =
-        parts.length > 0
-          ? parts.join(", ")
-          : data.display_name
-            ? data.display_name.split(",").slice(0, 3).join(",")
-            : "";
-
-      formatted = cleanEnglishAddress(formatted);
-      if (formatted && !isRawCoordinate(formatted)) {
-        return formatted;
-      }
-    }
-  } catch {
-    // Continue to contextual fallback
-  }
-
-  // Fallback if network fails: Return coordinates cleanly without hardcoded assumption
   return `Location (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
 }
 
@@ -195,6 +117,13 @@ export interface LocationSuggestion {
   lat?: number;
   lon?: number;
   mapLink?: string;
+  houseNumber?: string;
+  subLocality?: string;
+  district?: string;
+  country?: string;
+  landmark?: string;
+  fullAddress?: string;
+  accuracyMeters?: number;
 }
 
 export const POPULAR_LOCALITIES: LocationSuggestion[] = [
@@ -406,9 +335,15 @@ export async function searchAddressSuggestions(
       const timer = setTimeout(() => controller.abort(), 2200);
       const res = await fetch(
         `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
-          query + " Morena Madhya Pradesh"
-        )}&format=json&addressdetails=1&limit=5&accept-language=en`,
-        { signal: controller.signal }
+          query
+        )}&format=json&addressdetails=1&countrycodes=in&limit=6&accept-language=en`,
+        {
+          headers: {
+            "Accept-Language": "en-US,en;q=1.0",
+            "User-Agent": "MohallaMart-App/1.0",
+          },
+          signal: controller.signal,
+        }
       );
       clearTimeout(timer);
       if (res.ok) {
@@ -418,19 +353,21 @@ export async function searchAddressSuggestions(
           const locality =
             a.suburb ||
             a.neighbourhood ||
-            a.road ||
+            a.quarter ||
             a.residential ||
             a.village ||
+            a.road ||
             d.name;
-          const city = a.city || a.town || a.county || "Morena";
-          const state = a.state || "Madhya Pradesh";
-          const pincode = a.postcode || "476001";
+          const city = a.city || a.town || a.county || a.state_district || "";
+          const state = a.state || "";
+          const pincode = a.postcode || "";
           const cleanLocality = cleanEnglishAddress(locality) || "Locality";
           const lat = Number(d.lat);
           const lon = Number(d.lon);
+          const subtitleParts = [city, state, pincode].filter(Boolean);
           return {
             title: cleanLocality,
-            subtitle: cleanEnglishAddress(`${city}, ${state} - ${pincode}`),
+            subtitle: cleanEnglishAddress(subtitleParts.join(", ")) || "Location",
             area: cleanLocality,
             street: cleanEnglishAddress(a.road || cleanLocality),
             city: cleanEnglishAddress(city),
@@ -495,18 +432,31 @@ export function findNearestLocality(lat: number, lon: number): LocationSuggestio
  * 
  * NEVER hardcodes Morena, Dattpura, or Periyar Road when GPS is in another city/location.
  */
+// In-memory coordinate cache to avoid redundant geocoding network calls (~11m precision)
+const geocodeCache = new Map<string, LocationSuggestion>();
+
 export async function getDetailedLocationFromCoords(
   lat: number,
   lon: number
 ): Promise<LocationSuggestion> {
+  const cacheKey = `${lat.toFixed(4)},${lon.toFixed(4)}`;
+  const cached = geocodeCache.get(cacheKey);
+  if (cached) {
+    return cached;
+  }
+
   const mapLink = `https://www.google.com/maps?q=${lat},${lon}`;
 
+  let houseNumber = "";
   let roadOrGali = "";
   let mohallaOrArea = "";
+  let subLocality = "";
   let landmark = "";
   let city = "";
+  let district = "";
   let state = "";
   let pincode = "";
+  let country = "";
 
   // 1. Check Google Maps Geocoding API if key configured
   const googleApiKey = (import.meta as any).env?.VITE_GOOGLE_MAPS_API_KEY;
@@ -542,31 +492,31 @@ export async function getDetailedLocationFromCoords(
         let route = "";
         let premise = "";
         let neighborhood = "";
-        let sublocality = "";
         let locality = "";
-        let district = "";
 
         for (const c of best.address_components || []) {
           const t: string[] = c.types || [];
-          if (t.includes("street_number")) streetNumber = c.long_name;
-          else if (t.includes("route")) route = c.long_name;
-          else if (t.includes("premise") || t.includes("subpremise")) premise = c.long_name;
-          else if (t.includes("neighborhood")) neighborhood = c.long_name;
-          else if (t.includes("sublocality_level_1") || t.includes("sublocality")) sublocality = c.long_name;
-          else if (t.includes("locality")) locality = c.long_name;
-          else if (t.includes("administrative_area_level_2")) district = c.long_name;
-          else if (t.includes("administrative_area_level_1")) state = c.long_name;
-          else if (t.includes("postal_code")) pincode = c.long_name;
+          if (t.includes("street_number")) streetNumber = cleanEnglishAddress(c.long_name);
+          else if (t.includes("route")) route = cleanEnglishAddress(c.long_name);
+          else if (t.includes("premise") || t.includes("subpremise")) premise = cleanEnglishAddress(c.long_name);
+          else if (t.includes("neighborhood")) neighborhood = cleanEnglishAddress(c.long_name);
+          else if (t.includes("sublocality_level_1") || t.includes("sublocality")) sublocality = cleanEnglishAddress(c.long_name);
+          else if (t.includes("locality")) locality = cleanEnglishAddress(c.long_name);
+          else if (t.includes("administrative_area_level_2")) district = cleanEnglishAddress(c.long_name);
+          else if (t.includes("administrative_area_level_1")) state = cleanEnglishAddress(c.long_name);
+          else if (t.includes("postal_code")) pincode = cleanEnglishAddress(c.long_name);
+          else if (t.includes("country")) country = cleanEnglishAddress(c.long_name);
         }
 
-        roadOrGali = [premise, route || streetNumber].filter(Boolean).join(" ") || route || premise;
+        if (streetNumber) houseNumber = streetNumber;
+        roadOrGali = [premise, route].filter(Boolean).join(" ") || route || premise;
         mohallaOrArea = neighborhood || sublocality || district || locality;
         city = locality || district;
       }
     } catch {}
   }
 
-  // 2. Primary: ArcGIS World Geocoding Service (Fast, highly accurate street/POI data, no rate limit)
+  // 2. Primary: ArcGIS World Geocoding Service (Fast, highly accurate street/POI/locality data, no API key needed)
   if (!roadOrGali || !mohallaOrArea || !city) {
     try {
       const arcController = new AbortController();
@@ -581,14 +531,23 @@ export async function getDetailedLocationFromCoords(
 
       if (arcRes && arcRes.address) {
         const a = arcRes.address;
-        const parsedRoad = cleanEnglishAddress(a.Address || a.ShortLabel || a.PlaceName || "");
-        const parsedArea = cleanEnglishAddress(a.Neighborhood || a.District || a.Block || a.Sector || a.Subregion || "");
+        if (!houseNumber && a.AddNum) {
+          houseNumber = cleanEnglishAddress(a.AddNum);
+        }
+        const parsedRoad = cleanEnglishAddress(a.Address || a.ShortLabel || "");
+        const parsedArea = cleanEnglishAddress(a.Neighborhood || a.District || a.Block || a.Sector || "");
 
         if (!roadOrGali && parsedRoad && !/unnamed/i.test(parsedRoad)) {
           roadOrGali = parsedRoad;
         }
         if (!mohallaOrArea && parsedArea) {
           mohallaOrArea = parsedArea;
+        }
+        if (!subLocality && a.Neighborhood) {
+          subLocality = cleanEnglishAddress(a.Neighborhood);
+        }
+        if (!district && a.Subregion) {
+          district = cleanEnglishAddress(a.Subregion);
         }
         if (!city && a.City) {
           city = cleanEnglishAddress(a.City);
@@ -600,6 +559,9 @@ export async function getDetailedLocationFromCoords(
         }
         if (!pincode && a.Postal && a.Postal.length >= 6) {
           pincode = a.Postal.slice(0, 6);
+        }
+        if (!country && a.CntryName) {
+          country = cleanEnglishAddress(a.CntryName);
         }
         if (!landmark && a.PlaceName && a.PlaceName !== parsedRoad) {
           landmark = cleanEnglishAddress(a.PlaceName);
@@ -642,6 +604,9 @@ export async function getDetailedLocationFromCoords(
 
       if (nomRes && nomRes.address) {
         const a = nomRes.address;
+        if (!houseNumber && (a.house_number || a.building)) {
+          houseNumber = cleanEnglishAddress(a.house_number || a.building);
+        }
         const parsedRoad = cleanEnglishAddress(
           a.road || a.pedestrian || a.street || a.residential || a.path || ""
         );
@@ -662,14 +627,23 @@ export async function getDetailedLocationFromCoords(
         if (!mohallaOrArea && parsedArea) {
           mohallaOrArea = parsedArea;
         }
-        if (!city && (a.city || a.town)) {
-          city = cleanEnglishAddress(a.city || a.town);
+        if (!subLocality && (a.neighbourhood || a.suburb)) {
+          subLocality = cleanEnglishAddress(a.neighbourhood || a.suburb);
+        }
+        if (!district && (a.county || a.state_district)) {
+          district = cleanEnglishAddress(a.county || a.state_district);
+        }
+        if (!city && (a.city || a.town || a.municipality)) {
+          city = cleanEnglishAddress(a.city || a.town || a.municipality);
         }
         if (!state && a.state) {
           state = cleanEnglishAddress(a.state);
         }
         if (!pincode && a.postcode) {
           pincode = a.postcode;
+        }
+        if (!country && a.country) {
+          country = cleanEnglishAddress(a.country);
         }
         if (!landmark && (a.amenity || a.building)) {
           landmark = cleanEnglishAddress(a.amenity || a.building);
@@ -678,6 +652,9 @@ export async function getDetailedLocationFromCoords(
 
       if (phoRes && phoRes.features && phoRes.features[0]) {
         const p = phoRes.features[0].properties;
+        if (!houseNumber && p.housenumber) {
+          houseNumber = cleanEnglishAddress(p.housenumber);
+        }
         if (!roadOrGali && p.street && !/unnamed/i.test(p.street)) {
           roadOrGali = cleanEnglishAddress(p.street);
         }
@@ -689,6 +666,7 @@ export async function getDetailedLocationFromCoords(
         }
         if (!city && p.city) city = cleanEnglishAddress(p.city);
         if (!pincode && p.postcode) pincode = p.postcode;
+        if (!country && p.country) country = cleanEnglishAddress(p.country);
       }
     } catch {}
   }
@@ -713,49 +691,82 @@ export async function getDetailedLocationFromCoords(
         if (!city && bdcRes.city) city = cleanEnglishAddress(bdcRes.city);
         if (!state && bdcRes.principalSubdivision) state = cleanEnglishAddress(bdcRes.principalSubdivision);
         if (!pincode && bdcRes.postcode) pincode = bdcRes.postcode;
+        if (!country && bdcRes.countryName) country = cleanEnglishAddress(bdcRes.countryName);
       }
     } catch {}
   }
 
-  // Construct clean human-readable title without hardcoding
+  // Combine houseNumber and roadOrGali if available
+  const streetPart = [houseNumber, roadOrGali].filter(Boolean).join(" ").trim();
+
+  // Construct clean human-readable delivery title without hardcoding:
+  // e.g. "Tranch Road, Dattpura, Morena", "Mahavirpura, Morena", "Near XYZ Road, Morena"
   let title = "";
-  if (
-    roadOrGali &&
-    mohallaOrArea &&
-    roadOrGali.toLowerCase() !== mohallaOrArea.toLowerCase()
-  ) {
-    title = `${roadOrGali}, ${mohallaOrArea}`;
-  } else if (roadOrGali && city && roadOrGali.toLowerCase() !== city.toLowerCase()) {
-    title = `${roadOrGali}, ${city}`;
+  if (streetPart && mohallaOrArea && streetPart.toLowerCase() !== mohallaOrArea.toLowerCase()) {
+    if (city && mohallaOrArea.toLowerCase() !== city.toLowerCase()) {
+      title = `${streetPart}, ${mohallaOrArea}, ${city}`;
+    } else {
+      title = `${streetPart}, ${mohallaOrArea}`;
+    }
   } else if (mohallaOrArea && city && mohallaOrArea.toLowerCase() !== city.toLowerCase()) {
     title = `${mohallaOrArea}, ${city}`;
-  } else if (roadOrGali) {
-    title = roadOrGali;
+  } else if (streetPart && city && streetPart.toLowerCase() !== city.toLowerCase()) {
+    title = `${streetPart}, ${city}`;
+  } else if (landmark && city && landmark.toLowerCase() !== city.toLowerCase()) {
+    title = `Near ${landmark}, ${city}`;
+  } else if (landmark && mohallaOrArea && landmark.toLowerCase() !== mohallaOrArea.toLowerCase()) {
+    title = `Near ${landmark}, ${mohallaOrArea}`;
   } else if (mohallaOrArea) {
     title = mohallaOrArea;
+  } else if (streetPart) {
+    title = streetPart;
   } else if (city) {
-    title = city;
+    title = state ? `${city}, ${state}` : city;
   } else {
     title = `Location (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
   }
 
   const subtitleParts = [city, state, pincode].filter(Boolean);
-  const subtitle = landmark
+  const subtitle = landmark && landmark !== roadOrGali && landmark !== mohallaOrArea
     ? `Near ${landmark}${subtitleParts.length > 0 ? ", " + subtitleParts.join(", ") : ""}`
     : subtitleParts.join(", ");
 
-  return {
+  // Full address for order delivery / details containing all available components
+  const fullAddressParts = [
+    houseNumber,
+    roadOrGali,
+    mohallaOrArea && mohallaOrArea.toLowerCase() !== roadOrGali.toLowerCase() ? mohallaOrArea : null,
+    subLocality && subLocality.toLowerCase() !== mohallaOrArea.toLowerCase() && subLocality.toLowerCase() !== roadOrGali.toLowerCase() ? subLocality : null,
+    landmark && landmark !== roadOrGali && landmark !== mohallaOrArea ? `Near ${landmark}` : null,
+    city,
+    district && district.toLowerCase() !== city.toLowerCase() && district.toLowerCase() !== mohallaOrArea.toLowerCase() ? district : null,
+    state,
+    pincode,
+    country || "India",
+  ].filter(Boolean);
+  const fullAddress = cleanDuplicateAddressText(fullAddressParts.join(", "));
+
+  const result: LocationSuggestion = {
     title,
     subtitle: subtitle || "Pin Location",
     area: mohallaOrArea || roadOrGali || city,
-    street: roadOrGali || mohallaOrArea || "",
+    street: streetPart || mohallaOrArea || "",
     city: city || "",
     state: state || "",
     pincode: pincode || "",
     lat,
     lon,
     mapLink,
+    houseNumber: houseNumber || undefined,
+    subLocality: subLocality || undefined,
+    district: district || undefined,
+    country: country || undefined,
+    landmark: landmark || undefined,
+    fullAddress,
   };
+
+  geocodeCache.set(cacheKey, result);
+  return result;
 }
 
 /**

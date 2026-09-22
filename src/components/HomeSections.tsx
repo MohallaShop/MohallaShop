@@ -217,7 +217,7 @@ export function NearbyShops({
       {/* HORIZONTAL SCROLL SHOP CARDS */}
       <div
         ref={shopScrollRef}
-        className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pb-2 -mx-1 px-1"
+        className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2.5 -mt-2 pb-2.5 -mx-1 px-1"
         style={{ scrollbarWidth: "none" }}
       >
         {displayShops.map((shop) => {
@@ -493,7 +493,7 @@ export function ShopByCategory({
             handleCardClick(cat);
           }
         }}
-        className={`relative flex flex-col items-center justify-between p-1.5 sm:p-2 md:py-3.5 md:px-2.5 rounded-xl md:rounded-2xl border transition-all cursor-pointer group hover-lift text-center w-[66px] min-w-[64px] sm:w-[78px] md:w-auto h-[92px] sm:h-[102px] md:h-auto md:min-h-[132px] lg:min-h-[144px] flex-shrink-0 shadow-2xs ${
+        className={`relative flex flex-col items-center justify-between p-1.5 sm:p-2 md:py-3 md:px-2 rounded-xl sm:rounded-2xl border transition-all cursor-pointer group hover-lift text-center w-[70px] min-w-[68px] sm:w-[80px] md:w-auto h-[98px] sm:h-[106px] md:h-auto md:min-h-[132px] lg:min-h-[144px] flex-shrink-0 shadow-2xs ${
           cat.bgColor
         } ${cat.borderColor} ${cat.hoverBg} ${
           isSelected
@@ -504,38 +504,40 @@ export function ShopByCategory({
         {/* Badge in corner (Fresh or Popular) */}
         {cat.badge && (
           <span
-            className={`absolute top-1 sm:top-1.5 ${
-              cat.badge === "Fresh" ? "right-1 sm:right-1.5 bg-[#10B981]" : "left-1 sm:left-1.5 bg-[#EF4444]"
-            } text-white text-[7px] sm:text-[7.5px] md:text-[9px] font-extrabold px-1.5 py-0.2 md:px-2 md:py-0.5 rounded-full shadow-2xs z-10 leading-tight`}
+            className={`absolute ${
+              cat.badge === "Fresh"
+                ? "top-1 right-1 sm:top-1.5 sm:right-1.5 bg-[#10B981]"
+                : "top-1 left-1 sm:top-1.5 sm:left-1.5 bg-[#EF4444]"
+            } text-white text-[6.5px] sm:text-[7.5px] md:text-[8.5px] font-extrabold px-1.5 py-0.2 md:px-2 md:py-0.5 rounded-full shadow-2xs z-10 leading-tight tracking-wide`}
           >
             {cat.badge}
           </span>
         )}
 
-        {/* Product / Category Image */}
-        <div className="w-10 h-10 sm:w-11 sm:h-11 md:w-16 md:h-16 lg:w-20 lg:h-20 flex items-center justify-center my-0.5 md:my-1 flex-shrink-0">
+        {/* Product / Category Image - Compact, proportional, and crisp */}
+        <div className="w-11 h-11 sm:w-12 sm:h-12 md:w-16 md:h-16 lg:w-18 lg:h-18 flex items-center justify-center my-0.5 sm:my-1 flex-shrink-0">
           {cat.isMore ? (
-            <div className="w-8 h-8 sm:w-9 sm:h-9 md:w-14 md:h-14 lg:w-16 lg:h-16 rounded-lg md:rounded-xl bg-[#E9DFFF] flex items-center justify-center shadow-2xs">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 md:w-12 md:h-12 lg:w-14 lg:h-14 rounded-lg md:rounded-xl bg-[#E9DFFF]/80 flex items-center justify-center shadow-2xs">
               <div className="grid grid-cols-2 gap-1 md:gap-1.5">
-                <div className="w-2 h-2 md:w-3 md:h-3 rounded-xs md:rounded-sm bg-[#6C2BD9]" />
-                <div className="w-2 h-2 md:w-3 md:h-3 rounded-xs md:rounded-sm bg-[#6C2BD9]" />
-                <div className="w-2 h-2 md:w-3 md:h-3 rounded-xs md:rounded-sm bg-[#6C2BD9]" />
-                <div className="w-2 h-2 md:w-3 md:h-3 rounded-xs md:rounded-sm bg-[#6C2BD9]" />
+                <div className="w-2 h-2 md:w-2.5 md:h-2.5 rounded-full bg-[#6C2BD9]" />
+                <div className="w-2 h-2 md:w-2.5 md:h-2.5 rounded-full bg-[#6C2BD9]" />
+                <div className="w-2 h-2 md:w-2.5 md:h-2.5 rounded-full bg-[#6C2BD9]" />
+                <div className="w-2 h-2 md:w-2.5 md:h-2.5 rounded-full bg-[#6C2BD9]" />
               </div>
             </div>
           ) : (
             <img
               src={cat.image}
               alt={cat.name.replace(/\n/g, " ")}
-              className="w-full h-full object-contain drop-shadow-2xs group-hover:scale-105 transition-transform duration-200"
+              className="w-full h-full object-contain drop-shadow-2xs group-hover:scale-108 transition-transform duration-200"
               loading="lazy"
             />
           )}
         </div>
 
-        {/* 2-line Category Name */}
+        {/* 2-line Category Name - perfectly fitted typography */}
         <div
-          className={`text-[9px] sm:text-[10px] md:text-xs lg:text-[13px] leading-tight md:leading-snug font-bold md:font-extrabold text-center whitespace-pre-line h-5 sm:h-6 md:h-auto flex items-center justify-center ${
+          className={`text-[8.5px] sm:text-[9.5px] md:text-[11px] lg:text-[12px] leading-[1.15] sm:leading-[1.2] font-bold md:font-extrabold text-center whitespace-pre-line min-h-[22px] sm:min-h-[24px] md:min-h-[28px] flex items-center justify-center w-full px-0.5 tracking-tight ${
             isSelected ? "text-[#6C2BD9] font-black" : "text-[#171329]"
           }`}
         >
@@ -548,16 +550,16 @@ export function ShopByCategory({
   return (
     <section id="categories" className="animate-slide-up stagger-2">
       {/* SECTION HEADER */}
-      <div className="flex items-center justify-between mb-2 sm:mb-2.5 flex-wrap gap-2">
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-[#E9DFFF] text-[#6C2BD9] flex items-center justify-center text-xs sm:text-sm shadow-2xs">
-            🛍️
-          </div>
+      <div className="flex items-center justify-between mb-2.5 sm:mb-3 flex-wrap gap-2">
+        <div className="flex items-center gap-2">
+          <svg className="w-5 h-5 sm:w-6 sm:h-6 text-[#6C2BD9] flex-shrink-0" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M4 4h16a1 1 0 0 1 1 1v2a3 3 0 0 1-3 3 3 3 0 0 1-3-3 3 3 0 0 1-3-3 3 3 0 0 1-3-3 3 3 0 0 1-3-3V5a1 1 0 0 1 1-1zm0 8v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a4.98 4.98 0 0 0-2 .42V18H6v-5.58A4.98 4.98 0 0 0 4 12zm5 1a1 1 0 0 1 1 1v3a1 1 0 0 1-2 0v-3a1 1 0 0 1 1-1z"/>
+          </svg>
           <div>
-            <h2 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
+            <h2 className="font-display font-black text-[#171329] text-sm sm:text-base md:text-lg leading-tight tracking-tight">
               Shop by Category
             </h2>
-            <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
+            <p className="text-[9.5px] sm:text-[10.5px] text-[#6B6580] leading-none mt-0.5">
               Har zaroorat ka samaan, ek hi jagah
             </p>
           </div>
@@ -566,22 +568,22 @@ export function ShopByCategory({
         <button
           type="button"
           onClick={onViewAll}
-          className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
+          className="text-xs sm:text-sm text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-1"
         >
           <span>View all</span>
           <span>→</span>
         </button>
       </div>
 
-      {/* 2-ROW HORIZONTAL SCROLL / RESPONSIVE GRID (5-5 LAYOUT ON MOBILE) */}
-      <div className="overflow-x-auto pb-1.5 -mx-1 px-1" style={{ scrollbarWidth: "none" }}>
-        <div className="flex flex-col gap-1.5 w-max md:w-full md:grid md:grid-cols-6 md:gap-2.5 lg:gap-3">
+      {/* 2-ROW HORIZONTAL SCROLL / RESPONSIVE GRID (6-6 LAYOUT ON DESKTOP) */}
+      <div className="overflow-x-auto md:overflow-visible pt-0.5 pb-1.5 -mx-1 px-1" style={{ scrollbarWidth: "none" }}>
+        <div className="flex flex-col gap-1.5 sm:gap-2 w-max md:w-full md:grid md:grid-cols-6 md:gap-2.5 lg:gap-3.5">
           {/* Row 1 */}
-          <div className="flex gap-1.5 md:contents">
+          <div className="flex gap-1.5 sm:gap-2 md:contents">
             {ROW_1_CATEGORIES.map(renderCard)}
           </div>
           {/* Row 2 */}
-          <div className="flex gap-1.5 md:contents">
+          <div className="flex gap-1.5 sm:gap-2 md:contents">
             {ROW_2_CATEGORIES.map(renderCard)}
           </div>
         </div>

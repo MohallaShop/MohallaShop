@@ -114,15 +114,14 @@ export default function LocationModal({
     const controller = new AbortController();
     const timeoutId = setTimeout(async () => {
       try {
-        const searchLocation = q.toLowerCase().includes("morena")
-  ? q
-  : `${q}, Morena, Madhya Pradesh, India`;
-
-const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
-  searchLocation,
-)}&addressdetails=1&countrycodes=in&limit=8&accept-language=en`;
+        const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
+          q,
+        )}&addressdetails=1&countrycodes=in&limit=8&accept-language=en`;
         const res = await fetch(url, {
-          headers: { "Accept-Language": "en-US,en;q=1.0" },
+          headers: {
+            "Accept-Language": "en-US,en;q=1.0",
+            "User-Agent": "MohallaMart-App/1.0",
+          },
           signal: controller.signal,
         });
         if (res.ok) {
@@ -131,42 +130,30 @@ const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeUR
             display_name: string;
             address?: Record<string, string>;
           }>;
-          const remoteMatches: AddressItem[] = data
-  .filter((item) => {
-    const address = item.address || {};
-    const fullAddress = item.display_name.toLowerCase();
+          const remoteMatches: AddressItem[] = data.map((item) => {
+            const addr = item.address || {};
 
-    return (
-      fullAddress.includes("morena") ||
-      address.city?.toLowerCase().includes("morena") ||
-      address.town?.toLowerCase().includes("morena") ||
-      address.municipality?.toLowerCase().includes("morena") ||
-      address.county?.toLowerCase().includes("morena")
-    );
-  })
-  .map((item) => {
-    const addr = item.address || {};
+            const rawPrimary =
+              addr.suburb ||
+              addr.neighbourhood ||
+              addr.quarter ||
+              addr.residential ||
+              addr.road ||
+              addr.village ||
+              addr.city ||
+              addr.town ||
+              item.display_name.split(",")[0];
 
-    const rawPrimary =
-      addr.suburb ||
-      addr.neighbourhood ||
-      addr.residential ||
-      addr.road ||
-      addr.village ||
-      addr.city ||
-      addr.town ||
-      item.display_name.split(",")[0];
+            const cleanTitle = cleanEnglishAddress(rawPrimary);
+            const cleanFull = cleanEnglishAddress(item.display_name);
 
-    const cleanTitle = cleanEnglishAddress(rawPrimary);
-    const cleanFull = cleanEnglishAddress(item.display_name);
-
-    return {
-      id: `geo-${item.place_id}`,
-      title: cleanTitle || "Morena",
-      fullAddress: cleanFull || "Morena, Madhya Pradesh",
-      type: cleanEnglishAddress(addr.city || addr.state || "Location"),
-    };
-  });
+            return {
+              id: `geo-${item.place_id}`,
+              title: cleanTitle || item.display_name.split(",")[0],
+              fullAddress: cleanFull || item.display_name,
+              type: cleanEnglishAddress(addr.city || addr.state || "Location"),
+            };
+          });
 
           // Merge without exact duplicates
           const seen = new Set<string>();

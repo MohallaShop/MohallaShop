@@ -1,8 +1,15 @@
 import { useState, useEffect, useRef } from "react";
-import type { AccountSection, CartItem, User, OrderRecord } from "@/types";
-import { apiFetchOrders } from "@/lib/api";
+import type { AccountSection, CartItem, User, OrderRecord, Address } from "@/types";
+import {
+  apiFetchOrders,
+  apiFetchAddresses,
+  apiSaveAddress,
+  apiUpdateAddress,
+  apiDeleteAddress,
+} from "@/lib/api";
 import { getWalletData, addWalletFunds, type WalletData } from "@/lib/wallet";
 import OrderDetailModal from "./OrderDetailModal";
+import { AddAddressModal } from "./AddAddressModal";
 
 type Props = {
   section: AccountSection;
@@ -17,6 +24,7 @@ type Props = {
   onSaveDeliveryAddress?: (addr: string) => void;
   onUpdateUser?: (updated: User) => void;
   onTrackOrder?: (orderId: number | string) => void;
+  onNavigateToSeller?: () => void;
 };
 
 type MenuItem = {
@@ -143,12 +151,6 @@ const pageInfo: Record<
   },
 };
 
-type SavedAddr = {
-  id: string;
-  tag: "Home" | "Work" | "Other";
-  address: string;
-  isDefault: boolean;
-};
 
 export default function AccountPages({
   section,
@@ -163,8 +165,22 @@ export default function AccountPages({
   onSaveDeliveryAddress,
   onUpdateUser,
   onTrackOrder,
+  onNavigateToSeller,
 }: Props) {
   const [activeSection, setActiveSection] = useState<AccountSection>(section || "menu");
+
+  // Keep internal activeSection synchronized with external section prop
+  useEffect(() => {
+    if (section) {
+      setActiveSection(section);
+    }
+  }, [section]);
+
+  const handleSelectSection = (sec: AccountSection) => {
+    setActiveSection(sec);
+    onSectionChange?.(sec);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
   
   // Profile View & Edit States
   const [isEditingProfile, setIsEditingProfile] = useState(false);
@@ -358,94 +374,159 @@ export default function AccountPages({
     setTimeout(() => setNotice(""), 3500);
   };
 
-  // Saved Addresses State
-  const [savedAddresses, setSavedAddresses] = useState<SavedAddr[]>(() => [
-    {
-      id: "1",
-      tag: "Home",
-      address:
-        deliveryAddress ||
-        "GX5W+8VQ, Mahavirpura, Morena, Madhya Pradesh 476001",
-      isDefault: true,
-    },
-    {
-      id: "2",
-      tag: "Work",
-      address: "Main Market, Sadar Bazaar, Morena, Madhya Pradesh 476001",
-      isDefault: false,
-    },
-  ]);
+  // Saved Addresses State (Synchronized with Supabase & AddAddressModal)
+  const [addresses, setAddresses] = useState<Address[]>([]);
+  const [loadingAddresses, setLoadingAddresses] = useState(false);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [editingAddr, setEditingAddr] = useState<Address | null>(null);
 
-  // New Address Form State
-  const [showAddAddrForm, setShowAddAddrForm] = useState(false);
-  const [newTag, setNewTag] = useState<"Home" | "Work" | "Other">("Home");
-  const [newHouse, setNewHouse] = useState("");
-  const [newArea, setNewArea] = useState("");
-  const [newCity, setNewCity] = useState("Morena");
-  const [newPincode, setNewPincode] = useState("476001");
-
-  useEffect(() => {
-    setActiveSection(section || "menu");
-  }, [section]);
-
-  useEffect(() => {
-    if (user) {
-      setNameInput(user.name || "");
-      setMobileInput(user.mobile || "");
-      setEmailInput(user.email || "");
-      setAvatarInput(user.avatar || "");
-    } else {
-      setNameInput("");
-      setMobileInput("");
-      setEmailInput("");
-      setAvatarInput("");
-    }
-  }, [user]);
-
-  const handleSelectSection = (s: AccountSection) => {
-    setActiveSection(s);
-    onSectionChange?.(s);
-    setNotice("");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const handleAddNewAddress = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newHouse || !newArea) return;
-    const full = `${newHouse}, ${newArea}, ${newCity} ${newPincode}`;
-    const newEntry: SavedAddr = {
-      id: Date.now().toString(),
-      tag: newTag,
-      address: full,
-      isDefault: false,
-    };
-    setSavedAddresses((prev) => [...prev, newEntry]);
-    onSaveDeliveryAddress?.(full);
-    setNotice("New delivery address saved successfully!");
-    setShowAddAddrForm(false);
-    setNewHouse("");
-    setNewArea("");
-    setTimeout(() => setNotice(""), 3500);
-  };
-
-  const handleSetDefaultAddress = (id: string) => {
-    setSavedAddresses((prev) =>
-      prev.map((a) => {
-        const isDef = a.id === id;
-        if (isDef) {
-          onSaveDeliveryAddress?.(a.address);
+  const loadAddresses = async () => {
+    if (!user?.id) {
+      try {
+        const stored = localStorage.getItem("mohallamart_saved_addresses");
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed)) setAddresses(parsed);
         }
-        return { ...a, isDefault: isDef };
-      }),
-    );
-    setNotice("Default delivery address updated!");
-    setTimeout(() => setNotice(""), 3000);
+      } catch {}
+      return;
+    }
+    setLoadingAddresses(true);
+    try {
+      const list = await apiFetchAddresses(user.id);
+      if (list && list.length > 0) {
+        setAddresses(list);
+        localStorage.setItem("mohallamart_saved_addresses", JSON.stringify(list));
+      } else {
+        const stored = localStorage.getItem("mohallamart_saved_addresses");
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed) && parsed.length > 0) setAddresses(parsed);
+        }
+      }
+    } catch (err) {
+      console.warn("Could not fetch addresses from API, using cached:", err);
+      try {
+        const stored = localStorage.getItem("mohallamart_saved_addresses");
+        if (stored) setAddresses(JSON.parse(stored));
+      } catch {}
+    } finally {
+      setLoadingAddresses(false);
+    }
   };
 
-  const handleDeleteAddress = (id: string) => {
-    setSavedAddresses((prev) => prev.filter((a) => a.id !== id));
-    setNotice("Address removed.");
-    setTimeout(() => setNotice(""), 3000);
+  useEffect(() => {
+    loadAddresses();
+  }, [user, activeSection]);
+
+  const handleSaveAddress = async (addr: Address) => {
+    try {
+      let updatedList: Address[] = [];
+      if (addr.id) {
+        updatedList = await apiUpdateAddress(addr.id, addr, user?.id);
+      } else {
+        const res = await apiSaveAddress(addr, user?.id);
+        updatedList = res.addresses || [];
+      }
+      setAddresses(updatedList);
+      try {
+        localStorage.setItem("mohallamart_saved_addresses", JSON.stringify(updatedList));
+      } catch {}
+      const formatted =
+        addr.complete_address ||
+        addr.formatted_address ||
+        `${addr.house}, ${addr.area}, ${addr.city}`;
+      onSaveDeliveryAddress?.(formatted);
+      setNotice("Address saved successfully!");
+      setIsAddModalOpen(false);
+      setEditingAddr(null);
+      setTimeout(() => setNotice(""), 3500);
+    } catch (err: any) {
+      console.warn("apiSaveAddress fallback to local:", err);
+      const newEntry: Address = {
+        ...addr,
+        id: addr.id || Date.now(),
+        isDefault: addr.isDefault ?? false,
+      };
+      setAddresses((prev) => {
+        const next = addr.id
+          ? prev.map((a) => (a.id === addr.id ? newEntry : a))
+          : [...prev, newEntry];
+        try {
+          localStorage.setItem("mohallamart_saved_addresses", JSON.stringify(next));
+        } catch {}
+        return next;
+      });
+      const formatted =
+        addr.complete_address ||
+        addr.formatted_address ||
+        `${addr.house}, ${addr.area}, ${addr.city}`;
+      onSaveDeliveryAddress?.(formatted);
+      setNotice("Address saved successfully!");
+      setIsAddModalOpen(false);
+      setEditingAddr(null);
+      setTimeout(() => setNotice(""), 3500);
+    }
+  };
+
+  const handleSetDefaultAddress = async (addrId: number | string) => {
+    try {
+      if (user?.id) {
+        const updated = await apiUpdateAddress(addrId, { is_default: 1, isDefault: true }, user.id);
+        setAddresses(updated);
+        try {
+          localStorage.setItem("mohallamart_saved_addresses", JSON.stringify(updated));
+        } catch {}
+      } else {
+        setAddresses((prev) => {
+          const next = prev.map((a) => ({
+            ...a,
+            isDefault: String(a.id) === String(addrId),
+            is_default: String(a.id) === String(addrId) ? 1 : 0,
+          }));
+          try {
+            localStorage.setItem("mohallamart_saved_addresses", JSON.stringify(next));
+          } catch {}
+          return next;
+        });
+      }
+      const selected = addresses.find((a) => String(a.id) === String(addrId));
+      if (selected) {
+        const formatted =
+          selected.complete_address ||
+          selected.formatted_address ||
+          `${selected.house}, ${selected.area}, ${selected.city}`;
+        onSaveDeliveryAddress?.(formatted);
+      }
+      setNotice("Default delivery address updated!");
+      setTimeout(() => setNotice(""), 3000);
+    } catch (err) {
+      console.error("Failed to set default address:", err);
+    }
+  };
+
+  const handleDeleteAddress = async (addrId: number | string) => {
+    try {
+      if (user?.id) {
+        const updated = await apiDeleteAddress(addrId, user.id);
+        setAddresses(updated);
+        try {
+          localStorage.setItem("mohallamart_saved_addresses", JSON.stringify(updated));
+        } catch {}
+      } else {
+        setAddresses((prev) => {
+          const next = prev.filter((a) => String(a.id) !== String(addrId));
+          try {
+            localStorage.setItem("mohallamart_saved_addresses", JSON.stringify(next));
+          } catch {}
+          return next;
+        });
+      }
+      setNotice("Address removed.");
+      setTimeout(() => setNotice(""), 3000);
+    } catch (err) {
+      console.error("Failed to delete address:", err);
+    }
   };
 
   const info = pageInfo[activeSection] || pageInfo.profile;
@@ -816,24 +897,6 @@ export default function AccountPages({
                           </div>
                         </div>
                       </div>
-
-                      <div className="p-3.5 rounded-2xl bg-[#F0EEFF] text-[#5B21F5] text-xs font-semibold flex items-center justify-between">
-                        <span>Want to update your photo, name, mobile, email, or change password?</span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIsEditingProfile(true);
-                            setNameInput(user?.name || "");
-                            setMobileInput(user?.mobile ? user.mobile.replace(/^\+91/, "").trim() : "");
-                            setEmailInput(user?.email || "");
-                            setAvatarInput(user?.avatar || "");
-                            setValidationErrors({});
-                          }}
-                          className="font-bold underline hover:opacity-80 ml-2 whitespace-nowrap cursor-pointer"
-                        >
-                          Click Edit at Top Right ↗
-                        </button>
-                      </div>
                     </div>
                   ) : (
                     /* EDIT MODE WITH FORM & REAL-TIME VALIDATIONS */
@@ -1135,151 +1198,140 @@ export default function AccountPages({
               {activeSection === "addresses" && (
                 <div className="space-y-4 max-w-2xl">
                   <div className="flex items-center justify-between flex-wrap gap-2">
-                    <div className="text-xs text-[#7C6FA0]">
-                      Your saved delivery addresses for 15-min instant delivery:
+                    <div>
+                      <h2 className="text-sm font-bold text-[#1A1A2E]">
+                        Delivery Addresses
+                      </h2>
+                      <p className="text-xs text-[#7C6FA0]">
+                        Manage your home, work and local Mohalla delivery locations
+                      </p>
                     </div>
                     <button
                       type="button"
-                      onClick={() => setShowAddAddrForm((v) => !v)}
-                      className="bg-[#5B21F5] text-white text-xs font-bold px-3.5 py-2 rounded-xl hover:bg-[#4A17D4] transition-all cursor-pointer shadow-2xs"
+                      onClick={() => {
+                        setEditingAddr(null);
+                        setIsAddModalOpen(true);
+                      }}
+                      className="bg-[#5B21F5] hover:bg-[#4A17D4] text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all cursor-pointer shadow-md shadow-[#5B21F5]/20 flex items-center gap-1.5 active:scale-98"
                     >
-                      {showAddAddrForm ? "✕ Close Form" : "+ Add New Address"}
+                      <span>+</span>
+                      <span>Add New Address</span>
                     </button>
                   </div>
 
                   {notice && (
-                    <div className="p-3 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
-                      ✓ {notice}
+                    <div className="p-3 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-2 animate-fade-in">
+                      <span>✓</span>
+                      <span>{notice}</span>
                     </div>
                   )}
 
-                  {/* Add New Address Form */}
-                  {showAddAddrForm && (
-                    <form
-                      onSubmit={handleAddNewAddress}
-                      className="p-4 rounded-2xl border-2 border-dashed border-[#5B21F5]/40 bg-[#FAF9FF] space-y-3"
-                    >
-                      <div className="font-bold text-sm text-[#1A1A2E]">
-                        Add New Delivery Address
+                  {loadingAddresses ? (
+                    <div className="p-8 text-center bg-white rounded-2xl border border-[#E4E0F5]">
+                      <div className="w-8 h-8 border-3 border-[#5B21F5] border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                      <div className="text-xs text-[#7C6FA0]">Loading saved addresses...</div>
+                    </div>
+                  ) : addresses.length === 0 ? (
+                    <div className="p-8 text-center bg-white rounded-2xl border border-[#E4E0F5] space-y-3">
+                      <div className="w-14 h-14 mx-auto rounded-2xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center text-2xl">
+                        📍
                       </div>
-                      <div className="flex items-center gap-2">
-                        {(["Home", "Work", "Other"] as const).map((t) => (
-                          <button
-                            key={t}
-                            type="button"
-                            onClick={() => setNewTag(t)}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                              newTag === t
-                                ? "bg-[#5B21F5] text-white"
-                                : "bg-white border border-[#E4E0F5] text-[#1A1A2E]"
+                      <h3 className="font-bold text-sm text-[#1A1A2E]">No Saved Addresses Yet</h3>
+                      <p className="text-xs text-[#7C6FA0] max-w-xs mx-auto">
+                        Add your address using interactive map or live GPS for 15-minute instant delivery.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingAddr(null);
+                          setIsAddModalOpen(true);
+                        }}
+                        className="bg-[#5B21F5] hover:bg-[#4A17D4] text-white text-xs font-bold px-4 py-2 rounded-xl transition-all cursor-pointer shadow-xs"
+                      >
+                        + Add Delivery Address
+                      </button>
+                    </div>
+                  ) : (
+                    /* List of Saved Addresses */
+                    <div className="space-y-2.5">
+                      {addresses.map((addr) => {
+                        const isDef = Boolean(addr.is_default || addr.isDefault);
+                        const displayTag = addr.tag || "Home";
+                        const tagEmoji = displayTag === "Work" ? "💼" : displayTag === "Other" ? "📍" : "🏠";
+                        const fullText =
+                          addr.complete_address ||
+                          addr.formatted_address ||
+                          `${addr.house || ""}${addr.street ? `, ${addr.street}` : ""}${addr.area ? `, ${addr.area}` : ""}${addr.city ? `, ${addr.city}` : ""}${addr.pincode ? ` - ${addr.pincode}` : ""}`.replace(/^,\s*/, "");
+
+                        return (
+                          <div
+                            key={addr.id || Math.random()}
+                            className={`p-4 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                              isDef
+                                ? "border-[#5B21F5] bg-[#FAF9FF] shadow-xs"
+                                : "border-[#E4E0F5] bg-white hover:border-[#C4B5FD]"
                             }`}
                           >
-                            {t}
-                          </button>
-                        ))}
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                          <label className="text-xs font-bold block mb-1">
-                            House / Flat No., Landmark *
-                          </label>
-                          <input
-                            required
-                            value={newHouse}
-                            onChange={(e) => setNewHouse(e.target.value)}
-                            placeholder="e.g. House #14, Near Temple"
-                            className="w-full px-3 py-2 text-xs border border-[#E4E0F5] rounded-xl bg-white"
-                          />
-                        </div>
-                        <div>
-                          <label className="text-xs font-bold block mb-1">
-                            Mohalla / Area / Colony *
-                          </label>
-                          <input
-                            required
-                            value={newArea}
-                            onChange={(e) => setNewArea(e.target.value)}
-                            placeholder="e.g. Mahavirpura"
-                            className="w-full px-3 py-2 text-xs border border-[#E4E0F5] rounded-xl bg-white"
-                          />
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-2 gap-3">
-                        <div>
-                          <label className="text-xs font-bold block mb-1">City</label>
-                          <input
-                            value={newCity}
-                            onChange={(e) => setNewCity(e.target.value)}
-                            className="w-full px-3 py-2 text-xs border border-[#E4E0F5] rounded-xl bg-white"
-                          />
-                        </div>
-                        <div>
-                          <label className="text-xs font-bold block mb-1">Pincode</label>
-                          <input
-                            value={newPincode}
-                            onChange={(e) => setNewPincode(e.target.value)}
-                            className="w-full px-3 py-2 text-xs border border-[#E4E0F5] rounded-xl bg-white"
-                          />
-                        </div>
-                      </div>
-                      <button
-                        type="submit"
-                        className="w-full py-2.5 bg-[#5B21F5] text-white text-xs font-bold rounded-xl shadow-xs hover:bg-[#4A17D4] transition-all cursor-pointer"
-                      >
-                        Save Delivery Address
-                      </button>
-                    </form>
+                            <div className="space-y-1 min-w-0">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#EDE9FE] text-[#5B21F5]">
+                                  {tagEmoji} {displayTag}
+                                </span>
+                                {isDef && (
+                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
+                                    Default Delivery Address
+                                  </span>
+                                )}
+                                {(addr.receiver_name || addr.name) && (
+                                  <span className="text-xs font-semibold text-[#1A1A2E]">
+                                    {addr.receiver_name || addr.name}
+                                    {(addr.receiver_phone || addr.phone) ? ` (${addr.receiver_phone || addr.phone})` : ""}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-xs sm:text-sm font-medium text-[#1A1A2E] leading-relaxed break-words">
+                                {fullText}
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-2 self-end sm:self-center flex-shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingAddr(addr);
+                                  setIsAddModalOpen(true);
+                                }}
+                                className="px-2.5 py-1.5 rounded-lg border border-[#E4E0F5] hover:border-[#5B21F5] text-[11px] font-bold text-[#5B21F5] hover:bg-[#F5F3FF] transition-all cursor-pointer flex items-center gap-1"
+                                title="Edit address"
+                              >
+                                <span>✏️</span>
+                                <span>Edit</span>
+                              </button>
+                              {!isDef && addr.id && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleSetDefaultAddress(addr.id!)}
+                                  className="px-2.5 py-1.5 rounded-lg border border-[#E4E0F5] hover:border-[#5B21F5] text-[11px] font-bold text-[#7C6FA0] hover:text-[#5B21F5] hover:bg-[#F5F3FF] transition-all cursor-pointer"
+                                >
+                                  Set as Default
+                                </button>
+                              )}
+                              {addr.id && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteAddress(addr.id!)}
+                                  className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 text-xs transition-colors cursor-pointer"
+                                  title="Delete address"
+                                >
+                                  🗑️
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
                   )}
-
-                  {/* List of Saved Addresses */}
-                  <div className="space-y-2.5">
-                    {savedAddresses.map((addr) => (
-                      <div
-                        key={addr.id}
-                        className={`p-4 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                          addr.isDefault
-                            ? "border-[#5B21F5] bg-[#FAF9FF]"
-                            : "border-[#E4E0F5] bg-white"
-                        }`}
-                      >
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#EDE9FE] text-[#5B21F5]">
-                              {addr.tag === "Home" ? "🏠 Home" : addr.tag === "Work" ? "💼 Work" : "📍 Other"}
-                            </span>
-                            {addr.isDefault && (
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
-                                Default Delivery Address
-                              </span>
-                            )}
-                          </div>
-                          <div className="text-xs sm:text-sm font-medium text-[#1A1A2E]">
-                            {addr.address}
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-2 self-end sm:self-center flex-shrink-0">
-                          {!addr.isDefault && (
-                            <button
-                              type="button"
-                              onClick={() => handleSetDefaultAddress(addr.id)}
-                              className="px-3 py-1.5 rounded-lg border border-[#E4E0F5] hover:border-[#5B21F5] text-[11px] font-bold text-[#5B21F5] transition-all cursor-pointer"
-                            >
-                              Set as Default
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteAddress(addr.id)}
-                            className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 text-xs transition-colors cursor-pointer"
-                            title="Delete address"
-                          >
-                            🗑️
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
                 </div>
               )}
 
@@ -1815,78 +1867,67 @@ export default function AccountPages({
 
               {/* 9. BECOME A SELLER */}
               {activeSection === "seller" && (
-                <div className="space-y-4 max-w-lg">
-                  <div className="p-4 rounded-2xl bg-[#EDE9FE] border border-[#5B21F5]/30 flex items-center gap-3">
-                    <span className="text-2xl">🏪</span>
-                    <div>
-                      <div className="font-bold text-sm text-[#1A1A2E]">
-                        Apni Dukan Ko Online Layein
+                <div className="space-y-4 max-w-xl">
+                  <div className="p-6 rounded-2xl bg-gradient-to-b from-[#F0FDF4] to-white border border-[#16A34A]/25 shadow-sm">
+                    <div className="flex items-start gap-3.5">
+                      <div className="w-12 h-12 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center font-bold text-lg shrink-0 border border-[#16A34A]/20">
+                        🏪
                       </div>
-                      <div className="text-xs text-[#5B21F5] font-medium">
-                        0% Commission on first 100 orders · 24 Hour Activation
+                      <div>
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] text-[11px] font-bold mb-1">
+                          Official Seller Partner
+                        </div>
+                        <div className="font-display font-bold text-lg sm:text-xl text-[#0F172A]">
+                          Apni Dukaan Ko MohallaShop Par Online Layen
+                        </div>
+                        <p className="text-xs text-[#475569] font-medium mt-1 leading-relaxed">
+                          Apne local customers tak apne products pahunchayein, orders manage karein aur apni dukaan ko digitally grow karein.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                      <div className="p-3 rounded-xl bg-white border border-[#E2E8F0] font-medium text-[#334155] flex items-center gap-2">
+                        <span className="text-[#16A34A] font-bold">✓</span>
+                        <span>Reach Local Neighborhood Customers</span>
+                      </div>
+                      <div className="p-3 rounded-xl bg-white border border-[#E2E8F0] font-medium text-[#334155] flex items-center gap-2">
+                        <span className="text-[#16A34A] font-bold">✓</span>
+                        <span>Daily Direct Bank Settlements</span>
+                      </div>
+                      <div className="p-3 rounded-xl bg-white border border-[#E2E8F0] font-medium text-[#334155] flex items-center gap-2">
+                        <span className="text-[#16A34A] font-bold">✓</span>
+                        <span>Real-time Stock & Price Control</span>
+                      </div>
+                      <div className="p-3 rounded-xl bg-white border border-[#E2E8F0] font-medium text-[#334155] flex items-center gap-2">
+                        <span className="text-[#16A34A] font-bold">✓</span>
+                        <span>9-Step Simple Guided Registration</span>
+                      </div>
+                    </div>
+
+                    <div className="mt-6 space-y-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (onNavigateToSeller) {
+                            onNavigateToSeller();
+                          } else {
+                            window.location.pathname = "/seller";
+                          }
+                        }}
+                        className="w-full py-3.5 px-5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-sm shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-[0.99]"
+                      >
+                        <span>Open "Become a Seller" Information Page →</span>
+                      </button>
+
+                      <div className="flex flex-col sm:flex-row items-center justify-between text-xs text-[#64748B] pt-1 gap-1">
+                        <span>Already registered? Sign in with mobile OTP</span>
+                        <a href="tel:+919826012345" className="text-[#16A34A] font-bold hover:underline">
+                          Morena Helpline: 98260 12345
+                        </a>
                       </div>
                     </div>
                   </div>
-
-                  {notice.includes("Dukan") ? (
-                    <div className="p-6 text-center bg-[#DCFCE7] border border-[#16A34A]/30 rounded-2xl">
-                      <div className="text-4xl mb-2">🎉</div>
-                      <h3 className="font-display font-bold text-lg text-[#166534]">
-                        Application Successfully Submitted!
-                      </h3>
-                      <p className="text-xs text-[#166534] mt-1 max-w-sm mx-auto">
-                        Hamare local onboarding partner 24 ghante ke andar aapse dukan par sampark karenge.
-                      </p>
-                    </div>
-                  ) : (
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        setNotice("Dukan registration submitted successfully!");
-                      }}
-                      className="space-y-3"
-                    >
-                      <div>
-                        <label className="text-xs font-bold text-[#1A1A2E] block mb-1">
-                          Dukan Ka Naam (Shop Name) *
-                        </label>
-                        <input
-                          required
-                          placeholder="e.g. Ramesh Kirana & General Store"
-                          className="w-full px-3 py-2.5 rounded-xl border border-[#E4E0F5] text-sm focus:outline-none focus:border-[#5B21F5]"
-                        />
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                          <label className="text-xs font-bold text-[#1A1A2E] block mb-1">
-                            Owner Name *
-                          </label>
-                          <input
-                            required
-                            placeholder="Your full name"
-                            className="w-full px-3 py-2.5 rounded-xl border border-[#E4E0F5] text-sm focus:outline-none focus:border-[#5B21F5]"
-                          />
-                        </div>
-                        <div>
-                          <label className="text-xs font-bold text-[#1A1A2E] block mb-1">
-                            Mobile Number *
-                          </label>
-                          <input
-                            required
-                            type="tel"
-                            placeholder="10-digit mobile"
-                            className="w-full px-3 py-2.5 rounded-xl border border-[#E4E0F5] text-sm focus:outline-none focus:border-[#5B21F5]"
-                          />
-                        </div>
-                      </div>
-                      <button
-                        type="submit"
-                        className="w-full py-3 rounded-xl bg-[#5B21F5] text-white font-bold text-sm hover:bg-[#4A17D4] transition-all cursor-pointer shadow-md"
-                      >
-                        Submit Dukan Registration →
-                      </button>
-                    </form>
-                  )}
                 </div>
               )}
 
@@ -1980,6 +2021,17 @@ export default function AccountPages({
           </div>
         </div>
       )}
+      {/* Add / Edit Address Modal (Leaflet Map + High Accuracy GPS + Detailed Form) */}
+      <AddAddressModal
+        isOpen={isAddModalOpen}
+        onClose={() => {
+          setIsAddModalOpen(false);
+          setEditingAddr(null);
+        }}
+        user={user}
+        editingAddress={editingAddr}
+        onSaveAddress={handleSaveAddress}
+      />
     </div>
   );
 }

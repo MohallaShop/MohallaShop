@@ -51,6 +51,8 @@ async function fetchWithTimeout(url: string, options: RequestInit = {}, timeoutM
   }
 }
 
+import { mergeCartItems } from "./cartUtils";
+
 // ─── CART API ──────────────────────────────────────────────────────────────────
 export async function apiFetchCart(userId?: string | number | null): Promise<CartItem[]> {
   try {
@@ -60,7 +62,7 @@ export async function apiFetchCart(userId?: string | number | null): Promise<Car
     const res = await fetchWithTimeout(`${API_BASE}/cart?sessionId=${sid}${uParam}`, { headers });
     if (!res.ok) throw new Error("Failed to fetch cart");
     const data = await res.json();
-    return (data.cart || []).map((item: any) => ({
+    const rawItems: CartItem[] = (data.cart || []).map((item: any) => ({
       name: item.name,
       price: Number(item.price) || 0,
       qty: Math.max(1, Number(item.qty) || 1),
@@ -71,11 +73,12 @@ export async function apiFetchCart(userId?: string | number | null): Promise<Car
       unit: item.unit || item.weight || undefined,
       weight: item.weight || item.unit || undefined,
     }));
+    return mergeCartItems(rawItems);
   } catch (err) {
     console.warn("apiFetchCart offline or error:", err);
     try {
       const stored = localStorage.getItem("mohallamart.cart");
-      return stored ? JSON.parse(stored) : [];
+      return stored ? mergeCartItems(JSON.parse(stored)) : [];
     } catch {
       return [];
     }
@@ -108,7 +111,7 @@ export async function apiAddToCart(
     });
     if (!res.ok) throw new Error("Failed to add to cart");
     const data = await res.json();
-    return (data.cart || []).map((i: any) => ({
+    const rawItems: CartItem[] = (data.cart || []).map((i: any) => ({
       name: i.name,
       price: Number(i.price) || 0,
       qty: Math.max(1, Number(i.qty) || 1),
@@ -119,6 +122,7 @@ export async function apiAddToCart(
       unit: i.unit || i.weight || item.unit || item.weight || undefined,
       weight: i.weight || i.unit || item.weight || item.unit || undefined,
     }));
+    return mergeCartItems(rawItems);
   } catch (err) {
     console.warn("apiAddToCart fallback:", err);
     return [];

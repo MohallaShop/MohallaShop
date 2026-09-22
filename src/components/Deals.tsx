@@ -146,7 +146,7 @@ export default function Deals({
       {/* RESPONSIVE HORIZONTAL SCROLL CAROUSEL */}
       <div
         ref={dealsScrollRef}
-        className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pb-2 -mx-1 px-1 scroll-smooth"
+        className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2.5 -mt-2 pb-2.5 -mx-1 px-1 scroll-smooth"
         style={{ scrollbarWidth: "none" }}
       >
         {deals.map((deal, idx) => {

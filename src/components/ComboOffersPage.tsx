@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import BackButton from "./BackButton";
 import type { CartItem } from "@/types";
 import {
   COMBO_PRODUCTS,
@@ -76,6 +77,7 @@ export default function ComboOffersPage({
       {/* ─── 1. TOP BAR (Without duplicate cart button) ─── */}
       <div className="flex items-center justify-between gap-3 mb-2.5 sm:mb-3 bg-white/90 backdrop-blur-md rounded-2xl p-2.5 sm:p-3 border border-[#E8DFFF] shadow-xs">
         <div className="flex items-center gap-2.5 min-w-0">
+          <BackButton onClick={_onBack} />
           <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#EDE9FE] to-[#F5F3FF] border border-[#DDD6FE] text-[#6C2BD9] flex items-center justify-center text-base sm:text-lg flex-shrink-0 shadow-2xs">
             🧺
           </div>
@@ -120,7 +122,7 @@ export default function ComboOffersPage({
 
         {/* Categories Bar */}
         <div
-          className="flex gap-1.5 sm:gap-2 overflow-x-auto pb-1 -mx-0.5 px-0.5 scroll-smooth"
+          className="flex gap-1.5 sm:gap-2 overflow-x-auto pt-1.5 -mt-1 pb-2 -mx-0.5 px-0.5 scroll-smooth"
           style={{ scrollbarWidth: "none" }}
         >
           {COMBO_CATEGORIES.map((cat) => {
@@ -205,7 +207,7 @@ export default function ComboOffersPage({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-3 sm:gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-3 sm:gap-4 pt-1.5 -mt-1 pb-2">
           {filteredCombos.map((combo) => {
             const qty = getComboQty(combo.name);
             const isFav = wishlist.includes(combo.id);

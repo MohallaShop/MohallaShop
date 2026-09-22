@@ -167,6 +167,60 @@ database.exec(`
     description TEXT,
     timestamp TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
+
+  CREATE TABLE IF NOT EXISTS sellers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    mobile TEXT NOT NULL UNIQUE,
+    email TEXT,
+    full_name TEXT,
+    store_name TEXT,
+    category TEXT DEFAULT 'Grocery',
+    description TEXT,
+    address TEXT,
+    city TEXT DEFAULT 'Morena',
+    state TEXT DEFAULT 'Madhya Pradesh',
+    pincode TEXT DEFAULT '476001',
+    lat REAL DEFAULT 26.4952,
+    lng REAL DEFAULT 77.9935,
+    status TEXT DEFAULT 'draft',
+    step_progress INTEGER DEFAULT 1,
+    rejection_reason TEXT,
+    bank_name TEXT,
+    account_number TEXT,
+    ifsc_code TEXT,
+    account_holder TEXT,
+    upi_id TEXT,
+    gstin TEXT,
+    pan_number TEXT,
+    fssai_number TEXT,
+    open_time TEXT DEFAULT '08:00 AM',
+    close_time TEXT DEFAULT '10:00 PM',
+    is_open INTEGER DEFAULT 1,
+    auto_accept INTEGER DEFAULT 1,
+    delivery_radius_km REAL DEFAULT 5.0,
+    min_order_amount INTEGER DEFAULT 99,
+    shop_id INTEGER REFERENCES shops(id),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE TABLE IF NOT EXISTS seller_documents (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    seller_id INTEGER NOT NULL REFERENCES sellers(id) ON DELETE CASCADE,
+    doc_type TEXT NOT NULL,
+    file_name TEXT NOT NULL,
+    file_url TEXT NOT NULL,
+    status TEXT DEFAULT 'pending',
+    uploaded_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE TABLE IF NOT EXISTS seller_otps (
+    mobile TEXT PRIMARY KEY,
+    otp TEXT NOT NULL,
+    expires_at INTEGER NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
 `);
 
 // Safe migrations to add missing columns to existing tables if needed
@@ -335,6 +389,28 @@ if (shopCount === 0) {
   }
 }
 
+// Ensure default seller exists (Ramesh Kirana Store)
+try {
+  database.prepare(`
+    INSERT OR IGNORE INTO sellers (
+      id, mobile, email, full_name, store_name, category, description,
+      address, city, state, pincode, lat, lng, status, step_progress,
+      bank_name, account_number, ifsc_code, account_holder, upi_id,
+      gstin, pan_number, fssai_number, open_time, close_time, is_open,
+      delivery_radius_km, min_order_amount, shop_id
+    ) VALUES (
+      1, '9826011223', 'ramesh.kirana@mohallamart.com', 'Ramesh Sharma', 'Ramesh Kirana Store', 'Grocery',
+      'Fresh grocery and daily essentials with instant 15-minute doorstep delivery in Civil Lines, Morena.',
+      'Shop 4, Civil Lines Main Road', 'Morena', 'Madhya Pradesh', '476001', 26.4952, 77.9935, 'approved', 9,
+      'State Bank of India', '38920192847', 'SBIN0001234', 'Ramesh Sharma', 'rameshkirana@sbi',
+      '23AAAPL1234M1Z2', 'ABCDE1234F', '10019022001234', '07:30 AM', '10:30 PM', 1,
+      5.0, 99, 1
+    )
+  `).run();
+} catch (err) {
+  console.warn("Seller init:", err.message);
+}
+
 const summary = database
   .prepare(
     `
@@ -343,7 +419,8 @@ const summary = database
          (SELECT COUNT(*) FROM shops) AS shops,
          (SELECT COUNT(*) FROM products) AS products,
          (SELECT COUNT(*) FROM cart_items) AS cart_items,
-         (SELECT COUNT(*) FROM orders) AS orders
+         (SELECT COUNT(*) FROM orders) AS orders,
+         (SELECT COUNT(*) FROM sellers) AS sellers
 `,
   )
   .get();

@@ -26,6 +26,7 @@ export type View =
   | "combo-offers"
   | "categories"
   | "products"
+  | "seller"
   | "not-found";
 
 export type AccountSection =

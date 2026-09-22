@@ -3,6 +3,7 @@ import type { CartItem, Shop } from "@/types";
 import { ALL_SEARCH_PRODUCTS, DEALS_DATA, SHOPS } from "@/data/mockData";
 import { getProductTheme } from "@/lib/productThemes";
 import CartIcon from "./CartIcon";
+import BackButton from "./BackButton";
 
 type ProductListingPageProps = {
   title?: string;
@@ -260,6 +261,7 @@ export default function ProductListingPage({
       {/* ─── 1. HEADER ROW ─── */}
       <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4 bg-white/80 backdrop-blur-md rounded-2xl p-2.5 sm:p-3 border border-[#E8DFFF] shadow-xs">
         <div className="flex items-center gap-2.5">
+          <BackButton onClick={onBack} />
           <div>
             <h1 className="font-display font-black text-[12px] sm:text-[13.5px] md:text-base text-[#171329] leading-tight flex items-center gap-1.5">
               <span>{title}</span>
@@ -358,7 +360,7 @@ export default function ProductListingPage({
 
       {/* ─── 3. CATEGORY PILL FILTER BAR ─── */}
       <div
-        className="flex gap-1.5 overflow-x-auto pb-2 -mx-1 px-1 mb-3 scroll-smooth"
+        className="flex gap-1.5 overflow-x-auto pt-1.5 -mt-1 pb-2 -mx-1 px-1 mb-3 scroll-smooth"
         style={{ scrollbarWidth: "none" }}
       >
         {CATEGORY_FILTERS.map((cat) => {
@@ -403,7 +405,7 @@ export default function ProductListingPage({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-3 md:gap-3.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-3 md:gap-3.5 pt-1.5 -mt-1 pb-2">
           {filteredProducts.map((p, idx) => {
             const qty = getQty(p.name);
             const isFav = wishlist.includes(p.name);

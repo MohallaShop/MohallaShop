@@ -1,0 +1,1365 @@
+import React, { useState } from "react";
+import {
+  IconArrowLeft,
+  IconArrowRight,
+  IconClose,
+  IconMenu,
+  IconStore,
+  IconPackage,
+  IconCategories,
+  IconInventory,
+  IconOrders,
+  IconUsers,
+  IconOffers,
+  IconEarnings,
+  IconAnalytics,
+  IconDocuments,
+  IconBell,
+  IconSettings,
+  IconHelpCircle,
+  IconPhone,
+  IconMail,
+  IconMapPin,
+  IconShieldCheck,
+  IconCheckCircle2,
+  IconClock,
+  IconTrendingUp,
+  IconPercent,
+  IconBuilding,
+  IconUserCheck,
+  IconCheck,
+  IconChevronDown,
+} from "./SellerIcons";
+
+interface SellerIntroPageProps {
+  onStartRegistration: () => void;
+  onLogin: () => void;
+  onCheckStatus: () => void;
+  onBackToStore: () => void;
+}
+
+export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
+  onStartRegistration,
+  onLogin,
+  onCheckStatus,
+  onBackToStore,
+}) => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+
+  const toggleFaq = (index: number) => {
+    setOpenFaqIndex(openFaqIndex === index ? null : index);
+  };
+
+  const scrollToSection = (id: string) => {
+    setMobileMenuOpen(false);
+    const element = document.getElementById(id);
+    if (element) {
+      const headerOffset = 80;
+      const elementPosition = element.getBoundingClientRect().top;
+      const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: "smooth",
+      });
+    }
+  };
+
+  const navLinks = [
+    { label: "How It Works", id: "how-it-works" },
+    { label: "Benefits", id: "benefits" },
+    { label: "Eligibility", id: "eligibility" },
+    { label: "Documents", id: "documents" },
+    { label: "Registration Steps", id: "registration-steps" },
+    { label: "What You Can Manage", id: "features" },
+    { label: "FAQs", id: "faqs" },
+  ];
+
+  const quickBenefits = [
+    {
+      icon: <IconUsers className="w-5 h-5" size={20} />,
+      title: "Reach Local Customers",
+      desc: "Apni dukaan ko MohallaShop ke local customer network tak le jayein aur reach badhayein.",
+    },
+    {
+      icon: <IconStore className="w-5 h-5" size={20} />,
+      title: "Digital Store",
+      desc: "Apne products, prices aur store information ko ek dedicated portal par asani se manage karein.",
+    },
+    {
+      icon: <IconOrders className="w-5 h-5" size={20} />,
+      title: "Easy Order Management",
+      desc: "New orders turant dekhein, prepare karein aur unka processing status step-by-step manage karein.",
+    },
+    {
+      icon: <IconEarnings className="w-5 h-5" size={20} />,
+      title: "Sales & Earnings Overview",
+      desc: "Apni daily sales, total orders aur net earnings ka clear, transparent breakdown dekhein.",
+    },
+  ];
+
+  const whySellFeatures = [
+    {
+      icon: <IconStore className="w-5 h-5" size={20} />,
+      title: "Online Store Presence",
+      points: [
+        "Apni dukaan ko digital storefront dein jahan local grahak products browse kar sakein.",
+        "Store timings, contact details aur shop profile khud customize karein.",
+      ],
+    },
+    {
+      icon: <IconUsers className="w-5 h-5" size={20} />,
+      title: "Local Customer Reach",
+      points: [
+        "Nearby aur neighborhood customers ko aapke products online discover karne ka mauka.",
+        "Local customer base ke sath permanent digital relationship banayein.",
+      ],
+    },
+    {
+      icon: <IconPackage className="w-5 h-5" size={20} />,
+      title: "Easy Product Management",
+      points: [
+        "Products add karein, images aur description upload karein.",
+        "Selling price, MRP aur discount rates real-time mein update karein.",
+      ],
+    },
+    {
+      icon: <IconInventory className="w-5 h-5" size={20} />,
+      title: "Inventory Management",
+      points: [
+        "Stock quantity real-time mein update aur track karein.",
+        "Low-stock aur out-of-stock items ka timely alert payein taaki bikri na ruke.",
+      ],
+    },
+    {
+      icon: <IconOrders className="w-5 h-5" size={20} />,
+      title: "Order Management",
+      points: [
+        "Naye orders aane par sound alert aur status notifications payein.",
+        "Order accept karein, items prepare karein aur fulfillment mark karein.",
+      ],
+    },
+    {
+      icon: <IconEarnings className="w-5 h-5" size={20} />,
+      title: "Sales & Earnings",
+      points: [
+        "Rozana ki total sales aur pending settlements ka live overview dekhein.",
+        "Transparent payment history aur payout tracking system.",
+      ],
+    },
+  ];
+
+  const eligibleCategories = [
+    "Local retail shop owners",
+    "Kirana / General stores",
+    "Grocery & Daily essentials stores",
+    "Stationery & Book shops",
+    "Household & Cleaning product stores",
+    "Beauty & Personal care stores",
+    "Electronics & Mobile accessories shops",
+    "Clothing & Fashion stores",
+    "Bakery & Packaged food sellers",
+    "Other eligible neighborhood businesses",
+  ];
+
+  const basicRequirements = [
+    "Active Indian mobile number for OTP verification",
+    "Valid identity information (Aadhaar / PAN)",
+    "Registered shop / trade name & business category",
+    "Physical shop address in service area (Morena)",
+    "Accurate shop location on map coordinates",
+    "Category-specific information & business details",
+    "Required business verification documents",
+    "Valid bank account / UPI details for seller payouts",
+    "Accurate product catalog & transparent pricing",
+  ];
+
+  const registrationSteps = [
+    {
+      step: "01",
+      title: "Create Seller Account",
+      desc: "Mobile number enter karein aur 6-digit OTP verify karein.",
+      fields: ["Mobile Number", "OTP Verification"],
+    },
+    {
+      step: "02",
+      title: "Business / Shop Details",
+      desc: "Apni dukaan ka official naam, category aur details dein.",
+      fields: ["Shop Legal Name", "Display Name", "Business Category", "Shop Type"],
+    },
+    {
+      step: "03",
+      title: "Owner Details",
+      desc: "Shop owner ka naam, email aur contact information provide karein.",
+      fields: ["Owner Full Name", "Primary Phone", "Alternate Phone", "Email Address"],
+    },
+    {
+      step: "04",
+      title: "Shop Address & Location",
+      desc: "Complete physical address aur accurate map pin set karein.",
+      fields: ["Shop Number/Street", "Area/Mohalla", "Pincode", "City & State", "Map Coordinates"],
+    },
+    {
+      step: "05",
+      title: "Documents",
+      desc: "Identity aur business verification ke liye zaroori documents upload karein.",
+      fields: ["PAN Card", "Aadhaar Card", "Shop Photo", "Trade/Registration (if applicable)"],
+    },
+    {
+      step: "06",
+      title: "Bank / Payout Details",
+      desc: "Sales payouts receive karne ke liye valid bank account ya UPI details dein.",
+      fields: ["Account Holder Name", "Bank Account Number", "IFSC Code", "Bank Name / UPI ID"],
+    },
+    {
+      step: "07",
+      title: "Store Setup",
+      desc: "Dukaan ki operating timings, weekly off aur profile configure karein.",
+      fields: ["Opening & Closing Time", "Weekly Off Day", "Minimum Order Value", "Store Bio"],
+    },
+    {
+      step: "08",
+      title: "Review & Submit",
+      desc: "Sabhi bhari hui details dhyan se check karein aur application submit karein.",
+      fields: ["Application Summary", "Terms & Conditions Agreement", "Submit Application"],
+    },
+    {
+      step: "09",
+      title: "Verification & Activation",
+      desc: "Application review ke baad seller dashboard activate ho jayega.",
+      fields: ["Status Tracking", "Document Verification", "Approval & Store Live"],
+    },
+  ];
+
+  const appStatuses = [
+    { name: "Draft", desc: "Application form in progress", color: "bg-slate-100 text-slate-700 border-slate-300" },
+    { name: "Submitted", desc: "Form successfully submitted", color: "bg-blue-50 text-blue-700 border-blue-200" },
+    { name: "Under Review", desc: "Verification team reviewing details", color: "bg-amber-50 text-amber-700 border-amber-200" },
+    { name: "Documents Required", desc: "Additional document upload needed", color: "bg-purple-50 text-purple-700 border-purple-200" },
+    { name: "Changes Requested", desc: "Corrections needed in details", color: "bg-orange-50 text-orange-700 border-orange-200" },
+    { name: "Approved", desc: "Store approved & dashboard live", color: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+    { name: "Rejected", desc: "Application did not meet criteria", color: "bg-red-50 text-red-700 border-red-200" },
+    { name: "Suspended", desc: "Store temporarily on hold", color: "bg-gray-100 text-gray-700 border-gray-300" },
+  ];
+
+  const postApprovalJourney = [
+    { step: "1", title: "Seller Dashboard Access", desc: "Apne verified mobile number se login karke full seller dashboard access karein." },
+    { step: "2", title: "Store Profile Complete", desc: "Shop display banner, profile photo aur description review karke finalize karein." },
+    { step: "3", title: "Products Add Karein", desc: "Apni dukan ke items catalog mein add karein images, MRP aur selling price ke sath." },
+    { step: "4", title: "Inventory Set Karein", desc: "Har product ki available stock quantity set karein taaki out-of-stock na ho." },
+    { step: "5", title: "Products Publish Karein", desc: "Items ko 'Published' mark karein taaki neighborhood customers unhe dekh sakein." },
+    { step: "6", title: "Orders Receive & Manage", desc: "Grahakon ke new orders receive karein, pack karein aur status update karein." },
+    { step: "7", title: "Sales & Earnings Track", desc: "Daily orders, payout balance aur bank settlement report monitor karein." },
+  ];
+
+  const manageFeatures = [
+    { icon: <IconPackage className="w-5 h-5" size={20} />, title: "Products", desc: "Products add, edit, price update aur availability manage karein." },
+    { icon: <IconInventory className="w-5 h-5" size={20} />, title: "Inventory", desc: "Stock quantities track karein aur low-stock alerts payein." },
+    { icon: <IconOrders className="w-5 h-5" size={20} />, title: "Orders", desc: "Live incoming orders accept karein, pack karein aur update karein." },
+    { icon: <IconUsers className="w-5 h-5" size={20} />, title: "Customers", desc: "Repeat buyers aur customer purchase order history dekhein." },
+    { icon: <IconOffers className="w-5 h-5" size={20} />, title: "Offers", desc: "Promotional discounts aur discount coupons create karein." },
+    { icon: <IconEarnings className="w-5 h-5" size={20} />, title: "Earnings", desc: "Payout details, settled sales aur bank transactions track karein." },
+    { icon: <IconStore className="w-5 h-5" size={20} />, title: "Store Profile", desc: "Shop timings, store banner, status aur bio update karein." },
+    { icon: <IconAnalytics className="w-5 h-5" size={20} />, title: "Analytics", desc: "Weekly & monthly sales trends aur top selling items analyze karein." },
+    { icon: <IconDocuments className="w-5 h-5" size={20} />, title: "Documents", desc: "Submitted identity aur business verification documents manage karein." },
+    { icon: <IconBell className="w-5 h-5" size={20} />, title: "Notifications", desc: "New orders, inventory alerts aur system notices real-time payein." },
+    { icon: <IconSettings className="w-5 h-5" size={20} />, title: "Settings", desc: "Store preferences, security options aur account controls." },
+  ];
+
+  const faqs = [
+    {
+      q: "MohallaShop par seller kaun ban sakta hai?",
+      a: "Koi bhi local shopkeeper, retail business owner ya merchant jo Morena aur aas-paas ke areas mein physical store chalate hain, MohallaShop par seller ban sakte hain. Kirana, grocery, stationery, household, cosmetics, electronics, apparel aur food items ke dukandar apply kar sakte hain.",
+    },
+    {
+      q: "Seller registration ke liye kya documents chahiye?",
+      a: "Basic documents mein Identity Proof (Aadhaar Card, PAN Card), Shop details, aur Bank account / UPI details zaroori hote hain. Aapke business category aur scale ke anusaar Trade License, GST certificate ya FSSAI license (food items ke liye) ki zaroorat pad sakti hai.",
+    },
+    {
+      q: "Kya registration ke liye shop hona zaroori hai?",
+      a: "Haan, MohallaShop neighborhood local business ecosystem par focus karta hai. Aapke paas ek physical shop ya identifiable operational business setup hona chahiye jahan se products dispatch ya handover kiye ja sakein.",
+    },
+    {
+      q: "Kya mobile number verify karna hoga?",
+      a: "Haan, registration ke samay aur har baar login karte samay aapke registered mobile number par ek 6-digit OTP aayega jise verify karna anivarya hai. Isse aapka account surakshit rehta hai.",
+    },
+    {
+      q: "Seller verification kaise hoti hai?",
+      a: "Aapke application submit karne ke baad, hamari local operations team aapke documents aur shop details verify karti hai. Zaroorat padne par team aapki shop location verify karne ke liye contact karti hai. Verification complete hote hi account activate ho jata hai.",
+    },
+    {
+      q: "Registration complete hone ke baad kya hoga?",
+      a: "Registration submit hone par aapko ek Application ID milti hai (jaise MS-2026-XXXX). Verification approval ke baad aap seller dashboard mein login kar sakte hain, apne products add kar sakte hain, stock set kar sakte hain aur dukan live kar sakte hain.",
+    },
+    {
+      q: "Main apne products kaise add karunga?",
+      a: "Seller portal ke 'Products Catalog' section se aap naye products add kar sakte hain. Product ka title, category, brand, MRP, selling price, unit/pack size aur photo add karke instantly publish kiya ja sakta hai.",
+    },
+    {
+      q: "Main stock kaise update karunga?",
+      a: "Seller portal ke 'Inventory' section mein aap har product ka available stock realtime dekh sakte hain. Quick buttons (+1, +5, +10) se ya edit modal mein manual audit reason select karke stock quantity update ki ja sakti hai.",
+    },
+    {
+      q: "Main orders kahan manage karunga?",
+      a: "Aapke seller dashboard ke 'Orders' tab mein sabhi new orders real-time audio alert ke sath show hote hain. Wahan se aap order accept kar sakte hain, prepare mark kar sakte hain aur ready kar sakte hain.",
+    },
+    {
+      q: "Seller earnings kahan dekh sakta hoon?",
+      a: "Seller portal ke 'Earnings' aur 'Dashboard' section mein aapki today's sales, total orders, completed payouts aur pending balance ka transparent record hamesha available rehta hai.",
+    },
+    {
+      q: "Agar documents reject ho jayein to kya hoga?",
+      a: "Agar koi document unclear ya invalid paya jata hai, to application status 'Changes Requested' ya 'Documents Required' ho jata hai. Aap portal mein login karke bataye gaye feedback ke according naye clear documents re-upload kar sakte hain.",
+    },
+    {
+      q: "Kya registration details baad mein update kar sakte hain?",
+      a: "Haan, account approve hone ke baad aap store timings, store description, bank details, aur product catalog ko seller portal ke 'Settings' aur 'My Store' sections se anytime update kar sakte hain.",
+    },
+    {
+      q: "Applicable fees/commission kahan dekhenge?",
+      a: "Applicable fees aur seller terms aapki business category aur current merchant policies ke according apply hoti hain. Registration ke relevant stage par aur seller agreement mein applicable terms clearly disclose kiye jate hain.",
+    },
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] font-sans antialiased selection:bg-[#DCFCE7] selection:text-[#15803D]">
+      {/* ─── 2. PAGE HEADER ─── */}
+      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] shadow-2xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-3">
+          {/* Desktop Left / Mobile Left */}
+          <div className="flex items-center gap-2 sm:gap-3.5 min-w-0">
+            <button
+              type="button"
+              onClick={onBackToStore}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] hover:bg-[#F1F5F9] text-xs font-medium text-[#475569] transition-colors cursor-pointer shrink-0"
+              title="Return to MohallaShop Customer Store"
+            >
+              <IconArrowLeft className="w-3.5 h-3.5" size={14} />
+              <span className="hidden sm:inline">Store Home</span>
+            </button>
+
+            <div className="h-5 w-px bg-[#E2E8F0] hidden sm:block" />
+
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center shrink-0 shadow-2xs border border-[#16A34A]/20">
+                <IconStore className="w-4 h-4 sm:w-5 sm:h-5" size={18} />
+              </div>
+              <div className="flex flex-col">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-extrabold text-base sm:text-lg text-[#0F172A] tracking-tight leading-none">
+                    MohallaShop
+                  </span>
+                  <span className="text-[11px] font-bold text-[#15803D] bg-[#DCFCE7] px-2 py-0.5 rounded-md border border-[#16A34A]/20">
+                    Seller Partner
+                  </span>
+                </div>
+                <span className="text-[10px] text-[#64748B] hidden sm:block font-medium">
+                  Local Merchant Onboarding Hub
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Desktop Center Links */}
+          <nav className="hidden xl:flex items-center gap-6 text-xs font-semibold text-[#475569]">
+            {navLinks.slice(0, 5).map((link) => (
+              <button
+                key={link.id}
+                type="button"
+                onClick={() => scrollToSection(link.id)}
+                className="hover:text-[#16A34A] transition-colors cursor-pointer py-1"
+              >
+                {link.label}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => scrollToSection("faqs")}
+              className="hover:text-[#16A34A] transition-colors cursor-pointer py-1"
+            >
+              FAQs
+            </button>
+          </nav>
+
+          {/* Desktop Right CTAs */}
+          <div className="hidden sm:flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={onCheckStatus}
+              className="text-xs font-semibold text-[#475569] hover:text-[#0F172A] px-3 py-2 rounded-lg hover:bg-[#F1F5F9] transition-colors cursor-pointer"
+            >
+              Check Status
+            </button>
+
+            <button
+              type="button"
+              onClick={onLogin}
+              className="px-3.5 py-2 rounded-xl border border-[#CBD5E1] hover:bg-[#F8FAFC] text-xs font-semibold text-[#334155] transition-colors cursor-pointer shadow-2xs"
+            >
+              Sign In
+            </button>
+
+            <button
+              type="button"
+              onClick={onStartRegistration}
+              className="px-4 py-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold transition-all cursor-pointer shadow-xs flex items-center gap-1.5"
+            >
+              <span>Start Selling</span>
+              <IconArrowRight className="w-3.5 h-3.5" size={14} />
+            </button>
+          </div>
+
+          {/* Mobile Right Controls: Sign In + Hamburger */}
+          <div className="flex sm:hidden items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onLogin}
+              className="px-2.5 py-1.5 rounded-lg border border-[#CBD5E1] text-xs font-semibold text-[#334155] bg-white cursor-pointer"
+            >
+              Sign In
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="p-2 rounded-lg border border-[#E2E8F0] hover:bg-[#F1F5F9] text-[#0F172A] cursor-pointer"
+              aria-label="Toggle navigation menu"
+            >
+              {mobileMenuOpen ? (
+                <IconClose className="w-4 h-4" size={18} />
+              ) : (
+                <IconMenu className="w-4 h-4" size={18} />
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Navigation Drawer */}
+        {mobileMenuOpen && (
+          <div className="sm:hidden border-t border-[#E2E8F0] bg-white px-4 py-4 space-y-3 shadow-lg animate-in fade-in slide-in-from-top-2 duration-150">
+            <div className="grid grid-cols-1 gap-1 text-xs font-medium text-[#334155]">
+              {navLinks.map((link) => (
+                <button
+                  key={link.id}
+                  type="button"
+                  onClick={() => scrollToSection(link.id)}
+                  className="w-full text-left py-2 px-3 rounded-lg hover:bg-[#F1F5F9] transition-colors"
+                >
+                  {link.label}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onCheckStatus();
+                }}
+                className="w-full text-left py-2 px-3 rounded-lg hover:bg-[#F1F5F9] text-[#16A34A] font-semibold"
+              >
+                Track Existing Application Status
+              </button>
+            </div>
+
+            <div className="pt-3 border-t border-[#E2E8F0] flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onStartRegistration();
+                }}
+                className="w-full py-2.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold text-center flex items-center justify-center gap-1.5"
+              >
+                <span>Start Seller Registration</span>
+                <IconArrowRight className="w-3.5 h-3.5" size={14} />
+              </button>
+            </div>
+          </div>
+        )}
+      </header>
+
+      {/* ─── 3. HERO SECTION ─── */}
+      <section className="relative overflow-hidden bg-white border-b border-[#E2E8F0] py-10 sm:py-16 lg:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Left Content (7 cols on desktop) */}
+            <div className="lg:col-span-7 text-center lg:text-left">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F0FDF4] border border-[#16A34A]/25 text-[#15803D] text-xs font-semibold mb-5 shadow-2xs">
+                <span className="w-2 h-2 rounded-full bg-[#16A34A] animate-pulse" />
+                <span>Official Local Merchant Platform · Morena</span>
+              </div>
+
+              <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold text-[#0F172A] tracking-tight leading-tight sm:leading-tight">
+                Apni Dukaan Ko MohallaShop Par Online Layen
+              </h1>
+
+              <p className="mt-4 text-sm sm:text-base md:text-lg text-[#475569] leading-relaxed max-w-2xl mx-auto lg:mx-0">
+                Apne local customers tak apne products pahunchayein, orders manage karein aur apni dukaan ko digitally grow karein.
+              </p>
+
+              {/* Action Buttons */}
+              <div className="mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
+                <button
+                  type="button"
+                  onClick={onStartRegistration}
+                  className="w-full sm:w-auto min-w-[220px] px-6 py-3.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold text-sm transition-all cursor-pointer shadow-sm hover:shadow-md flex items-center justify-center gap-2 active:scale-[0.99]"
+                >
+                  <span>Start Seller Registration</span>
+                  <IconArrowRight className="w-4 h-4" size={16} />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onLogin}
+                  className="w-full sm:w-auto min-w-[190px] px-6 py-3.5 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[#CBD5E1] text-[#334155] font-semibold text-sm transition-colors cursor-pointer text-center"
+                >
+                  Already a Seller? Sign In
+                </button>
+              </div>
+
+              {/* Trust Indicators */}
+              <div className="mt-7 pt-6 border-t border-[#F1F5F9] flex flex-wrap items-center justify-center lg:justify-start gap-y-2 gap-x-6 text-xs text-[#64748B]">
+                <div className="flex items-center gap-1.5">
+                  <IconCheckCircle2 className="w-4 h-4 text-[#16A34A]" size={16} />
+                  <span>Real-Time Product Catalog</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <IconCheckCircle2 className="w-4 h-4 text-[#16A34A]" size={16} />
+                  <span>Dedicated Shopkeeper Dashboard</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <IconCheckCircle2 className="w-4 h-4 text-[#16A34A]" size={16} />
+                  <span>Local Morena Helpline</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Visual: Subtle, Professional Dashboard Card (5 cols) */}
+            <div className="lg:col-span-5">
+              <div className="p-4 sm:p-5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] shadow-sm">
+                <div className="flex items-center justify-between pb-3.5 border-b border-[#E2E8F0]">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-lg bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center font-bold text-xs">
+                      MS
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold text-[#0F172A]">Sharma General Store</div>
+                      <div className="text-[10px] text-[#64748B]">Station Road, Morena · Active</div>
+                    </div>
+                  </div>
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] text-[10px] font-bold">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" /> Store Open
+                  </span>
+                </div>
+
+                {/* Dashboard Mock KPI Grid */}
+                <div className="mt-3.5 grid grid-cols-2 gap-2.5">
+                  <div className="p-3 rounded-xl bg-white border border-[#E2E8F0]">
+                    <div className="text-[10px] text-[#64748B] font-medium">Today's Sales</div>
+                    <div className="text-base font-extrabold text-[#0F172A] mt-0.5">₹4,280</div>
+                    <div className="text-[10px] text-[#16A34A] font-semibold mt-0.5">8 orders received</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-white border border-[#E2E8F0]">
+                    <div className="text-[10px] text-[#64748B] font-medium">Active Products</div>
+                    <div className="text-base font-extrabold text-[#0F172A] mt-0.5">142 Items</div>
+                    <div className="text-[10px] text-[#3B82F6] font-semibold mt-0.5">Live in catalog</div>
+                  </div>
+                </div>
+
+                {/* Live Order Card Preview */}
+                <div className="mt-3 p-3 rounded-xl bg-white border border-[#E2E8F0]">
+                  <div className="flex items-center justify-between text-[11px] mb-2">
+                    <span className="font-bold text-[#0F172A]">Latest Order #MS-1049</span>
+                    <span className="text-[10px] font-semibold text-[#D97706] bg-[#FEF3C7] px-2 py-0.5 rounded">
+                      Preparing
+                    </span>
+                  </div>
+                  <div className="text-xs text-[#475569] space-y-0.5">
+                    <div>1x Aashirvaad Shudh Chakki Atta 5kg</div>
+                    <div>2x Fortune Sunlite Sunflower Oil 1L</div>
+                  </div>
+                  <div className="mt-2.5 pt-2 border-t border-[#F1F5F9] flex items-center justify-between text-[11px]">
+                    <span className="text-[#64748B]">Total: ₹640</span>
+                    <span className="font-semibold text-[#16A34A]">Ready for Pickup / Handover</span>
+                  </div>
+                </div>
+
+                <div className="mt-3 flex items-center justify-between text-[11px] text-[#64748B] px-1">
+                  <span>Seller Verification Status</span>
+                  <span className="font-bold text-[#16A34A] flex items-center gap-1">
+                    <IconShieldCheck className="w-3.5 h-3.5" size={14} /> Verified Merchant
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── 4. QUICK BENEFITS (Immediately below hero) ─── */}
+      <section className="py-10 sm:py-12 bg-[#F8FAFC] border-b border-[#E2E8F0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {quickBenefits.map((item, idx) => (
+              <div
+                key={idx}
+                className="p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs hover:border-[#16A34A]/30 transition-all flex flex-col justify-between"
+              >
+                <div>
+                  <div className="w-10 h-10 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center mb-3.5">
+                    {item.icon}
+                  </div>
+                  <h2 className="font-bold text-sm sm:text-base text-[#0F172A] tracking-tight">
+                    {item.title}
+                  </h2>
+                  <p className="text-xs text-[#64748B] mt-1.5 leading-relaxed">
+                    {item.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── 5. WHY SELL ON MOHALLASHOP? (6 Detailed Cards) ─── */}
+      <section id="benefits" className="py-12 sm:py-16 lg:py-20 bg-white border-b border-[#E2E8F0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
+            <span className="text-xs font-bold text-[#16A34A] uppercase tracking-wider">
+              Platform Advantages
+            </span>
+            <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight mt-1.5">
+              Why Sell on MohallaShop?
+            </h2>
+            <p className="text-xs sm:text-sm text-[#64748B] mt-2">
+              MohallaShop local dukandaron ko digital tools provide karta hai taaki aap apni bikri aur grahakon ko transparent tareeqe se manage kar sakein.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+            {whySellFeatures.map((feat, idx) => (
+              <div
+                key={idx}
+                className="p-6 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#CBD5E1] transition-all"
+              >
+                <div className="w-10 h-10 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center mb-4">
+                  {feat.icon}
+                </div>
+                <h3 className="font-bold text-base text-[#0F172A]">
+                  {feat.title}
+                </h3>
+                <ul className="mt-3 space-y-2 text-xs text-[#64748B] leading-relaxed">
+                  {feat.points.map((pt, pidx) => (
+                    <li key={pidx} className="flex items-start gap-2">
+                      <span className="text-[#16A34A] font-bold mt-0.5">✓</span>
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── 6. WHO CAN BECOME A MOHALLASHOP SELLER? & 7. BASIC REQUIREMENTS ─── */}
+      <section id="eligibility" className="py-12 sm:py-16 lg:py-20 bg-[#F8FAFC] border-b border-[#E2E8F0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
+            <span className="text-xs font-bold text-[#16A34A] uppercase tracking-wider">
+              Eligibility & Scope
+            </span>
+            <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight mt-1.5">
+              Who Can Become a MohallaShop Seller?
+            </h2>
+            <p className="text-xs sm:text-sm text-[#64748B] mt-2">
+              MohallaShop sabhi local businesses aur neighborhood shops ke liye open hai jo sahi products aur reliable service provide karte hain.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* Eligible Business Categories (7 cols) */}
+            <div className="lg:col-span-7 bg-white p-6 sm:p-8 rounded-2xl border border-[#E2E8F0] shadow-2xs">
+              <div className="flex items-center gap-3 mb-5">
+                <div className="w-9 h-9 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center">
+                  <IconBuilding className="w-5 h-5" size={20} />
+                </div>
+                <div>
+                  <h3 className="font-bold text-base text-[#0F172A]">Eligible Business Types</h3>
+                  <p className="text-xs text-[#64748B]">Neighborhood stores jo platform par sell kar sakte hain</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                {eligibleCategories.map((cat, idx) => (
+                  <div
+                    key={idx}
+                    className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center gap-2.5 text-[#334155] font-medium"
+                  >
+                    <IconCheck className="w-4 h-4 text-[#16A34A] shrink-0" size={16} />
+                    <span>{cat}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-5 p-3.5 rounded-xl bg-[#FEF3C7]/60 border border-[#F59E0B]/30 text-xs text-[#92400E] leading-relaxed">
+                <strong>Important Note:</strong> Final eligibility business type, documents and verification requirements ke according determine ki jayegi.
+              </div>
+            </div>
+
+            {/* Basic Requirements Checklist (5 cols) */}
+            <div className="lg:col-span-5 bg-white p-6 sm:p-8 rounded-2xl border border-[#E2E8F0] shadow-2xs">
+              <div className="flex items-center gap-3 mb-5">
+                <div className="w-9 h-9 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center">
+                  <IconUserCheck className="w-5 h-5" size={20} />
+                </div>
+                <div>
+                  <h3 className="font-bold text-base text-[#0F172A]">Basic Requirements</h3>
+                  <p className="text-xs text-[#64748B]">Registration shuru karne se pehle zaroori baatein</p>
+                </div>
+              </div>
+
+              <ul className="space-y-2.5 text-xs text-[#334155]">
+                {basicRequirements.map((req, idx) => (
+                  <li key={idx} className="flex items-start gap-2.5">
+                    <IconCheckCircle2 className="w-4 h-4 text-[#16A34A] shrink-0 mt-0.5" size={16} />
+                    <span className="leading-snug">{req}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-5 pt-4 border-t border-[#F1F5F9] text-[11px] text-[#64748B]">
+                <em>Required information/documents may vary by business type.</em>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── 8. DOCUMENTS REQUIRED ─── */}
+      <section id="documents" className="py-12 sm:py-16 lg:py-20 bg-white border-b border-[#E2E8F0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
+            <span className="text-xs font-bold text-[#16A34A] uppercase tracking-wider">
+              Verification Compliance
+            </span>
+            <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight mt-1.5">
+              Documents You May Need
+            </h2>
+            <p className="text-xs sm:text-sm text-[#64748B] mt-2">
+              Registration ko smooth rakhne ke liye zaroori documents pehle se tayar rakhein.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+            {/* Basic Documents Card */}
+            <div className="p-6 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0]">
+              <div className="flex items-center gap-2.5 mb-4">
+                <div className="w-8 h-8 rounded-lg bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center">
+                  <IconDocuments className="w-4 h-4" size={18} />
+                </div>
+                <h3 className="font-bold text-base text-[#0F172A]">Basic Documents (All Sellers)</h3>
+              </div>
+              <ul className="space-y-3 text-xs text-[#334155]">
+                <li className="flex items-start gap-2">
+                  <span className="text-[#16A34A] font-bold">1.</span>
+                  <div>
+                    <strong>Identity Proof:</strong> Owner ka Aadhaar Card ya PAN Card.
+                  </div>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-[#16A34A] font-bold">2.</span>
+                  <div>
+                    <strong>Active Mobile Number:</strong> Jo OTP verification ke liye accessible ho.
+                  </div>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-[#16A34A] font-bold">3.</span>
+                  <div>
+                    <strong>Shop Information & Address:</strong> Clear physical address aur shop signboard ki photo.
+                  </div>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-[#16A34A] font-bold">4.</span>
+                  <div>
+                    <strong>Bank / Payout Details:</strong> Cancelled cheque, passbook photo ya UPI ID for payouts.
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            {/* Category / Scale Dependent Documents */}
+            <div className="p-6 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0]">
+              <div className="flex items-center gap-2.5 mb-4">
+                <div className="w-8 h-8 rounded-lg bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center">
+                  <IconBuilding className="w-4 h-4" size={18} />
+                </div>
+                <h3 className="font-bold text-base text-[#0F172A]">Depending on Business Type</h3>
+              </div>
+              <ul className="space-y-3 text-xs text-[#334155]">
+                <li className="flex items-start gap-2">
+                  <span className="text-[#16A34A] font-bold">1.</span>
+                  <div>
+                    <strong>Shop Address Proof:</strong> Electricity bill, rent agreement ya property tax receipt.
+                  </div>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-[#16A34A] font-bold">2.</span>
+                  <div>
+                    <strong>Business Registration Proof:</strong> Gumasta / Shop & Establishment Act registration (if available).
+                  </div>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-[#16A34A] font-bold">3.</span>
+                  <div>
+                    <strong>GST Details:</strong> Jahan turnover ya tax regulations ke anusaar applicable ho.
+                  </div>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-[#16A34A] font-bold">4.</span>
+                  <div>
+                    <strong>Category-Specific Licenses:</strong> Jaise FSSAI registration packaged/fresh food sellers ke liye.
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-6 max-w-4xl mx-auto p-4 rounded-xl bg-[#F0FDF4] border border-[#16A34A]/25 text-center">
+            <p className="text-xs text-[#15803D] font-medium">
+              Required documents may vary based on your business type and verification requirements.
+            </p>
+            <button
+              type="button"
+              onClick={onStartRegistration}
+              className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-[#16A34A] hover:underline cursor-pointer"
+            >
+              <span>View exact registration fields in application form</span>
+              <IconArrowRight className="w-3.5 h-3.5" size={14} />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── 9. REGISTRATION PROCESS (9 Steps Visual Timeline) & 10. REGISTRATION TIME ─── */}
+      <section id="registration-steps" className="py-12 sm:py-16 lg:py-20 bg-[#F8FAFC] border-b border-[#E2E8F0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
+            <span className="text-xs font-bold text-[#16A34A] uppercase tracking-wider">
+              Step-By-Step Guide
+            </span>
+            <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight mt-1.5">
+              How to Become a MohallaShop Seller?
+            </h2>
+            <p className="text-xs sm:text-sm text-[#64748B] mt-2">
+              Hamara 9-step guided registration wizard aapki dukaan ko aasani se onboard karne ke liye design kiya gaya hai.
+            </p>
+          </div>
+
+          {/* 9-Steps Grid / Timeline */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            {registrationSteps.map((s, idx) => (
+              <div
+                key={idx}
+                className="p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs hover:border-[#CBD5E1] transition-all relative flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-xs font-extrabold text-[#16A34A] bg-[#DCFCE7] px-2.5 py-1 rounded-lg">
+                      Step {s.step}
+                    </span>
+                    <span className="text-[11px] text-[#94A3B8] font-medium">Wizard Step {idx + 1} of 9</span>
+                  </div>
+                  <h3 className="font-bold text-sm sm:text-base text-[#0F172A]">
+                    {s.title}
+                  </h3>
+                  <p className="text-xs text-[#64748B] mt-1.5 leading-relaxed">
+                    {s.desc}
+                  </p>
+                </div>
+
+                <div className="mt-4 pt-3 border-t border-[#F1F5F9]">
+                  <div className="text-[11px] font-semibold text-[#475569] mb-1.5">Information required:</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {s.fields.map((f, fidx) => (
+                      <span
+                        key={fidx}
+                        className="text-[10px] bg-[#F1F5F9] text-[#475569] px-2 py-0.5 rounded-md font-medium"
+                      >
+                        {f}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Status Indicators Breakdown */}
+          <div className="mt-10 p-6 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs">
+            <h3 className="font-bold text-sm sm:text-base text-[#0F172A] mb-1">
+              Application Status Tracking
+            </h3>
+            <p className="text-xs text-[#64748B] mb-4">
+              Submit karne ke baad aap apne mobile OTP login se kisi bhi waqt live status dekh sakte hain:
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              {appStatuses.map((st, idx) => (
+                <div
+                  key={idx}
+                  className={`p-2.5 rounded-xl border text-xs font-semibold ${st.color} flex flex-col justify-between`}
+                >
+                  <div>{st.name}</div>
+                  <div className="text-[10px] font-normal opacity-85 mt-0.5">{st.desc}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 11. Registration Time Card */}
+          <div className="mt-6 p-5 sm:p-6 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center shrink-0">
+                  <IconClock className="w-5 h-5" size={20} />
+                </div>
+                <div>
+                  <h3 className="font-bold text-sm sm:text-base text-[#0F172A]">
+                    Registration Ke Liye Kitna Time Lagega?
+                  </h3>
+                  <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
+                    Registration ka time aapke documents aur verification requirements par depend karega. Sahi aur clear details submit karne par hamari team jaldi review karti hai.
+                  </p>
+                </div>
+              </div>
+
+              <div className="shrink-0 w-full sm:w-auto text-center sm:text-right">
+                <div className="text-xs font-bold text-[#16A34A] bg-[#DCFCE7] px-3.5 py-1.5 rounded-xl inline-block">
+                  Form → Verification → Approval
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── 12. FEES / COMMISSION SECTION ─── */}
+      <section className="py-12 sm:py-16 bg-white border-b border-[#E2E8F0]">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6">
+          <div className="p-6 sm:p-8 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] text-center">
+            <div className="w-12 h-12 rounded-2xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center mx-auto mb-4">
+              <IconPercent className="w-6 h-6" size={24} />
+            </div>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#0F172A]">
+              Fees & Seller Charges
+            </h2>
+            <p className="mt-3 text-xs sm:text-sm text-[#475569] leading-relaxed max-w-2xl mx-auto">
+              Applicable fees/commission business category aur current seller terms ke according apply ho sakti hain. Registration ke relevant stage par aur merchant terms mein applicable charges clearly show kiye jayenge.
+            </p>
+            <div className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-[#16A34A] bg-white border border-[#16A34A]/25 px-4 py-2 rounded-xl">
+              <IconShieldCheck className="w-4 h-4" size={16} />
+              <span>Transparent accounting · No hidden charges</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── 13. WHAT HAPPENS AFTER APPROVAL? ─── */}
+      <section id="how-it-works" className="py-12 sm:py-16 lg:py-20 bg-[#F8FAFC] border-b border-[#E2E8F0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
+            <span className="text-xs font-bold text-[#16A34A] uppercase tracking-wider">
+              Seller Roadmap
+            </span>
+            <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight mt-1.5">
+              Seller Account Approve Hone Ke Baad
+            </h2>
+            <p className="text-xs sm:text-sm text-[#64748B] mt-2">
+              Approval milte hi aapka seller portal live ho jata hai. Dekhein aapka journey aage kaise chalega:
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {postApprovalJourney.map((j, idx) => (
+              <div
+                key={idx}
+                className="p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs hover:border-[#16A34A]/30 transition-all flex flex-col justify-between"
+              >
+                <div>
+                  <div className="w-8 h-8 rounded-lg bg-[#16A34A] text-white font-extrabold flex items-center justify-center text-xs mb-3 shadow-2xs">
+                    {j.step}
+                  </div>
+                  <h3 className="font-bold text-sm text-[#0F172A]">
+                    {j.title}
+                  </h3>
+                  <p className="text-xs text-[#64748B] mt-1.5 leading-relaxed">
+                    {j.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── 14. SELLER DASHBOARD PREVIEW ─── */}
+      <section className="py-12 sm:py-16 lg:py-20 bg-white border-b border-[#E2E8F0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
+            <span className="text-xs font-bold text-[#16A34A] uppercase tracking-wider">
+              Live Interface
+            </span>
+            <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight mt-1.5">
+              Seller Dashboard Preview
+            </h2>
+            <p className="text-xs sm:text-sm text-[#64748B] mt-2">
+              Ek single clean portal jahan se aap dukan ka har aspect monitor aur control kar sakte hain.
+            </p>
+          </div>
+
+          {/* Actual UI Mockup Container */}
+          <div className="max-w-5xl mx-auto rounded-2xl bg-[#F8FAFC] border border-[#CBD5E1] p-4 sm:p-6 shadow-sm">
+            {/* Mock Header */}
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E2E8F0]">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center font-bold text-sm">
+                  MS
+                </div>
+                <div>
+                  <div className="text-sm font-bold text-[#0F172A]">MohallaShop Seller Dashboard</div>
+                  <div className="text-xs text-[#64748B]">Overview & Operations Portal</div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <span className="px-2.5 py-1 rounded-lg bg-white border border-[#E2E8F0] text-xs text-[#475569] font-medium">
+                  Store Status: <strong className="text-[#16A34A]">Open</strong>
+                </span>
+                <span className="px-2.5 py-1 rounded-lg bg-[#DCFCE7] text-[#15803D] text-xs font-bold">
+                  Live Mode
+                </span>
+              </div>
+            </div>
+
+            {/* 5 KPI Cards Mock */}
+            <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              <div className="p-3.5 rounded-xl bg-white border border-[#E2E8F0]">
+                <div className="text-[11px] text-[#64748B] font-medium">Today's Sales</div>
+                <div className="text-lg font-extrabold text-[#0F172A] mt-1">₹3,450</div>
+                <div className="text-[10px] text-[#16A34A] font-semibold mt-0.5">↑ 12% from yesterday</div>
+              </div>
+              <div className="p-3.5 rounded-xl bg-white border border-[#E2E8F0]">
+                <div className="text-[11px] text-[#64748B] font-medium">Total Orders</div>
+                <div className="text-lg font-extrabold text-[#0F172A] mt-1">19</div>
+                <div className="text-[10px] text-[#64748B] mt-0.5">This week</div>
+              </div>
+              <div className="p-3.5 rounded-xl bg-white border border-[#E2E8F0]">
+                <div className="text-[11px] text-[#64748B] font-medium">Pending Orders</div>
+                <div className="text-lg font-extrabold text-[#D97706] mt-1">2</div>
+                <div className="text-[10px] text-[#D97706] font-semibold mt-0.5">Action needed</div>
+              </div>
+              <div className="p-3.5 rounded-xl bg-white border border-[#E2E8F0]">
+                <div className="text-[11px] text-[#64748B] font-medium">Low Stock Items</div>
+                <div className="text-lg font-extrabold text-[#EF4444] mt-1">3</div>
+                <div className="text-[10px] text-[#EF4444] font-semibold mt-0.5">Restock required</div>
+              </div>
+              <div className="p-3.5 rounded-xl bg-white border border-[#E2E8F0] col-span-2 sm:col-span-1">
+                <div className="text-[11px] text-[#64748B] font-medium">Available Payout</div>
+                <div className="text-lg font-extrabold text-[#16A34A] mt-1">₹8,920</div>
+                <div className="text-[10px] text-[#16A34A] font-semibold mt-0.5">Daily settlement</div>
+              </div>
+            </div>
+
+            {/* Sales Trend & Recent Orders Row */}
+            <div className="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <div className="lg:col-span-7 p-4 rounded-xl bg-white border border-[#E2E8F0]">
+                <div className="flex items-center justify-between text-xs font-bold text-[#0F172A] mb-3">
+                  <span>Sales Trend (Last 7 Days)</span>
+                  <span className="text-[#16A34A] font-semibold flex items-center gap-1">
+                    <IconTrendingUp className="w-3.5 h-3.5" size={14} /> Consistent Growth
+                  </span>
+                </div>
+                <div className="h-28 flex items-end justify-between gap-2 pt-4 px-2">
+                  {[45, 60, 50, 75, 80, 70, 95].map((height, i) => (
+                    <div key={i} className="flex-1 flex flex-col items-center gap-1.5">
+                      <div
+                        className="w-full bg-[#16A34A] rounded-t-md transition-all hover:opacity-85"
+                        style={{ height: `${height}%` }}
+                      />
+                      <span className="text-[10px] text-[#94A3B8]">Day {i + 1}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="lg:col-span-5 p-4 rounded-xl bg-white border border-[#E2E8F0]">
+                <div className="text-xs font-bold text-[#0F172A] mb-2.5">Recent Orders</div>
+                <div className="space-y-2 text-xs">
+                  <div className="p-2 rounded-lg bg-[#F8FAFC] flex items-center justify-between">
+                    <div>
+                      <div className="font-semibold text-[#0F172A]">#MS-2841</div>
+                      <div className="text-[10px] text-[#64748B]">3 items · ₹510</div>
+                    </div>
+                    <span className="text-[10px] font-bold text-[#16A34A] bg-[#DCFCE7] px-2 py-0.5 rounded">
+                      Delivered
+                    </span>
+                  </div>
+                  <div className="p-2 rounded-lg bg-[#F8FAFC] flex items-center justify-between">
+                    <div>
+                      <div className="font-semibold text-[#0F172A]">#MS-2842</div>
+                      <div className="text-[10px] text-[#64748B]">1 item · ₹185</div>
+                    </div>
+                    <span className="text-[10px] font-bold text-[#D97706] bg-[#FEF3C7] px-2 py-0.5 rounded">
+                      Preparing
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── 15. SELLER CONTROL FEATURES (What You Can Manage) ─── */}
+      <section id="features" className="py-12 sm:py-16 lg:py-20 bg-[#F8FAFC] border-b border-[#E2E8F0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
+            <span className="text-xs font-bold text-[#16A34A] uppercase tracking-wider">
+              Control & Flexibility
+            </span>
+            <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight mt-1.5">
+              What You Can Manage
+            </h2>
+            <p className="text-xs sm:text-sm text-[#64748B] mt-2">
+              MohallaShop seller portal se aap apni dukan ke har function ko freely customize aur maintain kar sakte hain.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            {manageFeatures.map((m, idx) => (
+              <div
+                key={idx}
+                className="p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs hover:border-[#16A34A]/30 transition-all flex flex-col justify-between"
+              >
+                <div>
+                  <div className="w-9 h-9 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center mb-3">
+                    {m.icon}
+                  </div>
+                  <h3 className="font-bold text-sm text-[#0F172A]">
+                    {m.title}
+                  </h3>
+                  <p className="text-xs text-[#64748B] mt-1.5 leading-relaxed">
+                    {m.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── 16. FAQ SECTION (Accordion) ─── */}
+      <section id="faqs" className="py-12 sm:py-16 lg:py-20 bg-white border-b border-[#E2E8F0]">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6">
+          <div className="text-center max-w-xl mx-auto mb-10 sm:mb-14">
+            <span className="text-xs font-bold text-[#16A34A] uppercase tracking-wider">
+              Frequently Asked Questions
+            </span>
+            <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight mt-1.5">
+              Frequently Asked Questions
+            </h2>
+            <p className="text-xs sm:text-sm text-[#64748B] mt-2">
+              Seller banne se pehle dukandaron ke aksar pooche jane wale sawal aur unke jawab.
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            {faqs.map((faq, idx) => {
+              const isOpen = openFaqIndex === idx;
+              return (
+                <div
+                  key={idx}
+                  className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] overflow-hidden transition-colors"
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleFaq(idx)}
+                    className="w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 cursor-pointer hover:bg-[#F1F5F9]/70 transition-colors"
+                  >
+                    <span className="font-bold text-xs sm:text-sm text-[#0F172A]">
+                      {faq.q}
+                    </span>
+                    <span className={`text-[#64748B] transition-transform duration-200 shrink-0 ${isOpen ? "rotate-180" : ""}`}>
+                      <IconChevronDown className="w-4 h-4" size={16} />
+                    </span>
+                  </button>
+
+                  {isOpen && (
+                    <div className="px-4 sm:px-5 pb-5 pt-1 text-xs sm:text-sm text-[#475569] leading-relaxed border-t border-[#E2E8F0]/60 bg-white">
+                      {faq.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── 17. SUPPORT SECTION (Need Help?) ─── */}
+      <section className="py-12 sm:py-16 bg-[#F8FAFC] border-b border-[#E2E8F0]">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6">
+          <div className="text-center max-w-xl mx-auto mb-8 sm:mb-10">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#0F172A]">
+              Need Help?
+            </h2>
+            <p className="text-xs sm:text-sm text-[#64748B] mt-1.5">
+              Registration ya account related kisi bhi assistance ke liye hamari local team se sampark karein.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs">
+              <div className="w-8 h-8 rounded-lg bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center mb-2.5">
+                <IconPhone className="w-4 h-4" size={16} />
+              </div>
+              <h3 className="font-bold text-xs sm:text-sm text-[#0F172A]">Seller Helpline</h3>
+              <p className="text-xs text-[#64748B] mt-1">Direct merchant call support</p>
+              <a href="tel:+919826012345" className="text-xs font-bold text-[#16A34A] mt-2 block hover:underline">
+                +91 98260 12345
+              </a>
+            </div>
+
+            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs">
+              <div className="w-8 h-8 rounded-lg bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center mb-2.5">
+                <IconMail className="w-4 h-4" size={16} />
+              </div>
+              <h3 className="font-bold text-xs sm:text-sm text-[#0F172A]">Email Assistance</h3>
+              <p className="text-xs text-[#64748B] mt-1">Official queries & documents</p>
+              <a href="mailto:mohallamart01@gmail.com" className="text-xs font-bold text-[#16A34A] mt-2 block hover:underline">
+                mohallamart01@gmail.com
+              </a>
+            </div>
+
+            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs">
+              <div className="w-8 h-8 rounded-lg bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center mb-2.5">
+                <IconHelpCircle className="w-4 h-4" size={16} />
+              </div>
+              <h3 className="font-bold text-xs sm:text-sm text-[#0F172A]">Registration Guide</h3>
+              <p className="text-xs text-[#64748B] mt-1">Step-by-step form walkthrough</p>
+              <button
+                type="button"
+                onClick={onStartRegistration}
+                className="text-xs font-bold text-[#16A34A] mt-2 block hover:underline cursor-pointer"
+              >
+                Start Form Now →
+              </button>
+            </div>
+
+            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs">
+              <div className="w-8 h-8 rounded-lg bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center mb-2.5">
+                <IconMapPin className="w-4 h-4" size={16} />
+              </div>
+              <h3 className="font-bold text-xs sm:text-sm text-[#0F172A]">Local Morena Office</h3>
+              <p className="text-xs text-[#64748B] mt-1">Station Road, Morena, M.P.</p>
+              <span className="text-xs font-bold text-[#475569] mt-2 block">
+                Mon - Sat: 9 AM - 8 PM
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── 18. FINAL CTA ─── */}
+      <section className="py-14 sm:py-20 bg-white border-b border-[#E2E8F0]">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+          <div className="p-8 sm:p-12 rounded-3xl bg-[#0F172A] text-white relative overflow-hidden shadow-lg">
+            <div className="relative z-10">
+              <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
+                Apni Dukaan Ko MohallaShop Par Shuru Karein
+              </h2>
+              <p className="mt-3 text-sm sm:text-base text-[#94A3B8] max-w-xl mx-auto leading-relaxed">
+                Seller registration complete karein aur apni store journey shuru karein. Hamari local team onboarding ke dauran har step par aapki madad karegi.
+              </p>
+
+              <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+                <button
+                  type="button"
+                  onClick={onStartRegistration}
+                  className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-sm transition-all cursor-pointer shadow-md flex items-center justify-center gap-2 active:scale-[0.99]"
+                >
+                  <span>Start Seller Registration</span>
+                  <IconArrowRight className="w-4 h-4" size={16} />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onLogin}
+                  className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[#1E293B] hover:bg-[#334155] border border-[#334155] text-white font-semibold text-sm transition-colors cursor-pointer"
+                >
+                  Already Registered? Sign In
+                </button>
+              </div>
+
+              <div className="mt-6 text-xs text-[#64748B]">
+                No upfront registration fees · Verification required before activation
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── 19. FOOTER ─── */}
+      <footer className="bg-white py-10 sm:py-12 border-t border-[#E2E8F0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-[#F1F5F9]">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center font-bold text-xs">
+                <IconStore className="w-4 h-4" size={18} />
+              </div>
+              <div>
+                <span className="font-extrabold text-sm text-[#0F172A] tracking-tight">MohallaShop</span>
+                <span className="ml-2 text-xs text-[#16A34A] font-bold">Seller Partner</span>
+                <p className="text-[11px] text-[#64748B] mt-0.5">Empowering local merchants across Morena, M.P.</p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-[#64748B] font-medium">
+              <button type="button" onClick={() => scrollToSection("how-it-works")} className="hover:text-[#0F172A] transition-colors cursor-pointer">
+                How It Works
+              </button>
+              <button type="button" onClick={() => scrollToSection("benefits")} className="hover:text-[#0F172A] transition-colors cursor-pointer">
+                Benefits
+              </button>
+              <button type="button" onClick={() => scrollToSection("eligibility")} className="hover:text-[#0F172A] transition-colors cursor-pointer">
+                Eligibility
+              </button>
+              <button type="button" onClick={() => scrollToSection("documents")} className="hover:text-[#0F172A] transition-colors cursor-pointer">
+                Documents
+              </button>
+              <button type="button" onClick={() => scrollToSection("faqs")} className="hover:text-[#0F172A] transition-colors cursor-pointer">
+                FAQs
+              </button>
+              <button type="button" onClick={onCheckStatus} className="hover:text-[#0F172A] transition-colors cursor-pointer">
+                Check Status
+              </button>
+            </div>
+          </div>
+
+          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#94A3B8]">
+            <div>
+              © {new Date().getFullYear()} MohallaShop Seller Partner Network. All rights reserved.
+            </div>
+            <div className="flex items-center gap-4 text-xs">
+              <span className="hover:underline cursor-pointer">Terms of Service</span>
+              <span className="hover:underline cursor-pointer">Privacy Policy</span>
+              <span className="hover:underline cursor-pointer">Seller Guidelines</span>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default SellerIntroPage;

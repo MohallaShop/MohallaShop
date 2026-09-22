@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import type { OrderRecord, Address } from "@/types";
 import { apiFetchOrderDetails, apiCancelOrder } from "@/lib/api";
 import OrderInvoiceGenerator from "./OrderInvoiceGenerator";
+import BackButton from "./BackButton";
 
 type OrderDetailsPageProps = {
   orderId: number | string;
@@ -150,6 +151,7 @@ export default function OrderDetailsPage({
       {/* Top Navigation */}
       <div className="flex items-center justify-between mb-6 pb-4 border-b border-[#E4E0F5] flex-wrap gap-3">
         <div className="flex items-center gap-3">
+          <BackButton onClick={onBack || onBackHome} />
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-xl sm:text-2xl font-black text-[#1A1A2E] font-display">

@@ -3,6 +3,8 @@ import type { CartItem, Shop } from "@/types";
 import { getProductTheme } from "@/lib/productThemes";
 import AddToCartButton from "./AddToCartButton";
 import ShopInfoPill from "./ShopInfoPill";
+import MixedProductThemeShowcase from "./MixedProductThemeShowcase";
+import PopularProductsSection from "./PopularProductsSection";
 
 export type HomeShowcasesProps = {
   cartItems: CartItem[];
@@ -1552,7 +1554,7 @@ export default function HomeShowcases({
       {/* SINGLE HORIZONTAL CAROUSEL: Shop Card at start, followed by rich products */}
       <div
         ref={scrollRef}
-        className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pb-2 -mx-1 px-1 scroll-smooth"
+        className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2.5 -mt-2 pb-2.5 -mx-1 px-1 scroll-smooth"
         style={{ scrollbarWidth: "none" }}
       >
         {/* Shop Card at start of row */}
@@ -1644,7 +1646,16 @@ export default function HomeShowcases({
         </div>
       </div>
 
-      {/* 2. BESTSELLERS NEARBY (RESPONSIVE GRID: 3 cols on mobile = 9 items; 6 cols on desktop = 18 items) */}
+      {/* 2. MIXED THEME LAYOUT (BIG CARD + SMALL CARDS - SCROLLABLE) */}
+      <MixedProductThemeShowcase
+        cartItems={cartItems}
+        onAdd={onAdd}
+        onRemove={onRemove}
+        onOpenProducts={onOpenProducts}
+        onViewAllDeals={onViewAllDeals}
+      />
+
+      {/* 3. BESTSELLERS NEARBY (RESPONSIVE GRID: 3 cols on mobile = 9 items; 6 cols on desktop = 18 items) */}
       <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E8DFFF] p-2.5 sm:p-4 shadow-2xs">
         {/* Header inside the rounded box */}
         <div className="flex items-center justify-between mb-2 sm:mb-2.5 pb-2 border-b border-gray-100">
@@ -1690,7 +1701,16 @@ export default function HomeShowcases({
         </div>
       </div>
 
-      {/* 3. FRESH VEGETABLES SECTION */}
+      {/* 4. MONSOON ESSENTIALS BANNER & POPULAR PRODUCTS (SCROLLABLE ROW) */}
+      <PopularProductsSection
+        cartItems={cartItems}
+        onAdd={onAdd}
+        onRemove={onRemove}
+        onOpenProducts={onOpenProducts}
+        onViewAllDeals={onViewAllDeals}
+      />
+
+      {/* 5. FRESH VEGETABLES SECTION */}
       <div className="bg-white border border-[#E8DFFF] rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 shadow-2xs">
         <div className="flex items-center justify-between mb-2 sm:mb-2.5">
           <div className="flex items-center gap-1.5 sm:gap-2">
@@ -1754,7 +1774,7 @@ export default function HomeShowcases({
         {/* Product Carousel with 12 items */}
         <div
           ref={vegScrollRef}
-          className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pb-1 -mx-1 px-1 scroll-smooth"
+          className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2.5 -mt-2 pb-2.5 -mx-1 px-1 scroll-smooth"
           style={{ scrollbarWidth: "none" }}
         >
           {FRESH_VEGETABLES.map((item, idx) => renderProductCard(item, false, false, false, `veg-${item.name}-${idx}`))}
@@ -1828,7 +1848,7 @@ export default function HomeShowcases({
         {/* Product Carousel with 14 items */}
         <div
           ref={quickNeedsScrollRef}
-          className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pb-2 -mx-1 px-1 scroll-smooth"
+          className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2.5 -mt-2 pb-2.5 -mx-1 px-1 scroll-smooth"
           style={{ scrollbarWidth: "none" }}
         >
           {QUICK_NEEDS.map((item, idx) => renderProductCard(item, false, false, false, `quick-${item.name}-${idx}`))}
@@ -1902,7 +1922,7 @@ export default function HomeShowcases({
         {/* Product Carousel with 12 items */}
         <div
           ref={seasonalScrollRef}
-          className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pb-2 -mx-1 px-1 scroll-smooth"
+          className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2.5 -mt-2 pb-2.5 -mx-1 px-1 scroll-smooth"
           style={{ scrollbarWidth: "none" }}
         >
           {SEASONAL_PICKS.map((item, idx) => renderProductCard(item, false, false, false, `seasonal-${item.name}-${idx}`))}
@@ -1976,7 +1996,7 @@ export default function HomeShowcases({
         {/* Product Carousel with 14 items */}
         <div
           ref={snacksScrollRef}
-          className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pb-2 -mx-1 px-1 scroll-smooth"
+          className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2.5 -mt-2 pb-2.5 -mx-1 px-1 scroll-smooth"
           style={{ scrollbarWidth: "none" }}
         >
           {SNACKS_MUNCHIES.map((item, idx) => renderProductCard(item, false, false, false, `snacks-${item.name}-${idx}`))}
@@ -2047,7 +2067,7 @@ export default function HomeShowcases({
         {/* Product Carousel with 14 items */}
         <div
           ref={dairyScrollRef}
-          className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pb-2 -mx-1 px-1 scroll-smooth"
+          className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2.5 -mt-2 pb-2.5 -mx-1 px-1 scroll-smooth"
           style={{ scrollbarWidth: "none" }}
         >
           {DAIRY_BREAKFAST.map((item, idx) => renderProductCard(item, false, false, false, `dairy-${item.name}-${idx}`))}

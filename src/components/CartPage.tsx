@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useEffect } from "react";
 import type { CartItem, User, Address, OrderRecord } from "@/types";
 import CartIcon from "./CartIcon";
+import BackButton from "./BackButton";
 import { apiFetchAddresses, apiSaveAddress, apiUpdateAddress, apiDeleteAddress } from "@/lib/api";
 import { findNearbySavedAddress, formatAddressDisplay } from "@/lib/location";
 import { PaymentMethod } from "@/lib/payment";
@@ -9,6 +10,7 @@ import { AddAddressModal } from "./AddAddressModal";
 import PhonePeGatewayModal from "./PhonePeGatewayModal";
 import DeliveryOptionsSelector, { DeliverySelection } from "./DeliveryOptionsSelector";
 import CouponSection, { Coupon, calculateCouponDiscount } from "./CouponSection";
+import { mergeCartItems } from "@/lib/cartUtils";
 
 type CartPageProps = {
   cartItems: CartItem[];
@@ -165,13 +167,16 @@ export default function CartPage({
     );
   }, [addresses, user, activeAddress, onSelectAddress]);
 
+  // Normalized items: guarantees that identical products are merged by quantity and never shown as duplicates
+  const normalizedCartItems = useMemo(() => mergeCartItems(cartItems), [cartItems]);
+
   // Calculations
   const { itemTotal, totalQty, savings } = useMemo(() => {
     let total = 0;
     let qty = 0;
     let saved = 0;
 
-    cartItems.forEach((item) => {
+    normalizedCartItems.forEach((item) => {
       const validPrice = Math.max(0, Number(item.price) || 0);
       const validQty = Math.max(0, Number(item.qty) || 0);
       total += validPrice * validQty;
@@ -187,7 +192,7 @@ export default function CartPage({
     });
 
     return { itemTotal: total, totalQty: qty, savings: saved };
-  }, [cartItems]);
+  }, [normalizedCartItems]);
 
   // Coupon State
   const [internalCoupon, setInternalCoupon] = useState<Coupon | null>(null);
@@ -239,16 +244,16 @@ export default function CartPage({
     Math.round((itemTotal / freeDeliveryThreshold) * 100)
   );
 
-  // Group items by shop
+  // Group items by shop using deduplicated cart items
   const byShop = useMemo(() => {
     const map: Record<string, CartItem[]> = {};
-    cartItems.forEach((item) => {
+    normalizedCartItems.forEach((item) => {
       const shop = item.shop || "Mohalla Kirana Store";
       if (!map[shop]) map[shop] = [];
       map[shop].push(item);
     });
     return map;
-  }, [cartItems]);
+  }, [normalizedCartItems]);
 
   // State A: User HAS a saved address
   // State B: User DOES NOT have a saved address
@@ -350,27 +355,7 @@ export default function CartPage({
       <div className="max-w-2xl mx-auto px-4 py-16 sm:py-24 text-center animate-fade-in relative">
         {onBack && (
           <div className="text-left mb-4">
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label="Go Back"
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white hover:bg-[#F0EEFF] text-[#5B21F5] inline-flex items-center justify-center font-bold text-sm transition-all cursor-pointer shadow-2xs border border-[#E4E0F5] active:scale-95"
-              title="Go back"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2.5}
-                className="w-4 h-4"
-              >
-                <path
-                  d="M15 19l-7-7 7-7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
+            <BackButton onClick={onBack} />
           </div>
         )}
         <div className="w-24 h-24 sm:w-28 sm:h-28 mx-auto mb-6 bg-[#F0EEFF] rounded-3xl flex items-center justify-center p-4 shadow-inner border border-[#E4E0F5]">
@@ -499,7 +484,7 @@ export default function CartPage({
 
                   return (
                     <article
-                      key={item.name}
+                      key={`${item.shop || "shop"}-${item.name}`}
                       className="p-3 sm:p-4 hover:bg-[#FAF9FF]/60 transition-colors"
                     >
                       <div className="flex items-center justify-between gap-2.5 sm:gap-4">
@@ -612,6 +597,20 @@ export default function CartPage({
                   <span className="font-semibold text-[#1A1A2E]">₹{itemTotal}</span>
                 </div>
 
+                {activeCoupon && (couponDiscount > 0 || activeCoupon.discountType === "free_delivery") && (
+                  <div className="flex justify-between items-center text-[#15803D] font-bold bg-[#DCFCE7]/80 px-2.5 py-1.5 rounded-xl text-xs sm:text-sm animate-fade-in">
+                    <span className="flex items-center gap-1.5">
+                      <span>🏷️</span>
+                      <span>Discount ({activeCoupon.code})</span>
+                    </span>
+                    <span>
+                      {activeCoupon.discountType === "free_delivery"
+                        ? "FREE DELIVERY"
+                        : `-₹${couponDiscount}`}
+                    </span>
+                  </div>
+                )}
+
                 <div className="flex justify-between text-[#524B66]">
                   <div className="flex items-center gap-1">
                     <span>Delivery Partner Fee</span>
@@ -632,20 +631,6 @@ export default function CartPage({
                   <span>Platform Support Fee</span>
                   <span className="font-semibold text-[#1A1A2E]">₹{platformFee}</span>
                 </div>
-
-                {activeCoupon && (
-                  <div className="flex justify-between items-center text-[#15803D] font-bold bg-[#DCFCE7]/70 p-2 rounded-xl text-xs sm:text-sm animate-fade-in">
-                    <span className="flex items-center gap-1.5">
-                      <span>🏷️</span>
-                      <span>Coupon Discount ({activeCoupon.code})</span>
-                    </span>
-                    <span>
-                      {activeCoupon.discountType === "free_delivery"
-                        ? "FREE DELIVERY"
-                        : `-₹${couponDiscount}`}
-                    </span>
-                  </div>
-                )}
 
                 <div className="h-px bg-[#E4E0F5] my-2" />
 
