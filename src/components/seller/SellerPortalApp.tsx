@@ -64,7 +64,7 @@ export type SellerTab =
 
 interface SellerPortalAppProps {
   onBackToStore: () => void;
-  initialMode?: "intro" | "registration" | "dashboard" | "status";
+  initialMode?: "intro" | "registration" | "dashboard" | "status" | "login";
 }
 
 export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
@@ -92,7 +92,7 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
   });
 
   const [activeTab, setActiveTab] = useState<SellerTab>("dashboard");
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(initialMode === "login");
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   // Dashboard Data State
@@ -166,6 +166,7 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
             }
           }}
           onBackToStore={onBackToStore}
+          onAuthSuccess={handleAuthSuccess}
         />
         <SellerAuthModal
           isOpen={isAuthModalOpen}
@@ -208,15 +209,27 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
     );
   }
 
-  // 4. APPROVED SELLER PORTAL
-  const seller = currentSeller || {
-    id: 1,
-    mobile: "9826011223",
-    full_name: "Merchant",
-    store_name: "My Local Store",
-    display_name: "My Local Store",
-    status: "approved",
-  } as Seller;
+  // 4. APPROVED SELLER PORTAL - STRICT GUARD
+  if (!currentSeller) {
+    return (
+      <>
+        <SellerIntroPage
+          onStartRegistration={() => setActiveScreen("registration")}
+          onLogin={() => setIsAuthModalOpen(true)}
+          onCheckStatus={() => setIsAuthModalOpen(true)}
+          onBackToStore={onBackToStore}
+          onAuthSuccess={handleAuthSuccess}
+        />
+        <SellerAuthModal
+          isOpen={isAuthModalOpen}
+          onClose={() => setIsAuthModalOpen(false)}
+          onSuccess={handleAuthSuccess}
+        />
+      </>
+    );
+  }
+
+  const seller = currentSeller;
 
   const pendingOrdersCount = orders.filter((o) => o.status === "new" || o.status === "accepted").length;
   const lowStockCount = products.filter((p) => p.stock <= (p.low_stock_threshold || 5)).length;
@@ -289,7 +302,7 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
             <IconMenu className="w-5 h-5" size={20} />
           </button>
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-7 h-7 rounded-lg bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center shrink-0">
+            <div className="w-7 h-7 rounded-lg bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center shrink-0">
               <IconStore className="w-3.5 h-3.5" size={14} />
             </div>
             <span className="font-bold text-xs sm:text-sm text-[#0F172A] truncate max-w-[140px] sm:max-w-[200px]">
@@ -302,7 +315,7 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
           <button
             type="button"
             onClick={onBackToStore}
-            className="text-xs font-semibold text-[#15803D] bg-[#DCFCE7] hover:bg-[#BBF7D0] px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+            className="text-xs font-semibold text-[#5B21F5] bg-[#EDE9FE] hover:bg-[#DDD6FE] px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
           >
             Store →
           </button>
@@ -335,14 +348,14 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
           {/* Brand Header */}
           <div className="flex items-center justify-between px-2.5 py-2 mb-2">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-lg bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center shrink-0">
                 <IconStore className="w-4 h-4" size={16} />
               </div>
               <div>
                 <div className="font-bold text-sm text-[#0F172A] leading-tight">
                   MohallaShop
                 </div>
-                <div className="text-[10px] text-[#16A34A] font-semibold">Merchant Portal</div>
+                <div className="text-[10px] text-[#5B21F5] font-semibold">Merchant Portal</div>
               </div>
             </div>
 
@@ -377,12 +390,12 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
                       }}
                       className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                         isActive
-                          ? "bg-[#DCFCE7] text-[#15803D] font-bold shadow-2xs"
+                          ? "bg-[#EDE9FE] text-[#5B21F5] font-bold shadow-2xs"
                           : "text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]"
                       }`}
                     >
                       <div className="flex items-center gap-2.5">
-                        <ItemIcon className={`w-4 h-4 shrink-0 ${isActive ? "text-[#16A34A]" : "text-[#64748B]"}`} size={16} />
+                        <ItemIcon className={`w-4 h-4 shrink-0 ${isActive ? "text-[#5B21F5]" : "text-[#64748B]"}`} size={16} />
                         <span>{item.label}</span>
                       </div>
 
@@ -390,8 +403,8 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
                         <span
                           className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
                             isActive
-                              ? "bg-[#16A34A] text-white"
-                              : "bg-[#F1F5F9] text-[#16A34A]"
+                              ? "bg-[#5B21F5] text-white"
+                              : "bg-[#F1F5F9] text-[#5B21F5]"
                           }`}
                         >
                           {item.badge}

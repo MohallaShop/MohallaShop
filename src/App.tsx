@@ -36,6 +36,8 @@ import Footer from "./components/Footer";
 import PolicyModal, { type PolicyTab } from "./components/PolicyModal";
 import PartnerPortalModal from "./components/PartnerPortalModal";
 import { SellerPortalApp } from "./components/seller/SellerPortalApp";
+import { BecomeASellerPage } from "./components/BecomeASellerPage";
+import { AdminPortalApp } from "./components/admin/AdminPortalApp";
 import {
   apiFetchCart,
   apiAddToCart,
@@ -2514,10 +2516,18 @@ function RegisterPage({
 // ─── App ──────────────────────────────────────────────────────────────────────
 export default function App() {
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
+  const [sellerInitialMode, setSellerInitialMode] = useState<"intro" | "registration" | "dashboard" | "status" | "login">("intro");
+
   // Default view: checks direct path (e.g. /seller) or falls back to 'home'
   const [view, setView] = useState<View>(() => {
     if (typeof window !== "undefined") {
       const p = window.location.pathname.toLowerCase();
+      if (p.startsWith("/admin") || window.location.hostname.startsWith("admin.")) {
+        return "admin";
+      }
+      if (p.startsWith("/become-a-seller") || p.startsWith("/seller-partner")) {
+        return "become-a-seller";
+      }
       if (p.startsWith("/seller") || window.location.hostname.startsWith("shop.")) {
         return "seller";
       }
@@ -2981,8 +2991,14 @@ export default function App() {
           case "products":
             path = "/products";
             break;
+          case "become-a-seller":
+            path = "/become-a-seller";
+            break;
           case "seller":
             path = "/seller";
+            break;
+          case "admin":
+            path = "/admin";
             break;
           default:
             path = "/";
@@ -3031,7 +3047,11 @@ export default function App() {
   useEffect(() => {
     const handlePopState = () => {
       const path = (window.location.pathname || "").toLowerCase();
-      if (path.startsWith("/seller") || window.location.hostname.startsWith("shop.")) {
+      if (path.startsWith("/admin") || window.location.hostname.startsWith("admin.")) {
+        setView("admin");
+      } else if (path.startsWith("/become-a-seller") || path.startsWith("/seller-partner")) {
+        setView("become-a-seller");
+      } else if (path.startsWith("/seller") || window.location.hostname.startsWith("shop.")) {
         setView("seller");
       } else if (path.startsWith("/order-success/")) {
         const id = window.location.pathname.replace(/^\/order-success\//i, "");
@@ -3087,6 +3107,8 @@ export default function App() {
 
     const pathname = (window.location.pathname || "").toLowerCase();
     const isDirectLink =
+      pathname.startsWith("/become-a-seller") ||
+      pathname.startsWith("/seller-partner") ||
       pathname.startsWith("/seller") ||
       pathname.startsWith("/track-order/") ||
       pathname.startsWith("/order-success/") ||
@@ -3169,7 +3191,7 @@ export default function App() {
   const goAccountPage = useCallback(
     (section: AccountSection) => {
       if (section === "seller") {
-        navigateTo("seller");
+        navigateTo("become-a-seller");
         return;
       }
       setAccountSection(section);
@@ -3430,23 +3452,46 @@ export default function App() {
       ? "Home"
       : view === "all-shops"
         ? "Browse Shops"
-        : view === "account"
-          ? accountSection === "orders"
-            ? "My Orders"
-            : accountSection === "favourites"
-              ? "Favourites"
-              : accountSection === "wallet"
-                ? "Wallet"
-                : accountSection === "seller"
-                  ? "Become a Seller"
-                  : accountSection === "help"
-                    ? "Support"
-                    : undefined
-          : undefined;
+        : view === "become-a-seller"
+          ? "Become a Seller"
+          : view === "account"
+            ? accountSection === "orders"
+              ? "My Orders"
+              : accountSection === "favourites"
+                ? "Favourites"
+                : accountSection === "wallet"
+                  ? "Wallet"
+                  : accountSection === "seller"
+                    ? "Become a Seller"
+                    : accountSection === "help"
+                      ? "Support"
+                      : undefined
+            : undefined;
+
+  if (view === "become-a-seller") {
+    return (
+      <BecomeASellerPage
+        onStartRegistration={() => {
+          setSellerInitialMode("registration");
+          setView("seller");
+        }}
+        onLogin={() => {
+          setSellerInitialMode("login");
+          setView("seller");
+        }}
+        onBackToStore={goHome}
+      />
+    );
+  }
+
+  if (view === "admin") {
+    return <AdminPortalApp />;
+  }
 
   if (view === "seller") {
     return (
       <SellerPortalApp
+        initialMode={sellerInitialMode}
         onBackToStore={goHome}
       />
     );
@@ -3478,7 +3523,7 @@ export default function App() {
           } else if (label === "Wallet") {
             goAccountPage("wallet");
           } else if (label === "Become a Seller") {
-            navigateTo("seller");
+            navigateTo("become-a-seller");
           } else if (label === "Support") {
             goAccountPage("help");
           } else {
@@ -3830,7 +3875,7 @@ export default function App() {
                   }}
                   onUpdateUser={handleUpdateUser}
                   onTrackOrder={(id) => navigateTo("track-order", { orderId: id })}
-                  onNavigateToSeller={() => navigateTo("seller")}
+                  onNavigateToSeller={() => navigateTo("become-a-seller")}
                 />
               )}
             </>

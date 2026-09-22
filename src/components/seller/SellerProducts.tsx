@@ -105,7 +105,7 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
             setEditingProduct(null);
             setIsModalOpen(true);
           }}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-xs shadow-md transition-colors cursor-pointer shrink-0"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-bold text-xs shadow-md transition-colors cursor-pointer shrink-0"
         >
           <span>＋</span> Add New Item
         </button>
@@ -122,7 +122,7 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search products, short names, SKU..."
-              className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+              className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
             />
           </div>
 
@@ -130,7 +130,7 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="w-full sm:w-auto px-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#16A34A]"
+            className="w-full sm:w-auto px-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#5B21F5]"
           >
             <option value="All">All Statuses</option>
             <option value="published">🟢 Published</option>
@@ -144,7 +144,7 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
           <select
             value={stockFilter}
             onChange={(e) => setStockFilter(e.target.value as any)}
-            className="w-full sm:w-auto px-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#16A34A]"
+            className="w-full sm:w-auto px-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#5B21F5]"
           >
             <option value="All">All Stock Levels</option>
             <option value="InStock">In Stock (10+)</option>
@@ -156,7 +156,7 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as any)}
-            className="w-full sm:w-auto px-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#16A34A] ml-auto"
+            className="w-full sm:w-auto px-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#5B21F5] ml-auto"
           >
             <option value="name">Sort: Name (A-Z)</option>
             <option value="price_asc">Price: Low to High</option>
@@ -175,7 +175,7 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
               onClick={() => setSelectedCategory(cat)}
               className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                 selectedCategory === cat
-                  ? "bg-[#16A34A] text-white shadow-2xs"
+                  ? "bg-[#5B21F5] text-white shadow-2xs"
                   : "bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0]"
               }`}
             >
@@ -262,7 +262,7 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
 
                         {/* Pricing */}
                         <td className="py-3 px-4">
-                          <div className="font-bold text-[#16A34A]">₹{p.price}</div>
+                          <div className="font-bold text-[#5B21F5]">₹{p.price}</div>
                           {p.old_price && p.old_price > p.price && (
                             <div className="text-[10px] text-[#94A3B8] line-through">
                               MRP ₹{p.old_price}
@@ -275,7 +275,7 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
                           <div className="flex items-center gap-1.5">
                             <span
                               className={`w-2 h-2 rounded-full ${
-                                isOut ? "bg-red-500" : isLow ? "bg-amber-500" : "bg-[#16A34A]"
+                                isOut ? "bg-red-500" : isLow ? "bg-amber-500" : "bg-[#5B21F5]"
                               }`}
                             />
                             <span
@@ -314,7 +314,7 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
                                 setEditingProduct(p);
                                 setIsModalOpen(true);
                               }}
-                              className="p-1.5 rounded-lg text-[#475569] hover:bg-[#F1F5F9] hover:text-[#16A34A] cursor-pointer"
+                              className="p-1.5 rounded-lg text-[#475569] hover:bg-[#F1F5F9] hover:text-[#5B21F5] cursor-pointer"
                               title="Edit"
                             >
                               ✏️
@@ -379,7 +379,7 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
                         {p.category} · {p.quantity || "1 unit"}
                       </div>
                       <div className="flex items-center gap-2 mt-1">
-                        <span className="font-bold text-sm text-[#16A34A]">₹{p.price}</span>
+                        <span className="font-bold text-sm text-[#5B21F5]">₹{p.price}</span>
                         {p.old_price && p.old_price > p.price && (
                           <span className="text-[10px] text-[#94A3B8] line-through">
                             ₹{p.old_price}

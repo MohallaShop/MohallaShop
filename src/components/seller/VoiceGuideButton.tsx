@@ -58,7 +58,7 @@ export const VoiceGuideButton: React.FC<VoiceGuideButtonProps> = ({ text, stepTi
       onClick={toggleSpeech}
       className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer select-none ${
         isPlaying
-          ? "bg-[#16A34A] border-[#16A34A] text-white shadow-xs"
+          ? "bg-[#5B21F5] border-[#5B21F5] text-white shadow-xs"
           : "bg-white border-[#E2E8F0] hover:bg-[#F8FAFC] text-[#475569] hover:text-[#0F172A]"
       } ${className}`}
       title={isPlaying ? "Stop Voice Guide" : `Voice Guide: ${stepTitle || "Listen to instructions"}`}

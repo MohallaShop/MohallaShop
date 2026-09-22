@@ -1912,7 +1912,7 @@ export default function AccountPages({
                           if (onNavigateToSeller) {
                             onNavigateToSeller();
                           } else {
-                            window.location.pathname = "/seller";
+                            window.location.pathname = "/become-a-seller";
                           }
                         }}
                         className="w-full py-3.5 px-5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-sm shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-[0.99]"
@@ -1921,9 +1921,9 @@ export default function AccountPages({
                       </button>
 
                       <div className="flex flex-col sm:flex-row items-center justify-between text-xs text-[#64748B] pt-1 gap-1">
-                        <span>Already registered? Sign in with mobile OTP</span>
-                        <a href="tel:+919826012345" className="text-[#16A34A] font-bold hover:underline">
-                          Morena Helpline: 98260 12345
+                        <span>Already registered? Sign in with Email OTP</span>
+                        <a href="mailto:mohallashop2026@gmail.com" className="text-[#16A34A] font-bold hover:underline">
+                          mohallashop2026@gmail.com
                         </a>
                       </div>
                     </div>

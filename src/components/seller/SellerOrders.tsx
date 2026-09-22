@@ -108,7 +108,7 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
             onClick={() => setActiveTab(tab.id)}
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
               activeTab === tab.id
-                ? "bg-[#16A34A] text-white shadow-xs font-bold"
+                ? "bg-[#5B21F5] text-white shadow-xs font-bold"
                 : "bg-white text-[#475569] border border-[#E2E8F0] hover:bg-[#F8FAFC]"
             }`}
           >
@@ -137,14 +137,14 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by Order ID or customer name..."
-            className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+            className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
           />
         </div>
 
         <select
           value={paymentFilter}
           onChange={(e) => setPaymentFilter(e.target.value)}
-          className="w-full sm:w-auto px-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#16A34A]"
+          className="w-full sm:w-auto px-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#5B21F5]"
         >
           <option value="all">All Payment Statuses</option>
           <option value="paid">Paid (Online / Prepaid)</option>
@@ -170,7 +170,7 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
             return (
               <div
                 key={order.id}
-                className="bg-white rounded-2xl border border-[#E2E8F0] p-4 shadow-xs hover:border-[#16A34A]/40 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
+                className="bg-white rounded-2xl border border-[#E2E8F0] p-4 shadow-xs hover:border-[#5B21F5]/40 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
               >
                 {/* Order Meta */}
                 <div className="flex items-start gap-3 min-w-0">
@@ -215,7 +215,7 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
                 <div className="flex items-center justify-between md:justify-end gap-3 pt-3 md:pt-0 border-t md:border-t-0 border-[#F1F5F9]">
                   <div className="text-left md:text-right">
                     <span className="text-[10px] text-[#64748B]">Total Amount</span>
-                    <div className="text-base font-black text-[#16A34A]">₹{order.total}</div>
+                    <div className="text-base font-black text-[#5B21F5]">₹{order.total}</div>
                   </div>
 
                   <div className="flex items-center gap-1.5">
@@ -235,7 +235,7 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
                           type="button"
                           disabled={isUpdating}
                           onClick={() => handleStatusChange(order.id, "accepted")}
-                          className="px-3.5 py-1.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-xs shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+                          className="px-3.5 py-1.5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-bold text-xs shadow-xs transition-colors cursor-pointer disabled:opacity-50"
                         >
                           Accept
                         </button>
@@ -277,7 +277,7 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
                         type="button"
                         disabled={isUpdating}
                         onClick={() => handleStatusChange(order.id, "delivered")}
-                        className="px-3.5 py-1.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-xs shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+                        className="px-3.5 py-1.5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-bold text-xs shadow-xs transition-colors cursor-pointer disabled:opacity-50"
                       >
                         Mark Delivered ✓
                       </button>
@@ -320,7 +320,7 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
                   Payment Method: <span className="font-bold text-[#1E1B4B]">{selectedOrder.payment_method?.toUpperCase()}</span>
                 </div>
                 <div className="text-[#64748B]">
-                  Payment Status: <span className="font-bold text-[#16A34A]">{selectedOrder.payment_status || "Pending"}</span>
+                  Payment Status: <span className="font-bold text-[#5B21F5]">{selectedOrder.payment_status || "Pending"}</span>
                 </div>
                 {selectedOrder.delivery_address_snapshot && (
                   <div className="text-[#64748B] pt-1 border-t border-[#E2E8F0] mt-1">
@@ -334,7 +334,7 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
                 <div className="font-bold text-[#1E1B4B]">Fulfillment Timeline</div>
                 <div className="flex items-center justify-between text-[11px] text-[#64748B]">
                   <span>Current Status:</span>
-                  <span className="font-bold text-[#16A34A] uppercase">{selectedOrder.order_status}</span>
+                  <span className="font-bold text-[#5B21F5] uppercase">{selectedOrder.order_status}</span>
                 </div>
               </div>
 
@@ -352,7 +352,7 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
                 )}
                 <div className="flex justify-between text-sm font-black text-[#1E1B4B] pt-2 border-t border-[#E2E8F0]">
                   <span>Total Amount:</span>
-                  <span className="text-[#16A34A]">₹{selectedOrder.total}</span>
+                  <span className="text-[#5B21F5]">₹{selectedOrder.total}</span>
                 </div>
               </div>
             </div>
@@ -372,7 +372,7 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
                   <button
                     type="button"
                     onClick={() => handleStatusChange(selectedOrder.id, "accepted")}
-                    className="px-4 py-2 rounded-xl bg-[#16A34A] text-white text-xs font-bold shadow-xs cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-[#5B21F5] text-white text-xs font-bold shadow-xs cursor-pointer"
                   >
                     Accept Order
                   </button>
@@ -399,7 +399,7 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
                   <button
                     type="button"
                     onClick={() => handleStatusChange(selectedOrder.id, "delivered")}
-                    className="px-4 py-2 rounded-xl bg-[#16A34A] text-white text-xs font-bold shadow-xs cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-[#5B21F5] text-white text-xs font-bold shadow-xs cursor-pointer"
                   >
                     Mark Delivered ✓
                   </button>

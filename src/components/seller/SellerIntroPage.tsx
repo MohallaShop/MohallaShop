@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import type { Seller } from "@/types/seller";
+import { loginSellerWithPassword, sendSellerLoginOtp, verifySellerOtp } from "@/lib/sellerApi";
 import {
   IconArrowLeft,
   IconArrowRight,
@@ -36,6 +38,7 @@ interface SellerIntroPageProps {
   onLogin: () => void;
   onCheckStatus: () => void;
   onBackToStore: () => void;
+  onAuthSuccess?: (seller: Seller) => void;
 }
 
 export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
@@ -43,9 +46,104 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
   onLogin,
   onCheckStatus,
   onBackToStore,
+  onAuthSuccess,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+
+  // Interactive Get Started / Login State (matching Image 2)
+  const [authIdentifier, setAuthIdentifier] = useState("6263266817");
+  const [authMethod, setAuthMethod] = useState<"password" | "otp">("password");
+  const [authPassword, setAuthPassword] = useState("Bhanu@8889");
+  const [showPassword, setShowPassword] = useState(false);
+  const [authOtp, setAuthOtp] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [authSuccessMsg, setAuthSuccessMsg] = useState<string | null>(null);
+  const [activeCategoryPill, setActiveCategoryPill] = useState("Kirana & Grocery");
+
+  const handlePasswordLogin = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (!authIdentifier.trim()) {
+      setAuthError("Please enter your mobile number, email, or store ID.");
+      return;
+    }
+    if (!authPassword.trim()) {
+      setAuthError("Please enter your password.");
+      return;
+    }
+
+    setAuthLoading(true);
+    setAuthError(null);
+    setAuthSuccessMsg(null);
+
+    try {
+      const res = await loginSellerWithPassword(authIdentifier, authPassword);
+      setAuthSuccessMsg("Login successful! Redirecting to merchant portal...");
+      setTimeout(() => {
+        if (onAuthSuccess) {
+          onAuthSuccess(res.seller);
+        } else {
+          onLogin();
+        }
+      }, 400);
+    } catch (err: any) {
+      setAuthError(err.message || "Failed to sign in. Please verify credentials.");
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleSendOtp = async () => {
+    if (!authIdentifier.trim()) {
+      setAuthError("Please enter your mobile number or registered email to receive OTP.");
+      return;
+    }
+    setAuthLoading(true);
+    setAuthError(null);
+    try {
+      const res = await sendSellerLoginOtp(authIdentifier);
+      if (res.success) {
+        setOtpSent(true);
+        setAuthSuccessMsg(res.message || `OTP sent successfully. Please check your email.`);
+        if (res.testOtp) {
+          setAuthOtp(res.testOtp);
+        }
+      } else {
+        setAuthError(res.message || "Failed to send OTP. Please check mobile/email.");
+      }
+    } catch (err: any) {
+      setAuthError(err.message || "Failed to send OTP. Please check mobile/email.");
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (!authOtp.trim()) {
+      setAuthError("Please enter the 6-digit OTP received via email.");
+      return;
+    }
+    setAuthLoading(true);
+    setAuthError(null);
+    try {
+      const res = await verifySellerOtp(authIdentifier, authOtp, "login");
+      setAuthSuccessMsg("OTP verified! Redirecting...");
+      setTimeout(() => {
+        if (onAuthSuccess) {
+          onAuthSuccess(res.seller);
+        } else {
+          onLogin();
+        }
+      }, 400);
+    } catch (err: any) {
+      setAuthError(err.message || "Invalid OTP. Please check and try again.");
+    } finally {
+      setAuthLoading(false);
+    }
+  };
 
   const toggleFaq = (index: number) => {
     setOpenFaqIndex(openFaqIndex === index ? null : index);
@@ -201,33 +299,33 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
     },
     {
       step: "05",
-      title: "Documents",
+      title: "Document Upload",
       desc: "Identity aur business verification ke liye zaroori documents upload karein.",
-      fields: ["PAN Card", "Aadhaar Card", "Shop Photo", "Trade/Registration (if applicable)"],
+      fields: ["PAN Card", "Aadhaar Card", "Trade/Registration (if applicable)"],
     },
     {
       step: "06",
-      title: "Bank / Payout Details",
+      title: "Bank & Payout Details",
       desc: "Sales payouts receive karne ke liye valid bank account ya UPI details dein.",
       fields: ["Account Holder Name", "Bank Account Number", "IFSC Code", "Bank Name / UPI ID"],
     },
     {
       step: "07",
-      title: "Store Setup",
-      desc: "Dukaan ki operating timings, weekly off aur profile configure karein.",
-      fields: ["Opening & Closing Time", "Weekly Off Day", "Minimum Order Value", "Store Bio"],
+      title: "Store Photos & Signboard",
+      desc: "Shop entrance, name board aur shelf display ki photos upload karein.",
+      fields: ["Shop Front Photo", "Inside Shelf Photo"],
     },
     {
       step: "08",
-      title: "Review & Submit",
-      desc: "Sabhi bhari hui details dhyan se check karein aur application submit karein.",
-      fields: ["Application Summary", "Terms & Conditions Agreement", "Submit Application"],
+      title: "Store Setup",
+      desc: "Dukaan ki daily opening and closing hours, weekly off aur store bio configure karein.",
+      fields: ["Daily Opening Time", "Daily Closing Time", "Weekly Off Day", "Store Description"],
     },
     {
       step: "09",
-      title: "Verification & Activation",
-      desc: "Application review ke baad seller dashboard activate ho jayega.",
-      fields: ["Status Tracking", "Document Verification", "Approval & Store Live"],
+      title: "Review & Submit",
+      desc: "Sabhi bhari hui details dhyan se check karein aur application submit karein.",
+      fields: ["Application Summary", "Terms & Conditions Agreement", "Submit Application"],
     },
   ];
 
@@ -322,7 +420,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
   ];
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] font-sans antialiased selection:bg-[#DCFCE7] selection:text-[#15803D]">
+    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] font-sans antialiased selection:bg-[#EDE9FE] selection:text-[#4C1D95]">
       {/* ─── 2. PAGE HEADER ─── */}
       <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] shadow-2xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-3">
@@ -341,7 +439,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
             <div className="h-5 w-px bg-[#E2E8F0] hidden sm:block" />
 
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center shrink-0 shadow-2xs border border-[#16A34A]/20">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center shrink-0 shadow-2xs border border-[#5B21F5]/20">
                 <IconStore className="w-4 h-4 sm:w-5 sm:h-5" size={18} />
               </div>
               <div className="flex flex-col">
@@ -349,7 +447,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                   <span className="font-extrabold text-base sm:text-lg text-[#0F172A] tracking-tight leading-none">
                     MohallaShop
                   </span>
-                  <span className="text-[11px] font-bold text-[#15803D] bg-[#DCFCE7] px-2 py-0.5 rounded-md border border-[#16A34A]/20">
+                  <span className="text-[11px] font-bold text-[#4C1D95] bg-[#EDE9FE] px-2 py-0.5 rounded-md border border-[#5B21F5]/20">
                     Seller Partner
                   </span>
                 </div>
@@ -367,7 +465,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                 key={link.id}
                 type="button"
                 onClick={() => scrollToSection(link.id)}
-                className="hover:text-[#16A34A] transition-colors cursor-pointer py-1"
+                className="hover:text-[#5B21F5] transition-colors cursor-pointer py-1"
               >
                 {link.label}
               </button>
@@ -375,7 +473,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
             <button
               type="button"
               onClick={() => scrollToSection("faqs")}
-              className="hover:text-[#16A34A] transition-colors cursor-pointer py-1"
+              className="hover:text-[#5B21F5] transition-colors cursor-pointer py-1"
             >
               FAQs
             </button>
@@ -402,7 +500,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
             <button
               type="button"
               onClick={onStartRegistration}
-              className="px-4 py-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold transition-all cursor-pointer shadow-xs flex items-center gap-1.5"
+              className="px-4 py-2 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white text-xs font-semibold transition-all cursor-pointer shadow-xs flex items-center gap-1.5"
             >
               <span>Start Selling</span>
               <IconArrowRight className="w-3.5 h-3.5" size={14} />
@@ -454,7 +552,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                   setMobileMenuOpen(false);
                   onCheckStatus();
                 }}
-                className="w-full text-left py-2 px-3 rounded-lg hover:bg-[#F1F5F9] text-[#16A34A] font-semibold"
+                className="w-full text-left py-2 px-3 rounded-lg hover:bg-[#F1F5F9] text-[#5B21F5] font-semibold"
               >
                 Track Existing Application Status
               </button>
@@ -467,7 +565,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                   setMobileMenuOpen(false);
                   onStartRegistration();
                 }}
-                className="w-full py-2.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold text-center flex items-center justify-center gap-1.5"
+                className="w-full py-2.5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white text-xs font-semibold text-center flex items-center justify-center gap-1.5"
               >
                 <span>Start Seller Registration</span>
                 <IconArrowRight className="w-3.5 h-3.5" size={14} />
@@ -477,146 +575,409 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
         )}
       </header>
 
-      {/* ─── 3. HERO SECTION ─── */}
-      <section className="relative overflow-hidden bg-white border-b border-[#E2E8F0] py-10 sm:py-16 lg:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      {/* ─── 3. HERO SECTION (MATCHING USER REFERENCE IMAGE 2) ─── */}
+      <section className="relative overflow-hidden bg-[#0A0E1A] text-white py-12 sm:py-16 lg:py-20 border-b border-slate-800">
+        {/* Subtle ambient merchant photo overlay */}
+        <div 
+          className="absolute inset-0 opacity-20 bg-cover bg-center pointer-events-none mix-blend-luminosity"
+          style={{
+            backgroundImage: `radial-gradient(circle at 70% 30%, rgba(91, 33, 245, 0.35) 0%, transparent 60%), url('https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=1600&q=80')`
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0A0E1A] via-[#0A0E1A]/95 to-[#0A0E1A]/80 pointer-events-none" />
+
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            
             {/* Left Content (7 cols on desktop) */}
-            <div className="lg:col-span-7 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F0FDF4] border border-[#16A34A]/25 text-[#15803D] text-xs font-semibold mb-5 shadow-2xs">
-                <span className="w-2 h-2 rounded-full bg-[#16A34A] animate-pulse" />
-                <span>Official Local Merchant Platform · Morena</span>
+            <div className="lg:col-span-7 space-y-6">
+              {/* Partner Tag (Swiggy Partner style with curved orange underline) */}
+              <div className="inline-block">
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-amber-400">
+                    <IconStore className="w-4 h-4" size={16} />
+                  </div>
+                  <span className="text-xs sm:text-sm font-extrabold tracking-wider uppercase text-slate-200">
+                    PARTNER WITH MOHALLASHOP!
+                  </span>
+                </div>
+                <div className="w-24 h-1 bg-gradient-to-r from-[#FF5200] to-amber-400 rounded-full mt-1" />
               </div>
 
-              <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold text-[#0F172A] tracking-tight leading-tight sm:leading-tight">
-                Apni Dukaan Ko MohallaShop Par Online Layen
+              {/* Main Headline */}
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.15]">
+                Reach customers far <br className="hidden sm:inline" />
+                away from you
               </h1>
 
-              <p className="mt-4 text-sm sm:text-base md:text-lg text-[#475569] leading-relaxed max-w-2xl mx-auto lg:mx-0">
-                Apne local customers tak apne products pahunchayein, orders manage karein aur apni dukaan ko digitally grow karein.
+              <p className="text-sm sm:text-base text-slate-300 font-medium max-w-xl leading-relaxed">
+                Apne mohalle ki dukaan ab poore shahar ke mobile par. Receive verified neighborhood orders, manage live stock, and get instant payouts.
               </p>
 
-              {/* Action Buttons */}
-              <div className="mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
-                <button
-                  type="button"
-                  onClick={onStartRegistration}
-                  className="w-full sm:w-auto min-w-[220px] px-6 py-3.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold text-sm transition-all cursor-pointer shadow-sm hover:shadow-md flex items-center justify-center gap-2 active:scale-[0.99]"
-                >
-                  <span>Start Seller Registration</span>
-                  <IconArrowRight className="w-4 h-4" size={16} />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={onLogin}
-                  className="w-full sm:w-auto min-w-[190px] px-6 py-3.5 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[#CBD5E1] text-[#334155] font-semibold text-sm transition-colors cursor-pointer text-center"
-                >
-                  Already a Seller? Sign In
-                </button>
+              {/* Slider pagination dashes */}
+              <div className="flex items-center gap-2 pt-1">
+                <span className="w-10 h-1.5 bg-white rounded-full transition-all" />
+                <span className="w-6 h-1.5 bg-white/30 rounded-full transition-all" />
               </div>
 
-              {/* Trust Indicators */}
-              <div className="mt-7 pt-6 border-t border-[#F1F5F9] flex flex-wrap items-center justify-center lg:justify-start gap-y-2 gap-x-6 text-xs text-[#64748B]">
-                <div className="flex items-center gap-1.5">
-                  <IconCheckCircle2 className="w-4 h-4 text-[#16A34A]" size={16} />
-                  <span>Real-Time Product Catalog</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <IconCheckCircle2 className="w-4 h-4 text-[#16A34A]" size={16} />
-                  <span>Dedicated Shopkeeper Dashboard</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <IconCheckCircle2 className="w-4 h-4 text-[#16A34A]" size={16} />
-                  <span>Local Morena Helpline</span>
+              {/* Category Pills (Food Delivery / Dineout style toggle) */}
+              <div className="pt-2">
+                <div className="inline-flex flex-wrap p-1.5 rounded-full bg-black/40 backdrop-blur-md border border-white/15 gap-1.5">
+                  {[
+                    "Kirana & Grocery",
+                    "Daily Essentials",
+                    "Dairy & Bakery",
+                    "Pharmacy & Care",
+                  ].map((cat) => {
+                    const isActive = activeCategoryPill === cat;
+                    return (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setActiveCategoryPill(cat)}
+                        className={`px-4 sm:px-5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                          isActive
+                            ? "bg-white text-slate-900 shadow-md scale-102"
+                            : "text-slate-300 hover:text-white hover:bg-white/10"
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
 
-            {/* Right Visual: Subtle, Professional Dashboard Card (5 cols) */}
+            {/* Right Card: Interactive "Get Started" Card (5 cols on desktop) */}
             <div className="lg:col-span-5">
-              <div className="p-4 sm:p-5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] shadow-sm">
-                <div className="flex items-center justify-between pb-3.5 border-b border-[#E2E8F0]">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center font-bold text-xs">
-                      MS
-                    </div>
+              <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-2xl text-slate-900 border border-slate-100">
+                <div className="flex items-start justify-between mb-4">
+                  <div>
+                    <h2 className="text-2xl font-black text-slate-900 tracking-tight">
+                      Get Started
+                    </h2>
+                    <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
+                      <span>Enter mobile number or store ID to continue</span>
+                      <span className="cursor-help text-slate-400" title="Registered phone number or Store ID like 6263266817">ⓘ</span>
+                    </p>
+                  </div>
+                </div>
+
+                {/* Auth Mode Switcher */}
+                <div className="flex rounded-xl bg-slate-100 p-1 mb-4 text-xs font-bold text-slate-600">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthMethod("password");
+                      setAuthError(null);
+                    }}
+                    className={`flex-1 py-2 rounded-lg transition-all cursor-pointer ${
+                      authMethod === "password"
+                        ? "bg-white text-[#5B21F5] shadow-xs font-black"
+                        : "hover:text-slate-900"
+                    }`}
+                  >
+                    Password Login
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthMethod("otp");
+                      setAuthError(null);
+                    }}
+                    className={`flex-1 py-2 rounded-lg transition-all cursor-pointer ${
+                      authMethod === "otp"
+                        ? "bg-white text-[#5B21F5] shadow-xs font-black"
+                        : "hover:text-slate-900"
+                    }`}
+                  >
+                    Email OTP Login
+                  </button>
+                </div>
+
+                {/* Form Body */}
+                <form
+                  onSubmit={authMethod === "password" ? handlePasswordLogin : (otpSent ? handleVerifyOtp : (e) => { e.preventDefault(); handleSendOtp(); })}
+                  className="space-y-3.5"
+                >
+                  {/* Identifier Input */}
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-1">
+                      Store ID / Mobile Number / Email
+                    </label>
+                    <input
+                      type="text"
+                      value={authIdentifier}
+                      onChange={(e) => setAuthIdentifier(e.target.value)}
+                      placeholder="e.g. 6263266817 or store@mohallashop.in"
+                      className="w-full h-12 px-4 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/20 transition-all placeholder:text-slate-400 placeholder:font-normal"
+                    />
+                  </div>
+
+                  {/* Password Mode Fields */}
+                  {authMethod === "password" && (
                     <div>
-                      <div className="text-xs font-bold text-[#0F172A]">Sharma General Store</div>
-                      <div className="text-[10px] text-[#64748B]">Station Road, Morena · Active</div>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                          Password
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword(!showPassword)}
+                          className="text-[11px] font-semibold text-[#5B21F5] hover:underline"
+                        >
+                          {showPassword ? "Hide" : "Show"}
+                        </button>
+                      </div>
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        value={authPassword}
+                        onChange={(e) => setAuthPassword(e.target.value)}
+                        placeholder="Enter password (e.g. Bhanu@8889)"
+                        className="w-full h-12 px-4 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/20 transition-all placeholder:text-slate-400 placeholder:font-normal"
+                      />
                     </div>
-                  </div>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] text-[10px] font-bold">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" /> Store Open
-                  </span>
+                  )}
+
+                  {/* Email OTP Mode Fields */}
+                  {authMethod === "otp" && (
+                    <div className="space-y-2">
+                      {!otpSent ? (
+                        <p className="text-xs text-slate-500">
+                          A 6-digit OTP will be dispatched to the email registered with this seller account.
+                        </p>
+                      ) : (
+                        <div>
+                          <div className="flex items-center justify-between mb-1">
+                            <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                              Enter 6-Digit Email OTP
+                            </label>
+                            <button
+                              type="button"
+                              onClick={handleSendOtp}
+                              disabled={authLoading}
+                              className="text-[11px] font-semibold text-[#5B21F5] hover:underline cursor-pointer"
+                            >
+                              Resend OTP
+                            </button>
+                          </div>
+                          <input
+                            type="text"
+                            maxLength={6}
+                            value={authOtp}
+                            onChange={(e) => setAuthOtp(e.target.value.replace(/\D/g, ""))}
+                            placeholder="e.g. 123456"
+                            className="w-full h-12 px-4 rounded-xl border border-slate-300 text-center text-lg font-black tracking-widest text-slate-900 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/20 transition-all"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Feedback Messages */}
+                  {authError && (
+                    <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
+                      ⚠️ {authError}
+                    </div>
+                  )}
+                  {authSuccessMsg && (
+                    <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
+                      ✓ {authSuccessMsg}
+                    </div>
+                  )}
+
+                  {/* Continue Button */}
+                  <button
+                    type="submit"
+                    disabled={authLoading}
+                    className="w-full h-12 rounded-xl bg-slate-900 hover:bg-[#5B21F5] text-white font-bold text-sm tracking-wide transition-all shadow-md hover:shadow-lg active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
+                  >
+                    {authLoading ? (
+                      <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    ) : (
+                      <span>{authMethod === "otp" && !otpSent ? "Send OTP via Email" : "Continue"}</span>
+                    )}
+                  </button>
+                </form>
+
+                {/* Pre-fill quick helper for Bhanu */}
+                <div className="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                  <span>Demo seller account ready:</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthIdentifier("6263266817");
+                      setAuthPassword("Bhanu@8889");
+                      setAuthMethod("password");
+                      setAuthError(null);
+                    }}
+                    className="font-bold text-[#5B21F5] hover:underline cursor-pointer"
+                  >
+                    Load 6263266817 / Bhanu@8889
+                  </button>
                 </div>
 
-                {/* Dashboard Mock KPI Grid */}
-                <div className="mt-3.5 grid grid-cols-2 gap-2.5">
-                  <div className="p-3 rounded-xl bg-white border border-[#E2E8F0]">
-                    <div className="text-[10px] text-[#64748B] font-medium">Today's Sales</div>
-                    <div className="text-base font-extrabold text-[#0F172A] mt-0.5">₹4,280</div>
-                    <div className="text-[10px] text-[#16A34A] font-semibold mt-0.5">8 orders received</div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-white border border-[#E2E8F0]">
-                    <div className="text-[10px] text-[#64748B] font-medium">Active Products</div>
-                    <div className="text-base font-extrabold text-[#0F172A] mt-0.5">142 Items</div>
-                    <div className="text-[10px] text-[#3B82F6] font-semibold mt-0.5">Live in catalog</div>
-                  </div>
-                </div>
+                {/* Terms text */}
+                <p className="mt-3 text-[11px] text-center text-slate-400 leading-normal">
+                  By logging in, I agree to MohallaShop's{" "}
+                  <span className="text-slate-600 underline cursor-pointer">terms &amp; conditions</span>
+                </p>
 
-                {/* Live Order Card Preview */}
-                <div className="mt-3 p-3 rounded-xl bg-white border border-[#E2E8F0]">
-                  <div className="flex items-center justify-between text-[11px] mb-2">
-                    <span className="font-bold text-[#0F172A]">Latest Order #MS-1049</span>
-                    <span className="text-[10px] font-semibold text-[#D97706] bg-[#FEF3C7] px-2 py-0.5 rounded">
-                      Preparing
-                    </span>
-                  </div>
-                  <div className="text-xs text-[#475569] space-y-0.5">
-                    <div>1x Aashirvaad Shudh Chakki Atta 5kg</div>
-                    <div>2x Fortune Sunlite Sunflower Oil 1L</div>
-                  </div>
-                  <div className="mt-2.5 pt-2 border-t border-[#F1F5F9] flex items-center justify-between text-[11px]">
-                    <span className="text-[#64748B]">Total: ₹640</span>
-                    <span className="font-semibold text-[#16A34A]">Ready for Pickup / Handover</span>
-                  </div>
-                </div>
-
-                <div className="mt-3 flex items-center justify-between text-[11px] text-[#64748B] px-1">
-                  <span>Seller Verification Status</span>
-                  <span className="font-bold text-[#16A34A] flex items-center gap-1">
-                    <IconShieldCheck className="w-3.5 h-3.5" size={14} /> Verified Merchant
-                  </span>
+                {/* Secondary Register link */}
+                <div className="mt-4 pt-3.5 border-t border-slate-100 text-center">
+                  <button
+                    type="button"
+                    onClick={onStartRegistration}
+                    className="text-xs font-bold text-[#5B21F5] hover:text-[#4C1D95] hover:underline cursor-pointer inline-flex items-center gap-1"
+                  >
+                    <span>New Seller? Register your store in 9 simple steps</span>
+                    <IconArrowRight className="w-3.5 h-3.5" size={14} />
+                  </button>
                 </div>
               </div>
             </div>
+
           </div>
         </div>
       </section>
 
-      {/* ─── 4. QUICK BENEFITS (Immediately below hero) ─── */}
-      <section className="py-10 sm:py-12 bg-[#F8FAFC] border-b border-[#E2E8F0]">
+      {/* ─── 4. 3 EASY STEPS + DOCUMENTS CHECKLIST (MATCHING IMAGE 2 LOWER HALF) ─── */}
+      <section className="py-12 sm:py-16 bg-white border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {quickBenefits.map((item, idx) => (
-              <div
-                key={idx}
-                className="p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs hover:border-[#16A34A]/30 transition-all flex flex-col justify-between"
-              >
-                <div>
-                  <div className="w-10 h-10 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center mb-3.5">
-                    {item.icon}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+            
+            {/* Left Column: In just 3 easy steps */}
+            <div className="lg:col-span-6 space-y-6">
+              <div>
+                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
+                  In just 3 easy steps
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-1">
+                  Get your store ready &amp; live in 24hrs!
+                </h2>
+              </div>
+
+              {/* 3 Step Timeline */}
+              <div className="space-y-6 relative pl-6 border-l-2 border-slate-200 ml-2 mt-4">
+                {/* Step 1 */}
+                <div className="relative">
+                  <div className="absolute -left-[31px] top-0 w-4 h-4 rounded-full bg-[#5B21F5] ring-4 ring-purple-100" />
+                  <div className="text-[11px] font-extrabold uppercase text-slate-400 tracking-wider">
+                    STEP 1
                   </div>
-                  <h2 className="font-bold text-sm sm:text-base text-[#0F172A] tracking-tight">
-                    {item.title}
-                  </h2>
-                  <p className="text-xs text-[#64748B] mt-1.5 leading-relaxed">
-                    {item.desc}
+                  <h3 className="text-base font-bold text-slate-900 mt-0.5">
+                    Login / Register using your phone number or email
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Enter your mobile number, verify secure OTP or enter password to start your merchant onboarding.
+                  </p>
+                </div>
+
+                {/* Step 2 */}
+                <div className="relative">
+                  <div className="absolute -left-[31px] top-0 w-4 h-4 rounded-full bg-[#5B21F5] ring-4 ring-purple-100" />
+                  <div className="text-[11px] font-extrabold uppercase text-slate-400 tracking-wider">
+                    STEP 2
+                  </div>
+                  <h3 className="text-base font-bold text-slate-900 mt-0.5">
+                    Enter shop details &amp; exact map location
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Fill store name, category, timings, and drop your exact door pin on our interactive map.
+                  </p>
+                </div>
+
+                {/* Step 3 */}
+                <div className="relative">
+                  <div className="absolute -left-[31px] top-0 w-4 h-4 rounded-full bg-[#5B21F5] ring-4 ring-purple-100" />
+                  <div className="text-[11px] font-extrabold uppercase text-slate-400 tracking-wider">
+                    STEP 3
+                  </div>
+                  <h3 className="text-base font-bold text-slate-900 mt-0.5">
+                    Complete KYC &amp; get verification approval
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Upload Aadhaar/PAN, bank passbook, and shop front photo. Once approved by admin, your digital store goes live!
                   </p>
                 </div>
               </div>
-            ))}
+
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={onStartRegistration}
+                  className="px-5 py-2.5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white text-xs font-bold transition-all shadow-xs inline-flex items-center gap-2 cursor-pointer"
+                >
+                  <span>Start Seller Onboarding</span>
+                  <IconArrowRight className="w-3.5 h-3.5" size={14} />
+                </button>
+              </div>
+            </div>
+
+            {/* Right Column: Handy Documents Checklist */}
+            <div className="lg:col-span-6 bg-slate-50 rounded-3xl p-6 sm:p-8 border border-slate-200">
+              <h3 className="text-sm sm:text-base font-bold text-slate-800 leading-snug">
+                For an easy form filling process, you can keep these documents handy:
+              </h3>
+
+              <ul className="mt-5 space-y-3.5 text-xs sm:text-sm text-slate-700">
+                <li className="flex items-center justify-between py-1.5 border-b border-slate-200/80">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-[#FF5200]" />
+                    <span className="font-semibold">FSSAI License copy</span>
+                    <span className="text-[11px] text-slate-500">(For grocery &amp; food shops)</span>
+                  </div>
+                  <a
+                    href="https://foscos.fssai.gov.in"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs font-bold text-[#FF5200] hover:underline"
+                  >
+                    Apply Here
+                  </a>
+                </li>
+
+                <li className="flex items-center gap-2 py-1.5 border-b border-slate-200/80">
+                  <span className="w-2 h-2 rounded-full bg-[#FF5200]" />
+                  <span className="font-semibold">Your store product &amp; price list</span>
+                </li>
+
+                <li className="flex items-center gap-2 py-1.5 border-b border-slate-200/80">
+                  <span className="w-2 h-2 rounded-full bg-[#FF5200]" />
+                  <span className="font-semibold">Bank details (Account No., IFSC &amp; Passbook / Cheque photo)</span>
+                </li>
+
+                <li className="flex items-center justify-between py-1.5 border-b border-slate-200/80">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-[#FF5200]" />
+                    <span className="font-semibold">GSTIN</span>
+                    <span className="text-[11px] text-slate-500">(Optional for small neighborhood shops)</span>
+                  </div>
+                  <a
+                    href="https://www.gst.gov.in"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs font-bold text-[#FF5200] hover:underline"
+                  >
+                    Apply Here
+                  </a>
+                </li>
+
+                <li className="flex items-center gap-2 py-1.5">
+                  <span className="w-2 h-2 rounded-full bg-[#FF5200]" />
+                  <span className="font-semibold">PAN card copy &amp; Aadhaar card copy</span>
+                </li>
+              </ul>
+
+              <div className="mt-6 pt-4 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+                <span>Verification SLA: Within 24-48 Hours</span>
+                <span className="font-bold text-emerald-600 flex items-center gap-1">
+                  ✓ Instant Verification
+                </span>
+              </div>
+            </div>
+
           </div>
         </div>
       </section>
@@ -625,7 +986,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
       <section id="benefits" className="py-12 sm:py-16 lg:py-20 bg-white border-b border-[#E2E8F0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
-            <span className="text-xs font-bold text-[#16A34A] uppercase tracking-wider">
+            <span className="text-xs font-bold text-[#5B21F5] uppercase tracking-wider">
               Platform Advantages
             </span>
             <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight mt-1.5">
@@ -642,7 +1003,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                 key={idx}
                 className="p-6 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#CBD5E1] transition-all"
               >
-                <div className="w-10 h-10 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center mb-4">
+                <div className="w-10 h-10 rounded-xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center mb-4">
                   {feat.icon}
                 </div>
                 <h3 className="font-bold text-base text-[#0F172A]">
@@ -651,7 +1012,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                 <ul className="mt-3 space-y-2 text-xs text-[#64748B] leading-relaxed">
                   {feat.points.map((pt, pidx) => (
                     <li key={pidx} className="flex items-start gap-2">
-                      <span className="text-[#16A34A] font-bold mt-0.5">✓</span>
+                      <span className="text-[#5B21F5] font-bold mt-0.5">✓</span>
                       <span>{pt}</span>
                     </li>
                   ))}
@@ -666,7 +1027,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
       <section id="eligibility" className="py-12 sm:py-16 lg:py-20 bg-[#F8FAFC] border-b border-[#E2E8F0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
-            <span className="text-xs font-bold text-[#16A34A] uppercase tracking-wider">
+            <span className="text-xs font-bold text-[#5B21F5] uppercase tracking-wider">
               Eligibility & Scope
             </span>
             <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight mt-1.5">
@@ -681,7 +1042,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
             {/* Eligible Business Categories (7 cols) */}
             <div className="lg:col-span-7 bg-white p-6 sm:p-8 rounded-2xl border border-[#E2E8F0] shadow-2xs">
               <div className="flex items-center gap-3 mb-5">
-                <div className="w-9 h-9 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center">
                   <IconBuilding className="w-5 h-5" size={20} />
                 </div>
                 <div>
@@ -696,7 +1057,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                     key={idx}
                     className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center gap-2.5 text-[#334155] font-medium"
                   >
-                    <IconCheck className="w-4 h-4 text-[#16A34A] shrink-0" size={16} />
+                    <IconCheck className="w-4 h-4 text-[#5B21F5] shrink-0" size={16} />
                     <span>{cat}</span>
                   </div>
                 ))}
@@ -710,7 +1071,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
             {/* Basic Requirements Checklist (5 cols) */}
             <div className="lg:col-span-5 bg-white p-6 sm:p-8 rounded-2xl border border-[#E2E8F0] shadow-2xs">
               <div className="flex items-center gap-3 mb-5">
-                <div className="w-9 h-9 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center">
                   <IconUserCheck className="w-5 h-5" size={20} />
                 </div>
                 <div>
@@ -722,7 +1083,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
               <ul className="space-y-2.5 text-xs text-[#334155]">
                 {basicRequirements.map((req, idx) => (
                   <li key={idx} className="flex items-start gap-2.5">
-                    <IconCheckCircle2 className="w-4 h-4 text-[#16A34A] shrink-0 mt-0.5" size={16} />
+                    <IconCheckCircle2 className="w-4 h-4 text-[#5B21F5] shrink-0 mt-0.5" size={16} />
                     <span className="leading-snug">{req}</span>
                   </li>
                 ))}
@@ -740,7 +1101,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
       <section id="documents" className="py-12 sm:py-16 lg:py-20 bg-white border-b border-[#E2E8F0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
-            <span className="text-xs font-bold text-[#16A34A] uppercase tracking-wider">
+            <span className="text-xs font-bold text-[#5B21F5] uppercase tracking-wider">
               Verification Compliance
             </span>
             <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight mt-1.5">
@@ -755,32 +1116,32 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
             {/* Basic Documents Card */}
             <div className="p-6 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0]">
               <div className="flex items-center gap-2.5 mb-4">
-                <div className="w-8 h-8 rounded-lg bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center">
                   <IconDocuments className="w-4 h-4" size={18} />
                 </div>
                 <h3 className="font-bold text-base text-[#0F172A]">Basic Documents (All Sellers)</h3>
               </div>
               <ul className="space-y-3 text-xs text-[#334155]">
                 <li className="flex items-start gap-2">
-                  <span className="text-[#16A34A] font-bold">1.</span>
+                  <span className="text-[#5B21F5] font-bold">1.</span>
                   <div>
                     <strong>Identity Proof:</strong> Owner ka Aadhaar Card ya PAN Card.
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-[#16A34A] font-bold">2.</span>
+                  <span className="text-[#5B21F5] font-bold">2.</span>
                   <div>
                     <strong>Active Mobile Number:</strong> Jo OTP verification ke liye accessible ho.
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-[#16A34A] font-bold">3.</span>
+                  <span className="text-[#5B21F5] font-bold">3.</span>
                   <div>
                     <strong>Shop Information & Address:</strong> Clear physical address aur shop signboard ki photo.
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-[#16A34A] font-bold">4.</span>
+                  <span className="text-[#5B21F5] font-bold">4.</span>
                   <div>
                     <strong>Bank / Payout Details:</strong> Cancelled cheque, passbook photo ya UPI ID for payouts.
                   </div>
@@ -791,32 +1152,32 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
             {/* Category / Scale Dependent Documents */}
             <div className="p-6 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0]">
               <div className="flex items-center gap-2.5 mb-4">
-                <div className="w-8 h-8 rounded-lg bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center">
                   <IconBuilding className="w-4 h-4" size={18} />
                 </div>
                 <h3 className="font-bold text-base text-[#0F172A]">Depending on Business Type</h3>
               </div>
               <ul className="space-y-3 text-xs text-[#334155]">
                 <li className="flex items-start gap-2">
-                  <span className="text-[#16A34A] font-bold">1.</span>
+                  <span className="text-[#5B21F5] font-bold">1.</span>
                   <div>
                     <strong>Shop Address Proof:</strong> Electricity bill, rent agreement ya property tax receipt.
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-[#16A34A] font-bold">2.</span>
+                  <span className="text-[#5B21F5] font-bold">2.</span>
                   <div>
                     <strong>Business Registration Proof:</strong> Gumasta / Shop & Establishment Act registration (if available).
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-[#16A34A] font-bold">3.</span>
+                  <span className="text-[#5B21F5] font-bold">3.</span>
                   <div>
                     <strong>GST Details:</strong> Jahan turnover ya tax regulations ke anusaar applicable ho.
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-[#16A34A] font-bold">4.</span>
+                  <span className="text-[#5B21F5] font-bold">4.</span>
                   <div>
                     <strong>Category-Specific Licenses:</strong> Jaise FSSAI registration packaged/fresh food sellers ke liye.
                   </div>
@@ -825,14 +1186,14 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
             </div>
           </div>
 
-          <div className="mt-6 max-w-4xl mx-auto p-4 rounded-xl bg-[#F0FDF4] border border-[#16A34A]/25 text-center">
-            <p className="text-xs text-[#15803D] font-medium">
+          <div className="mt-6 max-w-4xl mx-auto p-4 rounded-xl bg-[#F5F3FF] border border-[#5B21F5]/25 text-center">
+            <p className="text-xs text-[#4C1D95] font-medium">
               Required documents may vary based on your business type and verification requirements.
             </p>
             <button
               type="button"
               onClick={onStartRegistration}
-              className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-[#16A34A] hover:underline cursor-pointer"
+              className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-[#5B21F5] hover:underline cursor-pointer"
             >
               <span>View exact registration fields in application form</span>
               <IconArrowRight className="w-3.5 h-3.5" size={14} />
@@ -845,7 +1206,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
       <section id="registration-steps" className="py-12 sm:py-16 lg:py-20 bg-[#F8FAFC] border-b border-[#E2E8F0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
-            <span className="text-xs font-bold text-[#16A34A] uppercase tracking-wider">
+            <span className="text-xs font-bold text-[#5B21F5] uppercase tracking-wider">
               Step-By-Step Guide
             </span>
             <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight mt-1.5">
@@ -865,7 +1226,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-extrabold text-[#16A34A] bg-[#DCFCE7] px-2.5 py-1 rounded-lg">
+                    <span className="text-xs font-extrabold text-[#5B21F5] bg-[#EDE9FE] px-2.5 py-1 rounded-lg">
                       Step {s.step}
                     </span>
                     <span className="text-[11px] text-[#94A3B8] font-medium">Wizard Step {idx + 1} of 9</span>
@@ -920,7 +1281,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
           <div className="mt-6 p-5 sm:p-6 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center shrink-0">
                   <IconClock className="w-5 h-5" size={20} />
                 </div>
                 <div>
@@ -934,7 +1295,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
               </div>
 
               <div className="shrink-0 w-full sm:w-auto text-center sm:text-right">
-                <div className="text-xs font-bold text-[#16A34A] bg-[#DCFCE7] px-3.5 py-1.5 rounded-xl inline-block">
+                <div className="text-xs font-bold text-[#5B21F5] bg-[#EDE9FE] px-3.5 py-1.5 rounded-xl inline-block">
                   Form → Verification → Approval
                 </div>
               </div>
@@ -947,7 +1308,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
       <section className="py-12 sm:py-16 bg-white border-b border-[#E2E8F0]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
           <div className="p-6 sm:p-8 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] text-center">
-            <div className="w-12 h-12 rounded-2xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center mx-auto mb-4">
+            <div className="w-12 h-12 rounded-2xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center mx-auto mb-4">
               <IconPercent className="w-6 h-6" size={24} />
             </div>
             <h2 className="text-xl sm:text-2xl font-extrabold text-[#0F172A]">
@@ -956,7 +1317,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
             <p className="mt-3 text-xs sm:text-sm text-[#475569] leading-relaxed max-w-2xl mx-auto">
               Applicable fees/commission business category aur current seller terms ke according apply ho sakti hain. Registration ke relevant stage par aur merchant terms mein applicable charges clearly show kiye jayenge.
             </p>
-            <div className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-[#16A34A] bg-white border border-[#16A34A]/25 px-4 py-2 rounded-xl">
+            <div className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-[#5B21F5] bg-white border border-[#5B21F5]/25 px-4 py-2 rounded-xl">
               <IconShieldCheck className="w-4 h-4" size={16} />
               <span>Transparent accounting · No hidden charges</span>
             </div>
@@ -968,7 +1329,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
       <section id="how-it-works" className="py-12 sm:py-16 lg:py-20 bg-[#F8FAFC] border-b border-[#E2E8F0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
-            <span className="text-xs font-bold text-[#16A34A] uppercase tracking-wider">
+            <span className="text-xs font-bold text-[#5B21F5] uppercase tracking-wider">
               Seller Roadmap
             </span>
             <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight mt-1.5">
@@ -983,10 +1344,10 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
             {postApprovalJourney.map((j, idx) => (
               <div
                 key={idx}
-                className="p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs hover:border-[#16A34A]/30 transition-all flex flex-col justify-between"
+                className="p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs hover:border-[#5B21F5]/30 transition-all flex flex-col justify-between"
               >
                 <div>
-                  <div className="w-8 h-8 rounded-lg bg-[#16A34A] text-white font-extrabold flex items-center justify-center text-xs mb-3 shadow-2xs">
+                  <div className="w-8 h-8 rounded-lg bg-[#5B21F5] text-white font-extrabold flex items-center justify-center text-xs mb-3 shadow-2xs">
                     {j.step}
                   </div>
                   <h3 className="font-bold text-sm text-[#0F172A]">
@@ -1006,7 +1367,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
       <section className="py-12 sm:py-16 lg:py-20 bg-white border-b border-[#E2E8F0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
-            <span className="text-xs font-bold text-[#16A34A] uppercase tracking-wider">
+            <span className="text-xs font-bold text-[#5B21F5] uppercase tracking-wider">
               Live Interface
             </span>
             <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight mt-1.5">
@@ -1022,7 +1383,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
             {/* Mock Header */}
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E2E8F0]">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center font-bold text-sm">
+                <div className="w-9 h-9 rounded-xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center font-bold text-sm">
                   MS
                 </div>
                 <div>
@@ -1033,9 +1394,9 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
 
               <div className="flex items-center gap-2">
                 <span className="px-2.5 py-1 rounded-lg bg-white border border-[#E2E8F0] text-xs text-[#475569] font-medium">
-                  Store Status: <strong className="text-[#16A34A]">Open</strong>
+                  Store Status: <strong className="text-[#5B21F5]">Open</strong>
                 </span>
-                <span className="px-2.5 py-1 rounded-lg bg-[#DCFCE7] text-[#15803D] text-xs font-bold">
+                <span className="px-2.5 py-1 rounded-lg bg-[#EDE9FE] text-[#4C1D95] text-xs font-bold">
                   Live Mode
                 </span>
               </div>
@@ -1046,7 +1407,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
               <div className="p-3.5 rounded-xl bg-white border border-[#E2E8F0]">
                 <div className="text-[11px] text-[#64748B] font-medium">Today's Sales</div>
                 <div className="text-lg font-extrabold text-[#0F172A] mt-1">₹3,450</div>
-                <div className="text-[10px] text-[#16A34A] font-semibold mt-0.5">↑ 12% from yesterday</div>
+                <div className="text-[10px] text-[#5B21F5] font-semibold mt-0.5">↑ 12% from yesterday</div>
               </div>
               <div className="p-3.5 rounded-xl bg-white border border-[#E2E8F0]">
                 <div className="text-[11px] text-[#64748B] font-medium">Total Orders</div>
@@ -1065,8 +1426,8 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
               </div>
               <div className="p-3.5 rounded-xl bg-white border border-[#E2E8F0] col-span-2 sm:col-span-1">
                 <div className="text-[11px] text-[#64748B] font-medium">Available Payout</div>
-                <div className="text-lg font-extrabold text-[#16A34A] mt-1">₹8,920</div>
-                <div className="text-[10px] text-[#16A34A] font-semibold mt-0.5">Daily settlement</div>
+                <div className="text-lg font-extrabold text-[#5B21F5] mt-1">₹8,920</div>
+                <div className="text-[10px] text-[#5B21F5] font-semibold mt-0.5">Daily settlement</div>
               </div>
             </div>
 
@@ -1075,7 +1436,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
               <div className="lg:col-span-7 p-4 rounded-xl bg-white border border-[#E2E8F0]">
                 <div className="flex items-center justify-between text-xs font-bold text-[#0F172A] mb-3">
                   <span>Sales Trend (Last 7 Days)</span>
-                  <span className="text-[#16A34A] font-semibold flex items-center gap-1">
+                  <span className="text-[#5B21F5] font-semibold flex items-center gap-1">
                     <IconTrendingUp className="w-3.5 h-3.5" size={14} /> Consistent Growth
                   </span>
                 </div>
@@ -1083,7 +1444,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                   {[45, 60, 50, 75, 80, 70, 95].map((height, i) => (
                     <div key={i} className="flex-1 flex flex-col items-center gap-1.5">
                       <div
-                        className="w-full bg-[#16A34A] rounded-t-md transition-all hover:opacity-85"
+                        className="w-full bg-[#5B21F5] rounded-t-md transition-all hover:opacity-85"
                         style={{ height: `${height}%` }}
                       />
                       <span className="text-[10px] text-[#94A3B8]">Day {i + 1}</span>
@@ -1100,7 +1461,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                       <div className="font-semibold text-[#0F172A]">#MS-2841</div>
                       <div className="text-[10px] text-[#64748B]">3 items · ₹510</div>
                     </div>
-                    <span className="text-[10px] font-bold text-[#16A34A] bg-[#DCFCE7] px-2 py-0.5 rounded">
+                    <span className="text-[10px] font-bold text-[#5B21F5] bg-[#EDE9FE] px-2 py-0.5 rounded">
                       Delivered
                     </span>
                   </div>
@@ -1124,7 +1485,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
       <section id="features" className="py-12 sm:py-16 lg:py-20 bg-[#F8FAFC] border-b border-[#E2E8F0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
-            <span className="text-xs font-bold text-[#16A34A] uppercase tracking-wider">
+            <span className="text-xs font-bold text-[#5B21F5] uppercase tracking-wider">
               Control & Flexibility
             </span>
             <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight mt-1.5">
@@ -1139,10 +1500,10 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
             {manageFeatures.map((m, idx) => (
               <div
                 key={idx}
-                className="p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs hover:border-[#16A34A]/30 transition-all flex flex-col justify-between"
+                className="p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs hover:border-[#5B21F5]/30 transition-all flex flex-col justify-between"
               >
                 <div>
-                  <div className="w-9 h-9 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center mb-3">
+                  <div className="w-9 h-9 rounded-xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center mb-3">
                     {m.icon}
                   </div>
                   <h3 className="font-bold text-sm text-[#0F172A]">
@@ -1162,7 +1523,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
       <section id="faqs" className="py-12 sm:py-16 lg:py-20 bg-white border-b border-[#E2E8F0]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-xl mx-auto mb-10 sm:mb-14">
-            <span className="text-xs font-bold text-[#16A34A] uppercase tracking-wider">
+            <span className="text-xs font-bold text-[#5B21F5] uppercase tracking-wider">
               Frequently Asked Questions
             </span>
             <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight mt-1.5">
@@ -1220,29 +1581,29 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs">
-              <div className="w-8 h-8 rounded-lg bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center mb-2.5">
+              <div className="w-8 h-8 rounded-lg bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center mb-2.5">
                 <IconPhone className="w-4 h-4" size={16} />
               </div>
               <h3 className="font-bold text-xs sm:text-sm text-[#0F172A]">Seller Helpline</h3>
               <p className="text-xs text-[#64748B] mt-1">Direct merchant call support</p>
-              <a href="tel:+919826012345" className="text-xs font-bold text-[#16A34A] mt-2 block hover:underline">
+              <a href="tel:+919826012345" className="text-xs font-bold text-[#5B21F5] mt-2 block hover:underline">
                 +91 98260 12345
               </a>
             </div>
 
             <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs">
-              <div className="w-8 h-8 rounded-lg bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center mb-2.5">
+              <div className="w-8 h-8 rounded-lg bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center mb-2.5">
                 <IconMail className="w-4 h-4" size={16} />
               </div>
               <h3 className="font-bold text-xs sm:text-sm text-[#0F172A]">Email Assistance</h3>
               <p className="text-xs text-[#64748B] mt-1">Official queries & documents</p>
-              <a href="mailto:mohallamart01@gmail.com" className="text-xs font-bold text-[#16A34A] mt-2 block hover:underline">
+              <a href="mailto:mohallamart01@gmail.com" className="text-xs font-bold text-[#5B21F5] mt-2 block hover:underline">
                 mohallamart01@gmail.com
               </a>
             </div>
 
             <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs">
-              <div className="w-8 h-8 rounded-lg bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center mb-2.5">
+              <div className="w-8 h-8 rounded-lg bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center mb-2.5">
                 <IconHelpCircle className="w-4 h-4" size={16} />
               </div>
               <h3 className="font-bold text-xs sm:text-sm text-[#0F172A]">Registration Guide</h3>
@@ -1250,14 +1611,14 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
               <button
                 type="button"
                 onClick={onStartRegistration}
-                className="text-xs font-bold text-[#16A34A] mt-2 block hover:underline cursor-pointer"
+                className="text-xs font-bold text-[#5B21F5] mt-2 block hover:underline cursor-pointer"
               >
                 Start Form Now →
               </button>
             </div>
 
             <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs">
-              <div className="w-8 h-8 rounded-lg bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center mb-2.5">
+              <div className="w-8 h-8 rounded-lg bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center mb-2.5">
                 <IconMapPin className="w-4 h-4" size={16} />
               </div>
               <h3 className="font-bold text-xs sm:text-sm text-[#0F172A]">Local Morena Office</h3>
@@ -1286,7 +1647,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                 <button
                   type="button"
                   onClick={onStartRegistration}
-                  className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-sm transition-all cursor-pointer shadow-md flex items-center justify-center gap-2 active:scale-[0.99]"
+                  className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-bold text-sm transition-all cursor-pointer shadow-md flex items-center justify-center gap-2 active:scale-[0.99]"
                 >
                   <span>Start Seller Registration</span>
                   <IconArrowRight className="w-4 h-4" size={16} />
@@ -1314,12 +1675,12 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-[#F1F5F9]">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center font-bold text-xs">
+              <div className="w-8 h-8 rounded-xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center font-bold text-xs">
                 <IconStore className="w-4 h-4" size={18} />
               </div>
               <div>
                 <span className="font-extrabold text-sm text-[#0F172A] tracking-tight">MohallaShop</span>
-                <span className="ml-2 text-xs text-[#16A34A] font-bold">Seller Partner</span>
+                <span className="ml-2 text-xs text-[#5B21F5] font-bold">Seller Partner</span>
                 <p className="text-[11px] text-[#64748B] mt-0.5">Empowering local merchants across Morena, M.P.</p>
               </div>
             </div>

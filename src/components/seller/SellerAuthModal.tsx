@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { sendSellerOtp, verifySellerOtp } from "@/lib/sellerApi";
+import { sendSellerLoginOtp, verifySellerOtp, checkSellerStatus, loginSellerWithPassword } from "@/lib/sellerApi";
 import type { Seller } from "@/types/seller";
 import { IconClose, IconStore, IconAlertCircle } from "./SellerIcons";
 
@@ -7,18 +7,21 @@ interface SellerAuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: (seller: Seller) => void;
-  initialMobile?: string;
+  initialIdentifier?: string;
 }
 
 export const SellerAuthModal: React.FC<SellerAuthModalProps> = ({
   isOpen,
   onClose,
   onSuccess,
-  initialMobile = "",
+  initialIdentifier = "",
 }) => {
-  const [mobile, setMobile] = useState(initialMobile);
+  const [identifier, setIdentifier] = useState(initialIdentifier || "6263266817");
+  const [authMode, setAuthMode] = useState<"password" | "otp">("password");
+  const [password, setPassword] = useState("Bhanu@8889");
+  const [showPassword, setShowPassword] = useState(false);
   const [otp, setOtp] = useState("");
-  const [step, setStep] = useState<"mobile" | "otp">("mobile");
+  const [step, setStep] = useState<"identifier" | "otp">("identifier");
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [countdown, setCountdown] = useState(30);
@@ -33,11 +36,55 @@ export const SellerAuthModal: React.FC<SellerAuthModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleSendOtp = async (e: React.FormEvent) => {
+  const isEmail = identifier.includes("@");
+
+  const getCleanIdentifier = () => {
+    const raw = identifier.trim();
+    if (raw.includes("@")) return raw.toLowerCase();
+    return raw.replace(/\D/g, "").slice(-10);
+  };
+
+  const handlePasswordLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    const clean = mobile.replace(/\D/g, "").slice(-10);
-    if (clean.length !== 10) {
-      setErrorMessage("Please enter a valid 10-digit mobile number.");
+    const clean = getCleanIdentifier();
+    if (!clean) {
+      setErrorMessage("Please enter your mobile number or email.");
+      return;
+    }
+    if (!password.trim()) {
+      setErrorMessage("Please enter your password.");
+      return;
+    }
+
+    setIsLoading(true);
+    setErrorMessage(null);
+    try {
+      const res = await loginSellerWithPassword(clean, password);
+      if (res.success && res.seller) {
+        onSuccess(res.seller);
+        onClose();
+      } else {
+        setErrorMessage("Login failed. Please check credentials.");
+      }
+    } catch (err: any) {
+      setErrorMessage(err.message || "Failed to log in.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSendOtp = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const clean = getCleanIdentifier();
+
+    if (clean.includes("@")) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(clean)) {
+        setErrorMessage("Please enter a valid email address.");
+        return;
+      }
+    } else if (clean.length !== 10) {
+      setErrorMessage("Please enter a valid email address or 10-digit mobile number.");
       return;
     }
 
@@ -45,7 +92,7 @@ export const SellerAuthModal: React.FC<SellerAuthModalProps> = ({
     setErrorMessage(null);
 
     try {
-      const res = await sendSellerOtp(clean);
+      const res = await sendSellerLoginOtp(clean);
       if (res.success) {
         setStep("otp");
         setCountdown(30);
@@ -61,9 +108,11 @@ export const SellerAuthModal: React.FC<SellerAuthModalProps> = ({
 
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
+    const clean = getCleanIdentifier();
     const cleanOtp = otp.trim();
+
     if (!cleanOtp || cleanOtp.length < 4) {
-      setErrorMessage("Please enter the verification code.");
+      setErrorMessage("Please enter the 6-digit verification code.");
       return;
     }
 
@@ -71,12 +120,14 @@ export const SellerAuthModal: React.FC<SellerAuthModalProps> = ({
     setErrorMessage(null);
 
     try {
-      const res = await verifySellerOtp(mobile, cleanOtp);
+      const res = await verifySellerOtp(clean, cleanOtp, "login");
       if (res.success && res.seller) {
-        onSuccess(res.seller);
+        const statusRes = await checkSellerStatus(res.seller.id);
+        const verifiedSeller = statusRes.seller || res.seller;
+        onSuccess(verifiedSeller);
         onClose();
       } else {
-        setErrorMessage(res.message || "Invalid OTP. Please check and try again.");
+        setErrorMessage((res as any).message || "Invalid OTP code. Please check and try again.");
       }
     } catch (err: any) {
       setErrorMessage(err.message || "Failed to verify OTP.");
@@ -85,8 +136,8 @@ export const SellerAuthModal: React.FC<SellerAuthModalProps> = ({
     }
   };
 
-  const handleResetToMobile = () => {
-    setStep("mobile");
+  const handleResetToIdentifier = () => {
+    setStep("identifier");
     setOtp("");
     setErrorMessage(null);
   };
@@ -108,27 +159,24 @@ export const SellerAuthModal: React.FC<SellerAuthModalProps> = ({
             type="button"
             onClick={onClose}
             className="absolute top-4 right-4 p-1.5 rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] transition-colors cursor-pointer"
-            aria-label="Close"
           >
-            <IconClose className="w-4 h-4" size={16} />
+            <IconClose className="w-5 h-5" size={20} />
           </button>
 
-          <div className="flex items-center gap-2 mb-1">
-            <div className="w-7 h-7 rounded-lg bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center shrink-0">
-              <IconStore className="w-4 h-4" size={16} />
-            </div>
-            <span className="text-xs font-semibold text-[#16A34A] uppercase tracking-wider">
-              Seller Portal
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#EDE9FE] border border-[#DDD6FE] mb-3">
+            <IconStore className="w-3.5 h-3.5 text-[#5B21F5]" size={14} />
+            <span className="text-xs font-semibold text-[#5B21F5] uppercase tracking-wider">
+              Seller Partner Portal
             </span>
           </div>
 
           <h2 className="text-lg sm:text-xl font-bold text-[#0F172A]">
-            {step === "mobile" ? "Sign in to manage your store" : "Enter Verification Code"}
+            {step === "identifier" ? "Sign in to your seller store" : "Enter Verification Code"}
           </h2>
           <p className="text-xs text-[#64748B] mt-0.5">
-            {step === "mobile"
-              ? "Access orders, inventory and daily payouts."
-              : `Enter the 6-digit OTP sent to +91 ${mobile}`}
+            {step === "identifier"
+              ? "Access orders, catalog inventory, KYC status, and daily payouts."
+              : `Enter the 6-digit OTP code sent to ${getCleanIdentifier()}`}
           </p>
         </div>
 
@@ -141,48 +189,94 @@ export const SellerAuthModal: React.FC<SellerAuthModalProps> = ({
             </div>
           )}
 
-          {step === "mobile" ? (
-            <form onSubmit={handleSendOtp} className="space-y-4">
-              <div>
-                <label className="text-xs font-semibold text-[#334155] block mb-1.5">
-                  Mobile Number <span className="text-red-500">*</span>
-                </label>
-                <div className="flex rounded-xl border border-[#CBD5E1] focus-within:border-[#16A34A] focus-within:ring-1 focus-within:ring-[#16A34A]/20 transition-all overflow-hidden bg-white">
-                  <span className="px-3.5 py-3 bg-[#F8FAFC] text-xs font-semibold text-[#475569] border-r border-[#CBD5E1] flex items-center select-none shrink-0">
-                    +91
-                  </span>
-                  <input
-                    type="tel"
-                    required
-                    maxLength={10}
-                    value={mobile}
-                    onChange={(e) => {
-                      setMobile(e.target.value.replace(/\D/g, ""));
-                      if (errorMessage) setErrorMessage(null);
-                    }}
-                    placeholder="Enter 10-digit mobile number"
-                    className="w-full px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none"
-                    autoFocus
-                  />
-                </div>
-                <p className="text-[11px] text-[#64748B] mt-1.5">
-                  OTP will be sent to your registered mobile number.
-                </p>
+          {step === "identifier" ? (
+            <div className="space-y-4">
+              {/* Method Switcher */}
+              <div className="flex rounded-xl bg-slate-100 p-1 text-xs font-bold text-slate-600">
+                <button
+                  type="button"
+                  onClick={() => { setAuthMode("password"); setErrorMessage(null); }}
+                  className={`flex-1 py-1.5 rounded-lg transition-all cursor-pointer ${authMode === "password" ? "bg-white text-[#5B21F5] shadow-xs font-black" : "hover:text-slate-900"}`}
+                >
+                  Password Login
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setAuthMode("otp"); setErrorMessage(null); }}
+                  className={`flex-1 py-1.5 rounded-lg transition-all cursor-pointer ${authMode === "otp" ? "bg-white text-[#5B21F5] shadow-xs font-black" : "hover:text-slate-900"}`}
+                >
+                  Email OTP
+                </button>
               </div>
 
-              <button
-                type="submit"
-                disabled={isLoading || mobile.length < 10}
-                className="w-full h-11 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold text-sm transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-              >
-                {isLoading ? "Sending OTP..." : "Continue"}
-              </button>
-            </form>
+              <form onSubmit={authMode === "password" ? handlePasswordLogin : handleSendOtp} className="space-y-4">
+                <div>
+                  <label className="text-xs font-semibold text-[#334155] block mb-1.5">
+                    Email Address or Mobile Number <span className="text-red-500">*</span>
+                  </label>
+                  <div className="flex rounded-xl border border-[#CBD5E1] focus-within:border-[#5B21F5] focus-within:ring-1 focus-within:ring-[#5B21F5]/20 transition-all overflow-hidden bg-white">
+                    {!isEmail && identifier.length > 0 && !identifier.includes("@") && (
+                      <span className="px-3 py-3 bg-[#F8FAFC] text-xs font-semibold text-[#475569] border-r border-[#CBD5E1] flex items-center select-none shrink-0">
+                        +91
+                      </span>
+                    )}
+                    <input
+                      type="text"
+                      required
+                      value={identifier}
+                      onChange={(e) => {
+                        setIdentifier(e.target.value);
+                        if (errorMessage) setErrorMessage(null);
+                      }}
+                      placeholder="e.g. 6263266817 or store@mohallashop.in"
+                      className="w-full px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none"
+                      autoFocus
+                    />
+                  </div>
+                </div>
+
+                {authMode === "password" && (
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="text-xs font-semibold text-[#334155]">
+                        Password <span className="text-red-500">*</span>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="text-[11px] text-[#5B21F5] hover:underline cursor-pointer"
+                      >
+                        {showPassword ? "Hide" : "Show"}
+                      </button>
+                    </div>
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      required
+                      value={password}
+                      onChange={(e) => {
+                        setPassword(e.target.value);
+                        if (errorMessage) setErrorMessage(null);
+                      }}
+                      placeholder="Enter password (e.g. Bhanu@8889)"
+                      className="w-full px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] rounded-xl border border-[#CBD5E1] focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 focus:outline-none transition-all"
+                    />
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={isLoading || identifier.trim().length < 4}
+                  className="w-full h-11 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#5B21F5] hover:from-[#6D28D9] hover:to-[#4C1D95] text-white font-semibold text-sm transition-all cursor-pointer shadow-md shadow-[#5B21F5]/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                >
+                  {isLoading ? "Processing..." : (authMode === "password" ? "Sign In with Password" : "Send Verification Code")}
+                </button>
+              </form>
+            </div>
           ) : (
             <form onSubmit={handleVerifyOtp} className="space-y-4">
               <div>
                 <label className="text-xs font-semibold text-[#334155] block mb-1.5">
-                  6-Digit OTP <span className="text-red-500">*</span>
+                  6-Digit OTP Code <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -194,7 +288,7 @@ export const SellerAuthModal: React.FC<SellerAuthModalProps> = ({
                     if (errorMessage) setErrorMessage(null);
                   }}
                   placeholder="• • • • • •"
-                  className="w-full h-12 px-4 text-center text-lg font-bold tracking-[0.35em] text-[#0F172A] rounded-xl border border-[#CBD5E1] focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]/20 focus:outline-none transition-all"
+                  className="w-full h-12 px-4 text-center text-lg font-bold tracking-[0.35em] text-[#0F172A] rounded-xl border border-[#CBD5E1] focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 focus:outline-none transition-all"
                   autoFocus
                 />
               </div>
@@ -202,10 +296,10 @@ export const SellerAuthModal: React.FC<SellerAuthModalProps> = ({
               <div className="flex items-center justify-between text-xs pt-0.5">
                 <button
                   type="button"
-                  onClick={handleResetToMobile}
+                  onClick={handleResetToIdentifier}
                   className="text-[#64748B] hover:text-[#0F172A] hover:underline cursor-pointer"
                 >
-                  Change mobile number
+                  Change identifier
                 </button>
 
                 {countdown > 0 ? (
@@ -213,28 +307,37 @@ export const SellerAuthModal: React.FC<SellerAuthModalProps> = ({
                 ) : (
                   <button
                     type="button"
-                    onClick={handleSendOtp}
+                    onClick={() => handleSendOtp()}
                     disabled={isLoading}
-                    className="text-[#16A34A] font-semibold hover:underline cursor-pointer"
+                    className="text-[#5B21F5] font-semibold hover:underline cursor-pointer"
                   >
-                    Resend OTP
+                    Resend Code
                   </button>
                 )}
               </div>
 
               <button
                 type="submit"
-                disabled={isLoading || !otp.trim()}
-                className="w-full h-11 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold text-sm transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                disabled={isLoading || otp.length < 4}
+                className="w-full h-11 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#5B21F5] hover:from-[#6D28D9] hover:to-[#4C1D95] text-white font-semibold text-sm transition-all cursor-pointer shadow-md shadow-[#5B21F5]/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
-                {isLoading ? "Verifying..." : "Verify & Continue"}
+                {isLoading ? "Verifying..." : "Verify & Sign In"}
               </button>
             </form>
           )}
+
+          <div className="mt-4 pt-4 border-t border-[#F1F5F9] text-center">
+            <span className="text-xs text-[#64748B]">New to MohallaShop? </span>
+            <button
+              type="button"
+              onClick={onClose}
+              className="text-xs text-[#5B21F5] font-semibold hover:underline cursor-pointer"
+            >
+              Start Free Registration
+            </button>
+          </div>
         </div>
       </div>
     </div>
   );
 };
-
-export default SellerAuthModal;

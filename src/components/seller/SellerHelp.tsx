@@ -55,13 +55,13 @@ export const SellerHelp: React.FC = () => {
           href="https://wa.me/919826012345?text=Hello%20MohallaShop%20Team%2C%20I%20need%20help%20with%20my%20Seller%20Portal"
           target="_blank"
           rel="noopener noreferrer"
-          className="p-5 rounded-3xl bg-[#DCFCE7]/60 border border-[#86EFAC] hover:border-[#16A34A] transition-all flex items-center gap-3.5 group cursor-pointer"
+          className="p-5 rounded-3xl bg-[#EDE9FE]/60 border border-[#86EFAC] hover:border-[#5B21F5] transition-all flex items-center gap-3.5 group cursor-pointer"
         >
-          <div className="w-12 h-12 rounded-2xl bg-[#16A34A] text-white flex items-center justify-center text-2xl shadow-sm shrink-0 group-hover:scale-105 transition-transform">
+          <div className="w-12 h-12 rounded-2xl bg-[#5B21F5] text-white flex items-center justify-center text-2xl shadow-sm shrink-0 group-hover:scale-105 transition-transform">
             💬
           </div>
           <div>
-            <div className="text-xs text-[#166534] font-bold">24x7 WhatsApp Merchant Helpline</div>
+            <div className="text-xs text-[#4C1D95] font-bold">24x7 WhatsApp Merchant Helpline</div>
             <div className="text-sm font-black text-[#1E1B4B]">+91 98260 12345</div>
             <div className="text-[10px] text-[#475569] mt-0.5">Instant chat with partner executive</div>
           </div>
@@ -152,7 +152,7 @@ export const SellerHelp: React.FC = () => {
         </p>
 
         {reportSuccess && (
-          <div className="p-3 rounded-xl bg-[#DCFCE7] text-[#166534] text-xs font-bold">
+          <div className="p-3 rounded-xl bg-[#EDE9FE] text-[#4C1D95] text-xs font-bold">
             ✓ Thank you! Your feedback has been received. A partner executive will reach out shortly.
           </div>
         )}
@@ -164,12 +164,12 @@ export const SellerHelp: React.FC = () => {
             rows={3}
             required
             placeholder="Describe the issue you are experiencing..."
-            className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+            className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
           />
 
           <button
             type="submit"
-            className="px-5 py-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-xs shadow-xs transition-colors cursor-pointer"
+            className="px-5 py-2 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-bold text-xs shadow-xs transition-colors cursor-pointer"
           >
             Submit Report
           </button>

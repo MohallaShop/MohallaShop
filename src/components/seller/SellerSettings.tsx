@@ -75,7 +75,7 @@ export const SellerSettings: React.FC<SellerSettingsProps> = ({
       </div>
 
       {saveMessage && (
-        <div className="p-3.5 rounded-2xl bg-[#DCFCE7] border border-[#16A34A]/30 text-xs font-semibold text-[#166534]">
+        <div className="p-3.5 rounded-2xl bg-[#EDE9FE] border border-[#5B21F5]/30 text-xs font-semibold text-[#4C1D95]">
           ✓ {saveMessage}
         </div>
       )}
@@ -94,7 +94,7 @@ export const SellerSettings: React.FC<SellerSettingsProps> = ({
             onClick={() => setActiveSubTab(tab.id as any)}
             className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
               activeSubTab === tab.id
-                ? "bg-[#16A34A] text-white shadow-2xs"
+                ? "bg-[#5B21F5] text-white shadow-2xs"
                 : "bg-white text-[#475569] border border-[#E2E8F0] hover:bg-[#F8FAFC]"
             }`}
           >
@@ -120,7 +120,7 @@ export const SellerSettings: React.FC<SellerSettingsProps> = ({
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   required
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
                 />
               </div>
 
@@ -142,7 +142,7 @@ export const SellerSettings: React.FC<SellerSettingsProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@example.com"
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
                 />
               </div>
             </div>
@@ -153,7 +153,7 @@ export const SellerSettings: React.FC<SellerSettingsProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigateTab("store")}
-                className="text-xs font-bold text-[#16A34A] hover:underline cursor-pointer"
+                className="text-xs font-bold text-[#5B21F5] hover:underline cursor-pointer"
               >
                 Go to My Store →
               </button>
@@ -169,7 +169,7 @@ export const SellerSettings: React.FC<SellerSettingsProps> = ({
                 <h3 className="font-bold text-sm text-[#1E1B4B]">Bank Account for Daily Payouts</h3>
                 <p className="text-xs text-[#64748B]">Automated NEFT and UPI settlements every morning</p>
               </div>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#DCFCE7] text-[#166534] font-bold text-[10px]">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#EDE9FE] text-[#4C1D95] font-bold text-[10px]">
                 Active Payouts
               </span>
             </div>
@@ -182,7 +182,7 @@ export const SellerSettings: React.FC<SellerSettingsProps> = ({
                   value={bankName}
                   onChange={(e) => setBankName(e.target.value)}
                   placeholder="e.g. State Bank of India, HDFC Bank"
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
                 />
               </div>
 
@@ -193,7 +193,7 @@ export const SellerSettings: React.FC<SellerSettingsProps> = ({
                   value={accountHolder}
                   onChange={(e) => setAccountHolder(e.target.value)}
                   placeholder="Name as printed in passbook"
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
                 />
               </div>
 
@@ -204,7 +204,7 @@ export const SellerSettings: React.FC<SellerSettingsProps> = ({
                   value={accountNumber}
                   onChange={(e) => setAccountNumber(e.target.value)}
                   placeholder="987654321000"
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A] font-mono"
+                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5] font-mono"
                 />
               </div>
 
@@ -215,7 +215,7 @@ export const SellerSettings: React.FC<SellerSettingsProps> = ({
                   value={ifscCode}
                   onChange={(e) => setIfscCode(e.target.value)}
                   placeholder="SBIN0001234"
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A] font-mono uppercase"
+                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5] font-mono uppercase"
                 />
               </div>
 
@@ -226,7 +226,7 @@ export const SellerSettings: React.FC<SellerSettingsProps> = ({
                   value={upiId}
                   onChange={(e) => setUpiId(e.target.value)}
                   placeholder="e.g. mobile@upi, store@okaxis"
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
                 />
               </div>
             </div>
@@ -251,7 +251,7 @@ export const SellerSettings: React.FC<SellerSettingsProps> = ({
                   type="checkbox"
                   checked={orderWhatsapp}
                   onChange={(e) => setOrderWhatsapp(e.target.checked)}
-                  className="w-4 h-4 text-[#16A34A] rounded-sm cursor-pointer accent-[#16A34A]"
+                  className="w-4 h-4 text-[#5B21F5] rounded-sm cursor-pointer accent-[#5B21F5]"
                 />
               </div>
 
@@ -264,7 +264,7 @@ export const SellerSettings: React.FC<SellerSettingsProps> = ({
                   type="checkbox"
                   checked={stockAlerts}
                   onChange={(e) => setStockAlerts(e.target.checked)}
-                  className="w-4 h-4 text-[#16A34A] rounded-sm cursor-pointer accent-[#16A34A]"
+                  className="w-4 h-4 text-[#5B21F5] rounded-sm cursor-pointer accent-[#5B21F5]"
                 />
               </div>
 
@@ -277,7 +277,7 @@ export const SellerSettings: React.FC<SellerSettingsProps> = ({
                   type="checkbox"
                   checked={dailySummary}
                   onChange={(e) => setDailySummary(e.target.checked)}
-                  className="w-4 h-4 text-[#16A34A] rounded-sm cursor-pointer accent-[#16A34A]"
+                  className="w-4 h-4 text-[#5B21F5] rounded-sm cursor-pointer accent-[#5B21F5]"
                 />
               </div>
             </div>
@@ -295,7 +295,7 @@ export const SellerSettings: React.FC<SellerSettingsProps> = ({
             <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2">
               <div className="flex items-center justify-between">
                 <div className="text-xs font-bold text-[#1E1B4B]">Active Session: Current Browser</div>
-                <span className="px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#166534] font-bold text-[10px]">
+                <span className="px-2 py-0.5 rounded-full bg-[#EDE9FE] text-[#4C1D95] font-bold text-[10px]">
                   Online Now
                 </span>
               </div>
@@ -321,7 +321,7 @@ export const SellerSettings: React.FC<SellerSettingsProps> = ({
           <button
             type="submit"
             disabled={isSaving}
-            className="px-8 py-3 rounded-2xl bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-xs shadow-md shadow-[#16A34A]/25 transition-all cursor-pointer disabled:opacity-50"
+            className="px-8 py-3 rounded-2xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-bold text-xs shadow-md shadow-[#5B21F5]/25 transition-all cursor-pointer disabled:opacity-50"
           >
             {isSaving ? "Saving Settings..." : "Save Settings"}
           </button>

@@ -111,7 +111,7 @@ export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavi
           <button
             type="button"
             onClick={handleMarkAllRead}
-            className="text-xs font-bold text-[#16A34A] hover:underline cursor-pointer self-start sm:self-auto"
+            className="text-xs font-bold text-[#5B21F5] hover:underline cursor-pointer self-start sm:self-auto"
           >
             ✓ Mark all as read
           </button>
@@ -125,7 +125,7 @@ export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavi
           onClick={() => setActiveFilter("all")}
           className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
             activeFilter === "all"
-              ? "bg-[#16A34A] text-white shadow-2xs font-bold"
+              ? "bg-[#5B21F5] text-white shadow-2xs font-bold"
               : "bg-white text-[#475569] border border-[#E2E8F0] hover:bg-[#F8FAFC]"
           }`}
         >
@@ -136,7 +136,7 @@ export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavi
           onClick={() => setActiveFilter("unread")}
           className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
             activeFilter === "unread"
-              ? "bg-[#16A34A] text-white shadow-2xs font-bold"
+              ? "bg-[#5B21F5] text-white shadow-2xs font-bold"
               : "bg-white text-[#475569] border border-[#E2E8F0] hover:bg-[#F8FAFC]"
           }`}
         >
@@ -170,7 +170,7 @@ export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavi
                 className={`p-4 rounded-2xl border transition-all flex items-start justify-between gap-3 ${
                   n.read
                     ? "bg-white border-[#E2E8F0]"
-                    : "bg-[#F0FDF4] border-[#BBF7D0] shadow-2xs"
+                    : "bg-[#F5F3FF] border-[#BBF7D0] shadow-2xs"
                 }`}
               >
                 <div className="flex items-start gap-3 min-w-0">
@@ -181,7 +181,7 @@ export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavi
                     <div className="flex items-center gap-2">
                       <h4 className="font-bold text-xs sm:text-sm text-[#1E1B4B] truncate">{n.title}</h4>
                       {!n.read && (
-                        <span className="w-2 h-2 rounded-full bg-[#16A34A] shrink-0" />
+                        <span className="w-2 h-2 rounded-full bg-[#5B21F5] shrink-0" />
                       )}
                     </div>
                     <p className="text-xs text-[#64748B] mt-0.5 leading-relaxed">{n.message}</p>
@@ -197,7 +197,7 @@ export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavi
                         handleMarkRead(n.id);
                         onNavigateTab(n.link_tab!);
                       }}
-                      className="px-3 py-1 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#16A34A] text-xs font-bold text-[#16A34A] transition-colors cursor-pointer"
+                      className="px-3 py-1 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#5B21F5] text-xs font-bold text-[#5B21F5] transition-colors cursor-pointer"
                     >
                       View →
                     </button>

@@ -59,7 +59,7 @@ export const SellerAnalytics: React.FC<SellerAnalyticsProps> = ({
               onClick={() => setPeriod(p)}
               className={`px-4 py-1.5 rounded-xl transition-all cursor-pointer ${
                 period === p
-                  ? "bg-[#16A34A] text-white shadow-2xs font-bold"
+                  ? "bg-[#5B21F5] text-white shadow-2xs font-bold"
                   : "text-[#64748B] hover:text-[#1E1B4B]"
               }`}
             >
@@ -80,7 +80,7 @@ export const SellerAnalytics: React.FC<SellerAnalyticsProps> = ({
             <div className="text-3xl font-black font-display text-[#1E1B4B] mt-1">
               ₹{totalSales.toLocaleString()}
             </div>
-            <div className="text-xs font-bold text-[#16A34A] mt-2 flex items-center gap-1">
+            <div className="text-xs font-bold text-[#5B21F5] mt-2 flex items-center gap-1">
               <span>↗</span> {metrics?.todaySalesGrowth || "+12% vs previous period"}
             </div>
           </div>
@@ -95,10 +95,10 @@ export const SellerAnalytics: React.FC<SellerAnalyticsProps> = ({
 
           <div className="bg-white p-5 rounded-3xl border border-[#E2E8F0] shadow-xs">
             <span className="text-xs text-[#64748B]">Commission Saved</span>
-            <div className="text-3xl font-black font-display text-[#16A34A] mt-1">
+            <div className="text-3xl font-black font-display text-[#5B21F5] mt-1">
               ₹{Math.round(totalSales * 0.15).toLocaleString()}
             </div>
-            <div className="text-xs text-[#16A34A] font-bold mt-2">✓ 0% MohallaShop Promotion</div>
+            <div className="text-xs text-[#5B21F5] font-bold mt-2">✓ 0% MohallaShop Promotion</div>
           </div>
         </div>
       </div>
@@ -116,9 +116,9 @@ export const SellerAnalytics: React.FC<SellerAnalyticsProps> = ({
           </div>
 
           <div className="bg-white p-4 rounded-2xl border border-[#E2E8F0] shadow-xs">
-            <span className="text-[11px] text-[#16A34A] font-semibold">Completed Orders</span>
-            <div className="text-2xl font-black font-display text-[#16A34A] mt-0.5">{completedOrders}</div>
-            <div className="text-[10px] text-[#16A34A] mt-1">
+            <span className="text-[11px] text-[#5B21F5] font-semibold">Completed Orders</span>
+            <div className="text-2xl font-black font-display text-[#5B21F5] mt-0.5">{completedOrders}</div>
+            <div className="text-[10px] text-[#5B21F5] mt-1">
               {totalOrders > 0 ? `${Math.round((completedOrders / totalOrders) * 100)}% fulfillment rate` : "No orders"}
             </div>
           </div>
@@ -145,7 +145,7 @@ export const SellerAnalytics: React.FC<SellerAnalyticsProps> = ({
         <div className="bg-white rounded-3xl border border-[#E2E8F0] p-5 sm:p-6 shadow-xs">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-bold text-sm text-[#1E1B4B]">Top Selling Products</h3>
-            <span className="text-xs text-[#16A34A] font-semibold">High Demand</span>
+            <span className="text-xs text-[#5B21F5] font-semibold">High Demand</span>
           </div>
 
           <div className="divide-y divide-[#F1F5F9] text-xs">
@@ -159,7 +159,7 @@ export const SellerAnalytics: React.FC<SellerAnalyticsProps> = ({
                   </div>
                 </div>
                 <div className="text-right shrink-0">
-                  <div className="font-bold text-[#16A34A]">₹{p.price}</div>
+                  <div className="font-bold text-[#5B21F5]">₹{p.price}</div>
                   <div className="text-[10px] text-[#64748B]">{p.stock} in stock</div>
                 </div>
               </div>
@@ -191,12 +191,12 @@ export const SellerAnalytics: React.FC<SellerAnalyticsProps> = ({
               <div className="text-xl font-black text-amber-700">{lowStock.length}</div>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-[#DCFCE7]/40 border border-[#DCFCE7] flex items-center justify-between">
+            <div className="p-3.5 rounded-2xl bg-[#EDE9FE]/40 border border-[#EDE9FE] flex items-center justify-between">
               <div>
-                <div className="font-bold text-xs text-[#166534]">Well Stocked Items</div>
-                <div className="text-[11px] text-[#166534]">Healthy inventory velocity</div>
+                <div className="font-bold text-xs text-[#4C1D95]">Well Stocked Items</div>
+                <div className="text-[11px] text-[#4C1D95]">Healthy inventory velocity</div>
               </div>
-              <div className="text-xl font-black text-[#166534]">
+              <div className="text-xl font-black text-[#4C1D95]">
                 {products.length - outOfStock.length - lowStock.length}
               </div>
             </div>
@@ -219,9 +219,9 @@ export const SellerAnalytics: React.FC<SellerAnalyticsProps> = ({
             <span className="text-xs text-[#64748B]">Total Unique Customers</span>
             <div className="text-2xl font-black text-[#1E1B4B] mt-1">{totalUniqueCustomers}</div>
           </div>
-          <div className="p-4 rounded-2xl bg-[#DCFCE7]/40 border border-[#DCFCE7]">
-            <span className="text-xs text-[#166534]">Repeat Regular Customers</span>
-            <div className="text-2xl font-black text-[#166534] mt-1">{repeatCount}</div>
+          <div className="p-4 rounded-2xl bg-[#EDE9FE]/40 border border-[#EDE9FE]">
+            <span className="text-xs text-[#4C1D95]">Repeat Regular Customers</span>
+            <div className="text-2xl font-black text-[#4C1D95] mt-1">{repeatCount}</div>
           </div>
           <div className="p-4 rounded-2xl bg-[#EDE9FE]/50 border border-[#EDE9FE]">
             <span className="text-xs text-[#5B21F5]">New Families This {period}</span>

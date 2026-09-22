@@ -18,6 +18,7 @@ type HeaderProps = {
   view: View;
   cartCount: number;
   user: User | null;
+  authInitializing?: boolean;
   onSignIn: () => void;
   onSignOut: () => void;
   isMobile: boolean;
@@ -42,6 +43,7 @@ export default function Header({
   view,
   cartCount,
   user,
+  authInitializing = false,
   onSignIn,
   onRequestLocation,
   isLocating = false,
@@ -231,6 +233,7 @@ export default function Header({
           cartCount={cartCount}
           onCartClick={onCartClick}
           user={user}
+          authInitializing={authInitializing}
           view={view}
           onAccountPage={onAccountPage}
           onSignIn={onSignIn}

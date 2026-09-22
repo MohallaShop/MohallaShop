@@ -79,7 +79,7 @@ export const DocumentUploadCard: React.FC<DocumentUploadCardProps> = ({
     <div
       className={`relative rounded-2xl border-2 transition-all p-4 sm:p-5 ${
         previewUrl
-          ? "border-[#16A34A]/40 bg-[#F0FDF4]/50"
+          ? "border-[#5B21F5]/40 bg-[#F5F3FF]/50"
           : isDragging
           ? "border-[#5B21F5] bg-[#F5F3FF]"
           : "border-dashed border-[#CBD5E1] hover:border-[#5B21F5]/60 bg-white"
@@ -133,7 +133,7 @@ export const DocumentUploadCard: React.FC<DocumentUploadCardProps> = ({
 
         {/* Status indicator */}
         {previewUrl && (
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#15803D] bg-[#DCFCE7] px-2.5 py-1 rounded-full shrink-0">
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#4C1D95] bg-[#EDE9FE] px-2.5 py-1 rounded-full shrink-0">
             ✓ Uploaded
           </span>
         )}

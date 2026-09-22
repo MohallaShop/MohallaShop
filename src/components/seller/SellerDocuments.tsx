@@ -94,7 +94,7 @@ export const SellerDocuments: React.FC<SellerDocumentsProps> = ({ sellerId }) =>
       const reader = new FileReader();
       reader.onload = async () => {
         const fileUrl = (reader.result as string) || "/images/1542838132-92c53300491e.jpg";
-        const res = await uploadSellerDocument(sellerId, docType, file.name, fileUrl);
+        const res = await uploadSellerDocument(sellerId, docType, file.name, fileUrl, file);
         if (res.document) {
           setDocs((prev) => ({ ...prev, [docType]: res.document }));
           setSuccessMsg(`${file.name} uploaded successfully!`);
@@ -124,13 +124,13 @@ export const SellerDocuments: React.FC<SellerDocumentsProps> = ({ sellerId }) =>
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#DCFCE7] text-[#166534] font-bold text-xs">
+        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#EDE9FE] text-[#5B21F5] font-bold text-xs">
           <span>🛡️</span> Government & Banking Compliance
         </div>
       </div>
 
       {successMsg && (
-        <div className="p-3.5 rounded-2xl bg-[#DCFCE7] border border-[#16A34A]/30 text-xs font-semibold text-[#166534]">
+        <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700">
           ✓ {successMsg}
         </div>
       )}
@@ -226,7 +226,7 @@ export const SellerDocuments: React.FC<SellerDocumentsProps> = ({ sellerId }) =>
                       👁️ View Preview
                     </button>
 
-                    <label className="text-xs font-bold text-[#16A34A] hover:underline cursor-pointer">
+                    <label className="text-xs font-bold text-[#5B21F5] hover:underline cursor-pointer">
                       <span>{isUploading ? "Uploading..." : "Replace File"}</span>
                       <input
                         type="file"

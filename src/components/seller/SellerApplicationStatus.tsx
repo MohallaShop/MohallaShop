@@ -1,14 +1,15 @@
 import React, { useState } from "react";
 import type { Seller } from "@/types/seller";
-import { fetchSellerApplication } from "@/lib/sellerApi";
+import { fetchSellerApplication, checkSellerStatus } from "@/lib/sellerApi";
 import {
   IconArrowLeft,
   IconArrowRight,
   IconCheck,
-  IconStore,
   IconAlertCircle,
-  IconFileText,
   IconClock,
+  IconFileText,
+  IconBuilding,
+  IconShieldCheck,
 } from "./SellerIcons";
 
 interface SellerApplicationStatusProps {
@@ -36,10 +37,34 @@ export const SellerApplicationStatus: React.FC<SellerApplicationStatusProps> = (
   const [currentSeller, setCurrentSeller] = useState<Seller | null>(initialSeller || null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [checkingApproval, setCheckingApproval] = useState(false);
+  const [checkNotice, setCheckNotice] = useState<string | null>(null);
 
   const handleBack = onBack || onBackToStore || (() => {});
   const handleOpenDash = onGoToDashboard || onOpenDashboard || (() => {});
   const handleResume = onContinueRegistration || (() => onResumeRegistration?.(currentSeller?.step_progress || 1));
+
+  const handleRefreshStatus = async () => {
+    if (!currentSeller?.id) return;
+    setCheckingApproval(true);
+    setCheckNotice(null);
+    try {
+      const res = await checkSellerStatus(currentSeller.id);
+      if (res.seller) {
+        setCurrentSeller(res.seller);
+        if (res.seller.status === "approved") {
+          setCheckNotice("Shop verified and approved by Admin! Opening dashboard...");
+          setTimeout(() => handleOpenDash(), 1000);
+        } else {
+          setCheckNotice(`Status: ${res.seller.status.replace(/_/g, " ").toUpperCase()}. Awaiting Admin verification.`);
+        }
+      }
+    } catch {
+      setCheckNotice("Could not reach server to refresh status. Please try again.");
+    } finally {
+      setCheckingApproval(false);
+    }
+  };
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -119,7 +144,7 @@ export const SellerApplicationStatus: React.FC<SellerApplicationStatusProps> = (
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full h-11 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
+                  className="w-full h-11 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#5B21F5] hover:from-[#6D28D9] hover:to-[#4C1D95] text-white font-semibold text-xs sm:text-sm transition-all shadow-md shadow-[#5B21F5]/20 cursor-pointer"
                 >
                   {isLoading ? "Checking Status..." : "Find My Application"}
                 </button>
@@ -177,7 +202,7 @@ export const SellerApplicationStatus: React.FC<SellerApplicationStatusProps> = (
                     <button
                       type="button"
                       onClick={handleOpenDash}
-                      className="mt-5 px-6 py-2.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold text-xs sm:text-sm shadow-xs transition-colors cursor-pointer inline-flex items-center gap-2"
+                      className="mt-5 px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#5B21F5] hover:from-[#6D28D9] hover:to-[#4C1D95] text-white font-semibold text-xs sm:text-sm shadow-md shadow-[#5B21F5]/20 transition-all cursor-pointer inline-flex items-center gap-2"
                     >
                       <span>Open Seller Dashboard</span>
                       <IconArrowRight className="w-4 h-4" size={16} />
@@ -195,7 +220,7 @@ export const SellerApplicationStatus: React.FC<SellerApplicationStatusProps> = (
                     <button
                       type="button"
                       onClick={handleResume}
-                      className="mt-5 px-6 py-2.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold text-xs sm:text-sm shadow-xs transition-colors cursor-pointer inline-flex items-center gap-2"
+                      className="mt-5 px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#5B21F5] hover:from-[#6D28D9] hover:to-[#4C1D95] text-white font-semibold text-xs sm:text-sm shadow-md shadow-[#5B21F5]/20 transition-all cursor-pointer inline-flex items-center gap-2"
                     >
                       <span>Resume Registration (Step {currentSeller.step_progress || 1})</span>
                       <IconArrowRight className="w-4 h-4" size={16} />
@@ -209,8 +234,8 @@ export const SellerApplicationStatus: React.FC<SellerApplicationStatusProps> = (
 
                     <div className="space-y-3">
                       <div className="flex items-start gap-3">
-                        <div className="w-6 h-6 rounded-full bg-[#DCFCE7] text-[#166534] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
-                          <IconCheck className="w-3.5 h-3.5" size={14} />
+                        <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                          <IconCheck className="w-3.5 h-3.5 text-emerald-700" size={14} />
                         </div>
                         <div>
                           <div className="text-xs font-semibold text-[#0F172A]">Application Submitted</div>
@@ -219,11 +244,11 @@ export const SellerApplicationStatus: React.FC<SellerApplicationStatusProps> = (
                       </div>
 
                       <div className="flex items-start gap-3">
-                        <div className="w-6 h-6 rounded-full bg-[#DCFCE7] text-[#16A34A] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                        <div className="w-6 h-6 rounded-full bg-[#EDE9FE] text-[#5B21F5] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
                           2
                         </div>
                         <div>
-                          <div className="text-xs font-semibold text-[#16A34A]">Document Verification (In Progress)</div>
+                          <div className="text-xs font-semibold text-[#5B21F5]">Document Verification (In Progress)</div>
                           <div className="text-[11px] text-[#64748B]">Our compliance team is verifying Aadhaar, PAN & FSSAI details.</div>
                         </div>
                       </div>
@@ -239,16 +264,36 @@ export const SellerApplicationStatus: React.FC<SellerApplicationStatusProps> = (
                       </div>
                     </div>
 
-                    <div className="mt-6 p-3.5 rounded-xl bg-[#F0FDF4] border border-[#16A34A]/20 text-center">
-                      <p className="text-xs text-[#15803D] font-medium">
-                        Instant activation available for development & preview:
+                    <div className="mt-6 p-4 rounded-xl bg-[#F8F7FF] border border-[#DDD6FE] text-center">
+                      <div className="flex items-center justify-center gap-2 text-xs text-[#5B21F5] font-semibold mb-2">
+                        <IconShieldCheck className="w-4 h-4 text-[#5B21F5]" size={16} />
+                        <span>Shop Access Gated by Admin KYC Verification</span>
+                      </div>
+                      <p className="text-xs text-[#64748B] max-w-sm mx-auto leading-relaxed">
+                        Your shop details and KYC documents have been submitted to the Admin Control Center for compliance verification. Once approved by Admin, access is granted.
                       </p>
+                      {checkNotice && (
+                        <div className="my-2.5 p-2 rounded-lg bg-white border border-[#DDD6FE] text-xs font-semibold text-[#5B21F5]">
+                          {checkNotice}
+                        </div>
+                      )}
                       <button
                         type="button"
-                        onClick={handleOpenDash}
-                        className="mt-2.5 px-4 py-2 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold text-xs transition-colors cursor-pointer"
+                        onClick={handleRefreshStatus}
+                        disabled={checkingApproval}
+                        className="mt-3 px-4 py-2.5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] disabled:opacity-50 text-white font-semibold text-xs transition-colors cursor-pointer inline-flex items-center gap-2 shadow-xs"
                       >
-                        Activate & Open Dashboard →
+                        {checkingApproval ? (
+                          <>
+                            <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                            <span>Checking Approval Status...</span>
+                          </>
+                        ) : (
+                          <>
+                            <span>🔄</span>
+                            <span>Check Verification Status</span>
+                          </>
+                        )}
                       </button>
                     </div>
                   </div>

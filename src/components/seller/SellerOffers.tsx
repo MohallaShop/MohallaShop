@@ -136,7 +136,7 @@ export const SellerOffers: React.FC = () => {
         <button
           type="button"
           onClick={() => setIsCreateModalOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-xs shadow-md transition-colors cursor-pointer self-start sm:self-auto"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-bold text-xs shadow-md transition-colors cursor-pointer self-start sm:self-auto"
         >
           <span>＋</span> Create New Offer
         </button>
@@ -151,7 +151,7 @@ export const SellerOffers: React.FC = () => {
             onClick={() => setActiveFilter(tab)}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
               activeFilter === tab
-                ? "bg-[#16A34A] text-white shadow-2xs font-bold"
+                ? "bg-[#5B21F5] text-white shadow-2xs font-bold"
                 : "bg-white text-[#475569] border border-[#E2E8F0] hover:bg-[#F8FAFC]"
             }`}
           >
@@ -168,12 +168,12 @@ export const SellerOffers: React.FC = () => {
             <div
               key={offer.id}
               className={`bg-white rounded-2xl border p-4 sm:p-5 shadow-xs flex flex-col justify-between transition-all ${
-                isActive ? "border-[#E2E8F0] hover:border-[#16A34A]/50" : "border-gray-200 opacity-70"
+                isActive ? "border-[#E2E8F0] hover:border-[#5B21F5]/50" : "border-gray-200 opacity-70"
               }`}
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
-                  <div className="w-10 h-10 rounded-xl bg-[#DCFCE7] text-[#16A34A] text-xl flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-[#EDE9FE] text-[#5B21F5] text-xl flex items-center justify-center shrink-0">
                     🎉
                   </div>
                   <span
@@ -200,7 +200,7 @@ export const SellerOffers: React.FC = () => {
                 <div className="mt-3 space-y-1 text-xs text-[#64748B]">
                   <div className="flex justify-between">
                     <span>Discount:</span>
-                    <strong className="text-[#16A34A]">
+                    <strong className="text-[#5B21F5]">
                       {offer.type === "percentage" ? `${offer.discount_value}% OFF` : `₹${offer.discount_value} OFF`}
                     </strong>
                   </div>
@@ -229,7 +229,7 @@ export const SellerOffers: React.FC = () => {
                   className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                     isActive
                       ? "bg-gray-100 hover:bg-gray-200 text-gray-700"
-                      : "bg-[#DCFCE7] hover:bg-[#BBF7D0] text-[#166534]"
+                      : "bg-[#EDE9FE] hover:bg-[#BBF7D0] text-[#4C1D95]"
                   }`}
                 >
                   {isActive ? "Pause" : "Activate"}
@@ -278,7 +278,7 @@ export const SellerOffers: React.FC = () => {
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Weekend Rice Festival 10% Off"
                   required
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
                 />
               </div>
 
@@ -292,7 +292,7 @@ export const SellerOffers: React.FC = () => {
                     value={code}
                     onChange={(e) => setCode(e.target.value)}
                     placeholder="e.g. RICE10"
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A] uppercase"
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5] uppercase"
                   />
                 </div>
 
@@ -303,7 +303,7 @@ export const SellerOffers: React.FC = () => {
                   <select
                     value={type}
                     onChange={(e) => setType(e.target.value as OfferType)}
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#16A34A]"
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#5B21F5]"
                   >
                     <option value="percentage">Percentage (%)</option>
                     <option value="flat">Flat Amount (₹)</option>
@@ -325,7 +325,7 @@ export const SellerOffers: React.FC = () => {
                     placeholder="10"
                     min="1"
                     required
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A] font-bold text-[#16A34A]"
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5] font-bold text-[#5B21F5]"
                   />
                 </div>
 
@@ -339,7 +339,7 @@ export const SellerOffers: React.FC = () => {
                     onChange={(e) => setMinOrder(e.target.value)}
                     placeholder="199"
                     min="0"
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
                   />
                 </div>
               </div>
@@ -351,7 +351,7 @@ export const SellerOffers: React.FC = () => {
                 <select
                   value={applicableTo}
                   onChange={(e) => setApplicableTo(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#16A34A]"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#5B21F5]"
                 >
                   <option value="All Products">All Store Products</option>
                   <option value="Grocery & Staples">Grocery & Staples</option>
@@ -371,7 +371,7 @@ export const SellerOffers: React.FC = () => {
                     type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="w-full px-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+                    className="w-full px-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
                   />
                 </div>
                 <div>
@@ -382,7 +382,7 @@ export const SellerOffers: React.FC = () => {
                     type="date"
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className="w-full px-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+                    className="w-full px-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
                   />
                 </div>
               </div>
@@ -397,7 +397,7 @@ export const SellerOffers: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-xs shadow-md transition-all cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-bold text-xs shadow-md transition-all cursor-pointer"
                 >
                   Launch Offer
                 </button>

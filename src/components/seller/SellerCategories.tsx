@@ -125,7 +125,7 @@ export const SellerCategories: React.FC<SellerCategoriesProps> = ({
         <button
           type="button"
           onClick={() => onNavigateTab("products")}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-xs shadow-xs transition-colors cursor-pointer self-start sm:self-auto"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-bold text-xs shadow-xs transition-colors cursor-pointer self-start sm:self-auto"
         >
           <span>🏷️</span> View All Products ({products.length})
         </button>
@@ -148,7 +148,7 @@ export const SellerCategories: React.FC<SellerCategoriesProps> = ({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search categories or subcategories..."
-            className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+            className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
           />
         </div>
       </div>
@@ -158,7 +158,7 @@ export const SellerCategories: React.FC<SellerCategoriesProps> = ({
         {filtered.map((cat) => (
           <div
             key={cat.id}
-            className="bg-white rounded-2xl border border-[#E2E8F0] p-4 sm:p-5 shadow-xs hover:border-[#16A34A]/50 transition-all flex flex-col justify-between"
+            className="bg-white rounded-2xl border border-[#E2E8F0] p-4 sm:p-5 shadow-xs hover:border-[#5B21F5]/50 transition-all flex flex-col justify-between"
           >
             <div>
               <div className="flex items-start justify-between gap-3">
@@ -177,7 +177,7 @@ export const SellerCategories: React.FC<SellerCategoriesProps> = ({
                 <span
                   className={`px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 ${
                     cat.productCount > 0
-                      ? "bg-[#DCFCE7] text-[#166534]"
+                      ? "bg-[#EDE9FE] text-[#4C1D95]"
                       : "bg-[#F1F5F9] text-[#64748B]"
                   }`}
                 >
@@ -214,7 +214,7 @@ export const SellerCategories: React.FC<SellerCategoriesProps> = ({
                   onSelectCategory?.(cat.name);
                   onNavigateTab("products");
                 }}
-                className="text-[#16A34A] font-bold hover:underline cursor-pointer flex items-center gap-1"
+                className="text-[#5B21F5] font-bold hover:underline cursor-pointer flex items-center gap-1"
               >
                 <span>View Products</span>
                 <span>→</span>

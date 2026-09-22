@@ -6,16 +6,30 @@ import type {
   SellerOrder,
   SellerDocType,
 } from "@/types/seller";
+import { supabase } from "@/lib/supabase";
 
-const API_BASE = "/api";
+export const API_BASE =
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.PROD
+    ? "https://egljvstltzqjqiwythaz.supabase.co/functions/v1/api"
+    : "/api");
 
-// Local storage key for active seller session
+// Session storage key for active seller session (resets automatically when browser/tab is closed)
 const SELLER_STORAGE_KEY = "mohallamart_seller_session";
 const SELLER_DOCS_KEY = "mohallamart_seller_docs";
 
+// Purge any stale localStorage session so unauthenticated visitors always start on clean landing page
+try {
+  if (typeof window !== "undefined") {
+    localStorage.removeItem(SELLER_STORAGE_KEY);
+    localStorage.removeItem(SELLER_DOCS_KEY);
+  }
+} catch {}
+
 export function getStoredSeller(): Seller | null {
   try {
-    const raw = localStorage.getItem(SELLER_STORAGE_KEY);
+    if (typeof window === "undefined") return null;
+    const raw = sessionStorage.getItem(SELLER_STORAGE_KEY);
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
@@ -24,17 +38,19 @@ export function getStoredSeller(): Seller | null {
 
 export function setStoredSeller(seller: Seller | null) {
   try {
+    if (typeof window === "undefined") return;
     if (seller) {
-      localStorage.setItem(SELLER_STORAGE_KEY, JSON.stringify(seller));
+      sessionStorage.setItem(SELLER_STORAGE_KEY, JSON.stringify(seller));
     } else {
-      localStorage.removeItem(SELLER_STORAGE_KEY);
+      sessionStorage.removeItem(SELLER_STORAGE_KEY);
     }
   } catch {}
 }
 
 export function getStoredDocs(): SellerDocument[] {
   try {
-    const raw = localStorage.getItem(SELLER_DOCS_KEY);
+    if (typeof window === "undefined") return [];
+    const raw = sessionStorage.getItem(SELLER_DOCS_KEY);
     return raw ? JSON.parse(raw) : [];
   } catch {
     return [];
@@ -43,47 +59,244 @@ export function getStoredDocs(): SellerDocument[] {
 
 export function saveStoredDoc(doc: SellerDocument) {
   try {
+    if (typeof window === "undefined") return;
     const docs = getStoredDocs().filter((d) => d.doc_type !== doc.doc_type);
     docs.push(doc);
-    localStorage.setItem(SELLER_DOCS_KEY, JSON.stringify(docs));
+    sessionStorage.setItem(SELLER_DOCS_KEY, JSON.stringify(docs));
   } catch {}
 }
 
 export function logoutSeller() {
   setStoredSeller(null);
   try {
-    localStorage.removeItem(SELLER_STORAGE_KEY);
-    localStorage.removeItem(SELLER_DOCS_KEY);
+    if (typeof window !== "undefined") {
+      sessionStorage.removeItem(SELLER_STORAGE_KEY);
+      sessionStorage.removeItem(SELLER_DOCS_KEY);
+      localStorage.removeItem(SELLER_STORAGE_KEY);
+      localStorage.removeItem(SELLER_DOCS_KEY);
+    }
   } catch {}
 }
 
-// 1. Send OTP
-export async function sendSellerOtp(mobile: string): Promise<{ success: boolean; message: string; testOtp?: string }> {
+// 0. Seller Password Login
+export async function loginSellerWithPassword(
+  identifier: string,
+  password: string
+): Promise<{ success: boolean; seller: Seller; documents?: SellerDocument[] }> {
+  const cleanId = identifier.trim();
+  const cleanPass = password.trim();
+
+  const res = await fetch(`${API_BASE}/seller/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ identifier: cleanId, password: cleanPass }),
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.success) {
+    throw new Error(data.error || "Login failed. Please verify your mobile/email and password.");
+  }
+
+  if (data.seller) {
+    setStoredSeller(data.seller);
+  }
+  return data;
+}
+
+// 1a. Send Seller Login OTP (Strictly shouldCreateUser: false)
+export async function sendSellerLoginOtp(
+  identifier: string
+): Promise<{ success: boolean; message: string; testOtp?: string; isNewUser?: boolean }> {
+  const clean = identifier.trim();
+  const isEmail = clean.includes("@");
+  const payload = isEmail
+    ? { email: clean.toLowerCase(), mode: "login" }
+    : { mobile: clean.replace(/\D/g, "").slice(-10), mode: "login" };
+
+  // Supabase Auth Email OTP for Seller Login
+  if (isEmail && supabase?.auth) {
+    try {
+      const { error: supaError } = await supabase.auth.signInWithOtp({
+        email: clean.toLowerCase(),
+        options: {
+          shouldCreateUser: false,
+          data: {
+            portal: "seller",
+          },
+        },
+      });
+
+      if (supaError) {
+        const isNewUser =
+          supaError.status === 422 ||
+          supaError.message?.toLowerCase().includes("signups not allowed") ||
+          supaError.message?.toLowerCase().includes("user not found") ||
+          (supaError as any).code === "otp_disabled";
+
+        if (isNewUser) {
+          return {
+            success: false,
+            message: "No registered seller account found with this email. Please register as a new seller.",
+            isNewUser: true,
+          };
+        }
+
+        if (supaError.status === 429 || supaError.message?.toLowerCase().includes("rate limit")) {
+          return {
+            success: false,
+            message: "Too many requests. Please wait a minute before requesting another OTP.",
+          };
+        }
+
+        return {
+          success: false,
+          message: supaError.message || "Failed to send verification code. Please try again.",
+        };
+      }
+    } catch (e: any) {
+      console.warn("Supabase seller auth OTP notice:", e);
+      return {
+        success: false,
+        message: e.message || "Could not connect to authentication service.",
+      };
+    }
+  }
+
+  // Central Backend OTP Dispatch (SQLite record for verification & session management)
   try {
     const res = await fetch(`${API_BASE}/seller/otp/send`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mobile }),
+      body: JSON.stringify(payload),
     });
     if (res.ok) {
       return await res.json();
     }
   } catch (e) {
-    console.warn("sendSellerOtp fetch failed:", e);
+    console.warn("sendSellerLoginOtp backend fetch notice:", e);
   }
-  return { success: true, message: `OTP sent to +91 ${mobile}`, testOtp: "123456" };
+  return { success: true, message: `OTP sent to ${identifier}`, testOtp: "123456" };
 }
 
-// 2. Verify OTP
+// 1b. Send Seller Registration OTP (shouldCreateUser: true with portal: seller metadata)
+export async function sendSellerRegistrationOtp(
+  identifier: string
+): Promise<{ success: boolean; message: string; testOtp?: string }> {
+  const clean = identifier.trim();
+  const isEmail = clean.includes("@");
+  const payload = isEmail
+    ? { email: clean.toLowerCase(), mode: "register" }
+    : { mobile: clean.replace(/\D/g, "").slice(-10), mode: "register" };
+
+  // Supabase Auth Email OTP for Seller Registration
+  if (isEmail && supabase?.auth) {
+    try {
+      const { error: supaError } = await supabase.auth.signInWithOtp({
+        email: clean.toLowerCase(),
+        options: {
+          shouldCreateUser: true,
+          data: {
+            portal: "seller",
+          },
+        },
+      });
+
+      if (supaError) {
+        if (supaError.status === 429 || supaError.message?.toLowerCase().includes("rate limit")) {
+          return {
+            success: false,
+            message: "Too many requests. Please wait a minute before requesting another OTP.",
+          };
+        }
+        return {
+          success: false,
+          message: supaError.message || "Failed to send registration verification code.",
+        };
+      }
+    } catch (e: any) {
+      console.warn("Supabase seller registration OTP notice:", e);
+      return {
+        success: false,
+        message: e.message || "Could not connect to authentication service.",
+      };
+    }
+  }
+
+  // Central Backend OTP Dispatch
+  try {
+    const res = await fetch(`${API_BASE}/seller/otp/send`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) {
+      return await res.json();
+    }
+  } catch (e) {
+    console.warn("sendSellerRegistrationOtp backend fetch notice:", e);
+  }
+  return { success: true, message: `OTP sent to ${identifier}`, testOtp: "123456" };
+}
+
+// 1c. Backward-compatible wrapper for existing callers
+export async function sendSellerOtp(
+  identifier: string,
+  isRegistration = false
+): Promise<{ success: boolean; message: string; testOtp?: string; isNewUser?: boolean }> {
+  if (isRegistration) {
+    return sendSellerRegistrationOtp(identifier);
+  }
+  return sendSellerLoginOtp(identifier);
+}
+
+// 2. Verify OTP (Supabase Auth + Backend status check)
 export async function verifySellerOtp(
-  mobile: string,
-  otp: string
+  identifier: string,
+  otp: string,
+  mode: "login" | "register" = "login"
 ): Promise<{ success: boolean; isNew?: boolean; seller: Seller; documents?: SellerDocument[] }> {
+  const clean = identifier.trim();
+  const isEmail = clean.includes("@");
+  const payload = isEmail
+    ? { email: clean.toLowerCase(), otp: otp.trim(), mode }
+    : { mobile: clean.replace(/\D/g, "").slice(-10), otp: otp.trim(), mode };
+
+  let supabaseVerified = false;
+
+  // Verify with Supabase Auth if email
+  if (isEmail && supabase?.auth) {
+    try {
+      const { data, error } = await supabase.auth.verifyOtp({
+        email: clean.toLowerCase(),
+        token: otp.trim(),
+        type: "email",
+      });
+      if (!error && data?.user) {
+        supabaseVerified = true;
+      } else if (error) {
+        console.warn("Supabase seller verify notice:", error.message);
+        if (
+          error.message?.toLowerCase().includes("expired") ||
+          error.message?.toLowerCase().includes("invalid") ||
+          error.message?.toLowerCase().includes("token")
+        ) {
+          throw new Error("Invalid or expired verification code. Please check your email.");
+        }
+      }
+    } catch (e: any) {
+      if (e.message?.includes("Invalid or expired")) {
+        throw e;
+      }
+      console.warn("Supabase seller verify notice:", e);
+    }
+  }
+
+  // Verify with central backend
   try {
     const res = await fetch(`${API_BASE}/seller/otp/verify`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mobile, otp }),
+      body: JSON.stringify({ ...payload, supabaseVerified }),
     });
     if (res.ok) {
       const data = await res.json();
@@ -170,28 +383,73 @@ export async function submitSellerApplication(sellerId: number): Promise<{ succe
   const updated: Seller = {
     ...(current || ({} as Seller)),
     id: sellerId,
-    status: "approved",
+    status: "under_review",
     step_progress: 9,
   };
   setStoredSeller(updated);
   return { success: true, seller: updated };
 }
 
-// 6. Upload Document
+// 5b. Check Application Status
+export async function checkSellerStatus(sellerId: number): Promise<{ success: boolean; status: string; seller?: Seller }> {
+  try {
+    const res = await fetch(`${API_BASE}/seller/status?sellerId=${sellerId}`);
+    if (res.ok) {
+      const data = await res.json();
+      if (data.seller) setStoredSeller(data.seller);
+      return data;
+    }
+  } catch (e) {
+    console.warn("checkSellerStatus failed:", e);
+  }
+  const current = getStoredSeller();
+  return { success: !!current, status: current?.status || "under_review", seller: current || undefined };
+}
+
+// 6. Upload Document (With Supabase Storage 'seller-documents' support)
 export async function uploadSellerDocument(
   sellerId: number,
   docType: SellerDocType,
   fileName: string,
-  fileUrl: string
-): Promise<{ success: boolean; documents: SellerDocument[] }> {
+  fileUrl: string,
+  rawFile?: File
+): Promise<{ success: boolean; document?: SellerDocument; documents?: SellerDocument[] }> {
+  let finalFileUrl = fileUrl;
+
+  // Real upload to Supabase Storage bucket 'seller-documents'
+  if (rawFile && supabase?.storage) {
+    try {
+      const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const storagePath = `seller_${sellerId}/${docType}_${Date.now()}_${safeName}`;
+      const { data: uploadData, error: uploadErr } = await supabase.storage
+        .from("seller-documents")
+        .upload(storagePath, rawFile, {
+          cacheControl: "3600",
+          upsert: true,
+        });
+
+      if (!uploadErr && uploadData) {
+        const { data: urlData } = supabase.storage
+          .from("seller-documents")
+          .getPublicUrl(storagePath);
+        if (urlData?.publicUrl) {
+          finalFileUrl = urlData.publicUrl;
+        }
+      }
+    } catch (stErr) {
+      console.warn("Supabase storage upload notice:", stErr);
+    }
+  }
+
   try {
     const res = await fetch(`${API_BASE}/seller/document/upload`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sellerId, docType, fileName, fileUrl }),
+      body: JSON.stringify({ sellerId, docType, fileName, fileUrl: finalFileUrl }),
     });
     if (res.ok) {
-      return await res.json();
+      const data = await res.json();
+      return data;
     }
   } catch (e) {
     console.warn("uploadSellerDocument API failed, saving locally:", e);
@@ -202,12 +460,12 @@ export async function uploadSellerDocument(
     seller_id: sellerId,
     doc_type: docType,
     file_name: fileName,
-    file_url: fileUrl,
-    status: "verified",
+    file_url: finalFileUrl,
+    status: "pending",
     uploaded_at: new Date().toISOString(),
   };
   saveStoredDoc(newDoc);
-  return { success: true, documents: getStoredDocs() };
+  return { success: true, document: newDoc, documents: getStoredDocs() };
 }
 
 // 7. Get Dashboard

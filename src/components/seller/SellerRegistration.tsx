@@ -75,8 +75,6 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
     open_time: initialSeller?.open_time || "08:00 AM",
     close_time: initialSeller?.close_time || "10:00 PM",
     weekly_off: (initialSeller as any)?.weekly_off || "None",
-    delivery_radius_km: initialSeller?.delivery_radius_km || 5.0,
-    min_order_amount: initialSeller?.min_order_amount || 99,
     agreedToTerms: false,
   });
 
@@ -240,7 +238,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
         {/* Subtle Linear Progress Bar */}
         <div className="h-1 bg-[#F1F5F9] w-full">
           <div
-            className="h-full bg-[#16A34A] transition-all duration-300"
+            className="h-full bg-[#5B21F5] transition-all duration-300"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
@@ -254,11 +252,11 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
             <div className="mb-3 pb-3 border-b border-[#F1F5F9]">
               <div className="flex items-center justify-between text-xs font-semibold text-[#64748B] mb-1.5">
                 <span>Registration Progress</span>
-                <span className="text-[#16A34A] font-bold">{progressPercent}%</span>
+                <span className="text-[#5B21F5] font-bold">{progressPercent}%</span>
               </div>
               <div className="h-1.5 bg-[#F1F5F9] rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-[#16A34A] rounded-full transition-all duration-300"
+                  className="h-full bg-[#5B21F5] rounded-full transition-all duration-300"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
@@ -277,7 +275,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                     onClick={() => goToStep(step.id)}
                     className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left transition-colors cursor-pointer ${
                       isActive
-                        ? "bg-[#DCFCE7] text-[#15803D] font-semibold"
+                        ? "bg-[#EDE9FE] text-[#4C1D95] font-semibold"
                         : isCompleted
                         ? "text-[#334155] hover:bg-[#F8FAFC]"
                         : "text-[#94A3B8] hover:bg-[#F8FAFC]"
@@ -286,13 +284,13 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                     <div
                       className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 transition-colors ${
                         isActive
-                          ? "bg-[#16A34A] text-white"
+                          ? "bg-[#5B21F5] text-white"
                           : isCompleted
-                          ? "bg-[#DCFCE7] text-[#166534]"
+                          ? "bg-[#EDE9FE] text-[#4C1D95]"
                           : "bg-[#F1F5F9] text-[#64748B]"
                       }`}
                     >
-                      {isCompleted ? <IconCheck className="w-3.5 h-3.5 text-[#166534]" size={14} /> : step.id}
+                      {isCompleted ? <IconCheck className="w-3.5 h-3.5 text-[#4C1D95]" size={14} /> : step.id}
                     </div>
 
                     <div className="min-w-0 flex-1">
@@ -307,10 +305,10 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
             <div className="mt-5 pt-3.5 border-t border-[#F1F5F9] text-center">
               <span className="text-[11px] text-[#64748B]">Need assistance?</span>
               <a
-                href="tel:+919826012345"
-                className="block text-xs font-semibold text-[#16A34A] hover:underline mt-0.5"
+                href="mailto:mohallashop2026@gmail.com"
+                className="block text-xs font-semibold text-[#5B21F5] hover:underline mt-0.5"
               >
-                Call Support: 98260 12345
+                mohallashop2026@gmail.com
               </a>
             </div>
           </aside>
@@ -320,7 +318,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
             {/* Step Header */}
             <div className="pb-4 sm:pb-5 mb-5 sm:mb-6 border-b border-[#F1F5F9]">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-bold text-[#16A34A] uppercase tracking-wider">
+                <span className="text-[11px] font-bold text-[#5B21F5] uppercase tracking-wider">
                   Step {currentStep} of 9
                 </span>
                 <span className="text-xs font-semibold text-[#64748B] bg-[#F1F5F9] px-2 py-0.5 rounded-full">
@@ -354,7 +352,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                     value={formData.full_name}
                     onChange={(e) => handleFieldChange("full_name", e.target.value)}
                     placeholder="e.g. Ramesh Chandra Sharma"
-                    className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]/20 transition-all"
+                    className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
                   />
                 </div>
 
@@ -379,7 +377,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                       onChange={(e) => handleFieldChange("alt_phone", e.target.value.replace(/\D/g, ""))}
                       placeholder="Optional second number"
                       maxLength={10}
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]/20 transition-all"
+                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
                     />
                   </div>
                 </div>
@@ -393,7 +391,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                     value={formData.email}
                     onChange={(e) => handleFieldChange("email", e.target.value)}
                     placeholder="e.g. rameshstore@gmail.com"
-                    className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]/20 transition-all"
+                    className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
                   />
                 </div>
               </div>
@@ -411,7 +409,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                     value={formData.store_name}
                     onChange={(e) => handleFieldChange("store_name", e.target.value)}
                     placeholder="e.g. Ramesh Kirana & General Store"
-                    className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]/20 transition-all"
+                    className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
                   />
                 </div>
 
@@ -423,7 +421,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                     value={formData.display_name}
                     onChange={(e) => handleFieldChange("display_name", e.target.value)}
                     placeholder="e.g. Ramesh Kirana"
-                    className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]/20 transition-all"
+                    className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
                   />
                 </div>
 
@@ -435,7 +433,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                     <select
                       value={formData.category}
                       onChange={(e) => handleFieldChange("category", e.target.value)}
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]/20 bg-white transition-all"
+                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 bg-white transition-all"
                     >
                       <option value="Grocery">Grocery & Kirana</option>
                       <option value="Atta & Flours">Atta, Rice & Flours</option>
@@ -459,7 +457,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                       value={formData.year_established}
                       onChange={(e) => handleFieldChange("year_established", e.target.value)}
                       placeholder="e.g. 2018"
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]/20 transition-all"
+                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
                     />
                   </div>
                 </div>
@@ -473,7 +471,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                     value={formData.description}
                     onChange={(e) => handleFieldChange("description", e.target.value)}
                     placeholder="Short description of your store and specialities..."
-                    className="w-full p-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]/20 transition-all resize-none"
+                    className="w-full p-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all resize-none"
                   />
                 </div>
               </div>
@@ -503,7 +501,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                     value={formData.address}
                     onChange={(e) => handleFieldChange("address", e.target.value)}
                     placeholder="Shop No., Building Name, Street"
-                    className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]/20 transition-all"
+                    className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
                   />
                 </div>
 
@@ -516,7 +514,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                       value={formData.area}
                       onChange={(e) => handleFieldChange("area", e.target.value)}
                       placeholder="e.g. Mahavirpura, Civil Lines"
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]/20 transition-all"
+                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
                     />
                   </div>
 
@@ -528,7 +526,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                       value={formData.landmark}
                       onChange={(e) => handleFieldChange("landmark", e.target.value)}
                       placeholder="e.g. Near Jain Mandir"
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]/20 transition-all"
+                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
                     />
                   </div>
                 </div>
@@ -539,7 +537,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                     <input
                       value={formData.city}
                       onChange={(e) => handleFieldChange("city", e.target.value)}
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]/20 transition-all"
+                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
                     />
                   </div>
                   <div>
@@ -547,7 +545,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                     <input
                       value={formData.state}
                       onChange={(e) => handleFieldChange("state", e.target.value)}
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]/20 transition-all"
+                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
                     />
                   </div>
                   <div>
@@ -556,7 +554,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                       value={formData.pincode}
                       onChange={(e) => handleFieldChange("pincode", e.target.value.replace(/\D/g, ""))}
                       maxLength={6}
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]/20 transition-all font-mono"
+                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all font-mono"
                     />
                   </div>
                 </div>
@@ -575,7 +573,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                     onChange={(e) => handleFieldChange("pan_number", e.target.value.toUpperCase())}
                     placeholder="ABCDE1234F"
                     maxLength={10}
-                    className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm font-mono uppercase text-[#0F172A] focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]/20 transition-all"
+                    className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm font-mono uppercase text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
                   />
                 </div>
 
@@ -631,7 +629,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                     onChange={(e) => handleFieldChange("gstin", e.target.value.toUpperCase())}
                     placeholder="15-digit GSTIN (Optional for turnover under ₹40L)"
                     maxLength={15}
-                    className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm font-mono uppercase text-[#0F172A] focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]/20 transition-all"
+                    className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm font-mono uppercase text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
                   />
                 </div>
 
@@ -656,7 +654,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                     onChange={(e) => handleFieldChange("fssai_number", e.target.value)}
                     placeholder="14-digit FSSAI number"
                     maxLength={14}
-                    className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]/20 transition-all"
+                    className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
                   />
                 </div>
 
@@ -677,8 +675,8 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
             {/* ─── STEP 6: Bank & Payout Details ─── */}
             {currentStep === 6 && (
               <div className="space-y-4">
-                <div className="p-3.5 rounded-xl bg-[#F0FDF4] border border-[#16A34A]/20 text-xs text-[#166534] flex items-center gap-2">
-                  <IconShieldCheck className="w-4 h-4 text-[#16A34A] shrink-0" size={16} />
+                <div className="p-3.5 rounded-xl bg-[#F5F3FF] border border-[#5B21F5]/20 text-xs text-[#4C1D95] flex items-center gap-2">
+                  <IconShieldCheck className="w-4 h-4 text-[#5B21F5] shrink-0" size={16} />
                   <span>Daily order revenue is settled to this bank account every evening.</span>
                 </div>
 
@@ -691,7 +689,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                       value={formData.account_holder || formData.full_name}
                       onChange={(e) => handleFieldChange("account_holder", e.target.value)}
                       placeholder="Name as per bank passbook"
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]/20 transition-all"
+                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
                     />
                   </div>
 
@@ -703,7 +701,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                       value={formData.bank_name}
                       onChange={(e) => handleFieldChange("bank_name", e.target.value)}
                       placeholder="e.g. State Bank of India"
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]/20 transition-all"
+                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
                     />
                   </div>
                 </div>
@@ -717,7 +715,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                       value={formData.account_number}
                       onChange={(e) => handleFieldChange("account_number", e.target.value.replace(/\D/g, ""))}
                       placeholder="Enter account number"
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm font-mono text-[#0F172A] focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]/20 transition-all"
+                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm font-mono text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
                     />
                   </div>
 
@@ -730,7 +728,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                       onChange={(e) => handleFieldChange("ifsc_code", e.target.value.toUpperCase())}
                       placeholder="e.g. SBIN0001234"
                       maxLength={11}
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm uppercase font-mono text-[#0F172A] focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]/20 transition-all"
+                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm uppercase font-mono text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
                     />
                   </div>
                 </div>
@@ -743,7 +741,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                     value={formData.upi_id}
                     onChange={(e) => handleFieldChange("upi_id", e.target.value)}
                     placeholder="e.g. 9826011223@upi or store@okaxis"
-                    className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]/20 transition-all"
+                    className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
                   />
                 </div>
 
@@ -773,7 +771,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                       value={formData.open_time}
                       onChange={(e) => handleFieldChange("open_time", e.target.value)}
                       placeholder="e.g. 07:30 AM"
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]/20 transition-all"
+                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
                     />
                   </div>
 
@@ -785,7 +783,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                       value={formData.close_time}
                       onChange={(e) => handleFieldChange("close_time", e.target.value)}
                       placeholder="e.g. 10:30 PM"
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]/20 transition-all"
+                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 transition-all"
                     />
                   </div>
                 </div>
@@ -798,7 +796,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                     <select
                       value={formData.weekly_off}
                       onChange={(e) => handleFieldChange("weekly_off", e.target.value)}
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]/20 bg-white transition-all"
+                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 bg-white transition-all"
                     >
                       <option value="None">Open all 7 days (No weekly off)</option>
                       <option value="Sunday">Sunday</option>
@@ -809,19 +807,6 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                       <option value="Friday">Friday</option>
                       <option value="Saturday">Saturday</option>
                     </select>
-                  </div>
-
-                  <div>
-                    <label className="text-xs font-semibold text-[#334155] block mb-1">
-                      Minimum Order Amount (₹)
-                    </label>
-                    <input
-                      type="number"
-                      value={formData.min_order_amount}
-                      onChange={(e) => handleFieldChange("min_order_amount", Number(e.target.value))}
-                      placeholder="99"
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]/20 transition-all"
-                    />
                   </div>
                 </div>
               </div>
@@ -901,7 +886,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                       type="checkbox"
                       checked={formData.agreedToTerms}
                       onChange={(e) => handleFieldChange("agreedToTerms", e.target.checked)}
-                      className="w-4 h-4 rounded text-[#16A34A] focus:ring-[#16A34A] mt-0.5"
+                      className="w-4 h-4 rounded text-[#5B21F5] focus:ring-[#5B21F5] mt-0.5"
                     />
                     <span className="text-xs text-[#334155] leading-relaxed">
                       I certify that all details submitted are accurate and I am authorized to operate this store.
@@ -931,7 +916,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                 type="button"
                 onClick={handleNext}
                 disabled={isSubmitting}
-                className="w-full sm:w-auto min-w-[160px] h-11 px-6 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer shadow-xs disabled:opacity-50 flex items-center justify-center gap-2"
+                className="w-full sm:w-auto min-w-[160px] h-11 px-6 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer shadow-xs disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {isSubmitting ? (
                   <span>Submitting...</span>

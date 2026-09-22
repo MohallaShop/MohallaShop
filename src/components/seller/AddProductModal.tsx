@@ -164,7 +164,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
       <div className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl border border-[#E2E8F0] overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="p-4 sm:p-5 bg-gradient-to-r from-[#16A34A] to-[#15803D] text-white flex items-center justify-between shrink-0">
+        <div className="p-4 sm:p-5 bg-gradient-to-r from-[#5B21F5] to-[#4C1D95] text-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
             <span className="text-xl">📦</span>
             <div>
@@ -205,7 +205,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Fortune Sunlite Refined Sunflower Oil"
                 required
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]"
               />
             </div>
 
@@ -218,7 +218,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="e.g. Fortune Sunflower Oil 1L"
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
               />
               <span className="text-[10px] text-[#64748B] mt-0.5 block">
                 Shown on mobile cards to keep titles concise
@@ -234,7 +234,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                 value={brand}
                 onChange={(e) => setBrand(e.target.value)}
                 placeholder="e.g. Fortune, Aashirvaad, Amul"
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
               />
             </div>
           </div>
@@ -248,7 +248,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#16A34A]"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#5B21F5]"
               >
                 {CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -267,7 +267,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                 value={subcategory}
                 onChange={(e) => setSubcategory(e.target.value)}
                 placeholder="e.g. Cooking Oil, Wheat Flour"
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
               />
             </div>
 
@@ -278,7 +278,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as ProductStatus)}
-                className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#16A34A]"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#5B21F5]"
               >
                 <option value="published">🟢 Published (Live)</option>
                 <option value="draft">📝 Draft</option>
@@ -303,7 +303,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                 min="1"
                 step="any"
                 required
-                className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#16A34A] font-bold text-[#16A34A]"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#5B21F5] font-bold text-[#5B21F5]"
               />
             </div>
 
@@ -318,7 +318,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                 placeholder="175"
                 min="0"
                 step="any"
-                className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#16A34A]"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#5B21F5]"
               />
             </div>
 
@@ -329,7 +329,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
               <select
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#16A34A]"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#5B21F5]"
               >
                 {UNITS.map((u) => (
                   <option key={u} value={u}>
@@ -348,12 +348,12 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
                 placeholder="e.g. 1 kg, 500 ml"
-                className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#16A34A]"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#5B21F5]"
               />
             </div>
 
             {discountText && (
-              <div className="col-span-2 sm:col-span-4 text-xs font-bold text-[#16A34A] flex items-center gap-1.5">
+              <div className="col-span-2 sm:col-span-4 text-xs font-bold text-[#5B21F5] flex items-center gap-1.5">
                 <span>🏷️</span> Discount calculated: {discountText} saving for customer!
               </div>
             )}
@@ -371,7 +371,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                 onChange={(e) => setStock(e.target.value)}
                 min="0"
                 required
-                className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
               />
             </div>
 
@@ -384,7 +384,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                 value={lowStockThreshold}
                 onChange={(e) => setLowStockThreshold(e.target.value)}
                 min="1"
-                className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
               />
             </div>
 
@@ -397,7 +397,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                 value={sku}
                 onChange={(e) => setSku(e.target.value)}
                 placeholder="e.g. GRO-ATT-001"
-                className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
               />
             </div>
 
@@ -410,7 +410,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                 value={barcode}
                 onChange={(e) => setBarcode(e.target.value)}
                 placeholder="8901030..."
-                className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
               />
             </div>
           </div>
@@ -426,7 +426,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                 onChange={(e) => setDescription(e.target.value)}
                 rows={2}
                 placeholder="Describe key ingredients, freshness, packaging details..."
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
               />
             </div>
 
@@ -439,7 +439,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                 value={tags}
                 onChange={(e) => setTags(e.target.value)}
                 placeholder="e.g. Popular, Daily Essential, Organic, Atta"
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
               />
             </div>
           </div>
@@ -460,7 +460,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                   }}
                   className={`p-1 rounded-xl border flex flex-col items-center gap-1 transition-all cursor-pointer ${
                     imageUrl === img.url && !customImage
-                      ? "border-[#16A34A] bg-[#DCFCE7]/40 ring-2 ring-[#16A34A]"
+                      ? "border-[#5B21F5] bg-[#EDE9FE]/40 ring-2 ring-[#5B21F5]"
                       : "border-[#E2E8F0] hover:border-[#CBD5E1]"
                   }`}
                 >
@@ -481,7 +481,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
               value={customImage}
               onChange={(e) => setCustomImage(e.target.value)}
               placeholder="Or paste external image URL..."
-              className="w-full px-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+              className="w-full px-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
             />
           </div>
 
@@ -497,7 +497,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
             <button
               type="submit"
               disabled={isSaving}
-              className="px-6 py-2.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-xs shadow-md shadow-[#16A34A]/25 transition-all cursor-pointer disabled:opacity-50"
+              className="px-6 py-2.5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-bold text-xs shadow-md shadow-[#5B21F5]/25 transition-all cursor-pointer disabled:opacity-50"
             >
               {isSaving ? "Saving Product..." : editProduct ? "Save Changes" : "Add to Catalog"}
             </button>

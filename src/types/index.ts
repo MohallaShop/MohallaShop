@@ -27,6 +27,8 @@ export type View =
   | "categories"
   | "products"
   | "seller"
+  | "become-a-seller"
+  | "admin"
   | "not-found";
 
 export type AccountSection =

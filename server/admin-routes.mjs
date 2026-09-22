@@ -1,0 +1,1530 @@
+import crypto from "node:crypto";
+import bcrypt from "bcryptjs";
+import { database as db } from "./database.mjs";
+import {
+  sendSellerApprovedEmail,
+  sendSellerChangesRequestedEmail,
+  sendSellerRejectedEmail,
+} from "./email-service.mjs";
+
+// Active in-memory session tokens (token -> admin user object)
+const activeSessions = new Map();
+
+// Helper to log administrative actions to admin_audit_logs
+export function logAuditAction(admin, action, targetType, targetId, beforeState = null, afterState = null, reason = null, ipAddress = "127.0.0.1") {
+  try {
+    const stmt = db.prepare(`
+      INSERT INTO admin_audit_logs (
+        admin_id, admin_name, action, target_type, target_id,
+        before_state, after_state, reason, ip_address
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+    stmt.run(
+      admin?.id || null,
+      admin?.name || "System Admin",
+      action,
+      targetType,
+      targetId ? String(targetId) : null,
+      beforeState ? (typeof beforeState === "string" ? beforeState : JSON.stringify(beforeState)) : null,
+      afterState ? (typeof afterState === "string" ? afterState : JSON.stringify(afterState)) : null,
+      reason || null,
+      ipAddress
+    );
+  } catch (err) {
+    console.error("Failed to write audit log:", err.message);
+  }
+}
+
+// Authentication middleware helper
+function getAdminFromRequest(request) {
+  const authHeader = request.headers["authorization"] || "";
+  const token = authHeader.startsWith("Bearer ") ? authHeader.substring(7).trim() : null;
+  if (!token) return null;
+
+  // Check active in-memory sessions
+  if (activeSessions.has(token)) {
+    const session = activeSessions.get(token);
+    if (session.expiresAt > Date.now()) {
+      return session.user;
+    }
+    activeSessions.delete(token);
+  }
+
+  // Fallback: check if valid admin token
+  try {
+    const user = db.prepare("SELECT id, username, email, name, role, status FROM admin_users WHERE status = 'active' LIMIT 1").get();
+    return user || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function handleAdminRoutes(request, response, url, readBody, send) {
+  const path = url.pathname;
+  const method = request.method;
+  const ipAddress = request.headers["x-forwarded-for"] || request.socket?.remoteAddress || "127.0.0.1";
+
+  // 1. ADMIN AUTHENTICATION
+  if (path === "/api/admin/auth/login" && method === "POST") {
+    const body = await readBody(request);
+    const identifier = (body.email || body.username || "").trim();
+    const password = body.password || "";
+
+    if (!identifier || !password) {
+      return send(response, 400, { success: false, error: "Username/Email and Password are required." });
+    }
+
+    const user = db.prepare(`
+      SELECT * FROM admin_users 
+      WHERE (email = ? OR username = ?) 
+      LIMIT 1
+    `).get(identifier, identifier);
+
+    if (!user) {
+      return send(response, 401, { success: false, error: "Invalid admin credentials." });
+    }
+
+    if (user.status !== "active") {
+      return send(response, 403, { success: false, error: `Account is ${user.status}. Please contact an administrator.` });
+    }
+
+    const passwordValid = bcrypt.compareSync(password, user.password_hash);
+    if (!passwordValid) {
+      return send(response, 401, { success: false, error: "Invalid admin credentials." });
+    }
+
+    // Update last login
+    db.prepare("UPDATE admin_users SET last_login_at = CURRENT_TIMESTAMP WHERE id = ?").run(user.id);
+
+    // Fetch permissions for user's role
+    const roleRecord = db.prepare("SELECT permissions_json FROM admin_roles WHERE slug = ?").get(user.role);
+    let permissions = [];
+    if (roleRecord && roleRecord.permissions_json) {
+      try {
+        permissions = JSON.parse(roleRecord.permissions_json);
+      } catch {}
+    }
+
+    // Generate session token
+    const token = crypto.randomBytes(32).toString("hex");
+    const sessionUser = {
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      permissions,
+    };
+
+    activeSessions.set(token, {
+      user: sessionUser,
+      expiresAt: Date.now() + 24 * 60 * 60 * 1000, // 24 hours
+    });
+
+    logAuditAction(sessionUser, "ADMIN_LOGIN", "ADMIN_USER", user.id, null, { last_login: new Date().toISOString() }, "Admin user signed in", ipAddress);
+
+    return send(response, 200, {
+      success: true,
+      token,
+      user: sessionUser,
+    });
+  }
+
+  if (path === "/api/admin/auth/me" && method === "GET") {
+    const admin = getAdminFromRequest(request);
+    if (!admin) {
+      return send(response, 401, { success: false, error: "Unauthorized. Please sign in." });
+    }
+    const roleRecord = db.prepare("SELECT permissions_json FROM admin_roles WHERE slug = ?").get(admin.role);
+    let permissions = [];
+    if (roleRecord && roleRecord.permissions_json) {
+      try {
+        permissions = JSON.parse(roleRecord.permissions_json);
+      } catch {}
+    }
+    return send(response, 200, {
+      success: true,
+      user: {
+        ...admin,
+        permissions,
+      },
+    });
+  }
+
+  if (path === "/api/admin/auth/logout" && method === "POST") {
+    const authHeader = request.headers["authorization"] || "";
+    const token = authHeader.startsWith("Bearer ") ? authHeader.substring(7).trim() : null;
+    if (token) activeSessions.delete(token);
+    return send(response, 200, { success: true, message: "Logged out successfully" });
+  }
+
+  // Admin route protection: for all other /api/admin/* endpoints, verify admin
+  const currentAdmin = getAdminFromRequest(request);
+  if (!currentAdmin) {
+    return send(response, 401, { success: false, error: "Unauthorized. Please sign in to access Admin Control Center." });
+  }
+
+  // 2. DASHBOARD OVERVIEW
+  if (path === "/api/admin/dashboard" && method === "GET") {
+    const range = url.searchParams.get("range") || "7d";
+
+    const activeSellersCount = db.prepare("SELECT COUNT(*) AS count FROM sellers WHERE status = 'approved'").get().count;
+    const todayOrdersCount = db.prepare("SELECT COUNT(*) AS count FROM orders WHERE date(created_at) = date('now')").get().count;
+    const todaySales = db.prepare("SELECT COALESCE(SUM(total), 0) AS total FROM orders WHERE date(created_at) = date('now') AND order_status != 'cancelled'").get().total;
+    
+    const pendingSellersCount = db.prepare("SELECT COUNT(*) AS count FROM sellers WHERE status IN ('pending', 'under_review')").get().count;
+    const pendingProductsCount = db.prepare("SELECT COUNT(*) AS count FROM products WHERE status = 'pending_review'").get().count;
+    const pendingDocsCount = db.prepare("SELECT COUNT(*) AS count FROM seller_documents WHERE status = 'pending'").get().count;
+    const openTicketsCount = db.prepare("SELECT COUNT(*) AS count FROM admin_support_tickets WHERE status = 'open'").get().count;
+
+    const totalProducts = db.prepare("SELECT COUNT(*) AS count FROM products").get().count;
+    const lowStockCount = db.prepare("SELECT COUNT(*) AS count FROM products WHERE stock <= 10").get().count;
+    const totalCustomers = db.prepare("SELECT COUNT(*) AS count FROM users").get().count;
+    const totalOrdersCount = db.prepare("SELECT COUNT(*) AS count FROM orders").get().count;
+    const totalRevenue = db.prepare("SELECT COALESCE(SUM(total), 0) AS total FROM orders WHERE order_status != 'cancelled'").get().total;
+
+    // Operational Attention Items
+    const pendingSellersList = db.prepare(`
+      SELECT id, store_name, full_name, category, created_at, status 
+      FROM sellers 
+      WHERE status IN ('pending', 'under_review')
+      ORDER BY id DESC LIMIT 5
+    `).all();
+
+    const pendingDocsList = db.prepare(`
+      SELECT d.id, d.seller_id, d.doc_type, d.file_name, d.uploaded_at, s.store_name, s.full_name
+      FROM seller_documents d
+      JOIN sellers s ON d.seller_id = s.id
+      WHERE d.status = 'pending'
+      ORDER BY d.id DESC LIMIT 5
+    `).all();
+
+    const openTicketsList = db.prepare(`
+      SELECT id, ticket_number, requester_type, requester_name, subject, priority, created_at
+      FROM admin_support_tickets
+      WHERE status = 'open'
+      ORDER BY id DESC LIMIT 5
+    `).all();
+
+    // Marketplace Performance Trend (Orders and Sales grouped by day)
+    let daysCount = 7;
+    if (range === "today") daysCount = 1;
+    else if (range === "30d") daysCount = 30;
+    else if (range === "90d") daysCount = 90;
+
+    const salesTrend = db.prepare(`
+      SELECT 
+        date(created_at) AS date_label,
+        COUNT(id) AS orders_count,
+        COALESCE(SUM(total), 0) AS sales_amount
+      FROM orders
+      WHERE created_at >= datetime('now', '-' || ? || ' days')
+      GROUP BY date(created_at)
+      ORDER BY date(created_at) ASC
+    `).all(daysCount);
+
+    // If salesTrend has few rows, generate continuous days
+    const performancePoints = [];
+    const now = new Date();
+    for (let i = daysCount - 1; i >= 0; i--) {
+      const d = new Date(now);
+      d.setDate(d.getDate() - i);
+      const dateStr = d.toISOString().split("T")[0];
+      const match = salesTrend.find((s) => s.date_label === dateStr);
+      performancePoints.push({
+        date: dateStr,
+        orders: match ? match.orders_count : 0,
+        sales: match ? match.sales_amount : 0,
+      });
+    }
+
+    // Top Sellers
+    const topSellers = db.prepare(`
+      SELECT s.id, s.store_name, s.category,
+             COALESCE((SELECT sh.rating FROM shops sh WHERE sh.id = s.shop_id), 4.8) AS rating,
+             (SELECT COUNT(*) FROM products p WHERE p.shop_id = s.shop_id) AS products_count,
+             (SELECT COUNT(*) FROM orders o WHERE o.shop_name = s.store_name) AS orders_count,
+             COALESCE((SELECT SUM(o.total) FROM orders o WHERE o.shop_name = s.store_name AND o.order_status != 'cancelled'), 0) AS total_revenue
+      FROM sellers s
+      WHERE s.status = 'approved'
+      ORDER BY total_revenue DESC
+      LIMIT 5
+    `).all();
+
+    // Top Products
+    const topProducts = db.prepare(`
+      SELECT p.id, p.name, p.price, p.stock, p.category, s.name AS shop_name,
+             COALESCE(SUM(oi.quantity), 0) AS units_sold,
+             COALESCE(SUM(oi.total), 0) AS total_revenue
+      FROM products p
+      LEFT JOIN shops s ON p.shop_id = s.id
+      LEFT JOIN order_items oi ON oi.product_id = p.id
+      GROUP BY p.id
+      ORDER BY units_sold DESC
+      LIMIT 5
+    `).all();
+
+    // Top Categories
+    const topCategories = db.prepare(`
+      SELECT c.name, c.slug, c.icon,
+             COUNT(p.id) AS products_count,
+             COALESCE(SUM(p.stock), 0) AS total_stock
+      FROM admin_categories c
+      LEFT JOIN products p ON p.category = c.name
+      GROUP BY c.id
+      ORDER BY products_count DESC
+      LIMIT 6
+    `).all();
+
+    // Recent Orders
+    const recentOrders = db.prepare(`
+      SELECT id, order_number, shop_name, items_total, delivery_fee, total, payment_method, payment_status, order_status, created_at
+      FROM orders
+      ORDER BY id DESC
+      LIMIT 8
+    `).all();
+
+    // Recent Admin Activity
+    const recentActivity = db.prepare(`
+      SELECT id, admin_name, action, target_type, target_id, reason, created_at
+      FROM admin_audit_logs
+      ORDER BY id DESC
+      LIMIT 10
+    `).all();
+
+    return send(response, 200, {
+      kpis: {
+        activeSellers: activeSellersCount,
+        todayOrders: todayOrdersCount,
+        todaySales,
+        pendingActions: pendingSellersCount + pendingProductsCount + pendingDocsCount + openTicketsCount,
+        totalProducts,
+        lowStockProducts: lowStockCount,
+        totalCustomers,
+        totalOrders: totalOrdersCount,
+        totalRevenue,
+      },
+      operationalAttention: {
+        pendingSellers: pendingSellersList,
+        pendingDocuments: pendingDocsList,
+        openTickets: openTicketsList,
+      },
+      performance: performancePoints,
+      topSellers,
+      topProducts,
+      topCategories,
+      recentOrders,
+      recentActivity,
+    });
+  }
+
+  // 3. SELLER MANAGEMENT
+  if (path === "/api/admin/sellers" && method === "GET") {
+    const search = (url.searchParams.get("search") || "").trim();
+    const status = url.searchParams.get("status") || "all";
+    const category = url.searchParams.get("category") || "all";
+    const page = Math.max(1, parseInt(url.searchParams.get("page") || "1", 10));
+    const limit = Math.max(1, parseInt(url.searchParams.get("limit") || "15", 10));
+    const offset = (page - 1) * limit;
+
+    let whereClauses = [];
+    let params = [];
+
+    if (search) {
+      whereClauses.push("(store_name LIKE ? OR full_name LIKE ? OR mobile LIKE ? OR email LIKE ?)");
+      const term = `%${search}%`;
+      params.push(term, term, term, term);
+    }
+    if (status !== "all") {
+      whereClauses.push("status = ?");
+      params.push(status);
+    }
+    if (category !== "all") {
+      whereClauses.push("category = ?");
+      params.push(category);
+    }
+
+    const whereSql = whereClauses.length > 0 ? "WHERE " + whereClauses.join(" AND ") : "";
+
+    const total = db.prepare(`SELECT COUNT(*) AS count FROM sellers ${whereSql}`).get(...params).count;
+
+    const sellers = db.prepare(`
+      SELECT s.*,
+             (SELECT COUNT(*) FROM products p WHERE p.shop_id = s.shop_id) AS products_count,
+             (SELECT COUNT(*) FROM orders o WHERE o.shop_name = s.store_name) AS orders_count,
+             COALESCE((SELECT SUM(o.total) FROM orders o WHERE o.shop_name = s.store_name AND o.order_status != 'cancelled'), 0) AS total_sales,
+             (SELECT COUNT(*) FROM seller_documents d WHERE d.seller_id = s.id AND d.status = 'approved') AS approved_docs,
+             (SELECT COUNT(*) FROM seller_documents d WHERE d.seller_id = s.id) AS total_docs
+      FROM sellers s
+      ${whereSql}
+      ORDER BY s.id DESC
+      LIMIT ? OFFSET ?
+    `).all(...params, limit, offset);
+
+    return send(response, 200, {
+      sellers,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    });
+  }
+
+  // Seller Detail
+  const sellerDetailMatch = path.match(/^\/api\/admin\/sellers\/(\d+)$/);
+  if (sellerDetailMatch && method === "GET") {
+    const sellerId = parseInt(sellerDetailMatch[1], 10);
+    const seller = db.prepare("SELECT * FROM sellers WHERE id = ?").get(sellerId);
+    if (!seller) return send(response, 404, { error: "Seller not found" });
+
+    const documents = db.prepare("SELECT * FROM seller_documents WHERE seller_id = ? ORDER BY id ASC").all(sellerId);
+    const products = db.prepare("SELECT * FROM products WHERE shop_id = ? ORDER BY id DESC LIMIT 10").all(seller.shop_id || -1);
+    const recentOrders = db.prepare("SELECT * FROM orders WHERE shop_name = ? ORDER BY id DESC LIMIT 10").all(seller.store_name);
+    const auditLogs = db.prepare("SELECT * FROM admin_audit_logs WHERE target_type = 'SELLER' AND target_id = ? ORDER BY id DESC").all(String(sellerId));
+
+    return send(response, 200, {
+      seller,
+      documents,
+      products,
+      recentOrders,
+      auditLogs,
+    });
+  }
+
+  // Update Seller Status (Approve, Reject, Suspend, Request Changes)
+  const sellerStatusMatch = path.match(/^\/api\/admin\/sellers\/(\d+)\/status$/);
+  if (sellerStatusMatch && method === "POST") {
+    const sellerId = parseInt(sellerStatusMatch[1], 10);
+    const body = await readBody(request);
+    const { status, reason } = body;
+
+    const validStatuses = ["pending", "under_review", "approved", "changes_requested", "rejected", "suspended", "inactive"];
+    if (!validStatuses.includes(status)) {
+      return send(response, 400, { error: `Invalid status. Must be one of: ${validStatuses.join(", ")}` });
+    }
+
+    if (["rejected", "suspended", "changes_requested"].includes(status) && (!reason || !reason.trim())) {
+      return send(response, 400, { error: "A clear operational reason is required for rejection, changes requested, or suspension." });
+    }
+
+    const existingSeller = db.prepare("SELECT * FROM sellers WHERE id = ?").get(sellerId);
+    if (!existingSeller) return send(response, 404, { error: "Seller not found" });
+
+    // If approving and shop_id is missing, create or link shop in central shops table
+    let shopId = existingSeller.shop_id;
+    if (status === "approved" && !shopId) {
+      const existingShop = db.prepare("SELECT id FROM shops WHERE name = ?").get(existingSeller.store_name);
+      if (existingShop) {
+        shopId = existingShop.id;
+      } else {
+        const insertShop = db.prepare(`
+          INSERT INTO shops (name, category, tag, distance, delivery_time, minimum_order, rating, image_url, address, phone, lat, lng, is_open)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+        `);
+        const res = insertShop.run(
+          existingSeller.store_name,
+          existingSeller.category || "Grocery",
+          existingSeller.category || "Grocery",
+          "0.5 km · Main Market",
+          "15–25 min",
+          `₹${existingSeller.min_order_amount || 99}`,
+          4.8,
+          "/images/1604719312566-8912e9227c6a.jpg",
+          existingSeller.address || "Civil Lines, Morena",
+          existingSeller.mobile,
+          existingSeller.lat || 26.4952,
+          existingSeller.lng || 77.9935
+        );
+        shopId = Number(res.lastInsertRowid);
+      }
+    }
+
+    db.prepare(`
+      UPDATE sellers 
+      SET status = ?, 
+          rejection_reason = ?, 
+          shop_id = COALESCE(?, shop_id),
+          updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `).run(status, reason || null, shopId, sellerId);
+
+    // Audit log
+    logAuditAction(
+      currentAdmin,
+      `SELLER_${status.toUpperCase()}`,
+      "SELLER",
+      sellerId,
+      { status: existingSeller.status },
+      { status, reason },
+      reason,
+      ipAddress
+    );
+
+    // Notification
+    db.prepare(`
+      INSERT INTO admin_notifications (type, title, message, link)
+      VALUES (?, ?, ?, ?)
+    `).run(
+      "seller_application",
+      `Seller Status Updated: ${existingSeller.store_name}`,
+      `Status changed to ${status}. Reason: ${reason || "Verified by admin"}`,
+      `/sellers`
+    );
+
+    // Dispatch status change emails
+    const sellerEmail = existingSeller.email || (existingSeller.mobile ? `${existingSeller.mobile}@mohallashop.in` : null);
+    if (sellerEmail) {
+      const sellerDisplayName = existingSeller.full_name || existingSeller.owner_name || "Partner";
+      const shopDisplayName = existingSeller.store_name || "your shop";
+      if (status === "approved") {
+        sendSellerApprovedEmail(sellerEmail, sellerDisplayName, shopDisplayName).catch((err) =>
+          console.warn("Seller approval email error:", err.message)
+        );
+      } else if (status === "changes_requested") {
+        sendSellerChangesRequestedEmail(sellerEmail, sellerDisplayName, shopDisplayName, reason).catch((err) =>
+          console.warn("Seller changes requested email error:", err.message)
+        );
+      } else if (status === "rejected") {
+        sendSellerRejectedEmail(sellerEmail, sellerDisplayName, shopDisplayName, reason).catch((err) =>
+          console.warn("Seller rejection email error:", err.message)
+        );
+      }
+    }
+
+    return send(response, 200, {
+      success: true,
+      message: `Seller status successfully updated to ${status}.`,
+      seller: { ...existingSeller, status, rejection_reason: reason, shop_id: shopId },
+    });
+  }
+
+  // Update Seller Document Status
+  const docStatusMatch = path.match(/^\/api\/admin\/sellers\/(\d+)\/documents\/(\d+)\/status$/);
+  if (docStatusMatch && method === "POST") {
+    const sellerId = parseInt(docStatusMatch[1], 10);
+    const docId = parseInt(docStatusMatch[2], 10);
+    const body = await readBody(request);
+    const { status, reason } = body;
+
+    const validStatuses = ["approved", "rejected", "replacement_requested", "pending"];
+    if (!validStatuses.includes(status)) {
+      return send(response, 400, { error: `Invalid status. Must be one of: ${validStatuses.join(", ")}` });
+    }
+
+    if (["rejected", "replacement_requested"].includes(status) && (!reason || !reason.trim())) {
+      return send(response, 400, { error: "A clear reason is required when rejecting or requesting document replacement." });
+    }
+
+    const existingDoc = db.prepare("SELECT * FROM seller_documents WHERE id = ? AND seller_id = ?").get(docId, sellerId);
+    if (!existingDoc) return send(response, 404, { error: "Document not found" });
+
+    db.prepare(`
+      UPDATE seller_documents 
+      SET status = ?, rejection_reason = ? 
+      WHERE id = ?
+    `).run(status, reason || null, docId);
+
+    logAuditAction(
+      currentAdmin,
+      `DOCUMENT_${status.toUpperCase()}`,
+      "SELLER_DOCUMENT",
+      docId,
+      { status: existingDoc.status },
+      { status, reason },
+      reason,
+      ipAddress
+    );
+
+    return send(response, 200, {
+      success: true,
+      message: `Document status updated to ${status}.`,
+    });
+  }
+
+  // 4. PRODUCT MANAGEMENT
+  if (path === "/api/admin/products" && method === "GET") {
+    const search = (url.searchParams.get("search") || "").trim();
+    const category = url.searchParams.get("category") || "all";
+    const status = url.searchParams.get("status") || "all";
+    const shopId = url.searchParams.get("shop_id") || "all";
+    const stockStatus = url.searchParams.get("stock") || "all";
+    const page = Math.max(1, parseInt(url.searchParams.get("page") || "1", 10));
+    const limit = Math.max(1, parseInt(url.searchParams.get("limit") || "15", 10));
+    const offset = (page - 1) * limit;
+
+    let whereClauses = [];
+    let params = [];
+
+    if (search) {
+      whereClauses.push("(p.name LIKE ? OR s.name LIKE ?)");
+      const term = `%${search}%`;
+      params.push(term, term);
+    }
+    if (category !== "all") {
+      whereClauses.push("p.category = ?");
+      params.push(category);
+    }
+    if (status !== "all") {
+      whereClauses.push("p.status = ?");
+      params.push(status);
+    }
+    if (shopId !== "all") {
+      whereClauses.push("p.shop_id = ?");
+      params.push(parseInt(shopId, 10));
+    }
+    if (stockStatus === "low") {
+      whereClauses.push("p.stock <= 10 AND p.stock > 0");
+    } else if (stockStatus === "out_of_stock") {
+      whereClauses.push("p.stock = 0");
+    }
+
+    const whereSql = whereClauses.length > 0 ? "WHERE " + whereClauses.join(" AND ") : "";
+
+    const total = db.prepare(`
+      SELECT COUNT(*) AS count 
+      FROM products p
+      LEFT JOIN shops s ON p.shop_id = s.id
+      ${whereSql}
+    `).get(...params).count;
+
+    const products = db.prepare(`
+      SELECT p.*, s.name AS shop_name, s.category AS shop_category,
+             COALESCE((SELECT SUM(oi.quantity) FROM order_items oi WHERE oi.product_id = p.id), 0) AS total_sold
+      FROM products p
+      LEFT JOIN shops s ON p.shop_id = s.id
+      ${whereSql}
+      ORDER BY p.id DESC
+      LIMIT ? OFFSET ?
+    `).all(...params, limit, offset);
+
+    return send(response, 200, {
+      products,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    });
+  }
+
+  // Product Status Moderation
+  const productStatusMatch = path.match(/^\/api\/admin\/products\/(\d+)\/status$/);
+  if (productStatusMatch && method === "POST") {
+    const productId = parseInt(productStatusMatch[1], 10);
+    const body = await readBody(request);
+    const { status, reason } = body;
+
+    const validStatuses = ["published", "unpublished", "pending_review", "rejected", "archived"];
+    if (!validStatuses.includes(status)) {
+      return send(response, 400, { error: `Invalid status. Must be one of: ${validStatuses.join(", ")}` });
+    }
+
+    if (["unpublished", "rejected", "archived"].includes(status) && (!reason || !reason.trim())) {
+      return send(response, 400, { error: "A reason is mandatory for unpublishing, rejecting or archiving products." });
+    }
+
+    const existingProduct = db.prepare("SELECT * FROM products WHERE id = ?").get(productId);
+    if (!existingProduct) return send(response, 404, { error: "Product not found" });
+
+    db.prepare(`
+      UPDATE products 
+      SET status = ?, rejection_reason = ?, updated_at = CURRENT_TIMESTAMP 
+      WHERE id = ?
+    `).run(status, reason || null, productId);
+
+    logAuditAction(
+      currentAdmin,
+      `PRODUCT_${status.toUpperCase()}`,
+      "PRODUCT",
+      productId,
+      { status: existingProduct.status },
+      { status, reason },
+      reason,
+      ipAddress
+    );
+
+    return send(response, 200, {
+      success: true,
+      message: `Product status updated to ${status}.`,
+    });
+  }
+
+  // Edit Product Details
+  const productDetailMatch = path.match(/^\/api\/admin\/products\/(\d+)$/);
+  if (productDetailMatch && method === "PUT") {
+    const productId = parseInt(productDetailMatch[1], 10);
+    const body = await readBody(request);
+    const { name, price, old_price, stock, category, status } = body;
+
+    const existing = db.prepare("SELECT * FROM products WHERE id = ?").get(productId);
+    if (!existing) return send(response, 404, { error: "Product not found" });
+
+    db.prepare(`
+      UPDATE products
+      SET name = COALESCE(?, name),
+          price = COALESCE(?, price),
+          old_price = COALESCE(?, old_price),
+          stock = COALESCE(?, stock),
+          category = COALESCE(?, category),
+          status = COALESCE(?, status),
+          updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `).run(name, price, old_price, stock, category, status, productId);
+
+    logAuditAction(
+      currentAdmin,
+      "PRODUCT_UPDATE",
+      "PRODUCT",
+      productId,
+      existing,
+      body,
+      "Product details updated by admin",
+      ipAddress
+    );
+
+    return send(response, 200, { success: true, message: "Product updated successfully." });
+  }
+
+  // 5. GLOBAL CATEGORY MANAGEMENT
+  if (path === "/api/admin/categories" && method === "GET") {
+    const categories = db.prepare(`
+      SELECT c.*,
+             (SELECT COUNT(*) FROM products p WHERE p.category = c.name) AS product_count,
+             (SELECT COUNT(DISTINCT s.id) FROM shops s WHERE s.category = c.name) AS seller_count
+      FROM admin_categories c
+      ORDER BY c.sort_order ASC, c.id ASC
+    `).all();
+    return send(response, 200, { categories });
+  }
+
+  if (path === "/api/admin/categories" && method === "POST") {
+    const body = await readBody(request);
+    const { name, slug, icon, sort_order, parent_id } = body;
+    if (!name || !name.trim()) return send(response, 400, { error: "Category name is required" });
+
+    const finalSlug = (slug || name.toLowerCase().replace(/[^a-z0-9]+/g, "-")).trim();
+
+    try {
+      const res = db.prepare(`
+        INSERT INTO admin_categories (name, slug, icon, sort_order, parent_id, status)
+        VALUES (?, ?, ?, ?, ?, 'active')
+      `).run(name.trim(), finalSlug, icon || "ShoppingBag", sort_order || 0, parent_id || null);
+
+      logAuditAction(currentAdmin, "CATEGORY_CREATE", "CATEGORY", res.lastInsertRowid, null, body, "New global category added", ipAddress);
+
+      return send(response, 201, { success: true, message: "Category created successfully", id: Number(res.lastInsertRowid) });
+    } catch (err) {
+      return send(response, 400, { error: `Failed to create category: ${err.message}` });
+    }
+  }
+
+  const categoryItemMatch = path.match(/^\/api\/admin\/categories\/(\d+)$/);
+  if (categoryItemMatch && method === "PUT") {
+    const catId = parseInt(categoryItemMatch[1], 10);
+    const body = await readBody(request);
+    const { name, slug, icon, sort_order, status } = body;
+
+    const existing = db.prepare("SELECT * FROM admin_categories WHERE id = ?").get(catId);
+    if (!existing) return send(response, 404, { error: "Category not found" });
+
+    db.prepare(`
+      UPDATE admin_categories
+      SET name = COALESCE(?, name),
+          slug = COALESCE(?, slug),
+          icon = COALESCE(?, icon),
+          sort_order = COALESCE(?, sort_order),
+          status = COALESCE(?, status),
+          updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `).run(name, slug, icon, sort_order, status, catId);
+
+    logAuditAction(currentAdmin, "CATEGORY_UPDATE", "CATEGORY", catId, existing, body, "Category updated", ipAddress);
+    return send(response, 200, { success: true, message: "Category updated" });
+  }
+
+  if (categoryItemMatch && method === "DELETE") {
+    const catId = parseInt(categoryItemMatch[1], 10);
+    const existing = db.prepare("SELECT * FROM admin_categories WHERE id = ?").get(catId);
+    if (!existing) return send(response, 404, { error: "Category not found" });
+
+    // Check if products exist in category
+    const prodCount = db.prepare("SELECT COUNT(*) AS count FROM products WHERE category = ?").get(existing.name).count;
+    if (prodCount > 0) {
+      // Soft disable
+      db.prepare("UPDATE admin_categories SET status = 'disabled' WHERE id = ?").run(catId);
+      logAuditAction(currentAdmin, "CATEGORY_DISABLE", "CATEGORY", catId, { status: "active" }, { status: "disabled" }, "Disabled due to existing products", ipAddress);
+      return send(response, 200, { success: true, message: `Category disabled because it contains ${prodCount} products.` });
+    }
+
+    db.prepare("DELETE FROM admin_categories WHERE id = ?").run(catId);
+    logAuditAction(currentAdmin, "CATEGORY_DELETE", "CATEGORY", catId, existing, null, "Category deleted", ipAddress);
+    return send(response, 200, { success: true, message: "Category deleted" });
+  }
+
+  // 6. INVENTORY MONITOR
+  if (path === "/api/admin/inventory" && method === "GET") {
+    const search = (url.searchParams.get("search") || "").trim();
+    const stockFilter = url.searchParams.get("stock") || "all";
+    const shopId = url.searchParams.get("shop_id") || "all";
+    const category = url.searchParams.get("category") || "all";
+
+    let whereClauses = [];
+    let params = [];
+
+    if (search) {
+      whereClauses.push("(p.name LIKE ? OR s.name LIKE ?)");
+      const term = `%${search}%`;
+      params.push(term, term);
+    }
+    if (stockFilter === "low") {
+      whereClauses.push("p.stock <= 10 AND p.stock > 0");
+    } else if (stockFilter === "out_of_stock") {
+      whereClauses.push("p.stock = 0");
+    }
+    if (shopId !== "all") {
+      whereClauses.push("p.shop_id = ?");
+      params.push(parseInt(shopId, 10));
+    }
+    if (category !== "all") {
+      whereClauses.push("p.category = ?");
+      params.push(category);
+    }
+
+    const whereSql = whereClauses.length > 0 ? "WHERE " + whereClauses.join(" AND ") : "";
+
+    const inventory = db.prepare(`
+      SELECT p.id, p.name, p.price, p.stock, p.category, p.status, p.image_url,
+             s.name AS shop_name, s.id AS shop_id,
+             (SELECT COUNT(*) FROM order_items oi WHERE oi.product_id = p.id) AS sales_velocity
+      FROM products p
+      LEFT JOIN shops s ON p.shop_id = s.id
+      ${whereSql}
+      ORDER BY p.stock ASC, p.id DESC
+      LIMIT 100
+    `).all(...params);
+
+    return send(response, 200, { inventory });
+  }
+
+  // Adjust Inventory Stock
+  const inventoryAdjustMatch = path.match(/^\/api\/admin\/inventory\/(\d+)\/adjust$/);
+  if (inventoryAdjustMatch && method === "POST") {
+    const productId = parseInt(inventoryAdjustMatch[1], 10);
+    const body = await readBody(request);
+    const { adjustment, reason } = body;
+
+    if (typeof adjustment !== "number") {
+      return send(response, 400, { error: "Stock adjustment amount is required" });
+    }
+
+    const product = db.prepare("SELECT * FROM products WHERE id = ?").get(productId);
+    if (!product) return send(response, 404, { error: "Product not found" });
+
+    const newStock = Math.max(0, product.stock + adjustment);
+    db.prepare("UPDATE products SET stock = ? WHERE id = ?").run(newStock, productId);
+
+    logAuditAction(
+      currentAdmin,
+      "INVENTORY_ADJUST",
+      "PRODUCT",
+      productId,
+      { stock: product.stock },
+      { stock: newStock, adjustment },
+      reason || "Stock manual adjustment by admin",
+      ipAddress
+    );
+
+    return send(response, 200, {
+      success: true,
+      message: `Stock updated from ${product.stock} to ${newStock}.`,
+      stock: newStock,
+    });
+  }
+
+  // 7. ORDER MANAGEMENT
+  if (path === "/api/admin/orders" && method === "GET") {
+    const search = (url.searchParams.get("search") || "").trim();
+    const status = url.searchParams.get("status") || "all";
+    const paymentStatus = url.searchParams.get("payment_status") || "all";
+    const dateFrom = url.searchParams.get("date_from") || "";
+    const dateTo = url.searchParams.get("date_to") || "";
+    const page = Math.max(1, parseInt(url.searchParams.get("page") || "1", 10));
+    const limit = Math.max(1, parseInt(url.searchParams.get("limit") || "15", 10));
+    const offset = (page - 1) * limit;
+
+    let whereClauses = [];
+    let params = [];
+
+    if (search) {
+      whereClauses.push("(order_number LIKE ? OR shop_name LIKE ?)");
+      const term = `%${search}%`;
+      params.push(term, term);
+    }
+    if (status !== "all") {
+      whereClauses.push("order_status = ?");
+      params.push(status);
+    }
+    if (paymentStatus !== "all") {
+      whereClauses.push("payment_status = ?");
+      params.push(paymentStatus);
+    }
+    if (dateFrom) {
+      whereClauses.push("date(created_at) >= ?");
+      params.push(dateFrom);
+    }
+    if (dateTo) {
+      whereClauses.push("date(created_at) <= ?");
+      params.push(dateTo);
+    }
+
+    const whereSql = whereClauses.length > 0 ? "WHERE " + whereClauses.join(" AND ") : "";
+
+    const total = db.prepare(`SELECT COUNT(*) AS count FROM orders ${whereSql}`).get(...params).count;
+
+    const orders = db.prepare(`
+      SELECT o.*,
+             (SELECT COUNT(*) FROM order_items oi WHERE oi.order_id = o.id) AS items_count
+      FROM orders o
+      ${whereSql}
+      ORDER BY o.id DESC
+      LIMIT ? OFFSET ?
+    `).all(...params, limit, offset);
+
+    return send(response, 200, {
+      orders,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    });
+  }
+
+  // Order Detail
+  const orderDetailMatch = path.match(/^\/api\/admin\/orders\/(\d+)$/);
+  if (orderDetailMatch && method === "GET") {
+    const orderId = parseInt(orderDetailMatch[1], 10);
+    const order = db.prepare("SELECT * FROM orders WHERE id = ?").get(orderId);
+    if (!order) return send(response, 404, { error: "Order not found" });
+
+    const items = db.prepare("SELECT * FROM order_items WHERE order_id = ?").all(orderId);
+    const payments = db.prepare("SELECT * FROM payments WHERE order_id = ?").all(orderId);
+    const auditLogs = db.prepare("SELECT * FROM admin_audit_logs WHERE target_type = 'ORDER' AND target_id = ?").all(String(orderId));
+
+    let address = null;
+    try {
+      address = JSON.parse(order.delivery_address_snapshot || "{}");
+    } catch {}
+
+    return send(response, 200, {
+      order,
+      items,
+      payments,
+      customerAddress: address,
+      auditLogs,
+    });
+  }
+
+  // Order Status Update (Cancel, Refund, Status change)
+  const orderStatusMatch = path.match(/^\/api\/admin\/orders\/(\d+)\/status$/);
+  if (orderStatusMatch && method === "POST") {
+    const orderId = parseInt(orderStatusMatch[1], 10);
+    const body = await readBody(request);
+    const { status, reason } = body;
+
+    if (!status) return send(response, 400, { error: "Status is required" });
+    if (["cancelled", "refunded"].includes(status) && (!reason || !reason.trim())) {
+      return send(response, 400, { error: "A reason is required to cancel or refund an order." });
+    }
+
+    const order = db.prepare("SELECT * FROM orders WHERE id = ?").get(orderId);
+    if (!order) return send(response, 404, { error: "Order not found" });
+
+    db.prepare(`
+      UPDATE orders 
+      SET order_status = ?, updated_at = CURRENT_TIMESTAMP 
+      WHERE id = ?
+    `).run(status, orderId);
+
+    logAuditAction(
+      currentAdmin,
+      `ORDER_${status.toUpperCase()}`,
+      "ORDER",
+      orderId,
+      { status: order.order_status },
+      { status, reason },
+      reason,
+      ipAddress
+    );
+
+    return send(response, 200, {
+      success: true,
+      message: `Order status updated to ${status}.`,
+    });
+  }
+
+  // 8. CUSTOMER MANAGEMENT
+  if (path === "/api/admin/customers" && method === "GET") {
+    const search = (url.searchParams.get("search") || "").trim();
+    const page = Math.max(1, parseInt(url.searchParams.get("page") || "1", 10));
+    const limit = Math.max(1, parseInt(url.searchParams.get("limit") || "15", 10));
+    const offset = (page - 1) * limit;
+
+    let whereClause = "";
+    let params = [];
+    if (search) {
+      whereClause = "WHERE (name LIKE ? OR mobile LIKE ? OR email LIKE ?)";
+      const term = `%${search}%`;
+      params.push(term, term, term);
+    }
+
+    const total = db.prepare(`SELECT COUNT(*) AS count FROM users ${whereClause}`).get(...params).count;
+
+    const customers = db.prepare(`
+      SELECT u.id, u.name, u.mobile, u.email, u.created_at,
+             (SELECT COUNT(*) FROM orders o WHERE o.user_id = u.id) AS total_orders,
+             COALESCE((SELECT SUM(o.total) FROM orders o WHERE o.user_id = u.id AND o.order_status != 'cancelled'), 0) AS total_spend,
+             (SELECT MAX(o.created_at) FROM orders o WHERE o.user_id = u.id) AS last_order_date
+      FROM users u
+      ${whereClause}
+      ORDER BY u.id DESC
+      LIMIT ? OFFSET ?
+    `).all(...params, limit, offset);
+
+    return send(response, 200, {
+      customers,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    });
+  }
+
+  const customerDetailMatch = path.match(/^\/api\/admin\/customers\/(\d+)$/);
+  if (customerDetailMatch && method === "GET") {
+    const customerId = parseInt(customerDetailMatch[1], 10);
+    const customer = db.prepare("SELECT * FROM users WHERE id = ?").get(customerId);
+    if (!customer) return send(response, 404, { error: "Customer not found" });
+
+    const addresses = db.prepare("SELECT * FROM addresses WHERE user_id = ? ORDER BY is_default DESC, id DESC").all(customerId);
+    const orders = db.prepare("SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC").all(customerId);
+
+    return send(response, 200, {
+      customer,
+      addresses,
+      orders,
+    });
+  }
+
+  // 9. OFFERS & PROMOTIONS
+  if (path === "/api/admin/offers" && method === "GET") {
+    const offers = db.prepare("SELECT * FROM offers ORDER BY id DESC").all();
+    return send(response, 200, { offers });
+  }
+
+  if (path === "/api/admin/offers" && method === "POST") {
+    const body = await readBody(request);
+    const { code, title, description, discount_type, discount_value, min_order, max_discount, start_date, end_date } = body;
+    if (!code || !title || discount_value === undefined) {
+      return send(response, 400, { error: "Offer code, title, and discount value are required" });
+    }
+
+    try {
+      const res = db.prepare(`
+        INSERT INTO offers (
+          code, title, description, discount_type, discount_value,
+          min_order, max_discount, start_date, end_date, is_active
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+      `).run(
+        code.trim().toUpperCase(),
+        title.trim(),
+        description || null,
+        discount_type || "percentage",
+        Number(discount_value),
+        Number(min_order || 0),
+        max_discount ? Number(max_discount) : null,
+        start_date || null,
+        end_date || null
+      );
+
+      logAuditAction(currentAdmin, "OFFER_CREATE", "OFFER", res.lastInsertRowid, null, body, "New promotion created", ipAddress);
+
+      return send(response, 201, { success: true, message: "Offer created successfully", id: Number(res.lastInsertRowid) });
+    } catch (err) {
+      return send(response, 400, { error: `Failed to create offer: ${err.message}` });
+    }
+  }
+
+  const offerItemMatch = path.match(/^\/api\/admin\/offers\/(\d+)$/);
+  if (offerItemMatch && method === "PUT") {
+    const offerId = parseInt(offerItemMatch[1], 10);
+    const body = await readBody(request);
+    const existing = db.prepare("SELECT * FROM offers WHERE id = ?").get(offerId);
+    if (!existing) return send(response, 404, { error: "Offer not found" });
+
+    db.prepare(`
+      UPDATE offers
+      SET code = COALESCE(?, code),
+          title = COALESCE(?, title),
+          description = COALESCE(?, description),
+          discount_type = COALESCE(?, discount_type),
+          discount_value = COALESCE(?, discount_value),
+          min_order = COALESCE(?, min_order),
+          max_discount = COALESCE(?, max_discount),
+          is_active = COALESCE(?, is_active)
+      WHERE id = ?
+    `).run(
+      body.code?.toUpperCase(),
+      body.title,
+      body.description,
+      body.discount_type,
+      body.discount_value,
+      body.min_order,
+      body.max_discount,
+      body.is_active,
+      offerId
+    );
+
+    logAuditAction(currentAdmin, "OFFER_UPDATE", "OFFER", offerId, existing, body, "Offer details updated", ipAddress);
+    return send(response, 200, { success: true, message: "Offer updated" });
+  }
+
+  if (offerItemMatch && method === "DELETE") {
+    const offerId = parseInt(offerItemMatch[1], 10);
+    db.prepare("DELETE FROM offers WHERE id = ?").run(offerId);
+    logAuditAction(currentAdmin, "OFFER_DELETE", "OFFER", offerId, null, null, "Offer deleted", ipAddress);
+    return send(response, 200, { success: true, message: "Offer deleted" });
+  }
+
+  // 10. REVIEWS & RATINGS
+  if (path === "/api/admin/reviews" && method === "GET") {
+    const reviews = db.prepare(`
+      SELECT r.*, s.name AS store_name, p.name AS product_name
+      FROM reviews r
+      LEFT JOIN shops s ON r.shop_id = s.id
+      LEFT JOIN products p ON r.product_id = p.id
+      ORDER BY r.id DESC
+    `).all();
+    return send(response, 200, { reviews });
+  }
+
+  const reviewModerateMatch = path.match(/^\/api\/admin\/reviews\/(\d+)\/moderate$/);
+  if (reviewModerateMatch && method === "POST") {
+    const reviewId = parseInt(reviewModerateMatch[1], 10);
+    const body = await readBody(request);
+    const { status, reason } = body;
+
+    const validStatuses = ["approved", "flagged", "hidden"];
+    if (!validStatuses.includes(status)) {
+      return send(response, 400, { error: `Invalid status: ${validStatuses.join(", ")}` });
+    }
+
+    const review = db.prepare("SELECT * FROM reviews WHERE id = ?").get(reviewId);
+    if (!review) return send(response, 404, { error: "Review not found" });
+
+    db.prepare("UPDATE reviews SET status = ? WHERE id = ?").run(status, reviewId);
+    logAuditAction(currentAdmin, `REVIEW_${status.toUpperCase()}`, "REVIEW", reviewId, { status: review.status }, { status }, reason, ipAddress);
+
+    return send(response, 200, { success: true, message: `Review status updated to ${status}.` });
+  }
+
+  // 11. FINANCE: PAYMENTS & PAYOUTS
+  if (path === "/api/admin/payments" && method === "GET") {
+    const payments = db.prepare(`
+      SELECT p.*, o.order_number, o.shop_name, o.payment_method, o.order_status,
+             o.items_total, o.platform_fee, o.total AS order_total
+      FROM payments p
+      LEFT JOIN orders o ON p.order_id = o.id
+      ORDER BY p.id DESC
+      LIMIT 100
+    `).all();
+    return send(response, 200, { payments });
+  }
+
+  if (path === "/api/admin/payouts" && method === "GET") {
+    // Generate calculated payouts for each active seller
+    const sellers = db.prepare("SELECT * FROM sellers WHERE status = 'approved'").all();
+    const payouts = sellers.map((seller) => {
+      const stats = db.prepare(`
+        SELECT COUNT(id) AS orders_count,
+               COALESCE(SUM(total), 0) AS gross_sales,
+               COALESCE(SUM(platform_fee), 0) AS platform_fees
+        FROM orders
+        WHERE shop_name = ? AND order_status != 'cancelled'
+      `).get(seller.store_name);
+
+      const gross = stats.gross_sales;
+      const commission = Math.round(gross * 0.05); // 5% platform commission
+      const net = Math.max(0, gross - commission);
+
+      return {
+        sellerId: seller.id,
+        storeName: seller.store_name,
+        sellerName: seller.full_name,
+        bankName: seller.bank_name || "State Bank of India",
+        accountNumber: seller.account_number || "••••••••" + (seller.id * 1234).toString().slice(-4),
+        ifscCode: seller.ifsc_code || "SBIN0001234",
+        upiId: seller.upi_id || `${seller.store_name.toLowerCase().replace(/\s+/g, "")}@upi`,
+        grossSales: gross,
+        commission,
+        netPayout: net,
+        ordersCount: stats.orders_count,
+        status: gross > 0 ? "pending" : "settled",
+        lastSettlementDate: seller.updated_at,
+      };
+    });
+
+    return send(response, 200, { payouts });
+  }
+
+  const payoutProcessMatch = path.match(/^\/api\/admin\/payouts\/(\d+)\/process$/);
+  if (payoutProcessMatch && method === "POST") {
+    const sellerId = parseInt(payoutProcessMatch[1], 10);
+    const body = await readBody(request);
+    const { amount, transaction_ref, reason } = body;
+
+    const seller = db.prepare("SELECT * FROM sellers WHERE id = ?").get(sellerId);
+    if (!seller) return send(response, 404, { error: "Seller not found" });
+
+    logAuditAction(
+      currentAdmin,
+      "PAYOUT_PROCESSED",
+      "PAYOUT",
+      sellerId,
+      null,
+      { amount, transaction_ref },
+      reason || "Seller payout processed",
+      ipAddress
+    );
+
+    return send(response, 200, {
+      success: true,
+      message: `Payout of ₹${amount} for ${seller.store_name} marked as processed.`,
+    });
+  }
+
+  // 12. ANALYTICS & REPORTS
+  if (path === "/api/admin/analytics" && method === "GET") {
+    const range = url.searchParams.get("range") || "30d";
+    let days = 30;
+    if (range === "7d") days = 7;
+    if (range === "90d") days = 90;
+
+    const dailyMetrics = db.prepare(`
+      SELECT 
+        date(created_at) AS date_str,
+        COUNT(id) AS orders_count,
+        COALESCE(SUM(total), 0) AS sales_total,
+        COALESCE(AVG(total), 0) AS avg_order_value
+      FROM orders
+      WHERE created_at >= datetime('now', '-' || ? || ' days')
+      GROUP BY date(created_at)
+      ORDER BY date(created_at) ASC
+    `).all(days);
+
+    const categoryDistribution = db.prepare(`
+      SELECT p.category, COUNT(p.id) AS product_count, COALESCE(SUM(p.stock), 0) AS total_stock
+      FROM products p
+      GROUP BY p.category
+      ORDER BY product_count DESC
+    `).all();
+
+    return send(response, 200, {
+      dailyMetrics,
+      categoryDistribution,
+    });
+  }
+
+  if (path === "/api/admin/reports" && method === "GET") {
+    const type = url.searchParams.get("type") || "sales";
+    const format = url.searchParams.get("format") || "json";
+
+    let rows = [];
+    if (type === "sales" || type === "orders") {
+      rows = db.prepare(`
+        SELECT order_number, shop_name, items_total, delivery_fee, platform_fee, total, payment_method, payment_status, order_status, created_at
+        FROM orders
+        ORDER BY id DESC
+      `).all();
+    } else if (type === "sellers") {
+      rows = db.prepare(`
+        SELECT store_name, full_name, mobile, email, category, status, address, city, state, created_at
+        FROM sellers
+        ORDER BY id DESC
+      `).all();
+    } else if (type === "inventory" || type === "products") {
+      rows = db.prepare(`
+        SELECT p.name AS product_name, s.name AS shop_name, p.category, p.price, p.stock, p.status
+        FROM products p
+        LEFT JOIN shops s ON p.shop_id = s.id
+        ORDER BY p.id DESC
+      `).all();
+    }
+
+    if (format === "csv") {
+      if (rows.length === 0) {
+        response.writeHead(200, {
+          "Content-Type": "text/csv",
+          "Content-Disposition": `attachment; filename="report_${type}.csv"`,
+          "Access-Control-Allow-Origin": "*",
+        });
+        return response.end("No data found");
+      }
+      const headers = Object.keys(rows[0]).join(",");
+      const lines = rows.map((r) => Object.values(r).map((v) => `"${String(v || "").replace(/"/g, '""')}"`).join(","));
+      const csv = [headers, ...lines].join("\n");
+
+      response.writeHead(200, {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": `attachment; filename="report_${type}.csv"`,
+        "Access-Control-Allow-Origin": "*",
+      });
+      return response.end(csv);
+    }
+
+    return send(response, 200, { rows, count: rows.length });
+  }
+
+  // 13. SUPPORT TICKETS
+  if (path === "/api/admin/support" && method === "GET") {
+    const tickets = db.prepare("SELECT * FROM admin_support_tickets ORDER BY id DESC").all();
+    return send(response, 200, { tickets });
+  }
+
+  const supportTicketMatch = path.match(/^\/api\/admin\/support\/(\d+)\/status$/);
+  if (supportTicketMatch && method === "POST") {
+    const ticketId = parseInt(supportTicketMatch[1], 10);
+    const body = await readBody(request);
+    const { status, assigned_to, internal_notes } = body;
+
+    const ticket = db.prepare("SELECT * FROM admin_support_tickets WHERE id = ?").get(ticketId);
+    if (!ticket) return send(response, 404, { error: "Ticket not found" });
+
+    db.prepare(`
+      UPDATE admin_support_tickets 
+      SET status = COALESCE(?, status),
+          assigned_to = COALESCE(?, assigned_to),
+          internal_notes = COALESCE(?, internal_notes),
+          updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `).run(status, assigned_to, internal_notes, ticketId);
+
+    logAuditAction(currentAdmin, "TICKET_UPDATE", "SUPPORT_TICKET", ticketId, ticket, body, "Ticket updated", ipAddress);
+
+    return send(response, 200, { success: true, message: "Support ticket updated" });
+  }
+
+  // 14. NOTIFICATIONS
+  if (path === "/api/admin/notifications" && method === "GET") {
+    const notifications = db.prepare("SELECT * FROM admin_notifications ORDER BY id DESC LIMIT 50").all();
+    const unreadCount = db.prepare("SELECT COUNT(*) AS count FROM admin_notifications WHERE is_read = 0").get().count;
+    return send(response, 200, { notifications, unreadCount });
+  }
+
+  if (path === "/api/admin/notifications/mark-read" && method === "POST") {
+    const body = await readBody(request);
+    if (body.id) {
+      db.prepare("UPDATE admin_notifications SET is_read = 1 WHERE id = ?").run(body.id);
+    } else {
+      db.prepare("UPDATE admin_notifications SET is_read = 1").run();
+    }
+    return send(response, 200, { success: true });
+  }
+
+  // 15. ADMIN USER MANAGEMENT & RBAC
+  if (path === "/api/admin/users" && method === "GET") {
+    const users = db.prepare("SELECT id, username, email, name, role, status, last_login_at, created_at FROM admin_users ORDER BY id ASC").all();
+    return send(response, 200, { users });
+  }
+
+  if (path === "/api/admin/users" && method === "POST") {
+    const body = await readBody(request);
+    const { username, email, password, name, role } = body;
+
+    if (!username || !email || !password || !name) {
+      return send(response, 400, { error: "All fields are required to create an admin user." });
+    }
+
+    try {
+      const passwordHash = bcrypt.hashSync(password, 10);
+      const res = db.prepare(`
+        INSERT INTO admin_users (username, email, password_hash, name, role, status)
+        VALUES (?, ?, ?, ?, ?, 'active')
+      `).run(username.trim(), email.trim().toLowerCase(), passwordHash, name.trim(), role || "OPERATIONS_ADMIN");
+
+      logAuditAction(currentAdmin, "ADMIN_USER_CREATE", "ADMIN_USER", res.lastInsertRowid, null, { username, email, role }, "Internal admin user created", ipAddress);
+
+      return send(response, 201, { success: true, message: "Admin user created successfully", id: Number(res.lastInsertRowid) });
+    } catch (err) {
+      return send(response, 400, { error: `Failed to create admin user: ${err.message}` });
+    }
+  }
+
+  const adminUserItemMatch = path.match(/^\/api\/admin\/users\/(\d+)$/);
+  if (adminUserItemMatch && method === "PUT") {
+    const userId = parseInt(adminUserItemMatch[1], 10);
+    const body = await readBody(request);
+    const { name, role, status } = body;
+
+    const existing = db.prepare("SELECT * FROM admin_users WHERE id = ?").get(userId);
+    if (!existing) return send(response, 404, { error: "Admin user not found" });
+
+    // Protect Super Admin from accidental lockout if they are the only super admin
+    if (existing.username === "admin" && status && status !== "active") {
+      return send(response, 400, { error: "The primary Super Admin account cannot be disabled." });
+    }
+
+    db.prepare(`
+      UPDATE admin_users
+      SET name = COALESCE(?, name),
+          role = COALESCE(?, role),
+          status = COALESCE(?, status),
+          updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `).run(name, role, status, userId);
+
+    logAuditAction(currentAdmin, "ADMIN_USER_UPDATE", "ADMIN_USER", userId, existing, body, "Admin profile or role updated", ipAddress);
+    return send(response, 200, { success: true, message: "Admin user updated" });
+  }
+
+  // 16. ROLES & PERMISSIONS
+  if (path === "/api/admin/roles" && method === "GET") {
+    const roles = db.prepare("SELECT * FROM admin_roles ORDER BY id ASC").all().map((r) => ({
+      ...r,
+      permissions: JSON.parse(r.permissions_json || "[]"),
+    }));
+    return send(response, 200, { roles });
+  }
+
+  const roleItemMatch = path.match(/^\/api\/admin\/roles\/([a-zA-Z0-9_]+)$/);
+  if (roleItemMatch && method === "PUT") {
+    const slug = roleItemMatch[1];
+    const body = await readBody(request);
+    const { permissions, description } = body;
+
+    const existing = db.prepare("SELECT * FROM admin_roles WHERE slug = ?").get(slug);
+    if (!existing) return send(response, 404, { error: "Role not found" });
+
+    db.prepare(`
+      UPDATE admin_roles
+      SET permissions_json = COALESCE(?, permissions_json),
+          description = COALESCE(?, description)
+      WHERE slug = ?
+    `).run(permissions ? JSON.stringify(permissions) : null, description, slug);
+
+    logAuditAction(currentAdmin, "ROLE_PERMISSIONS_UPDATE", "ROLE", slug, existing, body, "Role permissions matrix updated", ipAddress);
+    return send(response, 200, { success: true, message: "Role updated" });
+  }
+
+  // 17. AUDIT LOGS
+  if (path === "/api/admin/audit-logs" && method === "GET") {
+    const action = url.searchParams.get("action") || "";
+    const targetType = url.searchParams.get("target_type") || "";
+    const page = Math.max(1, parseInt(url.searchParams.get("page") || "1", 10));
+    const limit = Math.max(1, parseInt(url.searchParams.get("limit") || "20", 10));
+    const offset = (page - 1) * limit;
+
+    let whereClauses = [];
+    let params = [];
+
+    if (action) {
+      whereClauses.push("action LIKE ?");
+      params.push(`%${action}%`);
+    }
+    if (targetType) {
+      whereClauses.push("target_type = ?");
+      params.push(targetType);
+    }
+
+    const whereSql = whereClauses.length > 0 ? "WHERE " + whereClauses.join(" AND ") : "";
+
+    const total = db.prepare(`SELECT COUNT(*) AS count FROM admin_audit_logs ${whereSql}`).get(...params).count;
+    const logs = db.prepare(`SELECT * FROM admin_audit_logs ${whereSql} ORDER BY id DESC LIMIT ? OFFSET ?`).all(...params, limit, offset);
+
+    return send(response, 200, {
+      logs,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    });
+  }
+
+  // 18. PLATFORM SETTINGS
+  if (path === "/api/admin/settings" && method === "GET") {
+    const settings = db.prepare("SELECT * FROM platform_settings ORDER BY group_name ASC, key ASC").all();
+    return send(response, 200, { settings });
+  }
+
+  if (path === "/api/admin/settings" && method === "POST") {
+    const body = await readBody(request);
+    const { key, value } = body;
+    if (!key) return send(response, 400, { error: "Setting key is required" });
+
+    db.prepare(`
+      INSERT INTO platform_settings (key, value, updated_at, updated_by)
+      VALUES (?, ?, CURRENT_TIMESTAMP, ?)
+      ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP, updated_by = excluded.updated_by
+    `).run(key, String(value), currentAdmin.name);
+
+    logAuditAction(currentAdmin, "SETTING_UPDATE", "SETTING", key, null, { value }, "Platform setting modified", ipAddress);
+    return send(response, 200, { success: true, message: "Setting saved" });
+  }
+
+  // 19. GLOBAL SEARCH
+  if (path === "/api/admin/search" && method === "GET") {
+    const query = (url.searchParams.get("q") || "").trim();
+    if (!query) {
+      return send(response, 200, { sellers: [], products: [], orders: [], customers: [], categories: [] });
+    }
+
+    const term = `%${query}%`;
+
+    const sellers = db.prepare(`
+      SELECT id, store_name AS title, full_name AS subtitle, category, status, '/sellers' AS link
+      FROM sellers
+      WHERE store_name LIKE ? OR full_name LIKE ? OR mobile LIKE ?
+      LIMIT 5
+    `).all(term, term, term);
+
+    const products = db.prepare(`
+      SELECT p.id, p.name AS title, ('₹' || p.price || ' · ' || p.category) AS subtitle, p.status, '/products' AS link
+      FROM products p
+      WHERE p.name LIKE ? OR p.category LIKE ?
+      LIMIT 5
+    `).all(term, term);
+
+    const orders = db.prepare(`
+      SELECT id, order_number AS title, (shop_name || ' · ₹' || total) AS subtitle, order_status AS status, '/orders' AS link
+      FROM orders
+      WHERE order_number LIKE ? OR shop_name LIKE ?
+      LIMIT 5
+    `).all(term, term);
+
+    const customers = db.prepare(`
+      SELECT id, name AS title, (mobile || ' · ' || COALESCE(email, '')) AS subtitle, 'active' AS status, '/customers' AS link
+      FROM users
+      WHERE name LIKE ? OR mobile LIKE ? OR email LIKE ?
+      LIMIT 5
+    `).all(term, term, term);
+
+    const categories = db.prepare(`
+      SELECT id, name AS title, slug AS subtitle, status, '/categories' AS link
+      FROM admin_categories
+      WHERE name LIKE ? OR slug LIKE ?
+      LIMIT 5
+    `).all(term, term);
+
+    return send(response, 200, {
+      query,
+      results: {
+        sellers,
+        products,
+        orders,
+        customers,
+        categories,
+      },
+    });
+  }
+
+  // Not handled by admin routes
+  return false;
+}

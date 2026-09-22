@@ -64,7 +64,7 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({ orders }) => {
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#DCFCE7] text-[#166534] font-bold text-xs">
+        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#EDE9FE] text-[#4C1D95] font-bold text-xs">
           <span>✓</span> 0% MohallaShop Commission Active
         </div>
       </div>
@@ -88,11 +88,11 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({ orders }) => {
         </div>
 
         <div className="p-4 rounded-2xl bg-white border border-[#E2E8F0] shadow-xs">
-          <span className="text-xs text-[#16A34A] font-semibold">Available for Payout</span>
-          <div className="text-2xl font-black font-display text-[#16A34A] mt-1">
+          <span className="text-xs text-[#5B21F5] font-semibold">Available for Payout</span>
+          <div className="text-2xl font-black font-display text-[#5B21F5] mt-1">
             ₹{availableAmount.toLocaleString()}
           </div>
-          <div className="text-[11px] text-[#16A34A] mt-1">✓ Ready for daily bank transfer</div>
+          <div className="text-[11px] text-[#5B21F5] mt-1">✓ Ready for daily bank transfer</div>
         </div>
 
         <div className="p-4 rounded-2xl bg-white border border-[#E2E8F0] shadow-xs">
@@ -113,7 +113,7 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({ orders }) => {
             onClick={() => setStatusFilter(st)}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
               statusFilter === st
-                ? "bg-[#16A34A] text-white shadow-2xs font-bold"
+                ? "bg-[#5B21F5] text-white shadow-2xs font-bold"
                 : "bg-white text-[#475569] border border-[#E2E8F0] hover:bg-[#F8FAFC]"
             }`}
           >
@@ -151,8 +151,8 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({ orders }) => {
                     <td className="py-3 px-4 font-medium text-[#64748B]">{tx.date}</td>
                     <td className="py-3 px-4 font-mono font-bold text-[#1E1B4B]">{tx.order_id}</td>
                     <td className="py-3 px-4 font-bold text-[#1E1B4B]">₹{tx.gross_amount}</td>
-                    <td className="py-3 px-4 text-[#16A34A] font-medium">₹{tx.platform_fee} (0%)</td>
-                    <td className="py-3 px-4 font-black text-[#16A34A]">₹{tx.net_amount}</td>
+                    <td className="py-3 px-4 text-[#5B21F5] font-medium">₹{tx.platform_fee} (0%)</td>
+                    <td className="py-3 px-4 font-black text-[#5B21F5]">₹{tx.net_amount}</td>
                     <td className="py-3 px-4 text-right">
                       <span
                         className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${

@@ -67,7 +67,7 @@ export const SellerCustomers: React.FC<SellerCustomersProps> = ({ orders }) => {
         </div>
         <div className="p-3.5 rounded-2xl bg-white border border-[#E2E8F0] shadow-xs">
           <span className="text-[11px] text-[#64748B]">Regular Buyers</span>
-          <div className="text-2xl font-black font-display text-[#16A34A] mt-0.5">
+          <div className="text-2xl font-black font-display text-[#5B21F5] mt-0.5">
             {customers.filter((c) => c.status === "regular" || c.status === "vip").length}
           </div>
         </div>
@@ -94,14 +94,14 @@ export const SellerCustomers: React.FC<SellerCustomersProps> = ({ orders }) => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search customer by name..."
-            className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+            className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
           />
         </div>
 
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="w-full sm:w-auto px-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#16A34A]"
+          className="w-full sm:w-auto px-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#5B21F5]"
         >
           <option value="all">All Customer Types</option>
           <option value="vip">⭐ VIP Buyers (5+ Orders)</option>
@@ -152,7 +152,7 @@ export const SellerCustomers: React.FC<SellerCustomersProps> = ({ orders }) => {
                       {c.orders_count} {c.orders_count === 1 ? "order" : "orders"}
                     </td>
 
-                    <td className="py-3 px-4 font-black text-[#16A34A]">
+                    <td className="py-3 px-4 font-black text-[#5B21F5]">
                       ₹{c.total_spent.toLocaleString()}
                     </td>
 
@@ -166,7 +166,7 @@ export const SellerCustomers: React.FC<SellerCustomersProps> = ({ orders }) => {
                           c.status === "vip"
                             ? "bg-[#EDE9FE] text-[#5B21F5]"
                             : c.status === "regular"
-                            ? "bg-[#DCFCE7] text-[#166534]"
+                            ? "bg-[#EDE9FE] text-[#4C1D95]"
                             : "bg-[#F1F5F9] text-[#64748B]"
                         }`}
                       >
@@ -230,7 +230,7 @@ export const SellerCustomers: React.FC<SellerCustomersProps> = ({ orders }) => {
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="font-bold text-[#16A34A]">₹{ord.total}</div>
+                    <div className="font-bold text-[#5B21F5]">₹{ord.total}</div>
                     <span className="text-[9px] uppercase font-bold text-[#64748B]">{ord.order_status}</span>
                   </div>
                 </div>

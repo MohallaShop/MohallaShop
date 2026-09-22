@@ -111,7 +111,7 @@ export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
       </div>
 
       {message && (
-        <div className="p-3.5 rounded-2xl bg-[#DCFCE7] border border-[#16A34A]/30 text-xs font-semibold text-[#166534]">
+        <div className="p-3.5 rounded-2xl bg-[#EDE9FE] border border-[#5B21F5]/30 text-xs font-semibold text-[#4C1D95]">
           ✓ {message}
         </div>
       )}
@@ -126,12 +126,12 @@ export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
             onClick={() => handleStatusQuickChange("open")}
             className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
               storeStatus === "open"
-                ? "border-[#16A34A] bg-[#DCFCE7]/40 ring-2 ring-[#16A34A]"
+                ? "border-[#5B21F5] bg-[#EDE9FE]/40 ring-2 ring-[#5B21F5]"
                 : "border-[#E2E8F0] hover:bg-[#F8FAFC]"
             }`}
           >
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#16A34A] animate-pulse" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#5B21F5] animate-pulse" />
               <span className="font-bold text-xs text-[#1E1B4B]">OPEN</span>
             </div>
             <p className="text-[11px] text-[#64748B] mt-1">Accepting orders and active in customer app</p>
@@ -190,7 +190,7 @@ export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
                 onChange={(e) => setStoreName(e.target.value)}
                 placeholder="e.g. Ramesh Kirana & General Store"
                 required
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
               />
               <span className="text-[10px] text-[#64748B] mt-0.5 block">
                 Official name for invoices and tax documents
@@ -206,7 +206,7 @@ export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="e.g. Ramesh Kirana"
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A] font-semibold text-[#16A34A]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5] font-semibold text-[#5B21F5]"
               />
               <span className="text-[10px] text-[#64748B] mt-0.5 block">
                 Short name shown on compact product cards to local buyers
@@ -220,7 +220,7 @@ export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#16A34A]"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#5B21F5]"
               >
                 {CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -239,7 +239,7 @@ export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
                 value={contactNumber}
                 onChange={(e) => setContactNumber(e.target.value)}
                 placeholder="98260..."
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
               />
             </div>
 
@@ -252,7 +252,7 @@ export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
                 onChange={(e) => setDescription(e.target.value)}
                 rows={2}
                 placeholder="Serving Civil Lines families with fresh groceries and staples since 2018..."
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
               />
             </div>
           </div>
@@ -276,7 +276,7 @@ export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="e.g. Shop No. 4, Civil Lines Main Road, Near Head Post Office"
                 required
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
               />
             </div>
 
@@ -286,7 +286,7 @@ export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
                 type="text"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
               />
             </div>
 
@@ -296,7 +296,7 @@ export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
                 type="text"
                 value={pincode}
                 onChange={(e) => setPincode(e.target.value)}
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
               />
             </div>
 
@@ -306,7 +306,7 @@ export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
                 type="text"
                 value={lat}
                 onChange={(e) => setLat(e.target.value)}
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
               />
             </div>
 
@@ -316,7 +316,7 @@ export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
                 type="text"
                 value={lng}
                 onChange={(e) => setLng(e.target.value)}
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
               />
             </div>
           </div>
@@ -337,7 +337,7 @@ export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
                 value={openTime}
                 onChange={(e) => setOpenTime(e.target.value)}
                 placeholder="08:00 AM"
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
               />
             </div>
 
@@ -348,7 +348,7 @@ export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
                 value={closeTime}
                 onChange={(e) => setCloseTime(e.target.value)}
                 placeholder="10:00 PM"
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
               />
             </div>
 
@@ -357,7 +357,7 @@ export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
               <select
                 value={weeklyOff}
                 onChange={(e) => setWeeklyOff(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#16A34A]"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#5B21F5]"
               >
                 {WEEKLY_OFFS.map((w) => (
                   <option key={w} value={w}>
@@ -374,7 +374,7 @@ export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
           <button
             type="submit"
             disabled={isSaving}
-            className="px-8 py-3 rounded-2xl bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-sm shadow-md shadow-[#16A34A]/25 transition-all cursor-pointer disabled:opacity-50"
+            className="px-8 py-3 rounded-2xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-bold text-sm shadow-md shadow-[#5B21F5]/25 transition-all cursor-pointer disabled:opacity-50"
           >
             {isSaving ? "Saving Changes..." : "Save Store Details"}
           </button>

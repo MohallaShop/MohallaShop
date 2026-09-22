@@ -160,7 +160,7 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
         <div
           onClick={() => setFilterStatus("All")}
           className={`p-3 rounded-2xl border transition-all cursor-pointer ${
-            filterStatus === "All" ? "border-[#16A34A] bg-[#DCFCE7]/20" : "border-[#E2E8F0] bg-white"
+            filterStatus === "All" ? "border-[#5B21F5] bg-[#EDE9FE]/20" : "border-[#E2E8F0] bg-white"
           }`}
         >
           <span className="text-[11px] text-[#64748B] font-medium">Total Products</span>
@@ -170,11 +170,11 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
         <div
           onClick={() => setFilterStatus("InStock")}
           className={`p-3 rounded-2xl border transition-all cursor-pointer ${
-            filterStatus === "InStock" ? "border-[#16A34A] bg-[#DCFCE7]/20" : "border-[#E2E8F0] bg-white"
+            filterStatus === "InStock" ? "border-[#5B21F5] bg-[#EDE9FE]/20" : "border-[#E2E8F0] bg-white"
           }`}
         >
-          <span className="text-[11px] text-[#16A34A] font-medium">Well Stocked</span>
-          <div className="text-xl font-black font-display text-[#16A34A]">
+          <span className="text-[11px] text-[#5B21F5] font-medium">Well Stocked</span>
+          <div className="text-xl font-black font-display text-[#5B21F5]">
             {products.length - lowStockCount - outOfStockCount}
           </div>
         </div>
@@ -209,7 +209,7 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search items by product name or category..."
-            className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A]"
+            className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
           />
         </div>
 
@@ -221,7 +221,7 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
               onClick={() => setFilterStatus(status)}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                 filterStatus === status
-                  ? "bg-[#16A34A] text-white shadow-2xs font-bold"
+                  ? "bg-[#5B21F5] text-white shadow-2xs font-bold"
                   : "bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0]"
               }`}
             >
@@ -327,7 +327,7 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
                           type="button"
                           disabled={isUpdating}
                           onClick={() => handleQuickAdjust(item, 1)}
-                          className="w-7 h-7 rounded-lg bg-white hover:bg-gray-100 text-xs font-bold text-[#16A34A] shadow-2xs transition-colors cursor-pointer disabled:opacity-40"
+                          className="w-7 h-7 rounded-lg bg-white hover:bg-gray-100 text-xs font-bold text-[#5B21F5] shadow-2xs transition-colors cursor-pointer disabled:opacity-40"
                           title="Add 1"
                         >
                           +1
@@ -336,7 +336,7 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
                           type="button"
                           disabled={isUpdating}
                           onClick={() => handleQuickAdjust(item, 5)}
-                          className="px-2 h-7 rounded-lg bg-white hover:bg-gray-100 text-xs font-bold text-[#16A34A] shadow-2xs transition-colors cursor-pointer disabled:opacity-40"
+                          className="px-2 h-7 rounded-lg bg-white hover:bg-gray-100 text-xs font-bold text-[#5B21F5] shadow-2xs transition-colors cursor-pointer disabled:opacity-40"
                           title="Add 5"
                         >
                           +5
@@ -345,7 +345,7 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
                           type="button"
                           disabled={isUpdating}
                           onClick={() => handleQuickAdjust(item, 10)}
-                          className="px-2 h-7 rounded-lg bg-white hover:bg-gray-100 text-xs font-bold text-[#16A34A] shadow-2xs transition-colors cursor-pointer disabled:opacity-40"
+                          className="px-2 h-7 rounded-lg bg-white hover:bg-gray-100 text-xs font-bold text-[#5B21F5] shadow-2xs transition-colors cursor-pointer disabled:opacity-40"
                           title="Add 10"
                         >
                           +10
@@ -401,7 +401,7 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
                 <div>
                   <span className="text-[#64748B]">Difference:</span>
                   <div className={`text-base font-black ${
-                    (Number(newStockInput) - (adjustingProduct.stock || 0)) >= 0 ? "text-[#16A34A]" : "text-red-600"
+                    (Number(newStockInput) - (adjustingProduct.stock || 0)) >= 0 ? "text-[#5B21F5]" : "text-red-600"
                   }`}>
                     {(Number(newStockInput) - (adjustingProduct.stock || 0)) >= 0 ? "+" : ""}
                     {Number(newStockInput) - (adjustingProduct.stock || 0)} units
@@ -419,7 +419,7 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
                   onChange={(e) => setNewStockInput(e.target.value)}
                   min="0"
                   required
-                  className="w-full px-3.5 py-2 text-sm rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#16A34A] font-bold"
+                  className="w-full px-3.5 py-2 text-sm rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5] font-bold"
                 />
               </div>
 
@@ -430,7 +430,7 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
                 <select
                   value={adjustReason}
                   onChange={(e) => setAdjustReason(e.target.value as any)}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#16A34A]"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#5B21F5]"
                 >
                   {ADJUST_REASONS.map((r) => (
                     <option key={r} value={r}>
@@ -454,7 +454,7 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
                 <button
                   type="submit"
                   disabled={isSavingAdjust}
-                  className="px-5 py-2.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-xs shadow-md transition-all cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-bold text-xs shadow-md transition-all cursor-pointer disabled:opacity-50"
                 >
                   {isSavingAdjust ? "Saving..." : "Confirm & Update Stock"}
                 </button>
@@ -504,7 +504,7 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
                     </div>
 
                     <div className="text-right">
-                      <div className={`font-black text-xs ${log.difference >= 0 ? "text-[#16A34A]" : "text-red-600"}`}>
+                      <div className={`font-black text-xs ${log.difference >= 0 ? "text-[#5B21F5]" : "text-red-600"}`}>
                         {log.difference >= 0 ? `+${log.difference}` : log.difference}
                       </div>
                       <div className="text-[10px] text-[#94A3B8]">

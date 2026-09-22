@@ -149,7 +149,7 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search orders, catalog..."
-              className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-[#E2E8F0] bg-white focus:outline-none focus:border-[#16A34A]"
+              className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-[#E2E8F0] bg-white focus:outline-none focus:border-[#5B21F5]"
             />
           </div>
 
@@ -171,7 +171,7 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({
             className="flex items-center gap-2 cursor-pointer"
             title="Settings"
           >
-            <div className="w-8 h-8 rounded-lg bg-[#DCFCE7] text-[#15803D] font-bold text-xs flex items-center justify-center border border-[#16A34A]/20">
+            <div className="w-8 h-8 rounded-lg bg-[#EDE9FE] text-[#4C1D95] font-bold text-xs flex items-center justify-center border border-[#5B21F5]/20">
               {sellerName[0]}
             </div>
           </button>
@@ -215,7 +215,7 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({
         {/* Card 1: Today's Sales */}
         <div className="bg-white rounded-xl border border-[#E2E8F0] p-3.5 sm:p-4 shadow-2xs flex flex-col justify-between">
           <div className="flex items-center justify-between mb-1.5">
-            <div className="w-7 h-7 rounded-lg bg-[#DCFCE7] text-[#16A34A] font-bold text-xs flex items-center justify-center">
+            <div className="w-7 h-7 rounded-lg bg-[#EDE9FE] text-[#5B21F5] font-bold text-xs flex items-center justify-center">
               ₹
             </div>
             <span className="text-[10px] text-[#94A3B8] font-medium">Today</span>
@@ -226,7 +226,7 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({
               ₹{todaySalesVal.toLocaleString()}
             </div>
             <div className={`text-[11px] font-medium mt-1 flex items-center gap-1 ${
-              todaySalesVal > 0 ? "text-[#16A34A]" : "text-[#94A3B8]"
+              todaySalesVal > 0 ? "text-[#5B21F5]" : "text-[#94A3B8]"
             }`}>
               <IconTrendingUp className="w-3 h-3" size={12} />
               <span>{todaySalesVal > 0 ? "+18% vs yesterday" : "No sales yet today"}</span>
@@ -291,7 +291,7 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({
             <div className={`text-xl sm:text-2xl font-bold mt-0.5 ${lowStockVal > 0 ? "text-red-600" : "text-[#0F172A]"}`}>
               {lowStockVal}
             </div>
-            <div className={`text-[11px] font-medium mt-1 ${lowStockVal > 0 ? "text-red-600" : "text-[#16A34A]"}`}>
+            <div className={`text-[11px] font-medium mt-1 ${lowStockVal > 0 ? "text-red-600" : "text-[#5B21F5]"}`}>
               {lowStockVal > 0 ? "Need restocking" : "Well stocked"}
             </div>
           </div>
@@ -300,18 +300,18 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({
         {/* Card 5: Available Payout */}
         <div className="bg-white rounded-xl border border-[#E2E8F0] p-3.5 sm:p-4 shadow-2xs flex flex-col justify-between sm:col-span-2 md:col-span-1">
           <div className="flex items-center justify-between mb-1.5">
-            <div className="w-7 h-7 rounded-lg bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center">
+            <div className="w-7 h-7 rounded-lg bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center">
               <IconEarnings className="w-4 h-4" size={16} />
             </div>
-            <span className="text-[10px] text-[#16A34A] font-semibold">Daily</span>
+            <span className="text-[10px] text-[#5B21F5] font-semibold">Daily</span>
           </div>
           <div>
             <span className="text-xs font-semibold text-[#64748B]">Available Payout</span>
             <div className="text-xl sm:text-2xl font-bold text-[#0F172A] mt-0.5 truncate">
               ₹{availablePayoutVal.toLocaleString()}
             </div>
-            <div className="text-[11px] font-medium text-[#16A34A] mt-1 flex items-center gap-1">
-              <IconCheck className="w-3 h-3 text-[#16A34A]" size={12} />
+            <div className="text-[11px] font-medium text-[#5B21F5] mt-1 flex items-center gap-1">
+              <IconCheck className="w-3 h-3 text-[#5B21F5]" size={12} />
               <span>Auto-bank transfer</span>
             </div>
           </div>
@@ -382,8 +382,8 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({
             <svg viewBox="0 0 480 220" className="w-full h-full overflow-visible">
               <defs>
                 <linearGradient id="trendGreenGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#16A34A" stopOpacity="0.2" />
-                  <stop offset="100%" stopColor="#16A34A" stopOpacity="0.0" />
+                  <stop offset="0%" stopColor="#5B21F5" stopOpacity="0.2" />
+                  <stop offset="100%" stopColor="#5B21F5" stopOpacity="0.0" />
                 </linearGradient>
               </defs>
 
@@ -417,7 +417,7 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({
               <path
                 d={pathD}
                 fill="none"
-                stroke="#16A34A"
+                stroke="#5B21F5"
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -430,7 +430,7 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({
                   cy={p.y}
                   r="3.5"
                   fill="white"
-                  stroke="#16A34A"
+                  stroke="#5B21F5"
                   strokeWidth="2"
                 />
               ))}
@@ -461,7 +461,7 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({
               {/* Auto-accept toggle card */}
               <div className="p-2.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-md bg-[#DCFCE7] text-[#166534] flex items-center justify-center">
+                  <div className="w-6 h-6 rounded-md bg-[#EDE9FE] text-[#4C1D95] flex items-center justify-center">
                     <IconCheck className="w-3.5 h-3.5" size={14} />
                   </div>
                   <div>
@@ -477,7 +477,7 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({
                     onChange={(e) => setAutoAcceptEnabled(e.target.checked)}
                     className="sr-only peer"
                   />
-                  <div className="w-8 h-4.5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-[#16A34A]"></div>
+                  <div className="w-8 h-4.5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-[#5B21F5]"></div>
                 </label>
               </div>
 
@@ -485,7 +485,7 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setIsAddModalOpen(true)}
-                className="w-full py-2 px-3 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                className="w-full py-2 px-3 rounded-lg bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-semibold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <IconPlus className="w-3.5 h-3.5" size={14} />
                 <span>Add Product</span>
@@ -535,8 +535,8 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({
 
           <div className="mt-3.5 pt-2.5 border-t border-[#F1F5F9] flex items-center justify-between text-[11px] text-[#64748B]">
             <span>Store Status:</span>
-            <span className="text-[#16A34A] font-semibold flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
+            <span className="text-[#15803D] font-semibold flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A] animate-pulse" />
               Open & Active
             </span>
           </div>
@@ -555,7 +555,7 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({
             <button
               type="button"
               onClick={() => navigate("inventory")}
-              className="text-xs font-semibold text-[#16A34A] hover:underline cursor-pointer"
+              className="text-xs font-semibold text-[#5B21F5] hover:underline cursor-pointer"
             >
               Manage Inventory →
             </button>
@@ -563,7 +563,7 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({
 
           {lowStockItems.length === 0 ? (
             <div className="py-7 text-center text-xs text-[#64748B]">
-              <IconCheck className="w-5 h-5 mx-auto text-[#16A34A] mb-1" size={20} />
+              <IconCheck className="w-5 h-5 mx-auto text-[#5B21F5] mb-1" size={20} />
               All products are currently well stocked.
             </div>
           ) : (
@@ -614,7 +614,7 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({
             <button
               type="button"
               onClick={() => navigate("orders")}
-              className="text-xs font-semibold text-[#16A34A] hover:underline cursor-pointer"
+              className="text-xs font-semibold text-[#5B21F5] hover:underline cursor-pointer"
             >
               All Orders ({recentOrders.length}) →
             </button>
@@ -644,7 +644,7 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({
                   <button
                     type="button"
                     onClick={() => navigate("orders")}
-                    className="px-2.5 py-1 rounded-md bg-[#16A34A] hover:bg-[#15803D] text-white text-[11px] font-semibold transition-colors cursor-pointer shrink-0"
+                    className="px-2.5 py-1 rounded-md bg-[#5B21F5] hover:bg-[#4C1D95] text-white text-[11px] font-semibold transition-colors cursor-pointer shrink-0"
                   >
                     View →
                   </button>
