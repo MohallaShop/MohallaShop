@@ -2188,6 +2188,43 @@ function RegisterPage({
   const [infoMsg, setInfoMsg] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [timer, setTimer] = useState(0);
+  const [viewportHeight, setViewportHeight] = useState<number | null>(null);
+  const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
+  const [focusedField, setFocusedField] = useState<"name" | "email" | "mobile" | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const vv = window.visualViewport;
+
+    const handleResize = () => {
+      if (vv) {
+        const height = vv.height;
+        const keyboardActive = height < window.innerHeight * 0.82;
+        setIsKeyboardOpen(keyboardActive);
+        setViewportHeight(height);
+      } else {
+        setViewportHeight(window.innerHeight);
+      }
+    };
+
+    handleResize();
+
+    if (vv) {
+      vv.addEventListener("resize", handleResize);
+      vv.addEventListener("scroll", handleResize);
+    } else {
+      window.addEventListener("resize", handleResize);
+    }
+
+    return () => {
+      if (vv) {
+        vv.removeEventListener("resize", handleResize);
+        vv.removeEventListener("scroll", handleResize);
+      } else {
+        window.removeEventListener("resize", handleResize);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (initialEmail && !email) setEmail(initialEmail);
@@ -2366,33 +2403,67 @@ function RegisterPage({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#F0EEFF] via-white to-[#EDE9FE] flex flex-col">
-      <div className="flex items-center gap-3 px-6 py-4 border-b border-[#E4E0F5] bg-white/80 backdrop-blur-sm">
-        <BackButton
-          onClick={() => {
-            try { sessionStorage.removeItem("mohallamart_pending_reg"); } catch { }
-            onBack();
-          }}
-        />
-        <div className="flex items-center gap-2">
-          <img
-            src={logoImg}
-            alt="MohallaMart"
-            className="w-7 h-7 rounded-full object-cover"
-            style={LOGO_STYLE}
-          />
-          <span className="font-display font-bold text-sm text-[#1A1A2E]">
-            MohallaMart
-          </span>
-        </div>
+    <div
+      style={{
+        minHeight: "100dvh",
+        height: viewportHeight ? `${viewportHeight}px` : "100dvh",
+      }}
+      className="w-full relative flex flex-col bg-gradient-to-br from-[#FAF9FF] via-[#F4F1FD] to-[#EDE9FE] overflow-y-auto overflow-x-hidden selection:bg-[#5B21F5]/20"
+    >
+      {/* Subtle decorative curved shapes in the top-right area */}
+      <div className="absolute top-0 right-0 w-56 h-56 sm:w-72 sm:h-72 pointer-events-none overflow-hidden z-0">
+        <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-gradient-to-br from-[#DDD6FE]/40 to-[#C4B5FD]/20 blur-2xl pointer-events-none" />
+        <svg
+          className="absolute top-0 right-0 w-full h-full text-[#E9E4FA]/60 pointer-events-none"
+          viewBox="0 0 200 200"
+          fill="currentColor"
+        >
+          <path d="M45 0 C75 55 135 95 200 105 L200 0 Z" opacity="0.65" />
+          <path d="M95 0 C125 75 165 125 200 155 L200 0 Z" opacity="0.35" />
+        </svg>
       </div>
 
-      <div className="flex-1 flex items-center justify-center p-6 py-8">
-        <div className="w-full max-w-sm animate-scale-in">
-          <div className="bg-white rounded-3xl shadow-2xl shadow-[#5B21F5]/10 overflow-hidden">
-            <div className="p-8">
-              <div className="text-center mb-6">
-                <div className="w-14 h-14 rounded-2xl overflow-hidden mx-auto mb-3 shadow-lg shadow-[#5B21F5]/30 animate-float">
+      {/* Top Bar with Safe-area Aware Circular Back Button */}
+      <div className="w-full px-5 sm:px-8 pt-5 sm:pt-6 z-10 shrink-0">
+        <button
+          type="button"
+          onClick={() => {
+            try { sessionStorage.removeItem("mohallamart_pending_reg"); } catch { }
+            if (step === "otp") {
+              setOtp("");
+              setStep("details");
+              setErrors({});
+            } else {
+              onBack();
+            }
+          }}
+          aria-label="Go back"
+          className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white shadow-md shadow-[#5B21F5]/10 border border-[#F0ECFC] flex items-center justify-center text-[#5B21F5] hover:bg-[#F9F7FF] active:scale-95 transition-all cursor-pointer"
+        >
+          <svg className="w-5 h-5 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+      </div>
+
+      {/* Main Container */}
+      <div className="w-full max-w-sm sm:max-w-md mx-auto flex-1 flex flex-col justify-start px-6 pb-6 z-10 sm:justify-center sm:my-auto sm:py-8">
+        {step === "details" ? (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              sendOtp();
+            }}
+            className="flex-1 flex flex-col justify-between"
+          >
+            <div className="flex flex-col items-center w-full">
+              {/* Centered Logo Area */}
+              <div
+                className={`flex flex-col items-center transition-all duration-200 ${
+                  isKeyboardOpen ? "mt-1 mb-2" : "mt-2 sm:mt-4 mb-5 sm:mb-6"
+                }`}
+              >
+                <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-[22px] bg-[#2E0B5B] flex items-center justify-center overflow-hidden shadow-lg shadow-[#5B21F5]/20">
                   <img
                     src={logoImg}
                     alt="MohallaMart"
@@ -2400,276 +2471,374 @@ function RegisterPage({
                     style={LOGO_STYLE}
                   />
                 </div>
-                <h1 className="font-display font-black text-[#1A1A2E] text-xl">
-                  {step === "details" ? "Create Account" : "Verify Your Email"}
-                </h1>
-                <p className="text-[#7C6FA0] text-xs mt-1">
-                  {step === "details"
-                    ? "Fill in your details to get started"
-                    : `Enter the 6-digit OTP sent to your email`}
-                </p>
-                {step === "otp" && (
-                  <p className="text-[#5B21F5] text-xs font-semibold mt-1 truncate">
-                    {email}
-                  </p>
-                )}
+                <div className="font-display font-extrabold text-[22px] sm:text-[24px] tracking-tight text-[#1A162B] mt-2">
+                  Mohalla<span className="text-[#5B21F5]">Mart</span>
+                </div>
               </div>
 
-              {step === "details" ? (
-                <form
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    sendOtp();
-                  }}
-                  className="space-y-4 animate-slide-up"
-                >
-                  {initialEmail && (
-                    <div className="bg-purple-50 border border-purple-200 text-purple-900 rounded-xl px-4 py-2.5 text-center animate-fade-in shadow-sm mb-2">
-                      <p className="text-xs font-semibold flex items-center justify-center gap-1.5">
-                        <span>👋</span>
-                        <span>Welcome! Complete your details to register:</span>
-                      </p>
-                    </div>
-                  )}
+              {/* Heading & Subheading (Centered as in reference) */}
+              <div
+                className={`w-full text-center transition-all duration-200 ${
+                  isKeyboardOpen ? "mb-3" : "mb-5 sm:mb-6"
+                }`}
+              >
+                <h1 className="font-display font-extrabold text-[24px] sm:text-[28px] text-[#111827] leading-tight">
+                  Create Account
+                </h1>
+                <p className="text-[13px] sm:text-[14px] text-[#6B5E87] mt-1 font-medium">
+                  Fill in your details to get started
+                </p>
+              </div>
 
-                  {/* 1. Full Name * */}
-                  <div>
-                    <label htmlFor="reg-name" className="text-xs font-bold text-[#1A1A2E] mb-1.5 block cursor-pointer">
-                      Full Name *
-                    </label>
-                    <div className="relative">
-                      <input
-                        id="reg-name"
-                        value={name}
-                        onChange={(e) => {
-                          setName(e.target.value);
-                          setErrors((prev) => ({ ...prev, name: "" }));
-                        }}
-                        type="text"
-                        placeholder="Enter your full name"
-                        autoComplete="name"
-                        autoFocus
-                        className={`w-full px-4 py-3 rounded-xl border-2 text-sm bg-[#FAFAFA] focus:bg-white focus:outline-none transition-colors cursor-text ${errors.name ? "border-red-400 bg-red-50" : "border-[#E4E0F5] focus:border-[#5B21F5]"}`}
-                      />
-                    </div>
-                    {errors.name && (
-                      <p className="text-red-500 text-[10px] mt-1 flex items-center gap-1">
-                        <span>⚠️</span>
-                        {errors.name}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* 2. Email ID * */}
-                  <div>
-                    <label htmlFor="reg-email" className="text-xs font-bold text-[#1A1A2E] mb-1.5 block cursor-pointer">
-                      Email ID (OTP will be sent here) *
-                    </label>
-                    <div className="relative">
-                      <input
-                        id="reg-email"
-                        value={email}
-                        onChange={(e) => {
-                          setEmail(e.target.value);
-                          setErrors((prev) => ({ ...prev, email: "" }));
-                        }}
-                        type="email"
-                        placeholder="Enter your email address"
-                        autoComplete="email"
-                        className={`w-full px-4 py-3 rounded-xl border-2 text-sm bg-[#FAFAFA] focus:bg-white focus:outline-none transition-colors cursor-text ${errors.email ? "border-red-400 bg-red-50" : "border-[#E4E0F5] focus:border-[#5B21F5]"}`}
-                      />
-                    </div>
-                    {errors.email && (
-                      <p className="text-red-500 text-[10px] mt-1 flex items-center gap-1">
-                        <span>⚠️</span>
-                        {errors.email}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* 3. Mobile Number * */}
-                  <div>
-                    <label htmlFor="reg-mobile" className="text-xs font-bold text-[#1A1A2E] mb-1.5 block cursor-pointer">
-                      Mobile Number *
-                    </label>
-                    <div className="relative">
-                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-[#5B21F5] pointer-events-none select-none">
-                        +91
-                      </span>
-                      <input
-                        id="reg-mobile"
-                        value={mobile}
-                        onChange={(e) => {
-                          setMobile(e.target.value.replace(/\D/g, "").slice(0, 10));
-                          setErrors((prev) => ({ ...prev, mobile: "" }));
-                        }}
-                        type="tel"
-                        maxLength={10}
-                        placeholder="Enter 10-digit mobile number"
-                        autoComplete="tel"
-                        className={`w-full py-3 pl-14 pr-4 rounded-xl border-2 text-sm bg-[#FAFAFA] focus:bg-white focus:outline-none transition-colors cursor-text ${errors.mobile ? "border-red-400 bg-red-50" : "border-[#E4E0F5] focus:border-[#5B21F5]"}`}
-                      />
-                    </div>
-                    {errors.mobile && (
-                      <p className="text-red-500 text-[10px] mt-1 flex items-center gap-1">
-                        <span>⚠️</span>
-                        {errors.mobile}
-                      </p>
-                    )}
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={loading || !name.trim() || !email.trim() || mobile.replace(/\D/g, "").length !== 10}
-                    className="w-full bg-gradient-to-r from-[#5B21F5] to-[#7C3AED] text-white font-bold py-3.5 rounded-xl hover:opacity-90 transition-all shadow-lg shadow-[#5B21F5]/30 disabled:opacity-50 flex items-center justify-center gap-2 mt-2"
-                  >
-                    {loading ? (
-                      <>
-                        <svg
-                          className="animate-spin w-4 h-4"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                        >
-                          <circle
-                            className="opacity-25"
-                            cx="12"
-                            cy="12"
-                            r="10"
-                            stroke="currentColor"
-                            strokeWidth="4"
-                          />
-                          <path
-                            className="opacity-75"
-                            fill="currentColor"
-                            d="M4 12a8 8 0 018-8v8H4z"
-                          />
-                        </svg>
-                        Sending OTP to Email…
-                      </>
-                    ) : (
-                      "Send OTP to Email"
-                    )}
-                  </button>
-                </form>
-              ) : (
-                <form
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    verifyAndRegister();
-                  }}
-                  className="space-y-4 animate-slide-up"
-                >
-                  {infoMsg && (
-                    <div className="bg-purple-50 border border-purple-200 rounded-xl px-4 py-3 text-center">
-                      <p className="text-xs text-purple-800 font-medium flex items-center justify-center gap-1.5">
-                        <span>📩</span>
-                        <span>{infoMsg}</span>
-                      </p>
-                    </div>
-                  )}
-
-                  <div>
-                    <label className="text-xs font-bold text-[#1A1A2E] mb-3 block text-center">
-                      Enter the 6-digit OTP sent to your email
-                    </label>
-                    <OtpInput
-                      value={otp}
-                      onChange={(v) => {
-                        setOtp(v);
-                        setErrors({});
-                      }}
-                    />
-                  </div>
-
-                  {errors.otp && (
-                    <p className="text-red-500 text-xs text-center flex items-center justify-center gap-1">
-                      <span>⚠️</span>
-                      {errors.otp}
-                    </p>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={loading || otp.length !== 6}
-                    className="w-full bg-gradient-to-r from-[#5B21F5] to-[#7C3AED] text-white font-bold py-3.5 rounded-xl hover:opacity-90 transition-all shadow-lg shadow-[#5B21F5]/30 disabled:opacity-50 flex items-center justify-center gap-2"
-                  >
-                    {loading ? (
-                      <>
-                        <svg
-                          className="animate-spin w-4 h-4"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                        >
-                          <circle
-                            className="opacity-25"
-                            cx="12"
-                            cy="12"
-                            r="10"
-                            stroke="currentColor"
-                            strokeWidth="4"
-                          />
-                          <path
-                            className="opacity-75"
-                            fill="currentColor"
-                            d="M4 12a8 8 0 018-8v8H4z"
-                          />
-                        </svg>
-                        Verifying…
-                      </>
-                    ) : (
-                      "Verify Email"
-                    )}
-                  </button>
-
-                  <div className="flex flex-col items-center justify-center gap-2 text-xs text-[#7C6FA0] pt-1">
-                    {timer > 0 ? (
-                      <span>Resend OTP in ({timer}s)</span>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={sendOtp}
-                        className="text-[#5B21F5] font-bold hover:underline"
-                      >
-                        Resend OTP
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        try { sessionStorage.removeItem("mohallamart_pending_reg"); } catch { }
-                        setStep("details");
-                      }}
-                      className="text-[#7C6FA0] hover:text-[#1A1A2E] underline mt-1"
-                    >
-                      Change details
-                    </button>
-                  </div>
-                </form>
+              {initialEmail && (
+                <div className="w-full bg-purple-50 border border-purple-200 text-purple-900 rounded-xl px-4 py-2 text-center animate-fade-in shadow-xs mb-3">
+                  <p className="text-xs font-semibold flex items-center justify-center gap-1.5">
+                    <span>👋</span>
+                    <span>Welcome! Complete your details to register:</span>
+                  </p>
+                </div>
               )}
 
-              <p className="text-center text-[11px] sm:text-xs text-[#5B4F7A] mt-4 px-2">
-                By registering, you agree to our{" "}
-                <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('mohallamart-open-policy', { detail: 'terms' }))} className="text-[#5B21F5] underline hover:text-[#4A17D4] font-semibold">Terms of Service</button>
+              {/* Input Fields */}
+              <div className="w-full space-y-3.5">
+                {/* 1. Full Name * */}
+                <div>
+                  <label htmlFor="reg-name" className="text-xs font-bold text-[#1A1A2E] mb-1.5 block cursor-pointer text-left">
+                    Full Name *
+                  </label>
+                  <div
+                    className={`w-full flex items-center px-4 h-[52px] rounded-2xl bg-white transition-all ${
+                      errors.name
+                        ? "border-2 border-red-400 bg-red-50/40"
+                        : focusedField === "name"
+                        ? "border-2 border-[#5B21F5] ring-2 ring-[#5B21F5]/10 shadow-sm"
+                        : "border border-[#DFD7F7] hover:border-[#C4B5FD]"
+                    }`}
+                  >
+                    <span className="text-[#6B7280] select-none flex items-center justify-center shrink-0">
+                      <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
+                      </svg>
+                    </span>
+                    <div className="w-[1.5px] h-5 bg-[#D1D5DB] mx-3.5 shrink-0" />
+                    <input
+                      id="reg-name"
+                      value={name}
+                      onChange={(e) => {
+                        setName(e.target.value);
+                        setErrors((prev) => ({ ...prev, name: "" }));
+                      }}
+                      onFocus={() => setFocusedField("name")}
+                      onBlur={() => setFocusedField(null)}
+                      type="text"
+                      placeholder="Enter your full name"
+                      autoComplete="name"
+                      autoFocus
+                      className="flex-1 bg-transparent text-[#111827] text-[15px] font-medium placeholder-[#9CA3AF] focus:outline-none"
+                    />
+                  </div>
+                  {errors.name && (
+                    <p className="text-red-500 text-[11px] font-medium mt-1 flex items-center gap-1">
+                      <span>⚠️</span>
+                      <span>{errors.name}</span>
+                    </p>
+                  )}
+                </div>
+
+                {/* 2. Email ID (OTP will be sent here) * */}
+                <div>
+                  <label htmlFor="reg-email" className="text-xs font-bold text-[#1A1A2E] mb-1.5 block cursor-pointer text-left">
+                    Email ID (OTP will be sent here) *
+                  </label>
+                  <div
+                    className={`w-full flex items-center px-4 h-[52px] rounded-2xl bg-white transition-all ${
+                      errors.email
+                        ? "border-2 border-red-400 bg-red-50/40"
+                        : focusedField === "email"
+                        ? "border-2 border-[#5B21F5] ring-2 ring-[#5B21F5]/10 shadow-sm"
+                        : "border border-[#DFD7F7] hover:border-[#C4B5FD]"
+                    }`}
+                  >
+                    <span className="text-[#6B7280] select-none flex items-center justify-center shrink-0">
+                      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <rect x="3" y="5" width="18" height="14" rx="2" />
+                        <polyline points="3 7 12 13 21 7" />
+                      </svg>
+                    </span>
+                    <div className="w-[1.5px] h-5 bg-[#D1D5DB] mx-3.5 shrink-0" />
+                    <input
+                      id="reg-email"
+                      value={email}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        setErrors((prev) => ({ ...prev, email: "" }));
+                      }}
+                      onFocus={() => setFocusedField("email")}
+                      onBlur={() => setFocusedField(null)}
+                      type="email"
+                      placeholder="Enter your email address"
+                      autoComplete="email"
+                      className="flex-1 bg-transparent text-[#111827] text-[15px] font-medium placeholder-[#9CA3AF] focus:outline-none"
+                    />
+                  </div>
+                  {errors.email && (
+                    <p className="text-red-500 text-[11px] font-medium mt-1 flex items-center gap-1">
+                      <span>⚠️</span>
+                      <span>{errors.email}</span>
+                    </p>
+                  )}
+                </div>
+
+                {/* 3. Mobile Number * */}
+                <div>
+                  <label htmlFor="reg-mobile" className="text-xs font-bold text-[#1A1A2E] mb-1.5 block cursor-pointer text-left">
+                    Mobile Number *
+                  </label>
+                  <div
+                    className={`w-full flex items-center px-4 h-[52px] rounded-2xl bg-white transition-all ${
+                      errors.mobile
+                        ? "border-2 border-red-400 bg-red-50/40"
+                        : focusedField === "mobile"
+                        ? "border-2 border-[#5B21F5] ring-2 ring-[#5B21F5]/10 shadow-sm"
+                        : "border border-[#DFD7F7] hover:border-[#C4B5FD]"
+                    }`}
+                  >
+                    <span className="text-[#6B7280] select-none flex items-center justify-center shrink-0">
+                      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                      </svg>
+                    </span>
+                    <div className="w-[1.5px] h-5 bg-[#D1D5DB] mx-3.5 shrink-0" />
+                    <span className="text-[15px] font-bold text-[#5B21F5] shrink-0 select-none">
+                      +91
+                    </span>
+                    <div className="w-[1.5px] h-5 bg-[#D1D5DB] mx-3 shrink-0" />
+                    <input
+                      id="reg-mobile"
+                      value={mobile}
+                      onChange={(e) => {
+                        setMobile(e.target.value.replace(/\D/g, "").slice(0, 10));
+                        setErrors((prev) => ({ ...prev, mobile: "" }));
+                      }}
+                      onFocus={() => setFocusedField("mobile")}
+                      onBlur={() => setFocusedField(null)}
+                      type="tel"
+                      maxLength={10}
+                      placeholder="Enter 10-digit mobile number"
+                      autoComplete="tel"
+                      className="flex-1 bg-transparent text-[#111827] text-[15px] font-medium placeholder-[#9CA3AF] focus:outline-none"
+                    />
+                  </div>
+                  {errors.mobile && (
+                    <p className="text-red-500 text-[11px] font-medium mt-1 flex items-center gap-1">
+                      <span>⚠️</span>
+                      <span>{errors.mobile}</span>
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Send OTP to Email Button */}
+              <div className="w-full pt-4">
+                <button
+                  type="submit"
+                  disabled={loading || !name.trim() || !email.trim() || mobile.replace(/\D/g, "").length !== 10}
+                  className="w-full bg-[#5B21F5] hover:bg-[#4E17DC] active:scale-[0.99] text-white font-bold h-[54px] rounded-2xl transition-all shadow-lg shadow-[#5B21F5]/25 disabled:opacity-50 flex items-center justify-center gap-2 text-base cursor-pointer"
+                >
+                  {loading ? (
+                    <>
+                      <svg className="animate-spin w-5 h-5 text-white" viewBox="0 0 24 24" fill="none">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                      </svg>
+                      <span>Sending OTP to Email…</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Send OTP to Email</span>
+                      <span className="text-lg font-bold leading-none">→</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {/* Terms of Service */}
+              <p className="text-center text-[12px] text-[#6B5E87] leading-relaxed mt-4 px-2">
+                By registering, you agree to our<br />
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent('mohallamart-open-policy', { detail: 'terms' }))}
+                  className="text-[#5B21F5] font-semibold underline hover:text-[#4A17D4] cursor-pointer"
+                >
+                  Terms of Service
+                </button>
                 ,{" "}
-                <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('mohallamart-open-policy', { detail: 'privacy' }))} className="text-[#5B21F5] underline hover:text-[#4A17D4] font-semibold">Privacy Policy</button>
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent('mohallamart-open-policy', { detail: 'privacy' }))}
+                  className="text-[#5B21F5] font-semibold underline hover:text-[#4A17D4] cursor-pointer"
+                >
+                  Privacy Policy
+                </button>
                 {" "}and{" "}
-                <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('mohallamart-open-policy', { detail: 'cookie' }))} className="text-[#5B21F5] underline hover:text-[#4A17D4] font-semibold">Cookie Policy</button>.
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent('mohallamart-open-policy', { detail: 'cookie' }))}
+                  className="text-[#5B21F5] font-semibold underline hover:text-[#4A17D4] cursor-pointer"
+                >
+                  Cookie Policy
+                </button>
+                .
               </p>
 
-              <div className="mt-3 text-center">
-                <span className="text-xs text-[#5B4F7A]">
+              {/* Already have an account? Login */}
+              <div className="mt-4 text-center">
+                <span className="text-xs text-[#6B5E87]">
                   Already have an account?{" "}
                 </span>
                 <button
+                  type="button"
                   onClick={onGoLogin}
-                  className="text-xs font-bold text-[#5B21F5] hover:underline"
+                  className="text-xs font-bold text-[#5B21F5] hover:underline cursor-pointer"
                 >
                   Login
                 </button>
               </div>
             </div>
+          </form>
+        ) : (
+          /* SCREEN 2 — OTP VERIFICATION */
+          <div className="flex-1 flex flex-col justify-start">
+            <div className="flex flex-col items-center w-full">
+              {/* Centered Logo Area */}
+              <div
+                className={`flex flex-col items-center transition-all duration-200 ${
+                  isKeyboardOpen ? "mt-1 mb-2" : "mt-2 sm:mt-4 mb-5 sm:mb-6"
+                }`}
+              >
+                <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-[22px] bg-[#2E0B5B] flex items-center justify-center overflow-hidden shadow-lg shadow-[#5B21F5]/20">
+                  <img
+                    src={logoImg}
+                    alt="MohallaMart"
+                    className="w-full h-full object-cover"
+                    style={LOGO_STYLE}
+                  />
+                </div>
+                <div className="font-display font-extrabold text-[22px] sm:text-[24px] tracking-tight text-[#1A162B] mt-2">
+                  Mohalla<span className="text-[#5B21F5]">Mart</span>
+                </div>
+              </div>
+
+              {/* Heading & Subheading */}
+              <div className="w-full text-center mb-5">
+                <h1 className="font-display font-extrabold text-[24px] sm:text-[28px] text-[#111827] leading-tight">
+                  Verify Your Email
+                </h1>
+                <p className="text-[13px] sm:text-[14px] text-[#6B5E87] mt-1 font-medium">
+                  Enter the 6-digit OTP sent to your email
+                </p>
+              </div>
+
+              {/* Email Verification Info Card (Exact match with reference) */}
+              <div className="w-full bg-white border border-[#E9DFFC] rounded-2xl p-4 shadow-xs flex items-center gap-3.5 mb-5">
+                <div className="w-10 h-10 rounded-xl bg-[#FAF5FF] border border-[#E9DFFC] flex items-center justify-center text-[#5B21F5] shrink-0">
+                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="3" y="5" width="18" height="14" rx="2" />
+                    <polyline points="3 7 12 13 21 7" />
+                  </svg>
+                </div>
+                <div className="flex-1 min-w-0 text-left">
+                  <p className="text-[12px] text-[#5B21F5] font-semibold leading-tight">
+                    Verification code sent to
+                  </p>
+                  <p className="text-xs sm:text-sm font-bold text-[#5B21F5] truncate mt-0.5">
+                    {email}
+                  </p>
+                </div>
+              </div>
+
+              {/* OTP Form */}
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  verifyAndRegister();
+                }}
+                className="w-full flex flex-col items-center"
+              >
+                <div className="w-full mb-3 text-left">
+                  <label className="text-xs font-bold text-[#1A1A2E] mb-2 block">
+                    Enter the 6-digit OTP
+                  </label>
+                  <OtpInput
+                    value={otp}
+                    onChange={(v) => {
+                      setOtp(v);
+                      setErrors({});
+                    }}
+                  />
+                </div>
+
+                {errors.otp && (
+                  <p className="text-red-500 text-xs font-medium text-center flex items-center justify-center gap-1.5 my-2 animate-shake">
+                    <span>⚠️</span>
+                    <span>{errors.otp}</span>
+                  </p>
+                )}
+
+                {/* Verify Email Button */}
+                <div className="w-full pt-2">
+                  <button
+                    type="submit"
+                    disabled={loading || otp.length !== 6}
+                    className="w-full bg-[#5B21F5] hover:bg-[#4E17DC] active:scale-[0.99] text-white font-bold h-[54px] rounded-2xl transition-all shadow-lg shadow-[#5B21F5]/25 disabled:opacity-50 flex items-center justify-center gap-2 text-base cursor-pointer"
+                  >
+                    {loading ? (
+                      <>
+                        <svg className="animate-spin w-5 h-5 text-white" viewBox="0 0 24 24" fill="none">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                        </svg>
+                        <span>Verifying…</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Verify Email</span>
+                        <span className="text-lg font-bold leading-none">→</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {/* Resend OTP & Change email / mobile */}
+                <div className="flex flex-col items-center justify-center gap-2 text-xs text-[#7C6FA0] pt-4">
+                  {timer > 0 ? (
+                    <span className="font-medium text-[#7C6FA0]">Resend OTP in ({timer}s)</span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={sendOtp}
+                      className="text-[#5B21F5] font-bold hover:underline cursor-pointer"
+                    >
+                      Resend OTP
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      try { sessionStorage.removeItem("mohallamart_pending_reg"); } catch { }
+                      setStep("details");
+                      setOtp("");
+                      setErrors({});
+                    }}
+                    className="text-[#7C6FA0] hover:text-[#1A1A2E] underline mt-1 cursor-pointer"
+                  >
+                    Change email / mobile
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );
