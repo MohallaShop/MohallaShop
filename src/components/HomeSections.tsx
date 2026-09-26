@@ -508,7 +508,7 @@ export function getLocationRelevantCategories(
     if (products && products.length > 0) {
       const matchingProductCount = products.filter((p) => {
         const pName = (p.name || "").toLowerCase();
-        const pCat = (p.category || "").toLowerCase();
+        const pCat = ((p as any).category || "").toLowerCase();
         return pCat.includes(q) || pName.includes(q);
       }).length;
       score += Math.min(matchingProductCount * 2, 25);
@@ -557,25 +557,8 @@ export function ShopByCategory({
   onSelectCategory,
   onViewAll,
 }: ShopByCategoryProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const [containerWidth, setContainerWidth] = useState(0);
-  const [activeGroupIndex, setActiveGroupIndex] = useState(0);
-
-  // ResizeObserver to calculate exact available width
-  useEffect(() => {
-    if (!containerRef.current) return;
-    const observer = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.contentRect.width > 0) {
-          setContainerWidth(entry.contentRect.width);
-        }
-      }
-    });
-    observer.observe(containerRef.current);
-    setContainerWidth(containerRef.current.clientWidth);
-    return () => observer.disconnect();
-  }, []);
+  const indicatorThumbRef = useRef<HTMLDivElement>(null);
 
   // Compute location-relevant category order
   const orderedCategories = useMemo(() => {
@@ -586,14 +569,6 @@ export function ShopByCategory({
       deliveryAddress
     );
   }, [shops, products, deliveryAddress]);
-
-  // Responsive gap
-  const gap = containerWidth < 480 ? 6 : containerWidth < 768 ? 8 : 12;
-
-  // Exact card width: exactly 6 cards fit in containerWidth
-  // Formula: (containerWidth - 5 * gap) / 6
-  // This guarantees that cards 1-6 fill 100% of the visible container, and card 7 has 0% visibility.
-  const cardWidth = containerWidth > 0 ? (containerWidth - 5 * gap) / 6 : undefined;
 
   const activeLabel =
     selectedCategory ||
@@ -632,26 +607,20 @@ export function ShopByCategory({
     onSelectCategory(cat.cleanQuery);
   };
 
+  // Lightweight 60fps scroll position tracker for progress indicator without React state re-renders
   const handleScroll = useCallback(() => {
-    if (!scrollContainerRef.current) return;
+    if (!scrollContainerRef.current || !indicatorThumbRef.current) return;
     const { scrollLeft, scrollWidth, clientWidth } = scrollContainerRef.current;
     const maxScroll = scrollWidth - clientWidth;
     if (maxScroll > 0) {
-      const progress = Math.min(1, Math.max(0, scrollLeft / maxScroll));
-      const group = Math.min(3, Math.floor(progress * 4 + 0.15));
-      setActiveGroupIndex(group);
+      const ratio = Math.max(0, Math.min(1, scrollLeft / maxScroll));
+      // Track width: 56px, thumb width: 22px => max travel: 34px
+      const maxTravel = 34;
+      indicatorThumbRef.current.style.transform = `translateX(${ratio * maxTravel}px)`;
     }
   }, []);
 
-  const scrollToGroup = (groupIdx: number) => {
-    if (!scrollContainerRef.current) return;
-    const { scrollWidth, clientWidth } = scrollContainerRef.current;
-    const maxScroll = scrollWidth - clientWidth;
-    const targetScroll = (groupIdx / 3) * maxScroll;
-    scrollContainerRef.current.scrollTo({ left: targetScroll, behavior: "smooth" });
-  };
-
-  const renderCard = (cat: CategoryCardData) => {
+  const renderCard = (cat: CategoryCardData, isMobile = false) => {
     const isSelected =
       Boolean(cleanSelected) &&
       (cleanSelected === cat.cleanQuery || cleanSelected === cat.name.replace(/\n/g, " ").toLowerCase());
@@ -667,9 +636,11 @@ export function ShopByCategory({
             handleCardClick(cat);
           }
         }}
-        className={`relative flex flex-col items-center justify-between p-1.5 sm:p-2.5 md:p-3 rounded-xl sm:rounded-2xl border transition-all cursor-pointer group hover-lift text-center w-full h-[115px] sm:h-[135px] md:h-[155px] lg:h-[165px] flex-shrink-0 shadow-2xs ${
-          cat.bgColor
-        } ${cat.borderColor} ${cat.hoverBg} ${
+        className={`relative flex flex-col items-center justify-between rounded-2xl border transition-all cursor-pointer group hover-lift text-center w-full flex-shrink-0 shadow-2xs ${
+          isMobile
+            ? "p-2 h-[122px] min-[390px]:h-[130px]"
+            : "p-1.5 sm:p-2.5 md:p-3 h-[115px] sm:h-[135px] md:h-[155px] lg:h-[165px]"
+        } ${cat.bgColor} ${cat.borderColor} ${cat.hoverBg} ${
           isSelected
             ? "ring-2 ring-[#6C2BD9] shadow-sm shadow-[#6C2BD9]/25 !border-[#6C2BD9] scale-[1.02]"
             : "hover:border-[#6C2BD9]/40 hover:shadow-xs"
@@ -682,16 +653,18 @@ export function ShopByCategory({
               cat.badge === "Fresh"
                 ? "top-1 left-1 sm:top-1.5 sm:left-1.5 bg-[#10B981]"
                 : "top-1 left-1 sm:top-1.5 sm:left-1.5 bg-[#EF4444]"
-            } text-white text-[6.5px] sm:text-[7.5px] md:text-[8.5px] font-extrabold px-1.5 py-0.2 md:px-2 md:py-0.5 rounded-full shadow-2xs z-10 leading-tight tracking-wide`}
+            } text-white text-[7px] sm:text-[7.5px] md:text-[8.5px] font-extrabold px-1.5 py-0.2 md:px-2 md:py-0.5 rounded-full shadow-2xs z-10 leading-tight tracking-wide`}
           >
             {cat.badge}
           </span>
         )}
 
         {/* Product / Category Image - Proportional, and crisp */}
-        <div className="w-full flex-1 flex items-center justify-center my-0.5 sm:my-1 min-h-[50px] sm:min-h-[70px] md:min-h-[90px] overflow-hidden">
+        <div className={`w-full flex-1 flex items-center justify-center my-0.5 sm:my-1 overflow-hidden ${
+          isMobile ? "min-h-[52px] max-h-[64px]" : "min-h-[50px] sm:min-h-[70px] md:min-h-[90px]"
+        }`}>
           {cat.isMore ? (
-            <div className="w-8 h-8 sm:w-10 sm:h-10 md:w-14 md:h-14 rounded-xl bg-[#E9DFFF]/80 flex items-center justify-center shadow-2xs">
+            <div className={`${isMobile ? "w-9 h-9" : "w-8 h-8 sm:w-10 sm:h-10 md:w-14 md:h-14"} rounded-xl bg-[#E9DFFF]/80 flex items-center justify-center shadow-2xs`}>
               <div className="grid grid-cols-2 gap-1 md:gap-1.5">
                 <div className="w-2 h-2 md:w-2.5 md:h-2.5 rounded-full bg-[#6C2BD9]" />
                 <div className="w-2 h-2 md:w-2.5 md:h-2.5 rounded-full bg-[#6C2BD9]" />
@@ -711,20 +684,24 @@ export function ShopByCategory({
           )}
         </div>
 
-        {/* Category Name - Reference Typography */}
+        {/* Category Name - Clean, readable typography with controlled 2-line wrapping */}
         <div
-          className={`text-[8.5px] sm:text-[9.5px] md:text-[11px] lg:text-[12px] leading-[1.15] sm:leading-[1.2] font-bold md:font-extrabold text-center whitespace-pre-line flex items-center justify-center w-full px-0.5 tracking-tight ${
+          className={`font-bold text-center flex items-center justify-center w-full px-0.5 tracking-tight ${
+            isMobile
+              ? "text-[10.5px] min-[390px]:text-[11px] leading-[1.2] line-clamp-2"
+              : "text-[8.5px] sm:text-[9.5px] md:text-[11px] lg:text-[12px] leading-[1.15] sm:leading-[1.2] md:font-extrabold whitespace-pre-line"
+          } ${
             isSelected ? "text-[#6C2BD9] font-black" : "text-[#171329]"
           }`}
         >
-          {cat.name}
+          {cat.name.replace(/\n/g, " ")}
         </div>
       </button>
     );
   };
 
   return (
-    <section id="categories" ref={containerRef} className="animate-slide-up stagger-2 w-full">
+    <section id="categories" className="animate-slide-up stagger-2 w-full">
       {/* SECTION HEADER */}
       <div className="flex items-center justify-between mb-2.5 sm:mb-3 flex-wrap gap-2">
         <div className="flex items-center gap-2">
@@ -756,66 +733,49 @@ export function ShopByCategory({
         <div className="grid grid-cols-6 gap-2 sm:gap-2.5 md:gap-3 lg:gap-3.5">
           {ROW_1_CATEGORIES.map((cat) => (
             <div key={`desktop-r1-${cat.name}`} className="w-full">
-              {renderCard(cat)}
+              {renderCard(cat, false)}
             </div>
           ))}
           {ROW_2_CATEGORIES.map((cat) => (
             <div key={`desktop-r2-${cat.name}`} className="w-full">
-              {renderCard(cat)}
+              {renderCard(cat, false)}
             </div>
           ))}
         </div>
       </div>
 
-      {/* ─── MOBILE (PHONE ONLY, < 640px): SINGLE ROW HORIZONTAL SCROLL ─── */}
+      {/* ─── MOBILE (PHONE ONLY, < 640px): BLINKIT-STYLE CLEAN HORIZONTAL CAROUSEL ─── */}
       <div className="block sm:hidden">
         <div
           ref={scrollContainerRef}
           onScroll={handleScroll}
-          className="category-scroll-container w-full overflow-x-auto overflow-y-hidden pt-1 pb-1 scroll-smooth select-none"
+          className="category-scroll-container w-full overflow-x-auto overflow-y-hidden pt-1 pb-1 scroll-smooth select-none -mx-1 px-1"
           style={{
             scrollbarWidth: "none",
             msOverflowStyle: "none",
           }}
         >
-          <div
-            className="flex items-stretch flex-nowrap"
-            style={{
-              gap: `${gap}px`,
-              width: "max-content",
-            }}
-          >
+          <div className="flex items-stretch flex-nowrap gap-2 sm:gap-2.5 w-max">
             {orderedCategories.map((cat, idx) => (
               <div
                 key={`mobile-${cat.name}-${idx}`}
-                className="flex-shrink-0 flex flex-col"
-                style={{
-                  width: cardWidth ? `${cardWidth}px` : "calc((100% - 5 * 6px) / 6)",
-                  minWidth: cardWidth ? `${cardWidth}px` : "calc((100% - 5 * 6px) / 6)",
-                  maxWidth: cardWidth ? `${cardWidth}px` : "calc((100% - 5 * 6px) / 6)",
-                }}
+                className="w-[76px] min-[390px]:w-[82px] flex-shrink-0 flex flex-col"
               >
-                {renderCard(cat)}
+                {renderCard(cat, true)}
               </div>
             ))}
           </div>
         </div>
 
-        {/* ─── MOBILE PAGINATION INDICATOR (● ○ ○ ○) ─── */}
-        <div className="flex items-center justify-center gap-1.5 pt-2 pb-0.5">
-          {[0, 1, 2, 3].map((idx) => (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => scrollToGroup(idx)}
-              aria-label={`Go to category slide group ${idx + 1}`}
-              className={`transition-all duration-300 cursor-pointer ${
-                activeGroupIndex === idx
-                  ? "w-6 h-1 rounded-full bg-[#6C2BD9]"
-                  : "w-1.5 h-1 rounded-full bg-[#CBD5E1] hover:bg-[#94A3B8]"
-              }`}
+        {/* ─── MOBILE SMOOTH PROGRESS INDICATOR (NO DOTS, CLEAN PURPLE TRACK) ─── */}
+        <div className="flex items-center justify-center pt-2 pb-0.5">
+          <div className="w-14 h-1 bg-[#E8DFFF] rounded-full overflow-hidden relative">
+            <div
+              ref={indicatorThumbRef}
+              className="h-full w-[22px] bg-[#6C2BD9] rounded-full will-change-transform"
+              style={{ transform: "translateX(0px)" }}
             />
-          ))}
+          </div>
         </div>
       </div>
     </section>

@@ -3929,7 +3929,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-transparent">
+    <div className="w-full min-h-screen bg-transparent flex flex-col flex-1">
       {/* Chrome-Style Glowing Top Progress Bar on Page Navigation */}
       <TopProgressBar
         progress={navTransition.progress}
@@ -4007,9 +4007,10 @@ export default function App() {
 
       <main
         id="main-content"
-        className="transition-[margin-left] duration-300 ease-in-out pt-0 sm:pt-1 flex flex-col min-h-screen"
+        className="w-full flex-1 transition-[margin-left] duration-300 ease-in-out pt-0 sm:pt-1 flex flex-col min-h-screen"
         style={{
           marginLeft: effectiveSidebarWidth,
+          width: isMobile ? "100%" : `calc(100% - ${effectiveSidebarWidth}px)`,
         }}
       >
         <div

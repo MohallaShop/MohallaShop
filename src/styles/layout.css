@@ -108,30 +108,10 @@
   }
 }
 
-/* Mobile-specific size reductions */
+/* Mobile-specific fluid adjustments */
 @media (max-width: 639px) {
-  .category-card {
-    width: 72px !important;
-    padding: 0.25rem !important;
-  }
   .category-card .category-emoji {
-    font-size: 1.1rem !important;
-  }
-  .category-card .category-label {
-    font-size: 8px !important;
-  }
-}
-
-@media (max-width: 480px) {
-  .category-card {
-    width: 64px !important;
-    padding: 0.2rem !important;
-  }
-  .category-card .category-emoji {
-    font-size: 1rem !important;
-  }
-  .category-card .category-label {
-    font-size: 7px !important;
+    font-size: 1.25rem;
   }
 }
 
