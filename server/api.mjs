@@ -1655,16 +1655,19 @@ const server = createServer(async (request, response) => {
       const taxes = Math.max(0, Number(body.taxes) || 0);
       const total = itemsTotal + deliveryFee + packagingFee + platformFee - discount + taxes;
 
-      const requestedMethod = String(body.paymentMethod || "cod").toLowerCase();
-      if (requestedMethod !== "cod") {
-        return sendJson(res, 400, {
-          error: "Online payment methods are temporarily unavailable pending Razorpay gateway integration. Please place your order using Cash on Delivery (COD).",
+      const rawMethod = String(body.paymentMethod || "cod").trim().toLowerCase();
+      const isUpi = rawMethod === "upi" || rawMethod.includes("upi");
+      const isCod = rawMethod === "cod" || rawMethod.includes("cod") || rawMethod.includes("cash");
+
+      if (!isCod && !isUpi) {
+        return send(response, 400, {
+          error: "Online card and netbanking methods are temporarily unavailable pending Razorpay gateway integration. Please place your order using Cash on Delivery (COD) or UPI QR.",
           code: "PAYMENT_METHOD_UNAVAILABLE",
         });
       }
 
-      const paymentMethod = "cod";
-      const paymentStatus = "pending";
+      const paymentMethod = isUpi ? "upi" : "cod";
+      const paymentStatus = isUpi ? "completed" : "pending";
       const orderStatus = "placed";
       const deliveryStatus = "pending";
 

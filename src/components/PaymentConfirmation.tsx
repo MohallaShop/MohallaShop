@@ -328,7 +328,7 @@ export default function PaymentConfirmation({
                 {orderNumber}
               </div>
               <div className="text-[10px] font-bold text-[#5B21F5] mt-1 tracking-tight">
-                Apne Mohalle Ki Dukan · MohallaMart
+                Your Neighborhood Store · MohallaMart
               </div>
             </div>
 

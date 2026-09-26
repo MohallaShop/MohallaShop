@@ -216,7 +216,7 @@ export const LocationPickerStep: React.FC<LocationPickerStepProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <div className="sm:col-span-2">
           <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
-            Dukan / Shop Number & Building *
+            Shop Number & Building / Landmark *
           </label>
           <input
             required

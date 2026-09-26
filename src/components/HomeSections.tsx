@@ -713,7 +713,7 @@ export function ShopByCategory({
               Shop by Category
             </h2>
             <p className="text-[9.5px] sm:text-[10.5px] text-[#6B6580] leading-none mt-0.5">
-              Har zaroorat ka samaan, ek hi jagah
+              Everything you need, in one place
             </p>
           </div>
         </div>

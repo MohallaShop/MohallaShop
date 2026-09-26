@@ -79,7 +79,7 @@ export default function HeaderActions({
       ) : (
         <button
           type="button"
-          onClick={onSignIn}
+          onClick={() => onSignIn()}
           className="header-user-btn"
           title="Sign In / Register"
           aria-label="Sign In or Register"

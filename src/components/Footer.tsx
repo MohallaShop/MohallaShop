@@ -339,7 +339,7 @@ export default function Footer({
                   onClick={() => onNavigate("seller")}
                   className="hover:text-white hover:underline transition-colors cursor-pointer text-left text-white font-semibold"
                 >
-                  Become a Partner (Dukan Register)
+                  Become a Partner (Register Store)
                 </button>
               </div>
               <div>
@@ -522,7 +522,7 @@ export default function Footer({
                   <div className="flex gap-2 sm:block">
                     <button
                       type="button"
-                      onClick={onSignIn}
+                      onClick={() => onSignIn()}
                       className="flex-1 sm:w-full px-3 py-1.5 sm:py-2 bg-[#15803D] hover:bg-[#166534] text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer text-center sm:mb-2"
                     >
                       Login

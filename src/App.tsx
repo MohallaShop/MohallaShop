@@ -720,9 +720,9 @@ function LegacyHeroBanner() {
         {/* Left: text */}
         <div className="flex-1 min-w-0 px-3 sm:px-7 py-4 sm:py-7 z-10 flex flex-col justify-center">
           <h1 className="font-sans text-[1.05rem] sm:text-2xl md:text-[1.85rem] font-black text-[#1A1A2E] leading-tight mb-2.5">
-            Apne Mohalle Ki Dukan.
+            Your Neighborhood Store.
             <br />
-            Ab Apne <span className="text-[#6C2BD9]">Mobile Par.</span>
+            Now On Your <span className="text-[#6C2BD9]">Mobile.</span>
           </h1>
           <p className="text-[10px] sm:text-sm leading-relaxed mb-3 sm:mb-5 max-w-[280px] text-slate-600">
             Order fresh groceries, dairy, and daily essentials from your trusted neighborhood kirana shops in 15-30 minutes.
@@ -1383,9 +1383,9 @@ function HeroBanner() {
         {/* Left Side: Headline, Subtext, Action Buttons & Features */}
         <div className="hero-content-col">
           <h1 className="hero-main-heading">
-            <span className="block mb-1 sm:mb-1.5 whitespace-nowrap">Apne Mohalle Ki Dukan.</span>
+            <span className="block mb-1 sm:mb-1.5 whitespace-nowrap">Your Neighborhood Store.</span>
             <span className="block whitespace-nowrap">
-              Ab Apne <span className="hero-brand-highlight">Mobile Par.</span>
+              Now On Your <span className="hero-brand-highlight">Mobile.</span>
             </span>
           </h1>
 
@@ -3650,6 +3650,10 @@ export default function App() {
         setView("categories");
       } else if (path === "/products" || path === "/deals") {
         setView("products");
+      } else if (path === "/login") {
+        setView("login");
+      } else if (path === "/register") {
+        setView("register");
       } else {
         setView("home");
       }
@@ -4053,18 +4057,72 @@ export default function App() {
     }
   }, [user, handleSignOut]);
 
-  const goLogin = useCallback((targetView?: View) => {
+  const goLogin = useCallback((targetView?: any) => {
     try {
       sessionStorage.removeItem("mohallamart_pending_login");
     } catch { }
-    setPostLoginView(targetView || view);
+
+    const validViews: View[] = [
+      "home", "shop", "cart", "payment", "order-confirmation",
+      "track-order", "order-details", "account", "search",
+      "all-shops", "combo-offers", "categories", "products",
+      "seller", "become-a-seller", "admin"
+    ];
+
+    const safeTarget = typeof targetView === "string" ? targetView : undefined;
+    if (safeTarget === "orders") {
+      setPendingAccountSection("orders");
+      setPostLoginView("account");
+    } else if (safeTarget && validViews.includes(safeTarget as View)) {
+      setPostLoginView(safeTarget as View);
+    } else {
+      const currentValidView = (typeof view === "string" && validViews.includes(view as View)) ? (view as View) : "home";
+      setPostLoginView(currentValidView === "login" || currentValidView === "register" ? "home" : currentValidView);
+    }
+
+    try {
+      if (typeof window !== "undefined" && window.location.pathname.toLowerCase() !== "/login") {
+        window.history.pushState({ view: "login" }, "", "/login");
+      }
+    } catch { }
     setView("login");
   }, [view]);
+
+  const handleAuthBack = useCallback(() => {
+    setPolicyModalOpen(false);
+    setPendingAccountSection(null);
+
+    const validViews: View[] = [
+      "home", "shop", "cart", "payment", "order-confirmation",
+      "track-order", "order-details", "search",
+      "all-shops", "combo-offers", "categories", "products"
+    ];
+
+    const safeTarget = (typeof postLoginView === "string" && validViews.includes(postLoginView as any))
+      ? (postLoginView as View)
+      : "home";
+
+    // If currently on /login or /register, attempt browser history back first
+    if (typeof window !== "undefined") {
+      const p = window.location.pathname.toLowerCase();
+      if ((p === "/login" || p === "/register") && window.history.length > 1) {
+        try {
+          window.history.back();
+          return;
+        } catch { }
+      }
+    }
+
+    setView(safeTarget);
+    try {
+      window.history.replaceState({ view: safeTarget }, "", safeTarget === "home" ? "/" : `/${safeTarget}`);
+    } catch { }
+  }, [postLoginView]);
 
   useEffect(() => {
     if (user && (view === "login" || view === "register")) {
       const target =
-        postLoginView === "login" || postLoginView === "register"
+        postLoginView === "login" || postLoginView === "register" || (postLoginView as string) === "orders"
           ? "home"
           : postLoginView;
       setView(target);
@@ -4086,18 +4144,27 @@ export default function App() {
       return null;
     }
     return (
-      <LoginPage
-        onLogin={handleLogin}
-        onGoRegister={(prefillEmail, prefillMobile) => {
-          if (prefillEmail) setRegisterEmailPrefill(prefillEmail);
-          if (prefillMobile) setRegisterMobilePrefill(prefillMobile);
-          setView("register");
-        }}
-        onBack={() => {
-          setPendingAccountSection(null);
-          setView(pendingAccountSection ? "home" : postLoginView);
-        }}
-      />
+      <>
+        <LoginPage
+          onLogin={handleLogin}
+          onGoRegister={(prefillEmail, prefillMobile) => {
+            if (prefillEmail) setRegisterEmailPrefill(prefillEmail);
+            if (prefillMobile) setRegisterMobilePrefill(prefillMobile);
+            try {
+              if (typeof window !== "undefined" && window.location.pathname.toLowerCase() !== "/register") {
+                window.history.pushState({ view: "register" }, "", "/register");
+              }
+            } catch { }
+            setView("register");
+          }}
+          onBack={handleAuthBack}
+        />
+        <PolicyModal
+          isOpen={policyModalOpen}
+          initialTab={policyModalTab}
+          onClose={() => setPolicyModalOpen(false)}
+        />
+      </>
     );
   }
   if (view === "register") {
@@ -4112,21 +4179,28 @@ export default function App() {
       return null;
     }
     return (
-      <RegisterPage
-        initialEmail={registerEmailPrefill}
-        initialMobile={registerMobilePrefill}
-        onLogin={handleLogin}
-        onGoLogin={() => {
-          try {
-            sessionStorage.removeItem("mohallamart_pending_login");
-          } catch { }
-          setView("login");
-        }}
-        onBack={() => {
-          setPendingAccountSection(null);
-          setView(pendingAccountSection ? "home" : postLoginView);
-        }}
-      />
+      <>
+        <RegisterPage
+          initialEmail={registerEmailPrefill}
+          initialMobile={registerMobilePrefill}
+          onLogin={handleLogin}
+          onGoLogin={() => {
+            try {
+              sessionStorage.removeItem("mohallamart_pending_login");
+              if (typeof window !== "undefined" && window.location.pathname.toLowerCase() !== "/login") {
+                window.history.pushState({ view: "login" }, "", "/login");
+              }
+            } catch { }
+            setView("login");
+          }}
+          onBack={handleAuthBack}
+        />
+        <PolicyModal
+          isOpen={policyModalOpen}
+          initialTab={policyModalTab}
+          onClose={() => setPolicyModalOpen(false)}
+        />
+      </>
     );
   }
 
@@ -4233,7 +4307,7 @@ export default function App() {
         cartCount={totalItems}
         user={user}
         authInitializing={authInitializing}
-        onSignIn={goLogin}
+        onSignIn={() => goLogin()}
         onSignOut={handleSignOut}
         isMobile={isMobile}
         onMenuOpen={() => setSidebarExpanded(true)}
@@ -4294,7 +4368,7 @@ export default function App() {
                   onBack={goHome}
                 />
               )}
-              {view === "home" && (
+              {(view === "home" || !["search", "combo-offers", "categories", "products", "all-shops", "shop", "cart", "payment", "order-confirmation", "track-order", "order-details", "account", "orders"].includes(view)) && (
                 <>
                   {inlineShop && (
                     <DeliveryStatusBanner
@@ -4578,16 +4652,16 @@ export default function App() {
                 />
               )}
 
-              {view === "account" && (
+              {(view === "account" || (view as string) === "orders") && (
                 <AccountPages
-                  section={accountSection}
+                  section={(view as string) === "orders" ? "orders" : accountSection}
                   user={user}
                   authInitializing={authInitializing}
                   cartItems={cartItems}
                   onBack={goHome}
                   onSectionChange={setAccountSection}
                   onSignOut={handleSignOut}
-                  onGoLogin={goLogin}
+                  onGoLogin={() => goLogin()}
                   onAddToCart={addToCart}
                   deliveryAddress={deliveryAddress}
                   onSaveDeliveryAddress={(addr) => {
@@ -4614,7 +4688,7 @@ export default function App() {
           deliveryAddress={deliveryAddress}
           onNavigate={navigateTo}
           onAccountPage={goAccountPage}
-          onSignIn={goLogin}
+          onSignIn={() => goLogin()}
           onRegister={() => setView("register")}
           onSignOut={handleSignOut}
           onOpenSearch={goSearch}
@@ -4686,7 +4760,7 @@ export default function App() {
         currentView={view}
         accountSection={accountSection}
         onNavigateHome={() => {
-          setView("home");
+          goHome();
           window.scrollTo(0, 0);
         }}
         onNavigateSearch={() => {
@@ -4699,7 +4773,8 @@ export default function App() {
         }}
         onNavigateOrders={() => {
           if (!user) {
-            goLogin("orders");
+            setPendingAccountSection("orders");
+            goLogin("account");
           } else {
             goAccountPage("orders");
           }

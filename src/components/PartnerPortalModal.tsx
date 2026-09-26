@@ -248,7 +248,7 @@ export default function PartnerPortalModal({
                   </div>
                   <div>
                     <label className="text-xs font-bold text-[#1A1A2E] block mb-1">
-                      {isMerchant ? "Dukan Category" : "Vehicle Owned"}
+                      {isMerchant ? "Store Category" : "Vehicle Owned"}
                     </label>
                     <select
                       value={vehicleType}

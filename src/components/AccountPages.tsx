@@ -1819,7 +1819,7 @@ export default function AccountPages({
               {activeSection === "favourites" && (
                 <div className="space-y-3 max-w-xl">
                   <div className="text-xs text-[#7C6FA0] font-medium mb-1">
-                    Aapke pasandeeda aur daily essentials items:
+                    Your favorite and daily essential items:
                   </div>
                   {[
                     {
@@ -1927,10 +1927,10 @@ export default function AccountPages({
                           Official Seller Partner
                         </div>
                         <div className="font-display font-bold text-lg sm:text-xl text-[#0F172A]">
-                          Apni Dukaan Ko MohallaShop Par Online Layen
+                          Bring Your Store Online On MohallaShop
                         </div>
                         <p className="text-xs text-[#475569] font-medium mt-1 leading-relaxed">
-                          Apne local customers tak apne products pahunchayein, orders manage karein aur apni dukaan ko digitally grow karein.
+                          Reach local customers, manage incoming orders seamlessly, and grow your neighborhood store digitally.
                         </p>
                       </div>
                     </div>

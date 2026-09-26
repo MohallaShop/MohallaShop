@@ -181,22 +181,22 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
     {
       icon: <IconUsers className="w-5 h-5" size={20} />,
       title: "Reach Local Customers",
-      desc: "Apni dukaan ko MohallaShop ke local customer network tak le jayein aur reach badhayein.",
+      desc: "Connect your neighborhood store to MohallaShop's active local customer network and expand your reach.",
     },
     {
       icon: <IconStore className="w-5 h-5" size={20} />,
-      title: "Digital Store",
-      desc: "Apne products, prices aur store information ko ek dedicated portal par asani se manage karein.",
+      title: "Digital Storefront",
+      desc: "Manage your products, prices, and store information seamlessly on a dedicated merchant portal.",
     },
     {
       icon: <IconOrders className="w-5 h-5" size={20} />,
       title: "Easy Order Management",
-      desc: "New orders turant dekhein, prepare karein aur unka processing status step-by-step manage karein.",
+      desc: "Receive incoming orders instantly, pack items, and manage fulfillment status step-by-step.",
     },
     {
       icon: <IconEarnings className="w-5 h-5" size={20} />,
       title: "Sales & Earnings Overview",
-      desc: "Apni daily sales, total orders aur net earnings ka clear, transparent breakdown dekhein.",
+      desc: "Access clear, transparent daily revenue breakdowns, order summaries, and payout tracking.",
     },
   ];
 
@@ -205,48 +205,48 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
       icon: <IconStore className="w-5 h-5" size={20} />,
       title: "Online Store Presence",
       points: [
-        "Apni dukaan ko digital storefront dein jahan local grahak products browse kar sakein.",
-        "Store timings, contact details aur shop profile khud customize karein.",
+        "Give your physical store a modern digital storefront where neighborhood shoppers can browse items.",
+        "Easily customize store opening hours, contact details, and shop description.",
       ],
     },
     {
       icon: <IconUsers className="w-5 h-5" size={20} />,
       title: "Local Customer Reach",
       points: [
-        "Nearby aur neighborhood customers ko aapke products online discover karne ka mauka.",
-        "Local customer base ke sath permanent digital relationship banayein.",
+        "Enable nearby customers to discover your products online with instant hyperlocal delivery.",
+        "Build enduring digital relationships with your neighborhood customer base.",
       ],
     },
     {
       icon: <IconPackage className="w-5 h-5" size={20} />,
       title: "Easy Product Management",
       points: [
-        "Products add karein, images aur description upload karein.",
-        "Selling price, MRP aur discount rates real-time mein update karein.",
+        "Quickly add products with photos, descriptions, and custom packaging units.",
+        "Update selling prices, MRP, and discount offers in real-time.",
       ],
     },
     {
       icon: <IconInventory className="w-5 h-5" size={20} />,
       title: "Inventory Management",
       points: [
-        "Stock quantity real-time mein update aur track karein.",
-        "Low-stock aur out-of-stock items ka timely alert payein taaki bikri na ruke.",
+        "Track available stock levels accurately in real-time.",
+        "Receive timely low-stock and out-of-stock alerts to avoid missed sales opportunities.",
       ],
     },
     {
       icon: <IconOrders className="w-5 h-5" size={20} />,
       title: "Order Management",
       points: [
-        "Naye orders aane par sound alert aur status notifications payein.",
-        "Order accept karein, items prepare karein aur fulfillment mark karein.",
+        "Receive real-time audio alerts and push notifications when new orders arrive.",
+        "Accept orders, prepare items, and mark orders ready for immediate rider dispatch.",
       ],
     },
     {
       icon: <IconEarnings className="w-5 h-5" size={20} />,
       title: "Sales & Earnings",
       points: [
-        "Rozana ki total sales aur pending settlements ka live overview dekhein.",
-        "Transparent payment history aur payout tracking system.",
+        "Monitor daily sales volume, pending settlements, and profit margins on an interactive dashboard.",
+        "Enjoy reliable, transparent payout tracking directly to your registered bank account.",
       ],
     },
   ];
@@ -280,55 +280,55 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
     {
       step: "01",
       title: "Create Seller Account",
-      desc: "Mobile number enter karein aur 6-digit OTP verify karein.",
+      desc: "Enter your mobile number and verify via 6-digit OTP.",
       fields: ["Mobile Number", "OTP Verification"],
     },
     {
       step: "02",
       title: "Business / Shop Details",
-      desc: "Apni dukaan ka official naam, category aur details dein.",
+      desc: "Provide your official store name, business category, and details.",
       fields: ["Shop Legal Name", "Display Name", "Business Category", "Shop Type"],
     },
     {
       step: "03",
       title: "Owner Details",
-      desc: "Shop owner ka naam, email aur contact information provide karein.",
+      desc: "Submit merchant owner identity, email, and contact information.",
       fields: ["Owner Full Name", "Primary Phone", "Alternate Phone", "Email Address"],
     },
     {
       step: "04",
       title: "Shop Address & Location",
-      desc: "Complete physical address aur accurate map pin set karein.",
-      fields: ["Shop Number/Street", "Area/Mohalla", "Pincode", "City & State", "Map Coordinates"],
+      desc: "Provide complete physical address and set accurate storefront map pin.",
+      fields: ["Shop Number/Street", "Area/Neighborhood", "Pincode", "City & State", "Map Coordinates"],
     },
     {
       step: "05",
       title: "Document Upload",
-      desc: "Identity aur business verification ke liye zaroori documents upload karein.",
+      desc: "Upload required identity and business verification documents.",
       fields: ["PAN Card", "Aadhaar Card", "Trade/Registration (if applicable)"],
     },
     {
       step: "06",
       title: "Bank & Payout Details",
-      desc: "Sales payouts receive karne ke liye valid bank account ya UPI details dein.",
+      desc: "Provide bank account or UPI details for secure automated order payouts.",
       fields: ["Account Holder Name", "Bank Account Number", "IFSC Code", "Bank Name / UPI ID"],
     },
     {
       step: "07",
       title: "Store Photos & Signboard",
-      desc: "Shop entrance, name board aur shelf display ki photos upload karein.",
+      desc: "Upload clear photos of your storefront entrance and signboard.",
       fields: ["Shop Front Photo", "Inside Shelf Photo"],
     },
     {
       step: "08",
       title: "Store Setup",
-      desc: "Dukaan ki daily opening and closing hours, weekly off aur store bio configure karein.",
+      desc: "Configure daily operating hours, weekly off day, and store bio.",
       fields: ["Daily Opening Time", "Daily Closing Time", "Weekly Off Day", "Store Description"],
     },
     {
       step: "09",
       title: "Review & Submit",
-      desc: "Sabhi bhari hui details dhyan se check karein aur application submit karein.",
+      desc: "Carefully review all submitted details and agree to merchant terms.",
       fields: ["Application Summary", "Terms & Conditions Agreement", "Submit Application"],
     },
   ];
@@ -345,81 +345,81 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
   ];
 
   const postApprovalJourney = [
-    { step: "1", title: "Seller Dashboard Access", desc: "Apne verified mobile number se login karke full seller dashboard access karein." },
-    { step: "2", title: "Store Profile Complete", desc: "Shop display banner, profile photo aur description review karke finalize karein." },
-    { step: "3", title: "Products Add Karein", desc: "Apni dukan ke items catalog mein add karein images, MRP aur selling price ke sath." },
-    { step: "4", title: "Inventory Set Karein", desc: "Har product ki available stock quantity set karein taaki out-of-stock na ho." },
-    { step: "5", title: "Products Publish Karein", desc: "Items ko 'Published' mark karein taaki neighborhood customers unhe dekh sakein." },
-    { step: "6", title: "Orders Receive & Manage", desc: "Grahakon ke new orders receive karein, pack karein aur status update karein." },
-    { step: "7", title: "Sales & Earnings Track", desc: "Daily orders, payout balance aur bank settlement report monitor karein." },
+    { step: "1", title: "Seller Dashboard Access", desc: "Log in with your verified mobile number to access your complete merchant portal." },
+    { step: "2", title: "Complete Store Profile", desc: "Review and finalize your storefront display banner, logo/photo, and bio description." },
+    { step: "3", title: "Add Products & Pricing", desc: "Add your store items to the catalog with high-quality photos, MRP, and selling price." },
+    { step: "4", title: "Set Live Inventory", desc: "Specify available stock quantities for each SKU to prevent out-of-stock orders." },
+    { step: "5", title: "Publish Products", desc: "Mark items as 'Published' so nearby neighborhood customers can discover and buy them." },
+    { step: "6", title: "Receive & Fulfill Orders", desc: "Accept incoming neighborhood orders with audio alerts, pack items, and update status." },
+    { step: "7", title: "Track Sales & Settlements", desc: "Monitor daily revenue, track completed orders, and review bank payout settlements." },
   ];
 
   const manageFeatures = [
-    { icon: <IconPackage className="w-5 h-5" size={20} />, title: "Products", desc: "Products add, edit, price update aur availability manage karein." },
-    { icon: <IconInventory className="w-5 h-5" size={20} />, title: "Inventory", desc: "Stock quantities track karein aur low-stock alerts payein." },
-    { icon: <IconOrders className="w-5 h-5" size={20} />, title: "Orders", desc: "Live incoming orders accept karein, pack karein aur update karein." },
-    { icon: <IconUsers className="w-5 h-5" size={20} />, title: "Customers", desc: "Repeat buyers aur customer purchase order history dekhein." },
-    { icon: <IconOffers className="w-5 h-5" size={20} />, title: "Offers", desc: "Promotional discounts aur discount coupons create karein." },
-    { icon: <IconEarnings className="w-5 h-5" size={20} />, title: "Earnings", desc: "Payout details, settled sales aur bank transactions track karein." },
-    { icon: <IconStore className="w-5 h-5" size={20} />, title: "Store Profile", desc: "Shop timings, store banner, status aur bio update karein." },
-    { icon: <IconAnalytics className="w-5 h-5" size={20} />, title: "Analytics", desc: "Weekly & monthly sales trends aur top selling items analyze karein." },
-    { icon: <IconDocuments className="w-5 h-5" size={20} />, title: "Documents", desc: "Submitted identity aur business verification documents manage karein." },
-    { icon: <IconBell className="w-5 h-5" size={20} />, title: "Notifications", desc: "New orders, inventory alerts aur system notices real-time payein." },
-    { icon: <IconSettings className="w-5 h-5" size={20} />, title: "Settings", desc: "Store preferences, security options aur account controls." },
+    { icon: <IconPackage className="w-5 h-5" size={20} />, title: "Products", desc: "Add, edit, update prices, and manage active product availability." },
+    { icon: <IconInventory className="w-5 h-5" size={20} />, title: "Inventory", desc: "Track stock quantities in real-time with automated low-stock alerts." },
+    { icon: <IconOrders className="w-5 h-5" size={20} />, title: "Orders", desc: "Accept incoming live orders, manage packing, and update dispatch status." },
+    { icon: <IconUsers className="w-5 h-5" size={20} />, title: "Customers", desc: "Review repeat customer activity and purchase order history." },
+    { icon: <IconOffers className="w-5 h-5" size={20} />, title: "Offers", desc: "Create promotional discounts, festival deals, and coupon codes." },
+    { icon: <IconEarnings className="w-5 h-5" size={20} />, title: "Earnings", desc: "Track payout reports, settled balances, and bank transfer logs." },
+    { icon: <IconStore className="w-5 h-5" size={20} />, title: "Store Profile", desc: "Customize shop operating hours, storefront banner, and store bio." },
+    { icon: <IconAnalytics className="w-5 h-5" size={20} />, title: "Analytics", desc: "Analyze weekly and monthly revenue trends and best-selling products." },
+    { icon: <IconDocuments className="w-5 h-5" size={20} />, title: "Documents", desc: "Manage submitted identity, tax, and business compliance documents." },
+    { icon: <IconBell className="w-5 h-5" size={20} />, title: "Notifications", desc: "Receive instant audio alerts for new orders, stock updates, and notices." },
+    { icon: <IconSettings className="w-5 h-5" size={20} />, title: "Settings", desc: "Configure store preferences, security options, and account controls." },
   ];
 
   const faqs = [
     {
-      q: "MohallaShop par seller kaun ban sakta hai?",
-      a: "Koi bhi local shopkeeper, retail business owner ya merchant jo Morena aur aas-paas ke areas mein physical store chalate hain, MohallaShop par seller ban sakte hain. Kirana, grocery, stationery, household, cosmetics, electronics, apparel aur food items ke dukandar apply kar sakte hain.",
+      q: "Who can become a seller on MohallaShop?",
+      a: "Any local shopkeeper, retail business owner, or merchant operating a physical store in Morena and surrounding areas can become a seller on MohallaShop. Kirana, grocery, pharmacy, stationery, household, cosmetics, electronics, apparel, and packaged food stores are all eligible to apply.",
     },
     {
-      q: "Seller registration ke liye kya documents chahiye?",
-      a: "Basic documents mein Identity Proof (Aadhaar Card, PAN Card), Shop details, aur Bank account / UPI details zaroori hote hain. Aapke business category aur scale ke anusaar Trade License, GST certificate ya FSSAI license (food items ke liye) ki zaroorat pad sakti hai.",
+      q: "What documents are required for seller registration?",
+      a: "Essential documents include Identity Proof (Aadhaar Card, PAN Card), store ownership details, and Bank account / UPI details for payouts. Depending on your business category, a Trade License, GST certificate, or FSSAI food license may be required.",
     },
     {
-      q: "Kya registration ke liye shop hona zaroori hai?",
-      a: "Haan, MohallaShop neighborhood local business ecosystem par focus karta hai. Aapke paas ek physical shop ya identifiable operational business setup hona chahiye jahan se products dispatch ya handover kiye ja sakein.",
+      q: "Is having a physical shop required for registration?",
+      a: "Yes. MohallaShop is dedicated to neighborhood retail ecosystems. You must have a physical retail store or an identifiable commercial operational setup from which customer orders can be fulfilled and dispatched.",
     },
     {
-      q: "Kya mobile number verify karna hoga?",
-      a: "Haan, registration ke samay aur har baar login karte samay aapke registered mobile number par ek 6-digit OTP aayega jise verify karna anivarya hai. Isse aapka account surakshit rehta hai.",
+      q: "Is mobile number verification mandatory?",
+      a: "Yes. A 6-digit OTP is sent to your registered mobile number during sign-up and subsequent logins to verify ownership and ensure maximum account security.",
     },
     {
-      q: "Seller verification kaise hoti hai?",
-      a: "Aapke application submit karne ke baad, hamari local operations team aapke documents aur shop details verify karti hai. Zaroorat padne par team aapki shop location verify karne ke liye contact karti hai. Verification complete hote hi account activate ho jata hai.",
+      q: "How does the seller verification process work?",
+      a: "Once you submit your application, our local verification team inspects your business details and uploaded documents. Our team may contact you or verify the physical shop location. Once verified, your account and store dashboard are activated.",
     },
     {
-      q: "Registration complete hone ke baad kya hoga?",
-      a: "Registration submit hone par aapko ek Application ID milti hai (jaise MS-2026-XXXX). Verification approval ke baad aap seller dashboard mein login kar sakte hain, apne products add kar sakte hain, stock set kar sakte hain aur dukan live kar sakte hain.",
+      q: "What happens after registration is complete?",
+      a: "Upon submission, you receive an Application ID (e.g. MS-2026-XXXX). Following verification approval, you can sign in to the seller dashboard, add your products, configure inventory, and take your store live.",
     },
     {
-      q: "Main apne products kaise add karunga?",
-      a: "Seller portal ke 'Products Catalog' section se aap naye products add kar sakte hain. Product ka title, category, brand, MRP, selling price, unit/pack size aur photo add karke instantly publish kiya ja sakta hai.",
+      q: "How do I add products to my store?",
+      a: "You can add products anytime through the 'Products Catalog' section of your seller portal. Simply enter product title, category, brand, MRP, selling price, unit size, and upload an image to publish items instantly.",
     },
     {
-      q: "Main stock kaise update karunga?",
-      a: "Seller portal ke 'Inventory' section mein aap har product ka available stock realtime dekh sakte hain. Quick buttons (+1, +5, +10) se ya edit modal mein manual audit reason select karke stock quantity update ki ja sakti hai.",
+      q: "How do I update stock and inventory?",
+      a: "In the 'Inventory' tab of your seller portal, view real-time stock levels for every SKU. Update quantities instantly using quick adjustment buttons (+1, +5, +10) or edit exact counts with audit notes.",
     },
     {
-      q: "Main orders kahan manage karunga?",
-      a: "Aapke seller dashboard ke 'Orders' tab mein sabhi new orders real-time audio alert ke sath show hote hain. Wahan se aap order accept kar sakte hain, prepare mark kar sakte hain aur ready kar sakte hain.",
+      q: "Where do I receive and manage incoming orders?",
+      a: "New orders appear in real-time under the 'Orders' section of your seller dashboard with live audio alerts. You can accept orders, mark items as prepared, and hand them off for delivery.",
     },
     {
-      q: "Seller earnings kahan dekh sakta hoon?",
-      a: "Seller portal ke 'Earnings' aur 'Dashboard' section mein aapki today's sales, total orders, completed payouts aur pending balance ka transparent record hamesha available rehta hai.",
+      q: "Where can I view my seller earnings and payouts?",
+      a: "The 'Earnings' and 'Dashboard' sections provide a complete, transparent breakdown of your daily sales, total orders, completed payouts, and pending bank settlements.",
     },
     {
-      q: "Agar documents reject ho jayein to kya hoga?",
-      a: "Agar koi document unclear ya invalid paya jata hai, to application status 'Changes Requested' ya 'Documents Required' ho jata hai. Aap portal mein login karke bataye gaye feedback ke according naye clear documents re-upload kar sakte hain.",
+      q: "What happens if a document is rejected or unclear?",
+      a: "If a document is unclear or invalid, your application status updates to 'Changes Requested' or 'Documents Required'. You can log in, view the reviewer's feedback, and re-upload clear document copies.",
     },
     {
-      q: "Kya registration details baad mein update kar sakte hain?",
-      a: "Haan, account approve hone ke baad aap store timings, store description, bank details, aur product catalog ko seller portal ke 'Settings' aur 'My Store' sections se anytime update kar sakte hain.",
+      q: "Can I update store details after approval?",
+      a: "Yes. After account activation, you can update store hours, store description, bank details, and product catalogs anytime from the 'Settings' and 'My Store' sections.",
     },
     {
-      q: "Applicable fees/commission kahan dekhenge?",
-      a: "Applicable fees aur seller terms aapki business category aur current merchant policies ke according apply hoti hain. Registration ke relevant stage par aur seller agreement mein applicable terms clearly disclose kiye jate hain.",
+      q: "Where can I view applicable fees and commissions?",
+      a: "Platform commission rates and merchant fees depend on your business category and active merchant agreement. All applicable terms are transparently presented during registration and in your seller agreement.",
     },
   ];
 
@@ -690,7 +690,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
               </h1>
 
               <p className="text-sm sm:text-base text-slate-300 font-medium max-w-lg leading-relaxed">
-                Apne mohalle ki dukaan ab poore shahar ke mobile par. Receive verified neighborhood orders, manage live stock, and get instant payouts.
+                Your neighborhood store now accessible citywide on mobile. Receive verified neighborhood orders, manage live stock, and get instant payouts.
               </p>
 
               {/* Slider pagination dashes */}
@@ -1054,7 +1054,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
               Why Sell on MohallaShop?
             </h2>
             <p className="text-xs sm:text-sm text-[#64748B] mt-2">
-              MohallaShop local dukandaron ko digital tools provide karta hai taaki aap apni bikri aur grahakon ko transparent tareeqe se manage kar sakein.
+              MohallaShop equips local merchants with powerful digital tools to transparently manage sales, inventory, and customer relationships.
             </p>
           </div>
 
@@ -1095,7 +1095,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
               Who Can Become a MohallaShop Seller?
             </h2>
             <p className="text-xs sm:text-sm text-[#64748B] mt-2">
-              MohallaShop sabhi local businesses aur neighborhood shops ke liye open hai jo sahi products aur reliable service provide karte hain.
+              MohallaShop is open to all local businesses and neighborhood retailers providing authentic products and dependable service.
             </p>
           </div>
 
@@ -1108,7 +1108,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                 </div>
                 <div>
                   <h3 className="font-bold text-base text-[#0F172A]">Eligible Business Types</h3>
-                  <p className="text-xs text-[#64748B]">Neighborhood stores jo platform par sell kar sakte hain</p>
+                  <p className="text-xs text-[#64748B]">Neighborhood stores eligible to sell on the platform</p>
                 </div>
               </div>
 
@@ -1125,7 +1125,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
               </div>
 
               <div className="mt-5 p-3.5 rounded-xl bg-[#FEF3C7]/60 border border-[#F59E0B]/30 text-xs text-[#92400E] leading-relaxed">
-                <strong>Important Note:</strong> Final eligibility business type, documents and verification requirements ke according determine ki jayegi.
+                <strong>Important Note:</strong> Final eligibility is determined based on store business type, physical address verification, and compliance documents.
               </div>
             </div>
 
@@ -1137,7 +1137,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                 </div>
                 <div>
                   <h3 className="font-bold text-base text-[#0F172A]">Basic Requirements</h3>
-                  <p className="text-xs text-[#64748B]">Registration shuru karne se pehle zaroori baatein</p>
+                  <p className="text-xs text-[#64748B]">Key prerequisites before beginning registration</p>
                 </div>
               </div>
 
@@ -1169,7 +1169,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
               Documents You May Need
             </h2>
             <p className="text-xs sm:text-sm text-[#64748B] mt-2">
-              Registration ko smooth rakhne ke liye zaroori documents pehle se tayar rakhein.
+              Keep essential documents prepared in advance for a fast, seamless onboarding experience.
             </p>
           </div>
 
@@ -1274,7 +1274,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
               How to Become a MohallaShop Seller?
             </h2>
             <p className="text-xs sm:text-sm text-[#64748B] mt-2">
-              Hamara 9-step guided registration wizard aapki dukaan ko aasani se onboard karne ke liye design kiya gaya hai.
+              Our 9-step guided registration wizard is designed to onboard your physical store smoothly.
             </p>
           </div>
 
@@ -1323,7 +1323,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
               Application Status Tracking
             </h3>
             <p className="text-xs text-[#64748B] mb-4">
-              Submit karne ke baad aap apne mobile OTP login se kisi bhi waqt live status dekh sakte hain:
+              Once submitted, you can log in with your mobile OTP anytime to track live application status:
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               {appStatuses.map((st, idx) => (
@@ -1347,10 +1347,10 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                 </div>
                 <div>
                   <h3 className="font-bold text-sm sm:text-base text-[#0F172A]">
-                    Registration Ke Liye Kitna Time Lagega?
+                    How Long Does Registration Take?
                   </h3>
                   <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
-                    Registration ka time aapke documents aur verification requirements par depend karega. Sahi aur clear details submit karne par hamari team jaldi review karti hai.
+                    Verification time depends on document completeness and category requirements. Submitting accurate details ensures swift review and fast approval.
                   </p>
                 </div>
               </div>
@@ -1376,7 +1376,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
               Fees & Seller Charges
             </h2>
             <p className="mt-3 text-xs sm:text-sm text-[#475569] leading-relaxed max-w-2xl mx-auto">
-              Applicable fees/commission business category aur current seller terms ke according apply ho sakti hain. Registration ke relevant stage par aur merchant terms mein applicable charges clearly show kiye jayenge.
+              Applicable platform commission and merchant terms depend on your business category. All applicable charges are clearly disclosed during registration and in your seller agreement.
             </p>
             <div className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-[#5B21F5] bg-white border border-[#5B21F5]/25 px-4 py-2 rounded-xl">
               <IconShieldCheck className="w-4 h-4" size={16} />
@@ -1394,10 +1394,10 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
               Seller Roadmap
             </span>
             <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight mt-1.5">
-              Seller Account Approve Hone Ke Baad
+              What Happens After Account Approval?
             </h2>
             <p className="text-xs sm:text-sm text-[#64748B] mt-2">
-              Approval milte hi aapka seller portal live ho jata hai. Dekhein aapka journey aage kaise chalega:
+              As soon as you are approved, your seller portal goes live. Here is how your onboarding journey continues:
             </p>
           </div>
 
@@ -1435,7 +1435,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
               Seller Dashboard Preview
             </h2>
             <p className="text-xs sm:text-sm text-[#64748B] mt-2">
-              Ek single clean portal jahan se aap dukan ka har aspect monitor aur control kar sakte hain.
+              A unified, modern portal to monitor and control every operational aspect of your store.
             </p>
           </div>
 
@@ -1553,7 +1553,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
               What You Can Manage
             </h2>
             <p className="text-xs sm:text-sm text-[#64748B] mt-2">
-              MohallaShop seller portal se aap apni dukan ke har function ko freely customize aur maintain kar sakte hain.
+              Easily manage, customize, and oversee every function of your store from the seller portal.
             </p>
           </div>
 
@@ -1591,7 +1591,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
               Frequently Asked Questions
             </h2>
             <p className="text-xs sm:text-sm text-[#64748B] mt-2">
-              Seller banne se pehle dukandaron ke aksar pooche jane wale sawal aur unke jawab.
+              Answers to commonly asked merchant questions before joining MohallaShop.
             </p>
           </div>
 
@@ -1636,7 +1636,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
               Need Help?
             </h2>
             <p className="text-xs sm:text-sm text-[#64748B] mt-1.5">
-              Registration ya account related kisi bhi assistance ke liye hamari local team se sampark karein.
+              For any questions or assistance with registration and account setup, reach out to our team.
             </p>
           </div>
 
@@ -1698,10 +1698,10 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
           <div className="p-8 sm:p-12 rounded-3xl bg-[#0F172A] text-white relative overflow-hidden shadow-lg">
             <div className="relative z-10">
               <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
-                Apni Dukaan Ko MohallaShop Par Shuru Karein
+                Start Your Store Journey on MohallaShop
               </h2>
               <p className="mt-3 text-sm sm:text-base text-[#94A3B8] max-w-xl mx-auto leading-relaxed">
-                Seller registration complete karein aur apni store journey shuru karein. Hamari local team onboarding ke dauran har step par aapki madad karegi.
+                Complete your seller registration and launch your online store. Our merchant support team will assist you at every step of onboarding.
               </p>
 
               <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">

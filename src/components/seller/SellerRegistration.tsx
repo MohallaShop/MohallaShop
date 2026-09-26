@@ -20,15 +20,15 @@ interface SellerRegistrationProps {
 }
 
 const STEPS = [
-  { id: 1, title: "Basic Information", subtitle: "Owner & contact details", voice: "Apna poora naam, mobile number aur email darj karein." },
-  { id: 2, title: "Shop Details", subtitle: "Name, category & type", voice: "Apni dukan ka naam aur category chunein jaise Grocery ya Pharmacy." },
-  { id: 3, title: "Location & Address", subtitle: "Map pin & exact address", voice: "Map par marker ko apni dukan ke darwaze par rakhein aur pata likhein." },
-  { id: 4, title: "Identity Verification", subtitle: "Aadhaar & PAN upload", voice: "Aadhaar card ki photo aur PAN card upload karein." },
-  { id: 5, title: "Business & Tax", subtitle: "GSTIN & FSSAI license", voice: "Dukan ka GST ya FSSAI food license number aur certificate upload karein." },
-  { id: 6, title: "Bank & Payouts", subtitle: "Account & UPI for payouts", voice: "Apna bank account number, IFSC code aur UPI ID bharein jisme payment aayegi." },
-  { id: 7, title: "Store Operations", subtitle: "Timings & order settings", voice: "Dukan khulne aur band hone ka time aur weekly off set karein." },
-  { id: 8, title: "Store Photos", subtitle: "Shop front & branding", voice: "Dukan ke front board ki saaf photo upload karein taaki grahak pehchan sakein." },
-  { id: 9, title: "Review & Submit", subtitle: "Final agreement & submit", voice: "Saari jaankari check karein, terms accept karein aur form submit karein." },
+  { id: 1, title: "Basic Information", subtitle: "Owner & contact details", voice: "Enter your full legal name, mobile number, and email address." },
+  { id: 2, title: "Shop Details", subtitle: "Name, category & type", voice: "Enter your store name and select business category like Grocery or Pharmacy." },
+  { id: 3, title: "Location & Address", subtitle: "Map pin & exact address", voice: "Position the map marker at your storefront entrance and provide the address." },
+  { id: 4, title: "Identity Verification", subtitle: "Aadhaar & PAN upload", voice: "Upload clear photos or scans of your Aadhaar card and PAN card." },
+  { id: 5, title: "Business & Tax", subtitle: "GSTIN & FSSAI license", voice: "Upload your business registration, GSTIN, or FSSAI license certificate." },
+  { id: 6, title: "Bank & Payouts", subtitle: "Account & UPI for payouts", voice: "Enter your bank account number, IFSC code, and settlement UPI ID." },
+  { id: 7, title: "Store Operations", subtitle: "Timings & order settings", voice: "Configure your daily store opening hours, closing time, and weekly holidays." },
+  { id: 8, title: "Store Photos", subtitle: "Shop front & branding", voice: "Upload a clear storefront photo with your signboard visible to customers." },
+  { id: 9, title: "Review & Submit", subtitle: "Final agreement & submit", voice: "Review all details, accept merchant terms, and submit your application." },
 ];
 
 export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
