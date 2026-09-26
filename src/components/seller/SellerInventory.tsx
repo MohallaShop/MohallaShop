@@ -3,8 +3,9 @@ import type { SellerProduct, StockAdjustmentLog } from "@/types/seller";
 import { adjustSellerInventory } from "@/lib/sellerApi";
 
 interface SellerInventoryProps {
-  products: SellerProduct[];
-  onRefresh: () => void;
+  products?: SellerProduct[];
+  onRefresh?: () => void;
+  shopId?: number;
 }
 
 const ADJUST_REASONS = [
@@ -17,9 +18,10 @@ const ADJUST_REASONS = [
 ] as const;
 
 export const SellerInventory: React.FC<SellerInventoryProps> = ({
-  products,
-  onRefresh,
+  products = [],
+  onRefresh = () => {},
 }) => {
+  const safeProducts = Array.isArray(products) ? products : [];
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState<"All" | "InStock" | "LowStock" | "OutOfStock">("All");
   const [updatingId, setUpdatingId] = useState<number | null>(null);
@@ -112,7 +114,7 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
   };
 
   // Filter products
-  const filtered = products.filter((p) => {
+  const filtered = safeProducts.filter((p) => {
     const matchesSearch =
       p.name.toLowerCase().includes(search.toLowerCase()) ||
       (p.display_name && p.display_name.toLowerCase().includes(search.toLowerCase())) ||
@@ -128,8 +130,8 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
     return matchesSearch && matchesStatus;
   });
 
-  const lowStockCount = products.filter((p) => (p.stock || 0) > 0 && (p.stock || 0) < (p.low_stock_threshold || 10)).length;
-  const outOfStockCount = products.filter((p) => (p.stock || 0) <= 0).length;
+  const lowStockCount = safeProducts.filter((p) => (p.stock || 0) > 0 && (p.stock || 0) < (p.low_stock_threshold || 10)).length;
+  const outOfStockCount = safeProducts.filter((p) => (p.stock || 0) <= 0).length;
 
   return (
     <div className="space-y-5">
@@ -137,7 +139,7 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold font-display text-[#1E1B4B]">
-            Inventory & Stock Manager ({products.length} Items)
+            Inventory & Stock Manager ({safeProducts.length} Items)
           </h2>
           <p className="text-xs text-[#64748B] mt-0.5">
             Single source of truth. Stock updates save to the database and sync live with customer apps.
@@ -164,7 +166,7 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
           }`}
         >
           <span className="text-[11px] text-[#64748B] font-medium">Total Products</span>
-          <div className="text-xl font-black font-display text-[#1E1B4B]">{products.length}</div>
+          <div className="text-xl font-black font-display text-[#1E1B4B]">{safeProducts.length}</div>
         </div>
 
         <div
@@ -175,7 +177,7 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
         >
           <span className="text-[11px] text-[#5B21F5] font-medium">Well Stocked</span>
           <div className="text-xl font-black font-display text-[#5B21F5]">
-            {products.length - lowStockCount - outOfStockCount}
+            {safeProducts.length - lowStockCount - outOfStockCount}
           </div>
         </div>
 

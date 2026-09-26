@@ -62,6 +62,63 @@ export type SellerTab =
   | "settings"
   | "help";
 
+interface ModuleErrorBoundaryProps {
+  children: React.ReactNode;
+  moduleName: string;
+  onRetry?: () => void;
+}
+
+interface ModuleErrorBoundaryState {
+  hasError: boolean;
+  error: Error | null;
+}
+
+class ModuleErrorBoundary extends React.Component<ModuleErrorBoundaryProps, ModuleErrorBoundaryState> {
+  constructor(props: ModuleErrorBoundaryProps) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+
+  static getDerivedStateFromError(error: Error): ModuleErrorBoundaryState {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    console.error(`[SellerPortal] Glitch in module "${this.props.moduleName}":`, error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="p-6 md:p-8 max-w-xl mx-auto my-8 bg-white rounded-3xl border border-slate-200/90 shadow-sm text-center">
+          <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl mx-auto mb-4 border border-amber-200">
+            ⚠️
+          </div>
+          <h3 className="text-lg font-bold text-slate-900 mb-1">
+            Unable to load {this.props.moduleName}
+          </h3>
+          <p className="text-xs text-slate-500 mb-4 max-w-md mx-auto">
+            {this.state.error?.message || "A temporary issue occurred while rendering this module."}
+          </p>
+          <div className="flex items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                this.setState({ hasError: false, error: null });
+                if (this.props.onRetry) this.props.onRetry();
+              }}
+              className="px-4 py-2 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white text-xs font-bold transition-colors cursor-pointer"
+            >
+              Retry Module
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 interface SellerPortalAppProps {
   onBackToStore: () => void;
   initialMode?: "intro" | "registration" | "dashboard" | "status" | "login";
@@ -100,27 +157,31 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
   );
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
+  const isPartnerHost = typeof window !== "undefined" && ((window.location.hostname || "").toLowerCase() === "partner.mohallashop.in" || (window.location.hostname || "").toLowerCase().startsWith("partner."));
+
   // Navigation helper that synchronizes browser URL and history
   const navigateToScreen = (
     screen: "intro" | "registration" | "dashboard" | "status",
     options?: { replace?: boolean }
   ) => {
-    let targetPath = "/seller";
+    const basePath = isPartnerHost ? "" : "/seller";
+    let targetPath = isPartnerHost ? "/" : "/seller";
     if (screen === "registration") {
-      targetPath = "/seller/register";
+      targetPath = `${basePath}/register`;
     } else if (screen === "status") {
-      targetPath = "/seller/status";
+      targetPath = `${basePath}/status`;
     } else if (screen === "dashboard") {
       const s = getStoredSeller();
       if (!s || s.status !== "approved") {
         setActiveScreen("intro");
         setIsAuthModalOpen(true);
-        if (window.location.pathname !== "/seller") {
-          window.history.replaceState({ screen: "intro" }, "", "/seller");
+        const fallback = isPartnerHost ? "/" : "/seller";
+        if (window.location.pathname !== fallback) {
+          window.history.replaceState({ screen: "intro" }, "", fallback);
         }
         return;
       }
-      targetPath = "/seller/dashboard";
+      targetPath = `${basePath}/dashboard`;
     }
 
     if (window.location.pathname !== targetPath) {
@@ -138,39 +199,41 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
   useEffect(() => {
     const handlePopState = () => {
       const p = (window.location.pathname || "").toLowerCase();
-      if (p === "/seller/register" || p.startsWith("/seller/register")) {
+      if (p === "/register" || p === "/seller/register" || p.startsWith("/seller/register") || p.startsWith("/register")) {
         setActiveScreen("registration");
-      } else if (p === "/seller/status" || p.startsWith("/seller/status")) {
+      } else if (p === "/status" || p === "/seller/status" || p.startsWith("/seller/status") || p.startsWith("/status")) {
         setActiveScreen("status");
-      } else if (p === "/seller/dashboard" || p.startsWith("/seller/dashboard")) {
+      } else if (p === "/dashboard" || p === "/seller/dashboard" || p.startsWith("/seller/dashboard") || p.startsWith("/dashboard")) {
         const s = getStoredSeller();
         if (s && s.status === "approved") {
           setActiveScreen("dashboard");
         } else {
           setActiveScreen("intro");
           setIsAuthModalOpen(true);
-          window.history.replaceState({ screen: "intro" }, "", "/seller");
+          const fallback = isPartnerHost ? "/" : "/seller";
+          window.history.replaceState({ screen: "intro" }, "", fallback);
         }
-      } else if (p.startsWith("/seller") || p.startsWith("/become-a-seller")) {
+      } else if (p === "/" || p.startsWith("/seller") || p.startsWith("/become-a-seller")) {
         setActiveScreen("intro");
       }
     };
 
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
-  }, []);
+  }, [isPartnerHost]);
 
   // Ensure unauthenticated direct access to /seller/dashboard redirects to /seller
   useEffect(() => {
     if (initialMode === "dashboard") {
       const s = getStoredSeller();
       if (!s || s.status !== "approved") {
-        if (window.location.pathname !== "/seller") {
-          window.history.replaceState({ screen: "intro" }, "", "/seller");
+        const fallback = isPartnerHost ? "/" : "/seller";
+        if (window.location.pathname !== fallback) {
+          window.history.replaceState({ screen: "intro" }, "", fallback);
         }
       }
     }
-  }, [initialMode]);
+  }, [initialMode, isPartnerHost]);
 
   // Dashboard Data State
   const [dashboardData, setDashboardData] = useState<SellerDashboardData | null>(null);
@@ -567,113 +630,103 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
 
       {/* MAIN CONTENT AREA */}
       <main className="flex-1 min-w-0 p-3 sm:p-6 lg:p-8">
-        {/* Dynamic Screen/Tab Routing */}
-        {activeTab === "dashboard" && (
-          <SellerDashboard
-            data={dashboardData}
-            onNavigate={(tab) => setActiveTab(tab)}
-            isLoading={isLoading}
-            onRefresh={() => loadData()}
-          />
-        )}
+        <ModuleErrorBoundary moduleName={activeTab} onRetry={() => loadData()}>
+          {/* Dynamic Screen/Tab Routing */}
+          {activeTab === "dashboard" && (
+            <SellerDashboard
+              data={dashboardData}
+              seller={seller}
+              onNavigate={(tab) => setActiveTab(tab as SellerTab)}
+              onNavigateTab={(tab) => setActiveTab(tab as SellerTab)}
+              isLoading={isLoading}
+              onRefresh={() => loadData()}
+            />
+          )}
 
-        {activeTab === "products" && (
-          <SellerProducts
-            shopId={seller.shop_id || 1}
-            initialProducts={products}
-            onProductsUpdated={() => loadData()}
-          />
-        )}
+          {activeTab === "products" && (
+            <SellerProducts
+              shopId={seller.shop_id || seller.id || 1}
+              products={products}
+              onRefresh={() => loadData()}
+            />
+          )}
 
-        {activeTab === "categories" && (
-          <SellerCategories
-            shopId={seller.shop_id || 1}
-            sellerProducts={products}
-          />
-        )}
+          {activeTab === "categories" && (
+            <SellerCategories
+              products={products}
+              onNavigateTab={(tab) => setActiveTab(tab as SellerTab)}
+            />
+          )}
 
-        {activeTab === "inventory" && (
-          <SellerInventory
-            shopId={seller.shop_id || 1}
-            initialProducts={products}
-            onInventoryUpdated={() => loadData()}
-          />
-        )}
+          {activeTab === "inventory" && (
+            <SellerInventory
+              products={products}
+              onRefresh={() => loadData()}
+            />
+          )}
 
-        {activeTab === "orders" && (
-          <SellerOrders
-            shopId={seller.shop_id || 1}
-            initialOrders={orders}
-            onOrdersUpdated={() => loadData()}
-          />
-        )}
+          {activeTab === "orders" && (
+            <SellerOrders
+              orders={orders}
+              onRefresh={() => loadData()}
+            />
+          )}
 
-        {activeTab === "customers" && (
-          <SellerCustomers
-            shopId={seller.shop_id || 1}
-            orders={orders}
-          />
-        )}
+          {activeTab === "customers" && (
+            <SellerCustomers
+              orders={orders}
+            />
+          )}
 
-        {activeTab === "offers" && (
-          <SellerOffers
-            shopId={seller.shop_id || 1}
-            products={products}
-          />
-        )}
+          {activeTab === "offers" && (
+            <SellerOffers />
+          )}
 
-        {activeTab === "earnings" && (
-          <SellerEarnings
-            shopId={seller.shop_id || 1}
-            seller={seller}
-          />
-        )}
+          {activeTab === "earnings" && (
+            <SellerEarnings
+              orders={orders}
+            />
+          )}
 
-        {activeTab === "store" && (
-          <SellerStoreSettings
-            seller={seller}
-            onUpdated={(updated) => {
-              setCurrentSeller(updated);
-            }}
-          />
-        )}
+          {activeTab === "store" && (
+            <SellerStoreSettings
+              seller={seller}
+              onRefresh={() => loadData()}
+            />
+          )}
 
-        {activeTab === "analytics" && (
-          <SellerAnalytics
-            shopId={seller.shop_id || 1}
-            orders={orders}
-            products={products}
-          />
-        )}
+          {activeTab === "analytics" && (
+            <SellerAnalytics
+              orders={orders}
+              products={products}
+            />
+          )}
 
-        {activeTab === "documents" && (
-          <SellerDocuments
-            seller={seller}
-            onDocumentsUpdated={() => loadData()}
-          />
-        )}
+          {activeTab === "documents" && (
+            <SellerDocuments
+              sellerId={seller.id || seller.shop_id || 1}
+            />
+          )}
 
-        {activeTab === "notifications" && (
-          <SellerNotifications
-            onNavigate={(tab) => setActiveTab(tab)}
-          />
-        )}
+          {activeTab === "notifications" && (
+            <SellerNotifications
+              onNavigateTab={(tab) => setActiveTab(tab as SellerTab)}
+            />
+          )}
 
-        {activeTab === "settings" && (
-          <SellerSettings
-            seller={seller}
-            onUpdated={(updated) => {
-              setCurrentSeller(updated);
-            }}
-            onLogout={handleLogout}
-          />
-        )}
+          {activeTab === "settings" && (
+            <SellerSettings
+              seller={seller}
+              onRefresh={() => loadData()}
+              onLogout={handleLogout}
+              onNavigateTab={(tab) => setActiveTab(tab as SellerTab)}
+            />
+          )}
 
-        {activeTab === "help" && (
-          <SellerHelp
-            seller={seller}
-          />
-        )}
+          {activeTab === "help" && (
+            <SellerHelp />
+          )}
+        </ModuleErrorBoundary>
       </main>
     </div>
   );

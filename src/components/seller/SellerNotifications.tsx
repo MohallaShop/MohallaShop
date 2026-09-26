@@ -2,7 +2,8 @@ import React, { useState } from "react";
 import type { SellerNotification } from "@/types/seller";
 
 interface SellerNotificationsProps {
-  onNavigateTab: (tab: string) => void;
+  onNavigateTab?: (tab: string) => void;
+  onNavigate?: (tab: string) => void;
 }
 
 const INITIAL_NOTIFICATIONS: SellerNotification[] = [
@@ -53,7 +54,8 @@ const INITIAL_NOTIFICATIONS: SellerNotification[] = [
   },
 ];
 
-export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavigateTab }) => {
+export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavigateTab, onNavigate }) => {
+  const navigate = onNavigateTab || onNavigate || (() => {});
   const [notifications, setNotifications] = useState<SellerNotification[]>(() => {
     try {
       const stored = localStorage.getItem("mohallamart_seller_notifications");
@@ -195,7 +197,7 @@ export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavi
                       type="button"
                       onClick={() => {
                         handleMarkRead(n.id);
-                        onNavigateTab(n.link_tab!);
+                        navigate(n.link_tab!);
                       }}
                       className="px-3 py-1 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#5B21F5] text-xs font-bold text-[#5B21F5] transition-colors cursor-pointer"
                     >

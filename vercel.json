@@ -1,5 +1,54 @@
 {
-  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/seller",
+      "has": [{ "type": "host", "value": "mohallashop.in" }],
+      "destination": "https://partner.mohallashop.in",
+      "permanent": true
+    },
+    {
+      "source": "/seller/:path*",
+      "has": [{ "type": "host", "value": "mohallashop.in" }],
+      "destination": "https://partner.mohallashop.in/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/seller",
+      "has": [{ "type": "host", "value": "www.mohallashop.in" }],
+      "destination": "https://partner.mohallashop.in",
+      "permanent": true
+    },
+    {
+      "source": "/seller/:path*",
+      "has": [{ "type": "host", "value": "www.mohallashop.in" }],
+      "destination": "https://partner.mohallashop.in/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/become-a-seller",
+      "has": [{ "type": "host", "value": "mohallashop.in" }],
+      "destination": "https://partner.mohallashop.in",
+      "permanent": true
+    },
+    {
+      "source": "/become-a-seller/:path*",
+      "has": [{ "type": "host", "value": "mohallashop.in" }],
+      "destination": "https://partner.mohallashop.in/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/become-a-seller",
+      "has": [{ "type": "host", "value": "www.mohallashop.in" }],
+      "destination": "https://partner.mohallashop.in",
+      "permanent": true
+    },
+    {
+      "source": "/become-a-seller/:path*",
+      "has": [{ "type": "host", "value": "www.mohallashop.in" }],
+      "destination": "https://partner.mohallashop.in/:path*",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/(.*)",

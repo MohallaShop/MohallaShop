@@ -512,7 +512,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
               <button
                 type="button"
                 onClick={onGoToDashboard}
-                className="px-4 sm:px-5 py-2 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/30 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+                className="px-4 sm:px-5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/30 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
               >
                 <span>Dashboard ({currentSeller.store_name || "Active"}) →</span>
               </button>
@@ -529,7 +529,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                     onLogin();
                   }
                 }}
-                className="px-4 sm:px-5 py-2 rounded-full border border-white/20 hover:border-white/40 hover:bg-white/10 text-xs font-bold text-white transition-colors cursor-pointer shadow-2xs"
+                className="px-4 sm:px-5 py-2 rounded-xl border border-white/20 hover:border-white/40 hover:bg-white/10 text-xs font-bold text-white transition-colors cursor-pointer shadow-2xs"
               >
                 Sign In
               </button>
@@ -538,7 +538,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
             <button
               type="button"
               onClick={onStartRegistration}
-              className="px-4 sm:px-5 py-2.5 rounded-full bg-gradient-to-r from-[#6C2BD9] to-[#5B21F5] hover:from-[#5B21B6] hover:to-[#4C1D95] text-white text-xs font-bold transition-all cursor-pointer shadow-lg shadow-[#5B21F5]/25 flex items-center gap-1.5 active:scale-95"
+              className="px-4 sm:px-5 py-2.5 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white text-xs font-bold transition-all cursor-pointer shadow-lg shadow-emerald-950/20 flex items-center gap-1.5 active:scale-95"
             >
               <span>Start Selling</span>
               <IconArrowRight className="w-3.5 h-3.5" size={14} />
@@ -559,7 +559,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                   onLogin();
                 }
               }}
-              className="px-3 py-1.5 rounded-full border border-white/20 hover:bg-white/10 text-xs font-bold text-white cursor-pointer"
+              className="px-3.5 py-1.5 rounded-xl border border-white/20 hover:bg-white/10 text-xs font-bold text-white cursor-pointer"
             >
               Sign In
             </button>
@@ -644,7 +644,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                   setMobileMenuOpen(false);
                   onStartRegistration();
                 }}
-                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#6C2BD9] to-[#5B21F5] text-white text-xs font-bold text-center flex items-center justify-center gap-1.5 shadow-lg shadow-purple-900/30"
+                className="w-full py-2.5 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white text-xs font-bold text-center flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-950/20"
               >
                 <span>Start Selling</span>
                 <IconArrowRight className="w-3.5 h-3.5" size={14} />
@@ -670,23 +670,23 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
             
             {/* Left Content (7 cols on desktop) */}
             <div className="lg:col-span-7 space-y-6">
-              {/* Partner Tag: Purple circular icon + PARTNER WITH MOHALLASHOP! + purple underline */}
+              {/* Partner Tag: Green circular icon + PARTNER WITH MOHALLASHOP! + green underline */}
               <div className="inline-block">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-full bg-[#5B21F5] text-white flex items-center justify-center shadow-md">
+                  <div className="w-7 h-7 rounded-lg bg-[#15803D] text-white flex items-center justify-center shadow-md">
                     <IconStore className="w-4 h-4 text-white" size={16} />
                   </div>
                   <span className="text-xs sm:text-sm font-black tracking-wider uppercase text-white">
                     PARTNER WITH MOHALLASHOP!
                   </span>
                 </div>
-                <div className="h-1 w-8 bg-[#5B21F5] rounded-full mt-1.5" />
+                <div className="h-1 w-8 bg-[#15803D] rounded-full mt-1.5" />
               </div>
 
               {/* Main Headline */}
               <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-black text-white tracking-tight leading-[1.08]">
                 Reach customers far <br />
-                <span className="text-[#A855F7]">away</span> from you
+                <span className="text-[#22C55E]">away</span> from you
               </h1>
 
               <p className="text-sm sm:text-base text-slate-300 font-medium max-w-lg leading-relaxed">
@@ -701,7 +701,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
 
               {/* Category Pills */}
               <div className="pt-2">
-                <div className="inline-flex flex-wrap items-center p-1.5 rounded-full bg-black/40 backdrop-blur-md border border-white/10 gap-1.5">
+                <div className="inline-flex flex-wrap items-center p-1.5 rounded-xl bg-black/40 backdrop-blur-md border border-white/10 gap-1.5">
                   {[
                     "Kirana & Grocery",
                     "Daily Essentials",
@@ -714,7 +714,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                         key={cat}
                         type="button"
                         onClick={() => setActiveCategoryPill(cat)}
-                        className={`px-4 sm:px-5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                        className={`px-4 sm:px-5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                           isActive
                             ? "bg-white text-slate-900 shadow-md scale-102"
                             : "text-slate-300 hover:text-white hover:bg-white/10"

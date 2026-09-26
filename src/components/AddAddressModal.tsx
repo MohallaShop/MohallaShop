@@ -187,7 +187,7 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
 
         // Reverse geocode
         try {
-          const detailed = await getDetailedLocationFromCoords(lat, lon);
+          const detailed = await getDetailedLocationFromCoords(lat, lon, accuracy);
           updateFormFromGeocode(detailed, false);
         } catch {}
       },

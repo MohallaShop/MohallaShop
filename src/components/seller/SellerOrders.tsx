@@ -3,14 +3,16 @@ import type { SellerOrder } from "@/types/seller";
 import { updateSellerOrderStatus } from "@/lib/sellerApi";
 
 interface SellerOrdersProps {
-  orders: SellerOrder[];
-  onRefresh: () => void;
+  orders?: SellerOrder[];
+  onRefresh?: () => void;
+  shopId?: number;
 }
 
 export const SellerOrders: React.FC<SellerOrdersProps> = ({
-  orders,
-  onRefresh,
+  orders = [],
+  onRefresh = () => {},
 }) => {
+  const safeOrders = Array.isArray(orders) ? orders : [];
   const [activeTab, setActiveTab] = useState<string>("all");
   const [search, setSearch] = useState("");
   const [paymentFilter, setPaymentFilter] = useState<string>("all");
@@ -32,7 +34,7 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
     }
   };
 
-  const filteredOrders = orders.filter((o) => {
+  const filteredOrders = safeOrders.filter((o) => {
     const status = (o.order_status || "placed").toLowerCase();
 
     // Tab filter
@@ -62,12 +64,12 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
     return true;
   });
 
-  const countNew = orders.filter((o) => (o.order_status || "placed") === "placed" || o.order_status === "pending").length;
-  const countAccepted = orders.filter((o) => o.order_status === "accepted").length;
-  const countPreparing = orders.filter((o) => o.order_status === "preparing").length;
-  const countReady = orders.filter((o) => o.order_status === "ready").length;
-  const countDelivered = orders.filter((o) => o.order_status === "delivered" || o.order_status === "completed").length;
-  const countCancelled = orders.filter((o) => o.order_status === "cancelled").length;
+  const countNew = safeOrders.filter((o) => (o.order_status || "placed") === "placed" || o.order_status === "pending").length;
+  const countAccepted = safeOrders.filter((o) => o.order_status === "accepted").length;
+  const countPreparing = safeOrders.filter((o) => o.order_status === "preparing").length;
+  const countReady = safeOrders.filter((o) => o.order_status === "ready").length;
+  const countDelivered = safeOrders.filter((o) => o.order_status === "delivered" || o.order_status === "completed").length;
+  const countCancelled = safeOrders.filter((o) => o.order_status === "cancelled").length;
 
   return (
     <div className="space-y-5">
@@ -75,7 +77,7 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold font-display text-[#1E1B4B]">
-            Orders & Prep Management ({orders.length})
+            Orders & Prep Management ({safeOrders.length})
           </h2>
           <p className="text-xs text-[#64748B] mt-0.5">
             Accept incoming customer orders, prepare bags, and hand over or mark delivered.
@@ -94,7 +96,7 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
       {/* Filter Tabs */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
         {[
-          { id: "all", label: "All Orders", count: orders.length },
+          { id: "all", label: "All Orders", count: safeOrders.length },
           { id: "new", label: "New", count: countNew, highlight: true },
           { id: "accepted", label: "Accepted", count: countAccepted },
           { id: "preparing", label: "Preparing", count: countPreparing },

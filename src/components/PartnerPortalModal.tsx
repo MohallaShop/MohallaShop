@@ -139,9 +139,9 @@ export default function PartnerPortalModal({
                   <span className="text-[10px] text-[#166534] block font-medium">Settled to Bank</span>
                 </div>
                 <div className="p-3 bg-[#EFF6FF] border border-[#BFDBFE] rounded-xl text-center">
-                  <span className="text-[10px] text-[#1E40AF] block font-bold uppercase">Store Rating</span>
-                  <span className="text-lg font-black text-[#1E40AF]">4.9 ★</span>
-                  <span className="text-[10px] text-[#1E40AF] block font-medium">98 reviews</span>
+                  <span className="text-[10px] text-[#1E40AF] block font-bold uppercase">Store Status</span>
+                  <span className="text-lg font-black text-[#1E40AF]">Live</span>
+                  <span className="text-[10px] text-[#1E40AF] block font-medium">Verified Partner</span>
                 </div>
               </div>
 

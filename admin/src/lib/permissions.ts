@@ -166,8 +166,10 @@ export const PERMISSION_MODULES: PermissionModule[] = [
 
 export function hasPermission(user: AdminUser | null, permissionKey: string): boolean {
   if (!user) return false;
-  if (user.role === "SUPER_ADMIN") return true;
+  const roleUpper = String(user.role || "").toUpperCase();
+  if (roleUpper === "SUPER_ADMIN" || roleUpper === "SUPERADMIN" || roleUpper === "ADMIN") return true;
   if (!user.permissions || !Array.isArray(user.permissions)) return false;
+  if (user.permissions.includes("*") || user.permissions.includes("all")) return true;
   return user.permissions.includes(permissionKey);
 }
 

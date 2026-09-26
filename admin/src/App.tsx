@@ -23,6 +23,67 @@ import { AuditLogsPage } from "./pages/AuditLogsPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { PermissionGate, PermissionDeniedScreen } from "./components/PermissionGate";
 
+interface AdminModuleErrorBoundaryProps {
+  children: React.ReactNode;
+  route: string;
+  onRetry: () => void;
+}
+
+interface AdminModuleErrorBoundaryState {
+  hasError: boolean;
+  error: Error | null;
+}
+
+class AdminModuleErrorBoundary extends React.Component<AdminModuleErrorBoundaryProps, AdminModuleErrorBoundaryState> {
+  constructor(props: AdminModuleErrorBoundaryProps) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+
+  static getDerivedStateFromError(error: Error): AdminModuleErrorBoundaryState {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    console.error(`[AdminPanel] Error in route "${this.props.route}":`, error, errorInfo);
+  }
+
+  componentDidUpdate(prevProps: AdminModuleErrorBoundaryProps) {
+    if (prevProps.route !== this.props.route && this.state.hasError) {
+      this.setState({ hasError: false, error: null });
+    }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="p-8 max-w-lg mx-auto my-12 bg-white rounded-2xl border border-slate-200 shadow-sm text-center">
+          <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl mx-auto mb-3 border border-amber-200">
+            ⚠️
+          </div>
+          <h3 className="text-base font-bold text-slate-900 mb-1">
+            Section Load Glitch
+          </h3>
+          <p className="text-xs text-slate-500 mb-4">
+            {this.state.error?.message || "An unexpected error occurred while loading this section."}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              this.setState({ hasError: false, error: null });
+              this.props.onRetry();
+            }}
+            className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors cursor-pointer"
+          >
+            Retry Section
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export const App: React.FC = () => {
   const { user, loading } = useAdminAuth();
 
@@ -246,7 +307,9 @@ export const App: React.FC = () => {
       pageTitle={routeTitles[currentRoute] || "Control Center"}
       isPageLoading={isPageLoading}
     >
-      {renderCurrentPage()}
+      <AdminModuleErrorBoundary route={currentRoute} onRetry={() => navigate(currentRoute)}>
+        {renderCurrentPage()}
+      </AdminModuleErrorBoundary>
     </AdminLayout>
   );
 };

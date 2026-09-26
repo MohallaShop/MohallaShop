@@ -4,16 +4,17 @@ import { AddProductModal } from "./AddProductModal";
 import { createSellerProduct, updateSellerProduct, deleteSellerProduct } from "@/lib/sellerApi";
 
 interface SellerProductsProps {
-  products: SellerProduct[];
-  shopId: number;
-  onRefresh: () => void;
+  products?: SellerProduct[];
+  shopId?: number;
+  onRefresh?: () => void;
 }
 
 export const SellerProducts: React.FC<SellerProductsProps> = ({
-  products,
-  shopId,
-  onRefresh,
+  products = [],
+  shopId = 1,
+  onRefresh = () => {},
 }) => {
+  const safeProducts = Array.isArray(products) ? products : [];
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedStatus, setSelectedStatus] = useState("All");
@@ -22,10 +23,10 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<SellerProduct | null>(null);
 
-  const categories = ["All", ...Array.from(new Set(products.map((p) => p.category || "Grocery")))];
+  const categories = ["All", ...Array.from(new Set(safeProducts.map((p) => p.category || "Grocery")))];
 
   // Filter & Sort
-  const filteredProducts = products.filter((p) => {
+  const filteredProducts = safeProducts.filter((p) => {
     const matchesCategory = selectedCategory === "All" || p.category === selectedCategory;
     const matchesSearch =
       p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -92,7 +93,7 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold font-display text-[#1E1B4B]">
-            Products Catalog ({products.length})
+            Products Catalog ({safeProducts.length})
           </h2>
           <p className="text-xs text-[#64748B] mt-0.5">
             Manage your store items, MRP, selling price, stock, and status.

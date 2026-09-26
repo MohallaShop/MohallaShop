@@ -2,37 +2,40 @@ import React, { useState } from "react";
 import type { SellerOrder, SellerProduct, SellerDashboardMetrics } from "@/types/seller";
 
 interface SellerAnalyticsProps {
-  orders: SellerOrder[];
-  products: SellerProduct[];
+  orders?: SellerOrder[];
+  products?: SellerProduct[];
   metrics?: SellerDashboardMetrics;
+  shopId?: number;
 }
 
 export const SellerAnalytics: React.FC<SellerAnalyticsProps> = ({
-  orders,
-  products,
+  orders = [],
+  products = [],
   metrics,
 }) => {
+  const safeOrders = Array.isArray(orders) ? orders : [];
+  const safeProducts = Array.isArray(products) ? products : [];
   const [period, setPeriod] = useState<"week" | "month" | "year">("month");
 
   // Orders breakdown
-  const totalOrders = orders.length;
-  const completedOrders = orders.filter((o) => o.order_status === "delivered" || o.order_status === "completed").length;
-  const cancelledOrders = orders.filter((o) => o.order_status === "cancelled").length;
-  const returnedOrders = orders.filter((o) => o.order_status === "returned").length;
+  const totalOrders = safeOrders.length;
+  const completedOrders = safeOrders.filter((o) => o.order_status === "delivered" || o.order_status === "completed").length;
+  const cancelledOrders = safeOrders.filter((o) => o.order_status === "cancelled").length;
+  const returnedOrders = safeOrders.filter((o) => o.order_status === "returned").length;
 
   // Sales total
-  const totalSales = orders
+  const totalSales = safeOrders
     .filter((o) => o.order_status === "delivered" || o.order_status === "completed")
     .reduce((acc, o) => acc + (o.total || 0), 0);
 
   // Products breakdown
-  const outOfStock = products.filter((p) => (p.stock || 0) <= 0);
-  const lowStock = products.filter((p) => (p.stock || 0) > 0 && (p.stock || 0) < (p.low_stock_threshold || 10));
-  const topSelling = products.slice(0, 5);
-  const slowMoving = products.filter((p) => (p.stock || 0) >= 30).slice(0, 5);
+  const outOfStock = safeProducts.filter((p) => (p.stock || 0) <= 0);
+  const lowStock = safeProducts.filter((p) => (p.stock || 0) > 0 && (p.stock || 0) < (p.low_stock_threshold || 10));
+  const topSelling = safeProducts.slice(0, 5);
+  const slowMoving = safeProducts.filter((p) => (p.stock || 0) >= 30).slice(0, 5);
 
   // Customer insights
-  const customerSet = new Set(orders.map((o) => o.user_id || o.customer_name));
+  const customerSet = new Set(safeOrders.map((o) => o.user_id || o.customer_name));
   const totalUniqueCustomers = customerSet.size;
   const repeatCount = Math.max(0, totalOrders - totalUniqueCustomers);
   const repeatPercentage = totalOrders > 0 ? Math.round((repeatCount / totalOrders) * 100) : 0;
@@ -197,7 +200,7 @@ export const SellerAnalytics: React.FC<SellerAnalyticsProps> = ({
                 <div className="text-[11px] text-[#4C1D95]">Healthy inventory velocity</div>
               </div>
               <div className="text-xl font-black text-[#4C1D95]">
-                {products.length - outOfStock.length - lowStock.length}
+                {safeProducts.length - outOfStock.length - lowStock.length}
               </div>
             </div>
           </div>

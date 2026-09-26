@@ -1,8 +1,8 @@
-import { useState, useRef } from "react";
-import type { Shop } from "@/types";
+import { useState, useRef, useEffect, useCallback, useMemo } from "react";
+import type { Shop, ProductItem } from "@/types";
 
 export type Category = { emoji?: string; label: string; image?: string };
-export type { Shop };
+export type { Shop, ProductItem };
 
 
 // ============================================================================
@@ -227,7 +227,10 @@ export function NearbyShops({
           return (
             <div
               key={shop.name}
-              onClick={() => onShopSelect(shop)}
+              onClick={() => {
+                if (onShopDetail) onShopDetail(shop);
+                else onShopSelect(shop);
+              }}
               className={`flex w-[140px] min-w-[135px] max-w-[155px] sm:w-[170px] lg:w-[190px] flex-shrink-0 snap-start flex-col bg-white rounded-xl sm:rounded-2xl border overflow-hidden transition-all cursor-pointer group hover-lift shadow-2xs ${
                 isSelected
                   ? "border-[#6C2BD9] ring-2 ring-[#6C2BD9]/25 shadow-md shadow-[#6C2BD9]/15"
@@ -318,7 +321,7 @@ export function NearbyShops({
 }
 
 // ============================================================================
-// SECTION 2: SHOP BY CATEGORY (2-ROW RICH GRID - 5-5 COMPACT LAYOUT)
+// SECTION 2: SHOP BY CATEGORY (EXACT REFERENCE 1 IMPLEMENTATION - 6 VISIBLE CARDS)
 // ============================================================================
 
 export type CategoryCardData = {
@@ -332,7 +335,7 @@ export type CategoryCardData = {
   isMore?: boolean;
 };
 
-export const ROW_1_CATEGORIES: CategoryCardData[] = [
+export const ALL_CATEGORY_CARDS: CategoryCardData[] = [
   {
     name: "Fruits &\nVegetables",
     cleanQuery: "fruits & vegetables",
@@ -383,9 +386,6 @@ export const ROW_1_CATEGORIES: CategoryCardData[] = [
     borderColor: "border-[#A7F3E5]/80",
     hoverBg: "hover:bg-[#CCFBF1]",
   },
-];
-
-export const ROW_2_CATEGORIES: CategoryCardData[] = [
   {
     name: "Medicines &\nWellness",
     cleanQuery: "pharmacy",
@@ -436,10 +436,113 @@ export const ROW_2_CATEGORIES: CategoryCardData[] = [
   },
 ];
 
+// Backwards-compatibility aliases
+export const ROW_1_CATEGORIES: CategoryCardData[] = ALL_CATEGORY_CARDS.slice(0, 6);
+export const ROW_2_CATEGORIES: CategoryCardData[] = ALL_CATEGORY_CARDS.slice(6, 12);
+
+/**
+ * Intelligent Location-Aware Category Ranking
+ * Prioritizes categories based on real local shops, availability and distance.
+ * Gracefully preserves reference default order if location data is not available.
+ */
+export function getLocationRelevantCategories(
+  baseCategories: CategoryCardData[],
+  shops?: Shop[],
+  products?: ProductItem[],
+  deliveryAddress?: string
+): CategoryCardData[] {
+  if (!shops || shops.length === 0) return baseCategories;
+
+  const scored = baseCategories.map((cat, originalIndex) => {
+    // "More Categories" always stays at the end
+    if (cat.isMore) {
+      return { cat, score: -9999, originalIndex };
+    }
+
+    const q = cat.cleanQuery.toLowerCase();
+    let score = 0;
+
+    // 1. Nearby shops matching category
+    const matchingShops = shops.filter((s) => {
+      const tag = (s.tag || "").toLowerCase();
+      const name = (s.name || "").toLowerCase();
+      if (q.includes("fruit") || q.includes("vegetable")) {
+        return tag.includes("fresh") || tag.includes("produce") || name.includes("bazaar");
+      }
+      if (q.includes("dairy") || q.includes("milk")) {
+        return tag.includes("dairy") || tag.includes("grocery") || name.includes("daily");
+      }
+      if (q.includes("atta") || q.includes("rice") || q.includes("dal") || q.includes("staples")) {
+        return tag.includes("grocery") || name.includes("kirana");
+      }
+      if (q.includes("snack") || q.includes("drink")) {
+        return tag.includes("grocery") || tag.includes("snack");
+      }
+      if (q.includes("bakery") || q.includes("bread")) {
+        return tag.includes("bakery") || tag.includes("grocery");
+      }
+      if (q.includes("personal") || q.includes("care")) {
+        return tag.includes("grocery") || tag.includes("care") || tag.includes("pharmacy");
+      }
+      if (q.includes("pharmacy") || q.includes("wellness") || q.includes("medicine")) {
+        return tag.includes("pharmacy") || tag.includes("med");
+      }
+      if (q.includes("meat") || q.includes("fish")) {
+        return tag.includes("meat") || tag.includes("non-veg");
+      }
+      return tag.includes(q) || q.includes(tag);
+    });
+
+    score += matchingShops.length * 15;
+
+    // Proximity factor
+    matchingShops.forEach((s) => {
+      const distMatch = s.dist ? parseFloat(s.dist) : NaN;
+      if (!isNaN(distMatch)) {
+        if (distMatch <= 0.4) score += 8;
+        else if (distMatch <= 0.7) score += 4;
+      }
+    });
+
+    // 2. Available products count
+    if (products && products.length > 0) {
+      const matchingProductCount = products.filter((p) => {
+        const pName = (p.name || "").toLowerCase();
+        const pCat = (p.category || "").toLowerCase();
+        return pCat.includes(q) || pName.includes(q);
+      }).length;
+      score += Math.min(matchingProductCount * 2, 25);
+    }
+
+    // 3. User location context
+    if (deliveryAddress) {
+      const addrLower = deliveryAddress.toLowerCase();
+      if (
+        (addrLower.includes("colony") || addrLower.includes("pura") || addrLower.includes("lines")) &&
+        (q.includes("fruit") || q.includes("dairy") || q.includes("atta"))
+      ) {
+        score += 5;
+      }
+    }
+
+    return { cat, score, originalIndex };
+  });
+
+  scored.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    return a.originalIndex - b.originalIndex;
+  });
+
+  return scored.map((item) => item.cat);
+}
+
 export type ShopByCategoryProps = {
   selectedCategory?: string;
   activeCategoryIndex?: number;
   items?: Category[];
+  shops?: Shop[];
+  products?: ProductItem[];
+  deliveryAddress?: string;
   onSelectCategory: (category: string | number) => void;
   onViewAll?: () => void;
 };
@@ -448,9 +551,50 @@ export function ShopByCategory({
   selectedCategory = "",
   activeCategoryIndex,
   items,
+  shops,
+  products,
+  deliveryAddress,
   onSelectCategory,
   onViewAll,
 }: ShopByCategoryProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [containerWidth, setContainerWidth] = useState(0);
+  const [activeGroupIndex, setActiveGroupIndex] = useState(0);
+
+  // ResizeObserver to calculate exact available width
+  useEffect(() => {
+    if (!containerRef.current) return;
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.contentRect.width > 0) {
+          setContainerWidth(entry.contentRect.width);
+        }
+      }
+    });
+    observer.observe(containerRef.current);
+    setContainerWidth(containerRef.current.clientWidth);
+    return () => observer.disconnect();
+  }, []);
+
+  // Compute location-relevant category order
+  const orderedCategories = useMemo(() => {
+    return getLocationRelevantCategories(
+      ALL_CATEGORY_CARDS,
+      shops,
+      products,
+      deliveryAddress
+    );
+  }, [shops, products, deliveryAddress]);
+
+  // Responsive gap
+  const gap = containerWidth < 480 ? 6 : containerWidth < 768 ? 8 : 12;
+
+  // Exact card width: exactly 6 cards fit in containerWidth
+  // Formula: (containerWidth - 5 * gap) / 6
+  // This guarantees that cards 1-6 fill 100% of the visible container, and card 7 has 0% visibility.
+  const cardWidth = containerWidth > 0 ? (containerWidth - 5 * gap) / 6 : undefined;
+
   const activeLabel =
     selectedCategory ||
     (activeCategoryIndex !== undefined && items && items[activeCategoryIndex]
@@ -477,6 +621,25 @@ export function ShopByCategory({
     onSelectCategory(cat.cleanQuery);
   };
 
+  const handleScroll = useCallback(() => {
+    if (!scrollContainerRef.current) return;
+    const { scrollLeft, scrollWidth, clientWidth } = scrollContainerRef.current;
+    const maxScroll = scrollWidth - clientWidth;
+    if (maxScroll > 0) {
+      const progress = Math.min(1, Math.max(0, scrollLeft / maxScroll));
+      const group = Math.min(3, Math.floor(progress * 4 + 0.15));
+      setActiveGroupIndex(group);
+    }
+  }, []);
+
+  const scrollToGroup = (groupIdx: number) => {
+    if (!scrollContainerRef.current) return;
+    const { scrollWidth, clientWidth } = scrollContainerRef.current;
+    const maxScroll = scrollWidth - clientWidth;
+    const targetScroll = (groupIdx / 3) * maxScroll;
+    scrollContainerRef.current.scrollTo({ left: targetScroll, behavior: "smooth" });
+  };
+
   const renderCard = (cat: CategoryCardData) => {
     const isSelected =
       Boolean(cleanSelected) &&
@@ -493,11 +656,11 @@ export function ShopByCategory({
             handleCardClick(cat);
           }
         }}
-        className={`relative flex flex-col items-center justify-between p-1.5 sm:p-2 md:py-3 md:px-2 rounded-xl sm:rounded-2xl border transition-all cursor-pointer group hover-lift text-center w-[70px] min-w-[68px] sm:w-[80px] md:w-auto h-[98px] sm:h-[106px] md:h-auto md:min-h-[132px] lg:min-h-[144px] flex-shrink-0 shadow-2xs ${
+        className={`relative flex flex-col items-center justify-between p-1.5 sm:p-2.5 md:p-3 rounded-xl sm:rounded-2xl border transition-all cursor-pointer group hover-lift text-center w-full h-[115px] sm:h-[135px] md:h-[155px] lg:h-[165px] flex-shrink-0 shadow-2xs ${
           cat.bgColor
         } ${cat.borderColor} ${cat.hoverBg} ${
           isSelected
-            ? "ring-2 ring-[#6C2BD9] shadow-sm shadow-[#6C2BD9]/25 !border-[#6C2BD9] scale-[1.03]"
+            ? "ring-2 ring-[#6C2BD9] shadow-sm shadow-[#6C2BD9]/25 !border-[#6C2BD9] scale-[1.02]"
             : "hover:border-[#6C2BD9]/40 hover:shadow-xs"
         }`}
       >
@@ -506,7 +669,7 @@ export function ShopByCategory({
           <span
             className={`absolute ${
               cat.badge === "Fresh"
-                ? "top-1 right-1 sm:top-1.5 sm:right-1.5 bg-[#10B981]"
+                ? "top-1 left-1 sm:top-1.5 sm:left-1.5 bg-[#10B981]"
                 : "top-1 left-1 sm:top-1.5 sm:left-1.5 bg-[#EF4444]"
             } text-white text-[6.5px] sm:text-[7.5px] md:text-[8.5px] font-extrabold px-1.5 py-0.2 md:px-2 md:py-0.5 rounded-full shadow-2xs z-10 leading-tight tracking-wide`}
           >
@@ -514,10 +677,10 @@ export function ShopByCategory({
           </span>
         )}
 
-        {/* Product / Category Image - Compact, proportional, and crisp */}
-        <div className="w-11 h-11 sm:w-12 sm:h-12 md:w-16 md:h-16 lg:w-18 lg:h-18 flex items-center justify-center my-0.5 sm:my-1 flex-shrink-0">
+        {/* Product / Category Image - Proportional, and crisp */}
+        <div className="w-full flex-1 flex items-center justify-center my-0.5 sm:my-1 min-h-[50px] sm:min-h-[70px] md:min-h-[90px] overflow-hidden">
           {cat.isMore ? (
-            <div className="w-8 h-8 sm:w-9 sm:h-9 md:w-12 md:h-12 lg:w-14 lg:h-14 rounded-lg md:rounded-xl bg-[#E9DFFF]/80 flex items-center justify-center shadow-2xs">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 md:w-14 md:h-14 rounded-xl bg-[#E9DFFF]/80 flex items-center justify-center shadow-2xs">
               <div className="grid grid-cols-2 gap-1 md:gap-1.5">
                 <div className="w-2 h-2 md:w-2.5 md:h-2.5 rounded-full bg-[#6C2BD9]" />
                 <div className="w-2 h-2 md:w-2.5 md:h-2.5 rounded-full bg-[#6C2BD9]" />
@@ -529,16 +692,16 @@ export function ShopByCategory({
             <img
               src={cat.image}
               alt={cat.name.replace(/\n/g, " ")}
-              className="w-full h-full object-contain mix-blend-multiply group-hover:scale-108 transition-transform duration-200"
+              className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-108 transition-transform duration-200"
               style={{ mixBlendMode: "multiply" }}
               loading="lazy"
             />
           )}
         </div>
 
-        {/* 2-line Category Name - perfectly fitted typography */}
+        {/* Category Name - Reference Typography */}
         <div
-          className={`text-[8.5px] sm:text-[9.5px] md:text-[11px] lg:text-[12px] leading-[1.15] sm:leading-[1.2] font-bold md:font-extrabold text-center whitespace-pre-line min-h-[22px] sm:min-h-[24px] md:min-h-[28px] flex items-center justify-center w-full px-0.5 tracking-tight ${
+          className={`text-[8.5px] sm:text-[9.5px] md:text-[11px] lg:text-[12px] leading-[1.15] sm:leading-[1.2] font-bold md:font-extrabold text-center whitespace-pre-line flex items-center justify-center w-full px-0.5 tracking-tight ${
             isSelected ? "text-[#6C2BD9] font-black" : "text-[#171329]"
           }`}
         >
@@ -549,7 +712,7 @@ export function ShopByCategory({
   };
 
   return (
-    <section id="categories" className="animate-slide-up stagger-2">
+    <section id="categories" ref={containerRef} className="animate-slide-up stagger-2 w-full">
       {/* SECTION HEADER */}
       <div className="flex items-center justify-between mb-2.5 sm:mb-3 flex-wrap gap-2">
         <div className="flex items-center gap-2">
@@ -576,18 +739,54 @@ export function ShopByCategory({
         </button>
       </div>
 
-      {/* 2-ROW HORIZONTAL SCROLL / RESPONSIVE GRID (6-6 LAYOUT ON DESKTOP) */}
-      <div className="overflow-x-auto md:overflow-visible pt-0.5 pb-1.5 -mx-1 px-1" style={{ scrollbarWidth: "none" }}>
-        <div className="flex flex-col gap-1.5 sm:gap-2 w-max md:w-full md:grid md:grid-cols-6 md:gap-2.5 lg:gap-3.5">
-          {/* Row 1 */}
-          <div className="flex gap-1.5 sm:gap-2 md:contents">
-            {ROW_1_CATEGORIES.map(renderCard)}
-          </div>
-          {/* Row 2 */}
-          <div className="flex gap-1.5 sm:gap-2 md:contents">
-            {ROW_2_CATEGORIES.map(renderCard)}
-          </div>
+      {/* ─── SINGLE ROW HORIZONTAL SCROLL (EXACTLY 6 CARDS IN VIEWPORT, 0% VISIBILITY OF 7TH CARD) ─── */}
+      <div
+        ref={scrollContainerRef}
+        onScroll={handleScroll}
+        className="category-scroll-container w-full overflow-x-auto overflow-y-hidden pt-1 pb-1 scroll-smooth select-none"
+        style={{
+          scrollbarWidth: "none",
+          msOverflowStyle: "none",
+        }}
+      >
+        <div
+          className="flex items-stretch flex-nowrap"
+          style={{
+            gap: `${gap}px`,
+            width: "max-content",
+          }}
+        >
+          {orderedCategories.map((cat, idx) => (
+            <div
+              key={`${cat.name}-${idx}`}
+              className="flex-shrink-0 flex flex-col"
+              style={{
+                width: cardWidth ? `${cardWidth}px` : "calc((100% - 5 * 8px) / 6)",
+                minWidth: cardWidth ? `${cardWidth}px` : "calc((100% - 5 * 8px) / 6)",
+                maxWidth: cardWidth ? `${cardWidth}px` : "calc((100% - 5 * 8px) / 6)",
+              }}
+            >
+              {renderCard(cat)}
+            </div>
+          ))}
         </div>
+      </div>
+
+      {/* ─── PAGINATION INDICATOR (● ○ ○ ○ with purple active pill, matching Reference Image 1) ─── */}
+      <div className="flex items-center justify-center gap-1.5 sm:gap-2 pt-2.5 sm:pt-3 pb-0.5">
+        {[0, 1, 2, 3].map((idx) => (
+          <button
+            key={idx}
+            type="button"
+            onClick={() => scrollToGroup(idx)}
+            aria-label={`Go to category slide group ${idx + 1}`}
+            className={`transition-all duration-300 cursor-pointer ${
+              activeGroupIndex === idx
+                ? "w-6 sm:w-8 h-1 sm:h-1.5 rounded-full bg-[#6C2BD9]"
+                : "w-1.5 sm:w-2 h-1 sm:h-1.5 rounded-full bg-[#CBD5E1] hover:bg-[#94A3B8]"
+            }`}
+          />
+        ))}
       </div>
     </section>
   );

@@ -18,6 +18,8 @@ export const CATEGORIES: CategoryItem[] = [
 
 export const SHOPS: Shop[] = [
   {
+    id: 1,
+    slug: "ramesh-kirana-store",
     name: "Ramesh Kirana Store",
     tag: "Grocery",
     dist: "0.3 km · Civil Lines",
@@ -27,6 +29,8 @@ export const SHOPS: Shop[] = [
     img: "/images/1655522060985-6769176edff7.jpg",
   },
   {
+    id: 2,
+    slug: "fresh-bazaar",
     name: "Fresh Bazaar",
     tag: "Fresh Produce",
     dist: "0.4 km · Civil Lines",
@@ -36,6 +40,8 @@ export const SHOPS: Shop[] = [
     img: "/images/1542838132-92c53300491e.jpg",
   },
   {
+    id: 3,
+    slug: "daily-needs-store",
     name: "Daily Needs Store",
     tag: "Grocery",
     dist: "0.5 km · Civil Lines",
@@ -45,6 +51,8 @@ export const SHOPS: Shop[] = [
     img: "/images/1698466632366-09fa1d925de6.jpg",
   },
   {
+    id: 4,
+    slug: "medplus-pharmacy",
     name: "MedPlus Pharmacy",
     tag: "Pharmacy",
     dist: "0.7 km · Civil Lines",
@@ -54,6 +62,8 @@ export const SHOPS: Shop[] = [
     img: "/images/1642055514517-7b52288890ec.jpg",
   },
   {
+    id: 5,
+    slug: "gadget-hub",
     name: "Gadget Hub",
     tag: "Electronics",
     dist: "1.0 km · Civil Lines",
@@ -63,6 +73,27 @@ export const SHOPS: Shop[] = [
     img: "/images/1606824722920-4c652a70f348.jpg",
   },
 ];
+
+export function slugifyShop(name: string): string {
+  return (name || "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/[\s_-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+export function findShopByIdOrSlug(idOrSlug: string, shops: Shop[]): Shop | undefined {
+  if (!idOrSlug) return undefined;
+  const decoded = decodeURIComponent(idOrSlug).trim().toLowerCase();
+  return (
+    shops.find((s) => s.id !== undefined && s.id.toString() === decoded) ||
+    shops.find((s) => s.slug && s.slug.toLowerCase() === decoded) ||
+    shops.find((s) => slugifyShop(s.name) === decoded) ||
+    shops.find((s) => s.name.toLowerCase() === decoded) ||
+    shops.find((s) => s.name.toLowerCase().includes(decoded) || decoded.includes(s.name.toLowerCase()))
+  );
+}
 
 export const DEALS_DATA: DealItem[] = [
   {

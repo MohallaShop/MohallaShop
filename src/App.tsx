@@ -1,5 +1,13 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { CATEGORIES, SHOPS, DEALS_DATA, ALL_SEARCH_PRODUCTS, matchesCategory as matchesCategoryData } from "@/data/mockData";
+import {
+  CATEGORIES,
+  SHOPS,
+  DEALS_DATA,
+  ALL_SEARCH_PRODUCTS,
+  matchesCategory as matchesCategoryData,
+  findShopByIdOrSlug,
+  slugifyShop,
+} from "@/data/mockData";
 import logoImg from "@/imports/mohallashop.jpg";
 import heroGraphicImg from "@/imports/hero-banner.jpg";
 import mohallaBgImg from "@/imports/mohalla_bg.jpg";
@@ -12,6 +20,7 @@ import AccountPages from "@/components/AccountPages";
 import AllShopsPage from "@/components/AllShopsPage";
 import Deals from "./components/Deals";
 import HomeShowcases from "./components/HomeShowcases";
+import HomeHeroCarousel from "./components/HomeHeroCarousel";
 import ShopPage from "./components/ShopPage";
 import LocationModal from "./components/LocationModal";
 import DeliveryStatusBanner from "./components/DeliveryStatusBanner";
@@ -32,6 +41,7 @@ import OrderDetailsPage from "./components/OrderDetailsPage";
 import ComboOffersPage from "./components/ComboOffersPage";
 import CategoriesPage from "./components/CategoriesPage";
 import ProductListingPage from "./components/ProductListingPage";
+import CategoryProductsSection from "./components/CategoryProductsSection";
 import Footer from "./components/Footer";
 import PolicyModal, { type PolicyTab } from "./components/PolicyModal";
 import PartnerPortalModal from "./components/PartnerPortalModal";
@@ -312,7 +322,7 @@ function Sidebar({
 }) {
   return (
     <>
-      {/* Backdrop — show on mobile when expanded */}
+      {/* Backdrop - show on mobile when expanded */}
       {expanded && isMobile && (
         <div className="fixed inset-0 z-20 bg-black/20" onClick={onToggle} />
       )}
@@ -328,7 +338,7 @@ function Sidebar({
         }
         className="fixed top-16 left-0 h-[calc(100%-4rem)] bg-white border-r border-[#E4E0F5] z-30 flex flex-col transition-all duration-300 overflow-hidden"
       >
-        {/* Hamburger toggle row — fixed at top, no logo here */}
+        {/* Hamburger toggle row - fixed at top, no logo here */}
         <div className="h-16 flex items-center border-b border-[#E4E0F5] flex-shrink-0">
           <button
             onClick={onToggle}
@@ -705,34 +715,33 @@ function Header({
 // ─── Home Page Components ─────────────────────────────────────────────────────
 function LegacyHeroBanner() {
   return (
-    <div className="relative bg-gradient-to-br from-[#FFF3EC] via-white to-[#EEF0FF] rounded-2xl overflow-hidden border border-[#E4E0F5] shadow-sm animate-slide-up">
+    <div className="relative bg-white rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-sm animate-slide-up">
       <div className="flex flex-row items-stretch min-h-[220px] md:min-h-[220px]">
-        {/* Left — text */}
+        {/* Left: text */}
         <div className="flex-1 min-w-0 px-3 sm:px-7 py-4 sm:py-7 z-10 flex flex-col justify-center">
           <h1 className="font-sans text-[1.05rem] sm:text-2xl md:text-[1.85rem] font-black text-[#1A1A2E] leading-tight mb-2.5">
             Apne Mohalle Ki Dukan.
             <br />
-            Ab Apne <span className="text-[#5B21F5]">Mobile Per.</span>
+            Ab Apne <span className="text-[#15803D]">Mobile Par.</span>
           </h1>
-          <p className="text-[10px] sm:text-sm leading-relaxed mb-3 sm:mb-5 max-w-[260px]">
-            Order from local shops near you and get fast delivery in 15–30
-            minutes.
+          <p className="text-[10px] sm:text-sm leading-relaxed mb-3 sm:mb-5 max-w-[280px] text-slate-600">
+            Order fresh groceries, dairy, and daily essentials from your trusted neighborhood kirana shops in 15-30 minutes.
           </p>
           <div className="flex items-center gap-1.5 sm:gap-3 flex-wrap">
-            <button className="bg-[#5B21F5] text-white font-bold text-[10px] sm:text-sm px-3 sm:px-6 py-2 sm:py-2.5 rounded-full hover:bg-[#4A17D4] transition-all hover:scale-105 shadow-md shadow-[#5B21F5]/30">
+            <button className="bg-[#15803D] text-white font-bold text-[10px] sm:text-sm px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl hover:bg-[#166534] transition-all shadow-md">
               Shop Near Me
             </button>
           </div>
-          <div className="mt-3 sm:mt-4 flex items-center gap-1.5 text-[9px] sm:text-xs text-[#7C6FA0]">
-            <CartIcon className="w-4 h-4 flex-shrink-0" />
-            Supporting 500+ local shops
+          <div className="mt-3 sm:mt-4 flex items-center gap-1.5 text-[9px] sm:text-xs text-slate-500">
+            <CartIcon className="w-4 h-4 flex-shrink-0 text-[#15803D]" />
+            Direct from verified local stores
           </div>
         </div>
 
-        {/* Right — animated delivery illustration */}
+        {/* Right: delivery illustration */}
         <div className="relative z-10 flex min-w-0 flex-shrink-0 w-[48%] md:w-[420px] h-[220px] md:h-auto self-stretch items-end overflow-hidden">
-          {/* Background layer — static */}
-          <div className="absolute inset-0 z-0 bg-gradient-to-bl from-[#E8EDFF] via-[#F8F2FF]/70 to-transparent rounded-r-2xl" />
+          {/* Background layer: static */}
+          <div className="absolute inset-0 z-0 bg-slate-50 rounded-r-2xl" />
           {/* Clouds */}
           <div
             className="absolute top-5 right-10 w-14 h-4 bg-white/75 rounded-full"
@@ -773,10 +782,10 @@ function LegacyHeroBanner() {
             <rect x="11" y="31" width="5" height="13" rx="2" fill="#A3A3A3" />
           </svg>
           {/* Background buildings */}
-          <div className="absolute bottom-9 right-3 w-9 h-14 rounded-t bg-[#C4B5FD]/55" />
-          <div className="absolute bottom-9 right-14 w-6 h-11 rounded-t bg-[#A78BFA]/45" />
+          <div className="absolute bottom-9 right-3 w-9 h-14 rounded-t bg-slate-200" />
+          <div className="absolute bottom-9 right-14 w-6 h-11 rounded-t bg-slate-300" />
 
-          {/* ── LAYER 1: Phone — floats independently, always looping ── */}
+          {/* LAYER 1: Phone - floats independently, always looping */}
           <div
             className="absolute right-[4px] top-[18px] w-[60px] h-[112px] md:right-[18px] md:top-[10px] md:w-[110px] md:h-[178px]"
             style={{
@@ -945,49 +954,47 @@ function LegacyHeroBanner() {
             </div>
           </div>
 
-          {/* 15–30 min badge — floats independently */}
+          {/* 15-30 min badge - floats independently */}
           <div
-            className="absolute top-4 left-1 md:top-6 bg-white rounded-2xl shadow-xl border border-[#E4E0F5] px-1.5 py-1 md:px-3 md:py-2 flex items-center gap-1.5 md:gap-2"
+            className="absolute top-4 left-1 md:top-6 bg-white rounded-2xl shadow-xl border border-[#E2E8F0] px-1.5 py-1 md:px-3 md:py-2 flex items-center gap-1.5 md:gap-2"
             style={{ animationDelay: "0.9s", zIndex: 5 }}
           >
-            <div className="w-7 h-7 rounded-full bg-[#FFF3E0] flex items-center justify-center text-base">
-              ⚡
+            <div className="w-7 h-7 rounded-xl bg-emerald-50 flex items-center justify-center text-[#15803D]">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-4 h-4">
+                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </div>
             <div>
-              <div className="font-display font-black text-[#5B21F5] text-sm md:text-base leading-none">
-                15–30
+              <div className="font-display font-black text-[#15803D] text-sm md:text-base leading-none">
+                15-30
               </div>
-              <div className="text-[9px] text-[#7C6FA0] font-semibold tracking-wide">
+              <div className="text-[9px] text-slate-500 font-semibold tracking-wide">
                 min delivery
               </div>
             </div>
           </div>
 
           <div className="absolute inset-0 z-[3] pointer-events-none">
-            <div className="absolute right-[18%] top-3 w-14 h-28 md:w-20 md:h-40 rounded-[16px] md:rounded-[22px] border-[3px] border-[#5B21F5]/30 bg-white shadow-xl shadow-[#5B21F5]/20 rotate-[-5deg] overflow-hidden">
-              <div className="h-3 md:h-4 bg-[#5B21F5]" />
-              <div className="relative h-full bg-[#EEF2FF]">
-                <div className="absolute inset-0 opacity-40 bg-[linear-gradient(135deg,transparent_45%,#818CF8_46%,transparent_48%),linear-gradient(45deg,transparent_58%,#818CF8_59%,transparent_61%)]" />
-                <div className="absolute top-[38%] left-[42%] text-sm md:text-xl">
-                  📍
+            <div className="absolute right-[18%] top-3 w-14 h-28 md:w-20 md:h-40 rounded-[16px] md:rounded-[22px] border-[2px] border-emerald-500/30 bg-white shadow-xl rotate-[-5deg] overflow-hidden">
+              <div className="h-3 md:h-4 bg-[#15803D]" />
+              <div className="relative h-full bg-slate-50">
+                <div className="absolute top-[38%] left-[42%] text-[#15803D]">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-5 h-5">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
                 </div>
-                <div className="absolute bottom-2 left-2 right-2 h-1 rounded-full bg-[#C7D2FE]" />
+                <div className="absolute bottom-2 left-2 right-2 h-1 rounded-full bg-slate-200" />
               </div>
-            </div>
-            <div className="absolute bottom-1 left-[18%] text-[4.5rem] md:text-[7rem] leading-none drop-shadow-xl">
-              🛵
-            </div>
-            <div className="absolute bottom-14 left-[30%] text-2xl md:text-4xl leading-none">
-              🧑‍🚀
             </div>
           </div>
 
-          {/* ── LAYER 2: Rider entrance wrapper — translates from right, runs once ── */}
+          {/* LAYER 2: Rider entrance wrapper - translates from right, runs once */}
           <div
             className="hidden absolute bottom-4 left-0 right-0 flex justify-center items-end"
             style={{ zIndex: 4 }}
           >
-            {/* ── LAYER 3: Idle bounce — loops continuously after arrival ── */}
+            {/* LAYER 3: Idle bounce - loops continuously after arrival */}
             <div className="animate-bike-idle select-none">
               <svg
                 viewBox="0 0 220 162"
@@ -1378,12 +1385,12 @@ function HeroBanner() {
           <h1 className="hero-main-heading">
             <span className="block mb-1 sm:mb-1.5 whitespace-nowrap">Apne Mohalle Ki Dukan.</span>
             <span className="block whitespace-nowrap">
-              Ab Apne <span className="hero-brand-highlight">Mobile Per.</span>
+              Ab Apne <span className="hero-brand-highlight">Mobile Par.</span>
             </span>
           </h1>
 
           <p className="hero-subtext-para">
-            Order from local shops near you and get fast delivery in 15–30 minutes.
+            Order fresh groceries, dairy, and daily essentials from your trusted neighborhood kirana shops delivered right to your doorstep.
           </p>
 
           <div className="hero-actions-row">
@@ -1411,21 +1418,35 @@ function HeroBanner() {
 
           <div className="hero-features-flow flex items-center gap-1 sm:gap-1.5 pt-0.5 sm:pt-1 flex-wrap">
             <div className="hero-feature-item">
-              <span className="hero-feature-icon">🏪</span>
-              <span>500+ Local Shops</span>
+              <span className="hero-feature-icon text-[#15803D]">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                  <polyline points="9 22 9 12 15 12 15 22" />
+                </svg>
+              </span>
+              <span>Verified Local Shops</span>
             </div>
             <div className="hero-feature-item">
-              <span className="hero-feature-icon">⚡</span>
-              <span>15–30 Min Delivery</span>
+              <span className="hero-feature-icon text-[#2563EB]">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3.5 h-3.5">
+                  <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+              <span>15-30 Min Delivery</span>
             </div>
             <div className="hero-feature-item">
-              <span className="hero-feature-icon">🌿</span>
+              <span className="hero-feature-icon text-[#059669]">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5">
+                  <path d="M12 2a10 10 0 0 1 10 10c0 5.523-4.477 10-10 10S2 17.523 2 12c0-2.5 1-4.8 2.6-6.6L12 2z" />
+                  <path d="M12 2v20" />
+                </svg>
+              </span>
               <span>Fresh & Local</span>
             </div>
           </div>
         </div>
 
-        {/* Right Side: Animated Delivery Boy on Scooter + Floating Smartphone + Scenic Neighborhood */}
+        {/* Right Side: Delivery Boy on Scooter + Floating Smartphone + Scenic Neighborhood */}
         <div className="hero-visual-col">
           {/* Scenic Background with Soft Neighborhood Landscape */}
           <img
@@ -1444,7 +1465,7 @@ function HeroBanner() {
             />
           </div>
 
-          {/* Animated Delivery Boy Riding Purple Scooter (Page Load Entrance -> Smooth Engine Idle) */}
+          {/* Delivery Boy on Scooter */}
           <div
             className={`hero-rider-wrap ${riderEntered ? "hero-scooter-idle" : "hero-rider-enter"
               }`}
@@ -1457,11 +1478,15 @@ function HeroBanner() {
             />
           </div>
 
-          {/* Floating 15–30 Min Fast Delivery Badge */}
+          {/* Floating 15-30 Min Fast Delivery Badge */}
           <div className="hero-delivery-badge hero-badge-float">
-            <div className="hero-badge-bolt">⚡</div>
+            <div className="hero-badge-bolt text-[#15803D]">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3.5 h-3.5">
+                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
             <div>
-              <div className="hero-badge-text-primary">15–30 min</div>
+              <div className="hero-badge-text-primary">15-30 min</div>
               <div className="hero-badge-text-sub">delivery</div>
             </div>
           </div>
@@ -2050,8 +2075,11 @@ function LoginPage({
             </div>
           </div>
 
-          <p className="text-center text-[11px] sm:text-xs text-[#7C6FA0] mt-6 px-4">
-            By logging in you agree to our Terms of Service and Privacy Policy
+          <p className="text-center text-[11px] sm:text-xs text-[#5B4F7A] mt-6 px-4">
+            By logging in you agree to our{" "}
+            <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('mohallamart-open-policy', { detail: 'terms' }))} className="text-[#5B21F5] underline hover:text-[#4A17D4] font-semibold">Terms of Service</button>
+            {" "}and{" "}
+            <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('mohallamart-open-policy', { detail: 'privacy' }))} className="text-[#5B21F5] underline hover:text-[#4A17D4] font-semibold">Privacy Policy</button>
           </p>
         </div>
       </div>
@@ -2541,8 +2569,17 @@ function RegisterPage({
                 </form>
               )}
 
-              <div className="mt-5 text-center">
-                <span className="text-xs text-[#7C6FA0]">
+              <p className="text-center text-[11px] sm:text-xs text-[#5B4F7A] mt-4 px-2">
+                By registering, you agree to our{" "}
+                <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('mohallamart-open-policy', { detail: 'terms' }))} className="text-[#5B21F5] underline hover:text-[#4A17D4] font-semibold">Terms of Service</button>
+                ,{" "}
+                <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('mohallamart-open-policy', { detail: 'privacy' }))} className="text-[#5B21F5] underline hover:text-[#4A17D4] font-semibold">Privacy Policy</button>
+                {" "}and{" "}
+                <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('mohallamart-open-policy', { detail: 'cookie' }))} className="text-[#5B21F5] underline hover:text-[#4A17D4] font-semibold">Cookie Policy</button>.
+              </p>
+
+              <div className="mt-3 text-center">
+                <span className="text-xs text-[#5B4F7A]">
                   Already have an account?{" "}
                 </span>
                 <button
@@ -2564,16 +2601,79 @@ function RegisterPage({
 
 
 
+// ─── Cookie Consent Banner ───────────────────────────────────────────────────
+const COOKIE_CONSENT_KEY = "mohallamart_cookie_consent";
+
+function CookieConsentBanner({ onOpenPolicy }: { onOpenPolicy: (tab: PolicyTab) => void }) {
+  const [visible, setVisible] = useState(() => {
+    try {
+      return !localStorage.getItem(COOKIE_CONSENT_KEY);
+    } catch {
+      return true;
+    }
+  });
+
+  const handleAccept = () => {
+    try { localStorage.setItem(COOKIE_CONSENT_KEY, "accepted"); } catch { }
+    setVisible(false);
+  };
+
+  const handleDecline = () => {
+    try { localStorage.setItem(COOKIE_CONSENT_KEY, "declined"); } catch { }
+    setVisible(false);
+  };
+
+  if (!visible) return null;
+
+  return (
+    <div className="cookie-consent-banner" role="dialog" aria-label="Cookie consent" aria-describedby="cookie-consent-text">
+      <div className="max-w-3xl mx-auto bg-[#1A1A2E] border border-[#3E3A68] rounded-2xl shadow-2xl px-5 py-4 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
+        <div className="flex-1" id="cookie-consent-text">
+          <p className="text-xs sm:text-sm text-white font-semibold mb-1 flex items-center gap-1.5">
+            <span>🍪</span> We value your privacy
+          </p>
+          <p className="text-[11px] sm:text-xs text-[#A198BD] leading-relaxed">
+            MohallaMart uses browser storage (not tracking cookies) for essential functions like keeping you logged in and saving your cart. No third-party analytics or advertising trackers are used.{" "}
+            <button
+              type="button"
+              onClick={() => onOpenPolicy("cookie")}
+              className="text-[#A78BFA] underline hover:text-white transition-colors"
+            >
+              Read our Cookie Policy
+            </button>
+          </p>
+        </div>
+        <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={handleDecline}
+            className="flex-1 sm:flex-none px-4 py-2 text-xs font-bold text-[#A198BD] hover:text-white border border-[#3E3A68] rounded-xl transition-colors cursor-pointer"
+          >
+            Decline
+          </button>
+          <button
+            type="button"
+            onClick={handleAccept}
+            className="flex-1 sm:flex-none px-5 py-2 text-xs font-bold text-white bg-[#5B21F5] hover:bg-[#4A17D4] rounded-xl transition-colors cursor-pointer shadow-lg shadow-[#5B21F5]/30"
+          >
+            Accept
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─── App ──────────────────────────────────────────────────────────────────────
 export default function App() {
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
   const [sellerInitialMode, setSellerInitialMode] = useState<"intro" | "registration" | "dashboard" | "status" | "login">(() => {
     if (typeof window !== "undefined") {
       const p = window.location.pathname.toLowerCase();
-      if (p === "/seller/register" || p.startsWith("/seller/register")) return "registration";
-      if (p === "/seller/status" || p.startsWith("/seller/status")) return "status";
-      if (p === "/seller/dashboard" || p.startsWith("/seller/dashboard")) return "dashboard";
-      if (p === "/seller/login" || p.startsWith("/seller/login")) return "login";
+      if (p === "/seller/register" || p === "/register" || p.startsWith("/seller/register") || p.startsWith("/register")) return "registration";
+      if (p === "/seller/status" || p === "/status" || p.startsWith("/seller/status") || p.startsWith("/status")) return "status";
+      if (p === "/seller/dashboard" || p === "/dashboard" || p.startsWith("/seller/dashboard") || p.startsWith("/dashboard")) return "dashboard";
+      if (p === "/seller/login" || p === "/login" || p.startsWith("/seller/login") || p.startsWith("/login")) return "login";
     }
     return "intro";
   });
@@ -2581,7 +2681,23 @@ export default function App() {
   // Default view: checks direct path (e.g. /seller) or falls back to 'home'
   const [view, setView] = useState<View>(() => {
     if (typeof window !== "undefined") {
+      const h = window.location.hostname.toLowerCase();
       const p = window.location.pathname.toLowerCase();
+
+      // If accessing via partner subdomain (e.g. partner.mohallashop.in), always open seller portal
+      if (h === "partner.mohallashop.in" || h.startsWith("partner.")) {
+        return "seller";
+      }
+
+      // If accessing mohallashop.in/seller on production domain, redirect to partner.mohallashop.in
+      if (h === "mohallashop.in" || h === "www.mohallashop.in") {
+        if (p === "/seller" || p.startsWith("/seller/") || p === "/become-a-seller" || p.startsWith("/become-a-seller/") || p === "/seller-partner" || p.startsWith("/seller-partner/")) {
+          const sub = p.replace(/^\/(?:seller|become-a-seller|seller-partner)/, "");
+          window.location.href = `https://partner.mohallashop.in${sub || ""}`;
+          return "seller";
+        }
+      }
+
       if (p.startsWith("/admin") || window.location.hostname.startsWith("admin.")) {
         return "admin";
       }
@@ -2629,8 +2745,9 @@ export default function App() {
   const [savedAddress, setSavedAddress] = useState<Address | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategoryIndex, setSelectedCategoryIndex] = useState(0);
+  const [selectedNavCategory, setSelectedNavCategory] = useState<string>("all");
   const [activeShop, setActiveShop] = useState<Shop | null>(null);
-  const [inlineShop, setInlineShop] = useState<Shop | null>(() => SHOPS[0] || null);
+  const [inlineShop, setInlineShop] = useState<Shop | null>(null);
   const [completedOrderId, setCompletedOrderId] = useState<number | string | null>(null);
   const [completedOrderRecord, setCompletedOrderRecord] = useState<OrderRecord | null>(null);
   const [trackingOrderId, setTrackingOrderId] = useState<number | string | null>(null);
@@ -2657,6 +2774,44 @@ export default function App() {
   const [policyModalTab, setPolicyModalTab] = useState<PolicyTab>("terms");
   const [partnerPortalOpen, setPartnerPortalOpen] = useState(false);
   const [partnerPortalType, setPartnerPortalType] = useState<"merchant" | "delivery">("merchant");
+
+  // Listen for policy modal open events from login/register forms
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const tab = (e as CustomEvent).detail as PolicyTab;
+      if (tab) {
+        setPolicyModalTab(tab);
+        setPolicyModalOpen(true);
+      }
+    };
+    window.addEventListener("mohallamart-open-policy", handler);
+    return () => window.removeEventListener("mohallamart-open-policy", handler);
+  }, []);
+
+  // Dedicated URL path and hash detection for Privacy Policy and Terms and Conditions pages
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const checkPolicyRoutes = () => {
+      const path = window.location.pathname.toLowerCase();
+      const hash = window.location.hash.toLowerCase();
+      if (path.includes("privacy") || hash.includes("privacy")) {
+        setPolicyModalTab("privacy");
+        setPolicyModalOpen(true);
+      } else if (path.includes("terms") || hash.includes("terms")) {
+        setPolicyModalTab("terms");
+        setPolicyModalOpen(true);
+      } else if (path.includes("cookie") || hash.includes("cookie")) {
+        setPolicyModalTab("cookie");
+        setPolicyModalOpen(true);
+      } else if (path.includes("refund") || path.includes("cancellation") || hash.includes("refund") || hash.includes("cancellation")) {
+        setPolicyModalTab("cancellation");
+        setPolicyModalOpen(true);
+      }
+    };
+    checkPolicyRoutes();
+    window.addEventListener("hashchange", checkPolicyRoutes);
+    return () => window.removeEventListener("hashchange", checkPolicyRoutes);
+  }, []);
 
   const [cartItems, setCartItems] = useState<CartItem[]>(() => {
     try {
@@ -2742,7 +2897,7 @@ export default function App() {
         setIsLocating(true);
       }
       try {
-        const detailed = await getDetailedLocationFromCoords(lat, lon);
+        const detailed = await getDetailedLocationFromCoords(lat, lon, accuracy);
         if (detailed && detailed.title && !isRawCoordinate(detailed.title)) {
           setDeliveryAddress(detailed.title);
           try {
@@ -2758,7 +2913,7 @@ export default function App() {
         }
       } catch {
         try {
-          const fallback = await reverseGeocodeToEnglish(lat, lon);
+          const fallback = await reverseGeocodeToEnglish(lat, lon, accuracy);
           if (fallback && !isRawCoordinate(fallback)) {
             setDeliveryAddress(fallback);
             try {
@@ -2991,19 +3146,6 @@ export default function App() {
     [],
   );
 
-  const goToShop = useCallback(
-    (shop: Shop) => {
-      setActiveShop(shop);
-      setView("shop");
-      window.scrollTo(0, 0);
-    },
-    [],
-  );
-
-  const selectInlineShop = useCallback((shop: Shop) => {
-    setInlineShop((prev) => (prev?.name === shop.name ? null : shop));
-  }, []);
-
   const navigateTo = useCallback(
     (
       newView: View,
@@ -3016,14 +3158,60 @@ export default function App() {
         paymentMethod?: PaymentMethod;
         path?: string;
         sellerMode?: "intro" | "registration" | "dashboard" | "status" | "login";
+        shopId?: number | string;
+        shop?: Shop;
       },
     ) => {
+      // Cross-domain redirection: mohallashop.in -> partner.mohallashop.in
+      if (typeof window !== "undefined") {
+        const h = (window.location.hostname || "").toLowerCase();
+        const isMainDomain = h === "mohallashop.in" || h === "www.mohallashop.in";
+        const isPartnerDomain = h === "partner.mohallashop.in" || h.startsWith("partner.");
+
+        // If user clicks seller link on main website, send directly to partner.mohallashop.in
+        if (isMainDomain && (newView === "seller" || newView === "become-a-seller")) {
+          let targetSub = "";
+          if (options?.sellerMode === "registration") targetSub = "/register";
+          else if (options?.sellerMode === "status") targetSub = "/status";
+          else if (options?.sellerMode === "dashboard") targetSub = "/dashboard";
+          else if (options?.sellerMode === "login") targetSub = "/login";
+          window.location.href = `https://partner.mohallashop.in${targetSub}`;
+          return;
+        }
+
+        // If user on partner portal navigates to customer shopping views, return to main store
+        if (isPartnerDomain && newView !== "seller" && newView !== "become-a-seller") {
+          let customerPath = "/";
+          if (newView === "cart") customerPath = "/cart";
+          else if (newView === "search") customerPath = "/search";
+          else if (newView === "account") customerPath = options?.section === "orders" ? "/orders" : "/account";
+          else if (newView === "all-shops") customerPath = "/all-shops";
+          else if (newView === "products") customerPath = "/products";
+          else if (newView === "categories") customerPath = "/categories";
+          else if (newView === "combo-offers") customerPath = "/combo-offers";
+          else if (newView === "shop") {
+            const sid = options?.shopId || options?.shop?.id || (options?.shop?.name ? slugifyShop(options.shop.name) : "1");
+            customerPath = `/shop/${sid}`;
+          }
+          window.location.href = `https://mohallashop.in${customerPath}`;
+          return;
+        }
+      }
+
       let path = options?.path;
       if (!path) {
         switch (newView) {
           case "home":
             path = "/";
             break;
+          case "shop": {
+            const sid =
+              options?.shopId ||
+              options?.shop?.id ||
+              (options?.shop?.name ? slugifyShop(options.shop.name) : "1");
+            path = `/shop/${sid}`;
+            break;
+          }
           case "cart":
             path = "/cart";
             break;
@@ -3058,12 +3246,16 @@ export default function App() {
             path = "/products";
             break;
           case "become-a-seller":
-          case "seller":
-            if (options?.sellerMode === "registration") path = "/seller/register";
-            else if (options?.sellerMode === "status") path = "/seller/status";
-            else if (options?.sellerMode === "dashboard") path = "/seller/dashboard";
-            else path = "/seller";
+          case "seller": {
+            const isPartnerDomain = typeof window !== "undefined" && ((window.location.hostname || "").toLowerCase() === "partner.mohallashop.in" || (window.location.hostname || "").toLowerCase().startsWith("partner."));
+            const base = isPartnerDomain ? "" : "/seller";
+            if (options?.sellerMode === "registration") path = `${base}/register`;
+            else if (options?.sellerMode === "status") path = `${base}/status`;
+            else if (options?.sellerMode === "dashboard") path = `${base}/dashboard`;
+            else if (options?.sellerMode === "login") path = `${base}/login`;
+            else path = isPartnerDomain ? "/" : "/seller";
             break;
+          }
           case "admin":
             path = "/admin";
             break;
@@ -3072,6 +3264,9 @@ export default function App() {
         }
       }
 
+      if (options?.shop) {
+        setActiveShop(options.shop);
+      }
       if (options?.sellerMode) {
         setSellerInitialMode(options.sellerMode);
       }
@@ -3114,9 +3309,53 @@ export default function App() {
     [completedOrderId, trackingOrderId, detailOrderId],
   );
 
+  const goToShop = useCallback(
+    (shop: Shop) => {
+      setInlineShop(null);
+      setActiveShop(shop);
+      const sid = shop.id !== undefined ? String(shop.id) : slugifyShop(shop.name);
+      navigateTo("shop", { shopId: sid, shop });
+      window.scrollTo(0, 0);
+    },
+    [navigateTo],
+  );
+
+  const selectInlineShop = useCallback(
+    (shop: Shop) => {
+      goToShop(shop);
+    },
+    [goToShop],
+  );
+
   useEffect(() => {
     const handlePopState = () => {
       const path = (window.location.pathname || "").toLowerCase();
+      const host = (window.location.hostname || "").toLowerCase();
+      const isPartnerSubdomain = host === "partner.mohallashop.in" || host.startsWith("partner.");
+      const isMainDomain = host === "mohallashop.in" || host === "www.mohallashop.in";
+
+      if (isPartnerSubdomain) {
+        if (path === "/register" || path.startsWith("/register") || path === "/seller/register" || path.startsWith("/seller/register")) {
+          setSellerInitialMode("registration");
+        } else if (path === "/status" || path.startsWith("/status") || path === "/seller/status" || path.startsWith("/seller/status")) {
+          setSellerInitialMode("status");
+        } else if (path === "/dashboard" || path.startsWith("/dashboard") || path === "/seller/dashboard" || path.startsWith("/seller/dashboard")) {
+          setSellerInitialMode("dashboard");
+        } else if (path === "/login" || path.startsWith("/login") || path === "/seller/login" || path.startsWith("/seller/login")) {
+          setSellerInitialMode("login");
+        } else {
+          setSellerInitialMode("intro");
+        }
+        setView("seller");
+        return;
+      }
+
+      if (isMainDomain && (path.startsWith("/seller") || path.startsWith("/become-a-seller") || path.startsWith("/seller-partner"))) {
+        const sub = path.replace(/^\/(?:seller|become-a-seller|seller-partner)/, "");
+        window.location.href = `https://partner.mohallashop.in${sub || ""}`;
+        return;
+      }
+
       if (path.startsWith("/admin") || window.location.hostname.startsWith("admin.")) {
         setView("admin");
       } else if (path.startsWith("/seller") || path.startsWith("/become-a-seller") || path.startsWith("/seller-partner") || window.location.hostname.startsWith("shop.")) {
@@ -3132,6 +3371,16 @@ export default function App() {
           setSellerInitialMode("intro");
         }
         setView("seller");
+      } else if (path.startsWith("/shop/")) {
+        const idOrSlug = window.location.pathname.replace(/^\/shop\//i, "");
+        const matched = findShopByIdOrSlug(idOrSlug, SHOPS);
+        if (matched) {
+          setActiveShop(matched);
+          setView("shop");
+        } else {
+          setActiveShop(null);
+          setView("shop");
+        }
       } else if (path.startsWith("/order-success/")) {
         const id = window.location.pathname.replace(/^\/order-success\//i, "");
         setCompletedOrderId(id);
@@ -3186,6 +3435,7 @@ export default function App() {
 
     const pathname = (window.location.pathname || "").toLowerCase();
     const isDirectLink =
+      pathname.startsWith("/shop/") ||
       pathname.startsWith("/admin") ||
       pathname.startsWith("/seller") ||
       pathname.startsWith("/become-a-seller") ||
@@ -3221,6 +3471,8 @@ export default function App() {
   }, []);
 
   const goHome = useCallback(() => {
+    setSelectedCategoryIndex(0);
+    setSelectedNavCategory("all");
     navigateTo("home");
   }, [navigateTo]);
 
@@ -3262,21 +3514,55 @@ export default function App() {
     [navigateTo],
   );
 
+  const handleNavCategorySelect = useCallback(
+    (catId: string) => {
+      if (catId === "more") {
+        goCategories();
+        return;
+      }
+      setSelectedNavCategory(catId);
+      const slugIndexMap: Record<string, number> = {
+        all: 0,
+        "fruits-veg": 1,
+        dairy: 2,
+        grocery: 3,
+        snacks: 4,
+        medicines: 6,
+      };
+      const targetIndex = slugIndexMap[catId] ?? 0;
+      setSelectedCategoryIndex(targetIndex);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    [goCategories],
+  );
+
   const handleCategorySelect = useCallback((category: number | string) => {
+    const slugMap: Record<number, string> = {
+      0: "all",
+      1: "fruits-veg",
+      2: "dairy",
+      3: "grocery",
+      4: "snacks",
+      6: "medicines",
+    };
     if (typeof category === "number") {
       setSelectedCategoryIndex(category);
+      setSelectedNavCategory(slugMap[category] || "all");
       return;
     }
     const cleanCat = category.toLowerCase().replace(/\n/g, " ").trim();
     if (cleanCat.includes("all")) {
       setSelectedCategoryIndex(0);
+      setSelectedNavCategory("all");
       return;
     }
     const idx = CATEGORIES.findIndex((c) => {
       const label = c.label.toLowerCase().replace(/\n/g, " ").trim();
       return label.includes(cleanCat) || cleanCat.includes(label);
     });
-    setSelectedCategoryIndex(idx !== -1 ? idx : 0);
+    const finalIdx = idx !== -1 ? idx : 0;
+    setSelectedCategoryIndex(finalIdx);
+    setSelectedNavCategory(slugMap[finalIdx] || "all");
   }, []);
 
   const goAccountPage = useCallback(
@@ -3599,7 +3885,16 @@ export default function App() {
     return (
       <SellerPortalApp
         initialMode={sellerInitialMode}
-        onBackToStore={goHome}
+        onBackToStore={() => {
+          if (typeof window !== "undefined") {
+            const h = (window.location.hostname || "").toLowerCase();
+            if (h === "partner.mohallashop.in" || h.startsWith("partner.")) {
+              window.location.href = "https://mohallashop.in";
+              return;
+            }
+          }
+          goHome();
+        }}
       />
     );
   }
@@ -3676,9 +3971,13 @@ export default function App() {
         deliveryAddress={deliveryAddress}
         deliveryTime={deliveryTime}
         addressTag={selectedDeliveryAddress?.tag || "Home"}
+        selectedCategory={selectedNavCategory}
+        onSelectCategory={handleNavCategorySelect}
+        onOpenMoreCategories={goCategories}
       />
 
       <main
+        id="main-content"
         className="transition-[margin-left] duration-300 ease-in-out pt-0 sm:pt-1 flex flex-col min-h-screen"
         style={{
           marginLeft: effectiveSidebarWidth,
@@ -3727,29 +4026,54 @@ export default function App() {
                       onShopDetail={goToShop}
                     />
                   )}
-                  <HeroBanner />
+                  <HomeHeroCarousel
+                    firstSlide={<HeroBanner />}
+                    shops={SHOPS}
+                    onShopClick={goToShop}
+                    onProductsClick={goProducts}
+                    onSelectCategory={handleCategorySelect}
+                  />
                   <HomeShopCards
                     shops={SHOPS}
-                    onShopSelect={selectInlineShop}
+                    onShopSelect={goToShop}
                     onShopDetail={goToShop}
                     onViewAllShops={goAllShops}
-                    selectedShopName={inlineShop?.name}
-                    activeCategoryLabel={CATEGORIES[selectedCategoryIndex]?.label}
-                    onResetCategory={() => setSelectedCategoryIndex(0)}
+                    selectedShopName={undefined}
+                    activeCategoryLabel={
+                      selectedNavCategory !== "all"
+                        ? CATEGORIES[selectedCategoryIndex]?.label
+                        : undefined
+                    }
+                    onResetCategory={() => {
+                      setSelectedCategoryIndex(0);
+                      setSelectedNavCategory("all");
+                    }}
                   />
-                  <HomeCategories
-                    items={CATEGORIES}
-                    activeCategoryIndex={selectedCategoryIndex}
-                    onSelectCategory={handleCategorySelect}
-                    onViewAll={goCategories}
-                  />
+                  {selectedNavCategory === "all" && (
+                    <HomeCategories
+                      items={CATEGORIES}
+                      activeCategoryIndex={selectedCategoryIndex}
+                      onSelectCategory={handleCategorySelect}
+                      onViewAll={goCategories}
+                      shops={SHOPS}
+                      products={ALL_SEARCH_PRODUCTS}
+                      deliveryAddress={deliveryAddress}
+                    />
+                  )}
                   <Deals
                     cartItems={cartItems}
                     onAdd={addToCart}
                     onRemove={removeFromCart}
-                    shopName={inlineShop?.name}
-                    categoryLabel={CATEGORIES[selectedCategoryIndex]?.label}
-                    onResetCategory={() => setSelectedCategoryIndex(0)}
+                    shopName={undefined}
+                    categoryLabel={
+                      selectedNavCategory !== "all"
+                        ? CATEGORIES[selectedCategoryIndex]?.label
+                        : undefined
+                    }
+                    onResetCategory={() => {
+                      setSelectedCategoryIndex(0);
+                      setSelectedNavCategory("all");
+                    }}
                     onViewAllDeals={() =>
                       goProducts({
                         title: "Hot Deals & Steals",
@@ -3758,11 +4082,24 @@ export default function App() {
                       })
                     }
                   />
-                  {!CATEGORIES[selectedCategoryIndex]?.label?.toLowerCase().includes("fruit") &&
-                   !CATEGORIES[selectedCategoryIndex]?.label?.toLowerCase().includes("dairy") &&
-                   !CATEGORIES[selectedCategoryIndex]?.label?.toLowerCase().includes("grocery") &&
-                   !CATEGORIES[selectedCategoryIndex]?.label?.toLowerCase().includes("snack") &&
-                   !CATEGORIES[selectedCategoryIndex]?.label?.toLowerCase().includes("pharmacy") && (
+                  {selectedNavCategory !== "all" && (
+                    <CategoryProductsSection
+                      categoryName={
+                        CATEGORIES[selectedCategoryIndex]?.label?.replace(/\n/g, " ") ||
+                        "Category"
+                      }
+                      categoryLabel={CATEGORIES[selectedCategoryIndex]?.label || ""}
+                      products={ALL_SEARCH_PRODUCTS}
+                      cartItems={cartItems}
+                      onAddToCart={addToCart}
+                      onRemoveFromCart={removeFromCart}
+                      onResetCategory={() => {
+                        setSelectedCategoryIndex(0);
+                        setSelectedNavCategory("all");
+                      }}
+                    />
+                  )}
+                  {selectedNavCategory === "all" && (
                     <HomeShowcases
                       cartItems={cartItems}
                       onAdd={addToCart}
@@ -3824,7 +4161,7 @@ export default function App() {
                   searchQuery={searchQuery}
                 />
               )}
-              {view === "shop" && activeShop && (
+              {view === "shop" && (
                 <ShopPage
                   shop={activeShop}
                   cartItems={cartItems}
@@ -4122,6 +4459,9 @@ export default function App() {
         onClose={() => setPartnerPortalOpen(false)}
         onNavigateToSellerRegistration={() => navigateTo("seller")}
       />
+
+      {/* COOKIE CONSENT BANNER */}
+      <CookieConsentBanner onOpenPolicy={(tab) => { setPolicyModalTab(tab); setPolicyModalOpen(true); }} />
     </div>
   );
 }
