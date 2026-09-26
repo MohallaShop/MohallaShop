@@ -9,7 +9,7 @@ import PaymentProcessingModal, { type PaymentStatus } from "./PaymentProcessingM
 import { getWalletData } from "@/lib/wallet";
 import type { Coupon } from "./CouponSection";
 import { calculateCouponDiscount } from "./CouponSection";
-import { buildUpiUri, MERCHANT_UPI_CONFIG, isMobileDevice } from "@/lib/upiUtils";
+import { buildUpiUri, buildUpiQrCodeUrl, MERCHANT_UPI_CONFIG, isMobileDevice } from "@/lib/upiUtils";
 
 type Props = {
   cartItems: CartItem[];
@@ -44,6 +44,7 @@ export default function PaymentPage({
   const [upiId, setUpiId] = useState("");
   const [isPaymentDetailsOpen, setIsPaymentDetailsOpen] = useState(false);
   const [isQrRevealed, setIsQrRevealed] = useState(false);
+  const [upiRefId, setUpiRefId] = useState("");
 
   // Card form state & 3D flip animation
   const [cardNumber, setCardNumber] = useState("");
@@ -466,8 +467,11 @@ export default function PaymentPage({
                   <div className="w-[320px] bg-white/95 backdrop-blur-sm rounded-2xl p-4 shadow-[0_4px_25px_-4px_rgba(0,0,0,0.06)] border border-slate-100/90 text-center space-y-2">
                     <div className="relative mx-auto w-36 h-36 bg-white p-2 rounded-xl border border-purple-200 shadow-2xs flex items-center justify-center overflow-hidden">
                       <img
-                        src="/phonepe-qr.png"
+                        src={buildUpiQrCodeUrl(total)}
                         alt="PhonePe UPI QR"
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).src = "/phonepe-qr.png";
+                        }}
                         className={`w-full h-full object-contain rounded-lg transition-all duration-500 ${
                           isQrRevealed ? "filter blur-none scale-100" : "filter blur-md scale-95 select-none"
                         }`}
@@ -743,8 +747,11 @@ export default function PaymentPage({
                       {/* PhonePe QR Code Container */}
                       <div className="relative mx-auto w-48 h-48 sm:w-56 sm:h-56 bg-white p-2.5 rounded-2xl border-2 border-purple-200/90 shadow-md flex items-center justify-center overflow-hidden group">
                         <img
-                          src="/phonepe-qr.png"
+                          src={buildUpiQrCodeUrl(total)}
                           alt="PhonePe UPI QR Code"
+                          onError={(e) => {
+                            (e.currentTarget as HTMLImageElement).src = "/phonepe-qr.png";
+                          }}
                           className={`w-full h-full object-contain rounded-lg transition-all duration-500 ${
                             isQrRevealed
                               ? "filter blur-none scale-100"
@@ -772,7 +779,7 @@ export default function PaymentPage({
                               <span>Show QR</span>
                             </button>
                             <span className="text-[8.5px] text-white font-bold drop-shadow mt-1 leading-tight">
-                              Click to reveal & pay
+                              Click to reveal & pay exact ₹{total.toLocaleString("en-IN")}
                             </span>
                           </div>
                         )}
@@ -787,6 +794,14 @@ export default function PaymentPage({
                             <span>Hide</span>
                           </button>
                         )}
+                      </div>
+
+                      {/* Exact QR Amount Badge */}
+                      <div className="flex items-center justify-center gap-1.5 pt-0.5">
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#5B21F5] bg-purple-50 px-3 py-1 rounded-full border border-purple-200 shadow-2xs">
+                          <span>🎯 Exact Payable Amount:</span>
+                          <span className="text-xs font-black">₹{total.toLocaleString("en-IN")}</span>
+                        </span>
                       </div>
 
                       {/* Payee Details & 1-Click Copy Badge */}
@@ -897,17 +912,29 @@ export default function PaymentPage({
                         )}
                       </div>
 
-                      {/* Optional UPI ID */}
-                      <div>
-                        <input
-                          id="payment-upi-id"
-                          type="text"
-                          value={upiId}
-                          onChange={(e) => setUpiId(e.target.value)}
-                          placeholder="e.g. yourname@okhdfcbank"
-                          aria-label="UPI ID"
-                          className="w-full px-2.5 py-1 bg-white border border-gray-200 focus:border-[#5B21F5] rounded-md text-[11px] text-gray-800 outline-none transition-colors"
-                        />
+                      {/* 12-Digit UPI Transaction ID / UTR Verification Input */}
+                      <div className="bg-[#FAF9FF] border border-purple-200/90 rounded-xl p-2.5 text-left space-y-1">
+                        <label className="block text-[10.5px] font-bold text-[#1A1A2E]">
+                          12-Digit UPI Ref / UTR No. (after payment):
+                        </label>
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            type="text"
+                            maxLength={12}
+                            value={upiRefId}
+                            onChange={(e) => setUpiRefId(e.target.value.replace(/\D/g, ""))}
+                            placeholder="e.g. 427182910291"
+                            className="flex-1 px-3 py-1.5 bg-white border border-[#D4CEF2] focus:border-[#5B21F5] rounded-lg text-xs font-mono font-bold text-[#1A1A2E] placeholder-gray-400 outline-none shadow-2xs"
+                          />
+                          {upiRefId.length === 12 && (
+                            <span className="text-[10px] text-emerald-600 font-extrabold bg-emerald-50 px-2 py-1 rounded-md border border-emerald-200 flex-shrink-0">
+                              ✓ 12-Digits
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[9px] text-[#7C6FA0] leading-tight">
+                          💡 After paying in PhonePe/GPay/Paytm, enter the 12-digit UTR / UPI Transaction ID from your payment receipt for instant verification.
+                        </p>
                       </div>
                     </div>
                   )}

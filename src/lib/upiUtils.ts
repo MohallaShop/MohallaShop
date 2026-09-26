@@ -43,6 +43,14 @@ export function buildUpiUri(options: {
   }
 }
 
+/**
+ * Generates dynamic QR code image URL encoded with the exact order amount
+ */
+export function buildUpiQrCodeUrl(amount: number, note?: string): string {
+  const uri = buildUpiUri({ amount, app: "any", note: note || "MohallaMart Order" });
+  return `https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=10&data=${encodeURIComponent(uri)}`;
+}
+
 export function isMobileDevice(): boolean {
   if (typeof window === "undefined") return false;
   const ua = navigator.userAgent || "";
