@@ -7,10 +7,29 @@ interface SitePasswordGateProps {
 }
 
 const STORAGE_KEY = "mohallamart_site_access";
+const REQUIRED_PASSWORD = import.meta.env.VITE_SITE_PASSWORD;
 
 export default function SitePasswordGate({ children }: SitePasswordGateProps) {
+  const isLocalhost =
+    typeof window !== "undefined" &&
+    (window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1" ||
+      window.location.hostname.endsWith(".localhost"));
+
+  const isDev = Boolean(import.meta.env.DEV || isLocalhost);
+
+  // If VITE_SITE_PASSWORD is not configured, or if running in local dev,
+  // pass through directly without flashing or blocking
+  const isGateConfigured = Boolean(
+    !isDev &&
+      REQUIRED_PASSWORD &&
+      typeof REQUIRED_PASSWORD === "string" &&
+      REQUIRED_PASSWORD.trim().length > 0
+  );
+
   // Check if session already has valid site access for the current browser session
   const [isAuthorized, setIsAuthorized] = useState<boolean>(() => {
+    if (!isGateConfigured) return true;
     try {
       return sessionStorage.getItem(STORAGE_KEY) === "granted";
     } catch {
@@ -22,8 +41,8 @@ export default function SitePasswordGate({ children }: SitePasswordGateProps) {
   const [error, setError] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
 
-  // If already authorized in this browser session, render website directly
-  if (isAuthorized) {
+  // If gate is not configured or already unlocked for this session, render website directly
+  if (!isGateConfigured || isAuthorized) {
     return <>{children}</>;
   }
 
@@ -40,6 +59,16 @@ export default function SitePasswordGate({ children }: SitePasswordGateProps) {
     setError("");
 
     try {
+      if (REQUIRED_PASSWORD && cleanPassword === REQUIRED_PASSWORD) {
+        try {
+          sessionStorage.setItem(STORAGE_KEY, "granted");
+        } catch {
+          // Fallback if sessionStorage is restricted
+        }
+        setIsAuthorized(true);
+        return;
+      }
+
       const result = await apiVerifySitePassword(cleanPassword);
 
       if (result.success) {
