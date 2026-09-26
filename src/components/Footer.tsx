@@ -99,7 +99,7 @@ export default function Footer({
               />
               <div>
                 <span className="font-display font-black text-lg sm:text-xl text-white tracking-tight leading-none block">
-                  Mohalla<span className="text-[#8B5CF6]">Mart</span>
+                  Mohalla<span className="text-[#10B981]">Mart</span>
                 </span>
                 <span className="text-[9px] sm:text-[10px] text-[#A198BD] font-semibold tracking-wide uppercase block">
                   Local Shops • Fast Delivery • Stronger Communities
@@ -114,20 +114,28 @@ export default function Footer({
           {/* Registered Office & Quick Support Info - Consolidated in One Unified Block */}
           <div className="bg-[#181830] border border-[#2C294A] px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] sm:text-[11px] text-[#A198BD] shadow-xs">
             <div className="flex items-center gap-1.5 shrink-0">
-              <span className="text-[#8B5CF6]">📍</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5 text-[#10B981]">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
               <span className="text-white font-medium">395, Singhal Basti, Nai Aabadi, Morena (M.P.)</span>
             </div>
             <span className="hidden md:inline text-[#3E3A68] select-none">•</span>
             <div className="flex items-center gap-1.5 shrink-0">
-              <span className="text-[#10B981]">📞</span>
-              <a href="tel:+916263266817" className="text-white font-medium hover:text-[#A78BFA] transition-colors">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5 text-[#10B981]">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+              </svg>
+              <a href="tel:+916263266817" className="text-white font-medium hover:text-[#34D399] transition-colors">
                 +91 6263266817
               </a>
             </div>
             <span className="hidden md:inline text-[#3E3A68] select-none">•</span>
             <div className="flex items-center gap-1.5 shrink-0">
-              <span className="text-[#F59E0B]">✉️</span>
-              <a href="mailto:Mohallashop2026@gmail.com" className="text-white font-medium hover:text-[#A78BFA] transition-colors">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5 text-[#F59E0B]">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                <polyline points="22,6 12,13 2,6" />
+              </svg>
+              <a href="mailto:Mohallashop2026@gmail.com" className="text-white font-medium hover:text-[#34D399] transition-colors">
                 Mohallashop2026@gmail.com
               </a>
             </div>
@@ -206,7 +214,7 @@ export default function Footer({
                 >
                   <span>My Cart</span>
                   {cartCount > 0 && (
-                    <span className="px-1.5 py-0.2 rounded-full bg-[#5B21F5] text-white text-[10px] font-bold">
+                    <span className="px-1.5 py-0.2 rounded-md bg-[#15803D] text-white text-[10px] font-bold">
                       {cartCount}
                     </span>
                   )}
@@ -216,9 +224,9 @@ export default function Footer({
                 <button
                   type="button"
                   onClick={onTrackActiveOrder}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left text-[#A78BFA] font-medium"
+                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left text-[#34D399] font-medium"
                 >
-                  Track Live Order 🗺️
+                  Track Live Order
                 </button>
               </div>
             </div>
@@ -331,7 +339,7 @@ export default function Footer({
                   onClick={() => onNavigate("seller")}
                   className="hover:text-white hover:underline transition-colors cursor-pointer text-left text-white font-semibold"
                 >
-                  🏪 Become a Partner (Dukan Register)
+                  Become a Partner (Dukan Register)
                 </button>
               </div>
               <div>
@@ -392,7 +400,7 @@ export default function Footer({
                   onClick={() => onOpenPartnerPortal("delivery")}
                   className="hover:text-white hover:underline transition-colors cursor-pointer text-left text-white font-semibold"
                 >
-                  🛵 Join Mohalla Delivery Fleet
+                  Join Mohalla Delivery Fleet
                 </button>
               </div>
               <div>
@@ -500,7 +508,11 @@ export default function Footer({
                       onClick={onSignOut}
                       className="text-red-400 hover:text-red-300 font-bold transition-colors cursor-pointer text-left flex items-center gap-1.5"
                     >
-                      <span>🚪</span>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                      </svg>
                       <span>Logout</span>
                     </button>
                   </div>
@@ -511,7 +523,7 @@ export default function Footer({
                     <button
                       type="button"
                       onClick={onSignIn}
-                      className="flex-1 sm:w-full px-3 py-1.5 sm:py-2 bg-[#5B21F5] hover:bg-[#6D28D9] text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer text-center sm:mb-2"
+                      className="flex-1 sm:w-full px-3 py-1.5 sm:py-2 bg-[#15803D] hover:bg-[#166534] text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer text-center sm:mb-2"
                     >
                       Login
                     </button>
@@ -555,6 +567,14 @@ export default function Footer({
               className="hover:text-white hover:underline transition-colors cursor-pointer"
             >
               Terms & Conditions
+            </button>
+            <span>•</span>
+            <button
+              type="button"
+              onClick={() => onOpenPolicy("cookie")}
+              className="hover:text-white hover:underline transition-colors cursor-pointer"
+            >
+              Cookie Policy
             </button>
             <span>•</span>
             <button

@@ -1558,7 +1558,10 @@ export default function HomeShowcases({
         style={{ scrollbarWidth: "none" }}
       >
         {/* Shop Card at start of row */}
-        <div className="w-[150px] sm:w-[175px] md:w-[195px] lg:w-[210px] flex-shrink-0 snap-start bg-white rounded-xl sm:rounded-2xl border border-[#E8DFFF] p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs">
+        <div
+          onClick={() => onShopDetail && onShopDetail(shop)}
+          className="w-[150px] sm:w-[175px] md:w-[195px] lg:w-[210px] flex-shrink-0 snap-start bg-white rounded-xl sm:rounded-2xl border border-[#E8DFFF] hover:border-[#6C2BD9]/50 p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs cursor-pointer group hover-lift transition-all"
+        >
           <div>
             <div className="h-18 sm:h-22 md:h-24 rounded-lg sm:rounded-xl overflow-hidden mb-1.5 sm:mb-2 bg-[#F8F5FF]">
               <img

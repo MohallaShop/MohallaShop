@@ -3,7 +3,11 @@ import type { CartItem, User, Address, OrderRecord } from "@/types";
 import CartIcon from "./CartIcon";
 import BackButton from "./BackButton";
 import { apiFetchAddresses, apiSaveAddress, apiUpdateAddress, apiDeleteAddress } from "@/lib/api";
-import { findNearbySavedAddress, formatAddressDisplay } from "@/lib/location";
+import {
+  findNearbySavedAddress,
+  formatAddressDisplay,
+  getDetailedLocationFromCoords,
+} from "@/lib/location";
 import { PaymentMethod } from "@/lib/payment";
 import { SelectAddressModal } from "./SelectAddressModal";
 import { AddAddressModal } from "./AddAddressModal";
@@ -91,6 +95,61 @@ export default function CartPage({
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingAddr, setEditingAddr] = useState<Address | null>(null);
   const [isPhonePeGatewayOpen, setIsPhonePeGatewayOpen] = useState(false);
+
+  // Location Permission State: "prompt" | "granted" | "denied" | "unavailable"
+  const [locationPermissionState, setLocationPermissionState] = useState<
+    "prompt" | "granted" | "denied" | "unavailable"
+  >(() => {
+    if (typeof window === "undefined" || !navigator.geolocation) {
+      return "unavailable";
+    }
+    return "prompt";
+  });
+  const [isDetectingLocation, setIsDetectingLocation] = useState(false);
+  const [locationErrorNotice, setLocationErrorNotice] = useState("");
+
+  // Query browser location permission state on mount & react to setting changes
+  useEffect(() => {
+    if (!navigator.geolocation) {
+      setLocationPermissionState("unavailable");
+      return;
+    }
+
+    let isMounted = true;
+
+    if (navigator.permissions && navigator.permissions.query) {
+      navigator.permissions
+        .query({ name: "geolocation" as PermissionName })
+        .then((permissionStatus) => {
+          if (!isMounted) return;
+          if (permissionStatus.state === "granted") {
+            setLocationPermissionState("granted");
+          } else if (permissionStatus.state === "denied") {
+            setLocationPermissionState("denied");
+          } else {
+            setLocationPermissionState("prompt");
+          }
+
+          permissionStatus.onchange = () => {
+            if (!isMounted) return;
+            if (permissionStatus.state === "granted") {
+              setLocationPermissionState("granted");
+            } else if (permissionStatus.state === "denied") {
+              setLocationPermissionState("denied");
+            } else {
+              setLocationPermissionState("prompt");
+            }
+          };
+        })
+        .catch(() => {
+          // Graceful fallback if browser permissions query is unsupported
+        });
+    }
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   // Delivery Options State (Instant 10-15 mins / Schedule / Pickup)
   const [delivery, setDelivery] = useState<DeliverySelection>(
@@ -274,6 +333,155 @@ export default function CartPage({
     }
   };
 
+  // ─── LOCATION PERMISSION FLOW HANDLERS ──────────────────────────────────────────
+  const handleAllowLocationClick = () => {
+    if (!navigator.geolocation) {
+      setLocationPermissionState("unavailable");
+      return;
+    }
+
+    setIsDetectingLocation(true);
+    setLocationErrorNotice("");
+
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        setIsDetectingLocation(false);
+        setLocationPermissionState("granted");
+        setLocationErrorNotice("");
+
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+        const accuracy = pos.coords.accuracy;
+
+        try {
+          await getDetailedLocationFromCoords(lat, lon, accuracy);
+        } catch (e) {
+          console.warn("Reverse geocode note:", e);
+        }
+
+        // Automatically navigate/open the existing Address Fill section
+        setEditingAddr(null);
+        setIsAddModalOpen(true);
+      },
+      (err) => {
+        setIsDetectingLocation(false);
+        if (err.code === err.PERMISSION_DENIED) {
+          setLocationPermissionState("denied");
+          setLocationErrorNotice(
+            "Location is blocked by browser. Please allow in browser address bar or enter address manually."
+          );
+        } else {
+          setLocationPermissionState("unavailable");
+        }
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+    );
+  };
+
+  const handleEnterAddressClick = () => {
+    setEditingAddr(null);
+    setIsAddModalOpen(true);
+  };
+
+  const showLocationBanner =
+    locationPermissionState === "denied" ||
+    locationPermissionState === "unavailable" ||
+    (locationPermissionState === "prompt" && (!hasSavedAddress || !activeAddress));
+
+  // Compact Location Banner (matching reference image)
+  const renderLocationBanner = () => {
+    if (!showLocationBanner) return null;
+
+    return (
+      <div className="w-full bg-[#FFF5F1] border border-[#FED7AA]/80 rounded-2xl p-2.5 sm:p-3 mb-2.5 shadow-2xs animate-fade-in">
+        <div className="flex items-center justify-between gap-2.5 sm:gap-3">
+          {/* Left: Location Pin Icon with Alert Badge */}
+          <div className="relative flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#FFE4E6] flex items-center justify-center shadow-2xs">
+            <svg
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-[#EF4444]"
+            >
+              <path
+                fillRule="evenodd"
+                d="M11.54 22.351l.07.04.028.016a.76.76 0 00.723 0l.028-.015.071-.041a16.975 16.975 0 001.144-.742 19.58 19.58 0 002.683-2.282c1.944-1.99 3.963-4.98 3.963-8.827a8.25 8.25 0 00-16.5 0c0 3.846 2.02 6.837 3.963 8.827a19.58 19.58 0 002.682 2.282 16.975 16.975 0 001.145.742zM12 13.5a3 3 0 100-6 3 3 0 000 6z"
+                clipRule="evenodd"
+              />
+            </svg>
+            <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[#F97316] text-white text-[8px] font-black flex items-center justify-center border border-white leading-none shadow-2xs">
+              !
+            </span>
+          </div>
+
+          {/* Center: Title & Subtitle */}
+          <div className="min-w-0 flex-1">
+            <h4 className="text-xs sm:text-[13px] font-black text-[#1A1A2E] leading-tight">
+              {locationPermissionState === "unavailable"
+                ? "Location not available"
+                : "Location access is off"}
+            </h4>
+            <p className="text-[10px] sm:text-[11px] text-[#6B6580] leading-tight mt-0.5">
+              {locationPermissionState === "unavailable"
+                ? "Please enter your delivery address to continue."
+                : "Allow location to find nearby shops & delivery options."}
+            </p>
+            {locationPermissionState !== "unavailable" && (
+              <button
+                type="button"
+                onClick={handleEnterAddressClick}
+                className="text-[9.5px] sm:text-[10px] text-[#5B21F5] hover:text-[#4A17D4] font-bold mt-1 inline-flex items-center gap-0.5 cursor-pointer hover:underline"
+              >
+                <span>Enter address manually</span>
+                <span>→</span>
+              </button>
+            )}
+          </div>
+
+          {/* Right: Allow / Enter Address Action Button */}
+          {locationPermissionState === "unavailable" ? (
+            <button
+              type="button"
+              onClick={handleEnterAddressClick}
+              className="px-3.5 sm:px-4 py-1.5 rounded-full bg-[#5B21F5] hover:bg-[#4A17D4] active:bg-[#3B11B8] text-white font-extrabold text-[11px] sm:text-xs shadow-2xs transition-all cursor-pointer flex-shrink-0 active:scale-95 whitespace-nowrap"
+            >
+              Enter Address
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleAllowLocationClick}
+              disabled={isDetectingLocation}
+              className="px-3.5 sm:px-4 py-1.5 rounded-full bg-white hover:bg-[#F5F3FF] active:bg-[#EDE9FE] border border-[#DDD6FE] text-[#5B21F5] font-extrabold text-[11px] sm:text-xs shadow-2xs transition-all cursor-pointer flex-shrink-0 flex items-center gap-1 active:scale-95 disabled:opacity-75 whitespace-nowrap"
+            >
+              {isDetectingLocation ? (
+                <>
+                  <span className="w-3 h-3 border-2 border-[#5B21F5] border-t-transparent rounded-full animate-spin" />
+                  <span>Allowing...</span>
+                </>
+              ) : (
+                <span>Allow</span>
+              )}
+            </button>
+          )}
+        </div>
+
+        {/* Helpful notice if permission was previously blocked in browser settings */}
+        {locationErrorNotice && (
+          <div className="mt-2 pt-1.5 border-t border-[#FED7AA]/60 text-[10px] text-[#C2410C] font-semibold flex items-center justify-between gap-2">
+            <span className="truncate">{locationErrorNotice}</span>
+            <button
+              type="button"
+              onClick={handleEnterAddressClick}
+              className="underline font-bold text-[#5B21F5] cursor-pointer flex-shrink-0 whitespace-nowrap"
+            >
+              Enter Address
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  };
+
   // AREA 1: Clicking the amount/left section ("₹333 Total to Pay") opens Payment Page
   const handleAmountClick = () => {
     if (!user) {
@@ -282,8 +490,12 @@ export default function CartPage({
     }
     // If no saved address, trigger address creation first
     if (!hasSavedAddress || !activeAddress) {
-      setEditingAddr(null);
-      setIsAddModalOpen(true);
+      if (locationPermissionState === "denied" || locationPermissionState === "unavailable") {
+        setEditingAddr(null);
+        setIsAddModalOpen(true);
+      } else {
+        handleAllowLocationClick();
+      }
       return;
     }
     if (onOpenPaymentPage) {
@@ -300,10 +512,14 @@ export default function CartPage({
       return;
     }
 
-    // FLOW — NO SAVED ADDRESS:
+    // FLOW - NO SAVED ADDRESS:
     if (!hasSavedAddress || !activeAddress) {
-      setEditingAddr(null);
-      setIsAddModalOpen(true);
+      if (locationPermissionState === "denied" || locationPermissionState === "unavailable") {
+        setEditingAddr(null);
+        setIsAddModalOpen(true);
+      } else {
+        handleAllowLocationClick();
+      }
       return;
     }
 
@@ -676,6 +892,7 @@ export default function CartPage({
 
             {/* Desktop Proceed Button */}
             <div className="hidden lg:flex flex-col gap-2 p-4 sm:p-5 pt-3 bg-white border-t border-[#E4E0F5]">
+              {renderLocationBanner()}
               <button
                 type="button"
                 onClick={handleProceedClick}
@@ -736,6 +953,9 @@ export default function CartPage({
               </button>
             </div>
           )}
+
+          {/* Compact Location Fallback Banner (Above existing payment amount section) */}
+          {renderLocationBanner()}
 
           {/* Action Row */}
           <div className="flex items-center justify-between gap-3">

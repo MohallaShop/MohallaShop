@@ -291,34 +291,34 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
   };
 
   return (
-    <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E8DFFF] p-3 sm:p-5 shadow-2xs my-3 animate-slide-up">
+    <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E8DFFF] p-2.5 sm:p-4 shadow-2xs my-2 sm:my-3 animate-slide-up">
       {/* ─── SECTION HEADER ─── */}
-      <div className="flex items-center justify-between mb-3 sm:mb-4 pb-2.5 border-b border-[#F1F5F9]">
-        <div className="flex items-center gap-2.5 sm:gap-3">
-          {/* Number 04 Badge from screenshot */}
-          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#6C2BD9] text-white font-extrabold flex items-center justify-center text-xs sm:text-sm shadow-xs shrink-0">
-            04
+      <div className="flex items-center justify-between mb-2 sm:mb-2.5">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Compact Icon Badge */}
+          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-[#EDE9FE] text-[#6C2BD9] font-black flex items-center justify-center text-xs sm:text-sm shadow-2xs shrink-0">
+            ✨
           </div>
           <div>
-            <h3 className="font-display font-black text-[#0F172A] text-sm sm:text-base md:text-lg leading-tight tracking-tight">
+            <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
               Mixed Layout (Big Card + Small Cards)
             </h3>
-            <p className="text-[10px] sm:text-xs text-[#64748B] mt-0.5 leading-none">
+            <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
               Combination of a large featured product with smaller items
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           {/* Desktop Left/Right Navigation Arrows */}
-          <div className="hidden sm:flex items-center gap-1.5">
+          <div className="hidden sm:flex items-center gap-1">
             <button
               type="button"
               onClick={() => scroll("left")}
               aria-label="Scroll left"
-              className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-full bg-[#F3E8FF] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E9DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
+              className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#EDE9FE] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3.5 h-3.5">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
                 <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
@@ -326,9 +326,9 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
               type="button"
               onClick={() => scroll("right")}
               aria-label="Scroll right"
-              className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-full bg-[#F3E8FF] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E9DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
+              className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#EDE9FE] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3.5 h-3.5">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
                 <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
@@ -345,7 +345,7 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                   })
                 : onViewAllDeals?.()
             }
-            className="text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5 shrink-0"
+            className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5 shrink-0"
           >
             <span>See all</span>
             <span>→</span>
@@ -353,10 +353,10 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
         </div>
       </div>
 
-      {/* ─── HORIZONTALLY SCROLLABLE CAROUSEL (Scrollable to the left & right) ─── */}
+      {/* ─── HORIZONTALLY SCROLLABLE CAROUSEL (Compact height matching Image 2) ─── */}
       <div
         ref={scrollContainerRef}
-        className="flex gap-4 sm:gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3 pt-1 -mx-1 px-1"
+        className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory scroll-smooth pt-1.5 pb-2 -mx-1 px-1"
         style={{ scrollbarWidth: "none" }}
       >
         {THEMED_PACKS.map((pack) => {
@@ -366,25 +366,27 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
           return (
             <div
               key={pack.id}
-              className="flex gap-3 sm:gap-4 flex-shrink-0 snap-start items-stretch max-w-[92vw] sm:max-w-none"
+              className="flex gap-2 sm:gap-2.5 flex-shrink-0 snap-start items-stretch"
             >
-              {/* ── 1. BIG CARD (Large Featured Item) ── */}
+              {/* ── 1. FEATURED HERO ITEM (Big Card, compact & proportioned) ── */}
               <div
-                className={`w-[270px] sm:w-[310px] md:w-[330px] rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden shadow-2xs border ${pack.bigCard.bgClass} ${pack.bigCard.borderClass}`}
+                className={`w-[145px] sm:w-[165px] md:w-[180px] flex-shrink-0 snap-start rounded-xl sm:rounded-2xl p-2 sm:p-2.5 flex flex-col justify-between relative overflow-hidden shadow-2xs border ${pack.bigCard.bgClass} ${pack.bigCard.borderClass} group hover-lift transition-all`}
               >
                 <div>
                   {/* Top Bar: Discount Badge + Wishlist */}
-                  <div className="flex items-center justify-between mb-2">
-                    {pack.bigCard.off && (
-                      <span className={`text-[9px] sm:text-[10px] font-black px-2.5 py-1 rounded-lg shadow-2xs ${pack.bigCard.badgeClass}`}>
+                  <div className="flex items-center justify-between mb-1">
+                    {pack.bigCard.off ? (
+                      <span className={`text-[7px] sm:text-[8px] font-black px-1.5 py-0.5 rounded shadow-2xs ${pack.bigCard.badgeClass}`}>
                         {pack.bigCard.off}
                       </span>
+                    ) : (
+                      <span />
                     )}
 
                     <button
                       type="button"
                       onClick={(e) => toggleFavorite(pack.bigCard.name, e)}
-                      className="w-6 h-6 rounded-full bg-white/90 hover:bg-white text-gray-500 hover:text-red-500 flex items-center justify-center text-xs shadow-2xs transition-colors cursor-pointer"
+                      className="w-5 h-5 rounded-full bg-white/90 hover:bg-white text-gray-500 hover:text-red-500 flex items-center justify-center text-[9px] shadow-2xs transition-colors cursor-pointer"
                       title="Add to wishlist"
                     >
                       {isBigFav ? "❤️" : "♡"}
@@ -392,32 +394,32 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                   </div>
 
                   {/* Title & Subtitle */}
-                  <h4 className="font-display font-extrabold text-[#0F172A] text-base sm:text-lg leading-tight mt-1">
+                  <h4 className="font-display font-extrabold text-[#0F172A] text-[11px] sm:text-xs leading-tight truncate">
                     {pack.bigCard.name}
                   </h4>
-                  <p className="text-[11px] sm:text-xs text-[#64748B] mt-1 leading-snug">
+                  <p className="text-[8px] sm:text-[8.5px] text-[#64748B] leading-tight truncate mt-0.5">
                     {pack.bigCard.subtitle}
                   </p>
+
+                  {/* Product Visual Display */}
+                  <div className="my-1 sm:my-1.5 relative flex items-center justify-center aspect-square w-full rounded-lg bg-white/70 p-1 border border-black/5 overflow-hidden">
+                    <img
+                      src={pack.bigCard.img}
+                      alt={pack.bigCard.name}
+                      className="w-full h-full object-contain drop-shadow-xs group-hover:scale-105 transition-transform duration-200"
+                      loading="lazy"
+                    />
+                  </div>
                 </div>
 
-                {/* Hero Product Visual Display */}
-                <div className="my-3 relative flex items-center justify-center h-32 sm:h-36">
-                  <img
-                    src={pack.bigCard.img}
-                    alt={pack.bigCard.name}
-                    className="max-h-full max-w-full object-contain drop-shadow-md hover:scale-105 transition-transform duration-200"
-                    loading="lazy"
-                  />
-                </div>
-
-                {/* Bottom Row: Price + Add to Cart Button */}
+                {/* Bottom Row: Price + Add Button */}
                 <div>
-                  <div className="flex items-baseline gap-1.5 mb-2.5">
-                    <span className="text-base sm:text-lg font-black text-[#0F172A]">
+                  <div className="flex items-baseline gap-1 mb-1 px-0.5">
+                    <span className="text-[11px] sm:text-[12px] font-black text-[#0F172A]">
                       ₹{pack.bigCard.price}
                     </span>
                     {pack.bigCard.old && (
-                      <span className="text-xs text-[#94A3B8] line-through font-medium">
+                      <span className="text-[8.5px] text-[#94A3B8] line-through font-medium">
                         {pack.bigCard.old}
                       </span>
                     )}
@@ -438,21 +440,21 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                           e
                         )
                       }
-                      className="w-full py-2.5 px-4 rounded-xl bg-[#6C2BD9] hover:bg-[#5B21B6] text-white font-bold text-xs shadow-xs transition-all flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
+                      className="w-full h-6.5 sm:h-7 rounded-lg bg-[#6C2BD9] hover:bg-[#5B21B6] text-white font-bold text-[9.5px] sm:text-[10px] shadow-2xs transition-all flex items-center justify-center gap-1 active:scale-95 cursor-pointer"
                     >
                       <span>+ Add to Cart</span>
                     </button>
                   ) : (
-                    <div className="flex items-center justify-between bg-[#6C2BD9] text-white rounded-xl py-1 px-3 shadow-xs">
+                    <div className="flex items-center justify-between bg-[#6C2BD9] text-white rounded-lg h-6.5 sm:h-7 px-1.5 shadow-2xs">
                       <button
                         type="button"
                         onClick={() => onRemove(pack.bigCard.name)}
-                        className="w-7 h-7 flex items-center justify-center font-black text-sm hover:bg-black/15 rounded-lg active:scale-95 cursor-pointer"
+                        className="w-5 h-5 flex items-center justify-center font-black text-xs hover:bg-black/15 rounded cursor-pointer"
                         aria-label="Decrease quantity"
                       >
                         −
                       </button>
-                      <span className="font-extrabold text-xs px-2">{bigQty} in cart</span>
+                      <span className="font-extrabold text-[9.5px] sm:text-[10px] px-1">{bigQty}</span>
                       <button
                         type="button"
                         onClick={(e) =>
@@ -467,7 +469,7 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                             e
                           )
                         }
-                        className="w-7 h-7 flex items-center justify-center font-black text-sm hover:bg-black/15 rounded-lg active:scale-95 cursor-pointer"
+                        className="w-5 h-5 flex items-center justify-center font-black text-xs hover:bg-black/15 rounded cursor-pointer"
                         aria-label="Increase quantity"
                       >
                         +
@@ -477,69 +479,102 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                 </div>
               </div>
 
-              {/* ── 2. SMALL CARDS (2x2 Grid) ── */}
-              <div className="w-[250px] sm:w-[280px] md:w-[310px] grid grid-cols-2 gap-2 sm:gap-2.5">
-                {pack.smallCards.map((item, idx) => {
-                  const qty = getQty(item.name);
-                  const isFav = favorites.includes(item.name);
+              {/* ── 2. COMPACT PRODUCT CARDS (Single row with proper space matching Image 2) ── */}
+              {pack.smallCards.map((item, idx) => {
+                const qty = getQty(item.name);
+                const isFav = favorites.includes(item.name);
 
-                  return (
-                    <div
-                      key={idx}
-                      className="bg-white rounded-2xl border border-[#E8DFFF] hover:border-[#6C2BD9]/50 p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs hover:shadow-xs transition-all group"
-                    >
-                      <div>
-                        {/* Top: Discount Pill + Wishlist Heart */}
-                        <div className="flex items-center justify-between mb-1">
-                          {item.off ? (
-                            <span className="bg-[#6C2BD9] text-white text-[7.5px] sm:text-[8px] font-black px-1.5 py-0.5 rounded shadow-2xs">
-                              {item.off}
-                            </span>
-                          ) : (
-                            <span />
-                          )}
-
-                          <button
-                            type="button"
-                            onClick={(e) => toggleFavorite(item.name, e)}
-                            className="w-5 h-5 rounded-full bg-white/90 hover:bg-white text-gray-400 hover:text-red-500 flex items-center justify-center text-[10px] transition-colors cursor-pointer"
-                            title="Add to wishlist"
-                          >
-                            {isFav ? "❤️" : "♡"}
-                          </button>
-                        </div>
-
-                        {/* Product Image */}
-                        <div className="aspect-square w-full rounded-xl overflow-hidden bg-[#FAF8FF] mb-1.5 flex items-center justify-center p-1">
-                          <img
-                            src={item.img}
-                            alt={item.name}
-                            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
-                            loading="lazy"
-                          />
-                        </div>
-
-                        {/* Name */}
-                        <div className="font-bold text-[#0F172A] text-[10.5px] sm:text-[11.5px] leading-tight truncate px-0.5">
-                          {item.name}
-                        </div>
-
-                        {/* Price Row */}
-                        <div className="flex items-baseline gap-1 mt-0.5 mb-2 px-0.5">
-                          <span className="text-xs sm:text-[13px] font-black text-[#0F172A]">
-                            ₹{item.price}
+                return (
+                  <div
+                    key={idx}
+                    className="w-[122px] sm:w-[138px] md:w-[148px] flex-shrink-0 snap-start bg-white rounded-xl sm:rounded-2xl border border-[#E8DFFF] hover:border-[#6C2BD9]/50 p-1.5 sm:p-2 flex flex-col justify-between shadow-2xs hover-lift transition-all group"
+                  >
+                    <div>
+                      {/* Top: Discount Pill + Wishlist Heart */}
+                      <div className="flex items-center justify-between mb-1">
+                        {item.off ? (
+                          <span className="bg-[#6C2BD9] text-white text-[7px] sm:text-[8px] font-black px-1.5 py-0.5 rounded shadow-2xs">
+                            {item.off}
                           </span>
-                          {item.old && (
-                            <span className="text-[9px] text-gray-400 line-through font-medium">
-                              {item.old}
-                            </span>
-                          )}
+                        ) : (
+                          <span />
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={(e) => toggleFavorite(item.name, e)}
+                          className="w-5 h-5 rounded-full bg-white/90 hover:bg-white text-gray-400 hover:text-red-500 flex items-center justify-center text-[9px] shadow-2xs transition-colors cursor-pointer"
+                          title="Add to wishlist"
+                        >
+                          {isFav ? "❤️" : "♡"}
+                        </button>
+                      </div>
+
+                      {/* Product Image + Shop Pill overlay */}
+                      <div className="aspect-square w-full rounded-lg sm:rounded-xl overflow-hidden bg-[#FAF8FF] mb-1 sm:mb-1.5 flex items-center justify-center p-1 border border-black/5 relative">
+                        <img
+                          src={item.img}
+                          alt={item.name}
+                          className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
+                          loading="lazy"
+                        />
+                        {/* Shop Pill at bottom of image matching Image 2 */}
+                        <div className="absolute bottom-1 left-1 right-1 z-10 bg-white/90 backdrop-blur-xs rounded px-1 py-0.5 flex items-center gap-0.5 shadow-2xs border border-black/5">
+                          <span className="text-[7px] font-extrabold text-[#171329] truncate">
+                            {item.shop}
+                          </span>
                         </div>
                       </div>
 
-                      {/* Add Button */}
-                      <div>
-                        {qty === 0 ? (
+                      {/* Name */}
+                      <div className="font-bold text-[#171329] text-[10px] sm:text-[11.5px] leading-tight truncate px-0.5">
+                        {item.name}
+                      </div>
+
+                      {/* Price Row */}
+                      <div className="flex items-baseline gap-1 mt-0.5 mb-1.5 px-0.5">
+                        <span className="text-[11px] sm:text-[12px] font-black text-[#171329]">
+                          ₹{item.price}
+                        </span>
+                        {item.old && (
+                          <span className="text-[8px] sm:text-[8.5px] text-gray-400 line-through font-medium">
+                            {item.old}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Add Button */}
+                    <div className="w-full">
+                      {qty === 0 ? (
+                        <button
+                          type="button"
+                          onClick={(e) =>
+                            onAdd(
+                              {
+                                name: item.name,
+                                price: item.price,
+                                shop: item.shop,
+                                emoji: item.emoji || "🛍️",
+                                img: item.img,
+                              },
+                              e
+                            )
+                          }
+                          className="w-full h-6.5 sm:h-7 rounded-lg bg-[#F5F3FF] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white font-bold text-[9.5px] sm:text-[10px] border border-[#DDD6FE] hover:border-transparent transition-all flex items-center justify-center gap-1 cursor-pointer active:scale-95"
+                        >
+                          <span>+ Add</span>
+                        </button>
+                      ) : (
+                        <div className="flex items-center justify-between bg-[#6C2BD9] text-white rounded-lg h-6.5 sm:h-7 px-1.5 shadow-2xs">
+                          <button
+                            type="button"
+                            onClick={() => onRemove(item.name)}
+                            className="w-5 h-5 flex items-center justify-center font-black text-xs hover:bg-black/15 rounded cursor-pointer"
+                          >
+                            −
+                          </button>
+                          <span className="font-extrabold text-[9.5px] sm:text-[10px]">{qty}</span>
                           <button
                             type="button"
                             onClick={(e) =>
@@ -554,45 +589,16 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                                 e
                               )
                             }
-                            className="w-full py-1.5 px-2 rounded-lg bg-[#F5F3FF] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white font-bold text-[10px] sm:text-[10.5px] border border-[#DDD6FE] hover:border-transparent transition-all flex items-center justify-center gap-1 cursor-pointer active:scale-95"
+                            className="w-5 h-5 flex items-center justify-center font-black text-xs hover:bg-black/15 rounded cursor-pointer"
                           >
-                            <span>+ Add</span>
+                            +
                           </button>
-                        ) : (
-                          <div className="flex items-center justify-between bg-[#6C2BD9] text-white rounded-lg py-0.5 px-1.5">
-                            <button
-                              type="button"
-                              onClick={() => onRemove(item.name)}
-                              className="w-5 h-5 flex items-center justify-center font-black text-xs hover:bg-black/15 rounded cursor-pointer"
-                            >
-                              −
-                            </button>
-                            <span className="font-extrabold text-[10px]">{qty}</span>
-                            <button
-                              type="button"
-                              onClick={(e) =>
-                                onAdd(
-                                  {
-                                    name: item.name,
-                                    price: item.price,
-                                    shop: item.shop,
-                                    emoji: item.emoji || "🛍️",
-                                    img: item.img,
-                                  },
-                                  e
-                                )
-                              }
-                              className="w-5 h-5 flex items-center justify-center font-black text-xs hover:bg-black/15 rounded cursor-pointer"
-                            >
-                              +
-                            </button>
-                          </div>
-                        )}
-                      </div>
+                        </div>
+                      )}
                     </div>
-                  );
-                })}
-              </div>
+                  </div>
+                );
+              })}
             </div>
           );
         })}

@@ -1,11 +1,12 @@
 import React, { useState, useMemo, useRef } from "react";
 import type { CartItem, Shop } from "@/types";
+import { ALL_SEARCH_PRODUCTS } from "@/data/mockData";
 import { getProductTheme } from "@/lib/productThemes";
 import AddToCartButton from "./AddToCartButton";
 import DeliveryStatusBanner from "./DeliveryStatusBanner";
 
 export type ShopPageProps = {
-  shop: Shop;
+  shop: Shop | null;
   cartItems: CartItem[];
   onAdd: (item: Omit<CartItem, "qty">, event?: React.MouseEvent) => void;
   onRemove: (name: string) => void;
@@ -943,8 +944,277 @@ const CATALOG_BY_SHOP: Record<string, ShopProduct[]> = {
   ],
 };
 
-// Fallback for Daily Needs Store
-CATALOG_BY_SHOP["Daily Needs Store"] = CATALOG_BY_SHOP["Ramesh Kirana Store"];
+// Dedicated catalog for Daily Needs Store (Daily Essentials, Breakfast, Dairy, Household, Stationery)
+CATALOG_BY_SHOP["Daily Needs Store"] = [
+  // Top Deals & Bestsellers
+  {
+    name: "Fresh Bread 400g",
+    qty: "400g soft loaf",
+    price: 36,
+    old: "₹45",
+    off: "20% OFF",
+    emoji: "🍞",
+    img: "/images/1509440159596-0249088772ff.jpg",
+    category: "Breakfast & Dairy",
+    isBestseller: true,
+  },
+  {
+    name: "Butter 500g",
+    qty: "500g creamy salted",
+    price: 225,
+    old: "₹250",
+    off: "10% OFF",
+    emoji: "🧈",
+    img: "/images/1589985270826-4b7bb135bc9d.jpg",
+    category: "Breakfast & Dairy",
+    isBestseller: true,
+  },
+  {
+    name: "Dettol Soap 3pk",
+    qty: "3 x 125g antiseptic",
+    price: 79,
+    old: "₹99",
+    off: "20% OFF",
+    emoji: "🧼",
+    img: "/images/1584464491033-06628f3a6b7b.jpg",
+    category: "Daily Essentials",
+    isBestseller: true,
+  },
+  {
+    name: "Colgate 200g",
+    qty: "200g dental cream",
+    price: 89,
+    old: "₹110",
+    off: "19% OFF",
+    emoji: "🪥",
+    img: "/images/1598256989800-fe5f95da9787.jpg",
+    category: "Daily Essentials",
+    isBestseller: true,
+  },
+  {
+    name: "Detergent Powder 2kg",
+    qty: "2 kg stain fighter",
+    price: 179,
+    old: "₹230",
+    off: "22% OFF",
+    emoji: "🫧",
+    img: "/images/1585771724684-38269d6639fd.jpg",
+    category: "Household",
+    isBestseller: true,
+  },
+  {
+    name: "Shampoo 200ml",
+    qty: "200ml hair care",
+    price: 129,
+    old: "₹170",
+    off: "24% OFF",
+    emoji: "🧴",
+    img: "/images/1585751119414-ef2636f8aede.jpg",
+    category: "Daily Essentials",
+    isBestseller: true,
+  },
+  // All products catalog
+  {
+    name: "Fresh Curd 400g",
+    qty: "400g probiotic dahi",
+    price: 42,
+    old: "₹48",
+    off: "12% OFF",
+    emoji: "🥣",
+    img: "/images/1488477181946-6428a0291777.jpg",
+    category: "Breakfast & Dairy",
+  },
+  {
+    name: "Cornflakes 500g",
+    qty: "500g crispy golden",
+    price: 149,
+    old: "₹199",
+    off: "25% OFF",
+    emoji: "🌽",
+    img: "/images/1517686469429-8bdb88b9f907.jpg",
+    category: "Breakfast & Dairy",
+  },
+  {
+    name: "Oats 1kg",
+    qty: "1 kg whole grain",
+    price: 169,
+    old: "₹220",
+    off: "23% OFF",
+    emoji: "🥣",
+    img: "/images/1584285405429-136bf988919c.jpg",
+    category: "Breakfast & Dairy",
+  },
+  {
+    name: "Peanut Butter 400g",
+    qty: "400g high protein",
+    price: 199,
+    old: "₹260",
+    off: "23% OFF",
+    emoji: "🥜",
+    img: "/images/1590080875515-8a3a8dc5735e.jpg",
+    category: "Breakfast & Dairy",
+  },
+  {
+    name: "Honey 500g",
+    qty: "500g pure organic",
+    price: 249,
+    old: "₹320",
+    off: "22% OFF",
+    emoji: "🍯",
+    img: "/images/1587049352846-4a222e784d38.jpg",
+    category: "Breakfast & Dairy",
+  },
+  {
+    name: "Green Tea 25 bags",
+    qty: "25 tea bags",
+    price: 119,
+    old: "₹160",
+    off: "25% OFF",
+    emoji: "🍵",
+    img: "/images/1556679343-c7306c1976bc.jpg",
+    category: "Beverages",
+  },
+  {
+    name: "Juice Orange 1L",
+    qty: "1 L refreshing orange",
+    price: 89,
+    old: "₹115",
+    off: "22% OFF",
+    emoji: "🧃",
+    img: "/images/1534432182912-63863115e106.jpg",
+    category: "Beverages",
+  },
+  {
+    name: "Cold Drink 750ml",
+    qty: "750ml chilled bottle",
+    price: 40,
+    old: "₹45",
+    off: "11% OFF",
+    emoji: "🥤",
+    img: "/images/1622483767028-3f66f32aef97.jpg",
+    category: "Beverages",
+  },
+  {
+    name: "Face Wash 100ml",
+    qty: "100ml neem purifying",
+    price: 89,
+    old: "₹120",
+    off: "25% OFF",
+    emoji: "🧖",
+    img: "/images/1556228720-195a672e8a03.jpg",
+    category: "Daily Essentials",
+  },
+  {
+    name: "Body Lotion 200ml",
+    qty: "200ml moisturizing",
+    price: 149,
+    old: "₹199",
+    off: "25% OFF",
+    emoji: "🧴",
+    img: "/images/1601049541289-9b1b7bbbfe19.jpg",
+    category: "Daily Essentials",
+  },
+  {
+    name: "Amla Hair Oil 200ml",
+    qty: "200ml nourishment",
+    price: 65,
+    old: "₹85",
+    off: "23% OFF",
+    emoji: "💆",
+    img: "/images/1526045612212-70caf35c14df.jpg",
+    category: "Daily Essentials",
+  },
+  {
+    name: "Dish Wash Gel 500ml",
+    qty: "500ml lemon shine",
+    price: 79,
+    old: "₹105",
+    off: "24% OFF",
+    emoji: "🍽️",
+    img: "/images/1585771724684-38269d6639fd.jpg",
+    category: "Household",
+  },
+  {
+    name: "Bathroom Cleaner",
+    qty: "500ml power clean",
+    price: 69,
+    old: "₹90",
+    off: "23% OFF",
+    emoji: "🚽",
+    img: "/images/1563453392212-326f5e854473.jpg",
+    category: "Household",
+  },
+  {
+    name: "Phenyl 500ml",
+    qty: "500ml floor cleaner",
+    price: 49,
+    old: "₹65",
+    off: "24% OFF",
+    emoji: "🧹",
+    img: "/images/1583947581924-860bda6a26df.jpg",
+    category: "Household",
+  },
+  {
+    name: "Toor Dal 1kg",
+    qty: "1 kg premium",
+    price: 128,
+    old: "₹155",
+    off: "17% OFF",
+    emoji: "🫘",
+    img: "/images/1515543237350-b3eea1ec8082.jpg",
+    category: "Grocery & Staples",
+  },
+  {
+    name: "Mustard Oil 1L",
+    qty: "1 L cold pressed",
+    price: 158,
+    old: "₹190",
+    off: "16% OFF",
+    emoji: "🫙",
+    img: "/images/1474979266404-7eaacbcd87c5.jpg",
+    category: "Grocery & Staples",
+  },
+  {
+    name: "Salt 1kg",
+    qty: "1 kg iodized",
+    price: 18,
+    old: "₹25",
+    off: "28% OFF",
+    emoji: "🧂",
+    img: "/images/1518110925495-5fe2fda0442c.jpg",
+    category: "Grocery & Staples",
+  },
+  {
+    name: "Sugar 1kg",
+    qty: "1 kg sulfur free",
+    price: 45,
+    old: "₹58",
+    off: "22% OFF",
+    emoji: "🍬",
+    img: "/images/1550159930-40066082a4fc.jpg",
+    category: "Grocery & Staples",
+  },
+  {
+    name: "Notebook A4 3pk",
+    qty: "Pack of 3 (120 pgs)",
+    price: 79,
+    old: "₹110",
+    off: "28% OFF",
+    emoji: "📓",
+    img: "/images/1531346878377-a5be20888e57.jpg",
+    category: "Stationery",
+  },
+  {
+    name: "Pen Set 10 pcs",
+    qty: "10 smooth gel pens",
+    price: 45,
+    old: "₹65",
+    off: "30% OFF",
+    emoji: "🖊️",
+    img: "/images/1583485088034-697b5bc54ccd.jpg",
+    category: "Stationery",
+  },
+];
 
 // Top Category Squircle Definition
 type SquircleCategory = {
@@ -1041,7 +1311,7 @@ export default function ShopPage({
 
   // Retrieve products catalog for this shop
   const products: ShopProduct[] = useMemo(() => {
-    if (!shop?.name) return CATALOG_BY_SHOP["Fresh Bazaar"] || [];
+    if (!shop?.name) return [];
     const key = Object.keys(CATALOG_BY_SHOP).find(
       (k) =>
         k.toLowerCase() === shop.name.toLowerCase() ||
@@ -1051,10 +1321,41 @@ export default function ShopPage({
     if (key && CATALOG_BY_SHOP[key]) {
       return CATALOG_BY_SHOP[key];
     }
-    return CATALOG_BY_SHOP["Fresh Bazaar"] || [];
-  }, [shop?.name]);
+    // Query ALL_SEARCH_PRODUCTS for products strictly belonging to this shop
+    const matching = ALL_SEARCH_PRODUCTS.filter(
+      (p) =>
+        p.shop &&
+        (p.shop.toLowerCase() === shop.name.toLowerCase() ||
+         shop.name.toLowerCase().includes(p.shop.toLowerCase()) ||
+         p.shop.toLowerCase().includes(shop.name.toLowerCase()))
+    ).map((p) => ({
+      name: p.name,
+      qty: p.qty,
+      price: p.price,
+      old: p.mrp ? `₹${p.mrp}` : undefined,
+      off: p.off,
+      emoji: p.emoji,
+      img: p.img,
+      category: p.unit || shop.tag || "General",
+      isBestseller: true,
+    }));
+    return matching;
+  }, [shop?.name, shop?.tag]);
 
-  const filterPills = useMemo(() => (shop ? getShopFilterPills(shop) : []), [shop]);
+  const filterPills = useMemo(() => {
+    if (!shop) return [];
+    const pills = new Set<string>();
+    pills.add("All");
+    products.forEach((p) => {
+      if (p.category && p.category.trim()) {
+        pills.add(p.category.trim());
+      }
+    });
+    if (pills.size > 1) {
+      return Array.from(pills);
+    }
+    return getShopFilterPills(shop);
+  }, [shop, products]);
 
   // Bestsellers list (supplement to at least 8-10 items for smooth 2-row horizontal swipe)
   const bestsellers = useMemo(() => {
@@ -1131,7 +1432,31 @@ export default function ShopPage({
     setBestsellersScrollProgress(progress);
   };
 
-  if (!shop) return null;
+  if (!shop) {
+    return (
+      <div className="animate-fade-in py-16 px-4 text-center max-w-md mx-auto space-y-4">
+        <div className="w-16 h-16 bg-[#EDE9FE] rounded-2xl flex items-center justify-center text-3xl mx-auto border border-[#E8DFFF]">
+          🏪
+        </div>
+        <h2 className="font-display font-extrabold text-[#171329] text-xl">
+          Shop Not Found
+        </h2>
+        <p className="text-xs text-[#6B6580]">
+          The shop you are looking for is currently unavailable or may have been moved.
+        </p>
+        {onBack && (
+          <button
+            type="button"
+            onClick={onBack}
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#6C2BD9] hover:bg-[#5B21B6] text-white text-xs font-bold rounded-xl shadow-xs transition-colors cursor-pointer"
+          >
+            <span>←</span>
+            <span>Back to Home</span>
+          </button>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="animate-fade-in pb-20 space-y-4">
@@ -1142,6 +1467,19 @@ export default function ShopPage({
 
       {/* Shop Hero Cover with Back Button */}
       <div className="relative h-32 sm:h-44 md:h-48 bg-[#F0EEFF] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xs border border-[#E8DFFF]">
+        {onBack && (
+          <button
+            type="button"
+            onClick={onBack}
+            className="absolute top-3 left-3 z-20 w-8 h-8 rounded-full bg-black/45 hover:bg-black/65 backdrop-blur-md flex items-center justify-center text-white transition-all active:scale-95 shadow-md cursor-pointer"
+            title="Back to Home"
+            aria-label="Back"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-4 h-4">
+              <path d="M19 12H5M12 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        )}
         <img
           src={shop.img || shop.image_url || "/images/1655522060985-6769176edff7.jpg"}
           alt={shop.name}
@@ -1175,21 +1513,20 @@ export default function ShopPage({
                   {shop.name}
                 </h1>
                 <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-[#6B6580] mt-0.5 flex-wrap font-medium">
-                  <span className="flex items-center gap-0.5 text-amber-500 font-bold">
-                    ★ {shop.rating}{" "}
-                    <span className="text-[#6B6580] font-normal">(240+ reviews)</span>
+                  <span className="flex items-center gap-0.5 text-emerald-700 font-bold">
+                    ★ {shop.rating} <span className="text-slate-500 font-normal">(Verified Store)</span>
                   </span>
                   <span>•</span>
-                  <span>📍 {shop.dist || "0.4 km"}</span>
+                  <span>{shop.dist || "0.4 km"} away</span>
                   <span>•</span>
-                  <span>⚡ {shop.time || "15–25 min"}</span>
+                  <span>{shop.time || "15-25 min"}</span>
                   <span>•</span>
                   <span>Min order {shop.min || "₹99"}</span>
                 </div>
               </div>
 
               {/* Promo Chip */}
-              <div className="bg-[#E9DFFF] text-[#6C2BD9] text-[10px] sm:text-[10.5px] font-extrabold px-2.5 py-1 rounded-full flex-shrink-0 self-start mt-1 sm:mt-0 flex items-center gap-1 border border-[#E8DFFF]">
+              <div className="bg-[#DCFCE7] text-[#166534] text-[10px] sm:text-[10.5px] font-extrabold px-2.5 py-1 rounded-lg flex-shrink-0 self-start mt-1 sm:mt-0 flex items-center gap-1 border border-[#BBF7D0]">
                 <span>🏷️</span>
                 <span>Free delivery above {shop.min || "₹99"}</span>
               </div>

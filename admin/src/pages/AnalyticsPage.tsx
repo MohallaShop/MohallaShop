@@ -28,10 +28,10 @@ export const AnalyticsPage: React.FC = () => {
     fetchAnalytics();
   }, [range]);
 
-  const totalSales = dailyMetrics.reduce((acc, m) => acc + m.sales_total, 0);
-  const totalOrders = dailyMetrics.reduce((acc, m) => acc + m.orders_count, 0);
+  const totalSales = dailyMetrics.reduce((acc, m) => acc + (Number(m?.sales_total) || 0), 0);
+  const totalOrders = dailyMetrics.reduce((acc, m) => acc + (Number(m?.orders_count) || 0), 0);
   const avgAov = totalOrders > 0 ? Math.round(totalSales / totalOrders) : 0;
-  const maxSales = Math.max(...dailyMetrics.map((m) => m.sales_total), 100);
+  const maxSales = Math.max(...dailyMetrics.map((m) => Number(m?.sales_total) || 0), 100);
 
   return (
     <div className="space-y-6">
@@ -91,18 +91,20 @@ export const AnalyticsPage: React.FC = () => {
         ) : (
           <div className="flex items-end gap-1.5 sm:gap-2 h-48 pt-6">
             {dailyMetrics.map((m, idx) => {
-              const h = maxSales > 0 ? (m.sales_total / maxSales) * 100 : 0;
+              const sTotal = Number(m?.sales_total) || 0;
+              const oCount = Number(m?.orders_count) || 0;
+              const h = maxSales > 0 ? (sTotal / maxSales) * 100 : 0;
               return (
                 <div key={idx} className="flex-1 flex flex-col items-center h-full justify-end group relative">
                   <div className="absolute -top-8 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-900 text-white text-[10px] px-2 py-0.5 rounded pointer-events-none whitespace-nowrap z-20">
-                    ₹{m.sales_total} ({m.orders_count} orders)
+                    ₹{sTotal} ({oCount} orders)
                   </div>
                   <div
                     style={{ height: `${Math.max(h, 4)}%` }}
                     className="w-full bg-emerald-500 group-hover:bg-emerald-600 rounded-t transition-all"
                   />
                   <span className="text-[9px] text-slate-400 mt-1.5 truncate max-w-full text-center">
-                    {m.date_str.slice(5)}
+                    {m?.date_str ? String(m.date_str).slice(5) : `D${idx + 1}`}
                   </span>
                 </div>
               );

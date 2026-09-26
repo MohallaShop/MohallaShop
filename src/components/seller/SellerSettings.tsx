@@ -4,16 +4,18 @@ import { updateSellerStore } from "@/lib/sellerApi";
 
 interface SellerSettingsProps {
   seller: Seller;
-  onRefresh: () => void;
-  onLogout: () => void;
-  onNavigateTab: (tab: string) => void;
+  onRefresh?: () => void;
+  onLogout?: () => void;
+  onNavigateTab?: (tab: string) => void;
+  onUpdated?: (updated: Seller) => void;
 }
 
 export const SellerSettings: React.FC<SellerSettingsProps> = ({
   seller,
-  onRefresh,
-  onLogout,
-  onNavigateTab,
+  onRefresh = () => {},
+  onLogout = () => {},
+  onNavigateTab = () => {},
+  onUpdated,
 }) => {
   const [activeSubTab, setActiveSubTab] = useState<"account" | "payout" | "notifications" | "security">("account");
 

@@ -79,11 +79,201 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
 
   // Uploaded docs mapping
   const [docs, setDocs] = useState<Record<string, { fileName: string; fileUrl: string }>>({});
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const debounceTimerRef = useRef<any>(null);
 
+  // Pure validation function for each step
+  const validateStep = (
+    stepNumber: number,
+    data: SellerApplicationData,
+    documents: Record<string, { fileName: string; fileUrl: string }>
+  ): { isValid: boolean; errors: Record<string, string>; message?: string } => {
+    const errors: Record<string, string> = {};
+
+    if (stepNumber === 1) {
+      if (!data.full_name || !data.full_name.trim()) {
+        errors.full_name = "Store owner's full name is required.";
+      } else if (data.full_name.trim().length < 2) {
+        errors.full_name = "Please enter a valid full name (at least 2 characters).";
+      }
+
+      const cleanMobile = (data.mobile || "").replace(/\D/g, "");
+      if (!cleanMobile) {
+        errors.mobile = "Registered mobile number is required.";
+      } else if (cleanMobile.length !== 10) {
+        errors.mobile = "Please enter a valid 10-digit mobile number.";
+      }
+
+      const emailTrim = (data.email || "").trim();
+      if (!emailTrim) {
+        errors.email = "Email address is required.";
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTrim)) {
+        errors.email = "Please enter a valid email address.";
+      }
+
+      const firstKey = Object.keys(errors)[0];
+      return {
+        isValid: Object.keys(errors).length === 0,
+        errors,
+        message: firstKey ? errors[firstKey] : undefined,
+      };
+    }
+
+    if (stepNumber === 2) {
+      if (!data.store_name || !data.store_name.trim()) {
+        errors.store_name = "Shop or firm legal name is required.";
+      } else if (data.store_name.trim().length < 2) {
+        errors.store_name = "Please enter a valid store name.";
+      }
+
+      if (!data.category || !data.category.trim()) {
+        errors.category = "Please select a primary category.";
+      }
+
+      const firstKey = Object.keys(errors)[0];
+      return {
+        isValid: Object.keys(errors).length === 0,
+        errors,
+        message: firstKey ? errors[firstKey] : undefined,
+      };
+    }
+
+    if (stepNumber === 3) {
+      if (!data.address || !data.address.trim()) {
+        errors.address = "Complete shop address is required.";
+      } else if (data.address.trim().length < 5) {
+        errors.address = "Please enter a detailed shop address (min 5 characters).";
+      }
+
+      const cleanPin = (data.pincode || "").replace(/\D/g, "");
+      if (!cleanPin || cleanPin.length !== 6) {
+        errors.pincode = "Please enter a valid 6-digit PIN code.";
+      }
+
+      const firstKey = Object.keys(errors)[0];
+      return {
+        isValid: Object.keys(errors).length === 0,
+        errors,
+        message: firstKey ? errors[firstKey] : undefined,
+      };
+    }
+
+    if (stepNumber === 4) {
+      const cleanPan = (data.pan_number || "").trim().toUpperCase();
+      if (!cleanPan) {
+        errors.pan_number = "PAN number is required.";
+      } else if (cleanPan.length < 10) {
+        errors.pan_number = "Please enter a valid 10-character PAN number.";
+      }
+
+      if (!documents.pan?.fileUrl) {
+        errors.pan_doc = "Please upload a photo of your PAN card.";
+      }
+      if (!documents.aadhaar_front?.fileUrl) {
+        errors.aadhaar_front = "Please upload Aadhaar card (front).";
+      }
+      if (!documents.aadhaar_back?.fileUrl) {
+        errors.aadhaar_back = "Please upload Aadhaar card (back).";
+      }
+
+      const firstKey = Object.keys(errors)[0];
+      return {
+        isValid: Object.keys(errors).length === 0,
+        errors,
+        message: firstKey ? errors[firstKey] : undefined,
+      };
+    }
+
+    if (stepNumber === 5) {
+      if (data.gstin && data.gstin.trim() && data.gstin.trim().length !== 15) {
+        errors.gstin = "GSTIN must be 15 characters if provided.";
+      }
+      if (data.fssai_number && data.fssai_number.trim() && data.fssai_number.trim().length !== 14) {
+        errors.fssai_number = "FSSAI registration number must be 14 digits if provided.";
+      }
+      const firstKey = Object.keys(errors)[0];
+      return {
+        isValid: Object.keys(errors).length === 0,
+        errors,
+        message: firstKey ? errors[firstKey] : undefined,
+      };
+    }
+
+    if (stepNumber === 6) {
+      if (!data.bank_name || !data.bank_name.trim()) {
+        errors.bank_name = "Bank name is required.";
+      }
+      const cleanAcc = (data.account_number || "").replace(/\D/g, "");
+      if (!cleanAcc || cleanAcc.length < 8) {
+        errors.account_number = "Please enter a valid bank account number.";
+      }
+      const cleanIfsc = (data.ifsc_code || "").trim().toUpperCase();
+      if (!cleanIfsc || cleanIfsc.length < 11) {
+        errors.ifsc_code = "Please enter a valid 11-character IFSC code.";
+      }
+      const firstKey = Object.keys(errors)[0];
+      return {
+        isValid: Object.keys(errors).length === 0,
+        errors,
+        message: firstKey ? errors[firstKey] : undefined,
+      };
+    }
+
+    if (stepNumber === 7) {
+      if (!data.open_time || !data.open_time.trim()) {
+        errors.open_time = "Daily opening time is required.";
+      }
+      if (!data.close_time || !data.close_time.trim()) {
+        errors.close_time = "Daily closing time is required.";
+      }
+      const firstKey = Object.keys(errors)[0];
+      return {
+        isValid: Object.keys(errors).length === 0,
+        errors,
+        message: firstKey ? errors[firstKey] : undefined,
+      };
+    }
+
+    if (stepNumber === 8) {
+      if (!documents.shop_front?.fileUrl) {
+        errors.shop_front = "Shop front photo with signboard is required.";
+      }
+      const firstKey = Object.keys(errors)[0];
+      return {
+        isValid: Object.keys(errors).length === 0,
+        errors,
+        message: firstKey ? errors[firstKey] : undefined,
+      };
+    }
+
+    if (stepNumber === 9) {
+      if (!data.agreedToTerms) {
+        errors.agreedToTerms = "Please accept the seller terms and conditions.";
+      }
+      const firstKey = Object.keys(errors)[0];
+      return {
+        isValid: Object.keys(errors).length === 0,
+        errors,
+        message: firstKey ? errors[firstKey] : undefined,
+      };
+    }
+
+    return { isValid: true, errors: {} };
+  };
+
+  const isStepComplete = (stepId: number): boolean => {
+    return validateStep(stepId, formData, docs).isValid;
+  };
+
   const handleFieldChange = (field: string, value: any) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
     triggerAutoSave({ [field]: value });
   };
 
@@ -104,6 +294,12 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
 
   const handleDocUpload = async (docType: SellerDocType, fileName: string, fileUrl: string) => {
     setDocs((prev) => ({ ...prev, [docType]: { fileName, fileUrl } }));
+    setFieldErrors((prev) => {
+      if (!prev[docType]) return prev;
+      const next = { ...prev };
+      delete next[docType];
+      return next;
+    });
     try {
       await uploadSellerDocument(formData.id, docType, fileName, fileUrl);
       setLastSavedTime("Saved just now");
@@ -122,25 +318,38 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
 
   const goToStep = (stepNumber: number) => {
     if (stepNumber < 1 || stepNumber > 9) return;
+
+    // When advancing forward, verify that all previous steps from currentStep up to stepNumber-1 are valid
+    if (stepNumber > currentStep) {
+      for (let s = currentStep; s < stepNumber; s++) {
+        const v = validateStep(s, formData, docs);
+        if (!v.isValid) {
+          if (s === currentStep) {
+            setFieldErrors(v.errors);
+            setErrorMessage(v.message || `Please complete Step ${s} before proceeding.`);
+          } else {
+            setErrorMessage(`Please complete Step ${s} before proceeding to Step ${stepNumber}.`);
+          }
+          return;
+        }
+      }
+    }
+
+    setFieldErrors({});
+    setErrorMessage(null);
     setCurrentStep(stepNumber);
     saveSellerApplication({ ...formData, step_progress: stepNumber });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleNext = () => {
-    // Validations
-    if (currentStep === 1 && !formData.full_name.trim()) {
-      setErrorMessage("Please enter store owner's full name.");
+    const v = validateStep(currentStep, formData, docs);
+    if (!v.isValid) {
+      setFieldErrors(v.errors);
+      setErrorMessage(v.message || "Please complete all required fields before proceeding.");
       return;
     }
-    if (currentStep === 2 && !formData.store_name.trim()) {
-      setErrorMessage("Please enter shop name.");
-      return;
-    }
-    if (currentStep === 3 && !formData.address.trim()) {
-      setErrorMessage("Please enter your complete shop address.");
-      return;
-    }
+    setFieldErrors({});
     setErrorMessage(null);
 
     if (currentStep < 9) {
@@ -175,7 +384,8 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
   };
 
   const activeStepObj = STEPS.find((s) => s.id === currentStep) || STEPS[0];
-  const progressPercent = Math.round((currentStep / 9) * 100);
+  const completedCount = STEPS.filter((s) => isStepComplete(s.id)).length;
+  const progressPercent = Math.round((completedCount / STEPS.length) * 100);
 
   const appId = `MS-2026-${(formData.id || 8910).toString().padStart(4, "0")}`;
 
@@ -215,7 +425,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
         <nav className="flex-1 space-y-1 relative">
           {STEPS.map((s, idx) => {
             const isActive = currentStep === s.id;
-            const isCompleted = currentStep > s.id;
+            const isCompleted = isStepComplete(s.id);
             const isLast = idx === STEPS.length - 1;
 
             return (
@@ -445,9 +655,16 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                       value={formData.full_name}
                       onChange={(e) => handleFieldChange("full_name", e.target.value)}
                       placeholder="e.g. Ramesh Chandra Sharma"
-                      className="w-full h-12 pl-11 pr-4 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all bg-white"
+                      className={`w-full h-12 pl-11 pr-4 rounded-xl border text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-all bg-white ${
+                        fieldErrors.full_name
+                          ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
+                          : "border-slate-200 focus:border-[#5B21F5] focus:ring-[#5B21F5]/15"
+                      }`}
                     />
                   </div>
+                  {fieldErrors.full_name && (
+                    <p className="text-[11px] text-rose-500 font-semibold mt-1">{fieldErrors.full_name}</p>
+                  )}
                 </div>
 
                 {/* Mobile Row (2 Columns) */}
@@ -457,7 +674,11 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                     <label className="text-xs font-bold text-slate-700 block mb-1.5">
                       Registered Mobile Number <span className="text-rose-500">*</span>
                     </label>
-                    <div className="flex rounded-xl border border-slate-200 focus-within:border-[#5B21F5] focus-within:ring-2 focus-within:ring-[#5B21F5]/15 transition-all overflow-hidden bg-white">
+                    <div className={`flex rounded-xl border focus-within:ring-2 transition-all overflow-hidden bg-white ${
+                      fieldErrors.mobile
+                        ? "border-rose-400 focus-within:border-rose-500 focus-within:ring-rose-500/15"
+                        : "border-slate-200 focus-within:border-[#5B21F5] focus-within:ring-[#5B21F5]/15"
+                    }`}>
                       <span className="px-3.5 py-3 bg-slate-50 text-xs font-extrabold text-slate-700 border-r border-slate-200 flex items-center select-none shrink-0">
                         +91
                       </span>
@@ -476,6 +697,9 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                         />
                       </div>
                     </div>
+                    {fieldErrors.mobile && (
+                      <p className="text-[11px] text-rose-500 font-semibold mt-1">{fieldErrors.mobile}</p>
+                    )}
                   </div>
 
                   {/* Alternate Mobile / Landline */}
@@ -504,7 +728,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                 {/* Email Address */}
                 <div>
                   <label className="text-xs font-bold text-slate-700 block mb-1.5">
-                    Email Address (For weekly statements & GST invoices)
+                    Email Address (For weekly statements & GST invoices) <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
                     <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
@@ -517,9 +741,16 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                       value={formData.email}
                       onChange={(e) => handleFieldChange("email", e.target.value)}
                       placeholder="e.g. rameshstore@gmail.com"
-                      className="w-full h-12 pl-11 pr-4 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all bg-white"
+                      className={`w-full h-12 pl-11 pr-4 rounded-xl border text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-all bg-white ${
+                        fieldErrors.email
+                          ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
+                          : "border-slate-200 focus:border-[#5B21F5] focus:ring-[#5B21F5]/15"
+                      }`}
                     />
                   </div>
+                  {fieldErrors.email && (
+                    <p className="text-[11px] text-rose-500 font-semibold mt-1">{fieldErrors.email}</p>
+                  )}
                 </div>
               </div>
             )}
@@ -538,8 +769,15 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                     value={formData.store_name}
                     onChange={(e) => handleFieldChange("store_name", e.target.value)}
                     placeholder="e.g. Ramesh Kirana & General Store"
-                    className="w-full h-12 px-4 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all"
+                    className={`w-full h-12 px-4 rounded-xl border text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-all ${
+                      fieldErrors.store_name
+                        ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
+                        : "border-slate-200 focus:border-[#5B21F5] focus:ring-[#5B21F5]/15"
+                    }`}
                   />
+                  {fieldErrors.store_name && (
+                    <p className="text-[11px] text-rose-500 font-semibold mt-1">{fieldErrors.store_name}</p>
+                  )}
                 </div>
 
                 <div>
@@ -632,8 +870,15 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                     value={formData.address}
                     onChange={(e) => handleFieldChange("address", e.target.value)}
                     placeholder="Shop No., Building Name, Street"
-                    className="w-full h-12 px-4 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all"
+                    className={`w-full h-12 px-4 rounded-xl border text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-all ${
+                      fieldErrors.address
+                        ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
+                        : "border-slate-200 focus:border-[#5B21F5] focus:ring-[#5B21F5]/15"
+                    }`}
                   />
+                  {fieldErrors.address && (
+                    <p className="text-[11px] text-rose-500 font-semibold mt-1">{fieldErrors.address}</p>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
@@ -685,8 +930,15 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                       value={formData.pincode}
                       onChange={(e) => handleFieldChange("pincode", e.target.value.replace(/\D/g, ""))}
                       maxLength={6}
-                      className="w-full h-12 px-4 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all font-mono"
+                      className={`w-full h-12 px-4 rounded-xl border text-sm text-slate-900 focus:outline-none focus:ring-2 transition-all font-mono ${
+                        fieldErrors.pincode
+                          ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
+                          : "border-slate-200 focus:border-[#5B21F5] focus:ring-[#5B21F5]/15"
+                      }`}
                     />
+                    {fieldErrors.pincode && (
+                      <p className="text-[11px] text-rose-500 font-semibold mt-1">{fieldErrors.pincode}</p>
+                    )}
                   </div>
                 </div>
               </div>
@@ -994,7 +1246,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <span className="text-slate-400 block text-[10px] uppercase font-bold">Owner Name</span>
-                      <span className="font-bold text-slate-900 text-sm">{formData.full_name || "—"}</span>
+                      <span className="font-bold text-slate-900 text-sm">{formData.full_name || "-"}</span>
                     </div>
                     <div>
                       <span className="text-slate-400 block text-[10px] uppercase font-bold">Mobile</span>
@@ -1002,7 +1254,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                     </div>
                     <div>
                       <span className="text-slate-400 block text-[10px] uppercase font-bold">Shop Name</span>
-                      <span className="font-bold text-slate-900 text-sm">{formData.store_name || "—"}</span>
+                      <span className="font-bold text-slate-900 text-sm">{formData.store_name || "-"}</span>
                     </div>
                     <div>
                       <span className="text-slate-400 block text-[10px] uppercase font-bold">Category</span>
@@ -1010,16 +1262,16 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                     </div>
                     <div className="sm:col-span-2">
                       <span className="text-slate-400 block text-[10px] uppercase font-bold">Address</span>
-                      <span className="font-semibold text-slate-900 text-xs">{formData.address || "—"}</span>
+                      <span className="font-semibold text-slate-900 text-xs">{formData.address || "-"}</span>
                     </div>
                     <div>
                       <span className="text-slate-400 block text-[10px] uppercase font-bold">Bank Name</span>
-                      <span className="font-bold text-slate-900 text-sm">{formData.bank_name || "—"}</span>
+                      <span className="font-bold text-slate-900 text-sm">{formData.bank_name || "-"}</span>
                     </div>
                     <div>
                       <span className="text-slate-400 block text-[10px] uppercase font-bold">Account</span>
                       <span className="font-bold font-mono text-slate-900 text-sm">
-                        {formData.account_number ? `••••${formData.account_number.slice(-4)}` : "—"}
+                        {formData.account_number ? `••••${formData.account_number.slice(-4)}` : "-"}
                       </span>
                     </div>
                   </div>

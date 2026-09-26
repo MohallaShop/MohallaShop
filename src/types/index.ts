@@ -88,7 +88,8 @@ export type User = {
 };
 
 export type Shop = {
-  id?: number;
+  id?: number | string;
+  slug?: string;
   name: string;
   category?: string;
   tag: string;

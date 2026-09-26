@@ -2,19 +2,22 @@ import React, { useState } from "react";
 import type { SellerOrder, SellerEarningTransaction } from "@/types/seller";
 
 interface SellerEarningsProps {
-  orders: SellerOrder[];
+  orders?: SellerOrder[];
+  shopId?: number;
+  seller?: any;
 }
 
-export const SellerEarnings: React.FC<SellerEarningsProps> = ({ orders }) => {
+export const SellerEarnings: React.FC<SellerEarningsProps> = ({ orders = [] }) => {
+  const safeOrders = Array.isArray(orders) ? orders : [];
   const [statusFilter, setStatusFilter] = useState<string>("all");
 
   // Calculate real metrics from orders
-  const deliveredOrders = orders.filter(
+  const deliveredOrders = safeOrders.filter(
     (o) => o.order_status === "delivered" || o.order_status === "completed"
   );
   const totalSales = deliveredOrders.reduce((acc, o) => acc + (o.total || 0), 0);
 
-  const pendingOrders = orders.filter(
+  const pendingOrders = safeOrders.filter(
     (o) => o.order_status === "placed" || o.order_status === "pending" || o.order_status === "preparing" || o.order_status === "ready"
   );
   const pendingAmount = pendingOrders.reduce((acc, o) => acc + (o.total || 0), 0);
@@ -23,7 +26,7 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({ orders }) => {
   const paidAmount = totalSales > availableAmount ? totalSales - availableAmount : 0;
 
   // Generate real transactions from orders
-  const transactions: SellerEarningTransaction[] = orders.map((o) => {
+  const transactions: SellerEarningTransaction[] = safeOrders.map((o) => {
     const isDelivered = o.order_status === "delivered" || o.order_status === "completed";
     const gross = o.total || 0;
     const fee = 0; // 0% initial commission as specified

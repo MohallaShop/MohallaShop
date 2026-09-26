@@ -2,18 +2,21 @@ import React, { useState } from "react";
 import type { SellerOrder, SellerCustomer } from "@/types/seller";
 
 interface SellerCustomersProps {
-  orders: SellerOrder[];
+  orders?: SellerOrder[];
+  shopId?: number;
 }
 
-export const SellerCustomers: React.FC<SellerCustomersProps> = ({ orders }) => {
+export const SellerCustomers: React.FC<SellerCustomersProps> = ({ orders = [] }) => {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [selectedCustomer, setSelectedCustomer] = useState<SellerCustomer | null>(null);
 
+  const safeOrders = Array.isArray(orders) ? orders : [];
+
   // Aggregate customers from real orders
   const customerMap = new Map<string, SellerCustomer>();
 
-  orders.forEach((o) => {
+  safeOrders.forEach((o) => {
     const key = o.customer_name || `Customer #${o.user_id || o.id}`;
     if (!customerMap.has(key)) {
       customerMap.set(key, {

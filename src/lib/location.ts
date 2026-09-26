@@ -64,9 +64,9 @@ export function cleanEnglishAddress(text: string): string {
     .replace(/^[\s,]+|[\s,]+$/g, "")
     .replace(/\s{2,}/g, " ");
 
-  // If cleaning stripped almost everything, fallback to Morena
+  // If cleaning stripped almost everything, return empty so next provider or clean component is used
   if (cleaned.length < 3) {
-    return "Morena, Madhya Pradesh";
+    return "";
   }
 
   return cleaned;
@@ -80,6 +80,7 @@ export function isRawCoordinate(text: string): boolean {
   return (
     /[0-9]+\.[0-9]+°?\s*[NSEW]/i.test(text) ||
     /GPS Location/i.test(text) ||
+    /Location \(/i.test(text) ||
     /^[0-9.,\s°NSEW+-]+$/i.test(text)
   );
 }
@@ -87,21 +88,28 @@ export function isRawCoordinate(text: string): boolean {
 /**
  * Multi-source reverse geocoding guaranteeing 100% English address output.
  * Resolves to the most accurate human-readable locality, street, or area.
- * Uses high-detail providers (ArcGIS, OSM Nominatim zoom 18, Photon) instead of city-only truncation.
+ * NEVER displays latitude or longitude coordinates to the user.
  */
 export async function reverseGeocodeToEnglish(
   lat: number,
   lon: number,
+  accuracy?: number
 ): Promise<string> {
   try {
-    const detailed = await getDetailedLocationFromCoords(lat, lon);
+    const detailed = await getDetailedLocationFromCoords(lat, lon, accuracy);
     if (detailed && detailed.title && !isRawCoordinate(detailed.title)) {
       return detailed.title;
+    }
+    if (detailed && detailed.area && !isRawCoordinate(detailed.area)) {
+      return detailed.city ? `${detailed.area}, ${detailed.city}` : detailed.area;
+    }
+    if (detailed && detailed.city && !isRawCoordinate(detailed.city)) {
+      return detailed.state ? `${detailed.city}, ${detailed.state}` : detailed.city;
     }
   } catch (err) {
     console.warn("Reverse geocode error:", err);
   }
-  return `Location (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
+  return "Selected Location";
 }
 
 // ─── Verified Mohalla / Locality Autocomplete System ──────────────────────────
@@ -435,9 +443,45 @@ export function findNearestLocality(lat: number, lon: number): LocationSuggestio
 // In-memory coordinate cache to avoid redundant geocoding network calls (~11m precision)
 const geocodeCache = new Map<string, LocationSuggestion>();
 
+/**
+ * Score a Google Geocoding result by precision and specificity:
+ * Prefer ROOFTOP / PREMISE over APPROXIMATE, and specific POI/premise/address over broad areas.
+ */
+function scoreGoogleResult(res: any): number {
+  let score = 0;
+  const locationType = res.geometry?.location_type || "";
+  if (locationType === "ROOFTOP") score += 50;
+  else if (locationType === "RANGE_INTERPOLATED") score += 30;
+  else if (locationType === "GEOMETRIC_CENTER") score += 20;
+  else if (locationType === "APPROXIMATE") score += 10;
+
+  const types: string[] = res.types || [];
+  if (types.includes("premise")) score += 45;
+  if (types.includes("subpremise")) score += 40;
+  if (types.includes("point_of_interest") || types.includes("establishment")) score += 40;
+  if (types.includes("street_address")) score += 35;
+  if (types.includes("route")) score += 25;
+  if (types.includes("neighborhood") || types.includes("sublocality_level_1")) score += 20;
+  if (types.includes("sublocality") || types.includes("sublocality_level_2")) score += 15;
+  if (types.includes("locality")) score += 10;
+
+  const componentTypes = (res.address_components || []).flatMap((c: any) => c.types || []);
+  if (componentTypes.includes("premise") || componentTypes.includes("point_of_interest")) score += 20;
+  if (componentTypes.includes("route")) score += 15;
+  if (componentTypes.includes("street_number")) score += 10;
+  if (componentTypes.includes("neighborhood") || componentTypes.includes("sublocality_level_1") || componentTypes.includes("sublocality")) score += 10;
+
+  if (types.length === 1 && types[0] === "plus_code") score -= 50;
+  if (types.includes("country")) score -= 30;
+  if (types.includes("administrative_area_level_1")) score -= 20;
+
+  return score;
+}
+
 export async function getDetailedLocationFromCoords(
   lat: number,
-  lon: number
+  lon: number,
+  accuracy?: number
 ): Promise<LocationSuggestion> {
   const cacheKey = `${lat.toFixed(4)},${lon.toFixed(4)}`;
   const cached = geocodeCache.get(cacheKey);
@@ -447,18 +491,22 @@ export async function getDetailedLocationFromCoords(
 
   const mapLink = `https://www.google.com/maps?q=${lat},${lon}`;
 
-  let houseNumber = "";
-  let roadOrGali = "";
-  let mohallaOrArea = "";
-  let subLocality = "";
-  let landmark = "";
-  let city = "";
+  let premise = "";
+  let pointOfInterest = "";
+  let subpremise = "";
+  let streetNumber = "";
+  let route = "";
+  let neighborhood = "";
+  let sublocality = "";
+  let locality = "";
+  let postalTown = "";
   let district = "";
   let state = "";
   let pincode = "";
   let country = "";
+  let landmark = "";
 
-  // 1. Check Google Maps Geocoding API if key configured
+  // 1. Google Maps Geocoding API (if VITE_GOOGLE_MAPS_API_KEY is configured)
   const googleApiKey = (import.meta as any).env?.VITE_GOOGLE_MAPS_API_KEY;
   if (googleApiKey) {
     try {
@@ -473,51 +521,36 @@ export async function getDetailedLocationFromCoords(
         .finally(() => clearTimeout(gTimeout));
 
       if (gRes && gRes.results && gRes.results.length > 0) {
-        // Rank results by specificity: prefer street_address, premise, route, neighborhood
-        const rank = (res: any) => {
-          const types: string[] = res.types || [];
-          if (types.includes("street_address")) return 100;
-          if (types.includes("premise") || types.includes("subpremise")) return 90;
-          if (types.includes("route")) return 80;
-          if (types.includes("neighborhood") || types.includes("sublocality_level_1")) return 70;
-          if (types.includes("sublocality")) return 60;
-          if (types.includes("locality")) return 40;
-          return 10;
-        };
-
-        const sorted = [...gRes.results].sort((a, b) => rank(b) - rank(a));
+        // Step 7: Rank results by specificity & location_type (ROOFTOP > RANGE_INTERPOLATED > APPROXIMATE)
+        const sorted = [...gRes.results].sort((a, b) => scoreGoogleResult(b) - scoreGoogleResult(a));
         const best = sorted[0];
-
-        let streetNumber = "";
-        let route = "";
-        let premise = "";
-        let neighborhood = "";
-        let locality = "";
 
         for (const c of best.address_components || []) {
           const t: string[] = c.types || [];
-          if (t.includes("street_number")) streetNumber = cleanEnglishAddress(c.long_name);
-          else if (t.includes("route")) route = cleanEnglishAddress(c.long_name);
-          else if (t.includes("premise") || t.includes("subpremise")) premise = cleanEnglishAddress(c.long_name);
-          else if (t.includes("neighborhood")) neighborhood = cleanEnglishAddress(c.long_name);
-          else if (t.includes("sublocality_level_1") || t.includes("sublocality")) sublocality = cleanEnglishAddress(c.long_name);
-          else if (t.includes("locality")) locality = cleanEnglishAddress(c.long_name);
-          else if (t.includes("administrative_area_level_2")) district = cleanEnglishAddress(c.long_name);
-          else if (t.includes("administrative_area_level_1")) state = cleanEnglishAddress(c.long_name);
-          else if (t.includes("postal_code")) pincode = cleanEnglishAddress(c.long_name);
-          else if (t.includes("country")) country = cleanEnglishAddress(c.long_name);
-        }
+          const name = cleanEnglishAddress(c.long_name);
+          if (!name) continue;
 
-        if (streetNumber) houseNumber = streetNumber;
-        roadOrGali = [premise, route].filter(Boolean).join(" ") || route || premise;
-        mohallaOrArea = neighborhood || sublocality || district || locality;
-        city = locality || district;
+          if (t.includes("street_number") && !streetNumber) streetNumber = name;
+          else if (t.includes("route") && !route) route = name;
+          else if (t.includes("premise") && !premise) premise = name;
+          else if (t.includes("subpremise") && !subpremise) subpremise = name;
+          else if ((t.includes("point_of_interest") || t.includes("establishment")) && !pointOfInterest) pointOfInterest = name;
+          else if (t.includes("neighborhood") && !neighborhood) neighborhood = name;
+          else if (t.includes("sublocality_level_1") && !sublocality) sublocality = name;
+          else if ((t.includes("sublocality") || t.includes("sublocality_level_2") || t.includes("sublocality_level_3")) && !sublocality) sublocality = name;
+          else if (t.includes("locality") && !locality) locality = name;
+          else if (t.includes("postal_town") && !postalTown) postalTown = name;
+          else if (t.includes("administrative_area_level_2") && !district) district = name;
+          else if (t.includes("administrative_area_level_1") && !state) state = name;
+          else if (t.includes("postal_code") && !pincode) pincode = name;
+          else if (t.includes("country") && !country) country = name;
+        }
       }
     } catch {}
   }
 
-  // 2. Primary: ArcGIS World Geocoding Service (Fast, highly accurate street/POI/locality data, no API key needed)
-  if (!roadOrGali || !mohallaOrArea || !city) {
+  // 2. ArcGIS World Geocoding Service (Global high-detail provider)
+  if (!route && !premise && !neighborhood && !sublocality) {
     try {
       const arcController = new AbortController();
       const arcTimeout = setTimeout(() => arcController.abort(), 2800);
@@ -531,28 +564,31 @@ export async function getDetailedLocationFromCoords(
 
       if (arcRes && arcRes.address) {
         const a = arcRes.address;
-        if (!houseNumber && a.AddNum) {
-          houseNumber = cleanEnglishAddress(a.AddNum);
+        if (!streetNumber && a.AddNum) {
+          streetNumber = cleanEnglishAddress(a.AddNum);
         }
-        const parsedRoad = cleanEnglishAddress(a.Address || a.ShortLabel || "");
-        const parsedArea = cleanEnglishAddress(a.Neighborhood || a.District || a.Block || a.Sector || "");
-
-        if (!roadOrGali && parsedRoad && !/unnamed/i.test(parsedRoad)) {
-          roadOrGali = parsedRoad;
+        let parsedRoad = cleanEnglishAddress(a.Address || a.ShortLabel || "");
+        // CRITICAL BUG FIX: If Address already includes the house number, strip it from route to avoid "20/649 20/649" duplication!
+        if (streetNumber && parsedRoad.toLowerCase().startsWith(streetNumber.toLowerCase())) {
+          parsedRoad = parsedRoad.slice(streetNumber.length).trim();
         }
-        if (!mohallaOrArea && parsedArea) {
-          mohallaOrArea = parsedArea;
+        if (!route && parsedRoad && !/unnamed/i.test(parsedRoad)) {
+          route = parsedRoad;
         }
-        if (!subLocality && a.Neighborhood) {
-          subLocality = cleanEnglishAddress(a.Neighborhood);
+        if (!neighborhood && a.Neighborhood) {
+          neighborhood = cleanEnglishAddress(a.Neighborhood);
+        }
+        // If Addr_type is "PointAddress" or "StreetAddress", District is a genuine sublocality
+        if (!sublocality && (a.District || a.Block || a.Sector) && a.Addr_type !== "Locality") {
+          sublocality = cleanEnglishAddress(a.District || a.Block || a.Sector);
         }
         if (!district && a.Subregion) {
           district = cleanEnglishAddress(a.Subregion);
         }
-        if (!city && a.City) {
-          city = cleanEnglishAddress(a.City);
-        } else if (!city && a.Subregion) {
-          city = cleanEnglishAddress(a.Subregion);
+        if (!locality && a.City) {
+          locality = cleanEnglishAddress(a.City);
+        } else if (!locality && a.Subregion) {
+          locality = cleanEnglishAddress(a.Subregion);
         }
         if (!state && a.Region) {
           state = cleanEnglishAddress(a.Region);
@@ -572,69 +608,61 @@ export async function getDetailedLocationFromCoords(
     } catch {}
   }
 
-  // 3. Secondary: If street or area missing, query OpenStreetMap Nominatim & Photon in parallel
-  if (!roadOrGali || !mohallaOrArea || !city) {
+  // 3. OpenStreetMap Nominatim (High detail for village/neighborhood/amenities like Turari / ITM)
+  if (!premise || !route || !neighborhood || !sublocality) {
     try {
       const nomController = new AbortController();
       const nomTimeout = setTimeout(() => nomController.abort(), 2500);
-      const phoController = new AbortController();
-      const phoTimeout = setTimeout(() => phoController.abort(), 2500);
 
-      const [nomRes, phoRes] = await Promise.all([
-        fetch(
-          `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&addressdetails=1&zoom=18&accept-language=en`,
-          {
-            headers: {
-              "Accept-Language": "en-US,en;q=1.0",
-              "User-Agent": "MohallaMart-App/1.0",
-            },
-            signal: nomController.signal,
-          }
-        )
-          .then((r) => (r.ok ? r.json() : null))
-          .catch(() => null)
-          .finally(() => clearTimeout(nomTimeout)),
-        fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lon}`, {
-          signal: phoController.signal,
-        })
-          .then((r) => (r.ok ? r.json() : null))
-          .catch(() => null)
-          .finally(() => clearTimeout(phoTimeout)),
-      ]);
+      const nomRes = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&addressdetails=1&zoom=18&accept-language=en`,
+        {
+          headers: {
+            "Accept-Language": "en-US,en;q=1.0",
+            "User-Agent": "MohallaMart-App/1.0",
+          },
+          signal: nomController.signal,
+        }
+      )
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null)
+        .finally(() => clearTimeout(nomTimeout));
 
       if (nomRes && nomRes.address) {
         const a = nomRes.address;
-        if (!houseNumber && (a.house_number || a.building)) {
-          houseNumber = cleanEnglishAddress(a.house_number || a.building);
+        if (!streetNumber && (a.house_number || a.building)) {
+          streetNumber = cleanEnglishAddress(a.house_number || a.building);
         }
         const parsedRoad = cleanEnglishAddress(
           a.road || a.pedestrian || a.street || a.residential || a.path || ""
         );
-        const parsedArea = cleanEnglishAddress(
+        if (!route && parsedRoad && !/unnamed/i.test(parsedRoad)) {
+          route = parsedRoad;
+        }
+
+        // Specifically detect village / city_district (e.g. Turari in Gwalior)
+        const parsedVillageOrArea = cleanEnglishAddress(
+          a.village ||
+          a.city_district ||
+          a.neighbourhood ||
           a.suburb ||
-            a.neighbourhood ||
-            a.quarter ||
-            a.residential ||
-            a.village ||
-            a.commercial ||
-            a.industrial ||
-            a.hamlet ||
-            ""
+          a.quarter ||
+          a.residential ||
+          a.commercial ||
+          a.industrial ||
+          a.hamlet ||
+          ""
         );
-        if (!roadOrGali && parsedRoad && !/unnamed/i.test(parsedRoad)) {
-          roadOrGali = parsedRoad;
+        if (parsedVillageOrArea) {
+          if (!neighborhood) neighborhood = parsedVillageOrArea;
+          else if (!sublocality) sublocality = parsedVillageOrArea;
         }
-        if (!mohallaOrArea && parsedArea) {
-          mohallaOrArea = parsedArea;
-        }
-        if (!subLocality && (a.neighbourhood || a.suburb)) {
-          subLocality = cleanEnglishAddress(a.neighbourhood || a.suburb);
-        }
+
         if (!district && (a.county || a.state_district)) {
           district = cleanEnglishAddress(a.county || a.state_district);
         }
-        if (!city && (a.city || a.town || a.municipality)) {
-          city = cleanEnglishAddress(a.city || a.town || a.municipality);
+        if (!locality && (a.city || a.town || a.municipality)) {
+          locality = cleanEnglishAddress(a.city || a.town || a.municipality);
         }
         if (!state && a.state) {
           state = cleanEnglishAddress(a.state);
@@ -645,34 +673,17 @@ export async function getDetailedLocationFromCoords(
         if (!country && a.country) {
           country = cleanEnglishAddress(a.country);
         }
-        if (!landmark && (a.amenity || a.building)) {
-          landmark = cleanEnglishAddress(a.amenity || a.building);
-        }
-      }
 
-      if (phoRes && phoRes.features && phoRes.features[0]) {
-        const p = phoRes.features[0].properties;
-        if (!houseNumber && p.housenumber) {
-          houseNumber = cleanEnglishAddress(p.housenumber);
+        const parsedPoi = cleanEnglishAddress(a.amenity || a.building || a.university || a.college || a.place || "");
+        if (parsedPoi && !premise && !pointOfInterest) {
+          pointOfInterest = parsedPoi;
         }
-        if (!roadOrGali && p.street && !/unnamed/i.test(p.street)) {
-          roadOrGali = cleanEnglishAddress(p.street);
-        }
-        if (!mohallaOrArea && p.district) {
-          mohallaOrArea = cleanEnglishAddress(p.district);
-        }
-        if (!landmark && p.name) {
-          landmark = cleanEnglishAddress(p.name);
-        }
-        if (!city && p.city) city = cleanEnglishAddress(p.city);
-        if (!pincode && p.postcode) pincode = p.postcode;
-        if (!country && p.country) country = cleanEnglishAddress(p.country);
       }
     } catch {}
   }
 
-  // 4. Third: BigDataCloud English client fallback
-  if (!roadOrGali || !mohallaOrArea || !city) {
+  // 4. BigDataCloud English client fallback
+  if (!locality || (!neighborhood && !sublocality)) {
     try {
       const bdcController = new AbortController();
       const bdcTimeout = setTimeout(() => bdcController.abort(), 2000);
@@ -685,10 +696,10 @@ export async function getDetailedLocationFromCoords(
         .finally(() => clearTimeout(bdcTimeout));
 
       if (bdcRes) {
-        if (!mohallaOrArea && bdcRes.locality) {
-          mohallaOrArea = cleanEnglishAddress(bdcRes.locality);
+        if (!sublocality && bdcRes.locality) {
+          sublocality = cleanEnglishAddress(bdcRes.locality);
         }
-        if (!city && bdcRes.city) city = cleanEnglishAddress(bdcRes.city);
+        if (!locality && bdcRes.city) locality = cleanEnglishAddress(bdcRes.city);
         if (!state && bdcRes.principalSubdivision) state = cleanEnglishAddress(bdcRes.principalSubdivision);
         if (!pincode && bdcRes.postcode) pincode = bdcRes.postcode;
         if (!country && bdcRes.countryName) country = cleanEnglishAddress(bdcRes.countryName);
@@ -696,50 +707,69 @@ export async function getDetailedLocationFromCoords(
     } catch {}
   }
 
-  // Combine houseNumber and roadOrGali if available
-  const streetPart = [houseNumber, roadOrGali].filter(Boolean).join(" ").trim();
+  // Step 10: If GPS accuracy is poor (> 100m), do NOT manufacture a specific house number
+  const effectiveStreetNumber = (accuracy && accuracy > 100) ? "" : streetNumber;
 
-  // Construct clean human-readable delivery title without hardcoding:
-  // e.g. "Tranch Road, Dattpura, Morena", "Mahavirpura, Morena", "Near XYZ Road, Morena"
-  let title = "";
-  if (streetPart && mohallaOrArea && streetPart.toLowerCase() !== mohallaOrArea.toLowerCase()) {
-    if (city && mohallaOrArea.toLowerCase() !== city.toLowerCase()) {
-      title = `${streetPart}, ${mohallaOrArea}, ${city}`;
-    } else {
-      title = `${streetPart}, ${mohallaOrArea}`;
-    }
-  } else if (mohallaOrArea && city && mohallaOrArea.toLowerCase() !== city.toLowerCase()) {
-    title = `${mohallaOrArea}, ${city}`;
-  } else if (streetPart && city && streetPart.toLowerCase() !== city.toLowerCase()) {
-    title = `${streetPart}, ${city}`;
-  } else if (landmark && city && landmark.toLowerCase() !== city.toLowerCase()) {
-    title = `Near ${landmark}, ${city}`;
-  } else if (landmark && mohallaOrArea && landmark.toLowerCase() !== mohallaOrArea.toLowerCase()) {
-    title = `Near ${landmark}, ${mohallaOrArea}`;
-  } else if (mohallaOrArea) {
-    title = mohallaOrArea;
+  // Step 6: Combine house and route cleanly without duplicate tokens
+  const streetPart = combineHouseAndRoute(effectiveStreetNumber, route);
+
+  // Step 5: Prioritize address components
+  // 1. premise / point_of_interest
+  // 2. subpremise
+  // 3. street number + route
+  // 4. neighborhood
+  // 5. sublocality / area
+  // 6. locality / city
+  // 7. state
+  // 8. postal code
+  let primary = "";
+  if (premise || pointOfInterest) {
+    const poi = premise || pointOfInterest;
+    primary = subpremise ? `${subpremise}, ${poi}` : poi;
   } else if (streetPart) {
-    title = streetPart;
-  } else if (city) {
-    title = state ? `${city}, ${state}` : city;
-  } else {
-    title = `Location (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
+    primary = subpremise ? `${subpremise}, ${streetPart}` : streetPart;
+  } else if (subpremise) {
+    primary = subpremise;
   }
 
-  const subtitleParts = [city, state, pincode].filter(Boolean);
-  const subtitle = landmark && landmark !== roadOrGali && landmark !== mohallaOrArea
-    ? `Near ${landmark}${subtitleParts.length > 0 ? ", " + subtitleParts.join(", ") : ""}`
-    : subtitleParts.join(", ");
+  const areaPart = neighborhood || sublocality || "";
+  const cityPart = locality || postalTown || district || "";
 
-  // Full address for order delivery / details containing all available components
+  let title = "";
+  if (primary && areaPart && cityPart) {
+    title = cleanDuplicateAddressText(`${primary}, ${areaPart}, ${cityPart}`);
+  } else if (primary && areaPart) {
+    title = cleanDuplicateAddressText(`${primary}, ${areaPart}`);
+  } else if (primary && cityPart) {
+    title = cleanDuplicateAddressText(`${primary}, ${cityPart}`);
+  } else if (areaPart && cityPart) {
+    title = cleanDuplicateAddressText(`${areaPart}, ${cityPart}`);
+  } else if (primary) {
+    title = cleanDuplicateAddressText(primary);
+  } else if (areaPart) {
+    title = cleanDuplicateAddressText(areaPart);
+  } else if (cityPart) {
+    title = state ? `${cityPart}, ${state}` : cityPart;
+  } else {
+    title = "Selected Delivery Location";
+  }
+
+  const subtitleParts = [cityPart, state, pincode].filter(Boolean);
+  let subtitle = subtitleParts.join(", ");
+  if (landmark && landmark !== primary && landmark !== areaPart) {
+    subtitle = `Near ${landmark}${subtitleParts.length > 0 ? ", " + subtitleParts.join(", ") : ""}`;
+  }
+  subtitle = cleanDuplicateAddressText(subtitle) || "Selected doorstep location";
+
+  // Full address for order delivery snapshot
   const fullAddressParts = [
-    houseNumber,
-    roadOrGali,
-    mohallaOrArea && mohallaOrArea.toLowerCase() !== roadOrGali.toLowerCase() ? mohallaOrArea : null,
-    subLocality && subLocality.toLowerCase() !== mohallaOrArea.toLowerCase() && subLocality.toLowerCase() !== roadOrGali.toLowerCase() ? subLocality : null,
-    landmark && landmark !== roadOrGali && landmark !== mohallaOrArea ? `Near ${landmark}` : null,
-    city,
-    district && district.toLowerCase() !== city.toLowerCase() && district.toLowerCase() !== mohallaOrArea.toLowerCase() ? district : null,
+    effectiveStreetNumber,
+    route,
+    primary && primary !== streetPart ? primary : null,
+    areaPart && areaPart !== primary ? areaPart : null,
+    landmark && landmark !== primary && landmark !== areaPart ? `Near ${landmark}` : null,
+    cityPart,
+    district && district !== cityPart && district !== areaPart ? district : null,
     state,
     pincode,
     country || "India",
@@ -748,21 +778,22 @@ export async function getDetailedLocationFromCoords(
 
   const result: LocationSuggestion = {
     title,
-    subtitle: subtitle || "Pin Location",
-    area: mohallaOrArea || roadOrGali || city,
-    street: streetPart || mohallaOrArea || "",
-    city: city || "",
+    subtitle,
+    area: areaPart || primary || cityPart || "Selected Area",
+    street: streetPart || areaPart || "",
+    city: cityPart || "",
     state: state || "",
     pincode: pincode || "",
     lat,
     lon,
     mapLink,
-    houseNumber: houseNumber || undefined,
-    subLocality: subLocality || undefined,
+    houseNumber: effectiveStreetNumber || undefined,
+    subLocality: sublocality || undefined,
     district: district || undefined,
     country: country || undefined,
     landmark: landmark || undefined,
     fullAddress,
+    accuracyMeters: accuracy,
   };
 
   geocodeCache.set(cacheKey, result);
@@ -850,19 +881,76 @@ export function findNearbySavedAddress<
 }
 
 /**
+ * Removes adjacent identical word/token repetitions such as:
+ * "20/649 20/649 Tranch Road" -> "20/649 Tranch Road"
+ * "Morena Morena" -> "Morena"
+ */
+export function deduplicateAdjacentTokens(str: string): string {
+  if (!str) return "";
+  const tokens = str.trim().split(/\s+/);
+  const result: string[] = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const cur = tokens[i];
+    const prev = result[result.length - 1];
+    // Strip trailing/leading punctuation for comparison
+    const curNorm = cur.toLowerCase().replace(/^[^\w/]+|[^\w/]+$/g, "");
+    const prevNorm = prev ? prev.toLowerCase().replace(/^[^\w/]+|[^\w/]+$/g, "") : null;
+    if (prevNorm && curNorm && prevNorm === curNorm) {
+      continue;
+    }
+    result.push(cur);
+  }
+  return result.join(" ");
+}
+
+/**
+ * Combines house/flat number and route/street cleanly without duplication.
+ * e.g. ("20/649", "20/649 Tranch Road") -> "20/649 Tranch Road"
+ *      ("20/649", "Tranch Road") -> "20/649 Tranch Road"
+ */
+export function combineHouseAndRoute(house: string, route: string): string {
+  const h = (house || "").trim();
+  const r = (route || "").trim();
+  if (!h) return r;
+  if (!r) return h;
+  if (r.toLowerCase().startsWith(h.toLowerCase())) return r;
+  if (h.toLowerCase().includes(r.toLowerCase())) return h;
+  return deduplicateAdjacentTokens(`${h} ${r}`);
+}
+
+/**
  * Deduplicates repeated address tokens, cleans double commas ",,", and trims parts.
- * e.g. "Singhal Basti, Bhanu,, Bhanu,, Bhanu" -> "Singhal Basti, Bhanu"
+ * e.g. "20/649 20/649 Tranch Road, Dattpura, Morena, Morena" -> "20/649 Tranch Road, Dattpura, Morena"
  */
 export function cleanDuplicateAddressText(text: string): string {
   if (!text) return "";
-  // Clean double commas and redundant whitespace
-  const normalized = text.replace(/,(\s*,)+/g, ", ").trim();
-  const rawParts = normalized.split(",").map((p) => p.trim()).filter(Boolean);
+  // 1. Remove adjacent duplicate words within phrases
+  let s = deduplicateAdjacentTokens(text);
+  // 2. Normalize commas and spaces
+  s = s.replace(/,(\s*,)+/g, ", ").replace(/\s{2,}/g, " ").trim();
+  const rawParts = s.split(",").map((p) => deduplicateAdjacentTokens(p.trim())).filter(Boolean);
 
   const uniqueParts: string[] = [];
   for (const part of rawParts) {
-    if (!uniqueParts.some((u) => u.toLowerCase() === part.toLowerCase())) {
-      uniqueParts.push(part);
+    const pNorm = part.toLowerCase();
+    const exists = uniqueParts.some((u) => {
+      const uNorm = u.toLowerCase();
+      return (
+        uNorm === pNorm ||
+        (uNorm.includes(pNorm) && pNorm.length > 3) ||
+        (pNorm.includes(uNorm) && uNorm.length > 3 && !pNorm.includes(" "))
+      );
+    });
+    if (!exists) {
+      const subIdx = uniqueParts.findIndex((u) => {
+        const uNorm = u.toLowerCase();
+        return pNorm.startsWith(uNorm + " ") || pNorm.endsWith(" " + uNorm);
+      });
+      if (subIdx >= 0) {
+        uniqueParts[subIdx] = part;
+      } else {
+        uniqueParts.push(part);
+      }
     }
   }
   return uniqueParts.join(", ");
@@ -878,42 +966,20 @@ export function formatAddressDisplay(addr: any): string {
   const parts: string[] = [];
 
   const house = (addr.complete_address || addr.house || "").trim();
-  if (house) parts.push(house);
-
   const street = (addr.street || "").trim();
   const area = (addr.area || "").trim();
 
-  if (street && area) {
-    if (street.toLowerCase() === area.toLowerCase()) {
-      parts.push(street);
-    } else if (street.toLowerCase().includes(area.toLowerCase())) {
-      parts.push(street);
-    } else if (area.toLowerCase().includes(street.toLowerCase())) {
-      parts.push(area);
-    } else {
-      parts.push(street, area);
-    }
-  } else if (street) {
-    parts.push(street);
-  } else if (area) {
+  const combinedStreet = combineHouseAndRoute(house, street);
+  if (combinedStreet) parts.push(combinedStreet);
+
+  if (area && !combinedStreet.toLowerCase().includes(area.toLowerCase())) {
     parts.push(area);
   }
 
   if (addr.city) parts.push(addr.city.trim());
   if (addr.pincode) parts.push(addr.pincode.trim());
 
-  // Join and clean all parts
-  const rawJoined = parts.join(", ").replace(/,(\s*,)+/g, ", ");
-  const splitParts = rawJoined.split(",").map((s) => s.trim()).filter(Boolean);
-
-  const finalParts: string[] = [];
-  for (const part of splitParts) {
-    if (!finalParts.some((fp) => fp.toLowerCase() === part.toLowerCase())) {
-      finalParts.push(part);
-    }
-  }
-
-  return finalParts.join(", ");
+  return cleanDuplicateAddressText(parts.join(", "));
 }
 
 

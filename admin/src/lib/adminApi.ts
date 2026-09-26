@@ -24,10 +24,15 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const response = await fetch(endpoint, {
-    ...options,
-    headers,
-  });
+  let response: Response;
+  try {
+    response = await fetch(endpoint, {
+      ...options,
+      headers,
+    });
+  } catch (netErr: any) {
+    throw new Error(netErr?.message || "Network error. Please verify backend connectivity.");
+  }
 
   if (response.status === 401) {
     clearAdminToken();
@@ -38,12 +43,32 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     }
   }
 
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || `Request failed with status ${response.status}`);
+  let data: any = null;
+  const contentType = response.headers.get("content-type") || "";
+  if (contentType.includes("application/json")) {
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+  } else {
+    try {
+      const text = await response.text();
+      try {
+        data = JSON.parse(text);
+      } catch {
+        data = { error: text || `HTTP ${response.status}` };
+      }
+    } catch {
+      data = null;
+    }
   }
 
-  return data;
+  if (!response.ok) {
+    throw new Error(data?.error || `Request failed with status ${response.status}`);
+  }
+
+  return data as T;
 }
 
 export const adminApi = {

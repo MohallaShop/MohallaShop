@@ -4,7 +4,8 @@ import { updateSellerStore } from "@/lib/sellerApi";
 
 interface SellerStoreSettingsProps {
   seller: Seller;
-  onRefresh: () => void;
+  onRefresh?: () => void;
+  onUpdated?: (updated: Seller) => void;
 }
 
 const CATEGORIES = [
@@ -21,7 +22,8 @@ const WEEKLY_OFFS = ["None (Open 7 Days)", "Sunday", "Monday", "Tuesday", "Wedne
 
 export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
   seller,
-  onRefresh,
+  onRefresh = () => {},
+  onUpdated,
 }) => {
   // Status
   const [storeStatus, setStoreStatus] = useState<"open" | "closed" | "temporarily_closed">(

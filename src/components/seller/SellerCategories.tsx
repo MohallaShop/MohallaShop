@@ -2,9 +2,9 @@ import React, { useState } from "react";
 import type { SellerProduct } from "@/types/seller";
 
 interface SellerCategoriesProps {
-  products: SellerProduct[];
+  products?: SellerProduct[];
   onSelectCategory?: (category: string) => void;
-  onNavigateTab: (tab: string) => void;
+  onNavigateTab?: (tab: string) => void;
 }
 
 const GLOBAL_CATEGORIES = [
@@ -81,16 +81,17 @@ const GLOBAL_CATEGORIES = [
 ];
 
 export const SellerCategories: React.FC<SellerCategoriesProps> = ({
-  products,
+  products = [],
   onSelectCategory,
-  onNavigateTab,
+  onNavigateTab = () => {},
 }) => {
-  const [search, setSearch] = useState("");
+  const safeProducts = Array.isArray(products) ? products : [];
+  const [searchQuery, setSearchQuery] = useState("");
   const [selectedMainCat, setSelectedMainCat] = useState<string | null>(null);
 
   // Calculate live product count for each global category
   const categoriesWithCounts = GLOBAL_CATEGORIES.map((cat) => {
-    const matchingProducts = products.filter(
+    const matchingProducts = safeProducts.filter(
       (p) =>
         p.category?.toLowerCase() === cat.name.toLowerCase() ||
         p.category?.toLowerCase().includes(cat.id.toLowerCase()) ||
@@ -105,8 +106,8 @@ export const SellerCategories: React.FC<SellerCategoriesProps> = ({
 
   const filtered = categoriesWithCounts.filter(
     (c) =>
-      c.name.toLowerCase().includes(search.toLowerCase()) ||
-      c.subcategories.some((s) => s.toLowerCase().includes(search.toLowerCase()))
+      c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      c.subcategories.some((s) => s.toLowerCase().includes(searchQuery.toLowerCase()))
   );
 
   return (
@@ -127,7 +128,7 @@ export const SellerCategories: React.FC<SellerCategoriesProps> = ({
           onClick={() => onNavigateTab("products")}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-bold text-xs shadow-xs transition-colors cursor-pointer self-start sm:self-auto"
         >
-          <span>🏷️</span> View All Products ({products.length})
+          <span>🏷️</span> View All Products ({safeProducts.length})
         </button>
       </div>
 

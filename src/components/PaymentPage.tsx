@@ -822,7 +822,7 @@ export default function PaymentPage({
                       {/* UPI Apps Icons */}
                       <div className="pt-0.5 space-y-1">
                         <span className="text-[9px] font-extrabold text-gray-400 block uppercase tracking-wider text-center">
-                          — Or Pay With UPI App —
+                          Or Pay With UPI App
                         </span>
                         <div className="grid grid-cols-4 gap-1.5 w-full">
                           <button

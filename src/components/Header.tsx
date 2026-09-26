@@ -5,6 +5,7 @@ import HeaderLocation from "@/components/HeaderLocation";
 import HeaderSearchBar from "@/components/HeaderSearchBar";
 import HeaderActions from "@/components/HeaderActions";
 import BackButton from "@/components/BackButton";
+import CategoryNavigation from "@/components/CategoryNavigation";
 import useScrollDirection from "@/hooks/useScrollDirection";
 
 const LOGO_STYLE: React.CSSProperties = {
@@ -32,6 +33,9 @@ type HeaderProps = {
   onOpenSearch?: (initialQuery?: string) => void;
   deliveryAddress?: string;
   deliveryTime?: string;
+  selectedCategory?: string;
+  onSelectCategory?: (categoryId: string) => void;
+  onOpenMoreCategories?: () => void;
   style?: React.CSSProperties;
   className?: string;
 };
@@ -45,7 +49,11 @@ export default function Header({
   user,
   authInitializing = false,
   onSignIn,
+  onSignOut,
+  isMobile = false,
+  onMenuOpen,
   onRequestLocation,
+  locationStatus = "idle",
   isLocating = false,
   onAccountPage,
   searchQuery = "",
@@ -54,6 +62,9 @@ export default function Header({
   deliveryAddress = "GX5W+8VQ, Mahavirpura, Morena, Madhya Pradesh 4760...",
   deliveryTime = "8 minutes",
   addressTag = "Home",
+  selectedCategory = "all",
+  onSelectCategory,
+  onOpenMoreCategories,
   style,
   className,
 }: HeaderProps & { addressTag?: string }) {
@@ -94,7 +105,8 @@ export default function Header({
   const isNavVisible = useScrollDirection(20, 6);
   const isSearchActive =
     Boolean(searchInputRef.current && document.activeElement === searchInputRef.current);
-  const isHeaderVisible = isNavVisible || isSearchActive;
+  // On desktop (!isMobile), navbar is locked and stable: never moves or hides on scroll
+  const isHeaderVisible = isMobile ? isNavVisible || isSearchActive : true;
 
   return (
     <header
@@ -113,23 +125,21 @@ export default function Header({
         >
           <defs>
             <linearGradient id="headerBaseGrad" x1="0" y1="0" x2="0" y2="135" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#EDE5FF" />
-              <stop offset="65%" stopColor="#F5EFFF" />
-              <stop offset="100%" stopColor="#F7F5FF" />
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="100%" stopColor="#F8FAFC" />
             </linearGradient>
-            <linearGradient id="headerPurpleWave" x1="0" y1="0" x2="260" y2="95" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#D4C0FF" stopOpacity="0.85" />
-              <stop offset="50%" stopColor="#E0D0FF" stopOpacity="0.6" />
-              <stop offset="100%" stopColor="#EFE6FF" stopOpacity="0.2" />
+            <linearGradient id="headerGreenWave" x1="0" y1="0" x2="260" y2="95" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#DCFCE7" stopOpacity="0.6" />
+              <stop offset="100%" stopColor="#F0FDF4" stopOpacity="0.1" />
             </linearGradient>
             <filter id="whiteLineGlow" x="-20%" y="-20%" width="140%" height="140%">
-              <feDropShadow dx="0" dy="1.5" stdDeviation="2" floodColor="#6C2BD9" floodOpacity="0.16" />
+              <feDropShadow dx="0" dy="1" stdDeviation="1" floodColor="#15803D" floodOpacity="0.08" />
             </filter>
           </defs>
-          {/* Base soft lavender fill */}
+          {/* Base fill */}
           <rect width="400" height="135" fill="url(#headerBaseGrad)" />
-          {/* Top-left organic soft purple wave shape */}
-          <path d="M0,0 L255,0 C210,42 130,88 0,98 Z" fill="url(#headerPurpleWave)" />
+          {/* Top-left organic soft emerald wave shape */}
+          <path d="M0,0 L255,0 C210,42 130,88 0,98 Z" fill="url(#headerGreenWave)" />
           {/* Prominent flowing curved white line cutting through the purple */}
           <path
             d="M0,98 C130,88 210,42 255,0"
@@ -248,6 +258,17 @@ export default function Header({
             searchQuery={searchQuery}
             onSearchChange={onSearchChange}
             onActivate={handleSearchActivate}
+          />
+        </div>
+      )}
+
+      {/* CATEGORY NAVIGATION: Mobile only (< 768px). Hidden on desktop & tablet (tab) views */}
+      {isMobile && view === "home" && onSelectCategory && (
+        <div className="header-category-nav-bar md:hidden">
+          <CategoryNavigation
+            selectedCategory={selectedCategory || "all"}
+            onSelectCategory={onSelectCategory}
+            onOpenMore={onOpenMoreCategories}
           />
         </div>
       )}

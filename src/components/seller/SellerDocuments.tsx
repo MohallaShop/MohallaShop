@@ -3,7 +3,9 @@ import type { SellerDocType, SellerDocument } from "@/types/seller";
 import { uploadSellerDocument, getStoredDocs } from "@/lib/sellerApi";
 
 interface SellerDocumentsProps {
-  sellerId: number;
+  sellerId?: number;
+  seller?: any;
+  onDocumentsUpdated?: () => void;
 }
 
 interface DocRequirement {
@@ -66,7 +68,12 @@ const REQUIRED_DOCS: DocRequirement[] = [
   },
 ];
 
-export const SellerDocuments: React.FC<SellerDocumentsProps> = ({ sellerId }) => {
+export const SellerDocuments: React.FC<SellerDocumentsProps> = ({
+  sellerId,
+  seller,
+  onDocumentsUpdated,
+}) => {
+  const actualSellerId = sellerId || seller?.id || seller?.shop_id || 1;
   const [docs, setDocs] = useState<Record<string, SellerDocument>>({});
   const [uploadingType, setUploadingType] = useState<string | null>(null);
   const [previewDoc, setPreviewDoc] = useState<SellerDocument | null>(null);
@@ -80,7 +87,7 @@ export const SellerDocuments: React.FC<SellerDocumentsProps> = ({ sellerId }) =>
       map[d.doc_type] = d;
     });
     setDocs(map);
-  }, [sellerId]);
+  }, [actualSellerId]);
 
   const handleFileUpload = async (docType: SellerDocType, file: File) => {
     if (file.size > 5 * 1024 * 1024) {
@@ -94,11 +101,12 @@ export const SellerDocuments: React.FC<SellerDocumentsProps> = ({ sellerId }) =>
       const reader = new FileReader();
       reader.onload = async () => {
         const fileUrl = (reader.result as string) || "/images/1542838132-92c53300491e.jpg";
-        const res = await uploadSellerDocument(sellerId, docType, file.name, fileUrl, file);
+        const res = await uploadSellerDocument(actualSellerId, docType, file.name, fileUrl, file);
         if (res.document) {
           setDocs((prev) => ({ ...prev, [docType]: res.document }));
           setSuccessMsg(`${file.name} uploaded successfully!`);
           setTimeout(() => setSuccessMsg(null), 3500);
+          if (onDocumentsUpdated) onDocumentsUpdated();
         }
       };
       reader.readAsDataURL(file);

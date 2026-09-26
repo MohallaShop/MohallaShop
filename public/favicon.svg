@@ -1,8 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <!-- Purple Squircle Outer -->
-  <rect width="64" height="64" rx="18" fill="#4A148C" />
-  <!-- White Squircle Inner Card -->
-  <rect x="11" y="11" width="42" height="42" rx="12" fill="#FFFFFF" />
-  <!-- Bold Purple Letter M -->
-  <path d="M22 41V23H26.8L32 32.8L37.2 23H42V41H37.8V30.2L33.6 38H30.4L26.2 30.2V41H22Z" fill="#4A148C" />
+  <!-- Professional Emerald Green Base -->
+  <rect width="64" height="64" rx="16" fill="#15803D" />
+  
+  <!-- Subtle inner border highlight -->
+  <rect x="2" y="2" width="60" height="60" rx="14" stroke="#4ADE80" stroke-width="1.5" stroke-opacity="0.4" />
+  
+  <!-- Shopping Bag / Mart Silhouette in Clean White -->
+  <path d="M20 22C20 15.3726 25.3726 10 32 10C38.6274 10 44 15.3726 44 22V24H48C49.6569 24 51 25.3431 51 27L48.5 50C48.5 51.6569 47.1569 53 45.5 53H18.5C16.8431 53 15.5 51.6569 15.5 50L13 27C13 25.3431 14.3431 24 16 24H20V22Z" fill="#FFFFFF" />
+  
+  <!-- Bag Handle cutout in green -->
+  <path d="M24 22C24 17.5817 27.5817 14 32 14C36.4183 14 40 17.5817 40 22V24H24V22Z" fill="#15803D" />
+  
+  <!-- Modern Bold 'M' Monogram in Green on the Bag Front -->
+  <path d="M24 46V32H27.5L32 39.5L36.5 32H40V46H36.5V37.5L33.2 43H30.8L27.5 37.5V46H24Z" fill="#15803D" />
 </svg>
