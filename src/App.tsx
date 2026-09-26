@@ -4061,6 +4061,16 @@ export default function App() {
     setView("login");
   }, [view]);
 
+  useEffect(() => {
+    if (user && (view === "login" || view === "register")) {
+      const target =
+        postLoginView === "login" || postLoginView === "register"
+          ? "home"
+          : postLoginView;
+      setView(target);
+    }
+  }, [user, view, postLoginView]);
+
   const sidebarWidth = sidebarExpanded ? SIDEBAR_EXPANDED : SIDEBAR_COLLAPSED;
   const effectiveSidebarWidth = isMobile ? 0 : sidebarWidth;
   // Auth pages are full-screen, no sidebar/header
@@ -4119,16 +4129,6 @@ export default function App() {
       />
     );
   }
-
-  useEffect(() => {
-    if (user && (view === "login" || view === "register")) {
-      const target =
-        postLoginView === "login" || postLoginView === "register"
-          ? "home"
-          : postLoginView;
-      setView(target);
-    }
-  }, [user, view, postLoginView]);
 
   const activeSidebarItem =
     view === "home"
