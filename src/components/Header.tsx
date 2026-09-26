@@ -8,9 +8,7 @@ import BackButton from "@/components/BackButton";
 import CategoryNavigation from "@/components/CategoryNavigation";
 import useScrollDirection from "@/hooks/useScrollDirection";
 
-const LOGO_STYLE: React.CSSProperties = {
-  filter: "hue-rotate(148deg) saturate(1.2)",
-};
+const LOGO_STYLE: React.CSSProperties = {};
 
 type HeaderProps = {
   onBack?: () => void;
@@ -125,21 +123,23 @@ export default function Header({
         >
           <defs>
             <linearGradient id="headerBaseGrad" x1="0" y1="0" x2="0" y2="135" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#FFFFFF" />
-              <stop offset="100%" stopColor="#F8FAFC" />
+              <stop offset="0%" stopColor="#EDE5FF" />
+              <stop offset="65%" stopColor="#F5EFFF" />
+              <stop offset="100%" stopColor="#F7F5FF" />
             </linearGradient>
-            <linearGradient id="headerGreenWave" x1="0" y1="0" x2="260" y2="95" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#DCFCE7" stopOpacity="0.6" />
-              <stop offset="100%" stopColor="#F0FDF4" stopOpacity="0.1" />
+            <linearGradient id="headerPurpleWave" x1="0" y1="0" x2="260" y2="95" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#D4C0FF" stopOpacity="0.85" />
+              <stop offset="50%" stopColor="#E0D0FF" stopOpacity="0.6" />
+              <stop offset="100%" stopColor="#EFE6FF" stopOpacity="0.2" />
             </linearGradient>
             <filter id="whiteLineGlow" x="-20%" y="-20%" width="140%" height="140%">
-              <feDropShadow dx="0" dy="1" stdDeviation="1" floodColor="#15803D" floodOpacity="0.08" />
+              <feDropShadow dx="0" dy="1.5" stdDeviation="2" floodColor="#6C2BD9" floodOpacity="0.16" />
             </filter>
           </defs>
           {/* Base fill */}
           <rect width="400" height="135" fill="url(#headerBaseGrad)" />
-          {/* Top-left organic soft emerald wave shape */}
-          <path d="M0,0 L255,0 C210,42 130,88 0,98 Z" fill="url(#headerGreenWave)" />
+          {/* Top-left organic soft purple wave shape */}
+          <path d="M0,0 L255,0 C210,42 130,88 0,98 Z" fill="url(#headerPurpleWave)" />
           {/* Prominent flowing curved white line cutting through the purple */}
           <path
             d="M0,98 C130,88 210,42 255,0"
@@ -262,9 +262,9 @@ export default function Header({
         </div>
       )}
 
-      {/* CATEGORY NAVIGATION: Mobile only (< 768px). Hidden on desktop & tablet (tab) views */}
-      {isMobile && view === "home" && onSelectCategory && (
-        <div className="header-category-nav-bar md:hidden">
+      {/* CATEGORY NAVIGATION: Mobile phone only (< 640px). Hidden on desktop & tablet (tab) views */}
+      {view === "home" && onSelectCategory && (
+        <div className="header-category-nav-bar sm:hidden">
           <CategoryNavigation
             selectedCategory={selectedCategory || "all"}
             onSelectCategory={onSelectCategory}

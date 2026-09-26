@@ -722,18 +722,18 @@ function LegacyHeroBanner() {
           <h1 className="font-sans text-[1.05rem] sm:text-2xl md:text-[1.85rem] font-black text-[#1A1A2E] leading-tight mb-2.5">
             Apne Mohalle Ki Dukan.
             <br />
-            Ab Apne <span className="text-[#15803D]">Mobile Par.</span>
+            Ab Apne <span className="text-[#6C2BD9]">Mobile Par.</span>
           </h1>
           <p className="text-[10px] sm:text-sm leading-relaxed mb-3 sm:mb-5 max-w-[280px] text-slate-600">
             Order fresh groceries, dairy, and daily essentials from your trusted neighborhood kirana shops in 15-30 minutes.
           </p>
           <div className="flex items-center gap-1.5 sm:gap-3 flex-wrap">
-            <button className="bg-[#15803D] text-white font-bold text-[10px] sm:text-sm px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl hover:bg-[#166534] transition-all shadow-md">
+            <button className="bg-[#6C2BD9] text-white font-bold text-[10px] sm:text-sm px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl hover:bg-[#5B21F5] transition-all shadow-md">
               Shop Near Me
             </button>
           </div>
           <div className="mt-3 sm:mt-4 flex items-center gap-1.5 text-[9px] sm:text-xs text-slate-500">
-            <CartIcon className="w-4 h-4 flex-shrink-0 text-[#15803D]" />
+            <CartIcon className="w-4 h-4 flex-shrink-0 text-[#6C2BD9]" />
             Direct from verified local stores
           </div>
         </div>
@@ -959,13 +959,13 @@ function LegacyHeroBanner() {
             className="absolute top-4 left-1 md:top-6 bg-white rounded-2xl shadow-xl border border-[#E2E8F0] px-1.5 py-1 md:px-3 md:py-2 flex items-center gap-1.5 md:gap-2"
             style={{ animationDelay: "0.9s", zIndex: 5 }}
           >
-            <div className="w-7 h-7 rounded-xl bg-emerald-50 flex items-center justify-center text-[#15803D]">
+            <div className="w-7 h-7 rounded-xl bg-[#F3E8FF] flex items-center justify-center text-[#6C2BD9]">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-4 h-4">
                 <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
             <div>
-              <div className="font-display font-black text-[#15803D] text-sm md:text-base leading-none">
+              <div className="font-display font-black text-[#6C2BD9] text-sm md:text-base leading-none">
                 15-30
               </div>
               <div className="text-[9px] text-slate-500 font-semibold tracking-wide">
@@ -975,10 +975,10 @@ function LegacyHeroBanner() {
           </div>
 
           <div className="absolute inset-0 z-[3] pointer-events-none">
-            <div className="absolute right-[18%] top-3 w-14 h-28 md:w-20 md:h-40 rounded-[16px] md:rounded-[22px] border-[2px] border-emerald-500/30 bg-white shadow-xl rotate-[-5deg] overflow-hidden">
-              <div className="h-3 md:h-4 bg-[#15803D]" />
+            <div className="absolute right-[18%] top-3 w-14 h-28 md:w-20 md:h-40 rounded-[16px] md:rounded-[22px] border-[2px] border-[#6C2BD9]/30 bg-white shadow-xl rotate-[-5deg] overflow-hidden">
+              <div className="h-3 md:h-4 bg-[#6C2BD9]" />
               <div className="relative h-full bg-slate-50">
-                <div className="absolute top-[38%] left-[42%] text-[#15803D]">
+                <div className="absolute top-[38%] left-[42%] text-[#6C2BD9]">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-5 h-5">
                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                     <circle cx="12" cy="10" r="3" />
@@ -1905,7 +1905,7 @@ function LoginPage({
                         type="text"
                         autoComplete="username"
                         autoFocus
-                        className="w-full pl-11 pr-4 py-3.5 rounded-xl border-2 border-[#5B21F5] focus:border-[#5B21F5] focus:outline-none text-sm bg-white text-[#1A1A2E] placeholder-[#9CA3AF] transition-colors cursor-text"
+                        className="w-full pl-11 pr-4 py-3.5 rounded-xl border border-gray-300 focus:border-[#6C2BD9] focus:ring-2 focus:ring-[#6C2BD9]/20 focus:outline-none text-sm bg-white text-[#1A1A2E] placeholder-[#9CA3AF] transition-all cursor-text shadow-xs"
                       />
                     </div>
                   </div>
@@ -3516,7 +3516,9 @@ export default function App() {
         dairy: 2,
         grocery: 3,
         snacks: 4,
+        "personal-care": 5,
         medicines: 6,
+        electronics: 7,
       };
       const targetIndex = slugIndexMap[catId] ?? 0;
       setSelectedCategoryIndex(targetIndex);
@@ -3532,7 +3534,9 @@ export default function App() {
       2: "dairy",
       3: "grocery",
       4: "snacks",
+      5: "personal-care",
       6: "medicines",
+      7: "electronics",
     };
     if (typeof category === "number") {
       setSelectedCategoryIndex(category);
