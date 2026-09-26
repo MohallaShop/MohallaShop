@@ -751,54 +751,72 @@ export function ShopByCategory({
         </button>
       </div>
 
-      {/* ─── SINGLE ROW HORIZONTAL SCROLL (EXACTLY 6 CARDS IN VIEWPORT, 0% VISIBILITY OF 7TH CARD) ─── */}
-      <div
-        ref={scrollContainerRef}
-        onScroll={handleScroll}
-        className="category-scroll-container w-full overflow-x-auto overflow-y-hidden pt-1 pb-1 scroll-smooth select-none"
-        style={{
-          scrollbarWidth: "none",
-          msOverflowStyle: "none",
-        }}
-      >
-        <div
-          className="flex items-stretch flex-nowrap"
-          style={{
-            gap: `${gap}px`,
-            width: "max-content",
-          }}
-        >
-          {orderedCategories.map((cat, idx) => (
-            <div
-              key={`${cat.name}-${idx}`}
-              className="flex-shrink-0 flex flex-col"
-              style={{
-                width: cardWidth ? `${cardWidth}px` : "calc((100% - 5 * 8px) / 6)",
-                minWidth: cardWidth ? `${cardWidth}px` : "calc((100% - 5 * 8px) / 6)",
-                maxWidth: cardWidth ? `${cardWidth}px` : "calc((100% - 5 * 8px) / 6)",
-              }}
-            >
+      {/* ─── DESKTOP & TABLET (>= 640px): 2-ROW GRID (6 CARDS IN ROW 1, 6 CARDS IN ROW 2) ─── */}
+      <div className="hidden sm:block">
+        <div className="grid grid-cols-6 gap-2 sm:gap-2.5 md:gap-3 lg:gap-3.5">
+          {ROW_1_CATEGORIES.map((cat) => (
+            <div key={`desktop-r1-${cat.name}`} className="w-full">
+              {renderCard(cat)}
+            </div>
+          ))}
+          {ROW_2_CATEGORIES.map((cat) => (
+            <div key={`desktop-r2-${cat.name}`} className="w-full">
               {renderCard(cat)}
             </div>
           ))}
         </div>
       </div>
 
-      {/* ─── PAGINATION INDICATOR (● ○ ○ ○ with purple active pill, matching Reference Image 1) ─── */}
-      <div className="flex items-center justify-center gap-1.5 sm:gap-2 pt-2.5 sm:pt-3 pb-0.5">
-        {[0, 1, 2, 3].map((idx) => (
-          <button
-            key={idx}
-            type="button"
-            onClick={() => scrollToGroup(idx)}
-            aria-label={`Go to category slide group ${idx + 1}`}
-            className={`transition-all duration-300 cursor-pointer ${
-              activeGroupIndex === idx
-                ? "w-6 sm:w-8 h-1 sm:h-1.5 rounded-full bg-[#6C2BD9]"
-                : "w-1.5 sm:w-2 h-1 sm:h-1.5 rounded-full bg-[#CBD5E1] hover:bg-[#94A3B8]"
-            }`}
-          />
-        ))}
+      {/* ─── MOBILE (PHONE ONLY, < 640px): SINGLE ROW HORIZONTAL SCROLL ─── */}
+      <div className="block sm:hidden">
+        <div
+          ref={scrollContainerRef}
+          onScroll={handleScroll}
+          className="category-scroll-container w-full overflow-x-auto overflow-y-hidden pt-1 pb-1 scroll-smooth select-none"
+          style={{
+            scrollbarWidth: "none",
+            msOverflowStyle: "none",
+          }}
+        >
+          <div
+            className="flex items-stretch flex-nowrap"
+            style={{
+              gap: `${gap}px`,
+              width: "max-content",
+            }}
+          >
+            {orderedCategories.map((cat, idx) => (
+              <div
+                key={`mobile-${cat.name}-${idx}`}
+                className="flex-shrink-0 flex flex-col"
+                style={{
+                  width: cardWidth ? `${cardWidth}px` : "calc((100% - 5 * 6px) / 6)",
+                  minWidth: cardWidth ? `${cardWidth}px` : "calc((100% - 5 * 6px) / 6)",
+                  maxWidth: cardWidth ? `${cardWidth}px` : "calc((100% - 5 * 6px) / 6)",
+                }}
+              >
+                {renderCard(cat)}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* ─── MOBILE PAGINATION INDICATOR (● ○ ○ ○) ─── */}
+        <div className="flex items-center justify-center gap-1.5 pt-2 pb-0.5">
+          {[0, 1, 2, 3].map((idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => scrollToGroup(idx)}
+              aria-label={`Go to category slide group ${idx + 1}`}
+              className={`transition-all duration-300 cursor-pointer ${
+                activeGroupIndex === idx
+                  ? "w-6 h-1 rounded-full bg-[#6C2BD9]"
+                  : "w-1.5 h-1 rounded-full bg-[#CBD5E1] hover:bg-[#94A3B8]"
+              }`}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );

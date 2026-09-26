@@ -16,7 +16,7 @@ export const TOP_NAV_CATEGORIES: CategoryNavTab[] = [
     label: "All",
     iconType: "grid",
     fallbackEmoji: "⊞",
-    bgClass: "bg-[#15803D] text-white shadow-xs",
+    bgClass: "bg-[#6C2BD9] text-white shadow-xs",
     borderClass: "border-transparent",
   },
   {
@@ -69,8 +69,8 @@ export const TOP_NAV_CATEGORIES: CategoryNavTab[] = [
     label: "More",
     iconType: "dots",
     fallbackEmoji: "•••",
-    bgClass: "bg-emerald-50 text-[#15803D]",
-    borderClass: "border-emerald-200",
+    bgClass: "bg-[#F3E8FF] text-[#6C2BD9]",
+    borderClass: "border-[#E9D5FF]",
   },
 ];
 
@@ -122,7 +122,7 @@ export default function CategoryNavigation({
                     cat.bgClass
                   } ${cat.borderClass} ${
                     isActive
-                      ? "ring-2 ring-[#15803D] ring-offset-1 shadow-xs scale-105"
+                      ? "ring-2 ring-[#6C2BD9] ring-offset-1 shadow-xs scale-105"
                       : "group-hover:scale-105 opacity-90 group-hover:opacity-100"
                   }`}
                 >
@@ -173,7 +173,7 @@ export default function CategoryNavigation({
                   )}
 
                   {cat.iconType === "dots" && (
-                    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 text-[#15803D]">
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 text-[#6C2BD9]">
                       <circle cx="5" cy="12" r="2.2" />
                       <circle cx="12" cy="12" r="2.2" />
                       <circle cx="19" cy="12" r="2.2" />
@@ -185,7 +185,7 @@ export default function CategoryNavigation({
                 <span
                   className={`text-[10px] sm:text-[11px] font-bold text-center mt-1 whitespace-nowrap leading-tight transition-colors ${
                     isActive
-                      ? "text-[#15803D] font-extrabold"
+                      ? "text-[#6C2BD9] font-extrabold"
                       : "text-[#4B4458] group-hover:text-[#171329]"
                   }`}
                 >
@@ -195,7 +195,7 @@ export default function CategoryNavigation({
                 {/* Active Indicator Bar */}
                 <div
                   className={`h-[2.5px] rounded-full mt-0.5 transition-all duration-200 ${
-                    isActive ? "w-5 sm:w-6 bg-[#15803D]" : "w-0 bg-transparent"
+                    isActive ? "w-5 sm:w-6 bg-[#6C2BD9]" : "w-0 bg-transparent"
                   }`}
                 />
               </button>
