@@ -608,10 +608,21 @@ export function ShopByCategory({
       else onSelectCategory("All Categories");
       return;
     }
+    const catNameClean = cat.name.replace(/\n/g, " ").trim().toLowerCase();
+    const isAlreadySelected =
+      Boolean(cleanSelected) &&
+      (cleanSelected === cat.cleanQuery || cleanSelected === catNameClean || cleanSelected.includes(cat.cleanQuery) || cat.cleanQuery.includes(cleanSelected));
+
+    // If user clicks the already active category card, toggle back to All
+    if (isAlreadySelected) {
+      onSelectCategory(0);
+      return;
+    }
+
     if (items) {
       const matchingIndex = items.findIndex((item) => {
         const label = item.label.replace(/\n/g, " ").trim().toLowerCase();
-        return label.includes(cat.cleanQuery) || cat.cleanQuery.includes(label);
+        return label.includes(cat.cleanQuery) || cat.cleanQuery.includes(label) || label.includes(catNameClean) || catNameClean.includes(label);
       });
       if (matchingIndex !== -1) {
         onSelectCategory(matchingIndex);
@@ -694,7 +705,8 @@ export function ShopByCategory({
               alt={cat.name.replace(/\n/g, " ")}
               className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-108 transition-transform duration-200"
               style={{ mixBlendMode: "multiply" }}
-              loading="lazy"
+              loading="eager"
+              decoding="async"
             />
           )}
         </div>

@@ -4049,38 +4049,19 @@ export default function App() {
                       setSelectedNavCategory("all");
                     }}
                   />
-                  {selectedNavCategory === "all" && (
-                    <HomeCategories
-                      items={CATEGORIES}
-                      activeCategoryIndex={selectedCategoryIndex}
-                      onSelectCategory={handleCategorySelect}
-                      onViewAll={goCategories}
-                      shops={SHOPS}
-                      products={ALL_SEARCH_PRODUCTS}
-                      deliveryAddress={deliveryAddress}
-                    />
-                  )}
-                  <Deals
-                    cartItems={cartItems}
-                    onAdd={addToCart}
-                    onRemove={removeFromCart}
-                    shopName={undefined}
-                    categoryLabel={
+                  <HomeCategories
+                    items={CATEGORIES}
+                    activeCategoryIndex={selectedCategoryIndex}
+                    selectedCategory={
                       selectedNavCategory !== "all"
                         ? CATEGORIES[selectedCategoryIndex]?.label
                         : undefined
                     }
-                    onResetCategory={() => {
-                      setSelectedCategoryIndex(0);
-                      setSelectedNavCategory("all");
-                    }}
-                    onViewAllDeals={() =>
-                      goProducts({
-                        title: "Hot Deals & Steals",
-                        subtitle: "Grab top-rated groceries & staples at lowest prices",
-                        collection: "deals",
-                      })
-                    }
+                    onSelectCategory={handleCategorySelect}
+                    onViewAll={goCategories}
+                    shops={SHOPS}
+                    products={ALL_SEARCH_PRODUCTS}
+                    deliveryAddress={deliveryAddress}
                   />
                   {selectedNavCategory !== "all" && (
                     <CategoryProductsSection
@@ -4097,6 +4078,26 @@ export default function App() {
                         setSelectedCategoryIndex(0);
                         setSelectedNavCategory("all");
                       }}
+                    />
+                  )}
+                  {selectedNavCategory === "all" && (
+                    <Deals
+                      cartItems={cartItems}
+                      onAdd={addToCart}
+                      onRemove={removeFromCart}
+                      shopName={undefined}
+                      categoryLabel={undefined}
+                      onResetCategory={() => {
+                        setSelectedCategoryIndex(0);
+                        setSelectedNavCategory("all");
+                      }}
+                      onViewAllDeals={() =>
+                        goProducts({
+                          title: "Hot Deals & Steals",
+                          subtitle: "Grab top-rated groceries & staples at lowest prices",
+                          collection: "deals",
+                        })
+                      }
                     />
                   )}
                   {selectedNavCategory === "all" && (
