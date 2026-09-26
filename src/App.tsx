@@ -3178,24 +3178,6 @@ export default function App() {
           window.location.href = `https://partner.mohallashop.in${targetSub}`;
           return;
         }
-
-        // If user on partner portal navigates to customer shopping views, return to main store
-        if (isPartnerDomain && newView !== "seller" && newView !== "become-a-seller") {
-          let customerPath = "/";
-          if (newView === "cart") customerPath = "/cart";
-          else if (newView === "search") customerPath = "/search";
-          else if (newView === "account") customerPath = options?.section === "orders" ? "/orders" : "/account";
-          else if (newView === "all-shops") customerPath = "/all-shops";
-          else if (newView === "products") customerPath = "/products";
-          else if (newView === "categories") customerPath = "/categories";
-          else if (newView === "combo-offers") customerPath = "/combo-offers";
-          else if (newView === "shop") {
-            const sid = options?.shopId || options?.shop?.id || (options?.shop?.name ? slugifyShop(options.shop.name) : "1");
-            customerPath = `/shop/${sid}`;
-          }
-          window.location.href = `https://mohallashop.in${customerPath}`;
-          return;
-        }
       }
 
       let path = options?.path;
@@ -3423,6 +3405,13 @@ export default function App() {
     };
 
     window.addEventListener("popstate", handlePopState);
+
+    const host = (window.location.hostname || "").toLowerCase();
+    const isPartner = host === "partner.mohallashop.in" || host.startsWith("partner.");
+    if (isPartner) {
+      handlePopState();
+      return () => window.removeEventListener("popstate", handlePopState);
+    }
 
     // Detect fresh session (when user opens the website anew after leaving/closing)
     let isFreshSession = false;
@@ -3881,17 +3870,19 @@ export default function App() {
     return <AdminPortalApp />;
   }
 
-  if (view === "seller" || view === "become-a-seller") {
+  const isPartnerSubdomain =
+    typeof window !== "undefined" &&
+    ((window.location.hostname || "").toLowerCase() === "partner.mohallashop.in" ||
+      (window.location.hostname || "").toLowerCase().startsWith("partner."));
+
+  if (isPartnerSubdomain || view === "seller" || view === "become-a-seller") {
     return (
       <SellerPortalApp
         initialMode={sellerInitialMode}
         onBackToStore={() => {
-          if (typeof window !== "undefined") {
-            const h = (window.location.hostname || "").toLowerCase();
-            if (h === "partner.mohallashop.in" || h.startsWith("partner.")) {
-              window.location.href = "https://mohallashop.in";
-              return;
-            }
+          if (isPartnerSubdomain) {
+            window.location.href = "https://mohallashop.in";
+            return;
           }
           goHome();
         }}
