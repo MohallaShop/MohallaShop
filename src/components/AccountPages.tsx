@@ -35,6 +35,7 @@ type MenuItem = {
   icon: string;
   description: string;
   badge?: string;
+  requiresAuth?: boolean;
 };
 
 const MENU_ITEMS: MenuItem[] = [
@@ -43,42 +44,49 @@ const MENU_ITEMS: MenuItem[] = [
     label: "Personal Details",
     icon: "👤",
     description: "Full name, registered mobile number and email",
+    requiresAuth: true,
   },
   {
     id: "addresses",
     label: "Saved Delivery Addresses",
     icon: "📍",
     description: "Home, work, mohalla and landmark delivery locations",
+    requiresAuth: true,
   },
   {
     id: "orders",
     label: "My Orders & Tracking",
     icon: "📦",
     description: "Track live deliveries and view previous orders history",
+    requiresAuth: true,
   },
   {
     id: "seller",
     label: "Become a Seller",
     icon: "🏪",
     description: "List your local neighborhood store on MohallaMart",
+    requiresAuth: false,
   },
   {
     id: "security",
     label: "Security & Privacy",
     icon: "🛡️",
     description: "Manage login password and active device sessions",
+    requiresAuth: true,
   },
   {
     id: "help",
     label: "Help & Support",
     icon: "🎧",
     description: "24x7 Customer helpline, WhatsApp and live chat support",
+    requiresAuth: false,
   },
   {
     id: "faq",
     label: "FAQ & Policies",
     icon: "❓",
     description: "Answers to delivery timing, payments, and refunds",
+    requiresAuth: false,
   },
 ];
 
@@ -184,6 +192,11 @@ export default function AccountPages({
   }
 
   const handleSelectSection = (sec: AccountSection) => {
+    const item = MENU_ITEMS.find((m) => m.id === sec);
+    if (!user && (item?.requiresAuth || sec === "profile" || sec === "addresses" || sec === "orders" || sec === "security" || sec === "wallet" || sec === "udhar" || sec === "basket" || sec === "favourites")) {
+      onGoLogin?.();
+      return;
+    }
     if (sec === "seller") {
       if (onNavigateToSeller) {
         onNavigateToSeller();
@@ -661,16 +674,16 @@ export default function AccountPages({
             </div>
           )}
 
-          {/* PROFILE SETTINGS VERTICAL LIST */}
+          {/* PROFILE SETTINGS / MORE SERVICES VERTICAL LIST */}
           <div className="bg-white rounded-2xl border border-[#E4E0F5] overflow-hidden shadow-xs">
             <div className="px-4 py-3 bg-[#FAF9FF] border-b border-[#E4E0F5]">
               <h2 className="text-xs font-bold text-[#7C6FA0] uppercase tracking-wider">
-                Profile Menu & Settings
+                {user ? "Profile Menu & Settings" : "More Services & Support"}
               </h2>
             </div>
 
             <div className="divide-y divide-[#F0EEFF]">
-              {MENU_ITEMS.map((item) => (
+              {MENU_ITEMS.filter((item) => (user ? true : !item.requiresAuth)).map((item) => (
                 <button
                   key={item.id}
                   type="button"
@@ -750,6 +763,29 @@ export default function AccountPages({
 
             {/* Feature Content Body */}
             <div className="p-3 sm:p-6">
+              {!user && activeSection !== "help" && activeSection !== "faq" && activeSection !== "seller" ? (
+                <div className="text-center py-10 px-4 max-w-sm mx-auto">
+                  <div className="w-14 h-14 rounded-2xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center text-2xl mx-auto mb-3">
+                    🔒
+                  </div>
+                  <h3 className="font-display font-black text-lg text-[#1A1A2E]">
+                    Sign in to View {info.title}
+                  </h3>
+                  <p className="text-xs text-[#7C6FA0] mt-1 mb-4">
+                    Please log in to your MohallaMart account to access and manage your {info.title.toLowerCase()}.
+                  </p>
+                  {onGoLogin && (
+                    <button
+                      type="button"
+                      onClick={onGoLogin}
+                      className="px-6 py-2.5 bg-gradient-to-r from-[#5B21F5] to-[#7C3AED] text-white text-xs sm:text-sm font-bold rounded-xl shadow-md hover:opacity-95 transition-all cursor-pointer"
+                    >
+                      Login / Register Now →
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <>
               {/* 1. PERSONAL DETAILS */}
               {activeSection === "profile" && (
                 <div className="space-y-4 max-w-2xl">
@@ -2029,6 +2065,8 @@ export default function AccountPages({
                     </button>
                   ))}
                 </div>
+              )}
+                </>
               )}
             </div>
           </div>

@@ -4698,7 +4698,11 @@ export default function App() {
           window.scrollTo(0, 0);
         }}
         onNavigateOrders={() => {
-          goAccountPage("orders");
+          if (!user) {
+            goLogin("orders");
+          } else {
+            goAccountPage("orders");
+          }
           window.scrollTo(0, 0);
         }}
         onNavigateProfile={() => {
