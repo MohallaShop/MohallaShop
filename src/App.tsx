@@ -1590,6 +1590,44 @@ function LoginPage({
   const [infoMsg, setInfoMsg] = useState("");
   const [newUserNotice, setNewUserNotice] = useState(false);
   const [timer, setTimer] = useState(0);
+  const [viewportHeight, setViewportHeight] = useState<number | null>(null);
+  const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
+  const [isInputFocused, setIsInputFocused] = useState(false);
+
+  // Mobile virtual keyboard state and visual viewport tracking
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const vv = window.visualViewport;
+
+    const handleResize = () => {
+      if (vv) {
+        const height = vv.height;
+        const keyboardActive = height < window.innerHeight * 0.82;
+        setIsKeyboardOpen(keyboardActive);
+        setViewportHeight(height);
+      } else {
+        setViewportHeight(window.innerHeight);
+      }
+    };
+
+    handleResize();
+
+    if (vv) {
+      vv.addEventListener("resize", handleResize);
+      vv.addEventListener("scroll", handleResize);
+    } else {
+      window.addEventListener("resize", handleResize);
+    }
+
+    return () => {
+      if (vv) {
+        vv.removeEventListener("resize", handleResize);
+        vv.removeEventListener("scroll", handleResize);
+      } else {
+        window.removeEventListener("resize", handleResize);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (timer <= 0) return;
@@ -1823,36 +1861,69 @@ function LoginPage({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#F0EEFF] via-white to-[#EDE9FE] flex flex-col">
-      {/* Header */}
-      <div className="flex items-center gap-3 px-6 py-4 border-b border-[#E4E0F5] bg-white/80 backdrop-blur-sm">
-        <BackButton
-          onClick={() => {
-            try { sessionStorage.removeItem("mohallamart_pending_login"); } catch { }
-            onBack();
-          }}
-        />
-        <div className="flex items-center gap-2">
-          <img
-            src={logoImg}
-            alt="MohallaMart"
-            className="w-7 h-7 rounded-full object-cover"
-            style={LOGO_STYLE}
-          />
-          <span className="font-display font-bold text-sm text-[#1A1A2E]">
-            MohallaMart
-          </span>
-        </div>
+    <div
+      style={{
+        minHeight: "100dvh",
+        height: viewportHeight ? `${viewportHeight}px` : "100dvh",
+      }}
+      className="w-full relative flex flex-col bg-gradient-to-br from-[#FAF9FF] via-[#F4F1FD] to-[#EDE9FE] overflow-y-auto overflow-x-hidden selection:bg-[#5B21F5]/20"
+    >
+      {/* Subtle decorative curved shapes in the top-right area */}
+      <div className="absolute top-0 right-0 w-56 h-56 sm:w-72 sm:h-72 pointer-events-none overflow-hidden z-0">
+        <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-gradient-to-br from-[#DDD6FE]/40 to-[#C4B5FD]/20 blur-2xl pointer-events-none" />
+        <svg
+          className="absolute top-0 right-0 w-full h-full text-[#E9E4FA]/60 pointer-events-none"
+          viewBox="0 0 200 200"
+          fill="currentColor"
+        >
+          <path d="M45 0 C75 55 135 95 200 105 L200 0 Z" opacity="0.65" />
+          <path d="M95 0 C125 75 165 125 200 155 L200 0 Z" opacity="0.35" />
+        </svg>
       </div>
 
-      <div className="flex-1 flex items-center justify-center p-6">
-        <div className="w-full max-w-sm animate-scale-in">
-          {/* Card */}
-          <div className="bg-white rounded-3xl shadow-2xl shadow-[#5B21F5]/10 overflow-hidden">
-            <div className="p-8">
-              {/* Logo & Heading */}
-              <div className="text-center mb-6">
-                <div className="w-16 h-16 rounded-2xl overflow-hidden mx-auto mb-4 shadow-lg shadow-[#5B21F5]/25">
+      {/* Top Bar with Safe-area Aware Circular Back Button */}
+      <div className="w-full px-5 sm:px-8 pt-5 sm:pt-6 z-10 shrink-0">
+        <button
+          type="button"
+          onClick={() => {
+            try { sessionStorage.removeItem("mohallamart_pending_login"); } catch { }
+            if (step === "otp") {
+              setOtp("");
+              setStep("details");
+              setError("");
+              setInfoMsg("");
+            } else {
+              onBack();
+            }
+          }}
+          aria-label="Go back"
+          className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white shadow-md shadow-[#5B21F5]/10 border border-[#F0ECFC] flex items-center justify-center text-[#5B21F5] hover:bg-[#F9F7FF] active:scale-95 transition-all cursor-pointer"
+        >
+          <svg className="w-5 h-5 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+      </div>
+
+      {/* Main Container */}
+      <div className="w-full max-w-sm sm:max-w-md mx-auto flex-1 flex flex-col justify-between px-6 pb-6 z-10 sm:justify-center sm:my-auto sm:py-8">
+        {step === "details" ? (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              sendOtp();
+            }}
+            className="flex-1 flex flex-col justify-between"
+          >
+            {/* Top/Main Content Area */}
+            <div className="flex flex-col items-center w-full">
+              {/* Centered Logo Area */}
+              <div
+                className={`flex flex-col items-center transition-all duration-200 ${
+                  isKeyboardOpen ? "mt-1 mb-2.5" : "mt-2 sm:mt-4 mb-6 sm:mb-8"
+                }`}
+              >
+                <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-[22px] bg-[#2E0B5B] flex items-center justify-center overflow-hidden shadow-lg shadow-[#5B21F5]/20">
                   <img
                     src={logoImg}
                     alt="MohallaMart"
@@ -1860,228 +1931,235 @@ function LoginPage({
                     style={LOGO_STYLE}
                   />
                 </div>
-                <h1 className="font-display font-black text-[#1A1A2E] text-2xl mb-1.5">
-                  {step === "details" ? "Login" : "Verify Your Email"}
-                </h1>
-                <p className="text-[#7C6FA0] text-xs sm:text-sm leading-relaxed max-w-[280px] mx-auto">
-                  {step === "details"
-                    ? "Enter your registered email or mobile to receive OTP"
-                    : "Enter the 6-digit OTP sent to your email"}
-                </p>
-                {step === "otp" && (
-                  <p className="text-[#5B21F5] text-xs sm:text-sm font-bold mt-1 truncate">
-                    {resolvedEmail || identifier}
-                  </p>
-                )}
+                <div className="font-display font-extrabold text-[22px] sm:text-[24px] tracking-tight text-[#1A162B] mt-2">
+                  Mohalla<span className="text-[#5B21F5]">Mart</span>
+                </div>
               </div>
 
-              {step === "details" ? (
-                <form
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    sendOtp();
-                  }}
-                  className="space-y-4 animate-slide-up"
+              {/* Login Heading (Left-aligned, 2 lines, bold) */}
+              <div
+                className={`w-full text-left transition-all duration-200 pl-1 sm:pl-1.5 ${
+                  isKeyboardOpen ? "mb-2.5" : "mb-5 sm:mb-6"
+                }`}
+              >
+                <h1 className="font-display font-extrabold text-[24px] sm:text-[28px] text-[#111827] leading-[1.25] tracking-tight">
+                  Enter your<br />mobile number / Email ID
+                </h1>
+              </div>
+
+              {/* Single Login Input: [ 👤 | Mobile number / Email ID ] */}
+              <div className="w-full">
+                <div
+                  className={`w-full flex items-center px-4 h-[54px] rounded-2xl bg-white transition-all ${
+                    isInputFocused
+                      ? "border-2 border-[#5B21F5] ring-2 ring-[#5B21F5]/10 shadow-sm"
+                      : "border border-[#DFD7F7] hover:border-[#C4B5FD]"
+                  }`}
                 >
-                  {/* Single Box: Email ID or Mobile Number */}
-                  <div>
-                    <label htmlFor="login-identifier" className="text-xs font-bold text-[#1A1A2E] mb-2 block cursor-pointer">
-                      Email ID or Mobile Number *
-                    </label>
-                    <div className="relative">
-                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#4B5563] pointer-events-none select-none">
-                        <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
-                          <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
-                        </svg>
-                      </span>
-                      <input
-                        id="login-identifier"
-                        value={identifier}
-                        onChange={(e) => {
-                          setIdentifier(e.target.value);
-                          setError("");
-                        }}
-                        placeholder="Email/Mobile Number"
-                        type="text"
-                        autoComplete="username"
-                        autoFocus
-                        className="w-full pl-11 pr-4 py-3.5 rounded-xl border border-gray-300 focus:border-[#6C2BD9] focus:ring-2 focus:ring-[#6C2BD9]/20 focus:outline-none text-sm bg-white text-[#1A1A2E] placeholder-[#9CA3AF] transition-all cursor-text shadow-xs"
-                      />
-                    </div>
-                  </div>
+                  <span className="text-[#6B7280] select-none flex items-center justify-center shrink-0">
+                    <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
+                      <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
+                    </svg>
+                  </span>
+                  <div className="w-[1.5px] h-5 bg-[#D1D5DB] mx-3.5 shrink-0" />
+                  <input
+                    id="login-identifier"
+                    value={identifier}
+                    onChange={(e) => {
+                      setIdentifier(e.target.value);
+                      setError("");
+                    }}
+                    onFocus={() => setIsInputFocused(true)}
+                    onBlur={() => setIsInputFocused(false)}
+                    placeholder="Mobile number / Email ID"
+                    type="text"
+                    autoComplete="username"
+                    autoFocus
+                    className="flex-1 bg-transparent text-[#111827] text-[15px] font-medium placeholder-[#9CA3AF] focus:outline-none"
+                  />
+                </div>
+              </div>
 
-                  {newUserNotice && (
-                    <div className="bg-amber-50 border border-amber-300 text-amber-900 rounded-xl px-4 py-3 text-center animate-fade-in shadow-sm">
-                      <p className="text-xs font-bold flex items-center justify-center gap-1.5">
-                        <span>👋</span>
-                        <span>No account found. Please create an account first. Redirecting to registration…</span>
-                      </p>
-                    </div>
-                  )}
-
-                  {error && (
-                    <p className="text-red-500 text-xs font-medium flex items-center gap-1.5">
-                      <span>⚠️</span>
-                      {error}
-                    </p>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={loading || !identifier.trim()}
-                    className="w-full bg-gradient-to-r from-[#9D76FC] to-[#8B5CF6] hover:from-[#8B5CF6] hover:to-[#7C3AED] text-white font-bold py-3.5 rounded-2xl transition-all shadow-lg shadow-[#8B5CF6]/25 disabled:opacity-50 flex items-center justify-center gap-2"
-                  >
-                    {loading ? (
-                      <>
-                        <svg
-                          className="animate-spin w-4 h-4"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                        >
-                          <circle
-                            className="opacity-25"
-                            cx="12"
-                            cy="12"
-                            r="10"
-                            stroke="currentColor"
-                            strokeWidth="4"
-                          />
-                          <path
-                            className="opacity-75"
-                            fill="currentColor"
-                            d="M4 12a8 8 0 018-8v8H4z"
-                          />
-                        </svg>
-                        Sending OTP to Email…
-                      </>
-                    ) : (
-                      "Send OTP to Email"
-                    )}
-                  </button>
-                </form>
-              ) : (
-                <form
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    verifyOtp();
-                  }}
-                  className="space-y-4 animate-slide-up"
-                >
-                  <div className="bg-[#FAF7FF] border border-[#E9DFFC] rounded-2xl px-4 py-3 text-center">
-                    <p className="text-xs text-[#5B21F5] font-semibold flex items-center justify-center gap-1.5">
-                      <span>📩</span>
-                      <span>Verification code sent to {resolvedEmail || identifier}</span>
-                    </p>
-                  </div>
-
-                  <div>
-                    <label className="text-xs font-bold text-[#1A1A2E] mb-2.5 block text-center">
-                      Enter the 6-digit OTP sent to your email
-                    </label>
-                    <OtpInput
-                      value={otp}
-                      onChange={(v) => {
-                        setOtp(v);
-                        setError("");
-                      }}
-                    />
-                  </div>
-
-                  {error && (
-                    <p className="text-red-500 text-xs font-medium text-center flex items-center justify-center gap-1.5">
-                      <span>⚠️</span>
-                      {error}
-                    </p>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={loading || otp.length !== 6}
-                    className="w-full bg-gradient-to-r from-[#9D76FC] to-[#8B5CF6] hover:from-[#8B5CF6] hover:to-[#7C3AED] text-white font-bold py-3.5 rounded-2xl transition-all shadow-lg shadow-[#8B5CF6]/25 disabled:opacity-50 flex items-center justify-center gap-2"
-                  >
-                    {loading ? (
-                      <>
-                        <svg
-                          className="animate-spin w-4 h-4"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                        >
-                          <circle
-                            className="opacity-25"
-                            cx="12"
-                            cy="12"
-                            r="10"
-                            stroke="currentColor"
-                            strokeWidth="4"
-                          />
-                          <path
-                            className="opacity-75"
-                            fill="currentColor"
-                            d="M4 12a8 8 0 018-8v8H4z"
-                          />
-                        </svg>
-                        Verifying…
-                      </>
-                    ) : (
-                      "Verify Email"
-                    )}
-                  </button>
-
-                  <div className="flex flex-col items-center justify-center gap-2 text-xs text-[#7C6FA0] pt-1">
-                    {timer > 0 ? (
-                      <span>Resend OTP in ({timer}s)</span>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={sendOtp}
-                        className="text-[#5B21F5] font-bold hover:underline"
-                      >
-                        Resend OTP
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        try { sessionStorage.removeItem("mohallamart_pending_login"); } catch { }
-                        setOtp("");
-                        setStep("details");
-                        setError("");
-                        setInfoMsg("");
-                      }}
-                      className="text-[#7C6FA0] hover:text-[#1A1A2E] underline mt-1"
-                    >
-                      Change email / mobile
-                    </button>
-                  </div>
-                </form>
-              )}
-
-              <div className="mt-6 text-center">
-                <span className="text-xs text-[#7C6FA0]">
-                  Don't have an account?{" "}
-                </span>
+              {/* Terms & Conditions (Directly below input, centered) */}
+              <p className="text-center text-[12px] sm:text-[13px] text-[#6B5E87] leading-relaxed mt-3 px-2">
+                By continuing, you agree to our<br />
                 <button
                   type="button"
-                  onClick={() => {
-                    const isEmail = identifier.includes("@");
-                    const cleanDigits = identifier.replace(/\D/g, "");
-                    onGoRegister(isEmail ? identifier.trim() : "", !isEmail ? cleanDigits.slice(-10) : "");
-                  }}
-                  className="text-xs font-bold text-[#5B21F5] hover:underline"
+                  onClick={() => window.dispatchEvent(new CustomEvent('mohallamart-open-policy', { detail: 'terms' }))}
+                  className="text-[#5B21F5] font-semibold underline hover:text-[#4A17D4] cursor-pointer"
                 >
-                  Register
+                  Terms of Service
                 </button>
+                {" "}and{" "}
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent('mohallamart-open-policy', { detail: 'privacy' }))}
+                  className="text-[#5B21F5] font-semibold underline hover:text-[#4A17D4] cursor-pointer"
+                >
+                  Privacy Policy
+                </button>
+                .
+              </p>
+
+              {/* Dynamic Error / Notice Messages */}
+              {newUserNotice && (
+                <div className="w-full mt-3 bg-amber-50 border border-amber-300 text-amber-900 rounded-xl px-4 py-2.5 text-center text-xs font-bold animate-fade-in shadow-xs">
+                  👋 No account found. Redirecting to registration…
+                </div>
+              )}
+
+              {error && (
+                <p className="w-full mt-3 text-red-500 text-xs font-semibold text-center flex items-center justify-center gap-1.5 animate-shake">
+                  <span>⚠️</span>
+                  <span>{error}</span>
+                </p>
+              )}
+            </div>
+
+            {/* Flexible Spacer: Pushes button to bottom in State A (keyboard closed), collapses in State B (keyboard open) */}
+            <div
+              className={`transition-all duration-200 ${
+                isKeyboardOpen
+                  ? "h-3 sm:h-4 flex-none"
+                  : "flex-1 min-h-[40px] sm:min-h-0 sm:flex-none sm:h-8"
+              }`}
+            />
+
+            {/* Primary CTA: Continue Button */}
+            <div className="w-full pt-1">
+              <button
+                type="submit"
+                disabled={loading || !identifier.trim()}
+                className="w-full bg-[#5B21F5] hover:bg-[#4E17DC] active:scale-[0.99] text-white font-bold h-[54px] rounded-2xl transition-all shadow-lg shadow-[#5B21F5]/25 disabled:opacity-50 flex items-center justify-center gap-2 text-base cursor-pointer"
+              >
+                {loading ? (
+                  <>
+                    <svg className="animate-spin w-5 h-5 text-white" viewBox="0 0 24 24" fill="none">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                    </svg>
+                    <span>Sending OTP…</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Continue</span>
+                    <span className="text-lg font-bold leading-none">→</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+        ) : (
+          /* OTP Verification Step */
+          <div className="flex-1 flex flex-col justify-between">
+            <div className="flex flex-col items-center w-full">
+              {/* Centered Logo Area */}
+              <div className="flex flex-col items-center mt-2 sm:mt-4 mb-6">
+                <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-[22px] bg-[#2E0B5B] flex items-center justify-center overflow-hidden shadow-lg shadow-[#5B21F5]/20">
+                  <img
+                    src={logoImg}
+                    alt="MohallaMart"
+                    className="w-full h-full object-cover"
+                    style={LOGO_STYLE}
+                  />
+                </div>
+                <div className="font-display font-extrabold text-[22px] sm:text-[24px] tracking-tight text-[#1A162B] mt-2">
+                  Mohalla<span className="text-[#5B21F5]">Mart</span>
+                </div>
               </div>
+
+              {/* Heading */}
+              <div className="w-full text-center mb-5">
+                <h1 className="font-display font-extrabold text-[24px] sm:text-[28px] text-[#111827] leading-tight">
+                  Verify Your Email
+                </h1>
+                <div className="mt-2.5 bg-[#FAF7FF] border border-[#E9DFFC] rounded-2xl px-4 py-2.5 inline-block max-w-full">
+                  <p className="text-xs text-[#5B21F5] font-semibold flex items-center justify-center gap-1.5 truncate">
+                    <span>📩</span>
+                    <span className="truncate">Verification code sent to {resolvedEmail || identifier}</span>
+                  </p>
+                </div>
+              </div>
+
+              {/* OTP Form */}
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  verifyOtp();
+                }}
+                className="w-full flex flex-col items-center"
+              >
+                <div className="w-full mb-4">
+                  <label className="text-xs font-bold text-[#1A1A2E] mb-2.5 block text-center">
+                    Enter the 6-digit OTP sent to your email
+                  </label>
+                  <OtpInput
+                    value={otp}
+                    onChange={(v) => {
+                      setOtp(v);
+                      setError("");
+                    }}
+                  />
+                </div>
+
+                {error && (
+                  <p className="text-red-500 text-xs font-medium text-center flex items-center justify-center gap-1.5 mb-3">
+                    <span>⚠️</span>
+                    <span>{error}</span>
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={loading || otp.length !== 6}
+                  className="w-full bg-[#5B21F5] hover:bg-[#4E17DC] active:scale-[0.99] text-white font-bold h-[54px] rounded-2xl transition-all shadow-lg shadow-[#5B21F5]/25 disabled:opacity-50 flex items-center justify-center gap-2 text-base cursor-pointer"
+                >
+                  {loading ? (
+                    <>
+                      <svg className="animate-spin w-4 h-4 text-white" viewBox="0 0 24 24" fill="none">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                      </svg>
+                      <span>Verifying…</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Verify Email</span>
+                      <span className="text-lg leading-none">→</span>
+                    </>
+                  )}
+                </button>
+
+                <div className="flex flex-col items-center justify-center gap-2 text-xs text-[#7C6FA0] pt-4">
+                  {timer > 0 ? (
+                    <span>Resend OTP in ({timer}s)</span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={sendOtp}
+                      className="text-[#5B21F5] font-bold hover:underline cursor-pointer"
+                    >
+                      Resend OTP
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      try { sessionStorage.removeItem("mohallamart_pending_login"); } catch { }
+                      setOtp("");
+                      setStep("details");
+                      setError("");
+                      setInfoMsg("");
+                    }}
+                    className="text-[#7C6FA0] hover:text-[#1A1A2E] underline mt-1 cursor-pointer"
+                  >
+                    Change email / mobile
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
-
-          <p className="text-center text-[11px] sm:text-xs text-[#5B4F7A] mt-6 px-4">
-            By logging in you agree to our{" "}
-            <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('mohallamart-open-policy', { detail: 'terms' }))} className="text-[#5B21F5] underline hover:text-[#4A17D4] font-semibold">Terms of Service</button>
-            {" "}and{" "}
-            <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('mohallamart-open-policy', { detail: 'privacy' }))} className="text-[#5B21F5] underline hover:text-[#4A17D4] font-semibold">Privacy Policy</button>
-          </p>
-        </div>
+        )}
       </div>
     </div>
   );
