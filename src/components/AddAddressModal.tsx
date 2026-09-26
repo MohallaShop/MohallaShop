@@ -83,6 +83,14 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const watchIdRef = useRef<number | null>(null);
 
+  // Keyboard navigation & focus management refs
+  const houseInputRef = useRef<HTMLInputElement | null>(null);
+  const areaInputRef = useRef<HTMLInputElement | null>(null);
+  const landmarkInputRef = useRef<HTMLInputElement | null>(null);
+  const receiverNameInputRef = useRef<HTMLInputElement | null>(null);
+  const receiverPhoneInputRef = useRef<HTMLInputElement | null>(null);
+  const submitBtnRef = useRef<HTMLButtonElement | null>(null);
+
   // Initialize or reset when modal opens
   useEffect(() => {
     if (!isOpen) {
@@ -388,8 +396,19 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                       type="text"
                       value={searchQuery}
                       onChange={(e) => handleSearchChange(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          if (suggestions.length > 0) {
+                            handleSelectSuggestion(suggestions[0]);
+                          } else {
+                            (e.target as HTMLInputElement).blur();
+                          }
+                        }
+                      }}
                       placeholder="Search for a new area, locality, street..."
-                      className="w-full pl-10 pr-10 py-3 bg-white border border-[#D4CEF2] focus:border-[#5B21F5] focus:bg-white focus:outline-none rounded-2xl text-xs sm:text-sm text-[#1A1A2E] placeholder-gray-400 font-medium transition-all shadow-xs"
+                      className="w-full pl-10 pr-10 py-3 bg-white border border-[#D4CEF2] focus:border-[#5B21F5] focus:bg-white focus:outline-none rounded-2xl text-xs sm:text-sm text-[#1A1A2E] placeholder-gray-400 font-medium transition-all shadow-xs select-text"
+                      style={{ userSelect: "text", WebkitUserSelect: "text" }}
                     />
                     {searchQuery && (
                       <button
@@ -463,7 +482,20 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                   )}
 
                   {/* Form Inputs Grid */}
-                  <form onSubmit={handleSubmit} className="space-y-4">
+                  <form
+                    onSubmit={handleSubmit}
+                    onKeyDown={(e) => {
+                      // Prevent accidental submission when Enter is pressed in text/tel inputs
+                      if (e.key === "Enter" && (e.target as HTMLElement)?.tagName === "INPUT") {
+                        const inputType = (e.target as HTMLInputElement).type;
+                        if (inputType !== "submit" && inputType !== "button") {
+                          e.preventDefault();
+                        }
+                      }
+                    }}
+                    className="space-y-4 select-text"
+                    style={{ userSelect: "text", WebkitUserSelect: "text" }}
+                  >
                     {/* House Number and Area Inputs */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                       {/* House / Flat No. */}
@@ -472,6 +504,7 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                           House / Flat / Floor No. & Building <span className="text-rose-500">*</span>
                         </label>
                         <input
+                          ref={houseInputRef}
                           type="text"
                           required
                           value={completeAddress}
@@ -479,8 +512,17 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                             setCompleteAddress(e.target.value);
                             if (formError) setFormError("");
                           }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              areaInputRef.current?.focus();
+                            }
+                          }}
+                          enterKeyHint="next"
+                          autoComplete="address-line1"
                           placeholder="e.g. Flat 402, Shivam Enclave, 3rd Floor"
-                          className="w-full px-3.5 py-2.5 bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl text-xs sm:text-sm text-[#1A1A2E] font-medium focus:border-[#5B21F5] focus:bg-white focus:outline-none placeholder-gray-400 transition-all shadow-2xs"
+                          className="w-full px-3.5 py-2.5 bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl text-xs sm:text-sm text-[#1A1A2E] font-medium focus:border-[#5B21F5] focus:bg-white focus:outline-none placeholder-gray-400 transition-all shadow-2xs select-text"
+                          style={{ userSelect: "text", WebkitUserSelect: "text" }}
                         />
                       </div>
 
@@ -490,6 +532,7 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                           Area, Street, Locality <span className="text-rose-500">*</span>
                         </label>
                         <input
+                          ref={areaInputRef}
                           type="text"
                           required
                           value={areaStreet}
@@ -497,8 +540,17 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                             setAreaStreet(e.target.value);
                             if (formError) setFormError("");
                           }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              landmarkInputRef.current?.focus();
+                            }
+                          }}
+                          enterKeyHint="next"
+                          autoComplete="address-level2"
                           placeholder="e.g. 20/649 Tranch Road, Dattpura"
-                          className="w-full px-3.5 py-2.5 bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl text-xs sm:text-sm text-[#1A1A2E] font-medium focus:border-[#5B21F5] focus:bg-white focus:outline-none placeholder-gray-400 transition-all shadow-2xs"
+                          className="w-full px-3.5 py-2.5 bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl text-xs sm:text-sm text-[#1A1A2E] font-medium focus:border-[#5B21F5] focus:bg-white focus:outline-none placeholder-gray-400 transition-all shadow-2xs select-text"
+                          style={{ userSelect: "text", WebkitUserSelect: "text" }}
                         />
                       </div>
                     </div>
@@ -509,11 +561,20 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                         Landmark <span className="text-gray-400 text-[11px] font-normal">(Optional)</span>
                       </label>
                       <input
+                        ref={landmarkInputRef}
                         type="text"
                         value={landmark}
                         onChange={(e) => setLandmark(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            receiverNameInputRef.current?.focus();
+                          }
+                        }}
+                        enterKeyHint="next"
                         placeholder="e.g. Near Jain Temple, Opposite Water Tank"
-                        className="w-full px-3.5 py-2.5 bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl text-xs sm:text-sm text-[#1A1A2E] font-medium focus:border-[#5B21F5] focus:bg-white focus:outline-none placeholder-gray-400 transition-all shadow-2xs"
+                        className="w-full px-3.5 py-2.5 bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl text-xs sm:text-sm text-[#1A1A2E] font-medium focus:border-[#5B21F5] focus:bg-white focus:outline-none placeholder-gray-400 transition-all shadow-2xs select-text"
+                        style={{ userSelect: "text", WebkitUserSelect: "text" }}
                       />
                     </div>
 
@@ -593,6 +654,7 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                             Receiver's Name <span className="text-rose-500">*</span>
                           </label>
                           <input
+                            ref={receiverNameInputRef}
                             type="text"
                             required
                             value={receiverName}
@@ -600,8 +662,17 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                               setReceiverName(e.target.value);
                               if (formError) setFormError("");
                             }}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                receiverPhoneInputRef.current?.focus();
+                              }
+                            }}
+                            enterKeyHint="next"
+                            autoComplete="name"
                             placeholder="Full name of person receiving order"
-                            className="w-full px-3.5 py-2.5 bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl text-xs sm:text-sm text-[#1A1A2E] font-medium focus:border-[#5B21F5] focus:bg-white focus:outline-none placeholder-gray-400 shadow-2xs"
+                            className="w-full px-3.5 py-2.5 bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl text-xs sm:text-sm text-[#1A1A2E] font-medium focus:border-[#5B21F5] focus:bg-white focus:outline-none placeholder-gray-400 shadow-2xs select-text"
+                            style={{ userSelect: "text", WebkitUserSelect: "text" }}
                           />
                         </div>
 
@@ -610,6 +681,7 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                             Receiver's Contact Number <span className="text-rose-500">*</span>
                           </label>
                           <input
+                            ref={receiverPhoneInputRef}
                             type="tel"
                             required
                             maxLength={10}
@@ -618,8 +690,33 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                               setReceiverPhone(e.target.value.replace(/\D/g, ""));
                               if (formError) setFormError("");
                             }}
+                            onPaste={(e) => {
+                              e.preventDefault();
+                              const pastedText = e.clipboardData.getData("text") || "";
+                              let digits = pastedText.replace(/\D/g, "");
+                              if (digits.length > 10) {
+                                if (digits.startsWith("91") && digits.length === 12) {
+                                  digits = digits.slice(2);
+                                } else if (digits.startsWith("0") && digits.length === 11) {
+                                  digits = digits.slice(1);
+                                } else {
+                                  digits = digits.slice(-10);
+                                }
+                              }
+                              setReceiverPhone(digits.slice(0, 10));
+                              if (formError) setFormError("");
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                submitBtnRef.current?.focus();
+                              }
+                            }}
+                            enterKeyHint="done"
+                            autoComplete="tel"
                             placeholder="10-digit mobile number for rider"
-                            className="w-full px-3.5 py-2.5 bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl text-xs sm:text-sm text-[#1A1A2E] font-medium focus:border-[#5B21F5] focus:bg-white focus:outline-none placeholder-gray-400 shadow-2xs"
+                            className="w-full px-3.5 py-2.5 bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl text-xs sm:text-sm text-[#1A1A2E] font-medium focus:border-[#5B21F5] focus:bg-white focus:outline-none placeholder-gray-400 shadow-2xs select-text"
+                            style={{ userSelect: "text", WebkitUserSelect: "text" }}
                           />
                         </div>
                       </div>
@@ -643,6 +740,7 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
 
                     {/* Submit Button */}
                     <button
+                      ref={submitBtnRef}
                       type="submit"
                       disabled={isSubmitting}
                       className="w-full py-3.5 bg-[#5B21F5] hover:bg-[#4A17D4] active:scale-[0.98] disabled:opacity-60 text-white font-extrabold text-sm rounded-xl shadow-md shadow-[#5B21F5]/25 transition-all cursor-pointer flex items-center justify-center gap-2 mt-2"
