@@ -10,10 +10,12 @@ import {
 import { getWalletData, addWalletFunds, type WalletData } from "@/lib/wallet";
 import OrderDetailModal from "./OrderDetailModal";
 import { AddAddressModal } from "./AddAddressModal";
+import { AccountSkeleton } from "./PageSkeletons";
 
 type Props = {
   section: AccountSection;
   user: User | null;
+  authInitializing?: boolean;
   cartItems: CartItem[];
   onBack: () => void;
   onSectionChange?: (section: AccountSection) => void;
@@ -155,6 +157,7 @@ const pageInfo: Record<
 export default function AccountPages({
   section,
   user,
+  authInitializing = false,
   cartItems,
   onBack,
   onSectionChange,
@@ -175,6 +178,10 @@ export default function AccountPages({
       setActiveSection(section);
     }
   }, [section]);
+
+  if (authInitializing && !user) {
+    return <AccountSkeleton />;
+  }
 
   const handleSelectSection = (sec: AccountSection) => {
     if (sec === "seller") {

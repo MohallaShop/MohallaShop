@@ -2670,10 +2670,12 @@ export default function App() {
   const [sellerInitialMode, setSellerInitialMode] = useState<"intro" | "registration" | "dashboard" | "status" | "login">(() => {
     if (typeof window !== "undefined") {
       const p = window.location.pathname.toLowerCase();
-      if (p === "/seller/register" || p === "/register" || p.startsWith("/seller/register") || p.startsWith("/register")) return "registration";
-      if (p === "/seller/status" || p === "/status" || p.startsWith("/seller/status") || p.startsWith("/status")) return "status";
-      if (p === "/seller/dashboard" || p === "/dashboard" || p.startsWith("/seller/dashboard") || p.startsWith("/dashboard")) return "dashboard";
-      if (p === "/seller/login" || p === "/login" || p.startsWith("/seller/login") || p.startsWith("/login")) return "login";
+      const h = window.location.hostname.toLowerCase();
+      const isPartner = h === "partner.mohallashop.in" || h.startsWith("partner.");
+      if (p === "/seller/register" || p.startsWith("/seller/register") || (isPartner && (p === "/register" || p.startsWith("/register")))) return "registration";
+      if (p === "/seller/status" || p.startsWith("/seller/status") || (isPartner && (p === "/status" || p.startsWith("/status")))) return "status";
+      if (p === "/seller/dashboard" || p.startsWith("/seller/dashboard") || (isPartner && (p === "/dashboard" || p.startsWith("/dashboard")))) return "dashboard";
+      if (p === "/seller/login" || p.startsWith("/seller/login") || (isPartner && (p === "/login" || p.startsWith("/login")))) return "login";
     }
     return "intro";
   });
@@ -2709,6 +2711,8 @@ export default function App() {
       if (p.startsWith("/order-success/")) return "order-confirmation";
       if (p.startsWith("/orders/")) return "order-details";
       if (p === "/orders" || p === "/account") return "account";
+      if (p === "/login") return "login";
+      if (p === "/register") return "register";
       if (p === "/search") return "search";
       if (p === "/all-shops") return "all-shops";
       if (p === "/combo-offers") return "combo-offers";
@@ -3814,6 +3818,16 @@ export default function App() {
   const effectiveSidebarWidth = isMobile ? 0 : sidebarWidth;
   // Auth pages are full-screen, no sidebar/header
   if (view === "login") {
+    if (authInitializing) {
+      return (
+        <div className="min-h-screen bg-[#F8F7FF] flex items-center justify-center p-4">
+          <div className="w-10 h-10 rounded-full border-3 border-[#EDE9FE] border-t-[#5B21F5] animate-spin" />
+        </div>
+      );
+    }
+    if (user) {
+      return null;
+    }
     return (
       <LoginPage
         onLogin={handleLogin}
@@ -3830,6 +3844,16 @@ export default function App() {
     );
   }
   if (view === "register") {
+    if (authInitializing) {
+      return (
+        <div className="min-h-screen bg-[#F8F7FF] flex items-center justify-center p-4">
+          <div className="w-10 h-10 rounded-full border-3 border-[#EDE9FE] border-t-[#5B21F5] animate-spin" />
+        </div>
+      );
+    }
+    if (user) {
+      return null;
+    }
     return (
       <RegisterPage
         initialEmail={registerEmailPrefill}
@@ -3848,6 +3872,16 @@ export default function App() {
       />
     );
   }
+
+  useEffect(() => {
+    if (user && (view === "login" || view === "register")) {
+      const target =
+        postLoginView === "login" || postLoginView === "register"
+          ? "home"
+          : postLoginView;
+      setView(target);
+    }
+  }, [user, view, postLoginView]);
 
   const activeSidebarItem =
     view === "home"
@@ -4300,6 +4334,7 @@ export default function App() {
                 <AccountPages
                   section={accountSection}
                   user={user}
+                  authInitializing={authInitializing}
                   cartItems={cartItems}
                   onBack={goHome}
                   onSectionChange={setAccountSection}
