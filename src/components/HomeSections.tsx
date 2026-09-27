@@ -638,8 +638,8 @@ export function ShopByCategory({
         }}
         className={`relative flex flex-col items-center justify-between rounded-2xl border transition-all cursor-pointer group hover-lift text-center w-full flex-shrink-0 shadow-2xs ${
           isMobile
-            ? "p-2 h-[122px] min-[390px]:h-[130px]"
-            : "p-1.5 sm:p-2.5 md:p-3 h-[115px] sm:h-[135px] md:h-[155px] lg:h-[165px]"
+            ? "p-1.5 pt-2 pb-2 min-[390px]:p-2 h-[98px] min-[360px]:h-[102px] min-[390px]:h-[108px]"
+            : "p-1.5 sm:p-2 md:p-2.5 h-[105px] sm:h-[118px] md:h-[128px] lg:h-[138px]"
         } ${cat.bgColor} ${cat.borderColor} ${cat.hoverBg} ${
           isSelected
             ? "ring-2 ring-[#6C2BD9] shadow-sm shadow-[#6C2BD9]/25 !border-[#6C2BD9] scale-[1.02]"
@@ -653,23 +653,23 @@ export function ShopByCategory({
               cat.badge === "Fresh"
                 ? "top-1 left-1 sm:top-1.5 sm:left-1.5 bg-[#10B981]"
                 : "top-1 left-1 sm:top-1.5 sm:left-1.5 bg-[#EF4444]"
-            } text-white text-[7px] sm:text-[7.5px] md:text-[8.5px] font-extrabold px-1.5 py-0.2 md:px-2 md:py-0.5 rounded-full shadow-2xs z-10 leading-tight tracking-wide`}
+            } text-white text-[7px] sm:text-[7.5px] md:text-[8px] font-extrabold px-1.5 py-0.2 md:px-2 md:py-0.5 rounded-full shadow-2xs z-10 leading-tight tracking-wide`}
           >
             {cat.badge}
           </span>
         )}
 
         {/* Product / Category Image - Proportional, and crisp */}
-        <div className={`w-full flex-1 flex items-center justify-center my-0.5 sm:my-1 overflow-hidden ${
-          isMobile ? "min-h-[52px] max-h-[64px]" : "min-h-[50px] sm:min-h-[70px] md:min-h-[90px]"
+        <div className={`w-full flex-1 flex items-center justify-center my-0.5 overflow-hidden ${
+          isMobile ? "min-h-[44px] max-h-[54px] min-[390px]:max-h-[60px]" : "min-h-[44px] sm:min-h-[54px] md:min-h-[64px] lg:min-h-[72px]"
         }`}>
           {cat.isMore ? (
-            <div className={`${isMobile ? "w-9 h-9" : "w-8 h-8 sm:w-10 sm:h-10 md:w-14 md:h-14"} rounded-xl bg-[#E9DFFF]/80 flex items-center justify-center shadow-2xs`}>
+            <div className={`${isMobile ? "w-8 h-8 min-[390px]:w-9 min-[390px]:h-9" : "w-7 h-7 sm:w-9 sm:h-9 md:w-12 md:h-12"} rounded-xl bg-[#E9DFFF]/80 flex items-center justify-center shadow-2xs`}>
               <div className="grid grid-cols-2 gap-1 md:gap-1.5">
-                <div className="w-2 h-2 md:w-2.5 md:h-2.5 rounded-full bg-[#6C2BD9]" />
-                <div className="w-2 h-2 md:w-2.5 md:h-2.5 rounded-full bg-[#6C2BD9]" />
-                <div className="w-2 h-2 md:w-2.5 md:h-2.5 rounded-full bg-[#6C2BD9]" />
-                <div className="w-2 h-2 md:w-2.5 md:h-2.5 rounded-full bg-[#6C2BD9]" />
+                <div className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-[#6C2BD9]" />
+                <div className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-[#6C2BD9]" />
+                <div className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-[#6C2BD9]" />
+                <div className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-[#6C2BD9]" />
               </div>
             </div>
           ) : (
@@ -688,8 +688,8 @@ export function ShopByCategory({
         <div
           className={`font-bold text-center flex items-center justify-center w-full px-0.5 tracking-tight ${
             isMobile
-              ? "text-[10.5px] min-[390px]:text-[11px] leading-[1.2] line-clamp-2"
-              : "text-[8.5px] sm:text-[9.5px] md:text-[11px] lg:text-[12px] leading-[1.15] sm:leading-[1.2] md:font-extrabold whitespace-pre-line"
+              ? "text-[10px] min-[390px]:text-[10.5px] leading-[1.18] line-clamp-2"
+              : "text-[8.5px] sm:text-[9.5px] md:text-[10.5px] lg:text-[11.5px] leading-[1.18] md:font-extrabold whitespace-pre-line"
           } ${
             isSelected ? "text-[#6C2BD9] font-black" : "text-[#171329]"
           }`}
@@ -759,7 +759,7 @@ export function ShopByCategory({
             {orderedCategories.map((cat, idx) => (
               <div
                 key={`mobile-${cat.name}-${idx}`}
-                className="w-[76px] min-[390px]:w-[82px] flex-shrink-0 flex flex-col"
+                className="w-[86px] min-[360px]:w-[88px] min-[390px]:w-[94px] flex-shrink-0 flex flex-col"
               >
                 {renderCard(cat, true)}
               </div>

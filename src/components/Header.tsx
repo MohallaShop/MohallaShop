@@ -1,4 +1,4 @@
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 import logoImg from "@/imports/mohallashop.jpg";
 import type { AccountSection, User, View } from "@/types";
 import HeaderLocation from "@/components/HeaderLocation";
@@ -106,10 +106,27 @@ export default function Header({
   // On desktop (!isMobile), navbar is locked and stable: never moves or hides on scroll
   const isHeaderVisible = isMobile ? isNavVisible || isSearchActive : true;
 
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrolled = window.scrollY > 25;
+      setIsScrolled((prev) => (prev !== scrolled ? scrolled : prev));
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   return (
     <header
       className={`app-header relative overflow-hidden ${
-        !isHeaderVisible ? "header-hidden" : ""
+        view === "home"
+          ? isScrolled
+            ? "header-scrolled"
+            : ""
+          : !isHeaderVisible
+          ? "header-hidden"
+          : ""
       } ${className || ""}`}
       style={style}
     >
@@ -209,7 +226,30 @@ export default function Header({
               </button>
             </div>
           ) : (
-            onBack && <BackButton onClick={onBack} />
+            <>
+              {onBack && (
+                <div className={view === "account" ? "md:hidden" : ""}>
+                  <BackButton onClick={onBack} />
+                </div>
+              )}
+              {view === "account" && (
+                <div
+                  className="header-brand-wrap hidden md:flex cursor-pointer"
+                  onClick={onHomeClick || onBack}
+                  title="MohallaMart Home"
+                >
+                  <img
+                    src={logoImg}
+                    alt="MohallaMart"
+                    className="header-logo-img"
+                    style={LOGO_STYLE}
+                  />
+                  <span className="header-brand-name">
+                    MohallaMart
+                  </span>
+                </div>
+              )}
+            </>
           )}
 
           {/* Top navbar left: Location pill on browsing views, clean Back button on other views */}
@@ -224,8 +264,8 @@ export default function Header({
           )}
         </div>
 
-        {/* DESKTOP SEARCH BAR: Hidden on account, cart, and checkout flows */}
-        {view !== "account" && view !== "cart" && view !== "payment" ? (
+        {/* DESKTOP SEARCH BAR: Rendered on all views except cart and payment flows */}
+        {view !== "cart" && view !== "payment" ? (
           <div className="header-search-desktop">
             <HeaderSearchBar
               searchInputRef={searchInputRef}
@@ -262,9 +302,9 @@ export default function Header({
         </div>
       )}
 
-      {/* CATEGORY NAVIGATION: Mobile phone only (< 640px). Hidden on desktop & tablet (tab) views */}
+      {/* CATEGORY NAVIGATION: Responsive across mobile, tablet, and desktop */}
       {view === "home" && onSelectCategory && (
-        <div className="header-category-nav-bar sm:hidden">
+        <div className="header-category-nav-bar">
           <CategoryNavigation
             selectedCategory={selectedCategory || "all"}
             onSelectCategory={onSelectCategory}

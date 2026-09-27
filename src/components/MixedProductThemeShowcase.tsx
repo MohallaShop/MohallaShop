@@ -7,6 +7,7 @@ export type MixedProductThemeShowcaseProps = {
   onRemove: (name: string) => void;
   onOpenProducts?: (params: { title?: string; subtitle?: string; category?: string; collection?: string }) => void;
   onViewAllDeals?: () => void;
+  categoryLabel?: string;
 };
 
 type SmallItem = {
@@ -259,6 +260,61 @@ const THEMED_PACKS: ThemedPack[] = [
       },
     ],
   },
+  {
+    id: "pack-medicines",
+    themeTitle: "First Aid & Pharmacy Essentials",
+    bigCard: {
+      name: "First Aid & Wellness Kit",
+      subtitle: "Bandages, Antiseptic & Essential Care",
+      price: 249,
+      old: "₹349",
+      off: "28% OFF",
+      shop: "MedPlus Pharmacy",
+      img: "/images/1584308666744-24d5c474f2ae.jpg",
+      emoji: "💊",
+      bgClass: "bg-[#F0FDF4]",
+      borderClass: "border-[#BBF7D0]",
+      badgeClass: "bg-[#6C2BD9] text-white",
+    },
+    smallCards: [
+      {
+        name: "Paracetamol 500mg",
+        price: 22,
+        old: "₹28",
+        off: "21% OFF",
+        shop: "MedPlus Pharmacy",
+        img: "/images/1584308666744-24d5c474f2ae.jpg",
+        emoji: "💊",
+      },
+      {
+        name: "Hand Sanitizer 300ml",
+        price: 79,
+        old: "₹99",
+        off: "20% OFF",
+        shop: "MedPlus Pharmacy",
+        img: "/images/1584744982491-665216d95f8b.jpg",
+        emoji: "🧴",
+      },
+      {
+        name: "Vitamin C 60 tabs",
+        price: 219,
+        old: "₹280",
+        off: "21% OFF",
+        shop: "MedPlus Pharmacy",
+        img: "/images/1550572017-4fcdbb59cc32.jpg",
+        emoji: "🍊",
+      },
+      {
+        name: "Bandage Roll 5m",
+        price: 35,
+        old: "₹50",
+        off: "30% OFF",
+        shop: "MedPlus Pharmacy",
+        img: "/images/1603398938378-e54eab446dde.jpg",
+        emoji: "🩹",
+      },
+    ],
+  },
 ];
 
 export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps> = ({
@@ -267,9 +323,43 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
   onRemove,
   onOpenProducts,
   onViewAllDeals,
+  categoryLabel,
 }) => {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [favorites, setFavorites] = useState<string[]>([]);
+
+  const cleanCat = categoryLabel?.replace(/\n/g, " ").trim().toLowerCase() || "";
+  const isFiltered = Boolean(cleanCat && !cleanCat.includes("all"));
+
+  const filteredPacks = isFiltered
+    ? THEMED_PACKS.filter((pack) => {
+        if (cleanCat.includes("fruit") || cleanCat.includes("veg")) {
+          return pack.id === "pack-greens";
+        }
+        if (cleanCat.includes("dairy") || cleanCat.includes("milk")) {
+          return pack.id === "pack-dairy";
+        }
+        if (cleanCat.includes("grocery") || cleanCat.includes("staple")) {
+          return pack.id === "pack-staples";
+        }
+        if (cleanCat.includes("snack") || cleanCat.includes("drink") || cleanCat.includes("munchies")) {
+          return pack.id === "pack-snacks";
+        }
+        if (
+          cleanCat.includes("medicine") ||
+          cleanCat.includes("medicines") ||
+          cleanCat.includes("pharmacy") ||
+          cleanCat.includes("med")
+        ) {
+          return pack.id === "pack-medicines";
+        }
+        return true;
+      })
+    : THEMED_PACKS;
+
+  if (filteredPacks.length === 0) {
+    return null;
+  }
 
   const toggleFavorite = (name: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -359,7 +449,7 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
         className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory scroll-smooth pt-1.5 pb-2 -mx-1 px-1"
         style={{ scrollbarWidth: "none" }}
       >
-        {THEMED_PACKS.map((pack) => {
+        {filteredPacks.map((pack) => {
           const bigQty = getQty(pack.bigCard.name);
           const isBigFav = favorites.includes(pack.bigCard.name);
 

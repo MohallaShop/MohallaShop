@@ -1062,15 +1062,18 @@ export const ALL_SEARCH_PRODUCTS: ProductItem[] = [
 
 export function matchesCategory(
   categoryLabel: string,
-  item: { name: string; shop?: string },
+  item: { name: string; shop?: string; category?: string },
 ): boolean {
   const cleanCat = categoryLabel.replace(/\n/g, " ").trim().toLowerCase();
-  if (cleanCat.includes("all")) return true;
+  if (!cleanCat || cleanCat.includes("all")) return true;
 
-  const text = `${item.name} ${item.shop || ""}`.toLowerCase();
+  const itemCat = (item as any).category ? String((item as any).category).toLowerCase() : "";
+  const text = `${item.name} ${item.shop || ""} ${itemCat}`.toLowerCase();
 
-  if (cleanCat.includes("fruit") || cleanCat.includes("vegetable")) {
+  if (cleanCat.includes("fruit") || cleanCat.includes("vegetable") || cleanCat.includes("produce")) {
     return (
+      itemCat.includes("fruit") ||
+      itemCat.includes("veg") ||
       text.includes("tomato") ||
       text.includes("potato") ||
       text.includes("onion") ||
@@ -1089,24 +1092,31 @@ export function matchesCategory(
       text.includes("grapes") ||
       text.includes("strawberry") ||
       text.includes("watermelon") ||
+      text.includes("capsicum") ||
       text.includes("fresh bazaar")
     );
   }
 
   if (cleanCat.includes("dairy") || cleanCat.includes("milk")) {
     return (
+      itemCat.includes("dairy") ||
+      itemCat.includes("milk") ||
       text.includes("milk") ||
       text.includes("curd") ||
       text.includes("paneer") ||
       text.includes("ghee") ||
       text.includes("butter") ||
       text.includes("egg") ||
-      text.includes("cheese")
+      text.includes("cheese") ||
+      text.includes("bread") ||
+      text.includes("rusk")
     );
   }
 
   if (cleanCat.includes("grocery") || cleanCat.includes("staples")) {
     return (
+      itemCat.includes("grocery") ||
+      itemCat.includes("staple") ||
       text.includes("atta") ||
       text.includes("dal") ||
       text.includes("rice") ||
@@ -1114,13 +1124,22 @@ export function matchesCategory(
       text.includes("sugar") ||
       text.includes("salt") ||
       text.includes("flour") ||
+      text.includes("wheat") ||
+      text.includes("maida") ||
+      text.includes("suji") ||
+      text.includes("besan") ||
+      text.includes("masala") ||
+      text.includes("spice") ||
       text.includes("kirana") ||
       text.includes("daily needs")
     );
   }
 
-  if (cleanCat.includes("snack") || cleanCat.includes("drink")) {
+  if (cleanCat.includes("snack") || cleanCat.includes("drink") || cleanCat.includes("munchies")) {
     return (
+      itemCat.includes("snack") ||
+      itemCat.includes("drink") ||
+      itemCat.includes("beverage") ||
       text.includes("biscuit") ||
       text.includes("maggi") ||
       text.includes("noodle") ||
@@ -1131,12 +1150,16 @@ export function matchesCategory(
       text.includes("drink") ||
       text.includes("juice") ||
       text.includes("coke") ||
-      text.includes("water")
+      text.includes("water") ||
+      text.includes("rusk") ||
+      text.includes("cookie")
     );
   }
 
   if (cleanCat.includes("personal") || cleanCat.includes("care")) {
     return (
+      itemCat.includes("personal") ||
+      itemCat.includes("care") ||
       text.includes("soap") ||
       text.includes("shampoo") ||
       text.includes("paste") ||
@@ -1144,12 +1167,20 @@ export function matchesCategory(
       text.includes("lotion") ||
       text.includes("wash") ||
       text.includes("cream") ||
-      text.includes("sanitizer")
+      text.includes("sanitizer") ||
+      text.includes("brush")
     );
   }
 
-  if (cleanCat.includes("pharmacy")) {
+  if (
+    cleanCat.includes("pharmacy") ||
+    cleanCat.includes("medicine") ||
+    cleanCat.includes("medicines") ||
+    cleanCat.includes("med")
+  ) {
     return (
+      itemCat.includes("pharmacy") ||
+      itemCat.includes("medicine") ||
       text.includes("paracetamol") ||
       text.includes("vitamin") ||
       text.includes("mask") ||
@@ -1159,12 +1190,19 @@ export function matchesCategory(
       text.includes("glucose") ||
       text.includes("thermometer") ||
       text.includes("medplus") ||
-      text.includes("pharmacy")
+      text.includes("pharmacy") ||
+      text.includes("medicine") ||
+      text.includes("tablet") ||
+      text.includes("syrup") ||
+      text.includes("dettol") ||
+      text.includes("sanitizer") ||
+      text.includes("aloe vera")
     );
   }
 
   if (cleanCat.includes("electronic")) {
     return (
+      itemCat.includes("electronic") ||
       text.includes("charger") ||
       text.includes("cable") ||
       text.includes("earbuds") ||
@@ -1173,7 +1211,8 @@ export function matchesCategory(
       text.includes("stand") ||
       text.includes("bulb") ||
       text.includes("gadget") ||
-      text.includes("speaker")
+      text.includes("speaker") ||
+      text.includes("protector")
     );
   }
 

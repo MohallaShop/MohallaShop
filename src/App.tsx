@@ -21,7 +21,19 @@ import AllShopsPage from "@/components/AllShopsPage";
 import Deals from "./components/Deals";
 import HomeShowcases from "./components/HomeShowcases";
 import HomeHeroCarousel from "./components/HomeHeroCarousel";
+import CategoryProductsCarousel from "@/components/CategoryProductsCarousel";
 import ShopPage from "./components/ShopPage";
+
+const CATEGORY_CHIP_META: Record<string, { label: string; emoji: string }> = {
+  all: { label: "All", emoji: "✨" },
+  grocery: { label: "Grocery", emoji: "🛍️" },
+  "fruits-veg": { label: "Fruits & Veg", emoji: "🥬" },
+  dairy: { label: "Dairy", emoji: "🥛" },
+  snacks: { label: "Snacks", emoji: "🍿" },
+  medicines: { label: "Medicines", emoji: "💊" },
+  "personal-care": { label: "Personal Care", emoji: "🧴" },
+  electronics: { label: "Electronics", emoji: "🎧" },
+};
 import LocationModal from "./components/LocationModal";
 import DeliveryStatusBanner from "./components/DeliveryStatusBanner";
 import ProductCard from "./components/ProductCard";
@@ -41,7 +53,6 @@ import OrderDetailsPage from "./components/OrderDetailsPage";
 import ComboOffersPage from "./components/ComboOffersPage";
 import CategoriesPage from "./components/CategoriesPage";
 import ProductListingPage from "./components/ProductListingPage";
-import CategoryProductsSection from "./components/CategoryProductsSection";
 import Footer from "./components/Footer";
 import PolicyModal, { type PolicyTab } from "./components/PolicyModal";
 import PartnerPortalModal from "./components/PartnerPortalModal";
@@ -3777,7 +3788,20 @@ export default function App() {
       };
       const targetIndex = slugIndexMap[catId] ?? 0;
       setSelectedCategoryIndex(targetIndex);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      if (catId === "all") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        setTimeout(() => {
+          const resultsEl = document.getElementById("category-results");
+          if (resultsEl) {
+            const headerEl = document.querySelector(".app-header");
+            const headerH = headerEl ? headerEl.getBoundingClientRect().height : 110;
+            const targetY = window.pageYOffset + resultsEl.getBoundingClientRect().top - headerH + 8;
+            window.scrollTo({ top: Math.max(0, targetY), behavior: "smooth" });
+          }
+        }, 50);
+      }
     },
     [goCategories],
   );
@@ -3793,24 +3817,42 @@ export default function App() {
       6: "medicines",
       7: "electronics",
     };
+    let targetCatId = "all";
     if (typeof category === "number") {
       setSelectedCategoryIndex(category);
-      setSelectedNavCategory(slugMap[category] || "all");
-      return;
+      targetCatId = slugMap[category] || "all";
+      setSelectedNavCategory(targetCatId);
+    } else {
+      const cleanCat = category.toLowerCase().replace(/\n/g, " ").trim();
+      if (cleanCat.includes("all")) {
+        setSelectedCategoryIndex(0);
+        setSelectedNavCategory("all");
+        targetCatId = "all";
+      } else {
+        const idx = CATEGORIES.findIndex((c) => {
+          const label = c.label.toLowerCase().replace(/\n/g, " ").trim();
+          return label.includes(cleanCat) || cleanCat.includes(label);
+        });
+        const finalIdx = idx !== -1 ? idx : 0;
+        setSelectedCategoryIndex(finalIdx);
+        targetCatId = slugMap[finalIdx] || "all";
+        setSelectedNavCategory(targetCatId);
+      }
     }
-    const cleanCat = category.toLowerCase().replace(/\n/g, " ").trim();
-    if (cleanCat.includes("all")) {
-      setSelectedCategoryIndex(0);
-      setSelectedNavCategory("all");
-      return;
+
+    if (targetCatId === "all") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      setTimeout(() => {
+        const resultsEl = document.getElementById("category-results");
+        if (resultsEl) {
+          const headerEl = document.querySelector(".app-header");
+          const headerH = headerEl ? headerEl.getBoundingClientRect().height : 110;
+          const targetY = window.pageYOffset + resultsEl.getBoundingClientRect().top - headerH + 8;
+          window.scrollTo({ top: Math.max(0, targetY), behavior: "smooth" });
+        }
+      }, 50);
     }
-    const idx = CATEGORIES.findIndex((c) => {
-      const label = c.label.toLowerCase().replace(/\n/g, " ").trim();
-      return label.includes(cleanCat) || cleanCat.includes(label);
-    });
-    const finalIdx = idx !== -1 ? idx : 0;
-    setSelectedCategoryIndex(finalIdx);
-    setSelectedNavCategory(slugMap[finalIdx] || "all");
   }, []);
 
   const goAccountPage = useCallback(
@@ -4207,23 +4249,25 @@ export default function App() {
   const activeSidebarItem =
     view === "home"
       ? "Home"
-      : view === "all-shops"
-        ? "Browse Shops"
-        : view === "become-a-seller"
-          ? "Become a Seller"
-          : view === "account"
-            ? accountSection === "orders"
-              ? "My Orders"
-              : accountSection === "favourites"
-                ? "Favourites"
-                : accountSection === "wallet"
-                  ? "Wallet"
-                  : accountSection === "seller"
-                    ? "Become a Seller"
-                    : accountSection === "help"
-                      ? "Support"
-                      : undefined
-            : undefined;
+      : view === "search"
+        ? "Search"
+        : view === "all-shops" || view === "shop"
+          ? "Shops"
+          : view === "become-a-seller"
+            ? "Become a Seller"
+            : view === "account" || (view as string) === "orders"
+              ? accountSection === "orders" || (view as string) === "orders"
+                ? "Orders"
+                : accountSection === "favourites"
+                  ? "Favourites"
+                  : accountSection === "wallet"
+                    ? "Wallet"
+                    : accountSection === "seller"
+                      ? "Become a Seller"
+                      : accountSection === "help"
+                        ? "Support"
+                        : "Profile"
+              : undefined;
 
   if (view === "admin") {
     return <AdminPortalApp />;
@@ -4266,10 +4310,14 @@ export default function App() {
           if (label === "Home") {
             goHome();
             window.scrollTo({ top: 0, behavior: "smooth" });
-          } else if (label === "Browse Shops") {
+          } else if (label === "Search") {
+            goSearch();
+          } else if (label === "Shops" || label === "Browse Shops") {
             goAllShops();
-          } else if (label === "My Orders") {
+          } else if (label === "Orders" || label === "My Orders") {
             goAccountPage("orders");
+          } else if (label === "Profile") {
+            goAccountPage("menu");
           } else if (label === "Favourites") {
             goAccountPage("favourites");
           } else if (label === "Wallet") {
@@ -4336,9 +4384,9 @@ export default function App() {
       >
         <div
           className={`w-full flex-1 ${
-            view === "cart" || view === "payment"
-              ? "px-2 sm:px-6 pt-0 sm:pt-1 pb-2 sm:pb-3 space-y-2 sm:space-y-3"
-              : "px-3 sm:px-6 pt-0.5 sm:pt-2 space-y-2.5 sm:space-y-4"
+            view === "cart" || view === "payment" || view === "search"
+              ? "px-2 min-[380px]:px-3 sm:px-6 pt-0 sm:pt-1 pb-2 sm:pb-3 space-y-2 sm:space-y-3"
+              : "px-2.5 min-[380px]:px-3 sm:px-6 pt-0.5 sm:pt-2 space-y-2.5 sm:space-y-4"
           } ${view === "home" ? "pb-6 sm:pb-8 md:pb-12" : "pb-4 sm:pb-6"}`}
         >
           {/* Halfway Fake Layout / Skeleton Screen (Ghost UI) */}
@@ -4366,6 +4414,22 @@ export default function App() {
                   onRemoveFromCart={removeFromCart}
                   onSelectShop={goToShop}
                   onBack={goHome}
+                  initialCategory={
+                    selectedNavCategory !== "all"
+                      ? CATEGORY_CHIP_META[selectedNavCategory]?.label || selectedNavCategory
+                      : null
+                  }
+                  onSelectCategory={(cat) => {
+                    if (!cat || cat === "all") {
+                      setSelectedNavCategory("all");
+                    } else {
+                      const foundKey = Object.keys(CATEGORY_CHIP_META).find(
+                        (k) =>
+                          CATEGORY_CHIP_META[k].label.toLowerCase() === cat.toLowerCase()
+                      );
+                      setSelectedNavCategory(foundKey || cat);
+                    }
+                  }}
                 />
               )}
               {(view === "home" || !["search", "combo-offers", "categories", "products", "all-shops", "shop", "cart", "payment", "order-confirmation", "track-order", "order-details", "account", "orders"].includes(view)) && (
@@ -4384,90 +4448,173 @@ export default function App() {
                     onProductsClick={goProducts}
                     onSelectCategory={handleCategorySelect}
                   />
-                  <HomeShopCards
-                    shops={SHOPS}
-                    onShopSelect={goToShop}
-                    onShopDetail={goToShop}
-                    onViewAllShops={goAllShops}
-                    selectedShopName={undefined}
-                    activeCategoryLabel={
-                      selectedNavCategory !== "all"
-                        ? CATEGORIES[selectedCategoryIndex]?.label
-                        : undefined
-                    }
-                    onResetCategory={() => {
-                      setSelectedCategoryIndex(0);
-                      setSelectedNavCategory("all");
-                    }}
-                  />
-                  <HomeCategories
-                    items={CATEGORIES}
-                    activeCategoryIndex={selectedCategoryIndex}
-                    selectedCategory={
-                      selectedNavCategory !== "all"
-                        ? CATEGORIES[selectedCategoryIndex]?.label
-                        : undefined
-                    }
-                    onSelectCategory={handleCategorySelect}
-                    onViewAll={goCategories}
-                    shops={SHOPS}
-                    products={ALL_SEARCH_PRODUCTS}
-                    deliveryAddress={deliveryAddress}
-                  />
-                  {selectedNavCategory !== "all" && (
-                    <CategoryProductsSection
-                      categoryName={
-                        CATEGORIES[selectedCategoryIndex]?.label?.replace(/\n/g, " ") ||
-                        "Category"
-                      }
-                      categoryLabel={CATEGORIES[selectedCategoryIndex]?.label || ""}
-                      products={ALL_SEARCH_PRODUCTS}
-                      cartItems={cartItems}
-                      onAddToCart={addToCart}
-                      onRemoveFromCart={removeFromCart}
-                      onResetCategory={() => {
-                        setSelectedCategoryIndex(0);
-                        setSelectedNavCategory("all");
-                      }}
-                    />
-                  )}
-                  {selectedNavCategory === "all" && (
-                    <Deals
-                      cartItems={cartItems}
-                      onAdd={addToCart}
-                      onRemove={removeFromCart}
-                      shopName={undefined}
-                      categoryLabel={undefined}
-                      onResetCategory={() => {
-                        setSelectedCategoryIndex(0);
-                        setSelectedNavCategory("all");
-                      }}
-                      onViewAllDeals={() =>
-                        goProducts({
-                          title: "Hot Deals & Steals",
-                          subtitle: "Grab top-rated groceries & staples at lowest prices",
-                          collection: "deals",
-                        })
-                      }
-                    />
-                  )}
-                  {selectedNavCategory === "all" && (
-                    <HomeShowcases
-                      cartItems={cartItems}
-                      onAdd={addToCart}
-                      onRemove={removeFromCart}
-                      shops={SHOPS}
-                      onShopDetail={goToShop}
-                      onOpenComboOffers={goComboOffers}
-                      onOpenProducts={goProducts}
-                      onViewAllDeals={() =>
-                        goProducts({
-                          title: "Hot Deals & Steals",
-                          subtitle: "Grab top-rated groceries & staples at lowest prices",
-                          collection: "deals",
-                        })
-                      }
-                    />
+
+                  {/* ─── STICKY CATEGORY + FILTERED RESULTS UX (OPTION 4) ─── */}
+                  {selectedNavCategory !== "all" ? (
+                    <div
+                      id="category-results"
+                      key={selectedNavCategory}
+                      className="space-y-3 sm:space-y-4 animate-category-enter scroll-mt-32"
+                    >
+                      {/* Compact Category Result Indicator Header (Chip) */}
+                      <div className="flex items-center justify-between bg-white border border-[#E9DFFF] rounded-2xl px-3.5 py-2 sm:py-2.5 shadow-2xs">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="text-base sm:text-lg shrink-0">
+                            {CATEGORY_CHIP_META[selectedNavCategory]?.emoji || "🛍️"}
+                          </span>
+                          <span className="text-xs sm:text-sm font-bold text-[#171329] truncate">
+                            Showing {CATEGORY_CHIP_META[selectedNavCategory]?.label || selectedNavCategory} products
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleNavCategorySelect("all")}
+                            className="w-5 h-5 rounded-full bg-[#F3EDFF] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white flex items-center justify-center text-[10px] font-black transition-colors cursor-pointer shrink-0"
+                            title="Clear filter and show all"
+                            aria-label="Clear filter"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const catNav = document.querySelector(".header-category-nav-bar");
+                            if (catNav) {
+                              catNav.scrollIntoView({ behavior: "smooth" });
+                            } else {
+                              window.scrollTo({ top: 0, behavior: "smooth" });
+                            }
+                          }}
+                          className="text-xs font-bold text-[#6C2BD9] hover:underline cursor-pointer shrink-0 ml-2"
+                        >
+                          Change
+                        </button>
+                      </div>
+
+                      {/* 1. Horizontal Shops Carousel for Selected Category */}
+                      <HomeShopCards
+                        shops={SHOPS}
+                        onShopSelect={goToShop}
+                        onShopDetail={goToShop}
+                        onViewAllShops={goAllShops}
+                        selectedShopName={undefined}
+                        activeCategoryLabel={
+                          CATEGORIES[selectedCategoryIndex]?.label || selectedNavCategory
+                        }
+                        onResetCategory={() => handleNavCategorySelect("all")}
+                      />
+
+                      {/* 2. Primary Category Products Horizontal Carousel */}
+                      <CategoryProductsCarousel
+                        categoryKey={selectedNavCategory}
+                        categoryLabel={CATEGORIES[selectedCategoryIndex]?.label || selectedNavCategory}
+                        cartItems={cartItems}
+                        onAdd={addToCart}
+                        onRemove={removeFromCart}
+                        onOpenProducts={goProducts}
+                        onSelectShop={goToShop}
+                        shops={SHOPS}
+                      />
+
+                      {/* 3. Category Deals in Horizontal Carousel */}
+                      <Deals
+                        cartItems={cartItems}
+                        onAdd={addToCart}
+                        onRemove={removeFromCart}
+                        shopName={undefined}
+                        categoryLabel={
+                          CATEGORIES[selectedCategoryIndex]?.label || selectedNavCategory
+                        }
+                        onResetCategory={() => handleNavCategorySelect("all")}
+                        onViewAllDeals={() =>
+                          goProducts({
+                            title: `${CATEGORIES[selectedCategoryIndex]?.label || selectedNavCategory} Deals`,
+                            subtitle: "Top-rated products at lowest prices",
+                            collection: "deals",
+                          })
+                        }
+                      />
+
+                      {/* 4. Category Themed Showcases (Empty sections hide automatically) */}
+                      <HomeShowcases
+                        cartItems={cartItems}
+                        onAdd={addToCart}
+                        onRemove={removeFromCart}
+                        shops={SHOPS}
+                        onShopDetail={goToShop}
+                        onOpenComboOffers={goComboOffers}
+                        onOpenProducts={goProducts}
+                        categoryLabel={
+                          CATEGORIES[selectedCategoryIndex]?.label || selectedNavCategory
+                        }
+                        onResetCategory={() => handleNavCategorySelect("all")}
+                        onViewAllDeals={() =>
+                          goProducts({
+                            title: `${CATEGORIES[selectedCategoryIndex]?.label || selectedNavCategory} Deals`,
+                            subtitle: "Grab top-rated groceries & staples at lowest prices",
+                            collection: "deals",
+                          })
+                        }
+                      />
+                    </div>
+                  ) : (
+                    <>
+                      {/* All Homepage Master View */}
+                      <div id="category-results">
+                        <HomeShopCards
+                          shops={SHOPS}
+                          onShopSelect={goToShop}
+                          onShopDetail={goToShop}
+                          onViewAllShops={goAllShops}
+                          selectedShopName={undefined}
+                          activeCategoryLabel={undefined}
+                          onResetCategory={() => handleNavCategorySelect("all")}
+                        />
+                      </div>
+                      <HomeCategories
+                        items={CATEGORIES}
+                        activeCategoryIndex={selectedCategoryIndex}
+                        selectedCategory={undefined}
+                        onSelectCategory={handleCategorySelect}
+                        onViewAll={goCategories}
+                        shops={SHOPS}
+                        products={ALL_SEARCH_PRODUCTS}
+                        deliveryAddress={deliveryAddress}
+                      />
+                      <Deals
+                        cartItems={cartItems}
+                        onAdd={addToCart}
+                        onRemove={removeFromCart}
+                        shopName={undefined}
+                        categoryLabel={undefined}
+                        onResetCategory={() => handleNavCategorySelect("all")}
+                        onViewAllDeals={() =>
+                          goProducts({
+                            title: "Hot Deals & Steals",
+                            subtitle: "Grab top-rated groceries & staples at lowest prices",
+                            collection: "deals",
+                          })
+                        }
+                      />
+                      <HomeShowcases
+                        cartItems={cartItems}
+                        onAdd={addToCart}
+                        onRemove={removeFromCart}
+                        shops={SHOPS}
+                        onShopDetail={goToShop}
+                        onOpenComboOffers={goComboOffers}
+                        onOpenProducts={goProducts}
+                        categoryLabel={undefined}
+                        onResetCategory={() => handleNavCategorySelect("all")}
+                        onViewAllDeals={() =>
+                          goProducts({
+                            title: "Hot Deals & Steals",
+                            subtitle: "Grab top-rated groceries & staples at lowest prices",
+                            collection: "deals",
+                          })
+                        }
+                      />
+                    </>
                   )}
                 </>
               )}

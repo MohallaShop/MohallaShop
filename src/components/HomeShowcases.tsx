@@ -1,5 +1,6 @@
 import React, { useState, useRef } from "react";
 import type { CartItem, Shop } from "@/types";
+import { matchesCategory } from "@/data/mockData";
 import { getProductTheme } from "@/lib/productThemes";
 import AddToCartButton from "./AddToCartButton";
 import ShopInfoPill from "./ShopInfoPill";
@@ -15,6 +16,8 @@ export type HomeShowcasesProps = {
   onOpenProducts?: (params: { title?: string; subtitle?: string; category?: string; collection?: string }) => void;
   onShopDetail?: (shop: Shop) => void;
   shops?: Shop[];
+  categoryLabel?: string;
+  onResetCategory?: () => void;
 };
 
 type ShowcaseProduct = {
@@ -213,6 +216,46 @@ const BESTSELLER_ITEMS: ShowcaseProduct[] = [
     dist: "0.3 km",
     img: "/images/1558961363-fa8fdf82db35.jpg",
     emoji: "🍪",
+  },
+  {
+    name: "Paracetamol 500mg",
+    price: 22,
+    old: "₹28",
+    off: "21% OFF",
+    shop: "MedPlus Pharmacy",
+    dist: "0.7 km",
+    img: "/images/1584308666744-24d5c474f2ae.jpg",
+    emoji: "💊",
+  },
+  {
+    name: "Vitamin C 60 tabs",
+    price: 219,
+    old: "₹280",
+    off: "21% OFF",
+    shop: "MedPlus Pharmacy",
+    dist: "0.7 km",
+    img: "/images/1550572017-4fcdbb59cc32.jpg",
+    emoji: "🍊",
+  },
+  {
+    name: "Hand Sanitizer 300ml",
+    price: 79,
+    old: "₹99",
+    off: "20% OFF",
+    shop: "MedPlus Pharmacy",
+    dist: "0.7 km",
+    img: "/images/1584744982491-665216d95f8b.jpg",
+    emoji: "🧴",
+  },
+  {
+    name: "Face Mask 50 pcs",
+    price: 129,
+    old: "₹160",
+    off: "19% OFF",
+    shop: "MedPlus Pharmacy",
+    dist: "0.7 km",
+    img: "/images/1609501676725-7186f017a4b7.jpg",
+    emoji: "😷",
   },
 ];
 
@@ -1328,6 +1371,100 @@ const DAIRY_BREAKFAST: ShowcaseProduct[] = [
   },
 ];
 
+// 11. MedPlus Pharmacy Essentials (9 items)
+const MEDPLUS_DEALS: ShowcaseProduct[] = [
+  {
+    name: "Paracetamol 500mg",
+    price: 22,
+    old: "₹28",
+    off: "21% OFF",
+    shop: "MedPlus Pharmacy",
+    dist: "0.7 km",
+    img: "/images/1584308666744-24d5c474f2ae.jpg",
+    emoji: "💊",
+  },
+  {
+    name: "Hand Sanitizer 300ml",
+    price: 79,
+    old: "₹99",
+    off: "20% OFF",
+    shop: "MedPlus Pharmacy",
+    dist: "0.7 km",
+    img: "/images/1584744982491-665216d95f8b.jpg",
+    emoji: "🧴",
+  },
+  {
+    name: "Vitamin C 60 tabs",
+    price: 219,
+    old: "₹280",
+    off: "21% OFF",
+    shop: "MedPlus Pharmacy",
+    dist: "0.7 km",
+    img: "/images/1550572017-4fcdbb59cc32.jpg",
+    emoji: "🍊",
+  },
+  {
+    name: "Face Mask 50 pcs",
+    price: 129,
+    old: "₹160",
+    off: "19% OFF",
+    shop: "MedPlus Pharmacy",
+    dist: "0.7 km",
+    img: "/images/1609501676725-7186f017a4b7.jpg",
+    emoji: "😷",
+  },
+  {
+    name: "Bandage Roll 5m",
+    price: 35,
+    old: "₹50",
+    off: "30% OFF",
+    shop: "MedPlus Pharmacy",
+    dist: "0.7 km",
+    img: "/images/1603398938378-e54eab446dde.jpg",
+    emoji: "🩹",
+  },
+  {
+    name: "Thermometer Digital",
+    price: 299,
+    old: "₹420",
+    off: "28% OFF",
+    shop: "MedPlus Pharmacy",
+    dist: "0.7 km",
+    img: "/images/1584308666744-24d5c474f2ae.jpg",
+    emoji: "🌡️",
+  },
+  {
+    name: "BP Monitor",
+    price: 1299,
+    old: "₹1599",
+    off: "18% OFF",
+    shop: "MedPlus Pharmacy",
+    dist: "0.7 km",
+    img: "/images/1615461066841-6116e61058f4.jpg",
+    emoji: "🩺",
+  },
+  {
+    name: "Aloe Vera Gel 200ml",
+    price: 89,
+    old: "₹120",
+    off: "25% OFF",
+    shop: "MedPlus Pharmacy",
+    dist: "0.7 km",
+    img: "/images/1570197788417-0e82375c9371.jpg",
+    emoji: "🌿",
+  },
+  {
+    name: "Multivitamin 30 tabs",
+    price: 199,
+    old: "₹260",
+    off: "23% OFF",
+    shop: "MedPlus Pharmacy",
+    dist: "0.7 km",
+    img: "/images/1584308666744-24d5c474f2ae.jpg",
+    emoji: "💊",
+  },
+];
+
 export default function HomeShowcases({
   cartItems,
   onAdd,
@@ -1337,6 +1474,8 @@ export default function HomeShowcases({
   onOpenProducts,
   onShopDetail,
   shops,
+  categoryLabel,
+  onResetCategory,
 }: HomeShowcasesProps) {
   const [favorites, setFavorites] = useState<string[]>([]);
 
@@ -1349,6 +1488,7 @@ export default function HomeShowcases({
   const dailyNeedsScrollRef = useRef<HTMLDivElement>(null);
   const snacksScrollRef = useRef<HTMLDivElement>(null);
   const dairyScrollRef = useRef<HTMLDivElement>(null);
+  const medplusScrollRef = useRef<HTMLDivElement>(null);
 
   const scrollCarousel = (ref: React.RefObject<HTMLDivElement | null>, dir: "left" | "right") => {
     if (ref.current) {
@@ -1398,6 +1538,49 @@ export default function HomeShowcases({
     rating: "4.9",
     img: "/images/1698466632366-09fa1d925de6.jpg",
   };
+
+  const medplusShop = shops?.find(
+    (s) => s.name.toLowerCase().includes("medplus") || s.tag?.toLowerCase().includes("pharmacy")
+  ) || {
+    id: 4,
+    slug: "medplus-pharmacy",
+    name: "MedPlus Pharmacy",
+    tag: "Pharmacy",
+    dist: "0.7 km · Civil Lines",
+    time: "15–20 min",
+    min: "₹199",
+    rating: "4.9",
+    img: "/images/1642055514517-7b52288890ec.jpg",
+  };
+
+  const cleanCat = categoryLabel?.replace(/\n/g, " ").trim().toLowerCase() || "";
+  const isFiltered = Boolean(cleanCat && !cleanCat.includes("all"));
+
+  const filterItems = (items: ShowcaseProduct[]) =>
+    isFiltered ? items.filter((item) => matchesCategory(cleanCat, item)) : items;
+
+  const bestsellers = filterItems(BESTSELLER_ITEMS);
+  const vegItems = filterItems(FRESH_VEGETABLES);
+  const fbDeals = filterItems(FRESH_BAZAAR_DEALS);
+  const quickItems = filterItems(QUICK_NEEDS);
+  const rkDeals = filterItems(RAMESH_KIRANA_DEALS);
+  const seasonalItems = filterItems(SEASONAL_PICKS);
+  const dnDeals = filterItems(DAILY_NEEDS_DEALS);
+  const snackItems = filterItems(SNACKS_MUNCHIES);
+  const dairyItems = filterItems(DAIRY_BREAKFAST);
+  const medDeals = filterItems(MEDPLUS_DEALS);
+
+  const totalVisibleItems =
+    bestsellers.length +
+    vegItems.length +
+    fbDeals.length +
+    quickItems.length +
+    rkDeals.length +
+    seasonalItems.length +
+    dnDeals.length +
+    snackItems.length +
+    dairyItems.length +
+    medDeals.length;
 
   // Render Product Card with Shop Pill & Responsive Layout
   const renderProductCard = (
@@ -1656,53 +1839,52 @@ export default function HomeShowcases({
         onRemove={onRemove}
         onOpenProducts={onOpenProducts}
         onViewAllDeals={onViewAllDeals}
+        categoryLabel={categoryLabel}
       />
 
-      {/* 3. BESTSELLERS NEARBY (RESPONSIVE GRID: 3 cols on mobile = 9 items; 6 cols on desktop = 18 items) */}
-      <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E8DFFF] p-2.5 sm:p-4 shadow-2xs">
-        {/* Header inside the rounded box */}
-        <div className="flex items-center justify-between mb-2 sm:mb-2.5 pb-2 border-b border-gray-100">
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
-              👑
+      {/* 3. BESTSELLERS NEARBY */}
+      {bestsellers.length > 0 && (
+        <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E8DFFF] p-2.5 sm:p-4 shadow-2xs">
+          {/* Header inside the rounded box */}
+          <div className="flex items-center justify-between mb-2 sm:mb-2.5 pb-2 border-b border-gray-100">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
+                👑
+              </div>
+              <div>
+                <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
+                  {isFiltered ? `${cleanCat.charAt(0).toUpperCase() + cleanCat.slice(1)} Bestsellers` : "Bestsellers Nearby"}
+                </h3>
+                <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
+                  Most loved products in your area
+                </p>
+              </div>
             </div>
-            <div>
-              <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
-                Bestsellers Nearby
-              </h3>
-              <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
-                Most loved products in your area
-              </p>
-            </div>
+            <button
+              type="button"
+              onClick={() =>
+                onOpenProducts
+                  ? onOpenProducts({
+                      title: isFiltered ? `${cleanCat.charAt(0).toUpperCase() + cleanCat.slice(1)} Bestsellers` : "Bestsellers Nearby",
+                      subtitle: "Most loved products delivered in 15–25 minutes",
+                      collection: "bestsellers",
+                    })
+                  : onViewAllDeals?.()
+              }
+              className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
+            >
+              <span>See all</span>
+              <span>→</span>
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() =>
-              onOpenProducts
-                ? onOpenProducts({
-                    title: "Bestsellers Nearby",
-                    subtitle: "Most loved products delivered in 15–25 minutes",
-                    collection: "bestsellers",
-                  })
-                : onViewAllDeals?.()
-            }
-            className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
-          >
-            <span>See all</span>
-            <span>→</span>
-          </button>
-        </div>
 
-        {/* Responsive Product Grid:
-            - Mobile (<640px): 3 columns, exactly 9 products (3x3 grid)
-            - Tablet & Desktop (>=640px): 4 to 6 columns, showing all 18 products with balanced card sizing!
-        */}
-        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-6 2xl:grid-cols-8 gap-1.5 sm:gap-2.5 md:gap-3">
-          {BESTSELLER_ITEMS.slice(0, 18).map((item, index) =>
-            renderProductCard(item, false, true, index >= 9, `bestseller-${item.name}-${index}`)
-          )}
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-6 2xl:grid-cols-8 gap-1.5 sm:gap-2.5 md:gap-3">
+            {bestsellers.slice(0, 18).map((item, index) =>
+              renderProductCard(item, false, true, index >= 9, `bestseller-${item.name}-${index}`)
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* 4. MONSOON ESSENTIALS BANNER & POPULAR PRODUCTS (SCROLLABLE ROW) */}
       <PopularProductsSection
@@ -1711,371 +1893,407 @@ export default function HomeShowcases({
         onRemove={onRemove}
         onOpenProducts={onOpenProducts}
         onViewAllDeals={onViewAllDeals}
+        categoryLabel={categoryLabel}
       />
 
       {/* 5. FRESH VEGETABLES SECTION */}
-      <div className="bg-white border border-[#E8DFFF] rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 shadow-2xs">
-        <div className="flex items-center justify-between mb-2 sm:mb-2.5">
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-[#EDE9FE] text-[#6C2BD9] flex items-center justify-center text-xs sm:text-sm shadow-2xs">
-              🍃
+      {vegItems.length > 0 && (
+        <div className="bg-white border border-[#E8DFFF] rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 shadow-2xs">
+          <div className="flex items-center justify-between mb-2 sm:mb-2.5">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-[#EDE9FE] text-[#6C2BD9] flex items-center justify-center text-xs sm:text-sm shadow-2xs">
+                🍃
+              </div>
+              <div>
+                <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
+                  Fresh Vegetables
+                </h3>
+                <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
+                  Direct from Local Farms & Vendors
+                </p>
+              </div>
             </div>
-            <div>
-              <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
-                Fresh Vegetables
-              </h3>
-              <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
-                Direct from Local Farms & Vendors
-              </p>
+
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              {/* Desktop Left/Right Navigation Arrows */}
+              <div className="hidden sm:flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => scrollCarousel(vegScrollRef, "left")}
+                  aria-label="Scroll left"
+                  className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-white text-[#166534] hover:bg-[#166534] hover:text-white border border-[#DCFCE7] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+                    <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollCarousel(vegScrollRef, "right")}
+                  aria-label="Scroll right"
+                  className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-white text-[#166534] hover:bg-[#166534] hover:text-white border border-[#DCFCE7] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+                    <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenProducts
+                    ? onOpenProducts({
+                        title: "Fresh Vegetables & Fruits",
+                        subtitle: "Direct from local mandi and verified farms",
+                        category: "Fruits & Vegetables",
+                      })
+                    : onViewAllDeals?.()
+                }
+                className="text-[10.5px] sm:text-xs text-[#166534] font-black hover:underline cursor-pointer flex items-center gap-0.5"
+              >
+                <span>See all</span>
+                <span>→</span>
+              </button>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            {/* Desktop Left/Right Navigation Arrows */}
-            <div className="hidden sm:flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => scrollCarousel(vegScrollRef, "left")}
-                aria-label="Scroll left"
-                className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-white text-[#166534] hover:bg-[#166534] hover:text-white border border-[#DCFCE7] transition-all shadow-2xs active:scale-95 cursor-pointer"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
-                  <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollCarousel(vegScrollRef, "right")}
-                aria-label="Scroll right"
-                className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-white text-[#166534] hover:bg-[#166534] hover:text-white border border-[#DCFCE7] transition-all shadow-2xs active:scale-95 cursor-pointer"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
-                  <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
+          {/* Product Carousel */}
+          <div
+            ref={vegScrollRef}
+            className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2.5 -mt-2 pb-2.5 -mx-1 px-1 scroll-smooth"
+            style={{ scrollbarWidth: "none" }}
+          >
+            {vegItems.map((item, idx) => renderProductCard(item, false, false, false, `veg-${item.name}-${idx}`))}
+          </div>
+        </div>
+      )}
+
+      {/* 6. SHOP SHOWCASE 1: FRESH BAZAAR */}
+      {fbDeals.length > 0 && renderShopShowcase(freshBazaarShop, fbDeals, "Top Deals from Fresh Bazaar", freshBazaarScrollRef)}
+
+      {/* 7. QUICK NEEDS */}
+      {quickItems.length > 0 && (
+        <div className="animate-slide-up">
+          <div className="flex items-center justify-between mb-2 sm:mb-2.5">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
+                ⚡
+              </div>
+              <div>
+                <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
+                  Quick Needs
+                </h3>
+                <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
+                  Everyday essentials, delivered in 15–30 min
+                </p>
+              </div>
             </div>
 
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              {/* Desktop Left/Right Navigation Arrows */}
+              <div className="hidden sm:flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => scrollCarousel(quickNeedsScrollRef, "left")}
+                  aria-label="Scroll left"
+                  className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+                    <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollCarousel(quickNeedsScrollRef, "right")}
+                  aria-label="Scroll right"
+                  className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+                    <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenProducts
+                    ? onOpenProducts({
+                        title: "Quick Needs Essentials",
+                        subtitle: "Daily essentials delivered in 15–30 min",
+                        collection: "quick-needs",
+                      })
+                    : onViewAllDeals?.()
+                }
+                className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
+              >
+                <span>See all</span>
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Product Carousel */}
+          <div
+            ref={quickNeedsScrollRef}
+            className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2.5 -mt-2 pb-2.5 -mx-1 px-1 scroll-smooth"
+            style={{ scrollbarWidth: "none" }}
+          >
+            {quickItems.map((item, idx) => renderProductCard(item, false, false, false, `quick-${item.name}-${idx}`))}
+          </div>
+        </div>
+      )}
+
+      {/* 8. SHOP SHOWCASE 2: RAMESH KIRANA STORE */}
+      {rkDeals.length > 0 && renderShopShowcase(rameshKiranaShop, rkDeals, "Best Deals from Ramesh Kirana", rameshKiranaScrollRef)}
+
+      {/* 9. SEASONAL PICKS */}
+      {seasonalItems.length > 0 && (
+        <div className="animate-slide-up">
+          <div className="flex items-center justify-between mb-2 sm:mb-2.5">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-[#EDE9FE] text-[#6C2BD9] flex items-center justify-center text-xs sm:text-sm shadow-2xs">
+                🍃
+              </div>
+              <div>
+                <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
+                  Seasonal Picks
+                </h3>
+                <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
+                  Fresh seasonal fruits & harvests
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              {/* Desktop Left/Right Navigation Arrows */}
+              <div className="hidden sm:flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => scrollCarousel(seasonalScrollRef, "left")}
+                  aria-label="Scroll left"
+                  className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+                    <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollCarousel(seasonalScrollRef, "right")}
+                  aria-label="Scroll right"
+                  className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+                    <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenProducts
+                    ? onOpenProducts({
+                        title: "Seasonal Picks & Fruits",
+                        subtitle: "Fresh seasonal fruits & harvests",
+                        collection: "seasonal",
+                      })
+                    : onViewAllDeals?.()
+                }
+                className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
+              >
+                <span>See all</span>
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Product Carousel */}
+          <div
+            ref={seasonalScrollRef}
+            className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2.5 -mt-2 pb-2.5 -mx-1 px-1 scroll-smooth"
+            style={{ scrollbarWidth: "none" }}
+          >
+            {seasonalItems.map((item, idx) => renderProductCard(item, false, false, false, `seasonal-${item.name}-${idx}`))}
+          </div>
+        </div>
+      )}
+
+      {/* 10. SHOP SHOWCASE 3: DAILY NEEDS STORE */}
+      {dnDeals.length > 0 && renderShopShowcase(dailyNeedsShop, dnDeals, "Everyday Picks from Daily Needs", dailyNeedsScrollRef)}
+
+      {/* 11. SNACKS & MUNCHIES SECTION */}
+      {snackItems.length > 0 && (
+        <div className="animate-slide-up">
+          <div className="flex items-center justify-between mb-2 sm:mb-2.5">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-orange-500/15 text-orange-600 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
+                🍟
+              </div>
+              <div>
+                <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
+                  Snacks & Munchies
+                </h3>
+                <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
+                  Crispy bites, noodles & tea-time favorites
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              {/* Desktop Left/Right Navigation Arrows */}
+              <div className="hidden sm:flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => scrollCarousel(snacksScrollRef, "left")}
+                  aria-label="Scroll left"
+                  className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+                    <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollCarousel(snacksScrollRef, "right")}
+                  aria-label="Scroll right"
+                  className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+                    <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenProducts
+                    ? onOpenProducts({
+                        title: "Snacks & Munchies",
+                        subtitle: "Crispy bites, noodles & tea-time favorites",
+                        category: "Snacks & Drinks",
+                      })
+                    : onViewAllDeals?.()
+                }
+                className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
+              >
+                <span>See all</span>
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Product Carousel */}
+          <div
+            ref={snacksScrollRef}
+            className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2.5 -mt-2 pb-2.5 -mx-1 px-1 scroll-smooth"
+            style={{ scrollbarWidth: "none" }}
+          >
+            {snackItems.map((item, idx) => renderProductCard(item, false, false, false, `snacks-${item.name}-${idx}`))}
+          </div>
+        </div>
+      )}
+
+      {/* 12. DAIRY & BREAKFAST ESSENTIALS */}
+      {dairyItems.length > 0 && (
+        <div className="animate-slide-up">
+          <div className="flex items-center justify-between mb-2 sm:mb-2.5">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-blue-500/15 text-blue-600 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
+                🥛
+              </div>
+              <div>
+                <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
+                  Dairy & Breakfast
+                </h3>
+                <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
+                  Start your morning fresh with milk, bread & eggs
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              {/* Desktop Left/Right Navigation Arrows */}
+              <div className="hidden sm:flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => scrollCarousel(dairyScrollRef, "left")}
+                  aria-label="Scroll left"
+                  className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+                    <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollCarousel(dairyScrollRef, "right")}
+                  aria-label="Scroll right"
+                  className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+                    <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenProducts
+                    ? onOpenProducts({
+                        title: "Dairy, Milk & Breakfast",
+                        subtitle: "Start your morning fresh with milk, bread & eggs",
+                        category: "Dairy & Milk",
+                      })
+                    : onViewAllDeals?.()
+                }
+                className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
+              >
+                <span>See all</span>
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Product Carousel */}
+          <div
+            ref={dairyScrollRef}
+            className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2.5 -mt-2 pb-2.5 -mx-1 px-1 scroll-smooth"
+            style={{ scrollbarWidth: "none" }}
+          >
+            {dairyItems.map((item, idx) => renderProductCard(item, false, false, false, `dairy-${item.name}-${idx}`))}
+          </div>
+        </div>
+      )}
+
+      {/* 13. SHOP SHOWCASE 4: MEDPLUS PHARMACY */}
+      {medDeals.length > 0 && renderShopShowcase(medplusShop, medDeals, "Health & Pharmacy Deals from MedPlus", medplusScrollRef)}
+
+      {/* 14. EMPTY STATE (IF NO ITEMS MATCH) */}
+      {isFiltered && totalVisibleItems === 0 && (
+        <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E8DFFF] p-6 text-center shadow-2xs my-4 animate-fade-in">
+          <div className="text-3xl mb-2">🔍</div>
+          <h4 className="font-display font-black text-sm sm:text-base text-[#171329] mb-1">
+            No products found in {categoryLabel?.replace(/\n/g, " ").trim()}
+          </h4>
+          <p className="text-xs text-[#6B6580] mb-4">
+            Try browsing other categories or view all products.
+          </p>
+          {onResetCategory && (
             <button
               type="button"
-              onClick={() =>
-                onOpenProducts
-                  ? onOpenProducts({
-                      title: "Fresh Vegetables & Fruits",
-                      subtitle: "Direct from local mandi and verified farms",
-                      category: "Fruits & Vegetables",
-                    })
-                  : onViewAllDeals?.()
-              }
-              className="text-[10.5px] sm:text-xs text-[#166534] font-black hover:underline cursor-pointer flex items-center gap-0.5"
+              onClick={onResetCategory}
+              className="bg-[#6C2BD9] hover:bg-[#5B21B6] text-white text-xs font-bold px-4 py-2 rounded-xl transition-all shadow-xs cursor-pointer"
             >
-              <span>See all</span>
-              <span>→</span>
+              Show All Products
             </button>
-          </div>
+          )}
         </div>
-
-        {/* Product Carousel with 12 items */}
-        <div
-          ref={vegScrollRef}
-          className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2.5 -mt-2 pb-2.5 -mx-1 px-1 scroll-smooth"
-          style={{ scrollbarWidth: "none" }}
-        >
-          {FRESH_VEGETABLES.map((item, idx) => renderProductCard(item, false, false, false, `veg-${item.name}-${idx}`))}
-        </div>
-      </div>
-
-      {/* 4. SHOP SHOWCASE 1: FRESH BAZAAR (14 DEALS) */}
-      {renderShopShowcase(freshBazaarShop, FRESH_BAZAAR_DEALS, "Top Deals from Fresh Bazaar", freshBazaarScrollRef)}
-
-      {/* 5. QUICK NEEDS (EVERYDAY ESSENTIALS - 14 ITEMS) */}
-      <div className="animate-slide-up">
-        <div className="flex items-center justify-between mb-2 sm:mb-2.5">
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
-              ⚡
-            </div>
-            <div>
-              <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
-                Quick Needs
-              </h3>
-              <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
-                Everyday essentials, delivered in 15–30 min
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            {/* Desktop Left/Right Navigation Arrows */}
-            <div className="hidden sm:flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => scrollCarousel(quickNeedsScrollRef, "left")}
-                aria-label="Scroll left"
-                className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
-                  <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollCarousel(quickNeedsScrollRef, "right")}
-                aria-label="Scroll right"
-                className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
-                  <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={() =>
-                onOpenProducts
-                  ? onOpenProducts({
-                      title: "Quick Needs Essentials",
-                      subtitle: "Daily essentials delivered in 15–30 min",
-                      collection: "quick-needs",
-                    })
-                  : onViewAllDeals?.()
-              }
-              className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
-            >
-              <span>See all</span>
-              <span>→</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Product Carousel with 14 items */}
-        <div
-          ref={quickNeedsScrollRef}
-          className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2.5 -mt-2 pb-2.5 -mx-1 px-1 scroll-smooth"
-          style={{ scrollbarWidth: "none" }}
-        >
-          {QUICK_NEEDS.map((item, idx) => renderProductCard(item, false, false, false, `quick-${item.name}-${idx}`))}
-        </div>
-      </div>
-
-      {/* 6. SHOP SHOWCASE 2: RAMESH KIRANA STORE (14 DEALS) */}
-      {renderShopShowcase(rameshKiranaShop, RAMESH_KIRANA_DEALS, "Best Deals from Ramesh Kirana", rameshKiranaScrollRef)}
-
-      {/* 7. SEASONAL PICKS (FRESH FRUITS & SEASONAL FAVORITES - 12 ITEMS) */}
-      <div className="animate-slide-up">
-        <div className="flex items-center justify-between mb-2 sm:mb-2.5">
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-[#EDE9FE] text-[#6C2BD9] flex items-center justify-center text-xs sm:text-sm shadow-2xs">
-              🍃
-            </div>
-            <div>
-              <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
-                Seasonal Picks
-              </h3>
-              <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
-                Fresh seasonal fruits & harvests
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            {/* Desktop Left/Right Navigation Arrows */}
-            <div className="hidden sm:flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => scrollCarousel(seasonalScrollRef, "left")}
-                aria-label="Scroll left"
-                className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
-                  <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollCarousel(seasonalScrollRef, "right")}
-                aria-label="Scroll right"
-                className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
-                  <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={() =>
-                onOpenProducts
-                  ? onOpenProducts({
-                      title: "Seasonal Picks & Fruits",
-                      subtitle: "Fresh seasonal fruits & harvests",
-                      collection: "seasonal",
-                    })
-                  : onViewAllDeals?.()
-              }
-              className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
-            >
-              <span>See all</span>
-              <span>→</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Product Carousel with 12 items */}
-        <div
-          ref={seasonalScrollRef}
-          className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2.5 -mt-2 pb-2.5 -mx-1 px-1 scroll-smooth"
-          style={{ scrollbarWidth: "none" }}
-        >
-          {SEASONAL_PICKS.map((item, idx) => renderProductCard(item, false, false, false, `seasonal-${item.name}-${idx}`))}
-        </div>
-      </div>
-
-      {/* 8. SHOP SHOWCASE 3: DAILY NEEDS STORE (14 DEALS) */}
-      {renderShopShowcase(dailyNeedsShop, DAILY_NEEDS_DEALS, "Everyday Picks from Daily Needs", dailyNeedsScrollRef)}
-
-      {/* 9. SNACKS & MUNCHIES SECTION (14 ITEMS) */}
-      <div className="animate-slide-up">
-        <div className="flex items-center justify-between mb-2 sm:mb-2.5">
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-orange-500/15 text-orange-600 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
-              🍟
-            </div>
-            <div>
-              <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
-                Snacks & Munchies
-              </h3>
-              <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
-                Crispy bites, noodles & tea-time favorites
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            {/* Desktop Left/Right Navigation Arrows */}
-            <div className="hidden sm:flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => scrollCarousel(snacksScrollRef, "left")}
-                aria-label="Scroll left"
-                className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
-                  <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollCarousel(snacksScrollRef, "right")}
-                aria-label="Scroll right"
-                className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
-                  <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={() =>
-                onOpenProducts
-                  ? onOpenProducts({
-                      title: "Snacks & Munchies",
-                      subtitle: "Crispy bites, noodles & tea-time favorites",
-                      category: "Snacks & Drinks",
-                    })
-                  : onViewAllDeals?.()
-              }
-              className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
-            >
-              <span>See all</span>
-              <span>→</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Product Carousel with 14 items */}
-        <div
-          ref={snacksScrollRef}
-          className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2.5 -mt-2 pb-2.5 -mx-1 px-1 scroll-smooth"
-          style={{ scrollbarWidth: "none" }}
-        >
-          {SNACKS_MUNCHIES.map((item, idx) => renderProductCard(item, false, false, false, `snacks-${item.name}-${idx}`))}
-        </div>
-      </div>
-
-      {/* 10. DAIRY & BREAKFAST ESSENTIALS (14 ITEMS) */}
-      <div className="animate-slide-up">
-        <div className="flex items-center justify-between mb-2 sm:mb-2.5">
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-blue-500/15 text-blue-600 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
-              🥛
-            </div>
-            <div>
-              <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
-                Dairy & Breakfast
-              </h3>
-              <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
-                Start your morning fresh with milk, bread & eggs
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            {/* Desktop Left/Right Navigation Arrows */}
-            <div className="hidden sm:flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => scrollCarousel(dairyScrollRef, "left")}
-                aria-label="Scroll left"
-                className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
-                  <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollCarousel(dairyScrollRef, "right")}
-                aria-label="Scroll right"
-                className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
-                  <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={() =>
-                onOpenProducts
-                  ? onOpenProducts({
-                      title: "Dairy, Milk & Breakfast",
-                      subtitle: "Start your morning fresh with milk, bread & eggs",
-                      category: "Dairy & Milk",
-                    })
-                  : onViewAllDeals?.()
-              }
-              className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
-            >
-              <span>See all</span>
-              <span>→</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Product Carousel with 14 items */}
-        <div
-          ref={dairyScrollRef}
-          className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2.5 -mt-2 pb-2.5 -mx-1 px-1 scroll-smooth"
-          style={{ scrollbarWidth: "none" }}
-        >
-          {DAIRY_BREAKFAST.map((item, idx) => renderProductCard(item, false, false, false, `dairy-${item.name}-${idx}`))}
-        </div>
-      </div>
+      )}
     </div>
   );
 }

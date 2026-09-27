@@ -43,7 +43,11 @@ export default function HeaderSearchBar({
         }}
         onFocus={() => onActivate()}
         className="header-search-input"
-        placeholder="Search for anything (milk, apple, medicine...)"
+        placeholder={
+          typeof window !== "undefined" && window.innerWidth < 400
+            ? "Search for anything..."
+            : "Search for anything (milk, apple, medicine...)"
+        }
       />
 
       <div className="header-search-actions">

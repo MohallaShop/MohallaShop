@@ -1,5 +1,6 @@
 import React, { useState, useRef } from "react";
 import type { CartItem } from "@/types";
+import { matchesCategory } from "@/data/mockData";
 
 export type PopularProductsSectionProps = {
   cartItems: CartItem[];
@@ -7,6 +8,7 @@ export type PopularProductsSectionProps = {
   onRemove: (name: string) => void;
   onOpenProducts?: (params: { title?: string; subtitle?: string; category?: string; collection?: string }) => void;
   onViewAllDeals?: () => void;
+  categoryLabel?: string;
 };
 
 type PopularProduct = {
@@ -110,6 +112,42 @@ const POPULAR_ITEMS: PopularProduct[] = [
     img: "/images/1590165482129-1b8b27698780.jpg",
     emoji: "🥔",
   },
+  {
+    name: "Paracetamol 500mg",
+    price: 22,
+    old: "₹28",
+    off: "21% OFF",
+    shop: "MedPlus Pharmacy",
+    img: "/images/1584308666744-24d5c474f2ae.jpg",
+    emoji: "💊",
+  },
+  {
+    name: "Vitamin C 60 tabs",
+    price: 219,
+    old: "₹280",
+    off: "21% OFF",
+    shop: "MedPlus Pharmacy",
+    img: "/images/1550572017-4fcdbb59cc32.jpg",
+    emoji: "🍊",
+  },
+  {
+    name: "Hand Sanitizer 300ml",
+    price: 79,
+    old: "₹99",
+    off: "20% OFF",
+    shop: "MedPlus Pharmacy",
+    img: "/images/1584744982491-665216d95f8b.jpg",
+    emoji: "🧴",
+  },
+  {
+    name: "Face Mask 50 pcs",
+    price: 129,
+    old: "₹160",
+    off: "19% OFF",
+    shop: "MedPlus Pharmacy",
+    img: "/images/1609501676725-7186f017a4b7.jpg",
+    emoji: "😷",
+  },
 ];
 
 export const PopularProductsSection: React.FC<PopularProductsSectionProps> = ({
@@ -118,9 +156,21 @@ export const PopularProductsSection: React.FC<PopularProductsSectionProps> = ({
   onRemove,
   onOpenProducts,
   onViewAllDeals,
+  categoryLabel,
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [favorites, setFavorites] = useState<string[]>([]);
+
+  const cleanCat = categoryLabel?.replace(/\n/g, " ").trim().toLowerCase() || "";
+  const isFiltered = Boolean(cleanCat && !cleanCat.includes("all"));
+
+  const filteredItems = isFiltered
+    ? POPULAR_ITEMS.filter((item) => matchesCategory(cleanCat, item))
+    : POPULAR_ITEMS;
+
+  if (filteredItems.length === 0) {
+    return null;
+  }
 
   const toggleFavorite = (name: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -270,7 +320,7 @@ export const PopularProductsSection: React.FC<PopularProductsSectionProps> = ({
           className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 pt-1 -mx-1 px-1"
           style={{ scrollbarWidth: "none" }}
         >
-          {POPULAR_ITEMS.map((item, idx) => {
+          {filteredItems.map((item, idx) => {
             const qty = getQty(item.name);
             const isFav = favorites.includes(item.name);
 

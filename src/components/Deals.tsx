@@ -49,10 +49,11 @@ export default function Deals({
       : DEALS_DATA.filter((deal) => deal.price <= 99);
 
   if (isFiltered) {
-    const categoryMatched = deals.filter((deal) => matchesCategory(cleanCat, deal));
-    if (categoryMatched.length > 0) {
-      deals = categoryMatched;
-    }
+    deals = deals.filter((deal) => matchesCategory(cleanCat, deal));
+  }
+
+  if (deals.length === 0) {
+    return null;
   }
 
   return (

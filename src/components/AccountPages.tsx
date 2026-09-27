@@ -275,6 +275,7 @@ export default function AccountPages({
   const [isCustomAmount, setIsCustomAmount] = useState<boolean>(false);
   const [walletPaymentMethod, setWalletPaymentMethod] = useState<string>("UPI");
   const [walletTopupNotice, setWalletTopupNotice] = useState<{ text: string; type: "success" | "error" } | null>(null);
+  const [showWalletTransactions, setShowWalletTransactions] = useState<boolean>(false);
   const customWalletInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -301,6 +302,220 @@ export default function AccountPages({
     setTimeout(() => {
       setWalletTopupNotice(null);
     }, 4000);
+  };
+
+  const parsedWalletAmt = parseFloat(walletAmountInput);
+  const displayWalletAmount =
+    !isNaN(parsedWalletAmt) && parsedWalletAmt > 0
+      ? (Number.isInteger(parsedWalletAmt)
+          ? parsedWalletAmt.toLocaleString("en-IN")
+          : parsedWalletAmt.toFixed(2))
+      : "100";
+
+  // Security & Privacy State
+  const [twoFactorEnabled, setTwoFactorEnabled] = useState<boolean>(() => {
+    try {
+      const stored = localStorage.getItem(`mohallamart.2fa_${user?.id}`);
+      return stored !== null ? stored === "true" : true;
+    } catch {
+      return true;
+    }
+  });
+
+  const [biometricEnabled, setBiometricEnabled] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(`mohallamart.biometric_${user?.id}`) === "true";
+    } catch {
+      return false;
+    }
+  });
+
+  const [personalizedOffers, setPersonalizedOffers] = useState<boolean>(() => {
+    try {
+      const stored = localStorage.getItem(`mohallamart.privacy_offers_${user?.id}`);
+      return stored !== "false";
+    } catch {
+      return true;
+    }
+  });
+
+  const [showPasswordChangeForm, setShowPasswordChangeForm] = useState<boolean>(false);
+  const [currentPasswordInput, setCurrentPasswordInput] = useState<string>("");
+  const [newPasswordInput, setNewPasswordInput] = useState<string>("");
+  const [confirmPasswordInput, setConfirmPasswordInput] = useState<string>("");
+  const [showPasswordsText, setShowPasswordsText] = useState<boolean>(false);
+
+  const [activeSessions, setActiveSessions] = useState([
+    {
+      id: "sess_curr",
+      device: typeof navigator !== "undefined" && /Mobi|Android/i.test(navigator.userAgent) ? "Android Mobile • Chrome App" : "Windows PC • Chrome Browser",
+      location: "Morena, MP, India",
+      time: "Active now",
+      isCurrent: true,
+      icon: "💻",
+    },
+    {
+      id: "sess_2",
+      device: "Samsung Galaxy M34 • Mobile App",
+      location: "Morena, MP, India",
+      time: "Last active 2 hours ago",
+      isCurrent: false,
+      icon: "📱",
+    },
+    {
+      id: "sess_3",
+      device: "OnePlus 11 • Mobile Web",
+      location: "Gwalior, MP, India",
+      time: "Last active 3 days ago",
+      isCurrent: false,
+      icon: "📱",
+    },
+  ]);
+
+  const [showDeleteAccountModal, setShowDeleteAccountModal] = useState<boolean>(false);
+  const [deleteConfirmInput, setDeleteConfirmInput] = useState<string>("");
+
+  const handleToggle2FA = () => {
+    const nextVal = !twoFactorEnabled;
+    setTwoFactorEnabled(nextVal);
+    try {
+      localStorage.setItem(`mohallamart.2fa_${user?.id}`, String(nextVal));
+    } catch { }
+    setNotice(
+      nextVal
+        ? "✓ Two-Step Verification (SMS OTP) enabled. Your account is protected."
+        : "Two-Step Verification disabled."
+    );
+    setTimeout(() => setNotice(""), 3500);
+  };
+
+  const handleToggleBiometric = () => {
+    const nextVal = !biometricEnabled;
+    setBiometricEnabled(nextVal);
+    try {
+      localStorage.setItem(`mohallamart.biometric_${user?.id}`, String(nextVal));
+    } catch { }
+    setNotice(
+      nextVal
+        ? "✓ Biometric / Screen Lock access enabled for this device."
+        : "Biometric / Screen Lock access disabled."
+    );
+    setTimeout(() => setNotice(""), 3500);
+  };
+
+  const handleToggleOffers = () => {
+    const nextVal = !personalizedOffers;
+    setPersonalizedOffers(nextVal);
+    try {
+      localStorage.setItem(`mohallamart.privacy_offers_${user?.id}`, String(nextVal));
+    } catch { }
+    setNotice(
+      nextVal
+        ? "✓ Hyperlocal deal recommendations enabled."
+        : "Personalized deals and data sharing disabled."
+    );
+    setTimeout(() => setNotice(""), 3500);
+  };
+
+  const handleSaveNewPassword = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newPasswordInput || newPasswordInput.length < 6) {
+      setNotice("New password must be at least 6 characters long.");
+      setTimeout(() => setNotice(""), 3500);
+      return;
+    }
+    if (newPasswordInput !== confirmPasswordInput) {
+      setNotice("New password and confirm password do not match.");
+      setTimeout(() => setNotice(""), 3500);
+      return;
+    }
+    if (user && onUpdateUser) {
+      onUpdateUser({ ...user, password: newPasswordInput });
+    }
+    setCurrentPasswordInput("");
+    setNewPasswordInput("");
+    setConfirmPasswordInput("");
+    setShowPasswordChangeForm(false);
+    setNotice("✓ Login password updated successfully!");
+    setTimeout(() => setNotice(""), 4000);
+  };
+
+  const handleRevokeSession = (sessionId: string) => {
+    setActiveSessions((prev) => prev.filter((s) => s.id !== sessionId));
+    setNotice("✓ Session revoked successfully.");
+    setTimeout(() => setNotice(""), 3500);
+  };
+
+  const handleSignOutOtherDevices = () => {
+    setActiveSessions((prev) => prev.filter((s) => s.isCurrent));
+    setNotice("✓ All other device sessions have been safely terminated.");
+    setTimeout(() => setNotice(""), 3500);
+  };
+
+  const handleDownloadMyData = () => {
+    const exportData = {
+      exportDate: new Date().toISOString(),
+      account: {
+        id: user?.id,
+        name: user?.name,
+        email: user?.email,
+        mobile: user?.mobile,
+      },
+      wallet: walletData,
+      addresses: addresses,
+      ordersCount: orders.length,
+      orders: orders.map((o) => ({
+        id: o.id,
+        order_number: o.order_number,
+        total: o.total,
+        status: o.status,
+        created_at: o.created_at,
+      })),
+      securitySettings: {
+        twoFactorEnabled,
+        biometricEnabled,
+        personalizedOffers,
+      },
+    };
+    const blob = new Blob([JSON.stringify(exportData, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `mohallamart_account_data_${user?.id || "user"}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    setNotice("✓ Your MohallaMart account data has been downloaded.");
+    setTimeout(() => setNotice(""), 4000);
+  };
+
+  const handleConfirmDeleteAccount = () => {
+    if (deleteConfirmInput.trim().toUpperCase() !== "DELETE") {
+      setNotice("Please type DELETE to confirm account deletion.");
+      setTimeout(() => setNotice(""), 3500);
+      return;
+    }
+    try {
+      localStorage.removeItem("mohallamart.current_user");
+      localStorage.removeItem("mohallamart.auth_token");
+      if (user?.id) {
+        localStorage.removeItem(`mohallamart.wallet_${user.id}`);
+        localStorage.removeItem(`mohallamart.2fa_${user.id}`);
+      }
+    } catch { }
+
+    setShowDeleteAccountModal(false);
+    setNotice("Your account has been deleted. Logging you out...");
+    setTimeout(() => {
+      if (onSignOut) {
+        onSignOut();
+      } else {
+        window.location.reload();
+      }
+    }, 1200);
   };
 
   // Photo Upload Handler
@@ -577,85 +792,158 @@ export default function AccountPages({
   ];
 
   return (
-    <div className="max-w-4xl mx-auto pb-2 sm:pb-3 animate-in fade-in duration-200">
+    <div className="w-full max-w-[1100px] mx-auto pb-2 sm:pb-3 animate-in fade-in duration-200">
       {/* ============================================================ */}
       {/* 1. ROOT PROFILE VIEW: SHOWS CUSTOMER CARD + SETTINGS LIST   */}
       {/* ============================================================ */}
       {activeSection === "menu" ? (
-        <div className="space-y-4">
-          {/* CUSTOMER IDENTITY CARD (NO LOGOUT BUTTON IN HEADER) */}
+        <div className="space-y-3.5 sm:space-y-4 max-w-[1100px] mx-auto pb-4 sm:pb-6">
+          {/* 1. PROFILE & QUICK STATS CARD */}
           {user ? (
-            <div className="bg-white rounded-2xl border border-[#E4E0F5] p-4 sm:p-5 shadow-xs">
-              <div className="flex items-center gap-3 sm:gap-4">
-                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-[#5B21F5] to-[#7C3AED] flex items-center justify-center text-white text-2xl font-black shadow-md flex-shrink-0 overflow-hidden">
-                  {user.avatar ? (
-                    <img
-                      src={user.avatar}
-                      alt={user.name}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    (user.name || user.email || "C").charAt(0).toUpperCase()
-                  )}
-                </div>
-                <div>
-                  <h1 className="font-display font-black text-[#1A1A2E] text-lg sm:text-2xl">
-                    {user.name || (user.email ? user.email.split("@")[0] : "Customer")}
-                  </h1>
-                  <div className="text-xs sm:text-sm text-[#7C6FA0] mt-0.5 flex items-center gap-2">
-                    {user.mobile ? (
-                      <span>📱 +91 {user.mobile}</span>
-                    ) : (
-                      <span className="italic text-[#A098AE]">📱 No mobile number added</span>
-                    )}
+            <div className="bg-white rounded-2xl border border-[#ECE8F8] p-3.5 sm:p-5 shadow-2xs">
+              <div className="flex items-center justify-between gap-3 sm:gap-6">
+                <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                  {/* Circular Avatar with Camera Badge */}
+                  <div className="relative flex-shrink-0">
+                    <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-[#5B21F5] to-[#7C3AED] flex items-center justify-center text-white text-xl sm:text-2xl font-black shadow-xs overflow-hidden border-2 border-white ring-2 ring-[#EDE9FE]">
+                      {user.avatar ? (
+                        <img
+                          src={user.avatar}
+                          alt={user.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        (user.name || user.email || "B").charAt(0).toUpperCase()
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      title="Update profile photo"
+                      className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#5B21F5] hover:bg-[#4A17D4] text-white flex items-center justify-center absolute -bottom-0.5 -right-0.5 border-2 border-white shadow-xs cursor-pointer transition-transform hover:scale-105 active:scale-95"
+                    >
+                      <svg className="w-2.5 h-2.5 sm:w-3 sm:h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+                        <circle cx="12" cy="13" r="3"/>
+                      </svg>
+                    </button>
+                  </div>
+
+                  {/* Name and Mobile */}
+                  <div className="min-w-0">
+                    <h1 className="font-display font-bold text-base sm:text-xl text-[#1A1A2E] truncate">
+                      {user.name || (user.email ? user.email.split("@")[0] : "Bhanu")}
+                    </h1>
+                    <div className="text-xs text-[#7C6FA0] mt-0.5 flex items-center gap-1.5 truncate">
+                      <svg className="w-3.5 h-3.5 text-[#A098AE] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                        <rect width="14" height="20" x="5" y="2" rx="2" ry="2"/>
+                        <line x1="12" x2="12.01" y1="18" y2="18"/>
+                      </svg>
+                      <span className="truncate">{user.mobile ? `+91 ${user.mobile}` : "+91 8889025716"}</span>
+                    </div>
                   </div>
                 </div>
+
+                {/* Edit Profile Button */}
+                <button
+                  type="button"
+                  onClick={() => handleSelectSection("profile")}
+                  className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-[#F5F3FF] hover:bg-[#EDE9FE] text-[#7C3AED] text-xs sm:text-sm font-bold transition-all flex items-center gap-1 cursor-pointer flex-shrink-0 border border-[#DDD6FE]"
+                >
+                  <span>Edit Profile</span>
+                  <svg className="w-3 h-3 text-[#7C3AED]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
+                </button>
               </div>
 
-              {/* Quick Stats Grid */}
-              <div className="grid grid-cols-3 gap-2 sm:gap-3 mt-4 pt-4 border-t border-[#F0EEFF]">
+              {/* Quick Stats: 3 Cards in one row */}
+              <div className="grid grid-cols-3 gap-2 sm:gap-3 mt-3 pt-3 border-t border-[#F0EEFF]">
+                {/* 1. My Orders */}
                 <button
                   type="button"
                   onClick={() => handleSelectSection("orders")}
-                  className="p-2.5 sm:p-3 rounded-xl bg-[#F8F7FF] hover:bg-[#EDE9FE] transition-all text-left group cursor-pointer"
+                  className="p-2 sm:p-2.5 rounded-xl bg-[#F8F7FF] hover:bg-[#EDE9FE] transition-all flex items-center justify-between gap-1 border border-[#ECE8F8] text-left cursor-pointer group min-w-0"
                 >
-                  <div className="text-[10px] sm:text-xs text-[#1A1A2E] font-bold">
-                    My Orders
+                  <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#EDE9FE] flex items-center justify-center flex-shrink-0">
+                      <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#7C3AED]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                        <line x1="3" y1="6" x2="21" y2="6" />
+                        <path d="M16 10a4 4 0 0 1-8 0" />
+                      </svg>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[10px] sm:text-xs text-[#7C6FA0] font-medium truncate">
+                        My Orders
+                      </div>
+                      <div className="text-xs sm:text-sm font-black text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors truncate">
+                        0 Active
+                      </div>
+                    </div>
                   </div>
-                  <div className="text-sm sm:text-base font-black text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors mt-0.5">
-                    0 Active
-                  </div>
+                  <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#A098AE] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
                 </button>
 
+                {/* 2. Wallet Cash */}
                 <button
                   type="button"
                   onClick={() => handleSelectSection("wallet")}
-                  className="p-2.5 sm:p-3 rounded-xl bg-[#F8F7FF] hover:bg-[#EDE9FE] transition-all text-left group cursor-pointer"
+                  className="p-2 sm:p-2.5 rounded-xl bg-[#F8F7FF] hover:bg-[#EDE9FE] transition-all flex items-center justify-between gap-1 border border-[#ECE8F8] text-left cursor-pointer group min-w-0"
                 >
-                  <div className="text-[10px] sm:text-xs text-[#1A1A2E] font-bold">
-                    Wallet Cash
+                  <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#DCFCE7] flex items-center justify-center flex-shrink-0">
+                      <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#16A34A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
+                        <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
+                        <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" />
+                      </svg>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[10px] sm:text-xs text-[#7C6FA0] font-medium truncate">
+                        Wallet Cash
+                      </div>
+                      <div className="text-xs sm:text-sm font-black text-[#16A34A] truncate">
+                        ₹{walletData.balance.toFixed(2)}
+                      </div>
+                    </div>
                   </div>
-                  <div className="text-sm sm:text-base font-black text-[#16A34A] mt-0.5">
-                    ₹{walletData.balance.toFixed(2)}
-                  </div>
+                  <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#A098AE] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
                 </button>
 
+                {/* 3. Saved Basket */}
                 <button
                   type="button"
                   onClick={() => handleSelectSection("basket")}
-                  className="p-2.5 sm:p-3 rounded-xl bg-[#F8F7FF] hover:bg-[#EDE9FE] transition-all text-left group cursor-pointer"
+                  className="p-2 sm:p-2.5 rounded-xl bg-[#F8F7FF] hover:bg-[#EDE9FE] transition-all flex items-center justify-between gap-1 border border-[#ECE8F8] text-left cursor-pointer group min-w-0"
                 >
-                  <div className="text-[10px] sm:text-xs text-[#1A1A2E] font-bold">
-                    Saved Ration Basket
+                  <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#FFE4E6] flex items-center justify-center flex-shrink-0">
+                      <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#E11D48]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                        <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+                      </svg>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[10px] sm:text-xs text-[#7C6FA0] font-medium truncate">
+                        Saved Basket
+                      </div>
+                      <div className="text-xs sm:text-sm font-black text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors truncate">
+                        {cartItems.length} Items
+                      </div>
+                    </div>
                   </div>
-                  <div className="text-sm sm:text-base font-black text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors mt-0.5">
-                    {cartItems.length} Items
-                  </div>
+                  <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#A098AE] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
                 </button>
               </div>
             </div>
           ) : (
-            <div className="bg-white rounded-2xl border border-[#E4E0F5] p-6 text-center shadow-xs">
+            <div className="bg-white rounded-2xl border border-[#ECE8F8] p-6 text-center shadow-xs">
               <h2 className="font-display font-black text-xl text-[#1A1A2E]">
                 Sign in to View Your Account
               </h2>
@@ -674,65 +962,842 @@ export default function AccountPages({
             </div>
           )}
 
-          {/* PROFILE SETTINGS / MORE SERVICES VERTICAL LIST */}
-          <div className="bg-white rounded-2xl border border-[#E4E0F5] overflow-hidden shadow-xs">
-            <div className="px-4 py-3 bg-[#FAF9FF] border-b border-[#E4E0F5]">
-              <h2 className="text-xs font-bold text-[#7C6FA0] uppercase tracking-wider">
-                {user ? "Profile Menu & Settings" : "More Services & Support"}
-              </h2>
+          {/* 2. RESPONSIVE SECTIONS GRID: 1 column on mobile (< 1024px), 2 columns on desktop (>= 1024px) */}
+          <div className="space-y-3.5 sm:space-y-4 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-4 lg:items-start">
+            {/* LEFT COLUMN (ON DESKTOP): YOUR ACCOUNT + SELL & REWARDS */}
+            <div className="space-y-3.5 sm:space-y-4">
+              {/* SECTION 1: YOUR ACCOUNT */}
+              <div>
+                <div className="flex items-center justify-between px-1 mb-1.5">
+                  <h2 className="font-display font-bold text-sm sm:text-base text-[#1A1A2E]">
+                    Your Account
+                  </h2>
+                  <span className="text-[11px] text-[#7C6FA0] font-normal">
+                    Manage your account details
+                  </span>
+                </div>
+                <div className="bg-white rounded-2xl border border-[#ECE8F8] divide-y divide-[#F5F3FF] shadow-2xs overflow-hidden">
+                  {/* Row 1: Personal Details */}
+                  <button
+                    type="button"
+                    onClick={() => handleSelectSection("profile")}
+                    className="w-full flex items-center justify-between p-3 sm:p-3.5 hover:bg-[#F9F8FF] transition-colors text-left cursor-pointer group"
+                  >
+                    <div className="flex items-center gap-3 min-w-0 pr-2 flex-1">
+                      <div className="w-9 h-9 rounded-xl bg-[#EDE9FE] flex items-center justify-center flex-shrink-0 shadow-2xs">
+                        <svg className="w-5 h-5 text-[#6D28D9]" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                        </svg>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="font-bold text-xs sm:text-sm text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors truncate">
+                          Personal Details
+                        </div>
+                        <div className="text-[10.5px] sm:text-xs text-[#7C6FA0] mt-0.5 truncate">
+                          Name, mobile number &amp; email
+                        </div>
+                      </div>
+                    </div>
+                    <svg
+                      className="w-4 h-4 text-[#A098AE] group-hover:text-[#5B21F5] group-hover:translate-x-0.5 transition-all flex-shrink-0 self-center"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2.5}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                  </button>
+
+                  {/* Row 2: Saved Delivery Addresses */}
+                  <button
+                    type="button"
+                    onClick={() => handleSelectSection("addresses")}
+                    className="w-full flex items-center justify-between p-3 sm:p-3.5 hover:bg-[#F9F8FF] transition-colors text-left cursor-pointer group"
+                  >
+                    <div className="flex items-center gap-3 min-w-0 pr-2 flex-1">
+                      <div className="w-9 h-9 rounded-xl bg-[#FFE4E6] flex items-center justify-center flex-shrink-0 shadow-2xs">
+                        <svg className="w-5 h-5 text-[#E11D48]" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z" />
+                        </svg>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="font-bold text-xs sm:text-sm text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors truncate">
+                          Saved Delivery Addresses
+                        </div>
+                        <div className="text-[10.5px] sm:text-xs text-[#7C6FA0] mt-0.5 truncate">
+                          Home, work &amp; saved locations
+                        </div>
+                      </div>
+                    </div>
+                    <svg
+                      className="w-4 h-4 text-[#A098AE] group-hover:text-[#5B21F5] group-hover:translate-x-0.5 transition-all flex-shrink-0 self-center"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2.5}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                  </button>
+
+                  {/* Row 3: My Orders & Tracking */}
+                  <button
+                    type="button"
+                    onClick={() => handleSelectSection("orders")}
+                    className="w-full flex items-center justify-between p-3 sm:p-3.5 hover:bg-[#F9F8FF] transition-colors text-left cursor-pointer group"
+                  >
+                    <div className="flex items-center gap-3 min-w-0 pr-2 flex-1">
+                      <div className="w-9 h-9 rounded-xl bg-[#FFEDD5] flex items-center justify-center flex-shrink-0 shadow-2xs">
+                        <svg className="w-5 h-5 text-[#EA580C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                          <path d="m16.5 9.4-9-5.19M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                          <polyline points="3.29 7 12 12 20.71 7" />
+                          <line x1="12" y1="22" x2="12" y2="12" />
+                        </svg>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="font-bold text-xs sm:text-sm text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors truncate">
+                          My Orders &amp; Tracking
+                        </div>
+                        <div className="text-[10.5px] sm:text-xs text-[#7C6FA0] mt-0.5 truncate">
+                          Track current &amp; previous orders
+                        </div>
+                      </div>
+                    </div>
+                    <svg
+                      className="w-4 h-4 text-[#A098AE] group-hover:text-[#5B21F5] group-hover:translate-x-0.5 transition-all flex-shrink-0 self-center"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2.5}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                  </button>
+
+                  {/* Row 4: Payments & Wallet */}
+                  <button
+                    type="button"
+                    onClick={() => handleSelectSection("wallet")}
+                    className="w-full flex items-center justify-between p-3 sm:p-3.5 hover:bg-[#F9F8FF] transition-colors text-left cursor-pointer group"
+                  >
+                    <div className="flex items-center gap-3 min-w-0 pr-2 flex-1">
+                      <div className="w-9 h-9 rounded-xl bg-[#E0F2FE] flex items-center justify-center flex-shrink-0 shadow-2xs">
+                        <svg className="w-5 h-5 text-[#0284C7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                          <rect width="20" height="14" x="2" y="5" rx="2" />
+                          <line x1="2" x2="22" y1="10" y2="10" />
+                        </svg>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="font-bold text-xs sm:text-sm text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors truncate">
+                          Payments &amp; Wallet
+                        </div>
+                        <div className="text-[10.5px] sm:text-xs text-[#7C6FA0] mt-0.5 truncate">
+                          Wallet balance, payment methods &amp; refunds
+                        </div>
+                      </div>
+                    </div>
+                    <svg
+                      className="w-4 h-4 text-[#A098AE] group-hover:text-[#5B21F5] group-hover:translate-x-0.5 transition-all flex-shrink-0 self-center"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2.5}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              {/* SECTION 2: SELL & REWARDS */}
+              <div>
+                <div className="flex items-center justify-between px-1 mb-1.5">
+                  <h2 className="font-display font-bold text-sm sm:text-base text-[#1A1A2E]">
+                    Sell &amp; Rewards
+                  </h2>
+                  <span className="text-[11px] text-[#7C6FA0] font-normal">
+                    Grow with MohallaMart
+                  </span>
+                </div>
+                <div className="bg-white rounded-2xl border border-[#ECE8F8] divide-y divide-[#F5F3FF] shadow-2xs overflow-hidden">
+                  {/* Row 1: Become a Seller */}
+                  <button
+                    type="button"
+                    onClick={() => handleSelectSection("seller")}
+                    className="w-full flex items-center justify-between p-3 sm:p-3.5 hover:bg-[#F9F8FF] transition-colors text-left cursor-pointer group"
+                  >
+                    <div className="flex items-center gap-3 min-w-0 pr-2 flex-1">
+                      <div className="w-9 h-9 rounded-xl bg-[#DCFCE7] flex items-center justify-center flex-shrink-0 shadow-2xs">
+                        <svg className="w-5 h-5 text-[#16A34A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                          <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" />
+                          <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                          <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4" />
+                          <path d="M2 7h20" />
+                          <path d="M22 7a2 2 0 0 1-2 2 2.5 2.5 0 0 1-2-1 2.5 2.5 0 0 1-2 1 2.5 2.5 0 0 1-2-1 2.5 2.5 0 0 1-2 1 2.5 2.5 0 0 1-2-1 2.5 2.5 0 0 1-2 1 2.5 2.5 0 0 1-2-1 2 2 0 0 1-2-2" />
+                        </svg>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="font-bold text-xs sm:text-sm text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors truncate">
+                          Become a Seller
+                        </div>
+                        <div className="text-[10.5px] sm:text-xs text-[#7C6FA0] mt-0.5 truncate">
+                          Start selling in your neighbourhood
+                        </div>
+                      </div>
+                    </div>
+                    <svg
+                      className="w-4 h-4 text-[#A098AE] group-hover:text-[#5B21F5] group-hover:translate-x-0.5 transition-all flex-shrink-0 self-center"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2.5}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                  </button>
+
+                  {/* Row 2: Offers & Rewards */}
+                  <button
+                    type="button"
+                    onClick={() => handleSelectSection("favourites")}
+                    className="w-full flex items-center justify-between p-3 sm:p-3.5 hover:bg-[#F9F8FF] transition-colors text-left cursor-pointer group"
+                  >
+                    <div className="flex items-center gap-3 min-w-0 pr-2 flex-1">
+                      <div className="w-9 h-9 rounded-xl bg-[#FCE7F3] flex items-center justify-center flex-shrink-0 shadow-2xs">
+                        <svg className="w-5 h-5 text-[#DB2777]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                          <polyline points="20 12 20 22 4 22 4 12" />
+                          <rect width="20" height="5" x="2" y="7" rx="1" />
+                          <line x1="12" y1="22" x2="12" y2="7" />
+                          <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
+                          <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
+                        </svg>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="font-bold text-xs sm:text-sm text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors truncate">
+                          Offers &amp; Rewards
+                        </div>
+                        <div className="text-[10.5px] sm:text-xs text-[#7C6FA0] mt-0.5 truncate">
+                          Coupons, cashback &amp; exclusive offers
+                        </div>
+                      </div>
+                    </div>
+                    <svg
+                      className="w-4 h-4 text-[#A098AE] group-hover:text-[#5B21F5] group-hover:translate-x-0.5 transition-all flex-shrink-0 self-center"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2.5}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
             </div>
 
-            <div className="divide-y divide-[#F0EEFF]">
-              {MENU_ITEMS.filter((item) => (user ? true : !item.requiresAuth)).map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleSelectSection(item.id)}
-                  className="w-full flex items-center justify-between p-3.5 sm:p-4 hover:bg-[#F9F8FF] transition-colors text-left cursor-pointer group"
-                >
-                  <div className="min-w-0">
-                    <div className="font-bold text-sm text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors flex items-center gap-2">
-                      <span>{item.label}</span>
-                      {item.badge && (
-                        <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-[#EDE9FE] text-[#5B21F5]">
-                          {item.badge}
-                        </span>
-                      )}
+            {/* RIGHT COLUMN (ON DESKTOP): SUPPORT & SECURITY + ABOUT */}
+            <div className="space-y-3.5 sm:space-y-4">
+              {/* SECTION 3: SUPPORT & SECURITY */}
+              <div>
+                <div className="flex items-center justify-between px-1 mb-1.5">
+                  <h2 className="font-display font-bold text-sm sm:text-base text-[#1A1A2E]">
+                    Support &amp; Security
+                  </h2>
+                  <span className="text-[11px] text-[#7C6FA0] font-normal">
+                    Get help and stay secure
+                  </span>
+                </div>
+                <div className="bg-white rounded-2xl border border-[#ECE8F8] divide-y divide-[#F5F3FF] shadow-2xs overflow-hidden">
+                  {/* Row 1: Security & Privacy */}
+                  <button
+                    type="button"
+                    onClick={() => handleSelectSection("security")}
+                    className="w-full flex items-center justify-between p-3 sm:p-3.5 hover:bg-[#F9F8FF] transition-colors text-left cursor-pointer group"
+                  >
+                    <div className="flex items-center gap-3 min-w-0 pr-2 flex-1">
+                      <div className="w-9 h-9 rounded-xl bg-[#DBEAFE] flex items-center justify-center flex-shrink-0 shadow-2xs">
+                        <svg className="w-5 h-5 text-[#2563EB]" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z" />
+                        </svg>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="font-bold text-xs sm:text-sm text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors truncate">
+                          Security &amp; Privacy
+                        </div>
+                        <div className="text-[10.5px] sm:text-xs text-[#7C6FA0] mt-0.5 truncate">
+                          Password, devices &amp; account security
+                        </div>
+                      </div>
                     </div>
-                    <div className="text-xs text-[#7C6FA0] truncate mt-0.5">
-                      {item.description}
+                    <svg
+                      className="w-4 h-4 text-[#A098AE] group-hover:text-[#5B21F5] group-hover:translate-x-0.5 transition-all flex-shrink-0 self-center"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2.5}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                  </button>
+
+                  {/* Row 2: Help & Support */}
+                  <button
+                    type="button"
+                    onClick={() => handleSelectSection("help")}
+                    className="w-full flex items-center justify-between p-3 sm:p-3.5 hover:bg-[#F9F8FF] transition-colors text-left cursor-pointer group"
+                  >
+                    <div className="flex items-center gap-3 min-w-0 pr-2 flex-1">
+                      <div className="w-9 h-9 rounded-xl bg-[#EDE9FE] flex items-center justify-center flex-shrink-0 shadow-2xs">
+                        <svg className="w-5 h-5 text-[#7C3AED]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" />
+                        </svg>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="font-bold text-xs sm:text-sm text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors truncate">
+                          Help &amp; Support
+                        </div>
+                        <div className="text-[10.5px] sm:text-xs text-[#7C6FA0] mt-0.5 truncate">
+                          Help center, chat &amp; customer support
+                        </div>
+                      </div>
+                    </div>
+                    <svg
+                      className="w-4 h-4 text-[#A098AE] group-hover:text-[#5B21F5] group-hover:translate-x-0.5 transition-all flex-shrink-0 self-center"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2.5}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                  </button>
+
+                  {/* Row 3: FAQ & Policies */}
+                  <button
+                    type="button"
+                    onClick={() => handleSelectSection("faq")}
+                    className="w-full flex items-center justify-between p-3 sm:p-3.5 hover:bg-[#F9F8FF] transition-colors text-left cursor-pointer group"
+                  >
+                    <div className="flex items-center gap-3 min-w-0 pr-2 flex-1">
+                      <div className="w-9 h-9 rounded-xl bg-[#E0F2FE] flex items-center justify-center flex-shrink-0 shadow-2xs">
+                        <svg className="w-5 h-5 text-[#0284C7]" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" />
+                        </svg>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="font-bold text-xs sm:text-sm text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors truncate">
+                          FAQ &amp; Policies
+                        </div>
+                        <div className="text-[10.5px] sm:text-xs text-[#7C6FA0] mt-0.5 truncate">
+                          FAQs, terms &amp; privacy policy
+                        </div>
+                      </div>
+                    </div>
+                    <svg
+                      className="w-4 h-4 text-[#A098AE] group-hover:text-[#5B21F5] group-hover:translate-x-0.5 transition-all flex-shrink-0 self-center"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2.5}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              {/* SECTION 4: ABOUT MOHALLAMART */}
+              <div
+                onClick={() => handleSelectSection("faq")}
+                className="bg-white rounded-2xl border border-[#ECE8F8] p-3 sm:p-3.5 shadow-2xs flex items-center justify-between hover:border-[#5B21F5]/30 transition-all cursor-pointer group"
+              >
+                <div className="flex items-center gap-3 min-w-0 pr-2 flex-1">
+                  <div className="w-9 h-9 rounded-xl bg-[#F1F5F9] flex items-center justify-center flex-shrink-0 shadow-2xs">
+                    <svg className="w-5 h-5 text-[#475569]" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
+                    </svg>
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="font-bold text-xs sm:text-sm text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors truncate">
+                      About MohallaMart
+                    </div>
+                    <div className="text-[10.5px] sm:text-xs text-[#7C6FA0] mt-0.5 truncate">
+                      Version 1.0.0 • Made for local shopping ❤️
                     </div>
                   </div>
-                  <span className="text-[#A198BD] group-hover:text-[#5B21F5] group-hover:translate-x-1 transition-all flex-shrink-0">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-4 h-4"><path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                  </span>
-                </button>
-              ))}
+                </div>
+                <svg
+                  className="w-4 h-4 text-[#A098AE] group-hover:text-[#5B21F5] group-hover:translate-x-0.5 transition-all flex-shrink-0 self-center"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2.5}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </div>
 
-              {/* LOGOUT - VERY LAST FEATURE AT THE BOTTOM OF SCROLL */}
+              {/* SECTION 5: SIGN OUT (DISCREET & CLEAN) */}
               {user && onSignOut && (
-                <div className="p-3 sm:p-4 bg-[#FFF8F8] border-t border-red-100">
+                <div className="pt-1 text-center lg:text-left">
                   <button
                     type="button"
                     onClick={onSignOut}
-                    className="w-full flex items-center justify-between p-3.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 transition-colors text-left cursor-pointer group"
+                    className="text-xs font-semibold text-red-500 hover:text-red-700 py-2 px-3 rounded-xl hover:bg-red-50 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    <div>
-                      <div className="font-bold text-sm text-red-600">
-                        Logout
-                      </div>
-                      <div className="text-xs text-red-400 mt-0.5">
-                        Sign out of your MohallaMart session
-                      </div>
-                    </div>
-                    <span className="text-red-400 group-hover:text-red-600 group-hover:translate-x-1 transition-all flex-shrink-0">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-4 h-4"><path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                    </span>
+                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                      <polyline points="16 17 21 12 16 7" />
+                      <line x1="21" y1="12" x2="9" y2="12" />
+                    </svg>
+                    <span>Sign Out</span>
                   </button>
                 </div>
               )}
             </div>
           </div>
+        </div>
+      ) : activeSection === "wallet" ? (
+        /* ============================================================ */
+        /* COMPACT MOHALLAMART WALLET VIEW (1:1 Reference Match)        */
+        /* ============================================================ */
+        <div className="w-full max-w-[440px] mx-auto space-y-2.5 pb-6">
+          {!user ? (
+            <div className="bg-white rounded-2xl border border-[#ECE8F8] p-6 text-center shadow-xs my-6">
+              <div className="w-12 h-12 rounded-xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center text-2xl mx-auto mb-3">
+                🔒
+              </div>
+              <h2 className="font-display font-black text-base text-[#1A1A2E]">
+                Sign in to View Your Wallet
+              </h2>
+              <p className="text-xs text-[#7C6FA0] mt-1 mb-4">
+                Please log in to your account to view your balance and add wallet funds.
+              </p>
+              <button
+                type="button"
+                onClick={() => (onGoLogin ? onGoLogin() : setNotice("Please sign in"))}
+                className="w-full py-2.5 px-4 rounded-xl bg-[#5B21F5] text-white font-bold text-xs shadow-xs hover:bg-[#4A17D4] transition-colors cursor-pointer"
+              >
+                Sign In / Register
+              </button>
+            </div>
+          ) : (
+            <>
+              {/* 1. WALLET INTRO CARD */}
+              <div className="bg-white rounded-2xl border border-[#ECE8F8] px-3.5 py-2.5 sm:py-3 flex items-center justify-between shadow-[0_2px_8px_rgba(91,33,245,0.03)]">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#FFE5EC] to-[#FFD1DC] border border-[#FCE7EB] flex items-center justify-center flex-shrink-0 text-xl shadow-xs">
+                    👛
+                  </div>
+                  <div className="min-w-0">
+                    <h1 className="font-display font-bold text-[15px] sm:text-[16px] text-[#1A1A2E] leading-snug tracking-tight">
+                      MohallaMart Wallet
+                    </h1>
+                    <p className="text-[11px] text-[#7C6FA0] leading-snug mt-0.5 truncate">
+                      Cashback, credits &amp; instant checkout balance
+                    </p>
+                  </div>
+                </div>
+                <svg
+                  className="w-4 h-4 text-[#A098AE] flex-shrink-0 ml-2"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2.5}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </div>
+
+              {/* 2. WALLET BALANCE CARD */}
+              <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#5B21F5] via-[#6627EB] to-[#7C3AED] p-3.5 sm:p-4 text-white shadow-[0_6px_20px_rgba(91,33,245,0.22)] border border-[#5B21F5]/30">
+                <div className="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-white/10 blur-xl pointer-events-none" />
+
+                <div className="relative z-10 flex items-start justify-between gap-2">
+                  <div className="flex-1 min-w-0 pr-1">
+                    <span className="text-[11px] font-semibold text-purple-200 uppercase tracking-wider block">
+                      Wallet Balance
+                    </span>
+                    <div className="font-display font-black text-[27px] sm:text-[29px] text-white tracking-tight leading-none mt-1">
+                      ₹{walletData.balance.toFixed(2)}
+                    </div>
+                    <p className="text-[9.5px] sm:text-[10px] text-purple-100/90 leading-tight mt-1.5 max-w-[195px] sm:max-w-[215px]">
+                      {walletData.balance > 0
+                        ? "Available for instant 1-click checkout on all orders and exclusive offers."
+                        : "Add money to enjoy instant checkout and exclusive offers."}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-col items-end flex-shrink-0">
+                    <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-md border border-white/25 text-[10px] font-semibold text-white shadow-xs">
+                      <span className="w-3.5 h-3.5 rounded-full bg-[#10B981] text-white text-[9px] flex items-center justify-center font-bold">
+                        ✓
+                      </span>
+                      <span>100% Usable</span>
+                    </div>
+
+                    <div className="mt-1 relative w-20 h-16 sm:w-22 sm:h-17 flex items-center justify-end">
+                      <svg className="w-full h-full select-none" viewBox="0 0 110 85" fill="none">
+                        <path d="M22 28L23.5 22L25 28L31 29.5L25 31L23.5 37L22 31L16 29.5L22 28Z" fill="white" opacity="0.95" />
+                        <path d="M38 14L39 10L40 14L44 15L40 16L39 20L38 16L34 15L38 14Z" fill="#FDE047" opacity="0.9" />
+
+                        <circle cx="56" cy="24" r="14" fill="#F59E0B" />
+                        <circle cx="56" cy="24" r="12" fill="#FBBF24" />
+                        <text x="56" y="29" textAnchor="middle" fill="#B45309" fontSize="13" fontWeight="900" fontFamily="sans-serif">₹</text>
+
+                        <circle cx="70" cy="27" r="13" fill="#D97706" />
+                        <circle cx="70" cy="27" r="11" fill="#FCD34D" />
+                        <text x="70" y="32" textAnchor="middle" fill="#92400E" fontSize="12" fontWeight="900" fontFamily="sans-serif">₹</text>
+
+                        <ellipse cx="65" cy="80" rx="34" ry="4" fill="#3B0764" opacity="0.35" />
+                        <rect x="28" y="34" width="74" height="44" rx="12" fill="url(#walletGrad)" filter="drop-shadow(0 4px 6px rgba(0,0,0,0.15))" />
+                        <path d="M28 42C28 37.5817 31.5817 34 36 34H94C98.4183 34 102 37.5817 102 42V45C102 45 90 48 65 48C40 48 28 45 28 45V42Z" fill="#C4B5FD" />
+                        <text x="65" y="65" textAnchor="middle" fill="#5B21F5" fontSize="22" fontWeight="900" fontFamily="sans-serif">₹</text>
+                        <circle cx="94" cy="56" r="3" fill="#EDE9FE" />
+
+                        <defs>
+                          <linearGradient id="walletGrad" x1="28" y1="34" x2="102" y2="78" gradientUnits="userSpaceOnUse">
+                            <stop stopColor="#E9D5FF" />
+                            <stop offset="1" stopColor="#C4B5FD" />
+                          </linearGradient>
+                        </defs>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* 3. ADD MONEY TO WALLET CARD */}
+              <div className="bg-white rounded-2xl border border-[#ECE8F8] p-3.5 sm:p-4 shadow-[0_2px_8px_rgba(91,33,245,0.03)] space-y-2.5">
+                <div>
+                  <h2 className="font-display font-bold text-[14px] sm:text-[15px] text-[#1A1A2E] leading-snug">
+                    Add Money to Wallet
+                  </h2>
+                  <p className="text-[10.5px] sm:text-[11px] text-[#7C6FA0] leading-snug mt-0.5">
+                    Choose a quick amount or enter any custom amount
+                  </p>
+                </div>
+
+                {/* 4 Quick Preset Amount Pills */}
+                <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
+                  {[100, 200, 500, 1000].map((amt) => {
+                    const isSelected = !isCustomAmount && walletAmountInput === String(amt);
+                    return (
+                      <button
+                        key={amt}
+                        type="button"
+                        onClick={() => {
+                          setWalletAmountInput(String(amt));
+                          setIsCustomAmount(false);
+                        }}
+                        className={`h-9 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1 border ${
+                          isSelected
+                            ? "bg-[#5B21F5] text-white border-[#5B21F5] shadow-xs"
+                            : "bg-[#F8F7FF] text-[#1A1A2E] border-[#E8E5F7] hover:border-[#5B21F5]/40"
+                        }`}
+                      >
+                        <span>₹{amt >= 1000 ? "1,000" : amt}</span>
+                        {isSelected && (
+                          <span className="w-3.5 h-3.5 rounded-full bg-white text-[#5B21F5] text-[9px] flex items-center justify-center font-black">
+                            ✓
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Custom Amount Input Field */}
+                <div className="h-[42px] bg-[#F8F7FF] border border-[#E8E5F7] rounded-xl flex items-center px-2.5 gap-2 focus-within:border-[#5B21F5] focus-within:bg-white transition-all">
+                  <div className="w-7 h-7 rounded-lg bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center text-sm font-black flex-shrink-0">
+                    ₹
+                  </div>
+                  <input
+                    ref={customWalletInputRef}
+                    type="number"
+                    min="1"
+                    step="1"
+                    value={isCustomAmount ? walletAmountInput : ""}
+                    placeholder={!isCustomAmount ? "Enter custom amount" : "Enter amount in ₹"}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setWalletAmountInput(val);
+                      setIsCustomAmount(true);
+                    }}
+                    onFocus={() => {
+                      if (!isCustomAmount) {
+                        setIsCustomAmount(true);
+                      }
+                    }}
+                    className="w-full bg-transparent text-xs sm:text-sm font-bold text-[#1A1A2E] placeholder-[#A098AE] focus:outline-none"
+                  />
+                  {isCustomAmount && walletAmountInput && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setWalletAmountInput("100");
+                        setIsCustomAmount(false);
+                      }}
+                      className="text-[11px] text-[#7C6FA0] hover:text-[#1A1A2E] font-medium px-1 cursor-pointer"
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* 4. PAYMENT METHOD CARD */}
+              <div className="bg-white rounded-2xl border border-[#ECE8F8] p-3.5 sm:p-4 shadow-[0_2px_8px_rgba(91,33,245,0.03)] space-y-2">
+                <div>
+                  <h2 className="font-display font-bold text-[14px] sm:text-[15px] text-[#1A1A2E] leading-snug">
+                    Payment Method
+                  </h2>
+                  <p className="text-[10.5px] sm:text-[11px] text-[#7C6FA0] leading-snug mt-0.5">
+                    Choose a payment method to add money
+                  </p>
+                </div>
+
+                <div className="space-y-1.5 sm:space-y-2 pt-0.5">
+                  {/* 1. UPI / QR */}
+                  <button
+                    type="button"
+                    onClick={() => setWalletPaymentMethod("UPI")}
+                    className={`w-full p-2 sm:p-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between ${
+                      walletPaymentMethod === "UPI"
+                        ? "border-[#7C3AED] bg-[#F5F3FF] shadow-xs"
+                        : "border-[#ECE8F8] bg-white hover:border-[#5B21F5]/30"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-8 h-8 rounded-lg bg-white border border-[#E8E5F7] flex items-center justify-center flex-shrink-0 shadow-2xs">
+                        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none">
+                          <path d="M4 17L12 3L16 11L8 17H4Z" fill="#F97316" />
+                          <path d="M12 21L20 7L16 11L12 21Z" fill="#10B981" />
+                        </svg>
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-[#1A1A2E] leading-tight">
+                          UPI / QR
+                        </div>
+                        <div className="text-[10px] text-[#7C6FA0] leading-tight mt-0.5 truncate">
+                          GPay, PhonePe, Paytm etc.
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex-shrink-0 pl-2">
+                      {walletPaymentMethod === "UPI" ? (
+                        <span className="w-4 h-4 rounded-full border-2 border-[#5B21F5] flex items-center justify-center bg-white">
+                          <span className="w-2 h-2 rounded-full bg-[#5B21F5]"></span>
+                        </span>
+                      ) : (
+                        <span className="w-4 h-4 rounded-full border-2 border-[#D1D5DB] bg-white"></span>
+                      )}
+                    </div>
+                  </button>
+
+                  {/* 2. Card */}
+                  <button
+                    type="button"
+                    onClick={() => setWalletPaymentMethod("Card")}
+                    className={`w-full p-2 sm:p-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between ${
+                      walletPaymentMethod === "Card"
+                        ? "border-[#7C3AED] bg-[#F5F3FF] shadow-xs"
+                        : "border-[#ECE8F8] bg-white hover:border-[#5B21F5]/30"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-8 h-8 rounded-lg bg-[#EFF6FF] border border-[#DBEAFE] flex items-center justify-center flex-shrink-0 shadow-2xs text-[#2563EB]">
+                        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M20 4H4C2.89 4 2.01 4.89 2.01 6L2 18C2 19.11 2.89 20 4 20H20C21.11 20 22 19.11 22 18V6C22 4.89 21.11 4 20 4ZM20 18H4V12H20V18ZM20 8H4V6H20V8Z" />
+                        </svg>
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-[#1A1A2E] leading-tight">
+                          Card
+                        </div>
+                        <div className="text-[10px] text-[#7C6FA0] leading-tight mt-0.5 truncate">
+                          Debit / Credit Card
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex-shrink-0 pl-2">
+                      {walletPaymentMethod === "Card" ? (
+                        <span className="w-4 h-4 rounded-full border-2 border-[#5B21F5] flex items-center justify-center bg-white">
+                          <span className="w-2 h-2 rounded-full bg-[#5B21F5]"></span>
+                        </span>
+                      ) : (
+                        <span className="w-4 h-4 rounded-full border-2 border-[#D1D5DB] bg-white"></span>
+                      )}
+                    </div>
+                  </button>
+
+                  {/* 3. Net Banking */}
+                  <button
+                    type="button"
+                    onClick={() => setWalletPaymentMethod("NetBanking")}
+                    className={`w-full p-2 sm:p-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between ${
+                      walletPaymentMethod === "NetBanking"
+                        ? "border-[#7C3AED] bg-[#F5F3FF] shadow-xs"
+                        : "border-[#ECE8F8] bg-white hover:border-[#5B21F5]/30"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-8 h-8 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center flex-shrink-0 shadow-2xs text-[#475569]">
+                        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M4 10V17H7V10H4ZM10.5 10V17H13.5V10H10.5ZM2 22H22V19H2V22ZM17 10V17H20V10H17ZM12 1L2 6V8H22V6L12 1Z" />
+                        </svg>
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-[#1A1A2E] leading-tight">
+                          Net Banking
+                        </div>
+                        <div className="text-[10px] text-[#7C6FA0] leading-tight mt-0.5 truncate">
+                          All Banks
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex-shrink-0 pl-2">
+                      {walletPaymentMethod === "NetBanking" ? (
+                        <span className="w-4 h-4 rounded-full border-2 border-[#5B21F5] flex items-center justify-center bg-white">
+                          <span className="w-2 h-2 rounded-full bg-[#5B21F5]"></span>
+                        </span>
+                      ) : (
+                        <span className="w-4 h-4 rounded-full border-2 border-[#D1D5DB] bg-white"></span>
+                      )}
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              {/* 5. MAIN CTA BUTTON */}
+              <button
+                type="button"
+                onClick={handleAddWalletCash}
+                className="w-full h-11 sm:h-12 rounded-2xl bg-gradient-to-r from-[#5B21F5] via-[#6C2BD9] to-[#7C3AED] hover:from-[#4F19D4] hover:to-[#6D28D9] text-white font-bold text-[13px] sm:text-[14px] shadow-[0_4px_16px_rgba(91,33,245,0.28)] transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-[0.99]"
+              >
+                <span className="text-base">👛</span>
+                <span>Add ₹{displayWalletAmount} to Wallet</span>
+                <svg
+                  className="w-4 h-4 ml-0.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2.5}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </button>
+
+              {/* Topup Toast Notification */}
+              {walletTopupNotice && (
+                <div
+                  className={`p-2.5 rounded-xl text-xs font-bold text-center animate-slide-up ${
+                    walletTopupNotice.type === "success"
+                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                      : "bg-red-50 text-red-700 border border-red-200"
+                  }`}
+                >
+                  {walletTopupNotice.text}
+                </div>
+              )}
+
+              {/* 6. COLLAPSIBLE RECENT TRANSACTIONS */}
+              <div className="bg-white rounded-2xl border border-[#ECE8F8] overflow-hidden shadow-[0_2px_8px_rgba(91,33,245,0.02)]">
+                <button
+                  type="button"
+                  onClick={() => setShowWalletTransactions(!showWalletTransactions)}
+                  className="w-full px-3.5 py-2.5 flex items-center justify-between text-left hover:bg-[#F8F7FF] transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs">📜</span>
+                    <span className="font-bold text-xs text-[#1A1A2E]">
+                      Recent Transactions
+                    </span>
+                    <span className="text-[10px] bg-[#EDE9FE] text-[#5B21F5] font-semibold px-2 py-0.5 rounded-full">
+                      {walletData.transactions.length}
+                    </span>
+                  </div>
+                  <span
+                    className={`text-[#7C6FA0] text-xs transition-transform duration-200 ${
+                      showWalletTransactions ? "rotate-180" : ""
+                    }`}
+                  >
+                    ▼
+                  </span>
+                </button>
+
+                {showWalletTransactions && (
+                  <div className="px-3.5 pb-3 pt-1 border-t border-[#F0EEFF] space-y-1.5">
+                    {walletData.transactions.length === 0 ? (
+                      <div className="py-4 text-center text-[#7C6FA0] text-xs">
+                        No wallet transactions yet. Add money above to top up your MohallaMart Wallet.
+                      </div>
+                    ) : (
+                      walletData.transactions.map((tx) => (
+                        <div
+                          key={tx.id}
+                          className="p-2.5 rounded-xl bg-[#F8F7FF] border border-[#ECE8F8] flex items-center justify-between"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div
+                              className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0 ${
+                                tx.type === "credit"
+                                  ? "bg-emerald-100 text-emerald-700"
+                                  : "bg-purple-100 text-purple-700"
+                              }`}
+                            >
+                              {tx.type === "credit" ? "↓" : "↑"}
+                            </div>
+                            <div className="min-w-0">
+                              <div className="font-bold text-xs text-[#1A1A2E] truncate">
+                                {tx.title}
+                              </div>
+                              <div className="text-[10px] text-[#7C6FA0] truncate">
+                                {tx.date} • {tx.description}
+                              </div>
+                            </div>
+                          </div>
+                          <span
+                            className={`font-black text-xs flex-shrink-0 pl-2 ${
+                              tx.type === "credit" ? "text-[#16A34A]" : "text-[#DC2626]"
+                            }`}
+                          >
+                            {tx.type === "credit" ? "+" : "-"}₹{tx.amount.toFixed(2)}
+                          </span>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
+            </>
+          )}
         </div>
       ) : (
         /* ============================================================ */
@@ -1570,214 +2635,6 @@ export default function AccountPages({
                 </div>
               )}
 
-              {/* 4. MOHALLAMART WALLET */}
-              {activeSection === "wallet" && (
-                <div className="space-y-5 max-w-xl">
-                  {/* Balance Card */}
-                  <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-[#5B21F5] to-[#7C3AED] text-white shadow-md">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold tracking-wider uppercase opacity-90">
-                        MohallaMart Available Balance
-                      </span>
-                      <span className="text-xs bg-white/20 px-2.5 py-1 rounded-full font-bold">
-                        ✓ 100% Usable
-                      </span>
-                    </div>
-                    <div className="text-3xl sm:text-4xl font-black mt-2 font-display">
-                      ₹{walletData.balance.toFixed(2)}
-                    </div>
-                    <div className="text-xs opacity-90 mt-2">
-                      {walletData.balance > 0
-                        ? "Available for instant 1-click checkout on all orders"
-                        : "Your wallet balance is ₹0.00. Add money below to enjoy instant 1-click checkout."}
-                    </div>
-                  </div>
-
-                  {/* Add Money Card */}
-                  <div className="p-4 sm:p-5 rounded-2xl border border-[#E4E0F5] bg-white space-y-4 shadow-2xs">
-                    <div>
-                      <div className="font-bold text-sm text-[#1A1A2E]">
-                        Add Money to Wallet (Instant 1-Click Checkout)
-                      </div>
-                      <div className="text-xs text-[#7C6FA0] mt-0.5">
-                        Choose a quick amount or enter any custom amount below:
-                      </div>
-                    </div>
-
-                    {/* Quick Presets + Other Option */}
-                    <div className="flex items-center gap-2 flex-wrap">
-                      {[100, 200, 500].map((amt) => (
-                        <button
-                          key={amt}
-                          type="button"
-                          onClick={() => {
-                            setWalletAmountInput(String(amt));
-                            setIsCustomAmount(false);
-                          }}
-                          className={`px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                            !isCustomAmount && walletAmountInput === String(amt)
-                              ? "bg-[#5B21F5] text-white border-[#5B21F5] shadow-xs"
-                              : "bg-[#F8F7FF] text-[#1A1A2E] border-[#E4E0F5] hover:border-[#5B21F5]"
-                          }`}
-                        >
-                          +₹{amt}
-                        </button>
-                      ))}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsCustomAmount(true);
-                          setWalletAmountInput("");
-                          setTimeout(() => customWalletInputRef.current?.focus(), 60);
-                        }}
-                        className={`px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                          isCustomAmount
-                            ? "bg-[#5B21F5] text-white border-[#5B21F5] shadow-xs"
-                            : "bg-[#F8F7FF] text-[#1A1A2E] border-[#E4E0F5] hover:border-[#5B21F5]"
-                        }`}
-                      >
-                        Other / Custom Amount
-                      </button>
-                    </div>
-
-                    {/* Input Field for typing random amount */}
-                    <div className="relative">
-                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-black text-base sm:text-lg text-[#5B21F5]">
-                        ₹
-                      </span>
-                      <input
-                        ref={customWalletInputRef}
-                        type="number"
-                        min="1"
-                        step="1"
-                        value={walletAmountInput}
-                        onChange={(e) => {
-                          setWalletAmountInput(e.target.value);
-                          if (![100, 200, 500].includes(Number(e.target.value))) {
-                            setIsCustomAmount(true);
-                          }
-                        }}
-                        placeholder="Enter amount (e.g. 100, 250, 500, 1000)"
-                        className="w-full pl-8 pr-4 py-2.5 sm:py-3 bg-[#F8F7FF] rounded-xl text-sm font-bold text-[#1A1A2E] border border-[#E4E0F5] focus:bg-white focus:border-[#5B21F5] focus:outline-none transition-all"
-                      />
-                    </div>
-
-                    {/* Payment Method Selector */}
-                    <div>
-                      <label className="text-[11px] font-bold text-[#7C6FA0] block mb-1.5 uppercase tracking-wider">
-                        Payment Method
-                      </label>
-                      <div className="grid grid-cols-3 gap-2">
-                        {[
-                          { id: "UPI", label: "⚡ UPI / QR", sub: "GPay, PhonePe, Paytm" },
-                          { id: "Card", label: "💳 Card", sub: "Debit / Credit" },
-                          { id: "NetBanking", label: "🏦 Net Banking", sub: "All Banks" },
-                        ].map((m) => (
-                          <button
-                            key={m.id}
-                            type="button"
-                            onClick={() => setWalletPaymentMethod(m.id)}
-                            className={`p-2 rounded-xl border text-left transition-all cursor-pointer ${
-                              walletPaymentMethod === m.id
-                                ? "bg-[#EDE9FE] border-[#5B21F5] text-[#5B21F5]"
-                                : "bg-[#F8F7FF] border-[#E4E0F5] text-[#1A1A2E] hover:border-[#5B21F5]/40"
-                            }`}
-                          >
-                            <div className="text-xs font-bold">{m.label}</div>
-                            <div className="text-[10px] text-[#7C6FA0] truncate mt-0.5">{m.sub}</div>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Action Button */}
-                    <button
-                      type="button"
-                      onClick={handleAddWalletCash}
-                      className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#5B21F5] to-[#7C3AED] hover:from-[#4A17D4] hover:to-[#6D28D9] text-white font-bold text-xs sm:text-sm shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
-                    >
-                      <span>👛</span>
-                      <span>
-                        Add ₹{parseFloat(walletAmountInput) > 0 ? parseFloat(walletAmountInput).toFixed(2) : "0.00"} to Wallet
-                      </span>
-                    </button>
-
-                    {/* Notification / Toast */}
-                    {walletTopupNotice && (
-                      <div
-                        className={`p-3 rounded-xl text-xs font-bold text-center animate-slide-up ${
-                          walletTopupNotice.type === "success"
-                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                            : "bg-red-50 text-red-700 border border-red-200"
-                        }`}
-                      >
-                        {walletTopupNotice.text}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Transaction History */}
-                  <div>
-                    <div className="font-bold text-sm text-[#1A1A2E] mb-3 flex items-center justify-between">
-                      <span>Recent Wallet Transactions</span>
-                      <span className="text-xs text-[#7C6FA0] font-normal">
-                        {walletData.transactions.length} total
-                      </span>
-                    </div>
-
-                    {walletData.transactions.length === 0 ? (
-                      <div className="p-8 text-center rounded-2xl bg-white border border-[#E4E0F5] text-[#7C6FA0] shadow-2xs">
-                        <div className="text-3xl mb-2">💳</div>
-                        <div className="text-sm font-bold text-[#1A1A2E]">
-                          No wallet transactions yet
-                        </div>
-                        <div className="text-xs text-[#7C6FA0] mt-1">
-                          Add money above to top up your MohallaMart Wallet.
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="space-y-2">
-                        {walletData.transactions.map((tx) => (
-                          <div
-                            key={tx.id}
-                            className="p-3.5 rounded-xl bg-white border border-[#E4E0F5] flex items-center justify-between shadow-2xs hover:border-[#5B21F5]/30 transition-all"
-                          >
-                            <div className="flex items-center gap-3">
-                              <div
-                                className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold ${
-                                  tx.type === "credit"
-                                    ? "bg-emerald-100 text-emerald-700"
-                                    : "bg-purple-100 text-purple-700"
-                                }`}
-                              >
-                                {tx.type === "credit" ? "↓" : "↑"}
-                              </div>
-                              <div>
-                                <div className="font-semibold text-xs sm:text-sm text-[#1A1A2E]">
-                                  {tx.title}
-                                </div>
-                                <div className="text-[11px] text-[#7C6FA0] mt-0.5">
-                                  {tx.date} • {tx.description}
-                                </div>
-                              </div>
-                            </div>
-                            <span
-                              className={`font-black text-xs sm:text-sm ${
-                                tx.type === "credit"
-                                  ? "text-[#16A34A]"
-                                  : "text-[#DC2626]"
-                              }`}
-                            >
-                              {tx.type === "credit" ? "+" : "-"}₹{tx.amount.toFixed(2)}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-
               {/* 5. SAVED RATION BASKET */}
               {activeSection === "basket" && (
                 <div>
@@ -1982,60 +2839,571 @@ export default function AccountPages({
 
               {/* 10. SECURITY & PRIVACY */}
               {activeSection === "security" && (
-                <div className="space-y-3 max-w-md">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setNotice("Password verification link has been sent to your registered mobile number.")
-                    }
-                    className="w-full text-left p-4 rounded-xl border border-[#E4E0F5] hover:border-[#5B21F5] transition-all cursor-pointer bg-[#FAF9FF]"
-                  >
-                    <div className="font-bold text-sm text-[#1A1A2E]">Change Password</div>
-                    <div className="text-xs text-[#7C6FA0] mt-0.5">
-                      Update your account login password
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setNotice("All other device sessions have been safely terminated.")
-                    }
-                    className="w-full text-left p-4 rounded-xl border border-[#E4E0F5] hover:border-[#5B21F5] transition-all cursor-pointer bg-[#FAF9FF]"
-                  >
-                    <div className="font-bold text-sm text-[#1A1A2E]">Sign Out of Other Devices</div>
-                    <div className="text-xs text-[#7C6FA0] mt-0.5">
-                      Revoke active sessions on other phones/browsers
-                    </div>
-                  </button>
-
+                <div className="space-y-3 max-w-xl mx-auto pb-4">
+                  {/* Notification Banner */}
                   {notice && (
-                    <p className="text-xs font-bold text-[#5B21F5] pt-1">{notice}</p>
+                    <div className="p-3 rounded-xl bg-purple-50 text-[#5B21F5] border border-purple-200 text-xs font-bold text-center animate-slide-up">
+                      {notice}
+                    </div>
+                  )}
+
+                  {/* GROUP 1: LOGIN & AUTHENTICATION */}
+                  <div className="bg-white rounded-2xl border border-[#ECE8F8] p-3.5 sm:p-4 shadow-2xs space-y-3">
+                    <div className="flex items-center justify-between border-b border-[#F0EEFF] pb-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm">🔐</span>
+                        <h3 className="font-display font-bold text-xs sm:text-sm text-[#1A1A2E] uppercase tracking-wider">
+                          Login &amp; Password
+                        </h3>
+                      </div>
+                      <span className="text-[10px] bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded-full border border-emerald-200">
+                        Protected
+                      </span>
+                    </div>
+
+                    {/* Change Password Row */}
+                    <div className="space-y-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowPasswordChangeForm(!showPasswordChangeForm)}
+                        className="w-full text-left p-2.5 sm:p-3 rounded-xl border border-[#ECE8F8] hover:border-[#5B21F5]/40 transition-all cursor-pointer bg-[#F8F7FF] flex items-center justify-between group"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-8 h-8 rounded-lg bg-purple-100 text-[#5B21F5] flex items-center justify-center text-sm flex-shrink-0 font-bold">
+                            🔑
+                          </div>
+                          <div className="min-w-0">
+                            <div className="font-bold text-xs sm:text-sm text-[#1A1A2E]">
+                              Change Password
+                            </div>
+                            <div className="text-[10.5px] text-[#7C6FA0] mt-0.5 truncate">
+                              Update your login password and security credentials
+                            </div>
+                          </div>
+                        </div>
+                        <span className={`text-xs text-[#7C6FA0] group-hover:text-[#5B21F5] transition-transform duration-200 ${showPasswordChangeForm ? "rotate-180" : ""}`}>
+                          ▼
+                        </span>
+                      </button>
+
+                      {/* Expandable Password Form */}
+                      {showPasswordChangeForm && (
+                        <form onSubmit={handleSaveNewPassword} className="p-3 bg-[#FAF9FF] border border-[#E4E0F5] rounded-xl space-y-2.5 animate-slide-up">
+                          <div>
+                            <label className="block text-[11px] font-bold text-[#7C6FA0] mb-1">
+                              Current Password
+                            </label>
+                            <input
+                              type={showPasswordsText ? "text" : "password"}
+                              required
+                              value={currentPasswordInput}
+                              onChange={(e) => setCurrentPasswordInput(e.target.value)}
+                              placeholder="Enter current password"
+                              className="w-full px-3 py-2 bg-white rounded-lg text-xs font-medium text-[#1A1A2E] border border-[#ECE8F8] focus:border-[#5B21F5] focus:outline-none"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-bold text-[#7C6FA0] mb-1">
+                              New Password (min 6 characters)
+                            </label>
+                            <input
+                              type={showPasswordsText ? "text" : "password"}
+                              required
+                              minLength={6}
+                              value={newPasswordInput}
+                              onChange={(e) => setNewPasswordInput(e.target.value)}
+                              placeholder="Enter new strong password"
+                              className="w-full px-3 py-2 bg-white rounded-lg text-xs font-medium text-[#1A1A2E] border border-[#ECE8F8] focus:border-[#5B21F5] focus:outline-none"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-bold text-[#7C6FA0] mb-1">
+                              Confirm New Password
+                            </label>
+                            <input
+                              type={showPasswordsText ? "text" : "password"}
+                              required
+                              minLength={6}
+                              value={confirmPasswordInput}
+                              onChange={(e) => setConfirmPasswordInput(e.target.value)}
+                              placeholder="Re-enter new password"
+                              className="w-full px-3 py-2 bg-white rounded-lg text-xs font-medium text-[#1A1A2E] border border-[#ECE8F8] focus:border-[#5B21F5] focus:outline-none"
+                            />
+                          </div>
+                          <div className="flex items-center justify-between pt-1">
+                            <label className="flex items-center gap-1.5 text-[11px] text-[#7C6FA0] cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={showPasswordsText}
+                                onChange={(e) => setShowPasswordsText(e.target.checked)}
+                                className="rounded text-[#5B21F5]"
+                              />
+                              <span>Show passwords</span>
+                            </label>
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setShowPasswordChangeForm(false)}
+                                className="px-3 py-1.5 rounded-lg border border-[#E4E0F5] text-xs font-semibold text-[#7C6FA0] hover:bg-gray-100 cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="submit"
+                                className="px-3 py-1.5 rounded-lg bg-[#5B21F5] hover:bg-[#4A17D4] text-white text-xs font-bold shadow-xs cursor-pointer"
+                              >
+                                Save Password
+                              </button>
+                            </div>
+                          </div>
+                        </form>
+                      )}
+                    </div>
+
+                    {/* Two-Step Verification (2FA) */}
+                    <div className="p-2.5 sm:p-3 rounded-xl border border-[#ECE8F8] bg-[#F8F7FF] flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm flex-shrink-0 font-bold">
+                          🛡️
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-bold text-xs sm:text-sm text-[#1A1A2E]">
+                              Two-Step Verification (2FA)
+                            </span>
+                            <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded-full ${twoFactorEnabled ? "bg-emerald-100 text-emerald-700" : "bg-gray-100 text-gray-500"}`}>
+                              {twoFactorEnabled ? "ON" : "OFF"}
+                            </span>
+                          </div>
+                          <div className="text-[10.5px] text-[#7C6FA0] mt-0.5">
+                            Require SMS OTP verification on every new device login
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={twoFactorEnabled}
+                        onClick={handleToggle2FA}
+                        className={`w-10 h-6 flex items-center rounded-full p-0.5 transition-colors cursor-pointer flex-shrink-0 ${
+                          twoFactorEnabled ? "bg-[#5B21F5]" : "bg-[#D1D5DB]"
+                        }`}
+                      >
+                        <div
+                          className={`bg-white w-5 h-5 rounded-full shadow-md transform transition-transform duration-200 ease-in-out ${
+                            twoFactorEnabled ? "translate-x-4" : "translate-x-0"
+                          }`}
+                        />
+                      </button>
+                    </div>
+
+                    {/* Biometric / Screen Lock */}
+                    <div className="p-2.5 sm:p-3 rounded-xl border border-[#ECE8F8] bg-[#F8F7FF] flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center text-sm flex-shrink-0 font-bold">
+                          👆
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-bold text-xs sm:text-sm text-[#1A1A2E]">
+                            Biometric / Screen Lock
+                          </div>
+                          <div className="text-[10.5px] text-[#7C6FA0] mt-0.5">
+                            Unlock MohallaMart using fingerprint, Face ID or device PIN
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={biometricEnabled}
+                        onClick={handleToggleBiometric}
+                        className={`w-10 h-6 flex items-center rounded-full p-0.5 transition-colors cursor-pointer flex-shrink-0 ${
+                          biometricEnabled ? "bg-[#5B21F5]" : "bg-[#D1D5DB]"
+                        }`}
+                      >
+                        <div
+                          className={`bg-white w-5 h-5 rounded-full shadow-md transform transition-transform duration-200 ease-in-out ${
+                            biometricEnabled ? "translate-x-4" : "translate-x-0"
+                          }`}
+                        />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* GROUP 2: LOGIN ACTIVITY & ACTIVE DEVICES */}
+                  <div className="bg-white rounded-2xl border border-[#ECE8F8] p-3.5 sm:p-4 shadow-2xs space-y-3">
+                    <div className="flex items-center justify-between border-b border-[#F0EEFF] pb-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm">📱</span>
+                        <h3 className="font-display font-bold text-xs sm:text-sm text-[#1A1A2E] uppercase tracking-wider">
+                          Login Activity &amp; Devices
+                        </h3>
+                      </div>
+                      <span className="text-[10.5px] text-[#7C6FA0] font-semibold">
+                        {activeSessions.length} Active Sessions
+                      </span>
+                    </div>
+
+                    <div className="space-y-2">
+                      {activeSessions.map((session) => (
+                        <div
+                          key={session.id}
+                          className="p-2.5 rounded-xl border border-[#ECE8F8] bg-[#F8F7FF] flex items-center justify-between gap-2"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="w-8 h-8 rounded-lg bg-white border border-[#E8E5F7] flex items-center justify-center text-sm flex-shrink-0">
+                              {session.icon}
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="font-bold text-xs text-[#1A1A2E] truncate">
+                                  {session.device}
+                                </span>
+                                {session.isCurrent && (
+                                  <span className="inline-flex items-center gap-1 text-[9px] font-bold bg-emerald-100 text-emerald-700 px-1.5 py-0.2 rounded-full">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                    This Device
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-[10px] text-[#7C6FA0] mt-0.5 truncate">
+                                {session.location} • {session.time}
+                              </div>
+                            </div>
+                          </div>
+                          {!session.isCurrent && (
+                            <button
+                              type="button"
+                              onClick={() => handleRevokeSession(session.id)}
+                              className="text-[11px] font-bold text-red-600 hover:text-red-700 px-2 py-1 rounded-lg hover:bg-red-50 cursor-pointer flex-shrink-0 transition-colors"
+                            >
+                              Revoke
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+
+                    {activeSessions.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={handleSignOutOtherDevices}
+                        className="w-full py-2.5 px-3 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-[#5B21F5] font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                      >
+                        <span>🚪</span>
+                        <span>Sign Out of All Other Devices</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {/* GROUP 3: PRIVACY & DATA PREFERENCES */}
+                  <div className="bg-white rounded-2xl border border-[#ECE8F8] p-3.5 sm:p-4 shadow-2xs space-y-3">
+                    <div className="flex items-center gap-2 border-b border-[#F0EEFF] pb-2">
+                      <span className="text-sm">👁️</span>
+                      <h3 className="font-display font-bold text-xs sm:text-sm text-[#1A1A2E] uppercase tracking-wider">
+                        Privacy &amp; Data Control
+                      </h3>
+                    </div>
+
+                    {/* Personalized Offers Toggle */}
+                    <div className="p-2.5 sm:p-3 rounded-xl border border-[#ECE8F8] bg-[#F8F7FF] flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="font-bold text-xs sm:text-sm text-[#1A1A2E]">
+                          Personalized Neighborhood Deals
+                        </div>
+                        <div className="text-[10.5px] text-[#7C6FA0] mt-0.5">
+                          Allow tailored discounts &amp; shop recommendations based on orders
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={personalizedOffers}
+                        onClick={handleToggleOffers}
+                        className={`w-10 h-6 flex items-center rounded-full p-0.5 transition-colors cursor-pointer flex-shrink-0 ${
+                          personalizedOffers ? "bg-[#5B21F5]" : "bg-[#D1D5DB]"
+                        }`}
+                      >
+                        <div
+                          className={`bg-white w-5 h-5 rounded-full shadow-md transform transition-transform duration-200 ease-in-out ${
+                            personalizedOffers ? "translate-x-4" : "translate-x-0"
+                          }`}
+                        />
+                      </button>
+                    </div>
+
+                    {/* Download My Account Data Button */}
+                    <button
+                      type="button"
+                      onClick={handleDownloadMyData}
+                      className="w-full text-left p-2.5 sm:p-3 rounded-xl border border-[#ECE8F8] hover:border-[#5B21F5]/40 transition-all cursor-pointer bg-[#F8F7FF] flex items-center justify-between group"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center text-sm flex-shrink-0 font-bold">
+                          📥
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-bold text-xs sm:text-sm text-[#1A1A2E]">
+                            Download My Account Data
+                          </div>
+                          <div className="text-[10.5px] text-[#7C6FA0] mt-0.5 truncate">
+                            Export your profile, addresses, orders and wallet activity (.JSON)
+                          </div>
+                        </div>
+                      </div>
+                      <span className="text-xs text-[#5B21F5] font-bold group-hover:underline flex-shrink-0 pl-2">
+                        Export ↓
+                      </span>
+                    </button>
+                  </div>
+
+                  {/* GROUP 4: DANGER ZONE - DELETE ACCOUNT */}
+                  <div className="bg-[#FEF2F2] rounded-2xl border border-red-200 p-3.5 sm:p-4 shadow-2xs space-y-2.5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm">⚠️</span>
+                      <h3 className="font-display font-bold text-xs sm:text-sm text-red-700 uppercase tracking-wider">
+                        Danger Zone
+                      </h3>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-white border border-red-100 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="font-bold text-xs sm:text-sm text-red-700">
+                          Delete MohallaMart Account
+                        </div>
+                        <div className="text-[10.5px] text-[#7C6FA0] mt-0.5">
+                          Permanently erase all profile data, wallet cash, saved addresses &amp; history
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowDeleteAccountModal(true)}
+                        className="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs flex-shrink-0 shadow-xs cursor-pointer transition-colors"
+                      >
+                        Delete Account
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* CONFIRM DELETE MODAL */}
+                  {showDeleteAccountModal && (
+                    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+                      <div className="bg-white rounded-2xl border border-red-200 max-w-sm w-full p-4 sm:p-5 space-y-3.5 shadow-2xl animate-scale-up">
+                        <div className="w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-2xl mx-auto">
+                          ⚠️
+                        </div>
+                        <div className="text-center">
+                          <h4 className="font-display font-black text-base text-[#1A1A2E]">
+                            Delete Account Permanently?
+                          </h4>
+                          <p className="text-xs text-[#7C6FA0] mt-1">
+                            This action cannot be undone. You will immediately lose access to your MohallaMart wallet balance, saved addresses, and active orders.
+                          </p>
+                        </div>
+
+                        <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-[11px] text-red-800 space-y-1">
+                          <div>• Wallet balance will be forfeited</div>
+                          <div>• All saved addresses will be deleted</div>
+                          <div>• Past order invoices will no longer be accessible</div>
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-bold text-[#7C6FA0] mb-1">
+                            Type <span className="text-red-600 font-mono font-black">DELETE</span> to confirm:
+                          </label>
+                          <input
+                            type="text"
+                            value={deleteConfirmInput}
+                            onChange={(e) => setDeleteConfirmInput(e.target.value)}
+                            placeholder="DELETE"
+                            className="w-full px-3 py-2 bg-[#F8F7FF] rounded-xl text-xs font-bold text-[#1A1A2E] border border-[#E4E0F5] focus:border-red-500 focus:outline-none"
+                          />
+                        </div>
+
+                        <div className="flex items-center gap-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowDeleteAccountModal(false);
+                              setDeleteConfirmInput("");
+                            }}
+                            className="flex-1 py-2.5 rounded-xl border border-[#E4E0F5] hover:bg-gray-50 text-xs font-bold text-[#7C6FA0] cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            disabled={deleteConfirmInput.trim().toUpperCase() !== "DELETE"}
+                            onClick={handleConfirmDeleteAccount}
+                            className={`flex-1 py-2.5 rounded-xl text-xs font-bold text-white transition-all cursor-pointer ${
+                              deleteConfirmInput.trim().toUpperCase() === "DELETE"
+                                ? "bg-red-600 hover:bg-red-700 shadow-sm"
+                                : "bg-red-300 cursor-not-allowed"
+                            }`}
+                          >
+                            Delete Permanently
+                          </button>
+                        </div>
+                      </div>
+                    </div>
                   )}
                 </div>
               )}
 
               {/* 11. HELP & SUPPORT */}
               {activeSection === "help" && (
-                <div className="space-y-4 max-w-md">
-                  <div className="p-4 rounded-xl bg-[#F0EEFF] border border-[#5B21F5]/20">
-                    <div className="font-bold text-sm text-[#5B21F5]">
-                      24x7 Mohalla Helpline & Support
+                <div className="space-y-3 max-w-xl mx-auto pb-4">
+                  {notice && (
+                    <div className="p-3 rounded-xl bg-purple-50 text-[#5B21F5] border border-purple-200 text-xs font-bold text-center animate-slide-up">
+                      {notice}
                     </div>
-                    <div className="text-xs text-[#1A1A2E] mt-1">
-                      Call: <b>1800-MOHALLA (Toll Free)</b> or chat with our neighborhood support team.
+                  )}
+
+                  {/* 24x7 Helpline Banner */}
+                  <div className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-[#EDE9FE] to-[#F3E8FF] border border-[#DDD6FE] text-[#1A1A2E] shadow-2xs space-y-2">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-9 h-9 rounded-xl bg-[#5B21F5] text-white flex items-center justify-center text-lg flex-shrink-0 shadow-xs font-bold">
+                        🎧
+                      </div>
+                      <div className="min-w-0">
+                        <div className="font-display font-bold text-sm text-[#1A1A2E]">
+                          24x7 MohallaMart Customer Helpline
+                        </div>
+                        <div className="text-[11px] text-[#7C6FA0] mt-0.5">
+                          Instant support for orders, delivery, refunds &amp; store inquiries
+                        </div>
+                      </div>
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setNotice("Connecting you to MohallaMart customer support agent...")
-                    }
-                    className="w-full p-3.5 rounded-xl bg-[#5B21F5] hover:bg-[#4A17D4] text-white font-bold text-sm transition-all cursor-pointer shadow-xs"
-                  >
-                    {notice || "Start Live Chat Support →"}
-                  </button>
+                  {/* Contact Channels Grid */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {/* WhatsApp Support */}
+                    <a
+                      href="https://wa.me/916263266817?text=Hi%20MohallaMart%2C%20I%20need%20assistance%20with%20my%20order."
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-3 rounded-xl border border-[#ECE8F8] bg-white hover:border-[#22C55E]/50 hover:bg-[#F0FDF4] transition-all flex items-center justify-between group shadow-2xs"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center text-base flex-shrink-0 font-bold">
+                          💬
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-bold text-xs text-[#1A1A2E]">
+                            WhatsApp Chat
+                          </div>
+                          <div className="text-[10px] text-[#7C6FA0]">
+                            +91 6263266817 • Fast reply
+                          </div>
+                        </div>
+                      </div>
+                      <span className="text-xs text-emerald-600 font-bold group-hover:translate-x-0.5 transition-transform">
+                        Chat →
+                      </span>
+                    </a>
+
+                    {/* Direct Call */}
+                    <a
+                      href="tel:+916263266817"
+                      className="p-3 rounded-xl border border-[#ECE8F8] bg-white hover:border-[#5B21F5]/50 hover:bg-[#FAF9FF] transition-all flex items-center justify-between group shadow-2xs"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-purple-100 text-[#5B21F5] flex items-center justify-center text-base flex-shrink-0 font-bold">
+                          📞
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-bold text-xs text-[#1A1A2E]">
+                            Toll-Free Call
+                          </div>
+                          <div className="text-[10px] text-[#7C6FA0]">
+                            1800-MOHALLA / 6263266817
+                          </div>
+                        </div>
+                      </div>
+                      <span className="text-xs text-[#5B21F5] font-bold group-hover:translate-x-0.5 transition-transform">
+                        Call →
+                      </span>
+                    </a>
+
+                    {/* Email Support */}
+                    <a
+                      href="mailto:mohallashop2026@gmail.com?subject=MohallaMart%20Support%20Request"
+                      className="p-3 rounded-xl border border-[#ECE8F8] bg-white hover:border-amber-400 hover:bg-amber-50/30 transition-all flex items-center justify-between group shadow-2xs"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-base flex-shrink-0 font-bold">
+                          ✉️
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-bold text-xs text-[#1A1A2E]">
+                            Email Support
+                          </div>
+                          <div className="text-[10px] text-[#7C6FA0] truncate">
+                            mohallashop2026@gmail.com
+                          </div>
+                        </div>
+                      </div>
+                      <span className="text-xs text-amber-700 font-bold group-hover:translate-x-0.5 transition-transform">
+                        Email →
+                      </span>
+                    </a>
+
+                    {/* Live Support Agent */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNotice("Connecting you to a MohallaMart neighborhood support representative...");
+                        setTimeout(() => setNotice(""), 4500);
+                      }}
+                      className="p-3 rounded-xl border border-[#ECE8F8] bg-white hover:border-[#5B21F5]/50 hover:bg-[#FAF9FF] transition-all flex items-center justify-between group shadow-2xs cursor-pointer text-left"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center text-base flex-shrink-0 font-bold">
+                          ⚡
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-bold text-xs text-[#1A1A2E]">
+                            In-App Live Chat
+                          </div>
+                          <div className="text-[10px] text-[#7C6FA0]">
+                            Average response &lt; 2 min
+                          </div>
+                        </div>
+                      </div>
+                      <span className="text-xs text-[#5B21F5] font-bold group-hover:translate-x-0.5 transition-transform">
+                        Start →
+                      </span>
+                    </button>
+                  </div>
+
+                  {/* Quick Topics */}
+                  <div className="bg-white rounded-2xl border border-[#ECE8F8] p-3.5 sm:p-4 shadow-2xs space-y-2">
+                    <div className="font-bold text-xs sm:text-sm text-[#1A1A2E]">
+                      Frequently Asked Support Topics
+                    </div>
+                    <div className="flex flex-wrap gap-1.5 pt-0.5">
+                      {[
+                        "Order delivery status",
+                        "Cancel active order",
+                        "Refund to MohallaMart Wallet",
+                        "Change delivery address",
+                        "Damaged / wrong items",
+                        "Store contact info",
+                      ].map((topic) => (
+                        <button
+                          key={topic}
+                          type="button"
+                          onClick={() => {
+                            setNotice(`Help guidance for "${topic}": Please contact helpline or initiate WhatsApp chat.`);
+                            setTimeout(() => setNotice(""), 4000);
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-[#F8F7FF] hover:bg-[#EDE9FE] text-[#5B21F5] text-[11px] font-semibold border border-[#E8E5F7] transition-colors cursor-pointer"
+                        >
+                          {topic}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               )}
 
