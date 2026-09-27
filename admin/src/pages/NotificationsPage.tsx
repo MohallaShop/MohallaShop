@@ -53,23 +53,23 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
   const filtered = notifications.filter((n) => typeFilter === "all" || n.type === typeFilter);
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="space-y-3 sm:space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">Notification Center</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h2 className="admin-heading">Notification Center</h2>
+          <p className="admin-desc mt-0.5">
             Operational alerts, seller submissions, system events, and priority action reminders.
           </p>
         </div>
         <button
           onClick={handleMarkAllRead}
-          className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded border border-slate-200 cursor-pointer self-start sm:self-auto"
+          className="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-semibold rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer self-start sm:self-auto transition-colors"
         >
           ✓ Mark All as Read
         </button>
       </div>
 
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 text-xs">
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
         {[
           { id: "all", label: "All Alerts" },
           { id: "seller_application", label: "Seller Applications" },
@@ -80,10 +80,10 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
           <button
             key={t.id}
             onClick={() => setTypeFilter(t.id)}
-            className={`px-3 py-1.5 rounded-full font-medium transition-colors cursor-pointer whitespace-nowrap ${
+            className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
               typeFilter === t.id
-                ? "bg-slate-900 text-white"
-                : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
+                ? "bg-slate-900 dark:bg-purple-600 text-white font-bold"
+                : "bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
             }`}
           >
             {t.label}
@@ -91,39 +91,39 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
         ))}
       </div>
 
-      <div className="admin-card overflow-hidden divide-y divide-slate-100">
+      <div className="admin-card overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
         {loading ? (
           <div className="p-8 text-center text-xs text-slate-400">Loading notification stream...</div>
         ) : filtered.length === 0 ? (
-          <div className="p-12 text-center text-xs text-slate-400">No notifications found in this category.</div>
+          <div className="p-10 text-center text-xs text-slate-400">No notifications found in this category.</div>
         ) : (
           filtered.map((n) => (
             <div
               key={n.id}
               onClick={() => handleNotificationClick(n)}
-              className={`p-4 flex items-start justify-between gap-3 hover:bg-slate-50/80 cursor-pointer transition-colors ${
-                !n.is_read ? "bg-emerald-50/30" : "bg-white"
+              className={`p-2.5 sm:p-3 flex items-start justify-between gap-2.5 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 cursor-pointer transition-colors ${
+                !n.is_read ? "bg-emerald-50/30 dark:bg-emerald-950/20" : "bg-white dark:bg-[#131B2E]"
               }`}
             >
-              <div className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-sm shrink-0">
+              <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-xs shrink-0">
                   {n.type === "seller_application" ? "🏪" : n.type === "support_issue" ? "🎧" : "🔔"}
                 </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-slate-900 text-xs">{n.title}</span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-bold text-slate-900 dark:text-white text-[12px] truncate">{n.title}</span>
                     {!n.is_read && (
-                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                     )}
                   </div>
-                  <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">{n.message}</p>
-                  <span className="text-[10px] text-slate-400 mt-1 block">
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-2 leading-relaxed">{n.message}</p>
+                  <span className="text-[9.5px] text-slate-400 mt-0.5 block">
                     {new Date(n.created_at).toLocaleString()}
                   </span>
                 </div>
               </div>
               {n.link && (
-                <span className="text-xs text-emerald-700 font-semibold shrink-0">
+                <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold shrink-0 self-center">
                   Inspect →
                 </span>
               )}

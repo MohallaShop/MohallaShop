@@ -85,13 +85,13 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-xs animate-in fade-in duration-150">
       <div
-        className="w-full max-w-2xl bg-white rounded-xl border border-slate-200 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150"
+        className="w-full max-w-2xl bg-white dark:bg-[#131B2E] rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150"
         style={{ width: "calc(100% - 24px)" }}
       >
         {/* Search input bar */}
-        <div className="p-3.5 border-b border-slate-200 flex items-center gap-3 bg-slate-50/50">
+        <div className="p-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center gap-3 bg-slate-50/50 dark:bg-slate-800/40">
           <span className="text-slate-400 text-sm">🔍</span>
           <input
             ref={inputRef}
@@ -99,12 +99,12 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search across Sellers, Products, Orders, Customers, Categories..."
-            className="flex-1 bg-transparent text-sm text-slate-800 placeholder-slate-400 focus:outline-none font-medium"
+            className="flex-1 bg-transparent text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none font-medium"
           />
           {loading && <span className="text-xs text-slate-400 animate-pulse">Searching...</span>}
           <button
             onClick={onClose}
-            className="px-1.5 py-0.5 text-xs text-slate-400 hover:text-slate-700 bg-slate-200/60 rounded cursor-pointer"
+            className="px-1.5 py-0.5 text-xs text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 bg-slate-200/60 dark:bg-slate-700/60 rounded cursor-pointer"
           >
             ESC
           </button>

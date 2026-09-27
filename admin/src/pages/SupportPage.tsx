@@ -57,10 +57,10 @@ export const SupportPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 sm:space-y-4">
       <div>
-        <h2 className="text-xl font-bold text-slate-900 tracking-tight">Support & Escalations Center</h2>
-        <p className="text-xs text-slate-500 mt-0.5">
+        <h2 className="admin-heading">Support & Escalations Center</h2>
+        <p className="admin-desc mt-0.5">
           Merchant and customer inquiry handling, verification queries, dispute resolution, and operational notes.
         </p>
       </div>
@@ -71,67 +71,123 @@ export const SupportPage: React.FC = () => {
         ) : tickets.length === 0 ? (
           <div className="p-12 text-center text-xs text-slate-400">No open support tickets.</div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
-                  <th className="px-4 py-3">Ticket ID</th>
-                  <th className="px-4 py-3">Requester</th>
-                  <th className="px-4 py-3">Subject</th>
-                  <th className="px-4 py-3">Priority</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Created</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 bg-white">
-                {tickets.map((t) => (
-                  <tr
-                    key={t.id}
-                    onClick={() => handleOpenTicket(t)}
-                    className="hover:bg-slate-50/70 transition-colors cursor-pointer"
-                  >
-                    <td className="px-4 py-3 font-mono font-bold text-slate-900">{t.ticket_number}</td>
-                    <td className="px-4 py-3">
-                      <div className="font-semibold text-slate-900">{t.requester_name}</div>
-                      <div className="text-[11px] text-slate-400 capitalize">{t.requester_type}</div>
-                    </td>
-                    <td className="px-4 py-3 font-medium text-slate-800 max-w-sm truncate">{t.subject}</td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={`px-2 py-0.5 rounded text-[11px] font-bold uppercase ${
-                          t.priority === "critical"
-                            ? "bg-rose-100 text-rose-800"
-                            : t.priority === "high"
-                            ? "bg-amber-100 text-amber-800"
-                            : "bg-slate-100 text-slate-700"
-                        }`}
-                      >
-                        {t.priority}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <StatusBadge status={t.status} size="sm" />
-                    </td>
-                    <td className="px-4 py-3 text-slate-400">
-                      {new Date(t.created_at).toLocaleDateString()}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleOpenTicket(t);
-                        }}
-                        className="px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 rounded border border-emerald-200 cursor-pointer"
-                      >
-                        Resolve
-                      </button>
-                    </td>
+          <>
+            {/* Mobile View */}
+            <div className="block md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+              {tickets.map((t) => (
+                <div
+                  key={t.id}
+                  onClick={() => handleOpenTicket(t)}
+                  className="p-2 sm:p-2.5 space-y-1.5 hover:bg-slate-50/50 dark:hover:bg-slate-800/40 cursor-pointer"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono font-bold text-slate-900 dark:text-white text-[11.5px]">{t.ticket_number}</span>
+                        <span
+                          className={`px-1.5 py-0.2 rounded text-[8.5px] font-bold uppercase ${
+                            t.priority === "critical"
+                              ? "bg-rose-100 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300"
+                              : t.priority === "high"
+                              ? "bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300"
+                              : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
+                          }`}
+                        >
+                          {t.priority}
+                        </span>
+                      </div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                        {t.requester_name} · <span className="capitalize">{t.requester_type}</span>
+                      </div>
+                    </div>
+                    <StatusBadge status={t.status} size="sm" />
+                  </div>
+
+                  <p className="text-[10.5px] text-slate-700 dark:text-slate-300 truncate">
+                    {t.subject}
+                  </p>
+
+                  <div className="flex items-center justify-between text-[10px] pt-1 border-t border-slate-100 dark:border-slate-800">
+                    <span className="text-[9px] text-slate-400">
+                      {new Date(t.created_at).toLocaleDateString("en-IN", { month: "short", day: "numeric" })}
+                    </span>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleOpenTicket(t);
+                      }}
+                      className="px-2 py-0.5 text-[9.5px] font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 rounded border border-emerald-200 dark:border-emerald-800 cursor-pointer"
+                    >
+                      Resolve →
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr className="bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[10.5px]">
+                    <th className="px-3.5 py-2.5">Ticket ID</th>
+                    <th className="px-3.5 py-2.5">Requester</th>
+                    <th className="px-3.5 py-2.5">Subject</th>
+                    <th className="px-3.5 py-2.5">Priority</th>
+                    <th className="px-3.5 py-2.5">Status</th>
+                    <th className="px-3.5 py-2.5">Created</th>
+                    <th className="px-3.5 py-2.5 text-right">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 bg-white dark:bg-[#131B2E]">
+                  {tickets.map((t) => (
+                    <tr
+                      key={t.id}
+                      onClick={() => handleOpenTicket(t)}
+                      className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors cursor-pointer"
+                    >
+                      <td className="px-3.5 py-2.5 font-mono font-bold text-slate-900 dark:text-white">{t.ticket_number}</td>
+                      <td className="px-3.5 py-2.5">
+                        <div className="font-semibold text-slate-900 dark:text-white">{t.requester_name}</div>
+                        <div className="text-[10px] text-slate-400 capitalize">{t.requester_type}</div>
+                      </td>
+                      <td className="px-3.5 py-2.5 font-medium text-slate-800 dark:text-slate-200 max-w-sm truncate">{t.subject}</td>
+                      <td className="px-3.5 py-2.5">
+                        <span
+                          className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                            t.priority === "critical"
+                              ? "bg-rose-100 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300"
+                              : t.priority === "high"
+                              ? "bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300"
+                              : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
+                          }`}
+                        >
+                          {t.priority}
+                        </span>
+                      </td>
+                      <td className="px-3.5 py-2.5">
+                        <StatusBadge status={t.status} size="sm" />
+                      </td>
+                      <td className="px-3.5 py-2.5 text-slate-400">
+                        {new Date(t.created_at).toLocaleDateString()}
+                      </td>
+                      <td className="px-3.5 py-2.5 text-right">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleOpenTicket(t);
+                          }}
+                          className="px-2 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 rounded border border-emerald-200 dark:border-emerald-800 cursor-pointer"
+                        >
+                          Resolve
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 

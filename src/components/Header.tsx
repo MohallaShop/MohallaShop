@@ -104,29 +104,14 @@ export default function Header({
   const isSearchActive =
     Boolean(searchInputRef.current && document.activeElement === searchInputRef.current);
   // On desktop (!isMobile), navbar is locked and stable: never moves or hides on scroll
-  const isHeaderVisible = isMobile ? isNavVisible || isSearchActive : true;
-
-  const [isScrolled, setIsScrolled] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrolled = window.scrollY > 25;
-      setIsScrolled((prev) => (prev !== scrolled ? scrolled : prev));
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  const isMobileEffective =
+    isMobile || (typeof window !== "undefined" && window.innerWidth < 768);
+  const isHeaderVisible = isMobileEffective ? isNavVisible || isSearchActive : true;
 
   return (
     <header
       className={`app-header relative overflow-hidden ${
-        view === "home"
-          ? isScrolled
-            ? "header-scrolled"
-            : ""
-          : !isHeaderVisible
-          ? "header-hidden"
-          : ""
+        !isHeaderVisible ? "header-hidden" : ""
       } ${className || ""}`}
       style={style}
     >
@@ -302,9 +287,9 @@ export default function Header({
         </div>
       )}
 
-      {/* CATEGORY NAVIGATION: Responsive across mobile, tablet, and desktop */}
+      {/* CATEGORY NAVIGATION: Visible on phone only, hidden on tablet and desktop */}
       {view === "home" && onSelectCategory && (
-        <div className="header-category-nav-bar">
+        <div className="header-category-nav-bar md:hidden">
           <CategoryNavigation
             selectedCategory={selectedCategory || "all"}
             onSelectCategory={onSelectCategory}

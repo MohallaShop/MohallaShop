@@ -341,6 +341,15 @@ database.exec(`
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
+  CREATE TABLE IF NOT EXISTS wallet_transactions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    amount INTEGER NOT NULL,
+    type TEXT NOT NULL, -- 'credit', 'debit', 'refund'
+    description TEXT NOT NULL,
+    order_id INTEGER,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
 `);
 
 // Safe migrations to add missing columns to existing tables if needed
@@ -351,6 +360,28 @@ function addColumnIfNotExists(table, columnDef) {
     // Column already exists or table doesn't support alter
   }
 }
+
+addColumnIfNotExists("users", "role TEXT DEFAULT 'customer'");
+addColumnIfNotExists("users", "wallet_balance INTEGER DEFAULT 0");
+addColumnIfNotExists("users", "status TEXT DEFAULT 'active'");
+
+addColumnIfNotExists("sellers", "user_id INTEGER");
+addColumnIfNotExists("shops", "seller_id INTEGER");
+
+addColumnIfNotExists("products", "seller_id INTEGER");
+addColumnIfNotExists("products", "description TEXT");
+addColumnIfNotExists("products", "mrp INTEGER");
+addColumnIfNotExists("products", "unit TEXT");
+addColumnIfNotExists("products", "subcategory TEXT");
+addColumnIfNotExists("products", "status TEXT DEFAULT 'published'");
+addColumnIfNotExists("products", "rejection_reason TEXT");
+addColumnIfNotExists("products", "created_at TEXT DEFAULT CURRENT_TIMESTAMP");
+addColumnIfNotExists("products", "updated_at TEXT DEFAULT CURRENT_TIMESTAMP");
+
+addColumnIfNotExists("orders", "seller_id INTEGER");
+addColumnIfNotExists("orders", "shop_id INTEGER");
+addColumnIfNotExists("orders", "wallet_amount INTEGER DEFAULT 0");
+addColumnIfNotExists("order_tracking", "actor_role TEXT DEFAULT 'system'");
 
 addColumnIfNotExists("addresses", "name TEXT");
 addColumnIfNotExists("addresses", "phone TEXT");
@@ -718,6 +749,336 @@ if (ticketCount === 0) {
       ('TKT-1001', 'seller', 1, 'Ramesh Sharma', '+91 98260 11223', 'Bank Account Verification Query', 'Need assistance verifying IFSC update for weekly payout.', 'normal', 'open')
   `).run();
 }
+
+// ─── IDEMPOTENT DEVELOPMENT / DEMO SEED MECHANISM ─────────────────────────
+export function seedDemoData() {
+  try {
+    // 1. Ensure Bhanu's Seller Account (bhanupratapjonwar@gmail.com)
+    let bhanuSeller = database.prepare("SELECT * FROM sellers WHERE LOWER(email) = ?").get("bhanupratapjonwar@gmail.com");
+    if (!bhanuSeller) {
+      const defaultPasswordHash = bcrypt.hashSync("Bhanu@8889", 10);
+      const res = database.prepare(`
+        INSERT INTO sellers (
+          mobile, email, password_hash, full_name, store_name, category, description,
+          address, city, state, pincode, lat, lng, status, step_progress,
+          open_time, close_time, is_open, auto_accept, delivery_radius_km, min_order_amount
+        ) VALUES (
+          '6263266817', 'bhanupratapjonwar@gmail.com', ?, 'Bhanu Pratap Jonwar', 'Bhanu Kirana & Daily Needs', 'Grocery',
+          'Fresh daily essentials, dairy, pulses, and household items with instant delivery in Morena.',
+          'Shop 1, Station Road, Main Market', 'Morena', 'Madhya Pradesh', '476001', 26.4952, 77.9935, 'approved', 9,
+          '08:00 AM', '10:00 PM', 1, 1, 5.0, 99
+        )
+      `).run(defaultPasswordHash);
+      bhanuSeller = database.prepare("SELECT * FROM sellers WHERE id = ?").get(res.lastInsertRowid);
+    } else {
+      database.prepare(`
+        UPDATE sellers
+        SET store_name = 'Bhanu Kirana & Daily Needs',
+            status = 'approved',
+            is_open = 1,
+            step_progress = 9,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+      `).run(bhanuSeller.id);
+    }
+
+    // 2. Ensure Shop for Bhanu's Seller Account
+    let bhanuShop = database.prepare("SELECT * FROM shops WHERE name = ? OR id = ?").get('Bhanu Kirana & Daily Needs', bhanuSeller.shop_id || 6);
+    if (!bhanuShop) {
+      const shopRes = database.prepare(`
+        INSERT INTO shops (name, category, tag, distance, delivery_time, minimum_order, rating, image_url, address, phone, lat, lng, is_open, seller_id)
+        VALUES ('Bhanu Kirana & Daily Needs', 'Grocery', 'Grocery', '0.4 km · Morena', '15–25 min', '₹99', 4.9, '/images/1604719312566-8912e9227c6a.jpg', 'Station Road, Civil Lines, Morena', '+91 62632 66817', 26.4952, 77.9935, 1, ?)
+      `).run(bhanuSeller.id);
+      bhanuShop = database.prepare("SELECT * FROM shops WHERE id = ?").get(shopRes.lastInsertRowid);
+    } else {
+      database.prepare(`
+        UPDATE shops
+        SET name = 'Bhanu Kirana & Daily Needs',
+            category = 'Grocery',
+            tag = 'Grocery',
+            is_open = 1,
+            seller_id = ?
+        WHERE id = ?
+      `).run(bhanuSeller.id, bhanuShop.id);
+    }
+
+    // Link shop_id in seller record
+    database.prepare("UPDATE sellers SET shop_id = ? WHERE id = ?").run(bhanuShop.id, bhanuSeller.id);
+
+    // 3. Ensure Products for Bhanu's Shop
+    const prodCount = database.prepare("SELECT COUNT(*) AS count FROM products WHERE shop_id = ?").get(bhanuShop.id).count;
+    if (prodCount < 8) {
+      const demoProducts = [
+        { name: "Aashirvaad Shudh Chakki Atta 5kg", price: 245, oldPrice: 275, mrp: 275, stock: 45, unit: "5 kg", category: "Grocery & Staples", img: "/images/1604719312566-8912e9227c6a.jpg" },
+        { name: "Amul Taaza Homogenised Toned Milk 1L", price: 72, oldPrice: 75, mrp: 75, stock: 60, unit: "1 L", category: "Dairy, Bread & Eggs", img: "/images/1542838132-92c53300491e.jpg" },
+        { name: "Fortune Sunlite Refined Sunflower Oil 1L", price: 145, oldPrice: 165, mrp: 165, stock: 35, unit: "1 L", category: "Grocery & Staples", img: "/images/1604719312566-8912e9227c6a.jpg" },
+        { name: "Tata Salt Vacuum Evaporated 1kg", price: 28, oldPrice: 30, mrp: 30, stock: 100, unit: "1 kg", category: "Grocery & Staples", img: "/images/1604719312566-8912e9227c6a.jpg" },
+        { name: "Maggi 2-Minute Masala Noodles 4-Pack", price: 56, oldPrice: 60, mrp: 60, stock: 80, unit: "280 g", category: "Snacks & Packaged Food", img: "/images/1542838132-92c53300491e.jpg" },
+        { name: "Parle-G Gold Biscuits 1kg", price: 115, oldPrice: 130, mrp: 130, stock: 50, unit: "1 kg", category: "Snacks & Packaged Food", img: "/images/1542838132-92c53300491e.jpg" },
+        { name: "Surf Excel Easy Wash Detergent Powder 1kg", price: 135, oldPrice: 150, mrp: 150, stock: 25, unit: "1 kg", category: "Household Essentials", img: "/images/1604719312566-8912e9227c6a.jpg" },
+        { name: "Dettol Original Bathing Soap Bar (3x125g)", price: 148, oldPrice: 165, mrp: 165, stock: 30, unit: "375 g", category: "Personal Care", img: "/images/1542838132-92c53300491e.jpg" },
+        { name: "Taj Mahal Tea 500g", price: 310, oldPrice: 350, mrp: 350, stock: 20, unit: "500 g", category: "Beverages & Juices", img: "/images/1604719312566-8912e9227c6a.jpg" },
+        { name: "MDH Garam Masala 100g", price: 92, oldPrice: 102, mrp: 102, stock: 40, unit: "100 g", category: "Grocery & Staples", img: "/images/1604719312566-8912e9227c6a.jpg" },
+      ];
+
+      const insProd = database.prepare(`
+        INSERT INTO products (shop_id, seller_id, name, price, old_price, mrp, stock, unit, category, image_url, status)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'published')
+      `);
+
+      for (const p of demoProducts) {
+        const existing = database.prepare("SELECT id FROM products WHERE shop_id = ? AND name = ?").get(bhanuShop.id, p.name);
+        if (!existing) {
+          insProd.run(bhanuShop.id, bhanuSeller.id, p.name, p.price, p.oldPrice, p.mrp, p.stock, p.unit, p.category, p.img);
+        }
+      }
+    }
+
+    // 4. Ensure Realistic Demo Customers
+    const demoCustomers = [
+      { id: 1, name: "Rahul Sharma", mobile: "9999999999", email: "rahul.sharma@example.com", wallet: 650 },
+      { id: 2, name: "Bhanu Pratap", mobile: "9071714268", email: "bhanu@mohallamart.com", wallet: 1250 },
+      { id: 3, name: "Priya Patel", mobile: "9815768915", email: "priya.patel@example.com", wallet: 420 },
+    ];
+
+    for (const c of demoCustomers) {
+      database.prepare(`
+        INSERT INTO users (id, name, mobile, email, role, wallet_balance, status)
+        VALUES (?, ?, ?, ?, 'customer', ?, 'active')
+        ON CONFLICT(id) DO UPDATE SET
+          name = excluded.name,
+          email = COALESCE(users.email, excluded.email),
+          role = 'customer',
+          wallet_balance = CASE WHEN users.wallet_balance > 0 THEN users.wallet_balance ELSE excluded.wallet_balance END,
+          status = 'active'
+      `).run(c.id, c.name, c.mobile, c.email, c.wallet);
+
+      // Ensure address for each customer
+      const addrExists = database.prepare("SELECT COUNT(*) AS count FROM addresses WHERE user_id = ?").get(c.id).count;
+      if (addrExists === 0) {
+        database.prepare(`
+          INSERT INTO addresses (user_id, name, phone, receiver_name, receiver_phone, house, street, area, city, state, pincode, landmark, tag, is_default)
+          VALUES (?, ?, ?, ?, ?, 'House 24, Street 3', 'Civil Lines', 'Mahavirpura', 'Morena', 'Madhya Pradesh', '476001', 'Near City Tower', 'Home', 1)
+        `).run(c.id, c.name, c.mobile, c.name, c.mobile);
+      }
+
+      // Ensure wallet transaction history
+      const txCount = database.prepare("SELECT COUNT(*) AS count FROM wallet_transactions WHERE user_id = ?").get(c.id).count;
+      if (txCount === 0) {
+        database.prepare(`
+          INSERT INTO wallet_transactions (user_id, amount, type, description)
+          VALUES 
+            (?, 500, 'credit', 'Welcome Cashback Added to Wallet'),
+            (?, ?, 'credit', 'Online Wallet Top-up via UPI')
+        `).run(c.id, c.id, Math.max(0, c.wallet - 500));
+      }
+    }
+
+    // 5. Ensure Demo Orders for Bhanu's Store across ALL Lifecycle States
+    const shopOrdersCount = database.prepare("SELECT COUNT(*) AS count FROM orders WHERE shop_name = ?").get(bhanuShop.name).count;
+    if (shopOrdersCount < 6) {
+      const demoOrders = [
+        {
+          num: "MM-2026-1001",
+          userId: 1,
+          status: "pending_seller_confirmation",
+          total: 317,
+          method: "cod",
+          payStatus: "pending",
+          items: [
+            { name: "Aashirvaad Shudh Chakki Atta 5kg", price: 245, qty: 1 },
+            { name: "Amul Taaza Homogenised Toned Milk 1L", price: 72, qty: 1 },
+          ],
+          timeline: [
+            { status: "pending_seller_confirmation", title: "Order Placed", desc: "Customer placed order. Waiting for shopkeeper confirmation.", role: "customer" },
+          ],
+        },
+        {
+          num: "MM-2026-1002",
+          userId: 3,
+          status: "seller_accepted",
+          total: 173,
+          method: "upi",
+          payStatus: "completed",
+          items: [
+            { name: "Fortune Sunlite Refined Sunflower Oil 1L", price: 145, qty: 1 },
+            { name: "Tata Salt Vacuum Evaporated 1kg", price: 28, qty: 1 },
+          ],
+          timeline: [
+            { status: "pending_seller_confirmation", title: "Order Placed", desc: "Customer placed order via UPI.", role: "customer" },
+            { status: "seller_accepted", title: "Order Accepted", desc: "Shopkeeper confirmed the order.", role: "seller" },
+          ],
+        },
+        {
+          num: "MM-2026-1003",
+          userId: 2,
+          status: "preparing",
+          total: 482,
+          method: "cod",
+          payStatus: "pending",
+          items: [
+            { name: "Maggi 2-Minute Masala Noodles 4-Pack", price: 56, qty: 1 },
+            { name: "Taj Mahal Tea 500g", price: 310, qty: 1 },
+            { name: "Parle-G Gold Biscuits 1kg", price: 115, qty: 1 },
+          ],
+          timeline: [
+            { status: "pending_seller_confirmation", title: "Order Placed", desc: "Customer placed order.", role: "customer" },
+            { status: "seller_accepted", title: "Order Accepted", desc: "Shopkeeper confirmed the order.", role: "seller" },
+            { status: "preparing", title: "Preparing Order", desc: "Items are being packed safely.", role: "seller" },
+          ],
+        },
+        {
+          num: "MM-2026-1004",
+          userId: 1,
+          status: "ready_for_pickup",
+          total: 135,
+          method: "upi",
+          payStatus: "completed",
+          items: [
+            { name: "Surf Excel Easy Wash Detergent Powder 1kg", price: 135, qty: 1 },
+          ],
+          timeline: [
+            { status: "pending_seller_confirmation", title: "Order Placed", desc: "Customer placed order.", role: "customer" },
+            { status: "seller_accepted", title: "Order Accepted", desc: "Shopkeeper confirmed the order.", role: "seller" },
+            { status: "preparing", title: "Preparing Order", desc: "Packing complete.", role: "seller" },
+            { status: "ready_for_pickup", title: "Order Ready", desc: "Package ready for doorstep pickup.", role: "seller" },
+          ],
+        },
+        {
+          num: "MM-2026-1005",
+          userId: 3,
+          status: "out_for_delivery",
+          total: 393,
+          method: "cod",
+          payStatus: "pending",
+          items: [
+            { name: "Dettol Original Bathing Soap Bar (3x125g)", price: 148, qty: 1 },
+            { name: "Aashirvaad Shudh Chakki Atta 5kg", price: 245, qty: 1 },
+          ],
+          timeline: [
+            { status: "pending_seller_confirmation", title: "Order Placed", desc: "Customer placed order.", role: "customer" },
+            { status: "seller_accepted", title: "Order Accepted", desc: "Shopkeeper confirmed.", role: "seller" },
+            { status: "preparing", title: "Preparing Order", desc: "Packed.", role: "seller" },
+            { status: "out_for_delivery", title: "Out for Delivery", desc: "Delivery partner is on the way.", role: "seller" },
+          ],
+        },
+        {
+          num: "MM-2026-1006",
+          userId: 1,
+          status: "delivered",
+          total: 338,
+          method: "upi",
+          payStatus: "completed",
+          items: [
+            { name: "Taj Mahal Tea 500g", price: 310, qty: 1 },
+            { name: "Tata Salt Vacuum Evaporated 1kg", price: 28, qty: 1 },
+          ],
+          timeline: [
+            { status: "pending_seller_confirmation", title: "Order Placed", desc: "Order placed.", role: "customer" },
+            { status: "seller_accepted", title: "Order Accepted", desc: "Accepted.", role: "seller" },
+            { status: "out_for_delivery", title: "Out for Delivery", desc: "On the way.", role: "seller" },
+            { status: "delivered", title: "Delivered", desc: "Order successfully delivered to customer.", role: "seller" },
+          ],
+        },
+        {
+          num: "MM-2026-1007",
+          userId: 2,
+          status: "cancelled",
+          total: 245,
+          method: "cod",
+          payStatus: "cancelled",
+          items: [
+            { name: "Aashirvaad Shudh Chakki Atta 5kg", price: 245, qty: 1 },
+          ],
+          timeline: [
+            { status: "pending_seller_confirmation", title: "Order Placed", desc: "Order placed.", role: "customer" },
+            { status: "cancelled", title: "Order Cancelled", desc: "Customer cancelled before preparation.", role: "customer" },
+          ],
+        },
+        {
+          num: "MM-2026-1008",
+          userId: 3,
+          status: "seller_rejected",
+          total: 72,
+          method: "upi",
+          payStatus: "refunded",
+          items: [
+            { name: "Amul Taaza Homogenised Toned Milk 1L", price: 72, qty: 1 },
+          ],
+          timeline: [
+            { status: "pending_seller_confirmation", title: "Order Placed", desc: "Order placed.", role: "customer" },
+            { status: "seller_rejected", title: "Order Declined", desc: "Store temporarily out of fresh batch. Refund issued to wallet.", role: "seller" },
+          ],
+        },
+      ];
+
+      const insOrder = database.prepare(`
+        INSERT INTO orders (
+          order_number, user_id, address_id, seller_id, shop_id, shop_name, shop_address, shop_phone, shop_image,
+          items_total, delivery_fee, platform_fee, total, payment_method, payment_status,
+          order_status, delivery_status, delivery_address_snapshot
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 5, ?, ?, ?, ?, ?, ?)
+      `);
+
+      const insItem = database.prepare(`
+        INSERT INTO order_items (order_id, product_id, quantity, price, order_number, product_name, mrp, total, shop_name)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `);
+
+      const insTracking = database.prepare(`
+        INSERT INTO order_tracking (order_id, order_number, status, title, description, actor_role)
+        VALUES (?, ?, ?, ?, ?, ?)
+      `);
+
+      for (const ord of demoOrders) {
+        const existing = database.prepare("SELECT id FROM orders WHERE order_number = ?").get(ord.num);
+        if (!existing) {
+          const addrSnapshot = JSON.stringify({
+            name: ord.userId === 1 ? "Rahul Sharma" : ord.userId === 2 ? "Bhanu Pratap" : "Priya Patel",
+            phone: ord.userId === 1 ? "9999999999" : ord.userId === 2 ? "9071714268" : "9815768915",
+            house: "Flat 202, Civil Lines",
+            street: "Station Road",
+            area: "Mahavirpura",
+            city: "Morena",
+            state: "Madhya Pradesh",
+            pincode: "476001",
+          });
+
+          const itemsSum = ord.items.reduce((s, i) => s + i.price * i.qty, 0);
+
+          const userAddr = database.prepare("SELECT id FROM addresses WHERE user_id = ? LIMIT 1").get(ord.userId);
+          const validAddrId = userAddr ? userAddr.id : (database.prepare("SELECT id FROM addresses LIMIT 1").get()?.id || 8);
+
+          const res = insOrder.run(
+            ord.num, ord.userId, validAddrId, bhanuSeller.id, bhanuShop.id, bhanuShop.name,
+            bhanuShop.address, bhanuShop.phone, bhanuShop.image_url,
+            itemsSum, ord.total, ord.method, ord.payStatus,
+            ord.status, ord.status === "delivered" ? "delivered" : ord.status === "out_for_delivery" ? "out_for_delivery" : "pending",
+            addrSnapshot
+          );
+          const orderId = Number(res.lastInsertRowid);
+
+          for (const item of ord.items) {
+            const prod = database.prepare("SELECT id FROM products WHERE shop_id = ? AND name = ?").get(bhanuShop.id, item.name);
+            const pId = prod ? prod.id : (database.prepare("SELECT id FROM products WHERE shop_id = ? LIMIT 1").get(bhanuShop.id)?.id || 1);
+            insItem.run(orderId, pId, item.qty, item.price, ord.num, item.name, Math.round(item.price * 1.15), item.price * item.qty, bhanuShop.name);
+          }
+
+          for (const t of ord.timeline) {
+            insTracking.run(orderId, ord.num, t.status, t.title, t.desc, t.role);
+          }
+        }
+      }
+    }
+
+    console.log("Demo seed successfully verified for Seller:", bhanuSeller.email, "Shop:", bhanuShop.name);
+  } catch (err) {
+    console.warn("Demo seed error:", err.message);
+  }
+}
+
+// Execute demo seed on startup
+seedDemoData();
 
 const summary = database
   .prepare(

@@ -252,37 +252,37 @@ export const SellersPage: React.FC<SellersPageProps> = ({ initialSellerId, initi
   ];
 
   const mobileCardRender = (s: AdminSeller) => (
-    <div className="p-4 space-y-3">
+    <div className="p-2.5 sm:p-3 space-y-2">
       <div className="flex items-start justify-between gap-2">
-        <div>
-          <h4 className="font-bold text-slate-900 text-sm">{s.store_name}</h4>
-          <div className="text-xs text-slate-500 mt-0.5">{s.full_name} · {s.mobile}</div>
+        <div className="min-w-0 flex-1">
+          <h4 className="font-bold text-slate-900 dark:text-white text-[12.5px] leading-tight truncate">{s.store_name}</h4>
+          <div className="text-[9.5px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">{s.full_name} · {s.mobile}</div>
         </div>
         <StatusBadge status={s.status} size="sm" />
       </div>
 
-      <div className="grid grid-cols-3 gap-2 p-2.5 bg-slate-50 rounded-lg text-xs">
-        <div>
-          <span className="text-[10px] text-slate-400 uppercase font-semibold block">Category</span>
-          <span className="font-medium text-slate-800 truncate block">{s.category}</span>
+      <div className="grid grid-cols-3 gap-1.5 p-1.5 bg-slate-50 dark:bg-slate-800/60 rounded-md text-[10px]">
+        <div className="min-w-0">
+          <span className="text-[8.5px] text-slate-400 dark:text-slate-500 uppercase font-semibold block truncate">Category</span>
+          <span className="font-medium text-slate-800 dark:text-slate-200 truncate block text-[10px]">{s.category}</span>
         </div>
         <div>
-          <span className="text-[10px] text-slate-400 uppercase font-semibold block">Products</span>
-          <span className="font-bold text-slate-900">{s.products_count ?? 0}</span>
+          <span className="text-[8.5px] text-slate-400 dark:text-slate-500 uppercase font-semibold block">Products</span>
+          <span className="font-bold text-slate-900 dark:text-slate-100 text-[10.5px]">{s.products_count ?? 0}</span>
         </div>
         <div>
-          <span className="text-[10px] text-slate-400 uppercase font-semibold block">Sales</span>
-          <span className="font-bold text-slate-900">₹{(s.total_sales ?? 0).toLocaleString("en-IN")}</span>
+          <span className="text-[8.5px] text-slate-400 dark:text-slate-500 uppercase font-semibold block">Sales</span>
+          <span className="font-bold text-slate-900 dark:text-slate-100 text-[10.5px]">₹{(s.total_sales ?? 0).toLocaleString("en-IN")}</span>
         </div>
       </div>
 
-      <div className="flex items-center justify-between pt-1">
-        <span className="text-xs text-slate-500">
+      <div className="flex items-center justify-between pt-0.5">
+        <span className="text-[9.5px] text-slate-500 dark:text-slate-400">
           Docs: {s.approved_docs ?? 0}/{s.total_docs ?? 0} verified
         </span>
         <button
           onClick={() => openSellerDetail(s.id)}
-          className="px-3 py-1 bg-emerald-600 text-white rounded text-xs font-semibold hover:bg-emerald-700 transition-colors"
+          className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[10px] font-semibold transition-colors cursor-pointer"
         >
           Inspect Seller →
         </button>
@@ -291,12 +291,12 @@ export const SellersPage: React.FC<SellersPageProps> = ({ initialSellerId, initi
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 sm:space-y-4">
       {/* Header Info */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">Seller Management</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h2 className="admin-heading">Seller Management</h2>
+          <p className="admin-desc mt-0.5">
             Merchant store approvals, compliance verification, and operational controls.
           </p>
         </div>

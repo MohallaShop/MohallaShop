@@ -42,6 +42,51 @@ export function getWalletData(userId?: string | number | null): WalletData {
 }
 
 /**
+ * Sync wallet balance and transaction ledger with the backend server.
+ */
+export async function syncWalletWithServer(userId?: string | number | null): Promise<WalletData> {
+  if (!userId) return getWalletData(userId);
+  try {
+    const res = await fetch(`/api/wallet?userId=${encodeURIComponent(String(userId))}`, {
+      headers: { "x-user-id": String(userId) },
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.success) {
+        const serverTransactions: WalletTransaction[] = (data.transactions || []).map((t: any) => ({
+          id: `tx-${t.id}`,
+          type: t.type,
+          amount: Number(t.amount) || 0,
+          title: t.type === "credit" ? "Added via Online Top-up" : t.type === "refund" ? "Order Refund Credited" : "Order Payment",
+          description: t.description || "MohallaMart Wallet",
+          date: t.created_at ? new Date(t.created_at).toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          }) : "Recent",
+          status: "success",
+        }));
+        const synced: WalletData = {
+          balance: Number(data.balance) || 0,
+          transactions: serverTransactions,
+        };
+        const key = getWalletStorageKey(userId);
+        localStorage.setItem(key, JSON.stringify(synced));
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new Event("mohallamart:wallet_updated"));
+        }
+        return synced;
+      }
+    }
+  } catch (err) {
+    console.warn("Wallet sync failed:", err);
+  }
+  return getWalletData(userId);
+}
+
+/**
  * Add money to wallet.
  */
 export function addWalletFunds(
@@ -84,6 +129,37 @@ export function addWalletFunds(
       window.dispatchEvent(new Event("mohallamart:wallet_updated"));
     }
   } catch {}
+
+  // Authoritative server-side wallet topup
+  if (userId) {
+    fetch("/api/wallet/add", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-user-id": String(userId),
+      },
+      body: JSON.stringify({
+        userId: String(userId),
+        amount: cleanAmt,
+        description: `Top-up via ${method}`,
+      }),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && typeof data.balance === "number") {
+          const synced: WalletData = {
+            ...updated,
+            balance: data.balance,
+          };
+          const key = getWalletStorageKey(userId);
+          localStorage.setItem(key, JSON.stringify(synced));
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(new Event("mohallamart:wallet_updated"));
+          }
+        }
+      })
+      .catch(() => {});
+  }
 
   return updated;
 }

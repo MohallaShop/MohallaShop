@@ -145,11 +145,44 @@ export const CustomersPage: React.FC = () => {
   const addresses = customerDetail?.addresses || [];
   const cleanMobile = cust?.mobile ? cust.mobile.replace(/\D/g, "") : "";
 
+  const mobileCardRender = (c: any) => (
+    <div className="p-2 sm:p-2.5 space-y-1.5 hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <div className="font-bold text-slate-900 dark:text-white text-[12px] leading-tight truncate">
+            {c.name || "Unnamed Customer"}
+          </div>
+          <div className="text-[9.5px] text-slate-500 dark:text-slate-400 mt-0.5 truncate leading-tight">
+            {c.mobile || "—"} · {c.email || "No email"}
+          </div>
+        </div>
+        <StatusBadge status="active" size="sm" />
+      </div>
+
+      <div className="flex items-center justify-between text-[10px] pt-1 border-t border-slate-100 dark:border-slate-800">
+        <div className="text-slate-600 dark:text-slate-300">
+          Orders: <strong className="text-slate-900 dark:text-slate-100 font-bold">{c.orders_count ?? 0}</strong>
+          <span className="mx-1 text-slate-300 dark:text-slate-600">·</span>
+          Spent: <strong className="text-slate-900 dark:text-slate-100 font-bold">₹{(c.total_spent ?? 0).toLocaleString("en-IN")}</strong>
+        </div>
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            openCustomerDetail(c.id);
+          }}
+          className="text-[9.5px] font-semibold text-purple-600 dark:text-purple-400 hover:underline cursor-pointer"
+        >
+          Profile →
+        </button>
+      </div>
+    </div>
+  );
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 sm:space-y-4">
       <div>
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Customer Directory</h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+        <h2 className="admin-heading">Customer Directory</h2>
+        <p className="admin-desc mt-0.5">
           Registered customer accounts, lifetime order frequencies, and address history.
         </p>
       </div>
@@ -177,6 +210,7 @@ export const CustomersPage: React.FC = () => {
         totalItems={total}
         onPageChange={setPage}
         onRowClick={(c) => openCustomerDetail(c.id)}
+        mobileCardRender={mobileCardRender}
         emptyTitle="No customers found"
         emptyDescription="No customer accounts match your search parameters."
       />

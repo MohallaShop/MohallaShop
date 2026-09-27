@@ -1200,6 +1200,113 @@ export function matchesCategory(
     );
   }
 
+  if (cleanCat.includes("bakery") || cleanCat.includes("bread") || cleanCat.includes("pav")) {
+    return (
+      itemCat.includes("bakery") ||
+      itemCat.includes("bread") ||
+      text.includes("bread") ||
+      text.includes("pav") ||
+      text.includes("bun") ||
+      text.includes("rusk") ||
+      text.includes("toast") ||
+      text.includes("cake") ||
+      text.includes("biscuit") ||
+      text.includes("cookie") ||
+      text.includes("croissant")
+    );
+  }
+
+  if (cleanCat.includes("atta") || cleanCat.includes("rice") || cleanCat.includes("dal")) {
+    return (
+      itemCat.includes("staple") ||
+      itemCat.includes("grocery") ||
+      text.includes("atta") ||
+      text.includes("rice") ||
+      text.includes("dal") ||
+      text.includes("flour") ||
+      text.includes("wheat") ||
+      text.includes("suji") ||
+      text.includes("maida") ||
+      text.includes("besan") ||
+      text.includes("chana") ||
+      text.includes("rajma") ||
+      text.includes("poha")
+    );
+  }
+
+  if (
+    cleanCat.includes("oil") ||
+    cleanCat.includes("masala") ||
+    cleanCat.includes("masale") ||
+    cleanCat.includes("ghee") ||
+    cleanCat.includes("spice")
+  ) {
+    return (
+      itemCat.includes("grocery") ||
+      itemCat.includes("spice") ||
+      text.includes("oil") ||
+      text.includes("ghee") ||
+      text.includes("masala") ||
+      text.includes("spice") ||
+      text.includes("mirch") ||
+      text.includes("haldi") ||
+      text.includes("jeera") ||
+      text.includes("salt") ||
+      text.includes("sugar") ||
+      text.includes("mustard") ||
+      text.includes("hing")
+    );
+  }
+
+  if (
+    cleanCat.includes("household") ||
+    cleanCat.includes("cleaning") ||
+    cleanCat.includes("pooja") ||
+    cleanCat.includes("hawan")
+  ) {
+    return (
+      itemCat.includes("household") ||
+      text.includes("detergent") ||
+      text.includes("dishwash") ||
+      text.includes("soap") ||
+      text.includes("cleaner") ||
+      text.includes("agarbatti") ||
+      text.includes("dhoop") ||
+      text.includes("pooja") ||
+      text.includes("kapoor") ||
+      text.includes("matchbox") ||
+      text.includes("surf") ||
+      text.includes("harpic") ||
+      text.includes("vim")
+    );
+  }
+
+  if (
+    cleanCat.includes("meat") ||
+    cleanCat.includes("fish") ||
+    cleanCat.includes("egg") ||
+    cleanCat.includes("chicken")
+  ) {
+    return (
+      itemCat.includes("meat") ||
+      text.includes("egg") ||
+      text.includes("chicken") ||
+      text.includes("fish") ||
+      text.includes("meat") ||
+      text.includes("mutton")
+    );
+  }
+
+  if (cleanCat.includes("pet")) {
+    return (
+      itemCat.includes("pet") ||
+      text.includes("pet") ||
+      text.includes("dog") ||
+      text.includes("cat") ||
+      text.includes("pedigree")
+    );
+  }
+
   if (cleanCat.includes("electronic")) {
     return (
       itemCat.includes("electronic") ||

@@ -18,18 +18,14 @@ type SearchPageProps = {
 };
 
 const POPULAR_SEARCHES = [
-  "🥛 Amul Milk",
-  "🍅 Tomato",
-  "🥔 Potato",
-  "🌾 Aashirvaad Atta",
-  "Ramesh Kirana",
-  "Fresh Bazaar",
-  "💊 Paracetamol",
-  "🎧 Wireless Earbuds",
-  "🍎 Red Apple",
-  "🧀 Paneer",
-  "Pharmacy",
-  "Grocery",
+  { term: "Amul Milk", label: "Amul Milk", emoji: "🥛" },
+  { term: "Tomato", label: "Tomato", emoji: "🍅" },
+  { term: "Potato", label: "Potato", emoji: "🥔" },
+  { term: "Atta", label: "Atta", emoji: "🌾" },
+  { term: "Paneer", label: "Paneer", emoji: "🧀" },
+  { term: "Paracetamol", label: "Paracetamol", emoji: "💊" },
+  { term: "Red Apple", label: "Red Apple", emoji: "🍎" },
+  { term: "Chips", label: "Chips", emoji: "🍿" },
 ];
 
 const QUICK_FILTER_CHIPS = [
@@ -358,10 +354,39 @@ export default function SearchPage({
         )}
       </div>
 
-      {/* ─── 2. DEFAULT VIEW (When no query is typed): Section Heading → 5 Shop Cards → Popular Searches ─── */}
+      {/* ─── 2. DEFAULT VIEW (When no query is typed): Popular Searches (Top) → Search by Local Shops ─── */}
       {!cleanQuery && (
-        <div className="space-y-4">
-          {/* Section: Search by Local Shops */}
+        <div className="space-y-3 min-[360px]:space-y-3.5 sm:space-y-4">
+          {/* 1. Popular Searches (Placed at TOP, compact, clear and well-adjusted) */}
+          <div className="bg-white rounded-xl border border-[#EDE8F8] p-2 min-[360px]:p-2.5 sm:p-3 shadow-2xs">
+            <div className="flex items-center justify-between mb-1.5 px-0.5">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[11px] min-[360px]:text-[12px] text-amber-500 leading-none">⚡</span>
+                <h3 className="text-[11px] min-[360px]:text-[11.5px] sm:text-xs font-bold text-[#171329] tracking-tight">
+                  Popular Searches
+                </h3>
+              </div>
+              <span className="text-[9px] min-[360px]:text-[9.5px] text-[#7C6FA0] font-medium">
+                Trending
+              </span>
+            </div>
+
+            <div className="flex flex-wrap gap-1 min-[360px]:gap-1.5">
+              {POPULAR_SEARCHES.map((item) => (
+                <button
+                  key={item.term}
+                  type="button"
+                  onClick={() => onQueryChange(item.term)}
+                  className="inline-flex items-center gap-1 px-2 min-[360px]:px-2.5 py-1 rounded-full text-[10px] min-[360px]:text-[10.5px] sm:text-[11px] font-medium bg-[#FAF9FF] hover:bg-[#EDE8FE] text-[#5B21F5] border border-[#E3DEF5] hover:border-[#C4B5FD] transition-all cursor-pointer active:scale-95 leading-none"
+                >
+                  <span className="text-[10.5px] min-[360px]:text-[11px] shrink-0">{item.emoji}</span>
+                  <span className="truncate">{item.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* 2. Search by Local Shops (Directly below Popular Searches) */}
           <div className="space-y-2">
             {/* Section Header */}
             <div className="flex items-center gap-2 px-0.5">
@@ -369,7 +394,7 @@ export default function SearchPage({
                 🏪
               </div>
               <div className="min-w-0">
-                <h3 className="font-display font-black text-[#171329] text-[14px] min-[360px]:text-[15px] sm:text-base tracking-tight leading-tight">
+                <h3 className="font-display font-black text-[#171329] text-[13.5px] min-[360px]:text-[14.5px] sm:text-base tracking-tight leading-tight">
                   Search by Local Shops
                 </h3>
                 <p className="text-[9.5px] min-[360px]:text-[10px] sm:text-[11px] text-[#6B6580] mt-0.5 leading-none">
@@ -403,28 +428,6 @@ export default function SearchPage({
                 </button>
               </div>
             )}
-          </div>
-
-          {/* Popular Searches: Placed below shop cards so cards are immediately visible on 360x800 */}
-          <div className="bg-white rounded-2xl border border-[#E4E0F5] p-3 sm:p-4 shadow-xs">
-            <h3 className="text-xs sm:text-sm font-bold text-[#1A1A2E] uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
-              <span>⚡</span> Popular Searches
-            </h3>
-            <div className="flex flex-wrap gap-1.5 sm:gap-2">
-              {POPULAR_SEARCHES.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => {
-                    const clean = item.replace(/^[^\w\s]+/, "").trim();
-                    onQueryChange(clean);
-                  }}
-                  className="px-2.5 py-1 bg-[#FAF9FF] hover:bg-[#EDE9FE] text-[#5B21F5] border border-[#DDD6FE] rounded-xl text-[11px] sm:text-xs font-semibold transition-all hover-lift"
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
           </div>
         </div>
       )}

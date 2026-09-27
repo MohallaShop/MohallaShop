@@ -119,17 +119,17 @@ export const OffersPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="space-y-3 sm:space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">Offers & Promotions</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h2 className="admin-heading">Offers & Promotions</h2>
+          <p className="admin-desc mt-0.5">
             Platform promotional coupons, discount rules, minimum order caps, and schedules.
           </p>
         </div>
         <button
           onClick={handleOpenCreate}
-          className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-xs font-bold transition-colors cursor-pointer self-start sm:self-auto shadow-xs"
+          className="admin-btn-action bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-[11px] font-bold transition-colors cursor-pointer self-start sm:self-auto shadow-xs"
         >
           + Create New Promo Code
         </button>
@@ -143,71 +143,125 @@ export const OffersPage: React.FC = () => {
             No promotional campaigns active yet. Create one to get started.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
-                  <th className="px-4 py-3">Code & Campaign</th>
-                  <th className="px-4 py-3">Discount Type</th>
-                  <th className="px-4 py-3">Value</th>
-                  <th className="px-4 py-3">Min Order</th>
-                  <th className="px-4 py-3">Usage Count</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 bg-white">
-                {offers.map((o) => (
-                  <tr key={o.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono font-bold text-slate-900 px-2 py-0.5 rounded bg-slate-100 border border-slate-200">
+          <>
+            {/* Mobile View */}
+            <div className="block md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+              {offers.map((o) => (
+                <div key={o.id} className="p-2 sm:p-2.5 space-y-1.5 hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono font-bold text-slate-900 dark:text-white px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px]">
                           {o.code}
                         </span>
-                        <div className="font-medium text-slate-700">{o.title}</div>
+                        <span className="font-medium text-slate-700 dark:text-slate-300 text-[11.5px] truncate">{o.title}</span>
                       </div>
-                    </td>
-                    <td className="px-4 py-3 capitalize text-slate-600 font-medium">{o.discount_type}</td>
-                    <td className="px-4 py-3 font-bold text-slate-900">
-                      {o.discount_type === "percentage" ? `${o.discount_value}%` : `₹${o.discount_value}`}
-                      {o.max_discount && <span className="ml-1 text-[11px] text-slate-400 font-normal">(up to ₹{o.max_discount})</span>}
-                    </td>
-                    <td className="px-4 py-3 text-slate-600">₹{o.min_order}</td>
-                    <td className="px-4 py-3 text-slate-600 font-medium">{o.usage_count ?? 0} redeemed</td>
-                    <td className="px-4 py-3">
-                      <StatusBadge status={o.is_active === 1 ? "active" : "inactive"} size="sm" />
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <button
-                          onClick={() => handleToggleActive(o)}
-                          className={`px-2 py-1 text-xs font-semibold rounded border cursor-pointer ${
-                            o.is_active === 1
-                              ? "text-amber-700 bg-amber-50 border-amber-200"
-                              : "text-emerald-700 bg-emerald-50 border-emerald-200"
-                          }`}
-                        >
-                          {o.is_active === 1 ? "Disable" : "Enable"}
-                        </button>
-                        <button
-                          onClick={() => handleOpenEdit(o)}
-                          className="px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 rounded border border-slate-200 cursor-pointer"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          onClick={() => handleDelete(o.id)}
-                          className="px-2 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50 rounded border border-rose-200 cursor-pointer"
-                        >
-                          Delete
-                        </button>
+                      <div className="text-[9.5px] text-slate-500 dark:text-slate-400 mt-1">
+                        {o.discount_type === "percentage" ? `${o.discount_value}% OFF` : `₹${o.discount_value} FLAT OFF`}
+                        {o.max_discount && ` (up to ₹${o.max_discount})`} · Min ₹{o.min_order}
                       </div>
-                    </td>
+                    </div>
+                    <StatusBadge status={o.is_active === 1 ? "active" : "inactive"} size="sm" />
+                  </div>
+
+                  <div className="flex items-center justify-between text-[10px] pt-1 border-t border-slate-100 dark:border-slate-800">
+                    <span className="text-[9px] text-slate-500 dark:text-slate-400">{o.usage_count ?? 0} redeemed</span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        onClick={() => handleToggleActive(o)}
+                        className={`px-2 py-0.5 text-[9.5px] font-semibold rounded border cursor-pointer ${
+                          o.is_active === 1
+                            ? "text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-900/60"
+                            : "text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900/60"
+                        }`}
+                      >
+                        {o.is_active === 1 ? "Disable" : "Enable"}
+                      </button>
+                      <button
+                        onClick={() => handleOpenEdit(o)}
+                        className="px-2 py-0.5 text-[9.5px] font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded border border-slate-200 dark:border-slate-700 cursor-pointer"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => handleDelete(o.id)}
+                        className="px-2 py-0.5 text-[9.5px] font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded border border-rose-200 dark:border-rose-900/60 cursor-pointer"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr className="bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[10.5px]">
+                    <th className="px-3.5 py-2.5">Code & Campaign</th>
+                    <th className="px-3.5 py-2.5">Discount Type</th>
+                    <th className="px-3.5 py-2.5">Value</th>
+                    <th className="px-3.5 py-2.5">Min Order</th>
+                    <th className="px-3.5 py-2.5">Usage Count</th>
+                    <th className="px-3.5 py-2.5">Status</th>
+                    <th className="px-3.5 py-2.5 text-right">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 bg-white dark:bg-[#131B2E]">
+                  {offers.map((o) => (
+                    <tr key={o.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                      <td className="px-3.5 py-2.5">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono font-bold text-slate-900 dark:text-white px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                            {o.code}
+                          </span>
+                          <div className="font-medium text-slate-700 dark:text-slate-300">{o.title}</div>
+                        </div>
+                      </td>
+                      <td className="px-3.5 py-2.5 capitalize text-slate-600 dark:text-slate-400 font-medium">{o.discount_type}</td>
+                      <td className="px-3.5 py-2.5 font-bold text-slate-900 dark:text-white">
+                        {o.discount_type === "percentage" ? `${o.discount_value}%` : `₹${o.discount_value}`}
+                        {o.max_discount && <span className="ml-1 text-[11px] text-slate-400 font-normal">(up to ₹{o.max_discount})</span>}
+                      </td>
+                      <td className="px-3.5 py-2.5 text-slate-600 dark:text-slate-400">₹{o.min_order}</td>
+                      <td className="px-3.5 py-2.5 text-slate-600 dark:text-slate-400 font-medium">{o.usage_count ?? 0} redeemed</td>
+                      <td className="px-3.5 py-2.5">
+                        <StatusBadge status={o.is_active === 1 ? "active" : "inactive"} size="sm" />
+                      </td>
+                      <td className="px-3.5 py-2.5 text-right">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            onClick={() => handleToggleActive(o)}
+                            className={`px-2 py-1 text-xs font-semibold rounded border cursor-pointer ${
+                              o.is_active === 1
+                                ? "text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-900/60"
+                                : "text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900/60"
+                            }`}
+                          >
+                            {o.is_active === 1 ? "Disable" : "Enable"}
+                          </button>
+                          <button
+                            onClick={() => handleOpenEdit(o)}
+                            className="px-2 py-1 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded border border-slate-200 dark:border-slate-700 cursor-pointer"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            onClick={() => handleDelete(o.id)}
+                            className="px-2 py-1 text-xs font-semibold text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded border border-rose-200 dark:border-rose-900/60 cursor-pointer"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 

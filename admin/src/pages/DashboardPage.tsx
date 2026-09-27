@@ -114,33 +114,33 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
     : "";
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="space-y-4 sm:space-y-6 pb-8">
       {/* ── 1. WELCOME BANNER (Approved MohallaShop Purple Banner) ── */}
-      <div className="relative rounded-2xl bg-gradient-to-r from-[#4A148C] via-[#5E17EB] to-[#7B2CBF] text-white p-6 sm:p-7 shadow-lg shadow-purple-900/15 overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="relative rounded-2xl bg-gradient-to-r from-[#4A148C] via-[#5E17EB] to-[#7B2CBF] text-white p-4 sm:p-6 md:p-7 shadow-lg shadow-purple-900/15 overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-3.5 sm:gap-5 md:gap-6">
         {/* Subtle decorative background circles */}
         <div className="absolute -top-12 -left-12 w-48 h-48 rounded-full bg-white/5 pointer-events-none blur-xl" />
         <div className="absolute -bottom-16 -right-16 w-64 h-64 rounded-full bg-white/10 pointer-events-none blur-2xl" />
 
         {/* Left Side: Welcome greeting & subtitle */}
-        <div className="relative z-10 space-y-2">
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full bg-white/15 text-purple-100 text-[11px] font-bold tracking-wider uppercase backdrop-blur-xs">
+        <div className="relative z-10 space-y-1 sm:space-y-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <span className="px-2 py-0.5 rounded-full bg-white/15 text-purple-100 text-[9px] sm:text-[10px] md:text-[11px] font-bold tracking-wider uppercase backdrop-blur-xs">
               Live Operations
             </span>
-            <span className="text-purple-200 text-xs">Morena Central Marketplace</span>
+            <span className="text-purple-200 text-[10px] sm:text-xs">Morena Central Marketplace</span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
-            Welcome back, {adminDisplayName}!
+          <h2 className="text-[20px] sm:text-2xl md:text-3xl font-extrabold tracking-tight text-white leading-[1.2]">
+            Welcome back, <br className="sm:hidden" />{adminDisplayName}!
           </h2>
 
-          <p className="text-xs sm:text-sm text-purple-100/90 font-medium max-w-xl">
+          <p className="text-[10px] sm:text-xs md:text-sm text-purple-100/90 font-medium max-w-xl leading-relaxed line-clamp-2 sm:line-clamp-none">
             Everything you need to manage MohallaShop platform sellers, orders, products, and settlements.
           </p>
         </div>
 
         {/* Right Side: Storefront Graphic & Action Button */}
-        <div className="relative z-10 flex items-center gap-4 self-start md:self-auto shrink-0">
+        <div className="relative z-10 flex items-center gap-3 sm:gap-4 self-start md:self-auto shrink-0 pt-0.5 sm:pt-0">
           {/* Subtle Storefront Illustration */}
           <div className="hidden lg:flex items-center justify-center w-24 h-20 relative">
             <svg viewBox="0 0 120 100" className="w-full h-full drop-shadow-md">
@@ -166,9 +166,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
           {/* Action button */}
           <button
             onClick={() => onNavigate("/reports")}
-            className="px-4 py-2.5 bg-white text-[#4A148C] hover:bg-purple-50 font-bold text-xs rounded-xl shadow-md transition-all duration-150 cursor-pointer flex items-center gap-2 active:scale-95"
+            className="px-3.5 py-2 sm:px-4 sm:py-2.5 bg-white text-[#4A148C] hover:bg-purple-50 font-bold text-[11px] sm:text-xs rounded-xl shadow-md transition-all duration-150 cursor-pointer flex items-center gap-1.5 sm:gap-2 active:scale-95"
           >
-            <svg className="w-4 h-4 text-[#5B21B6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#5B21B6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
             <span>Create Report</span>
@@ -177,50 +177,50 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
       </div>
 
       {/* ── 2. APPROVED ROW OF 5 KPI CARDS (Real Database Data) ── */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3.5 md:gap-4">
         {/* KPI 1: Total Sellers */}
         <KpiCard
           title="Total Sellers"
           value={kpis?.activeSellers ?? 0}
-          subtitle="Stores live on platform"
+          subtitle="Stores live"
           trend={{ value: "+100%", isPositive: true }}
-          icon={<span className="text-base sm:text-lg">🏪</span>}
+          icon={<span className="text-sm sm:text-base lg:text-lg">🏪</span>}
           iconBgColor="bg-purple-50 dark:bg-purple-950/60 text-[#5B21B6] dark:text-purple-300 border border-purple-200 dark:border-purple-800/40"
           onClick={() => onNavigate("/sellers")}
         />
 
         {/* KPI 2: Pending Applications */}
         <KpiCard
-          title="Pending Applications"
+          title="Pending Apps"
           value={attention?.pendingSellers?.length ?? 0}
           subtitle="Awaiting review"
           badge={{
-            text: (attention?.pendingSellers?.length ?? 0) > 0 ? "Review Required" : "Up to date",
+            text: (attention?.pendingSellers?.length ?? 0) > 0 ? "Review Req." : "Up to date",
             variant: (attention?.pendingSellers?.length ?? 0) > 0 ? "danger" : "success",
           }}
-          icon={<span className="text-base sm:text-lg">📋</span>}
+          icon={<span className="text-sm sm:text-base lg:text-lg">📋</span>}
           iconBgColor="bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40"
           onClick={() => onNavigate("/sellers", { status: "under_review" })}
         />
 
         {/* KPI 3: Total Products */}
         <KpiCard
-          title="Total Products"
+          title="Products"
           value={kpis?.totalProducts ?? 0}
-          subtitle="Catalog catalogued"
-          trend={{ value: "Live active", isPositive: true }}
-          icon={<span className="text-base sm:text-lg">📦</span>}
+          subtitle="Live catalog"
+          trend={{ value: "Active", isPositive: true }}
+          icon={<span className="text-sm sm:text-base lg:text-lg">📦</span>}
           iconBgColor="bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 border border-sky-200 dark:border-sky-800/40"
           onClick={() => onNavigate("/products")}
         />
 
         {/* KPI 4: Total Orders */}
         <KpiCard
-          title="Total Orders"
+          title="Orders"
           value={kpis?.totalOrders ?? (kpis?.todayOrders ?? 0)}
-          subtitle={`Today: ${kpis?.todayOrders ?? 0} orders`}
-          trend={{ value: "Live stream", isNeutral: true }}
-          icon={<span className="text-base sm:text-lg">🛍️</span>}
+          subtitle={`Today: ${kpis?.todayOrders ?? 0}`}
+          trend={{ value: "Live", isNeutral: true }}
+          icon={<span className="text-sm sm:text-base lg:text-lg">🛍️</span>}
           iconBgColor="bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800/40"
           onClick={() => onNavigate("/orders")}
         />
@@ -231,7 +231,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
           value={`₹${(kpis?.totalRevenue ?? kpis?.todaySales ?? 0).toLocaleString("en-IN")}`}
           subtitle={`Today: ₹${(kpis?.todaySales ?? 0).toLocaleString("en-IN")}`}
           trend={{ value: "Gross GMV", isPositive: true }}
-          icon={<span className="text-base sm:text-lg">💰</span>}
+          icon={<span className="text-sm sm:text-base lg:text-lg">💰</span>}
           iconBgColor="bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/40"
           onClick={() => onNavigate("/payments")}
           className="col-span-2 md:col-span-1"
@@ -241,7 +241,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
       {/* ── 3. DUAL CHARTS + QUICK ACTIONS (Approved Layout) ── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
         {/* Chart 1: Orders Overview (Smooth Purple Line Chart with Lavender Fill) */}
-        <div className="lg:col-span-5 admin-card p-4 sm:p-5 flex flex-col justify-between">
+        <div className="lg:col-span-5 admin-card p-4 sm:p-5 flex flex-col justify-between overflow-hidden">
           <div>
             <div className="flex items-center justify-between mb-2">
               <div>
@@ -345,7 +345,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
         </div>
 
         {/* Chart 2: Seller Registrations / Performance (Purple Bar Chart) */}
-        <div className="lg:col-span-4 admin-card p-4 sm:p-5 flex flex-col justify-between">
+        <div className="lg:col-span-4 admin-card p-4 sm:p-5 flex flex-col justify-between overflow-hidden">
           <div>
             <div className="flex items-center justify-between mb-2">
               <div>

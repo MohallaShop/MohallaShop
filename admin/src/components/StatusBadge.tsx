@@ -30,13 +30,16 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, className = ""
         .join(" ")
     : "Unknown";
 
-  const sizeClasses = size === "sm" ? "text-[11px] px-2 py-0.5 rounded-full" : "text-xs px-2.5 py-1 rounded-full";
+  const sizeClasses =
+    size === "sm"
+      ? "text-[8.5px] sm:text-[9.5px] px-1.5 py-0.5 rounded-full"
+      : "text-[9px] sm:text-[10.5px] px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full";
 
   return (
     <span
       className={`inline-flex items-center font-semibold border tracking-wide whitespace-nowrap ${sizeClasses} ${style} ${className}`}
     >
-      <span className="w-1.5 h-1.5 rounded-full mr-1.5 opacity-80 bg-current" />
+      <span className="w-1.5 h-1.5 rounded-full mr-1 opacity-80 bg-current shrink-0" />
       {label}
     </span>
   );

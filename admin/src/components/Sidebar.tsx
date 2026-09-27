@@ -136,7 +136,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* ── Navigation Groups ── */}
-      <div className="flex-1 overflow-y-auto py-4 px-3 space-y-4">
+      <div className="flex-1 overflow-y-auto py-2.5 px-2.5 space-y-3">
         {ADMIN_NAV_GROUPS.map((group) => {
           const visibleItems = group.items.filter((it) => !it.permission || can(it.permission));
           if (visibleItems.length === 0) return null;
@@ -144,14 +144,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
           return (
             <div key={group.group}>
               {!collapsed ? (
-                <div className="px-3.5 mb-1.5 text-[11px] font-extrabold text-purple-200/80 tracking-wider uppercase">
+                <div className="px-2.5 mb-1 text-[9.5px] font-bold text-purple-200/70 tracking-widest uppercase">
                   {group.group}
                 </div>
               ) : (
-                <div className="w-8 h-px bg-white/10 mx-auto mb-2" />
+                <div className="w-8 h-px bg-white/10 mx-auto mb-1.5" />
               )}
 
-              <div className="space-y-1">
+              <div className="space-y-0.5">
                 {visibleItems.map((item) => {
                   const isActive = currentRoute === item.route;
                   let badge = 0;
@@ -164,13 +164,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       key={item.id}
                       onClick={() => onNavigate(item.route)}
                       title={collapsed ? item.name : undefined}
-                      className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] font-semibold transition-all duration-150 cursor-pointer group relative ${
+                      className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-medium transition-all duration-150 cursor-pointer group relative ${
                         isActive
-                          ? "bg-white text-[#4A148C] font-extrabold shadow-md shadow-purple-950/20"
+                          ? "bg-white text-[#4A148C] font-bold shadow-sm shadow-purple-950/20"
                           : "text-purple-100/90 hover:text-white hover:bg-white/10"
-                      } ${collapsed ? "justify-center px-0" : ""}`}
+                      } ${collapsed ? "justify-center px-0 py-2" : ""}`}
                     >
-                      <span className={`text-[17px] shrink-0 transition-transform group-hover:scale-110 ${
+                      <span className={`text-[15px] shrink-0 transition-transform group-hover:scale-105 ${
                         isActive ? "opacity-100" : "opacity-90 group-hover:opacity-100"
                       }`}>
                         {item.icon}
@@ -178,9 +178,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                       {!collapsed && (
                         <>
-                          <span className="truncate flex-1 text-left tracking-tight leading-snug">{item.name}</span>
+                          <span className="truncate flex-1 text-left tracking-tight leading-tight">{item.name}</span>
                           {badge > 0 && (
-                            <span className="ml-auto px-2 py-0.5 text-[11px] font-black rounded-full bg-rose-500 text-white shadow-xs">
+                            <span className="ml-auto px-1.5 py-0.2 text-[9.5px] font-extrabold rounded-full bg-rose-500 text-white shadow-xs">
                               {badge}
                             </span>
                           )}
@@ -189,7 +189,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                       {/* Tooltip for collapsed mode */}
                       {collapsed && (
-                        <div className="absolute left-full ml-3 px-3 py-1.5 bg-slate-900 text-white text-[11px] font-semibold rounded-lg shadow-xl whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
+                        <div className="absolute left-full ml-2 px-2.5 py-1 bg-slate-900 text-white text-[10.5px] font-medium rounded-md shadow-xl whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
                           {item.name}
                         </div>
                       )}

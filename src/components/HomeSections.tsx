@@ -701,7 +701,7 @@ export function ShopByCategory({
   };
 
   return (
-    <section id="categories" className="animate-slide-up stagger-2 w-full">
+    <section id="categories" className="hidden md:block animate-slide-up stagger-2 w-full">
       {/* SECTION HEADER */}
       <div className="flex items-center justify-between mb-2.5 sm:mb-3 flex-wrap gap-2">
         <div className="flex items-center gap-2">

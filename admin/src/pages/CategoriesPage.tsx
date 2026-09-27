@@ -94,17 +94,17 @@ export const CategoriesPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="space-y-3 sm:space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">Global Category Taxonomy</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h2 className="admin-heading">Global Category Taxonomy</h2>
+          <p className="admin-desc mt-0.5">
             Admin standardized catalog taxonomy governing all products and merchant categories.
           </p>
         </div>
         <button
           onClick={handleOpenCreate}
-          className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-xs font-bold transition-colors cursor-pointer self-start sm:self-auto shadow-xs"
+          className="admin-btn-action bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-[11px] font-bold transition-colors cursor-pointer self-start sm:self-auto shadow-xs"
         >
           + Create Master Category
         </button>
@@ -114,58 +114,103 @@ export const CategoriesPage: React.FC = () => {
         {loading ? (
           <div className="p-8 text-center text-xs text-slate-400">Loading categories...</div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
-                  <th className="px-4 py-3">Order</th>
-                  <th className="px-4 py-3">Category Name</th>
-                  <th className="px-4 py-3">Slug</th>
-                  <th className="px-4 py-3">Products</th>
-                  <th className="px-4 py-3">Merchants</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 bg-white">
-                {categories.map((c) => (
-                  <tr key={c.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="px-4 py-3 font-mono text-slate-400 font-bold">{c.sort_order}</td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        <span className="w-6 h-6 rounded bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-[11px]">
-                          📁
-                        </span>
-                        <span className="font-bold text-slate-900">{c.name}</span>
+          <>
+            {/* Mobile View */}
+            <div className="block md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+              {categories.map((c) => (
+                <div key={c.id} className="p-2.5 space-y-1.5 hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="w-6 h-6 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold text-[11px] shrink-0">
+                        📁
+                      </span>
+                      <div className="min-w-0">
+                        <div className="font-bold text-slate-900 dark:text-white text-[12px] truncate">{c.name}</div>
+                        <div className="text-[9.5px] font-mono text-slate-500 dark:text-slate-400 truncate">/{c.slug}</div>
                       </div>
-                    </td>
-                    <td className="px-4 py-3 font-mono text-slate-500">/{c.slug}</td>
-                    <td className="px-4 py-3 font-medium text-slate-800">{c.product_count ?? 0}</td>
-                    <td className="px-4 py-3 font-medium text-slate-800">{c.seller_count ?? 0}</td>
-                    <td className="px-4 py-3">
-                      <StatusBadge status={c.status || "active"} size="sm" />
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <button
-                          onClick={() => handleOpenEdit(c)}
-                          className="px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 rounded border border-slate-200 cursor-pointer"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          onClick={() => handleDelete(c.id)}
-                          className="px-2 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50 rounded border border-rose-200 cursor-pointer"
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </td>
+                    </div>
+                    <StatusBadge status={c.status || "active"} size="sm" />
+                  </div>
+
+                  <div className="flex items-center justify-between text-[10px] pt-1 border-t border-slate-100 dark:border-slate-800">
+                    <div className="text-slate-600 dark:text-slate-400">
+                      Products: <strong className="text-slate-900 dark:text-slate-200">{c.product_count ?? 0}</strong>
+                      <span className="mx-1 text-slate-300 dark:text-slate-600">·</span>
+                      Merchants: <strong className="text-slate-900 dark:text-slate-200">{c.seller_count ?? 0}</strong>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        onClick={() => handleOpenEdit(c)}
+                        className="px-2 py-0.5 text-[9.5px] font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded border border-slate-200 dark:border-slate-700 cursor-pointer"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => handleDelete(c.id)}
+                        className="px-2 py-0.5 text-[9.5px] font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded border border-rose-200 dark:border-rose-900/60 cursor-pointer"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr className="bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[10.5px]">
+                    <th className="px-3.5 py-2.5">Order</th>
+                    <th className="px-3.5 py-2.5">Category Name</th>
+                    <th className="px-3.5 py-2.5">Slug</th>
+                    <th className="px-3.5 py-2.5">Products</th>
+                    <th className="px-3.5 py-2.5">Merchants</th>
+                    <th className="px-3.5 py-2.5">Status</th>
+                    <th className="px-3.5 py-2.5 text-right">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 bg-white dark:bg-[#131B2E]">
+                  {categories.map((c) => (
+                    <tr key={c.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                      <td className="px-3.5 py-2.5 font-mono text-slate-400 font-bold">{c.sort_order}</td>
+                      <td className="px-3.5 py-2.5">
+                        <div className="flex items-center gap-2">
+                          <span className="w-6 h-6 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold text-[11px]">
+                            📁
+                          </span>
+                          <span className="font-bold text-slate-900 dark:text-white">{c.name}</span>
+                        </div>
+                      </td>
+                      <td className="px-3.5 py-2.5 font-mono text-slate-500 dark:text-slate-400">/{c.slug}</td>
+                      <td className="px-3.5 py-2.5 font-medium text-slate-800 dark:text-slate-200">{c.product_count ?? 0}</td>
+                      <td className="px-3.5 py-2.5 font-medium text-slate-800 dark:text-slate-200">{c.seller_count ?? 0}</td>
+                      <td className="px-3.5 py-2.5">
+                        <StatusBadge status={c.status || "active"} size="sm" />
+                      </td>
+                      <td className="px-3.5 py-2.5 text-right">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            onClick={() => handleOpenEdit(c)}
+                            className="px-2 py-1 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded border border-slate-200 dark:border-slate-700 cursor-pointer"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            onClick={() => handleDelete(c.id)}
+                            className="px-2 py-1 text-xs font-semibold text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded border border-rose-200 dark:border-rose-900/60 cursor-pointer"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 

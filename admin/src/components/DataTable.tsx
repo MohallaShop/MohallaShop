@@ -90,12 +90,12 @@ export function DataTable<T>({
     <div className="admin-card overflow-hidden">
       {/* ── MOBILE VIEW (< 768px): Structured Cards ── */}
       {mobileCardRender ? (
-        <div className="block md:hidden divide-y divide-slate-100">
+        <div className="block md:hidden divide-y divide-slate-100 dark:divide-slate-800">
           {data.map((item) => (
             <div
               key={keyExtractor(item)}
               onClick={() => onRowClick && onRowClick(item)}
-              className={onRowClick ? "cursor-pointer hover:bg-slate-50 active:bg-slate-100" : ""}
+              className={onRowClick ? "cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 active:bg-slate-100 dark:active:bg-slate-800" : ""}
             >
               {mobileCardRender(item)}
             </div>
@@ -107,11 +107,11 @@ export function DataTable<T>({
       <div className={`${mobileCardRender ? "hidden md:block" : "block"} overflow-x-auto`}>
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
+            <tr className="bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[10.5px]">
               {columns.map((col) => (
                 <th
                   key={col.key}
-                  className={`px-3.5 py-3 ${
+                  className={`px-3 py-2.5 sm:px-3.5 sm:py-2.5 ${
                     col.align === "center"
                       ? "text-center"
                       : col.align === "right"
@@ -124,21 +124,21 @@ export function DataTable<T>({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 bg-white">
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 bg-white dark:bg-[#131B2E]">
             {data.map((item, idx) => (
               <tr
                 key={keyExtractor(item)}
                 onClick={() => onRowClick && onRowClick(item)}
                 className={`transition-colors ${
                   onRowClick
-                    ? "cursor-pointer hover:bg-slate-50/80 active:bg-slate-100"
-                    : "hover:bg-slate-50/40"
+                    ? "cursor-pointer hover:bg-slate-50/80 dark:hover:bg-slate-800/40 active:bg-slate-100 dark:active:bg-slate-800"
+                    : "hover:bg-slate-50/40 dark:hover:bg-slate-800/20"
                 }`}
               >
                 {columns.map((col) => (
                   <td
                     key={col.key}
-                    className={`px-3.5 py-3 text-slate-700 whitespace-nowrap ${
+                    className={`px-3 py-2 sm:px-3.5 sm:py-2.5 text-slate-700 dark:text-slate-200 whitespace-nowrap text-[11.5px] ${
                       col.align === "center"
                         ? "text-center"
                         : col.align === "right"

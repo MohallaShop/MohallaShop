@@ -37,24 +37,24 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   actions,
 }) => {
   return (
-    <div className="bg-white p-3.5 rounded-lg border border-slate-200 mb-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+    <div className="admin-card p-2.5 sm:p-3.5 mb-3 sm:mb-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2 sm:gap-3">
       {/* Search Input and Filters */}
-      <div className="flex flex-wrap items-center gap-2.5 flex-1">
-        <div className="relative min-w-[200px] flex-1 max-w-sm">
+      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 flex-1">
+        <div className="relative w-full sm:w-auto sm:min-w-[200px] flex-1 max-w-sm">
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={searchPlaceholder}
-            className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-md focus:bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 transition-colors text-slate-800 placeholder-slate-400"
+            className="w-full h-8 sm:h-9 pl-8 pr-7 py-1 text-[11px] sm:text-xs bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 rounded-lg focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-1 focus:ring-purple-500 transition-colors text-slate-800 dark:text-slate-100 placeholder-slate-400"
           />
-          <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs">
+          <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none">
             🔍
           </span>
           {searchQuery && (
             <button
               onClick={() => onSearchChange("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs cursor-pointer"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs p-1 cursor-pointer"
             >
               ✕
             </button>
@@ -62,41 +62,43 @@ export const FilterBar: React.FC<FilterBarProps> = ({
         </div>
 
         {/* Dynamic Select Filters */}
-        {filters.map((f) => (
-          <div key={f.key} className="flex items-center">
-            <select
-              value={f.value}
-              onChange={(e) => f.onChange(e.target.value)}
-              className="px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-md text-slate-700 focus:bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer font-medium"
-            >
-              {f.options.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
-        ))}
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          {filters.map((f) => (
+            <div key={f.key} className="flex items-center">
+              <select
+                value={f.value}
+                onChange={(e) => f.onChange(e.target.value)}
+                className="h-8 sm:h-9 px-2 sm:px-2.5 py-1 text-[10.5px] sm:text-xs bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 rounded-lg text-slate-700 dark:text-slate-200 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-1 focus:ring-purple-500 cursor-pointer font-medium"
+              >
+                {f.options.map((opt) => (
+                  <option key={opt.value} value={opt.value} className="bg-white dark:bg-[#131B2E] text-slate-800 dark:text-slate-100">
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ))}
 
-        {/* Clear Filters Button */}
-        {hasActiveFilters && onClearFilters && (
-          <button
-            onClick={onClearFilters}
-            className="px-2.5 py-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-md border border-dashed border-slate-300 transition-colors cursor-pointer"
-          >
-            Clear Filters
-          </button>
-        )}
+          {/* Clear Filters Button */}
+          {hasActiveFilters && onClearFilters && (
+            <button
+              onClick={onClearFilters}
+              className="h-8 sm:h-9 px-2 sm:px-2.5 py-1 text-[10px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 transition-colors cursor-pointer"
+            >
+              Clear
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Right side: Count or Actions */}
-      <div className="flex items-center justify-between md:justify-end gap-3 text-xs text-slate-500 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100">
+      <div className="flex items-center justify-between md:justify-end gap-2 text-[10.5px] sm:text-xs text-slate-500 dark:text-slate-400 pt-1.5 md:pt-0 border-t md:border-t-0 border-slate-100 dark:border-slate-800">
         {totalCount !== undefined && (
           <span className="font-medium whitespace-nowrap">
-            Total: <strong className="text-slate-800">{totalCount}</strong> {itemLabel}
+            Total: <strong className="text-slate-800 dark:text-slate-100">{totalCount}</strong> {itemLabel}
           </span>
         )}
-        {actions && <div className="flex items-center gap-2">{actions}</div>}
+        {actions && <div className="flex items-center gap-1.5">{actions}</div>}
       </div>
     </div>
   );

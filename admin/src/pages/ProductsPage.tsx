@@ -203,28 +203,40 @@ export const ProductsPage: React.FC = () => {
   ];
 
   const mobileCardRender = (p: AdminProduct) => (
-    <div className="p-3.5 space-y-2">
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded bg-slate-100 border overflow-hidden shrink-0">
-            {p.image_url ? <img src={p.image_url} alt="" className="w-full h-full object-cover" /> : null}
+    <div className="p-2 sm:p-2.5 flex items-center justify-between gap-2.5 hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
+      <div className="flex items-center gap-2.5 min-w-0 flex-1">
+        <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 overflow-hidden shrink-0 flex items-center justify-center text-xs">
+          {p.image_url ? (
+            <img src={p.image_url} alt="" className="w-full h-full object-cover" />
+          ) : (
+            <span className="text-slate-400">📦</span>
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="font-bold text-slate-900 dark:text-white text-[11px] leading-tight truncate">
+            {p.name}
           </div>
-          <div>
-            <div className="font-bold text-slate-900 text-xs">{p.name}</div>
-            <div className="text-[11px] text-slate-500">{p.shop_name} · {p.category}</div>
+          <div className="text-[8.5px] text-slate-500 dark:text-slate-400 truncate mt-0.5 leading-tight">
+            {p.shop_name} · {p.category}
+          </div>
+          <div className="text-[9.5px] text-slate-600 dark:text-slate-300 mt-0.5 leading-tight">
+            <span className="font-bold text-slate-900 dark:text-slate-100">₹{p.price}</span>
+            <span className="mx-1 text-slate-300 dark:text-slate-600">·</span>
+            <span className={p.stock <= 10 ? "text-amber-600 dark:text-amber-400 font-semibold" : "text-slate-500 dark:text-slate-400"}>
+              Stock: {p.stock}
+            </span>
           </div>
         </div>
-        <StatusBadge status={p.status || "published"} size="sm" />
       </div>
 
-      <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
-        <div>
-          Price: <strong className="text-slate-900">₹{p.price}</strong> · Stock:{" "}
-          <strong className={p.stock <= 10 ? "text-amber-600" : "text-slate-800"}>{p.stock}</strong>
-        </div>
+      <div className="flex flex-col items-end gap-1.5 shrink-0">
+        <StatusBadge status={p.status || "published"} size="sm" />
         <button
-          onClick={() => handleOpenProduct(p)}
-          className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 cursor-pointer"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleOpenProduct(p);
+          }}
+          className="text-[9.5px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
         >
           Inspect →
         </button>
@@ -233,10 +245,10 @@ export const ProductsPage: React.FC = () => {
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 sm:space-y-4">
       <div>
-        <h2 className="text-xl font-bold text-slate-900 tracking-tight">Product Catalog Management</h2>
-        <p className="text-xs text-slate-500 mt-0.5">
+        <h2 className="admin-heading">Product Catalog Management</h2>
+        <p className="admin-desc mt-0.5">
           Global product moderation, pricing audit, inventory control, and visibility.
         </p>
       </div>

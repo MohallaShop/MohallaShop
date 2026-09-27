@@ -6,25 +6,35 @@ interface ThemeContextType {
   theme: Theme;
   resolvedTheme: "light" | "dark";
   setTheme: (theme: Theme) => void;
+  toggleTheme: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<Theme>(() => {
-    const saved = localStorage.getItem("admin_theme") as Theme | null;
-    return saved === "light" || saved === "dark" || saved === "system" ? saved : "system";
+    try {
+      const saved = localStorage.getItem("admin_theme") as Theme | null;
+      return saved === "light" || saved === "dark" || saved === "system" ? saved : "light";
+    } catch {
+      return "light";
+    }
   });
 
   const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">(() => {
     if (typeof window === "undefined") return "light";
-    const saved = localStorage.getItem("admin_theme");
-    if (saved === "light" || saved === "dark") return saved;
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    try {
+      const saved = localStorage.getItem("admin_theme");
+      if (saved === "light" || saved === "dark") return saved;
+      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    } catch {
+      return "light";
+    }
   });
 
   useEffect(() => {
     const root = document.documentElement;
+    const body = document.body;
 
     const applyTheme = () => {
       let isDark = false;
@@ -36,12 +46,23 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
       }
 
-      setResolvedTheme(isDark ? "dark" : "light");
+      const activeTheme = isDark ? "dark" : "light";
+      setResolvedTheme(activeTheme);
 
       if (isDark) {
         root.classList.add("dark");
+        root.setAttribute("data-theme", "dark");
+        if (body) {
+          body.classList.add("dark");
+          body.setAttribute("data-theme", "dark");
+        }
       } else {
         root.classList.remove("dark");
+        root.setAttribute("data-theme", "light");
+        if (body) {
+          body.classList.remove("dark");
+          body.setAttribute("data-theme", "light");
+        }
       }
     };
 
@@ -60,11 +81,18 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const setTheme = (newTheme: Theme) => {
     setThemeState(newTheme);
-    localStorage.setItem("admin_theme", newTheme);
+    try {
+      localStorage.setItem("admin_theme", newTheme);
+    } catch {}
+  };
+
+  const toggleTheme = () => {
+    const nextTheme: Theme = resolvedTheme === "dark" ? "light" : "dark";
+    setTheme(nextTheme);
   };
 
   return (
-    <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme }}>
+    <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   );
@@ -76,10 +104,16 @@ const fallbackThemeContext: ThemeContextType = {
   setTheme: (t: Theme) => {
     try {
       localStorage.setItem("admin_theme", t);
-      if (t === "dark") document.documentElement.classList.add("dark");
-      else if (t === "light") document.documentElement.classList.remove("dark");
+      if (t === "dark") {
+        document.documentElement.classList.add("dark");
+        document.documentElement.setAttribute("data-theme", "dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+        document.documentElement.setAttribute("data-theme", "light");
+      }
     } catch {}
   },
+  toggleTheme: () => {},
 };
 
 export const useTheme = (): ThemeContextType => {

@@ -37,7 +37,7 @@ function getFoodStatusConfig(status: string, riderName?: string) {
         icon: "🎉",
         iconContainerBg: "bg-emerald-50 border-emerald-200",
         animationClass: "animate-bounce",
-        stepIndex: 3,
+        stepIndex: 4,
       };
     case "out_for_delivery":
     case "picked_up":
@@ -49,18 +49,53 @@ function getFoodStatusConfig(status: string, riderName?: string) {
         icon: "🛵",
         iconContainerBg: "bg-[#F0EEFF] border-[#DDD6FE]",
         animationClass: "animate-float",
-        stepIndex: 2,
+        stepIndex: 3,
       };
     case "ready":
+    case "ready_for_pickup":
       return {
-        title: "Food Packed & Quality Checked 🥡",
+        title: "Order Ready for Pickup 🥡",
         desc: "Items sealed in hygienic tamper-proof bag and waiting for rider pickup at merchant store.",
         badge: "Packed & Ready",
-        badgeBg: "bg-amber-100 text-amber-800 border-amber-300",
+        badgeBg: "bg-purple-100 text-purple-800 border-purple-300",
         icon: "🥡",
-        iconContainerBg: "bg-amber-50 border-amber-200",
+        iconContainerBg: "bg-purple-50 border-purple-200",
         animationClass: "animate-pulse",
+        stepIndex: 2,
+      };
+    case "preparing":
+      return {
+        title: "Preparing your order 🍲",
+        desc: "Merchant accepted your order. Fresh ingredients and items are being packed under strict hygiene.",
+        badge: "Preparing",
+        badgeBg: "bg-amber-100 text-amber-800 border-amber-300",
+        icon: "🍲",
+        iconContainerBg: "bg-amber-50 border-amber-200",
+        animationClass: "animate-bounce",
         stepIndex: 1,
+      };
+    case "seller_accepted":
+    case "accepted":
+      return {
+        title: "Order Accepted 🛍️",
+        desc: "Shopkeeper has confirmed your order and started preparing items.",
+        badge: "Order Accepted",
+        badgeBg: "bg-blue-100 text-blue-800 border-blue-300",
+        icon: "🛍️",
+        iconContainerBg: "bg-blue-50 border-blue-200",
+        animationClass: "animate-bounce",
+        stepIndex: 1,
+      };
+    case "seller_rejected":
+      return {
+        title: "Order Rejected ❌",
+        desc: "The store was unable to fulfill your order. Any prepaid amount has been refunded to your MohallaMart Wallet.",
+        badge: "Order Rejected",
+        badgeBg: "bg-red-100 text-red-700 border-red-300",
+        icon: "❌",
+        iconContainerBg: "bg-red-50 border-red-200",
+        animationClass: "",
+        stepIndex: -1,
       };
     case "cancelled":
       return {
@@ -73,18 +108,19 @@ function getFoodStatusConfig(status: string, riderName?: string) {
         animationClass: "",
         stepIndex: -1,
       };
-    case "preparing":
-    case "accepted":
+    case "pending_seller_confirmation":
+    case "placed":
+    case "pending":
     default:
       return {
-        title: "Cooking & Preparing Fresh in Kitchen 🍲",
-        desc: "Merchant accepted your order. Fresh ingredients are being cooked and packed under strict hygiene.",
-        badge: "Live Kitchen Status",
+        title: "Waiting for seller confirmation ⏳",
+        desc: "Your order has reached the store. Waiting for shopkeeper confirmation...",
+        badge: "Pending Confirmation",
         badgeBg: "bg-amber-100 text-amber-800 border-amber-300",
-        icon: "🍲",
+        icon: "⏳",
         iconContainerBg: "bg-amber-50 border-amber-200",
-        animationClass: "animate-bounce",
-        stepIndex: 1,
+        animationClass: "animate-pulse",
+        stepIndex: 0,
       };
   }
 }
@@ -146,6 +182,31 @@ export default function OrderTrackingPage({
   useEffect(() => {
     setLoading(true);
     fetchTrackingDetails();
+
+    let es: EventSource | null = null;
+    try {
+      es = new EventSource("/api/events");
+      es.addEventListener("order_update", (e) => {
+        try {
+          const payload = JSON.parse(e.data);
+          if (
+            String(payload.orderId) === String(orderId) ||
+            String(payload.orderNumber) === String(orderId)
+          ) {
+            fetchTrackingDetails();
+          }
+        } catch {}
+      });
+    } catch {}
+
+    const interval = setInterval(() => {
+      fetchTrackingDetails();
+    }, 3000);
+
+    return () => {
+      if (es) es.close();
+      clearInterval(interval);
+    };
   }, [orderId]);
 
   // Leaflet Map Initialization

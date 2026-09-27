@@ -39,10 +39,10 @@ export const AuditLogsPage: React.FC = () => {
   }, [actionFilter, targetTypeFilter, page]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 sm:space-y-4">
       <div>
-        <h2 className="text-xl font-bold text-slate-900 tracking-tight">System Audit Log Trail</h2>
-        <p className="text-xs text-slate-500 mt-0.5">
+        <h2 className="admin-heading">System Audit Log Trail</h2>
+        <p className="admin-desc mt-0.5">
           Immutable forensic ledger recording every administrative decision, moderation action, and status mutation.
         </p>
       </div>
@@ -88,47 +88,78 @@ export const AuditLogsPage: React.FC = () => {
         ) : logs.length === 0 ? (
           <div className="p-12 text-center text-xs text-slate-400">No audit log records match your filter.</div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
-                  <th className="px-4 py-3">Timestamp</th>
-                  <th className="px-4 py-3">Actor</th>
-                  <th className="px-4 py-3">Action</th>
-                  <th className="px-4 py-3">Target Entity</th>
-                  <th className="px-4 py-3">Operational Reason</th>
-                  <th className="px-4 py-3">IP Address</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 bg-white">
-                {logs.map((log) => (
-                  <tr key={log.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="px-4 py-3 text-slate-500 font-mono text-[11px] whitespace-nowrap">
-                      {new Date(log.created_at).toLocaleString()}
-                    </td>
-                    <td className="px-4 py-3 font-bold text-slate-900">{log.admin_name}</td>
-                    <td className="px-4 py-3">
-                      <code className="px-2 py-0.5 rounded bg-slate-100 font-mono text-[11px] text-slate-800 font-semibold border border-slate-200">
-                        {log.action}
-                      </code>
-                    </td>
-                    <td className="px-4 py-3 text-slate-700">
-                      <span className="font-semibold text-slate-900">{log.target_type}</span>{" "}
-                      {log.target_id && <span className="font-mono text-slate-500">#{log.target_id}</span>}
-                    </td>
-                    <td className="px-4 py-3 text-slate-600 max-w-sm">
-                      {log.reason ? (
-                        <span className="italic">&ldquo;{log.reason}&rdquo;</span>
-                      ) : (
-                        <span className="text-slate-400">—</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 font-mono text-slate-400 text-[11px]">{log.ip_address || "127.0.0.1"}</td>
+          <>
+            {/* Mobile View */}
+            <div className="block md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+              {logs.map((log) => (
+                <div key={log.id} className="p-2 sm:p-2.5 space-y-1 hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="font-mono font-bold text-purple-700 dark:text-purple-300 text-[11px] truncate">
+                      {log.action}
+                    </span>
+                    <span className="text-[9px] text-slate-400 shrink-0">
+                      {new Date(log.created_at).toLocaleDateString("en-IN", { month: "short", day: "numeric" })}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 text-[9.5px] text-slate-500 dark:text-slate-400">
+                    <span className="font-semibold text-slate-700 dark:text-slate-300">{log.admin_name}</span>
+                    <span>·</span>
+                    <span className="font-mono uppercase">{log.target_type} #{log.target_id}</span>
+                  </div>
+
+                  {log.reason && (
+                    <p className="text-[10.5px] text-slate-600 dark:text-slate-300 line-clamp-2 italic">
+                      "{log.reason}"
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr className="bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[10.5px]">
+                    <th className="px-3.5 py-2.5">Timestamp</th>
+                    <th className="px-3.5 py-2.5">Actor</th>
+                    <th className="px-3.5 py-2.5">Action</th>
+                    <th className="px-3.5 py-2.5">Target Entity</th>
+                    <th className="px-3.5 py-2.5">Operational Reason</th>
+                    <th className="px-3.5 py-2.5">IP Address</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 bg-white dark:bg-[#131B2E]">
+                  {logs.map((log) => (
+                    <tr key={log.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                      <td className="px-3.5 py-2.5 text-slate-500 dark:text-slate-400 font-mono text-[10.5px] whitespace-nowrap">
+                        {new Date(log.created_at).toLocaleString()}
+                      </td>
+                      <td className="px-3.5 py-2.5 font-bold text-slate-900 dark:text-white">{log.admin_name}</td>
+                      <td className="px-3.5 py-2.5">
+                        <code className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-[10.5px] text-slate-800 dark:text-slate-200 font-semibold border border-slate-200 dark:border-slate-700">
+                          {log.action}
+                        </code>
+                      </td>
+                      <td className="px-3.5 py-2.5 text-slate-700 dark:text-slate-300">
+                        <span className="font-semibold text-slate-900 dark:text-white">{log.target_type}</span>{" "}
+                        {log.target_id && <span className="font-mono text-slate-500 dark:text-slate-400">#{log.target_id}</span>}
+                      </td>
+                      <td className="px-3.5 py-2.5 text-slate-600 dark:text-slate-300 max-w-sm">
+                        {log.reason ? (
+                          <span className="italic">&ldquo;{log.reason}&rdquo;</span>
+                        ) : (
+                          <span className="text-slate-400">—</span>
+                        )}
+                      </td>
+                      <td className="px-3.5 py-2.5 font-mono text-slate-400 text-[10.5px]">{log.ip_address || "127.0.0.1"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
     </div>

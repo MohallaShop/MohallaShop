@@ -7,7 +7,7 @@ import {
   apiUpdateAddress,
   apiDeleteAddress,
 } from "@/lib/api";
-import { getWalletData, addWalletFunds, type WalletData } from "@/lib/wallet";
+import { getWalletData, addWalletFunds, syncWalletWithServer, type WalletData } from "@/lib/wallet";
 import OrderDetailModal from "./OrderDetailModal";
 import { AddAddressModal } from "./AddAddressModal";
 import { AccountSkeleton } from "./PageSkeletons";
@@ -281,6 +281,9 @@ export default function AccountPages({
   useEffect(() => {
     const syncWallet = () => {
       setWalletData(getWalletData(user?.id));
+      syncWalletWithServer(user?.id).then((fresh) => {
+        if (fresh) setWalletData(fresh);
+      });
     };
     syncWallet();
     window.addEventListener("mohallamart:wallet_updated", syncWallet);

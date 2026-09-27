@@ -61,7 +61,7 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
   // 1. ADMIN AUTHENTICATION
   if (path === "/api/admin/auth/login" && method === "POST") {
     const body = await readBody(request);
-    const identifier = (body.email || body.username || "").trim();
+    const identifier = (body.identifier || body.email || body.username || "").trim();
     const password = body.password || "";
 
     if (!identifier || !password) {
@@ -454,6 +454,15 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
           updated_at = CURRENT_TIMESTAMP
       WHERE id = ?
     `).run(status, reason || null, shopId, sellerId);
+
+    // Sync shop active status with seller status
+    if (shopId) {
+      if (status === "approved") {
+        db.prepare("UPDATE shops SET is_open = 1 WHERE id = ?").run(shopId);
+      } else if (["suspended", "rejected", "inactive"].includes(status)) {
+        db.prepare("UPDATE shops SET is_open = 0 WHERE id = ?").run(shopId);
+      }
+    }
 
     // Audit log
     logAuditAction(
@@ -1009,7 +1018,7 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
   if (customerDetailMatch && method === "GET") {
     const customerId = parseInt(customerDetailMatch[1], 10);
     const customer = db.prepare(`
-      SELECT u.id, u.name, u.mobile, u.email, u.created_at,
+      SELECT u.id, u.name, u.mobile, u.email, u.wallet_balance, u.created_at,
              (SELECT COUNT(*) FROM orders o WHERE o.user_id = u.id) AS total_orders,
              COALESCE((SELECT SUM(o.total) FROM orders o WHERE o.user_id = u.id AND o.order_status != 'cancelled'), 0) AS total_spend,
              (SELECT MAX(o.created_at) FROM orders o WHERE o.user_id = u.id) AS last_order_date
@@ -1037,11 +1046,14 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
       ORDER BY p.id DESC
     `).all(customerId);
 
+    const walletTransactions = db.prepare("SELECT * FROM wallet_transactions WHERE user_id = ? ORDER BY id DESC").all(customerId);
+
     return send(response, 200, {
       customer,
       addresses,
       orders,
       transactions,
+      walletTransactions,
       last_order: orders.length > 0 ? orders[0] : null,
     });
   }

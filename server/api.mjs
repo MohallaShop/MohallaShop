@@ -21,7 +21,17 @@ function send(response, status, body) {
 async function readBody(request) {
   let raw = "";
   for await (const chunk of request) raw += chunk;
-  return raw ? JSON.parse(raw) : {};
+  if (!raw || !raw.trim()) return {};
+  try {
+    return JSON.parse(raw);
+  } catch {
+    try {
+      const cleaned = raw.replace(/\\"/g, '"');
+      return JSON.parse(cleaned);
+    } catch {
+      return {};
+    }
+  }
 }
 
 function generateOrderNumber() {
@@ -55,12 +65,134 @@ async function getNextTableId(table) {
   }
 }
 
+// Global Set for Server-Sent Events subscribers
+const sseClients = new Set();
+export function broadcastRealtimeEvent(event, data) {
+  const payload = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+  for (const client of sseClients) {
+    try {
+      client.write(payload);
+    } catch {
+      sseClients.delete(client);
+    }
+  }
+}
+
 const server = createServer(async (request, response) => {
   try {
     const url = new URL(request.url, `http://${request.headers.host || "localhost"}`);
 
     if (request.method === "OPTIONS") {
       return send(response, 204, {});
+    }
+
+    // ─── REALTIME EVENT STREAM (Server-Sent Events) ───────────────────────────
+    if (url.pathname === "/api/realtime/events" || url.pathname === "/api/events") {
+      response.writeHead(200, {
+        "Content-Type": "text/event-stream",
+        "Cache-Control": "no-cache",
+        "Connection": "keep-alive",
+        "Access-Control-Allow-Origin": "*",
+      });
+      response.write(`event: connected\ndata: ${JSON.stringify({ ok: true, timestamp: Date.now() })}\n\n`);
+      sseClients.add(response);
+      request.on("close", () => {
+        sseClients.delete(response);
+      });
+      return;
+    }
+
+    // ─── REALTIME POLLING FALLBACK ────────────────────────────────────────────
+    if (url.pathname === "/api/realtime/poll" && request.method === "GET") {
+      const shopName = url.searchParams.get("shopName") || "";
+      const userId = url.searchParams.get("userId") || "";
+      let orders = [];
+      if (shopName) {
+        orders = sqliteDb.prepare("SELECT id, order_number, order_status, total, updated_at FROM orders WHERE shop_name = ? ORDER BY id DESC LIMIT 10").all(shopName);
+      } else if (userId) {
+        orders = sqliteDb.prepare("SELECT id, order_number, order_status, total, updated_at FROM orders WHERE user_id = ? ORDER BY id DESC LIMIT 10").all(Number(userId));
+      } else {
+        orders = sqliteDb.prepare("SELECT id, order_number, order_status, total, updated_at FROM orders ORDER BY id DESC LIMIT 10").all();
+      }
+      return send(response, 200, { success: true, timestamp: Date.now(), orders });
+    }
+
+    // ─── WALLET ENDPOINTS ─────────────────────────────────────────────────────
+    if (url.pathname === "/api/wallet" && request.method === "GET") {
+      const userId = getRequestUserId(request, url);
+      const numericUserId = Number(userId) || 1;
+      const user = sqliteDb.prepare("SELECT id, name, wallet_balance FROM users WHERE id = ?").get(numericUserId) ||
+                   sqliteDb.prepare("SELECT id, name, wallet_balance FROM users LIMIT 1").get();
+      const transactions = sqliteDb.prepare("SELECT * FROM wallet_transactions WHERE user_id = ? ORDER BY id DESC LIMIT 50").all(user?.id || numericUserId);
+      return send(response, 200, {
+        success: true,
+        balance: user?.wallet_balance || 0,
+        transactions,
+      });
+    }
+
+    if (url.pathname === "/api/wallet/add" && request.method === "POST") {
+      const body = await readBody(request);
+      const userId = getRequestUserId(request, url, body);
+      const numericUserId = Number(userId) || 1;
+      const amount = Number(body.amount);
+
+      if (!amount || isNaN(amount) || amount <= 0 || amount > 50000) {
+        return send(response, 400, { success: false, error: "Please enter a valid amount between ₹1 and ₹50,000." });
+      }
+
+      sqliteDb.prepare("UPDATE users SET wallet_balance = COALESCE(wallet_balance, 0) + ? WHERE id = ?").run(amount, numericUserId);
+      sqliteDb.prepare(`
+        INSERT INTO wallet_transactions (user_id, amount, type, description)
+        VALUES (?, ?, 'credit', ?)
+      `).run(numericUserId, amount, body.description || "Wallet Top-up via UPI / Card");
+
+      const user = sqliteDb.prepare("SELECT id, wallet_balance FROM users WHERE id = ?").get(numericUserId);
+      const transactions = sqliteDb.prepare("SELECT * FROM wallet_transactions WHERE user_id = ? ORDER BY id DESC LIMIT 50").all(numericUserId);
+
+      return send(response, 200, {
+        success: true,
+        message: `₹${amount} successfully added to your MohallaMart Wallet!`,
+        balance: user?.wallet_balance || 0,
+        transactions,
+      });
+    }
+
+    if (url.pathname === "/api/wallet/pay" && request.method === "POST") {
+      const body = await readBody(request);
+      const userId = getRequestUserId(request, url, body);
+      const numericUserId = Number(userId) || 1;
+      const amount = Number(body.amount);
+
+      if (!amount || isNaN(amount) || amount <= 0) {
+        return send(response, 400, { success: false, error: "Invalid payment amount." });
+      }
+
+      const user = sqliteDb.prepare("SELECT id, wallet_balance FROM users WHERE id = ?").get(numericUserId);
+      const currentBalance = user?.wallet_balance || 0;
+
+      if (currentBalance < amount) {
+        return send(response, 400, {
+          success: false,
+          error: `Insufficient wallet balance. You have ₹${currentBalance}, but the order total is ₹${amount}.`,
+        });
+      }
+
+      sqliteDb.prepare("UPDATE users SET wallet_balance = wallet_balance - ? WHERE id = ?").run(amount, numericUserId);
+      sqliteDb.prepare(`
+        INSERT INTO wallet_transactions (user_id, amount, type, description, order_id)
+        VALUES (?, ?, 'debit', ?, ?)
+      `).run(numericUserId, amount, body.description || `Payment for order ${body.orderNumber || ""}`, body.orderId || null);
+
+      const updatedUser = sqliteDb.prepare("SELECT id, wallet_balance FROM users WHERE id = ?").get(numericUserId);
+      const transactions = sqliteDb.prepare("SELECT * FROM wallet_transactions WHERE user_id = ? ORDER BY id DESC LIMIT 50").all(numericUserId);
+
+      return send(response, 200, {
+        success: true,
+        message: `₹${amount} paid from MohallaMart Wallet.`,
+        balance: updatedUser?.wallet_balance || 0,
+        transactions,
+      });
     }
 
     // ─── ADMIN CONTROL CENTER ROUTES ──────────────────────────────────────────
@@ -752,21 +884,59 @@ const server = createServer(async (request, response) => {
     // 11. Seller Orders & Fulfillment
     if (url.pathname === "/api/seller/orders") {
       const shopId = Number(url.searchParams.get("shopId") || 1);
-      const shop = sqliteDb.prepare("SELECT name FROM shops WHERE id = ?").get(shopId);
-      const shopNamePrefix = shop?.name?.split(" ")[0] || "Ramesh";
+      const sellerId = Number(url.searchParams.get("sellerId") || 0);
+      const shop = sqliteDb.prepare("SELECT * FROM shops WHERE id = ?").get(shopId);
+      const shopNamePrefix = shop?.name?.split(" ")[0] || "Bhanu";
 
-      const orders = sqliteDb.prepare(`
-        SELECT * FROM orders WHERE shop_name LIKE ? ORDER BY id DESC LIMIT 50
-      `).all(`%${shopNamePrefix}%`);
+      let orders = [];
+      if (sellerId) {
+        orders = sqliteDb.prepare(`
+          SELECT * FROM orders 
+          WHERE seller_id = ? OR shop_id = ? OR shop_name LIKE ? 
+          ORDER BY id DESC LIMIT 50
+        `).all(sellerId, shopId, `%${shopNamePrefix}%`);
+      } else {
+        orders = sqliteDb.prepare(`
+          SELECT * FROM orders 
+          WHERE shop_id = ? OR shop_name LIKE ? 
+          ORDER BY id DESC LIMIT 50
+        `).all(shopId, `%${shopNamePrefix}%`);
+      }
+
+      // Enrich orders with items, parsed delivery address, customer name, phone, and timeline
+      for (const ord of orders) {
+        ord.items = sqliteDb.prepare("SELECT * FROM order_items WHERE order_id = ?").all(ord.id);
+        try {
+          ord.deliveryAddress = JSON.parse(ord.delivery_address_snapshot || "{}");
+        } catch {
+          ord.deliveryAddress = {};
+        }
+        ord.customer_name = ord.deliveryAddress?.name || `Customer #${ord.user_id}`;
+        ord.customer_phone = ord.deliveryAddress?.phone || "";
+        ord.tracking = sqliteDb.prepare("SELECT * FROM order_tracking WHERE order_id = ? ORDER BY id ASC").all(ord.id);
+      }
 
       return send(response, 200, { success: true, orders });
     }
 
-    // Update Order Status
-    if (request.method === "PUT" && url.pathname.startsWith("/api/seller/orders/")) {
+    // Update Order Status (Seller Accept, Reject, Preparing, Ready, Out for delivery, Delivered)
+    if ((request.method === "PUT" || request.method === "POST") && url.pathname.startsWith("/api/seller/orders/")) {
       const orderId = Number(url.pathname.replace("/api/seller/orders/", "").replace("/status", ""));
       const body = await readBody(request);
-      const { orderStatus, deliveryStatus, note } = body;
+      let orderStatus = body.orderStatus || body.status;
+      let deliveryStatus = body.deliveryStatus;
+      let note = body.note || body.reason;
+
+      // Normalize status strings to controlled lifecycle enum
+      if (orderStatus === "accepted") orderStatus = "seller_accepted";
+      if (orderStatus === "rejected") orderStatus = "seller_rejected";
+      if (orderStatus === "ready") orderStatus = "ready_for_pickup";
+      if (orderStatus === "completed") orderStatus = "delivered";
+
+      const order = sqliteDb.prepare("SELECT * FROM orders WHERE id = ?").get(orderId);
+      if (!order) {
+        return send(response, 404, { success: false, error: "Order not found" });
+      }
 
       if (orderStatus) {
         sqliteDb.prepare("UPDATE orders SET order_status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
@@ -777,23 +947,63 @@ const server = createServer(async (request, response) => {
           .run(deliveryStatus, orderId);
       }
 
-      // Add to tracking timeline
-      const order = sqliteDb.prepare("SELECT * FROM orders WHERE id = ?").get(orderId);
-      if (order) {
-        const title = orderStatus === "accepted" ? "Order Accepted by Shopkeeper"
-          : orderStatus === "preparing" ? "Items are being packed"
-          : orderStatus === "ready" ? "Order ready for pickup"
-          : orderStatus === "out_for_delivery" ? "Out for delivery with rider"
-          : orderStatus === "completed" ? "Order successfully delivered"
-          : `Order status: ${orderStatus}`;
-
-        sqliteDb.prepare(`
-          INSERT INTO order_tracking (order_id, order_number, status, title, description)
-          VALUES (?, ?, ?, ?, ?)
-        `).run(order.id, order.order_number, orderStatus || order.order_status, title, note || "");
+      // If Seller Rejected: Refund to Customer Wallet if prepaid (UPI / Wallet)
+      if (orderStatus === "seller_rejected" || orderStatus === "cancelled") {
+        const isPrepaid = order.payment_method === "wallet" || order.payment_method === "upi" || order.payment_status === "completed";
+        if (isPrepaid && order.user_id) {
+          const refundAmount = Number(order.total) || 0;
+          sqliteDb.prepare("UPDATE orders SET payment_status = 'refunded' WHERE id = ?").run(orderId);
+          sqliteDb.prepare("UPDATE payments SET status = 'refunded' WHERE order_id = ?").run(orderId);
+          sqliteDb.prepare("UPDATE users SET wallet_balance = COALESCE(wallet_balance, 0) + ? WHERE id = ?").run(refundAmount, order.user_id);
+          sqliteDb.prepare(`
+            INSERT INTO wallet_transactions (user_id, amount, type, description, order_id)
+            VALUES (?, ?, 'refund', ?, ?)
+          `).run(order.user_id, refundAmount, `Refund for rejected order #${order.order_number}`, orderId);
+        }
       }
 
-      return send(response, 200, { success: true, message: "Order status updated" });
+      // Add to tracking timeline
+      const title =
+        orderStatus === "seller_accepted" ? "Order Accepted"
+        : orderStatus === "seller_rejected" ? "Order Declined"
+        : orderStatus === "preparing" ? "Preparing Your Order"
+        : orderStatus === "ready_for_pickup" ? "Order Ready for Pickup"
+        : orderStatus === "out_for_delivery" ? "Out for Delivery"
+        : orderStatus === "delivered" ? "Delivered"
+        : `Order status: ${orderStatus}`;
+
+      const desc =
+        note ||
+        (orderStatus === "seller_accepted" ? "Shopkeeper confirmed the order and has begun fulfilling it."
+        : orderStatus === "seller_rejected" ? "Store temporarily unable to fulfill. Full refund returned to customer wallet."
+        : orderStatus === "preparing" ? "Items are being picked and safely packed."
+        : orderStatus === "ready_for_pickup" ? "Package ready at store for rider or self pickup."
+        : orderStatus === "out_for_delivery" ? "Delivery partner has picked up items and is on the way."
+        : orderStatus === "delivered" ? "Order successfully handed over."
+        : `Status updated to ${orderStatus}`);
+
+      sqliteDb.prepare(`
+        INSERT INTO order_tracking (order_id, order_number, status, title, description, actor_role)
+        VALUES (?, ?, ?, ?, ?, 'seller')
+      `).run(order.id, order.order_number, orderStatus || "updated", title || "Order Status Updated", desc || "");
+
+      // Realtime event broadcast
+      broadcastRealtimeEvent("order_update", {
+        orderId: order.id,
+        orderNumber: order.order_number,
+        status: orderStatus,
+        deliveryStatus: deliveryStatus || order.delivery_status,
+        title,
+        description: desc,
+        timestamp: Date.now(),
+      });
+
+      return send(response, 200, {
+        success: true,
+        message: `Order status updated to ${orderStatus}`,
+        status: orderStatus,
+        order: { id: order.id, order_status: orderStatus, delivery_status: deliveryStatus || order.delivery_status },
+      });
     }
 
     // 12. Store Settings
@@ -841,21 +1051,44 @@ const server = createServer(async (request, response) => {
 
     // ─── SHOPS ───────────────────────────────────────────────────────────────────
     if (request.method === "GET" && url.pathname === "/api/shops") {
+      const showAll = url.searchParams.get("all") === "true";
+      let remoteShops = [];
       try {
-        const { data, error } = await supabase.from("shops").select("*").order("rating", { ascending: false });
+        let query = supabase.from("shops").select("*").order("rating", { ascending: false });
+        if (!showAll) query = query.eq("is_open", 1);
+        const { data, error } = await query;
         if (!error && data && data.length > 0) {
-          return send(response, 200, { shops: data });
+          remoteShops = data;
         }
       } catch (err) {
         console.warn("Supabase shops fetch fallback to SQLite:", err.message);
       }
-      const shops = sqliteDb.prepare("SELECT * FROM shops ORDER BY rating DESC").all();
-      return send(response, 200, { shops });
+
+      // SQLite shops: Only show approved and active stores to customers
+      const localShops = showAll
+        ? sqliteDb.prepare("SELECT * FROM shops ORDER BY rating DESC").all()
+        : sqliteDb.prepare(`
+            SELECT DISTINCT s.* FROM shops s
+            LEFT JOIN sellers sel ON (s.seller_id = sel.id OR sel.shop_id = s.id)
+            WHERE s.is_open = 1 AND (sel.status IS NULL OR sel.status = 'approved')
+            ORDER BY s.rating DESC
+          `).all();
+
+      const shopMap = new Map();
+      for (const s of remoteShops) {
+        shopMap.set(s.id, s);
+      }
+      for (const s of localShops) {
+        shopMap.set(s.id, s);
+      }
+
+      return send(response, 200, { shops: Array.from(shopMap.values()) });
     }
 
     // ─── PRODUCTS ────────────────────────────────────────────────────────────────
     if (request.method === "GET" && url.pathname === "/api/products") {
       const shopId = url.searchParams.get("shopId");
+      const showAll = url.searchParams.get("all") === "true";
       let remoteProducts = [];
       try {
         let query = supabase.from("products").select("*").order("name");
@@ -868,11 +1101,32 @@ const server = createServer(async (request, response) => {
         console.warn("Supabase products fetch fallback to SQLite:", err.message);
       }
 
-      // SQLite products
-      const query = shopId
-        ? "SELECT * FROM products WHERE shop_id = ? ORDER BY name"
-        : "SELECT * FROM products ORDER BY name";
-      const localProducts = shopId ? sqliteDb.prepare(query).all(Number(shopId)) : sqliteDb.prepare(query).all();
+      // SQLite products: Only show active products from open, approved shops
+      let localProducts = [];
+      if (showAll) {
+        const q = shopId
+          ? "SELECT * FROM products WHERE shop_id = ? ORDER BY name"
+          : "SELECT * FROM products ORDER BY name";
+        localProducts = shopId ? sqliteDb.prepare(q).all(Number(shopId)) : sqliteDb.prepare(q).all();
+      } else {
+        if (shopId) {
+          localProducts = sqliteDb.prepare(`
+            SELECT p.* FROM products p
+            JOIN shops s ON p.shop_id = s.id
+            LEFT JOIN sellers sel ON (s.seller_id = sel.id OR sel.shop_id = s.id)
+            WHERE p.shop_id = ? AND s.is_open = 1 AND (sel.status IS NULL OR sel.status = 'approved')
+            ORDER BY p.name
+          `).all(Number(shopId));
+        } else {
+          localProducts = sqliteDb.prepare(`
+            SELECT p.* FROM products p
+            JOIN shops s ON p.shop_id = s.id
+            LEFT JOIN sellers sel ON (s.seller_id = sel.id OR sel.shop_id = s.id)
+            WHERE s.is_open = 1 AND (sel.status IS NULL OR sel.status = 'approved')
+            ORDER BY p.name
+          `).all();
+        }
+      }
 
       // Merge: remote first, then overwrite/append local
       const productMap = new Map();
@@ -1658,17 +1912,18 @@ const server = createServer(async (request, response) => {
       const rawMethod = String(body.paymentMethod || "cod").trim().toLowerCase();
       const isUpi = rawMethod === "upi" || rawMethod.includes("upi");
       const isCod = rawMethod === "cod" || rawMethod.includes("cod") || rawMethod.includes("cash");
+      const isWallet = rawMethod === "wallet" || rawMethod.includes("wallet");
 
-      if (!isCod && !isUpi) {
+      if (!isCod && !isUpi && !isWallet) {
         return send(response, 400, {
-          error: "Online card and netbanking methods are temporarily unavailable pending Razorpay gateway integration. Please place your order using Cash on Delivery (COD) or UPI QR.",
+          error: "Online card and netbanking methods are temporarily unavailable pending Razorpay gateway integration. Please place your order using Cash on Delivery (COD), UPI QR, or MohallaMart Wallet.",
           code: "PAYMENT_METHOD_UNAVAILABLE",
         });
       }
 
-      const paymentMethod = isUpi ? "upi" : "cod";
-      const paymentStatus = isUpi ? "completed" : "pending";
-      const orderStatus = "placed";
+      const paymentMethod = isWallet ? "wallet" : isUpi ? "upi" : "cod";
+      let paymentStatus = (isWallet || isUpi) ? "completed" : "pending";
+      const orderStatus = "pending_seller_confirmation";
       const deliveryStatus = "pending";
 
       const deliveryAddress = body.deliveryAddress || {
@@ -1686,134 +1941,7 @@ const server = createServer(async (request, response) => {
       const scheduledSlot = body.scheduledSlot || "";
       const estimatedDelivery = body.estimatedDelivery || (deliveryOption === "pickup" ? `Self Pickup from ${shopName}` : "10–15 mins");
 
-      // Save to Supabase (Primary Database)
-      try {
-        const nextOrderId = await getNextTableId("orders");
-        const orderInsertPayload = {
-          order_number: orderNumber,
-          user_id: isUuid(userId) ? userId : null,
-          legacy_user_id: !isUuid(userId) && Number(userId) ? Number(userId) : null,
-          shop_name: shopName,
-          shop_address: shopAddress,
-          shop_phone: shopPhone,
-          shop_image: shopImage,
-          items_total: itemsTotal,
-          delivery_fee: deliveryFee,
-          packaging_fee: packagingFee,
-          platform_fee: platformFee,
-          discount,
-          taxes,
-          total,
-          payment_method: paymentMethod,
-          payment_status: paymentStatus,
-          order_status: orderStatus,
-          delivery_status: deliveryStatus,
-          delivery_address_snapshot: deliveryAddress,
-          idempotency_key: idempotencyKey,
-          estimated_delivery: estimatedDelivery,
-          delivery_option: deliveryOption,
-          scheduled_slot: scheduledSlot,
-        };
-        if (nextOrderId) orderInsertPayload.id = nextOrderId;
-
-        const { data: orderData, error: orderErr } = await supabase.from("orders").insert(orderInsertPayload).select().single();
-
-        if (!orderErr && orderData) {
-          const orderId = orderData.id;
-
-          // Insert order items
-          let nextItemId = await getNextTableId("order_items");
-          const itemsToInsert = body.items.map((item) => {
-            const qty = Number(item.qty || item.quantity || 1);
-            const price = Number(item.price) || 0;
-            const itemObj = {
-              order_id: orderId,
-              order_number: orderNumber,
-              product_id: Number(item.productId || item.id) || null,
-              product_name: item.product_name || item.name || "Product",
-              price,
-              mrp: Number(item.mrp) || Math.round(price * 1.15),
-              quantity: qty,
-              total: price * qty,
-              shop_name: item.shop || shopName,
-              img: item.img || "",
-              emoji: item.emoji || "🛍️",
-            };
-            if (nextItemId) itemObj.id = nextItemId++;
-            return itemObj;
-          });
-          await supabase.from("order_items").insert(itemsToInsert);
-
-          // Insert payment record
-          const nextPayId = await getNextTableId("payments");
-          const payPayload = {
-            order_id: orderId,
-            order_number: orderNumber,
-            payment_method: paymentMethod,
-            amount: total,
-            status: paymentStatus,
-            transaction_id: paymentMethod === "cod" ? null : `TXN-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
-          };
-          if (nextPayId) payPayload.id = nextPayId;
-          await supabase.from("payments").insert(payPayload);
-
-          // Insert delivery record
-          const nextDelId = await getNextTableId("deliveries");
-          const delPayload = {
-            order_id: orderId,
-            order_number: orderNumber,
-            status: "pending",
-            shop_lat: 26.4952,
-            shop_lng: 77.9935,
-            customer_lat: 26.4990,
-            customer_lng: 77.9985,
-            estimated_time: "10–15 mins",
-          };
-          if (nextDelId) delPayload.id = nextDelId;
-          await supabase.from("deliveries").insert(delPayload);
-
-          // Insert tracking record
-          const nextTrackId = await getNextTableId("order_tracking");
-          const trackPayload = {
-            order_id: orderId,
-            order_number: orderNumber,
-            status: "placed",
-            title: "Order Placed",
-            description: "Your order has been placed and received by the store",
-          };
-          if (nextTrackId) trackPayload.id = nextTrackId;
-          await supabase.from("order_tracking").insert(trackPayload);
-
-          // CRITICAL: Remove purchased items from cart_items in database
-          let delCart = supabase.from("cart_items").delete();
-          if (isUuid(userId)) {
-            delCart = delCart.or(`user_id.eq.${userId},session_id.eq.${sessionId}`);
-          } else if (userId && !isNaN(Number(userId))) {
-            delCart = delCart.or(`legacy_user_id.eq.${Number(userId)},session_id.eq.${sessionId}`);
-          } else {
-            delCart = delCart.eq("session_id", sessionId);
-          }
-          await delCart;
-
-          // Also clean SQLite cart if session matches
-          sqliteDb.prepare("DELETE FROM cart_items WHERE session_id = ?").run(sessionId);
-
-          orderData.items = itemsToInsert;
-          orderData.deliveryAddress = deliveryAddress;
-
-          return send(response, 201, {
-            order: orderData,
-            orderId,
-            orderNumber,
-            status: "placed",
-            total,
-          });
-        }
-      } catch (sbErr) {
-        console.warn("Supabase order insert fallback to SQLite:", sbErr.message);
-      }
-
-      // SQLite Fallback
+      // SQLite Fallback / Primary Engine
       sqliteDb.exec("BEGIN TRANSACTION;");
       try {
         const addressId = Number(body.addressId || body.deliveryAddress?.id) ||
@@ -1822,18 +1950,45 @@ const server = createServer(async (request, response) => {
 
         const dbUserId = Number(userId) || (sqliteDb.prepare("SELECT id FROM users LIMIT 1").get()?.id || 1);
 
+        // Wallet Balance Verification & Server-Side Debit
+        if (isWallet) {
+          const userRecord = sqliteDb.prepare("SELECT id, wallet_balance FROM users WHERE id = ?").get(dbUserId);
+          const currentBal = Number(userRecord?.wallet_balance || 0);
+          if (currentBal < total) {
+            sqliteDb.exec("ROLLBACK;");
+            return send(response, 400, {
+              error: `Insufficient wallet balance. You have ₹${currentBal}, but your order total is ₹${total}. Please add funds to your wallet or choose another payment method.`,
+            });
+          }
+          sqliteDb.prepare("UPDATE users SET wallet_balance = wallet_balance - ? WHERE id = ?").run(total, dbUserId);
+          sqliteDb.prepare(`
+            INSERT INTO wallet_transactions (user_id, amount, type, description)
+            VALUES (?, ?, 'debit', ?)
+          `).run(dbUserId, total, `Payment for order #${orderNumber}`);
+        }
+
+        // Shop & Seller Linkage
+        const shopRow = sqliteDb.prepare("SELECT id, name, address, phone, image_url, seller_id FROM shops WHERE name = ? LIMIT 1").get(shopName)
+          || sqliteDb.prepare("SELECT id, name, address, phone, image_url, seller_id FROM shops LIMIT 1").get();
+        const sellerId = shopRow?.seller_id || (sqliteDb.prepare("SELECT id FROM sellers WHERE shop_id = ? LIMIT 1").get(shopRow?.id)?.id || 3);
+
+        const finalShopName = shopRow?.name || shopName;
+        const finalShopAddress = shopRow?.address || shopAddress;
+        const finalShopPhone = shopRow?.phone || shopPhone;
+        const finalShopImage = shopRow?.image_url || shopImage;
+
         const orderRes = sqliteDb.prepare(`
           INSERT INTO orders (
-            order_number, user_id, address_id, status, shop_name, shop_address, shop_phone, shop_image,
+            order_number, user_id, address_id, seller_id, shop_id, status, shop_name, shop_address, shop_phone, shop_image,
             items_total, delivery_fee, packaging_fee, platform_fee, discount, taxes,
             total, payment_method, payment_status, order_status, delivery_status,
-            delivery_address_snapshot, idempotency_key, estimated_delivery, delivery_option, scheduled_slot
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            delivery_address_snapshot, idempotency_key, estimated_delivery, delivery_option, scheduled_slot, wallet_amount
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `).run(
-          orderNumber, dbUserId, addressId, orderStatus, shopName, shopAddress, shopPhone, shopImage,
+          orderNumber, dbUserId, addressId, sellerId, shopRow?.id || 1, orderStatus, finalShopName, finalShopAddress, finalShopPhone, finalShopImage,
           itemsTotal, deliveryFee, packagingFee, platformFee, discount, taxes, total,
           paymentMethod, paymentStatus, orderStatus, deliveryStatus, JSON.stringify(deliveryAddress),
-          idempotencyKey, estimatedDelivery, deliveryOption, scheduledSlot
+          idempotencyKey, estimatedDelivery, deliveryOption, scheduledSlot, isWallet ? total : 0
         );
 
         const orderId = Number(orderRes.lastInsertRowid);
@@ -1850,7 +2005,19 @@ const server = createServer(async (request, response) => {
             const found = sqliteDb.prepare("SELECT id FROM products WHERE name = ? LIMIT 1").get(item.name || item.product_name);
             productId = found ? found.id : 1;
           }
-          insertItem.run(orderId, orderNumber, productId, item.name, price, Number(item.mrp) || Math.round(price * 1.15), qty, price * qty, item.shop || shopName, item.img || "", item.emoji || "🛍️");
+          insertItem.run(
+            orderId,
+            orderNumber,
+            productId,
+            item.name || item.product_name,
+            price,
+            Number(item.mrp) || Math.round(price * 1.15),
+            qty,
+            price * qty,
+            item.shop || finalShopName,
+            item.img || "",
+            item.emoji || "🛍️"
+          );
         }
 
         sqliteDb.prepare("INSERT INTO payments (order_id, order_number, payment_method, amount, status) VALUES (?, ?, ?, ?, ?)")
@@ -1859,18 +2026,39 @@ const server = createServer(async (request, response) => {
         sqliteDb.prepare("INSERT INTO deliveries (order_id, order_number, status) VALUES (?, ?, 'pending')")
           .run(orderId, orderNumber);
 
-        sqliteDb.prepare("INSERT INTO order_tracking (order_id, order_number, status, title, description) VALUES (?, ?, 'placed', 'Order Placed', 'Order placed successfully')")
-          .run(orderId, orderNumber);
+        sqliteDb.prepare(`
+          INSERT INTO order_tracking (order_id, order_number, status, title, description, actor_role)
+          VALUES (?, ?, 'pending_seller_confirmation', 'Order Placed', 'Waiting for seller confirmation', 'customer')
+        `).run(orderId, orderNumber);
 
-        sqliteDb.prepare("DELETE FROM cart_items WHERE session_id = ?").run(sessionId);
+        sqliteDb.prepare("DELETE FROM cart_items WHERE session_id = ? OR (user_id IS NOT NULL AND user_id = ?)").run(sessionId, dbUserId);
 
         sqliteDb.exec("COMMIT;");
+
+        // Broadcast Realtime SSE Event to Seller & Admin Dashboards
+        broadcastRealtimeEvent("new_order", {
+          orderId,
+          orderNumber,
+          sellerId,
+          shopId: shopRow?.id || 1,
+          shopName: finalShopName,
+          customerName: deliveryAddress.name || "Customer",
+          total,
+          status: "pending_seller_confirmation",
+          timestamp: Date.now(),
+        });
 
         const created = sqliteDb.prepare("SELECT * FROM orders WHERE id = ?").get(orderId);
         created.items = sqliteDb.prepare("SELECT * FROM order_items WHERE order_id = ?").all(orderId);
         created.deliveryAddress = deliveryAddress;
 
-        return send(response, 201, { order: created, orderId, orderNumber, status: "placed", total });
+        return send(response, 201, {
+          order: created,
+          orderId,
+          orderNumber,
+          status: "pending_seller_confirmation",
+          total,
+        });
       } catch (e) {
         sqliteDb.exec("ROLLBACK;");
         throw e;

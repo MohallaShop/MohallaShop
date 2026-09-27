@@ -175,23 +175,31 @@ export const OrdersPage: React.FC = () => {
   ];
 
   const mobileCardRender = (o: AdminOrder) => (
-    <div className="p-3.5 space-y-2">
-      <div className="flex items-start justify-between">
-        <div>
-          <div className="font-mono font-bold text-slate-900 text-xs">{o.order_number}</div>
-          <div className="text-[11px] text-slate-500 mt-0.5">{o.shop_name}</div>
+    <div className="p-2 sm:p-2.5 space-y-1.5 hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <div className="font-mono font-bold text-slate-900 dark:text-white text-[11.5px] leading-tight truncate">
+            {o.order_number}
+          </div>
+          <div className="text-[9px] text-slate-500 dark:text-slate-400 mt-0.5 truncate leading-tight">
+            {o.shop_name} · {o.customer_name || "Customer"}
+          </div>
         </div>
         <StatusBadge status={o.order_status} size="sm" />
       </div>
 
-      <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
-        <div>
-          Total: <strong className="text-slate-900">₹{o.total}</strong> ·{" "}
-          <span className="uppercase text-slate-500">{o.payment_method}</span>
+      <div className="flex items-center justify-between text-[10px] pt-1 border-t border-slate-100 dark:border-slate-800">
+        <div className="text-slate-600 dark:text-slate-300">
+          Total: <strong className="text-slate-900 dark:text-slate-100 font-bold">₹{o.total}</strong>
+          <span className="mx-1 text-slate-300 dark:text-slate-600">·</span>
+          <span className="uppercase text-[9px] text-slate-500 dark:text-slate-400 font-medium">{o.payment_method} ({o.payment_status})</span>
         </div>
         <button
-          onClick={() => openOrderDetail(o.id)}
-          className="text-xs font-semibold text-emerald-700 hover:text-emerald-800"
+          onClick={(e) => {
+            e.stopPropagation();
+            openOrderDetail(o.id);
+          }}
+          className="text-[9.5px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
         >
           Inspect →
         </button>
@@ -200,10 +208,10 @@ export const OrdersPage: React.FC = () => {
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 sm:space-y-4">
       <div>
-        <h2 className="text-xl font-bold text-slate-900 tracking-tight">Order Monitoring</h2>
-        <p className="text-xs text-slate-500 mt-0.5">
+        <h2 className="admin-heading">Order Monitoring</h2>
+        <p className="admin-desc mt-0.5">
           Central stream of marketplace orders, payment audits, status histories, and customer issues.
         </p>
       </div>

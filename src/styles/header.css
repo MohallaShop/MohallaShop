@@ -63,13 +63,6 @@
   transition: margin-top 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
 }
 
-@media (max-width: 639px) {
-  .header-scrolled .header-top-row {
-    margin-top: -3.125rem;
-    opacity: 0;
-    pointer-events: none;
-  }
-}
 
 @media (min-width: 640px) {
   .header-top-row {
@@ -720,6 +713,12 @@
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+}
+
+@media (min-width: 768px) {
+  .header-category-nav-bar {
+    display: none !important;
+  }
 }
 
 

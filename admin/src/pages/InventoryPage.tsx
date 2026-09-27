@@ -62,10 +62,10 @@ export const InventoryPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 sm:space-y-4">
       <div>
-        <h2 className="text-xl font-bold text-slate-900 tracking-tight">Central Inventory Monitor</h2>
-        <p className="text-xs text-slate-500 mt-0.5">
+        <h2 className="admin-heading">Central Inventory Monitor</h2>
+        <p className="admin-desc mt-0.5">
           Real-time stock levels, depletion warnings, and operational stock adjustments across all merchants.
         </p>
       </div>
@@ -116,57 +116,101 @@ export const InventoryPage: React.FC = () => {
         ) : inventory.length === 0 ? (
           <div className="p-12 text-center text-xs text-slate-400">No inventory records found.</div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
-                  <th className="px-4 py-3">Product Name</th>
-                  <th className="px-4 py-3">Merchant Store</th>
-                  <th className="px-4 py-3">Category</th>
-                  <th className="px-4 py-3">Price</th>
-                  <th className="px-4 py-3">Current Stock</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-right">Adjustment</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 bg-white">
-                {inventory.map((item) => (
-                  <tr key={item.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="px-4 py-3 font-bold text-slate-900">{item.name}</td>
-                    <td className="px-4 py-3 font-medium text-slate-700">{item.shop_name}</td>
-                    <td className="px-4 py-3 text-slate-500">{item.category}</td>
-                    <td className="px-4 py-3 font-semibold text-slate-900">₹{item.price}</td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={`font-bold px-2 py-0.5 rounded text-xs inline-block ${
-                          item.stock === 0
-                            ? "bg-rose-50 text-rose-700 border border-rose-200"
-                            : item.stock <= 10
-                            ? "bg-amber-50 text-amber-700 border border-amber-200"
-                            : "text-slate-900"
-                        }`}
-                      >
-                        {item.stock === 0 ? "Out of Stock" : `${item.stock} in stock`}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="text-[11px] font-medium capitalize text-slate-600">
-                        {item.status || "published"}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <button
-                        onClick={() => handleOpenAdjust(item)}
-                        className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded text-xs transition-colors cursor-pointer"
-                      >
-                        Adjust ±
-                      </button>
-                    </td>
+          <>
+            {/* Mobile View */}
+            <div className="block md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+              {inventory.map((item) => (
+                <div key={item.id} className="p-2 sm:p-2.5 space-y-1.5 hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="font-bold text-slate-900 dark:text-white text-[11.5px] leading-tight truncate">
+                        {item.name}
+                      </div>
+                      <div className="text-[9px] text-slate-500 dark:text-slate-400 truncate mt-0.5 leading-tight">
+                        {item.shop_name} · {item.category}
+                      </div>
+                    </div>
+                    <span
+                      className={`font-bold px-1.5 py-0.5 rounded text-[9px] shrink-0 ${
+                        item.stock === 0
+                          ? "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900/60"
+                          : item.stock <= 10
+                          ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900/60"
+                          : "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900/60"
+                      }`}
+                    >
+                      {item.stock === 0 ? "Out of Stock" : `${item.stock} in stock`}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between text-[10px] pt-1 border-t border-slate-100 dark:border-slate-800">
+                    <div className="text-slate-600 dark:text-slate-300">
+                      Price: <strong className="text-slate-900 dark:text-slate-100 font-bold">₹{item.price}</strong>
+                    </div>
+                    <button
+                      onClick={() => handleOpenAdjust(item)}
+                      className="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold rounded text-[9.5px] transition-colors cursor-pointer border border-slate-200 dark:border-slate-700"
+                    >
+                      Adjust ±
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr className="bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[10.5px]">
+                    <th className="px-3.5 py-2.5">Product Name</th>
+                    <th className="px-3.5 py-2.5">Merchant Store</th>
+                    <th className="px-3.5 py-2.5">Category</th>
+                    <th className="px-3.5 py-2.5">Price</th>
+                    <th className="px-3.5 py-2.5">Current Stock</th>
+                    <th className="px-3.5 py-2.5">Status</th>
+                    <th className="px-3.5 py-2.5 text-right">Adjustment</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 bg-white dark:bg-[#131B2E]">
+                  {inventory.map((item) => (
+                    <tr key={item.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                      <td className="px-3.5 py-2.5 font-bold text-slate-900 dark:text-white">{item.name}</td>
+                      <td className="px-3.5 py-2.5 font-medium text-slate-700 dark:text-slate-300">{item.shop_name}</td>
+                      <td className="px-3.5 py-2.5 text-slate-500 dark:text-slate-400">{item.category}</td>
+                      <td className="px-3.5 py-2.5 font-semibold text-slate-900 dark:text-slate-100">₹{item.price}</td>
+                      <td className="px-3.5 py-2.5">
+                        <span
+                          className={`font-bold px-2 py-0.5 rounded text-xs inline-block ${
+                            item.stock === 0
+                              ? "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900/60"
+                              : item.stock <= 10
+                              ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900/60"
+                              : "text-slate-900 dark:text-slate-100"
+                          }`}
+                        >
+                          {item.stock === 0 ? "Out of Stock" : `${item.stock} in stock`}
+                        </span>
+                      </td>
+                      <td className="px-3.5 py-2.5">
+                        <span className="text-[11px] font-medium capitalize text-slate-600 dark:text-slate-400">
+                          {item.status || "published"}
+                        </span>
+                      </td>
+                      <td className="px-3.5 py-2.5 text-right">
+                        <button
+                          onClick={() => handleOpenAdjust(item)}
+                          className="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold rounded text-xs transition-colors cursor-pointer border border-slate-200 dark:border-slate-700"
+                        >
+                          Adjust ±
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 
