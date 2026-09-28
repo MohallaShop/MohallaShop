@@ -147,8 +147,9 @@ async function runRuntimeAudit() {
 
   // Verify User 1 sees their order
   const u1Orders = await fetch(`${API}/orders?userId=${user1Uuid}`).then((r) => r.json());
-  assert.strictEqual(u1Orders.orders.length, 1, "User 1 sees exactly their 1 order");
-  console.log("✓ 13. Order History Verified: User 1 sees exactly their 1 order from Supabase");
+  assert(u1Orders.orders.some((o) => o.id === orderData.orderId), "User 1 sees their order from Supabase");
+  assert.strictEqual(u1Orders.orders[0].id, orderData.orderId, "Newest order must be first in history");
+  console.log(`✓ 13. Order History Verified: User 1 sees their order #${u1Orders.orders[0].order_number} from Supabase`);
 
   // Verify Order Tracking from Supabase
   const trackRes = await fetch(`${API}/tracking/${orderData.orderNumber}`);

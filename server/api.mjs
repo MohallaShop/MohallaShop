@@ -1745,7 +1745,33 @@ const server = createServer(async (request, response) => {
         return send(response, 200, { orders: [] });
       }
 
-      // 1. Check local SQLite first for immediate local consistency
+      // If UUID user (Supabase authenticated user): query Supabase directly for strict tenant isolation
+      if (isUuid(userId)) {
+        try {
+          const client = supabaseAdmin || supabase;
+          const { data: orders, error } = await client.from("orders").select(`
+            *,
+            items:order_items(*),
+            payment:payments(*),
+            delivery:deliveries(*)
+          `).eq("user_id", userId).order("id", { ascending: false });
+
+          if (!error && orders) {
+            const formatted = orders.map((o) => ({
+              ...o,
+              deliveryAddress: o.delivery_address_snapshot || {},
+              payment: Array.isArray(o.payment) ? o.payment[0] : o.payment,
+              delivery: Array.isArray(o.delivery) ? o.delivery[0] : o.delivery,
+            }));
+            return send(response, 200, { orders: formatted });
+          }
+        } catch (err) {
+          console.warn("Supabase orders GET error:", err?.message);
+        }
+        return send(response, 200, { orders: [] });
+      }
+
+      // Numeric / Legacy User: Check local SQLite first for immediate local consistency
       const sqliteOrders = sqliteDb.prepare("SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC").all(Number(userId) || 0);
       if (sqliteOrders && sqliteOrders.length > 0) {
         for (const order of sqliteOrders) {
@@ -1757,22 +1783,16 @@ const server = createServer(async (request, response) => {
         return send(response, 200, { orders: sqliteOrders });
       }
 
-      // 2. Supabase Fallback
+      // Supabase Fallback for legacy user
       try {
-        let query = supabase.from("orders").select(`
+        const client = supabaseAdmin || supabase;
+        const { data: orders, error } = await client.from("orders").select(`
           *,
           items:order_items(*),
           payment:payments(*),
           delivery:deliveries(*)
-        `).order("id", { ascending: false });
+        `).eq("legacy_user_id", Number(userId) || 0).order("id", { ascending: false });
 
-        if (isUuid(userId)) {
-          query = query.eq("user_id", userId);
-        } else {
-          query = query.eq("legacy_user_id", Number(userId) || 0);
-        }
-
-        const { data: orders, error } = await query;
         if (!error && orders) {
           const formatted = orders.map((o) => ({
             ...o,
@@ -1783,7 +1803,7 @@ const server = createServer(async (request, response) => {
           return send(response, 200, { orders: formatted });
         }
       } catch (err) {
-        console.warn("Supabase orders GET error:", err.message);
+        console.warn("Supabase orders GET error:", err?.message);
       }
 
       return send(response, 200, { orders: [] });
@@ -2056,21 +2076,28 @@ const server = createServer(async (request, response) => {
         const finalShopPhone = shopRow?.phone || shopPhone;
         const finalShopImage = shopRow?.image_url || shopImage;
 
-        const orderRes = sqliteDb.prepare(`
+        const maxSqlite = Number(sqliteDb.prepare("SELECT MAX(id) as maxId FROM orders").get()?.maxId) || 0;
+        let nextSb = 0;
+        try {
+          const client = supabaseAdmin || supabase;
+          const { data: latestSb } = await client.from("orders").select("id").order("id", { ascending: false }).limit(1).maybeSingle();
+          nextSb = (Number(latestSb?.id) || 0) + 1;
+        } catch {}
+        const orderId = Math.max(maxSqlite + 1, nextSb);
+
+        sqliteDb.prepare(`
           INSERT INTO orders (
-            order_number, user_id, address_id, seller_id, shop_id, status, shop_name, shop_address, shop_phone, shop_image,
+            id, order_number, user_id, address_id, seller_id, shop_id, status, shop_name, shop_address, shop_phone, shop_image,
             items_total, delivery_fee, packaging_fee, platform_fee, discount, taxes,
             total, payment_method, payment_status, order_status, delivery_status,
             delivery_address_snapshot, idempotency_key, estimated_delivery, delivery_option, scheduled_slot, wallet_amount
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `).run(
-          orderNumber, dbUserId, addressId, sellerId, shopRow?.id || 1, orderStatus, finalShopName, finalShopAddress, finalShopPhone, finalShopImage,
+          orderId, orderNumber, dbUserId, addressId, sellerId, shopRow?.id || 1, orderStatus, finalShopName, finalShopAddress, finalShopPhone, finalShopImage,
           itemsTotal, deliveryFee, packagingFee, platformFee, discount, taxes, total,
           paymentMethod, paymentStatus, orderStatus, deliveryStatus, JSON.stringify(deliveryAddress),
           idempotencyKey, estimatedDelivery, deliveryOption, scheduledSlot, isWallet ? total : 0
         );
-
-        const orderId = Number(orderRes.lastInsertRowid);
         const insertItem = sqliteDb.prepare(`
           INSERT INTO order_items (order_id, order_number, product_id, product_name, price, mrp, quantity, total, shop_name, img, emoji)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -2133,8 +2160,6 @@ const server = createServer(async (request, response) => {
             order_number: orderNumber,
             user_id: isUuid(userId) ? userId : null,
             legacy_user_id: !isUuid(userId) && Number(userId) ? Number(userId) : null,
-            seller_id: sellerId || null,
-            shop_id: shopRow?.id || 1,
             status: orderStatus,
             shop_name: finalShopName,
             shop_address: finalShopAddress,
@@ -2159,10 +2184,13 @@ const server = createServer(async (request, response) => {
           });
 
           if (!sbOrderErr) {
+            let nextItemId = (Number((await client.from("order_items").select("id").order("id", { ascending: false }).limit(1).maybeSingle())?.data?.id) || 0);
             const sbItems = body.items.map((item) => {
               const qty = Number(item.qty || item.quantity || 1);
               const price = Number(item.price) || 0;
+              nextItemId += 1;
               return {
+                id: nextItemId,
                 order_id: orderId,
                 order_number: orderNumber,
                 product_id: Number(item.productId || item.product_id) || 1,
@@ -2176,7 +2204,9 @@ const server = createServer(async (request, response) => {
             });
             await client.from("order_items").insert(sbItems);
 
+            const nextPayId = (Number((await client.from("payments").select("id").order("id", { ascending: false }).limit(1).maybeSingle())?.data?.id) || 0) + 1;
             await client.from("payments").insert({
+              id: nextPayId,
               order_id: orderId,
               order_number: orderNumber,
               payment_method: paymentMethod,
@@ -2184,20 +2214,29 @@ const server = createServer(async (request, response) => {
               status: paymentStatus,
             });
 
+            const nextDelivId = (Number((await client.from("deliveries").select("id").order("id", { ascending: false }).limit(1).maybeSingle())?.data?.id) || 0) + 1;
             await client.from("deliveries").insert({
+              id: nextDelivId,
               order_id: orderId,
               order_number: orderNumber,
               status: "pending",
+              shop_lat: 26.4952,
+              shop_lng: 77.9935,
+              customer_lat: 26.4990,
+              customer_lng: 77.9985,
             });
 
+            const nextTrackId = (Number((await client.from("order_tracking").select("id").order("id", { ascending: false }).limit(1).maybeSingle())?.data?.id) || 0) + 1;
             await client.from("order_tracking").insert({
+              id: nextTrackId,
               order_id: orderId,
               order_number: orderNumber,
               status: "pending_seller_confirmation",
               title: "Order Placed",
               description: "Waiting for seller confirmation",
-              actor_role: "customer",
             });
+          } else {
+            console.warn("Supabase order mirror error:", sbOrderErr.message);
           }
         } catch (sbSyncErr) {
           console.warn("Supabase order mirror sync warning:", sbSyncErr?.message);
