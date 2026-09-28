@@ -3041,6 +3041,42 @@ export default function App() {
       })
       .catch(() => {});
   }, [user]);
+
+  // Live Shops State: Initialized with verified SHOPS and synchronized with /api/shops backend
+  const [shops, setShops] = useState<Shop[]>(SHOPS);
+
+  useEffect(() => {
+    fetch("/api/shops")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.shops && Array.isArray(data.shops) && data.shops.length > 0) {
+          const apiShops: Shop[] = data.shops.map((s: any) => ({
+            id: s.id,
+            slug: s.slug || slugifyShop(s.name),
+            name: s.name,
+            tag: s.tag || s.category || "Grocery",
+            dist: s.distance || "0.4 km · Morena",
+            time: s.delivery_time || "15–25 min",
+            min: s.minimum_order || "₹99",
+            rating: String(s.rating || "4.9"),
+            img: s.image_url || "/images/1604719312566-8912e9227c6a.jpg",
+            address: s.address,
+            phone: s.phone,
+            sellerId: s.seller_id,
+          }));
+
+          const merged = [...apiShops];
+          for (const s of SHOPS) {
+            if (!merged.some((m) => m.name.toLowerCase() === s.name.toLowerCase() || m.id === s.id)) {
+              merged.push(s);
+            }
+          }
+          setShops(merged);
+        }
+      })
+      .catch((err) => console.warn("Failed to fetch live shops:", err));
+  }, []);
+
   const [policyModalOpen, setPolicyModalOpen] = useState(false);
   const [policyModalTab, setPolicyModalTab] = useState<PolicyTab>("terms");
   const [partnerPortalOpen, setPartnerPortalOpen] = useState(false);
@@ -3626,7 +3662,7 @@ export default function App() {
         setView("seller");
       } else if (path.startsWith("/shop/")) {
         const idOrSlug = window.location.pathname.replace(/^\/shop\//i, "");
-        const matched = findShopByIdOrSlug(idOrSlug, SHOPS);
+        const matched = findShopByIdOrSlug(idOrSlug, shops);
         if (matched) {
           setActiveShop(matched);
           setView("shop");
@@ -4422,7 +4458,7 @@ export default function App() {
                   query={searchQuery}
                   onQueryChange={setSearchQuery}
                   products={ALL_SEARCH_PRODUCTS}
-                  shops={SHOPS}
+                  shops={shops}
                   categories={CATEGORIES}
                   cartItems={cartItems}
                   onAddToCart={addToCart}
@@ -4458,7 +4494,7 @@ export default function App() {
                   )}
                   <HomeHeroCarousel
                     firstSlide={<HeroBanner />}
-                    shops={SHOPS}
+                    shops={shops}
                     onShopClick={goToShop}
                     onProductsClick={goProducts}
                     onSelectCategory={handleCategorySelect}
@@ -4508,7 +4544,7 @@ export default function App() {
 
                       {/* 1. Horizontal Shops Carousel for Selected Category */}
                       <HomeShopCards
-                        shops={SHOPS}
+                        shops={shops}
                         onShopSelect={goToShop}
                         onShopDetail={goToShop}
                         onViewAllShops={goAllShops}
@@ -4528,7 +4564,7 @@ export default function App() {
                         onRemove={removeFromCart}
                         onOpenProducts={goProducts}
                         onSelectShop={goToShop}
-                        shops={SHOPS}
+                        shops={shops}
                       />
 
                       {/* 3. Category Deals in Horizontal Carousel */}
@@ -4555,7 +4591,7 @@ export default function App() {
                         cartItems={cartItems}
                         onAdd={addToCart}
                         onRemove={removeFromCart}
-                        shops={SHOPS}
+                        shops={shops}
                         onShopDetail={goToShop}
                         onOpenComboOffers={goComboOffers}
                         onOpenProducts={goProducts}
@@ -4577,7 +4613,7 @@ export default function App() {
                       {/* All Homepage Master View */}
                       <div id="category-results">
                         <HomeShopCards
-                          shops={SHOPS}
+                          shops={shops}
                           onShopSelect={goToShop}
                           onShopDetail={goToShop}
                           onViewAllShops={goAllShops}
@@ -4592,7 +4628,7 @@ export default function App() {
                         selectedCategory={undefined}
                         onSelectCategory={handleCategorySelect}
                         onViewAll={goCategories}
-                        shops={SHOPS}
+                        shops={shops}
                         products={ALL_SEARCH_PRODUCTS}
                         deliveryAddress={deliveryAddress}
                       />
@@ -4615,7 +4651,7 @@ export default function App() {
                         cartItems={cartItems}
                         onAdd={addToCart}
                         onRemove={removeFromCart}
-                        shops={SHOPS}
+                        shops={shops}
                         onShopDetail={goToShop}
                         onOpenComboOffers={goComboOffers}
                         onOpenProducts={goProducts}
@@ -4669,7 +4705,7 @@ export default function App() {
               )}
               {view === "all-shops" && (
                 <AllShopsPage
-                  shops={SHOPS}
+                  shops={shops}
                   onSelectShop={goToShop}
                   onBack={goHome}
                   searchQuery={searchQuery}

@@ -72,6 +72,17 @@ export const SHOPS: Shop[] = [
     rating: "4.6",
     img: "/images/1606824722920-4c652a70f348.jpg",
   },
+  {
+    id: 6,
+    slug: "bhanu-kirana-daily-needs",
+    name: "Bhanu Kirana & Daily Needs",
+    tag: "Grocery",
+    dist: "0.4 km · Morena",
+    time: "15–25 min",
+    min: "₹99",
+    rating: "4.9",
+    img: "/images/1604719312566-8912e9227c6a.jpg",
+  },
 ];
 
 export function slugifyShop(name: string): string {
@@ -1045,6 +1056,18 @@ export const SHOP_PRODUCTS: ProductItem[] = [
   { name: "Phone Stand", qty: "1 pc", price: 299, emoji: "📱", off: "10% OFF", shop: "Gadget Hub", img: "/images/1586953208448-b95a79798f07.jpg" },
   { name: "Screen Protector", qty: "2 pcs", price: 199, emoji: "🛡️", off: "15% OFF", shop: "Gadget Hub", img: "/images/1601784551446-20c9e07cdbdb.jpg" },
   { name: "Power Bank 20000", qty: "1 pc", price: 1999, emoji: "🔋", off: "18% OFF", shop: "Gadget Hub", img: "/images/1609091839311-d5365f9ff1c5.jpg" },
+
+  // --- Bhanu Kirana & Daily Needs (Demo Products) ---
+  { name: "Aashirvaad Shudh Chakki Atta 5kg", qty: "5 kg", price: 245, emoji: "🌾", off: "11% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1604719312566-8912e9227c6a.jpg" },
+  { name: "Amul Taaza Homogenised Toned Milk 1L", qty: "1 L", price: 72, emoji: "🥛", off: "4% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1542838132-92c53300491e.jpg" },
+  { name: "Fortune Sunlite Refined Sunflower Oil 1L", qty: "1 L", price: 145, emoji: "🫙", off: "12% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1604719312566-8912e9227c6a.jpg" },
+  { name: "Tata Salt Vacuum Evaporated 1kg", qty: "1 kg", price: 28, emoji: "🧂", off: "7% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1604719312566-8912e9227c6a.jpg" },
+  { name: "Maggi 2-Minute Masala Noodles 4-Pack", qty: "280 g", price: 56, emoji: "🍜", off: "7% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1542838132-92c53300491e.jpg" },
+  { name: "Parle-G Gold Biscuits 1kg", qty: "1 kg", price: 115, emoji: "🍪", off: "12% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1542838132-92c53300491e.jpg" },
+  { name: "Surf Excel Easy Wash Detergent Powder 1kg", qty: "1 kg", price: 135, emoji: "🧺", off: "10% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1604719312566-8912e9227c6a.jpg" },
+  { name: "Dettol Original Bathing Soap Bar (3x125g)", qty: "375 g", price: 148, emoji: "🧼", off: "10% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1542838132-92c53300491e.jpg" },
+  { name: "Taj Mahal Tea 500g", qty: "500 g", price: 310, emoji: "☕", off: "11% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1604719312566-8912e9227c6a.jpg" },
+  { name: "MDH Garam Masala 100g", qty: "100 g", price: 92, emoji: "🌶️", off: "10% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1604719312566-8912e9227c6a.jpg" },
 ];
 
 export const ALL_SEARCH_PRODUCTS: ProductItem[] = [

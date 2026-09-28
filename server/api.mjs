@@ -941,10 +941,18 @@ const server = createServer(async (request, response) => {
       if (orderStatus) {
         sqliteDb.prepare("UPDATE orders SET order_status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
           .run(orderStatus, orderId);
+        try {
+          await supabase.from("orders").update({ order_status: orderStatus, updated_at: new Date().toISOString() })
+            .or(`id.eq.${orderId},order_number.eq.${order.order_number}`);
+        } catch (err) {}
       }
       if (deliveryStatus) {
         sqliteDb.prepare("UPDATE orders SET delivery_status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
           .run(deliveryStatus, orderId);
+        try {
+          await supabase.from("orders").update({ delivery_status: deliveryStatus, updated_at: new Date().toISOString() })
+            .or(`id.eq.${orderId},order_number.eq.${order.order_number}`);
+        } catch (err) {}
       }
 
       // If Seller Rejected: Refund to Customer Wallet if prepaid (UPI / Wallet)
@@ -986,6 +994,16 @@ const server = createServer(async (request, response) => {
         INSERT INTO order_tracking (order_id, order_number, status, title, description, actor_role)
         VALUES (?, ?, ?, ?, ?, 'seller')
       `).run(order.id, order.order_number, orderStatus || "updated", title || "Order Status Updated", desc || "");
+      try {
+        await supabase.from("order_tracking").insert({
+          order_id: order.id,
+          order_number: order.order_number,
+          status: orderStatus || "updated",
+          title: title || "Order Status Updated",
+          description: desc || "",
+          actor_role: "seller"
+        });
+      } catch (err) {}
 
       // Realtime event broadcast
       broadcastRealtimeEvent("order_update", {
@@ -2069,6 +2087,53 @@ const server = createServer(async (request, response) => {
     if (request.method === "GET" && url.pathname.startsWith("/api/tracking/")) {
       const idOrNumber = url.pathname.replace("/api/tracking/", "");
 
+      // 1. Check local SQLite DB first (instant real-time status)
+      const sqliteOrder = isNaN(Number(idOrNumber))
+        ? sqliteDb.prepare("SELECT * FROM orders WHERE order_number = ?").get(idOrNumber)
+        : sqliteDb.prepare("SELECT * FROM orders WHERE id = ?").get(Number(idOrNumber));
+
+      if (sqliteOrder) {
+        const delivery = sqliteDb.prepare("SELECT * FROM deliveries WHERE order_id = ?").get(sqliteOrder.id);
+        const tracking = sqliteDb.prepare("SELECT * FROM order_tracking WHERE order_id = ? OR order_number = ? ORDER BY id ASC").all(sqliteOrder.id, sqliteOrder.order_number);
+
+        let parsedCustAddr = {};
+        try {
+          parsedCustAddr = typeof sqliteOrder.delivery_address_snapshot === "string"
+            ? JSON.parse(sqliteOrder.delivery_address_snapshot || "{}")
+            : (sqliteOrder.delivery_address_snapshot || {});
+        } catch {}
+
+        return send(response, 200, {
+          orderId: sqliteOrder.id,
+          orderNumber: sqliteOrder.order_number,
+          status: sqliteOrder.order_status,
+          deliveryStatus: sqliteOrder.delivery_status,
+          shop: {
+            name: sqliteOrder.shop_name,
+            address: sqliteOrder.shop_address,
+            phone: sqliteOrder.shop_phone,
+            lat: delivery?.shop_lat || 26.4952,
+            lng: delivery?.shop_lng || 77.9935,
+          },
+          customer: {
+            address: parsedCustAddr,
+            lat: delivery?.customer_lat || 26.4990,
+            lng: delivery?.customer_lng || 77.9985,
+          },
+          rider: delivery?.rider_name ? {
+            name: delivery.rider_name,
+            phone: delivery.rider_phone,
+            vehicle: delivery.rider_vehicle,
+            vehicleNo: delivery.rider_vehicle_no,
+            lat: delivery.rider_lat,
+            lng: delivery.rider_lng,
+          } : null,
+          estimatedDelivery: sqliteOrder.estimated_delivery || "10–15 mins",
+          timeline: tracking || [],
+        });
+      }
+
+      // 2. Supabase Fallback
       try {
         let query = supabase.from("orders").select(`
           *,
@@ -2112,44 +2177,7 @@ const server = createServer(async (request, response) => {
         }
       } catch {}
 
-      // SQLite fallback
-      const order = isNaN(Number(idOrNumber))
-        ? sqliteDb.prepare("SELECT * FROM orders WHERE order_number = ?").get(idOrNumber)
-        : sqliteDb.prepare("SELECT * FROM orders WHERE id = ?").get(Number(idOrNumber));
-
-      if (!order) return send(response, 404, { error: "Order not found" });
-
-      const delivery = sqliteDb.prepare("SELECT * FROM deliveries WHERE order_id = ?").get(order.id);
-      const tracking = sqliteDb.prepare("SELECT * FROM order_tracking WHERE order_id = ? ORDER BY id ASC").all(order.id);
-
-      return send(response, 200, {
-        orderId: order.id,
-        orderNumber: order.order_number,
-        status: order.order_status,
-        deliveryStatus: order.delivery_status,
-        shop: {
-          name: order.shop_name,
-          address: order.shop_address,
-          phone: order.shop_phone,
-          lat: delivery?.shop_lat || 26.4952,
-          lng: delivery?.shop_lng || 77.9935,
-        },
-        customer: {
-          address: JSON.parse(order.delivery_address_snapshot || "{}"),
-          lat: delivery?.customer_lat || 26.4990,
-          lng: delivery?.customer_lng || 77.9985,
-        },
-        rider: delivery?.rider_name ? {
-          name: delivery.rider_name,
-          phone: delivery.rider_phone,
-          vehicle: delivery.rider_vehicle,
-          vehicleNo: delivery.rider_vehicle_no,
-          lat: delivery.rider_lat,
-          lng: delivery.rider_lng,
-        } : null,
-        estimatedDelivery: order.estimated_delivery || "10–15 mins",
-        timeline: tracking,
-      });
+      return send(response, 404, { error: "Order not found" });
     }
 
     send(response, 404, { error: "Route not found" });

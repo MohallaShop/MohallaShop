@@ -29,6 +29,118 @@ export type ShopProduct = {
 // RICH, COMPREHENSIVE PRODUCT CATALOG FOR EACH SHOP (30+ products per shop)
 // ============================================================================
 const CATALOG_BY_SHOP: Record<string, ShopProduct[]> = {
+  "Bhanu Kirana & Daily Needs": [
+    {
+      name: "Aashirvaad Shudh Chakki Atta 5kg",
+      qty: "5 kg",
+      price: 245,
+      old: "₹275",
+      off: "11% OFF",
+      emoji: "🌾",
+      img: "/images/1604719312566-8912e9227c6a.jpg",
+      category: "Atta, Rice & Dal",
+      isBestseller: true,
+    },
+    {
+      name: "Amul Taaza Homogenised Toned Milk 1L",
+      qty: "1 L",
+      price: 72,
+      old: "₹75",
+      off: "4% OFF",
+      emoji: "🥛",
+      img: "/images/1542838132-92c53300491e.jpg",
+      category: "Dairy & Eggs",
+      isBestseller: true,
+    },
+    {
+      name: "Fortune Sunlite Refined Sunflower Oil 1L",
+      qty: "1 L",
+      price: 145,
+      old: "₹165",
+      off: "12% OFF",
+      emoji: "🫙",
+      img: "/images/1604719312566-8912e9227c6a.jpg",
+      category: "Atta, Rice & Dal",
+      isBestseller: true,
+    },
+    {
+      name: "Tata Salt Vacuum Evaporated 1kg",
+      qty: "1 kg",
+      price: 28,
+      old: "₹30",
+      off: "7% OFF",
+      emoji: "🧂",
+      img: "/images/1604719312566-8912e9227c6a.jpg",
+      category: "Daily Essentials",
+      isBestseller: true,
+    },
+    {
+      name: "Maggi 2-Minute Masala Noodles 4-Pack",
+      qty: "280 g (4x70g)",
+      price: 56,
+      old: "₹60",
+      off: "7% OFF",
+      emoji: "🍜",
+      img: "/images/1542838132-92c53300491e.jpg",
+      category: "Snacks",
+      isBestseller: true,
+    },
+    {
+      name: "Parle-G Gold Biscuits 1kg",
+      qty: "1 kg",
+      price: 115,
+      old: "₹130",
+      off: "12% OFF",
+      emoji: "🍪",
+      img: "/images/1542838132-92c53300491e.jpg",
+      category: "Snacks",
+      isBestseller: true,
+    },
+    {
+      name: "Surf Excel Easy Wash Detergent Powder 1kg",
+      qty: "1 kg",
+      price: 135,
+      old: "₹150",
+      off: "10% OFF",
+      emoji: "🧺",
+      img: "/images/1604719312566-8912e9227c6a.jpg",
+      category: "Daily Essentials",
+      isBestseller: true,
+    },
+    {
+      name: "Dettol Original Bathing Soap Bar (3x125g)",
+      qty: "3 x 125g",
+      price: 148,
+      old: "₹165",
+      off: "10% OFF",
+      emoji: "🧼",
+      img: "/images/1542838132-92c53300491e.jpg",
+      category: "Daily Essentials",
+      isBestseller: true,
+    },
+    {
+      name: "Taj Mahal Tea 500g",
+      qty: "500 g",
+      price: 310,
+      old: "₹350",
+      off: "11% OFF",
+      emoji: "☕",
+      img: "/images/1604719312566-8912e9227c6a.jpg",
+      category: "Beverages",
+      isBestseller: true,
+    },
+    {
+      name: "MDH Garam Masala 100g",
+      qty: "100 g",
+      price: 92,
+      old: "₹102",
+      off: "10% OFF",
+      emoji: "🌶️",
+      img: "/images/1604719312566-8912e9227c6a.jpg",
+      category: "Atta, Rice & Dal",
+      isBestseller: true,
+    },
+  ],
   "Fresh Bazaar": [
     // Top Deals & Bestsellers (4 items matching user screenshot 1:1)
     {
@@ -1299,6 +1411,32 @@ export default function ShopPage({
   const [sortBy, setSortBy] = useState<"default" | "price-asc" | "price-desc" | "discount">("default");
   const [searchQuery, setSearchQuery] = useState("");
   const [favorites, setFavorites] = useState<string[]>([]);
+  const [remoteProducts, setRemoteProducts] = useState<ShopProduct[]>([]);
+
+  useEffect(() => {
+    if (!shop?.id && !shop?.name) return;
+    const sid = shop.id || 6;
+    fetch(`/api/products?shopId=${sid}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.products && Array.isArray(data.products) && data.products.length > 0) {
+          const mapped: ShopProduct[] = data.products.map((p: any) => ({
+            name: p.name,
+            qty: p.unit || "1 pack",
+            price: Number(p.price) || 0,
+            old: p.mrp ? `₹${p.mrp}` : (p.old_price ? `₹${p.old_price}` : undefined),
+            off: p.mrp && p.price ? `${Math.round(((p.mrp - p.price) / p.mrp) * 100)}% OFF` : undefined,
+            emoji: "🛍️",
+            img: p.image_url || "/images/1604719312566-8912e9227c6a.jpg",
+            category: p.category || "General",
+            isBestseller: true,
+          }));
+          setRemoteProducts(mapped);
+        }
+      })
+      .catch(() => {});
+  }, [shop?.id, shop?.name]);
+
   const toggleFav = (name: string, e: React.MouseEvent) => {
     e.stopPropagation();
     setFavorites((prev) =>
@@ -1311,6 +1449,9 @@ export default function ShopPage({
 
   // Retrieve products catalog for this shop
   const products: ShopProduct[] = useMemo(() => {
+    if (remoteProducts.length > 0) {
+      return remoteProducts;
+    }
     if (!shop?.name) return [];
     const key = Object.keys(CATALOG_BY_SHOP).find(
       (k) =>
