@@ -11,6 +11,7 @@ html {
   scroll-behavior: smooth;
   width: 100%;
   max-width: 100%;
+  overflow-x: hidden;
 }
 
 body {
@@ -68,12 +69,14 @@ button, input, optgroup, select, textarea {
   background: var(--primary);
 }
 
-.shop-scroll-row {
+.shop-scroll-row,
+.no-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
 
-.shop-scroll-row::-webkit-scrollbar {
+.shop-scroll-row::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
   display: none;
 }
 

@@ -1883,7 +1883,7 @@ function LoginPage({
         minHeight: "100dvh",
         height: viewportHeight ? `${viewportHeight}px` : "100dvh",
       }}
-      className="w-full relative flex flex-col bg-gradient-to-br from-[#FAF9FF] via-[#F4F1FD] to-[#EDE9FE] overflow-y-auto overflow-x-hidden selection:bg-[#5B21F5]/20"
+      className="w-full max-w-full relative flex flex-col bg-[#FAF9FF] bg-gradient-to-br from-[#FAF9FF] via-[#F4F1FD] to-[#EDE9FE] overflow-y-auto overflow-x-hidden selection:bg-[#5B21F5]/20 no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
     >
       {/* Subtle decorative curved shapes in the top-right area */}
       <div className="absolute top-0 right-0 w-56 h-56 sm:w-72 sm:h-72 pointer-events-none overflow-hidden z-0">
@@ -1953,15 +1953,18 @@ function LoginPage({
                 </div>
               </div>
 
-              {/* Login Heading (Left-aligned, 2 lines, bold) */}
+              {/* Login Heading (Centered for balanced mobile layout) */}
               <div
-                className={`w-full text-left transition-all duration-200 pl-1 sm:pl-1.5 ${
+                className={`w-full text-center transition-all duration-200 ${
                   isKeyboardOpen ? "mb-2.5" : "mb-5 sm:mb-6"
                 }`}
               >
-                <h1 className="font-display font-extrabold text-[24px] sm:text-[28px] text-[#111827] leading-[1.25] tracking-tight">
-                  Enter your<br />mobile number / Email ID
+                <h1 className="font-display font-extrabold text-[22px] sm:text-[26px] text-[#111827] leading-snug tracking-tight">
+                  Enter your mobile number or Email ID
                 </h1>
+                <p className="text-[12px] sm:text-[13px] text-[#6B5E87] mt-1.5 font-medium">
+                  We'll send a 6-digit verification code to log you in
+                </p>
               </div>
 
               {/* Single Login Input: [ 👤 | Mobile number / Email ID ] */}
@@ -2425,7 +2428,7 @@ function RegisterPage({
         minHeight: "100dvh",
         height: viewportHeight ? `${viewportHeight}px` : "100dvh",
       }}
-      className="w-full relative flex flex-col bg-gradient-to-br from-[#FAF9FF] via-[#F4F1FD] to-[#EDE9FE] overflow-y-auto overflow-x-hidden selection:bg-[#5B21F5]/20"
+      className="w-full max-w-full relative flex flex-col bg-[#FAF9FF] bg-gradient-to-br from-[#FAF9FF] via-[#F4F1FD] to-[#EDE9FE] overflow-y-auto overflow-x-hidden selection:bg-[#5B21F5]/20 no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
     >
       {/* Subtle decorative curved shapes in the top-right area */}
       <div className="absolute top-0 right-0 w-56 h-56 sm:w-72 sm:h-72 pointer-events-none overflow-hidden z-0">
