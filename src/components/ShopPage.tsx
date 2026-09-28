@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
 import type { CartItem, Shop } from "@/types";
 import { ALL_SEARCH_PRODUCTS } from "@/data/mockData";
 import { getProductTheme } from "@/lib/productThemes";

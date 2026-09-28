@@ -83,6 +83,8 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
 
   const debounceTimerRef = useRef<any>(null);
 
+  type SellerApplicationData = Record<string, any>;
+
   // Pure validation function for each step
   const validateStep = (
     stepNumber: number,
@@ -374,7 +376,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
       if (res.success && res.seller) {
         onSuccess(res.seller);
       } else {
-        setErrorMessage(res.message || "Submission failed. Please try again.");
+        setErrorMessage((res as any).message || "Submission failed. Please try again.");
       }
     } catch (err: any) {
       setErrorMessage(err.message || "Failed to submit application.");
@@ -850,14 +852,17 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
             {currentStep === 3 && (
               <div className="space-y-5">
                 <LocationPickerStep
-                  initialLat={formData.lat}
-                  initialLng={formData.lng}
-                  onLocationSelect={(lat, lng, addr) => {
-                    handleFieldChange("lat", lat);
-                    handleFieldChange("lng", lng);
-                    if (addr && !formData.address) {
-                      handleFieldChange("address", addr);
-                    }
+                  lat={Number(formData.lat) || 26.4952}
+                  lng={Number(formData.lng) || 77.9935}
+                  address={formData.address || ""}
+                  city={formData.city || "Morena"}
+                  pincode={formData.pincode || "476001"}
+                  onLocationChange={(newLat: number, newLng: number) => {
+                    handleFieldChange("lat", newLat);
+                    handleFieldChange("lng", newLng);
+                  }}
+                  onAddressChange={(field: string, val: string) => {
+                    handleFieldChange(field, val);
                   }}
                 />
 

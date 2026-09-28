@@ -101,6 +101,7 @@ export type Shop = {
   minimum_order?: string;
   rating: string | number;
   img?: string;
+  image?: string;
   image_url?: string;
   profileImage?: string;
   shopImage?: string;
@@ -127,8 +128,10 @@ export type ProductItem = {
   shop: string;
   img: string;
   mrp?: number;
+  old?: string;
   old_price?: number;
   stock?: number;
+  category?: string;
 };
 
 export type CategoryItem = {
@@ -200,6 +203,9 @@ export type OrderRecord = {
   estimated_delivery?: string;
   created_at: string;
   updated_at?: string;
+  status?: string;
+  customer_name?: string;
+  customer_phone?: string;
   items?: OrderItemRecord[];
   payment?: {
     payment_method: string;

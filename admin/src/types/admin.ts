@@ -179,6 +179,8 @@ export interface AdminOrder {
   created_at: string;
   updated_at?: string;
   items_count?: number;
+  customer_name?: string;
+  customer_phone?: string;
 }
 
 export interface AdminOrderItem {

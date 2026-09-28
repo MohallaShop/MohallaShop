@@ -6,6 +6,7 @@ type Props = {
   onSelectShop: (shop: Shop) => void;
   onBack: () => void;
   searchQuery?: string;
+  onResetSearch?: () => void;
 };
 
 const CATEGORY_TABS = [
@@ -22,6 +23,7 @@ export default function AllShopsPage({
   onSelectShop,
   onBack,
   searchQuery = "",
+  onResetSearch,
 }: Props) {
   const [activeCategory, setActiveCategory] = useState("✨ All");
 
@@ -181,7 +183,7 @@ export default function AllShopsPage({
           <button
             type="button"
             onClick={() => {
-              setSearchQuery("");
+              if (onResetSearch) onResetSearch();
               setActiveCategory("✨ All");
             }}
             className="px-4 py-2 bg-[#5B21F5] text-white text-xs font-bold rounded-xl"

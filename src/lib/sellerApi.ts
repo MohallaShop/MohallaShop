@@ -492,9 +492,11 @@ export async function fetchSellerDashboard(sellerId: number, shopId?: number): P
     metrics: {
       todaySales: 0,
       todaySalesGrowth: "No sales yet today",
+      totalOrders: 0,
       pendingOrders: 0,
       pendingSubtitle: "No pending orders",
       todayOrders: 0,
+      availablePayout: 0,
       activeCredit: 0,
       activeCreditSubtitle: "No active credit given",
       lowStockAlerts: 0,

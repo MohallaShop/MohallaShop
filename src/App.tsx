@@ -3008,7 +3008,7 @@ export default function App() {
   const [authInitializing, setAuthInitializing] = useState<boolean>(
     () => hasPotentialAuthSession(),
   );
-  const currentUserIdRef = useRef<string | null>(user?.id || null);
+  const currentUserIdRef = useRef<string | number | null>(user?.id || null);
 
   useEffect(() => {
     currentUserIdRef.current = user?.id || null;
@@ -3662,7 +3662,7 @@ export default function App() {
         setView("seller");
       } else if (path.startsWith("/shop/")) {
         const idOrSlug = window.location.pathname.replace(/^\/shop\//i, "");
-        const matched = findShopByIdOrSlug(idOrSlug, shops);
+        const matched = findShopByIdOrSlug(idOrSlug, SHOPS) || findShopByIdOrSlug(idOrSlug, shops);
         if (matched) {
           setActiveShop(matched);
           setView("shop");
@@ -4079,8 +4079,7 @@ export default function App() {
               }
             } catch { }
           }
-        })
-        .catch(() => {});
+        }, () => {});
     };
 
     // 1. Immediately restore active Supabase session
@@ -4672,10 +4671,10 @@ export default function App() {
               {view === "combo-offers" && (
                 <ComboOffersPage
                   cartItems={cartItems}
-                  onAddToCart={addToCart}
-                  onRemoveFromCart={removeFromCart}
+                  onAdd={addToCart}
+                  onRemove={removeFromCart}
                   onBack={goHome}
-                  onOpenCart={goCart}
+                  onCartClick={goCart}
                 />
               )}
               {view === "categories" && (
@@ -4688,19 +4687,21 @@ export default function App() {
                       subtitle: `Browse best products in ${catLabel.replace(/\n/g, " ")}`,
                     });
                   }}
+                  onCartClick={goCart}
+                  cartCount={cartItems.reduce((acc, it) => acc + it.qty, 0)}
                 />
               )}
               {view === "products" && (
                 <ProductListingPage
                   initialCategory={productListingParams.category}
                   initialCollection={productListingParams.collection}
-                  pageTitle={productListingParams.title}
-                  pageSubtitle={productListingParams.subtitle}
+                  title={productListingParams.title}
+                  subtitle={productListingParams.subtitle}
                   cartItems={cartItems}
-                  onAddToCart={addToCart}
-                  onRemoveFromCart={removeFromCart}
+                  onAdd={addToCart}
+                  onRemove={removeFromCart}
                   onBack={goHome}
-                  onOpenCart={goCart}
+                  onCartClick={goCart}
                 />
               )}
               {view === "all-shops" && (
@@ -4709,6 +4710,7 @@ export default function App() {
                   onSelectShop={goToShop}
                   onBack={goHome}
                   searchQuery={searchQuery}
+                  onResetSearch={() => setSearchQuery("")}
                 />
               )}
               {view === "shop" && (

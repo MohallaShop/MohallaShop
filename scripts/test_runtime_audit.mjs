@@ -1,5 +1,7 @@
 import assert from "node:assert";
-import { supabaseAdmin } from "./server/supabase.mjs";
+import { supabaseAdmin, supabase } from "../server/supabase.mjs";
+
+const client = supabaseAdmin || supabase;
 
 const API = "http://localhost:8787/api";
 
@@ -35,9 +37,9 @@ async function runRuntimeAudit() {
   const user2Uuid = "5dd4620d-69f5-4077-82f8-326b706bf608";
 
   // Ensure clean state before testing
-  await supabaseAdmin.from("addresses").delete().eq("user_id", user1Uuid);
-  await supabaseAdmin.from("cart_items").delete().eq("user_id", user1Uuid);
-  await supabaseAdmin.from("orders").delete().eq("user_id", user1Uuid);
+  await client.from("addresses").delete().eq("user_id", user1Uuid);
+  await client.from("cart_items").delete().eq("user_id", user1Uuid);
+  await client.from("orders").delete().eq("user_id", user1Uuid);
 
   console.log("\n--- Testing User 1 (UUID: " + user1Uuid + ") ---");
   // User 1 starts with no addresses
@@ -68,7 +70,7 @@ async function runRuntimeAudit() {
   console.log("✓ 5. Address created for User 1 in Supabase:", u1AddrData.address.name, u1AddrData.address.phone);
 
   // Verify in Supabase directly
-  const { data: sbAddr } = await supabaseAdmin.from("addresses").select("*").eq("user_id", user1Uuid).single();
+  const { data: sbAddr } = await client.from("addresses").select("*").eq("user_id", user1Uuid).single();
   assert(sbAddr, "Address must exist in Supabase addresses table with UUID user_id");
   assert.strictEqual(sbAddr.name, "Rohit Verma");
   assert.strictEqual(sbAddr.phone, "9123456780");
@@ -98,7 +100,7 @@ async function runRuntimeAudit() {
   console.log("✓ 8. Item added to Cart in Supabase for User 1");
 
   // Verify directly in Supabase cart_items
-  const { data: sbCart } = await supabaseAdmin.from("cart_items").select("*").eq("user_id", user1Uuid);
+  const { data: sbCart } = await client.from("cart_items").select("*").eq("user_id", user1Uuid);
   assert(sbCart.length > 0, "Cart item must exist in Supabase cart_items table");
   console.log("✓ 9. Verified directly in Supabase PostgreSQL cart_items table: rows =", sbCart.length);
 
@@ -131,7 +133,7 @@ async function runRuntimeAudit() {
   console.log(`✓ 10. Order Placed in Supabase: ID=${orderData.orderId}, Number=${orderData.orderNumber}, Total=₹${orderData.total}`);
 
   // Verify order in Supabase directly
-  const { data: sbOrder } = await supabaseAdmin.from("orders").select("*, items:order_items(*), payment:payments(*), delivery:deliveries(*)").eq("id", orderData.orderId).single();
+  const { data: sbOrder } = await client.from("orders").select("*, items:order_items(*), payment:payments(*), delivery:deliveries(*)").eq("id", orderData.orderId).single();
   assert(sbOrder, "Order must exist in Supabase orders table");
   assert.strictEqual(sbOrder.user_id, user1Uuid);
   assert(sbOrder.items.length > 0, "Order items must exist in Supabase order_items");
@@ -157,9 +159,9 @@ async function runRuntimeAudit() {
   console.log(`✓ 14. Tracking Verified from Supabase: Order ${trackData.orderNumber}, Status: ${trackData.status}, Timeline: ${trackData.timeline.length} events`);
 
   // Clean up audit test data
-  await supabaseAdmin.from("orders").delete().eq("id", orderData.orderId);
-  await supabaseAdmin.from("addresses").delete().eq("user_id", user1Uuid);
-  await supabaseAdmin.from("cart_items").delete().eq("user_id", user1Uuid);
+  await client.from("orders").delete().eq("id", orderData.orderId);
+  await client.from("addresses").delete().eq("user_id", user1Uuid);
+  await client.from("cart_items").delete().eq("user_id", user1Uuid);
   console.log("✓ 14. Audit test records cleaned up from Supabase");
 
   console.log("\n==================================================");

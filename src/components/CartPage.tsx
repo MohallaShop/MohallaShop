@@ -216,9 +216,12 @@ export default function CartPage({
       (pos) => {
         const { latitude, longitude } = pos.coords;
         const match = findNearbySavedAddress(latitude, longitude, addresses, 200);
-        if (match && (!activeAddress || activeAddress.id !== match.address.id)) {
-          setActiveAddress(match.address);
-          if (onSelectAddress) onSelectAddress(match.address);
+        if (match) {
+          const currentId = activeAddress ? (activeAddress as any).id : null;
+          if (currentId !== match.address.id) {
+            setActiveAddress(match.address);
+            if (onSelectAddress) onSelectAddress(match.address);
+          }
         }
       },
       () => {},

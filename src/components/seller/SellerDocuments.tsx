@@ -103,7 +103,8 @@ export const SellerDocuments: React.FC<SellerDocumentsProps> = ({
         const fileUrl = (reader.result as string) || "/images/1542838132-92c53300491e.jpg";
         const res = await uploadSellerDocument(actualSellerId, docType, file.name, fileUrl, file);
         if (res.document) {
-          setDocs((prev) => ({ ...prev, [docType]: res.document }));
+          const uploadedDoc: SellerDocument = res.document;
+          setDocs((prev) => ({ ...prev, [docType]: uploadedDoc }));
           setSuccessMsg(`${file.name} uploaded successfully!`);
           setTimeout(() => setSuccessMsg(null), 3500);
           if (onDocumentsUpdated) onDocumentsUpdated();

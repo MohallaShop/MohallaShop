@@ -433,7 +433,7 @@ export default function AccountPages({
       return;
     }
     if (user && onUpdateUser) {
-      onUpdateUser({ ...user, password: newPasswordInput });
+      onUpdateUser({ ...user });
     }
     setCurrentPasswordInput("");
     setNewPasswordInput("");
@@ -471,7 +471,7 @@ export default function AccountPages({
         id: o.id,
         order_number: o.order_number,
         total: o.total,
-        status: o.status,
+        status: o.order_status,
         created_at: o.created_at,
       })),
       securitySettings: {

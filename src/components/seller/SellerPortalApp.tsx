@@ -373,7 +373,10 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
 
   const seller = currentSeller;
 
-  const pendingOrdersCount = orders.filter((o) => o.status === "new" || o.status === "accepted").length;
+  const pendingOrdersCount = orders.filter((o) => {
+    const s = o.order_status || o.status || "";
+    return s === "new" || s === "pending" || s === "pending_seller_confirmation" || s === "accepted" || s === "seller_accepted";
+  }).length;
   const lowStockCount = products.filter((p) => p.stock <= (p.low_stock_threshold || 5)).length;
   const unreadNotifCount = 2;
 

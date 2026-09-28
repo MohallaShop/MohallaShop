@@ -44,10 +44,13 @@ export type SellerDocType =
   | "aadhaar_front"
   | "aadhaar_back"
   | "pan_card"
+  | "pan"
   | "fssai_cert"
   | "gst_cert"
   | "shop_banner"
   | "shop_front"
+  | "shop_inside"
+  | "shop_interior"
   | "cancelled_cheque";
 
 export interface SellerDocument {
@@ -134,6 +137,7 @@ export interface SellerOrder {
   payment_method: string;
   payment_status: string;
   order_status: string; // "placed" | "accepted" | "preparing" | "ready" | "delivered" | "cancelled" | "returned"
+  status?: string;
   delivery_status: string;
   delivery_address_snapshot?: string;
   estimated_delivery?: string;
