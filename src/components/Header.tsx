@@ -176,7 +176,7 @@ export default function Header({
               <img
                 src={logoImg}
                 alt="MohallaMart"
-                className="w-7 h-7 rounded-full object-cover shadow-2xs border border-purple-200"
+                className="w-7 h-7 rounded-lg object-contain shadow-2xs"
                 style={LOGO_STYLE}
               />
             </button>

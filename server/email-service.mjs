@@ -43,87 +43,102 @@ export async function sendOtpEmail(email, otp, name = "Valued Customer") {
   const fromAddress = process.env.SMTP_FROM || process.env.SMTP_USER || '"MohallaMart" <Mohallashop2026@gmail.com>';
 
   const htmlContent = `
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Your MohallaMart Verification Code</title>
 </head>
-<body style="margin: 0; padding: 0; background-color: #F6F5FD; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
-  <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="min-width: 100%; background-color: #F6F5FD;">
+<body style="margin: 0; padding: 0; background-color: #F8F7FC; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <div style="display: none; max-height: 0px; overflow: hidden; mso-hide: all; font-size: 1px; line-height: 1px; color: #FFFFFF; opacity: 0;">
+    Your MohallaMart verification code is ${otp}. Valid for 10 minutes.
+  </div>
+  <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #F8F7FC; width: 100% !important; margin: 0; padding: 0;">
     <tr>
-      <td align="center" style="padding: 40px 16px;">
-        <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 520px; background-color: #FFFFFF; border-radius: 24px; box-shadow: 0 10px 30px rgba(91, 33, 245, 0.08); overflow: hidden; border: 1px solid #E8E5F6;">
-          
-          <!-- Top Accent Bar -->
+      <td align="center" style="padding: 32px 16px 40px 16px;">
+        <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 520px; background-color: #FFFFFF; border-radius: 16px; border: 1px solid #E6E2F5; overflow: hidden;">
           <tr>
-            <td style="height: 6px; background: linear-gradient(90deg, #5B21F5 0%, #7C3AED 50%, #A855F7 100%);"></td>
+            <td style="height: 5px; background-color: #5B21F5;">&nbsp;</td>
           </tr>
-
-          <!-- Header Logo & Branding -->
           <tr>
-            <td align="center" style="padding: 32px 32px 16px 32px;">
-              <div style="display: inline-block; width: 56px; height: 56px; background: #EDE9FE; border-radius: 18px; text-align: center; line-height: 56px; font-size: 28px; box-shadow: 0 4px 12px rgba(91, 33, 245, 0.15);">
-                🛍️
-              </div>
-              <h1 style="margin: 14px 0 0 0; color: #1A1A2E; font-size: 24px; font-weight: 800; letter-spacing: -0.5px;">
-                MohallaMart
+            <td align="center" style="padding: 28px 32px 20px 32px;">
+              <table role="presentation" border="0" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td align="center" style="width: 48px; height: 48px; background-color: #5B21F5; border-radius: 12px; text-align: center; vertical-align: middle;">
+                    <span style="font-size: 24px; font-weight: 900; color: #FFFFFF; line-height: 48px;">M</span>
+                  </td>
+                </tr>
+              </table>
+              <h1 style="margin: 12px 0 0 0; font-size: 22px; font-weight: 800; color: #1A1A2E;">
+                Mohalla<span style="color: #5B21F5;">Mart</span>
               </h1>
-              <p style="margin: 4px 0 0 0; color: #7C6FA0; font-size: 13px; font-weight: 500;">
-                Aapki Apni Local Market • 10-Min Fast Delivery
+              <p style="margin: 4px 0 0 0; font-size: 12px; font-weight: 600; color: #7C6FA0;">
+                Aapki Apni Local Market
               </p>
             </td>
           </tr>
-
-          <!-- Main Content -->
           <tr>
-            <td style="padding: 12px 36px 32px 36px;">
-              <div style="background: #FAF9FF; border: 1px solid #EDE9FE; border-radius: 16px; padding: 24px; text-align: center;">
-                <p style="margin: 0 0 8px 0; color: #4A4560; font-size: 14px;">
-                  Namaste <strong>${name}</strong>,
-                </p>
-                <p style="margin: 0 0 20px 0; color: #7C6FA0; font-size: 13px;">
-                  Use the following One-Time Password (OTP) to securely log in or verify your MohallaMart account:
-                </p>
-
-                <!-- OTP Code Display -->
-                <div style="background: #FFFFFF; border: 2px dashed #5B21F5; border-radius: 14px; padding: 16px 20px; display: inline-block; margin: 0 auto 16px auto;">
-                  <span style="font-size: 34px; font-weight: 900; letter-spacing: 10px; color: #5B21F5; font-family: monospace; margin-left: 10px;">
-                    ${otp}
-                  </span>
-                </div>
-
-                <p style="margin: 0; color: #E11D48; font-size: 12px; font-weight: 600;">
-                  ⏱️ This OTP is valid for 10 minutes only.
-                </p>
-              </div>
-
-              <!-- Security Notice -->
-              <div style="margin-top: 24px; padding: 14px 16px; background-color: #FFFBEB; border-left: 4px solid #F59E0B; border-radius: 8px;">
-                <p style="margin: 0; color: #92400E; font-size: 12px; line-height: 1.5;">
-                  <strong>Security Alert:</strong> Never share this OTP with anyone, including MohallaMart delivery partners or store support.
-                </p>
-              </div>
-
-              <p style="margin: 24px 0 0 0; color: #9E96B5; font-size: 12px; text-align: center;">
-                If you did not request this verification code, please ignore this email.
-              </p>
+            <td style="padding: 0 32px;">
+              <div style="height: 1px; background-color: #F1EFF8;">&nbsp;</div>
             </td>
           </tr>
-
-          <!-- Footer -->
           <tr>
-            <td style="background-color: #FAF9FF; border-top: 1px solid #E8E5F6; padding: 20px 32px; text-align: center;">
-              <p style="margin: 0; color: #7C6FA0; font-size: 11px;">
-                © ${new Date().getFullYear()} MohallaMart Technologies Pvt. Ltd. All rights reserved.
+            <td style="padding: 24px 32px 28px 32px; text-align: left;">
+              <h2 style="margin: 0 0 10px 0; font-size: 18px; font-weight: 700; color: #1A1A2E;">
+                Verification Code
+              </h2>
+              <p style="margin: 0 0 16px 0; font-size: 14px; line-height: 1.6; color: #4B465C;">
+                Namaste <strong>${name}</strong>, please use the following 6-digit one-time code to verify your MohallaMart account:
               </p>
-              <p style="margin: 4px 0 0 0; color: #9E96B5; font-size: 10px;">
-                Civil Lines, Morena, Madhya Pradesh — 476001
+              <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #F9F8FE; border: 1px solid #D8D0F5; border-radius: 12px; margin: 20px 0;">
+                <tr>
+                  <td align="center" style="padding: 20px 16px;">
+                    <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: #6D28D9; margin-bottom: 8px;">
+                      Your One-Time Code
+                    </div>
+                    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, monospace; font-size: 34px; font-weight: 800; letter-spacing: 6px; color: #5B21F5; line-height: 1.2;">
+                      ${otp}
+                    </div>
+                  </td>
+                </tr>
+              </table>
+              <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #F0FDF4; border: 1px solid #DCFCE7; border-radius: 10px; margin: 0 0 16px 0;">
+                <tr>
+                  <td style="padding: 10px 14px; text-align: center;">
+                    <span style="font-size: 13px; font-weight: 600; color: #166534;">
+                      This code is valid for 10 minutes only.
+                    </span>
+                  </td>
+                </tr>
+              </table>
+              <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #FFFBEB; border-left: 3px solid #F59E0B; border-radius: 6px; margin: 0 0 20px 0;">
+                <tr>
+                  <td style="padding: 10px 14px; text-align: left;">
+                    <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #92400E;">
+                      <strong>Security Notice:</strong> Never share this OTP with anyone. MohallaMart partners and customer support will never ask for your verification code.
+                    </p>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #7C6FA0;">
+                If you did not request this verification code, you can safely ignore this email.
               </p>
             </td>
           </tr>
-
+          <tr>
+            <td style="background-color: #FAFAFD; padding: 20px 32px; border-top: 1px solid #F1EFF8; text-align: center;">
+              <p style="margin: 0 0 4px 0; font-size: 12px; font-weight: 700; color: #332B4E;">
+                MohallaMart Technologies Pvt. Ltd.
+              </p>
+              <p style="margin: 0 0 8px 0; font-size: 11px; color: #7C6FA0;">
+                Civil Lines, Morena, Madhya Pradesh — 476001, India
+              </p>
+              <p style="margin: 0; font-size: 11px; color: #A49DBE;">
+                This is an automated transactional security message.
+              </p>
+            </td>
+          </tr>
         </table>
       </td>
     </tr>

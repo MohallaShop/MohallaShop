@@ -247,6 +247,7 @@ export default function AccountPages({
       setLanguageInput("English");
       setCityInput("");
       setOrders([]);
+      setActiveSection("menu");
     }
   }, [user]);
 
@@ -1015,17 +1016,18 @@ export default function AccountPages({
           <div className="space-y-3.5 sm:space-y-4 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-4 lg:items-start">
             {/* LEFT COLUMN (ON DESKTOP): YOUR ACCOUNT + SELL & REWARDS */}
             <div className="space-y-3.5 sm:space-y-4">
-              {/* SECTION 1: YOUR ACCOUNT */}
-              <div>
-                <div className="flex items-center justify-between px-1 mb-1.5">
-                  <h2 className="font-display font-bold text-sm sm:text-base text-[#1A1A2E]">
-                    Your Account
-                  </h2>
-                  <span className="text-[11px] text-[#7C6FA0] font-normal">
-                    Manage your account details
-                  </span>
-                </div>
-                <div className="bg-white rounded-2xl border border-[#ECE8F8] divide-y divide-[#F5F3FF] shadow-2xs overflow-hidden">
+              {/* SECTION 1: YOUR ACCOUNT (Only visible when user is logged in) */}
+              {user && (
+                <div>
+                  <div className="flex items-center justify-between px-1 mb-1.5">
+                    <h2 className="font-display font-bold text-sm sm:text-base text-[#1A1A2E]">
+                      Your Account
+                    </h2>
+                    <span className="text-[11px] text-[#7C6FA0] font-normal">
+                      Manage your account details
+                    </span>
+                  </div>
+                  <div className="bg-white rounded-2xl border border-[#ECE8F8] divide-y divide-[#F5F3FF] shadow-2xs overflow-hidden">
                   {/* Row 1: Personal Details */}
                   <button
                     type="button"
@@ -1166,6 +1168,7 @@ export default function AccountPages({
                   </button>
                 </div>
               </div>
+            )}
 
               {/* SECTION 2: SELL & REWARDS */}
               <div>
@@ -1263,46 +1266,48 @@ export default function AccountPages({
               <div>
                 <div className="flex items-center justify-between px-1 mb-1.5">
                   <h2 className="font-display font-bold text-sm sm:text-base text-[#1A1A2E]">
-                    Support &amp; Security
+                    {user ? "Support & Security" : "Support & Help"}
                   </h2>
                   <span className="text-[11px] text-[#7C6FA0] font-normal">
-                    Get help and stay secure
+                    {user ? "Get help and stay secure" : "Get help & browse policies"}
                   </span>
                 </div>
                 <div className="bg-white rounded-2xl border border-[#ECE8F8] divide-y divide-[#F5F3FF] shadow-2xs overflow-hidden">
-                  {/* Row 1: Security & Privacy */}
-                  <button
-                    type="button"
-                    onClick={() => handleSelectSection("security")}
-                    className="w-full flex items-center justify-between p-3 sm:p-3.5 hover:bg-[#F9F8FF] transition-colors text-left cursor-pointer group"
-                  >
-                    <div className="flex items-center gap-3 min-w-0 pr-2 flex-1">
-                      <div className="w-9 h-9 rounded-xl bg-[#DBEAFE] flex items-center justify-center flex-shrink-0 shadow-2xs">
-                        <svg className="w-5 h-5 text-[#2563EB]" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z" />
-                        </svg>
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="font-bold text-xs sm:text-sm text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors truncate">
-                          Security &amp; Privacy
-                        </div>
-                        <div className="text-[10.5px] sm:text-xs text-[#7C6FA0] mt-0.5 truncate">
-                          Password, devices &amp; account security
-                        </div>
-                      </div>
-                    </div>
-                    <svg
-                      className="w-4 h-4 text-[#A098AE] group-hover:text-[#5B21F5] group-hover:translate-x-0.5 transition-all flex-shrink-0 self-center"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth={2.5}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
+                  {/* Row 1: Security & Privacy (Only visible when logged in) */}
+                  {user && (
+                    <button
+                      type="button"
+                      onClick={() => handleSelectSection("security")}
+                      className="w-full flex items-center justify-between p-3 sm:p-3.5 hover:bg-[#F9F8FF] transition-colors text-left cursor-pointer group"
                     >
-                      <polyline points="9 18 15 12 9 6" />
-                    </svg>
-                  </button>
+                      <div className="flex items-center gap-3 min-w-0 pr-2 flex-1">
+                        <div className="w-9 h-9 rounded-xl bg-[#DBEAFE] flex items-center justify-center flex-shrink-0 shadow-2xs">
+                          <svg className="w-5 h-5 text-[#2563EB]" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z" />
+                          </svg>
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="font-bold text-xs sm:text-sm text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors truncate">
+                            Security &amp; Privacy
+                          </div>
+                          <div className="text-[10.5px] sm:text-xs text-[#7C6FA0] mt-0.5 truncate">
+                            Password, devices &amp; account security
+                          </div>
+                        </div>
+                      </div>
+                      <svg
+                        className="w-4 h-4 text-[#A098AE] group-hover:text-[#5B21F5] group-hover:translate-x-0.5 transition-all flex-shrink-0 self-center"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2.5}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <polyline points="9 18 15 12 9 6" />
+                      </svg>
+                    </button>
+                  )}
 
                   {/* Row 2: Help & Support */}
                   <button
