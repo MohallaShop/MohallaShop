@@ -46,7 +46,7 @@ export default function HeaderActions({
           className="header-login-btn opacity-60 pointer-events-none select-none"
           title="Restoring session..."
         >
-          <span className="font-extrabold text-[12px] sm:text-[13px] text-[#6C2BD9]">···</span>
+          <span>Login</span>
         </div>
       ) : user ? (
         <button
@@ -78,22 +78,7 @@ export default function HeaderActions({
           title="Sign In / Register"
           aria-label="Login to MohallaMart"
         >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="w-3.5 h-3.5 shrink-0 text-[#6C2BD9]"
-          >
-            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
-            <polyline points="10 17 15 12 10 7" />
-            <line x1="15" y1="12" x2="3" y2="12" />
-          </svg>
-          <span className="font-extrabold text-[12.5px] sm:text-[13.5px] text-[#6C2BD9] leading-none">
-            Login
-          </span>
+          Login
         </button>
       )}
     </div>
