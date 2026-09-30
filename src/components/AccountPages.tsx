@@ -26,7 +26,9 @@ type Props = {
   onSaveDeliveryAddress?: (addr: string) => void;
   onUpdateUser?: (updated: User) => void;
   onTrackOrder?: (orderId: number | string) => void;
+  onViewOrderDetails?: (orderId: number | string) => void;
   onNavigateToSeller?: () => void;
+  onAddMoneyToWallet?: (amount: number) => void;
 };
 
 type MenuItem = {
@@ -102,7 +104,7 @@ const pageInfo: Record<
   profile: {
     title: "Personal Details",
     icon: "👤",
-    subtitle: "Update your name, mobile, email and personal info",
+    subtitle: "Manage your personal and contact details",
   },
   addresses: {
     title: "Saved Delivery Addresses",
@@ -176,7 +178,9 @@ export default function AccountPages({
   onSaveDeliveryAddress,
   onUpdateUser,
   onTrackOrder,
+  onViewOrderDetails,
   onNavigateToSeller,
+  onAddMoneyToWallet,
 }: Props) {
   const [activeSection, setActiveSection] = useState<AccountSection>(section || "menu");
 
@@ -214,6 +218,11 @@ export default function AccountPages({
   const [mobileInput, setMobileInput] = useState(user?.mobile || "");
   const [emailInput, setEmailInput] = useState(user?.email || "");
   const [avatarInput, setAvatarInput] = useState<string>(user?.avatar || "");
+  const [genderInput, setGenderInput] = useState<string>(user?.gender || "Male");
+  const [dobInput, setDobInput] = useState<string>(user?.dob || "");
+  const [altPhoneInput, setAltPhoneInput] = useState<string>(user?.altPhone || "");
+  const [languageInput, setLanguageInput] = useState<string>(user?.language || "English");
+  const [cityInput, setCityInput] = useState<string>(user?.city || "");
 
   // Sync inputs whenever user prop changes
   useEffect(() => {
@@ -222,11 +231,21 @@ export default function AccountPages({
       setMobileInput(user.mobile || "");
       setEmailInput(user.email || "");
       setAvatarInput(user.avatar || "");
+      setGenderInput(user.gender || "Male");
+      setDobInput(user.dob || "");
+      setAltPhoneInput(user.altPhone || "");
+      setLanguageInput(user.language || "English");
+      setCityInput(user.city || "");
     } else {
       setNameInput("");
       setMobileInput("");
       setEmailInput("");
       setAvatarInput("");
+      setGenderInput("Male");
+      setDobInput("");
+      setAltPhoneInput("");
+      setLanguageInput("English");
+      setCityInput("");
       setOrders([]);
     }
   }, [user]);
@@ -252,15 +271,6 @@ export default function AccountPages({
       reloadOrders();
     }
   }, [activeSection, user]);
-  
-  // Change Password States
-  const [showPasswordChange, setShowPasswordChange] = useState(false);
-  const [oldPassword, setOldPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [showOldPass, setShowOldPass] = useState(false);
-  const [showNewPass, setShowNewPass] = useState(false);
-  const [showConfirmPass, setShowConfirmPass] = useState(false);
 
   // Form Validation Errors
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
@@ -325,6 +335,22 @@ export default function AccountPages({
     }
   });
 
+  const [twoFactorMethod, setTwoFactorMethod] = useState<"whatsapp" | "sms">(() => {
+    try {
+      const stored = localStorage.getItem(`mohallamart.2fa_method_${user?.id}`);
+      return stored === "sms" ? "sms" : "whatsapp";
+    } catch {
+      return "whatsapp";
+    }
+  });
+
+  const [show2FAModal, setShow2FAModal] = useState<boolean>(false);
+  const [selectedMethodChoice, setSelectedMethodChoice] = useState<"whatsapp" | "sms">("whatsapp");
+  const [twoFactorStep, setTwoFactorStep] = useState<"select" | "verify">("select");
+  const [twoFactorOtpCode, setTwoFactorOtpCode] = useState<string>("");
+  const [twoFactorOtpError, setTwoFactorOtpError] = useState<string>("");
+  const [twoFactorVerifying, setTwoFactorVerifying] = useState<boolean>(false);
+
   const [biometricEnabled, setBiometricEnabled] = useState<boolean>(() => {
     try {
       return localStorage.getItem(`mohallamart.biometric_${user?.id}`) === "true";
@@ -378,18 +404,55 @@ export default function AccountPages({
   const [showDeleteAccountModal, setShowDeleteAccountModal] = useState<boolean>(false);
   const [deleteConfirmInput, setDeleteConfirmInput] = useState<string>("");
 
+  const handleOpen2FAModal = () => {
+    setSelectedMethodChoice(twoFactorMethod || "whatsapp");
+    setTwoFactorStep("select");
+    setTwoFactorOtpCode("");
+    setTwoFactorOtpError("");
+    setShow2FAModal(true);
+  };
+
+  const handleProceedToOtp = () => {
+    setTwoFactorStep("verify");
+    setTwoFactorOtpCode("");
+    setTwoFactorOtpError("");
+  };
+
+  const handleVerifyAndEnable2FA = () => {
+    if (!twoFactorOtpCode || twoFactorOtpCode.trim().length < 4) {
+      setTwoFactorOtpError("Please enter the 4-digit verification code");
+      return;
+    }
+    setTwoFactorVerifying(true);
+    setTimeout(() => {
+      setTwoFactorVerifying(false);
+      setTwoFactorEnabled(true);
+      setTwoFactorMethod(selectedMethodChoice);
+      try {
+        localStorage.setItem(`mohallamart.2fa_${user?.id}`, "true");
+        localStorage.setItem(`mohallamart.2fa_method_${user?.id}`, selectedMethodChoice);
+      } catch { }
+      setShow2FAModal(false);
+      setNotice(
+        selectedMethodChoice === "whatsapp"
+          ? `✓ Two-Step Verification enabled via WhatsApp (+91 ${user?.mobile || "8889025716"})`
+          : `✓ Two-Step Verification enabled via SMS Text (+91 ${user?.mobile || "8889025716"})`
+      );
+      setTimeout(() => setNotice(""), 4000);
+    }, 600);
+  };
+
   const handleToggle2FA = () => {
-    const nextVal = !twoFactorEnabled;
-    setTwoFactorEnabled(nextVal);
-    try {
-      localStorage.setItem(`mohallamart.2fa_${user?.id}`, String(nextVal));
-    } catch { }
-    setNotice(
-      nextVal
-        ? "✓ Two-Step Verification (SMS OTP) enabled. Your account is protected."
-        : "Two-Step Verification disabled."
-    );
-    setTimeout(() => setNotice(""), 3500);
+    if (twoFactorEnabled) {
+      setTwoFactorEnabled(false);
+      try {
+        localStorage.setItem(`mohallamart.2fa_${user?.id}`, "false");
+      } catch { }
+      setNotice("Two-Step Verification disabled.");
+      setTimeout(() => setNotice(""), 3500);
+    } else {
+      handleOpen2FAModal();
+    }
   };
 
   const handleToggleBiometric = () => {
@@ -562,7 +625,9 @@ export default function AccountPages({
 
     // 2. Mobile Number Validation
     const cleanMobile = mobileInput.trim().replace(/\D/g, "");
-    if (cleanMobile && !/^[6-9]\d{9}$/.test(cleanMobile)) {
+    if (!cleanMobile) {
+      errs.mobile = "Mobile number is required";
+    } else if (!/^[6-9]\d{9}$/.test(cleanMobile)) {
       errs.mobile = "Enter a valid 10-digit mobile number (e.g. 9876543210)";
     }
 
@@ -572,21 +637,10 @@ export default function AccountPages({
       errs.email = "Enter a valid email address (e.g. user@example.com)";
     }
 
-    // 4. Password Validation (if change password section is opened or filled)
-    if (showPasswordChange || oldPassword || newPassword || confirmPassword) {
-      if (!oldPassword.trim()) {
-        errs.oldPassword = "Old/current password is required";
-      }
-      if (!newPassword) {
-        errs.newPassword = "New password is required";
-      } else if (newPassword.length < 6) {
-        errs.newPassword = "New password must be at least 6 characters";
-      }
-      if (!confirmPassword) {
-        errs.confirmPassword = "Confirm password is required";
-      } else if (confirmPassword !== newPassword) {
-        errs.confirmPassword = "Passwords do not match";
-      }
+    // 4. Alternate Phone Validation (Optional)
+    const cleanAltMobile = altPhoneInput.trim().replace(/\D/g, "");
+    if (cleanAltMobile && !/^[6-9]\d{9}$/.test(cleanAltMobile)) {
+      errs.altPhone = "Enter a valid 10-digit alternate mobile number";
     }
 
     setValidationErrors(errs);
@@ -605,14 +659,15 @@ export default function AccountPages({
       mobile: mobileInput.trim().replace(/\D/g, ""),
       email: emailInput.trim() || user?.email,
       avatar: avatarInput || undefined,
+      gender: genderInput,
+      dob: dobInput,
+      altPhone: altPhoneInput.trim().replace(/\D/g, ""),
+      language: languageInput,
+      city: cityInput.trim(),
     };
 
     onUpdateUser?.(updatedUser);
     setIsEditingProfile(false);
-    setShowPasswordChange(false);
-    setOldPassword("");
-    setNewPassword("");
-    setConfirmPassword("");
     setValidationErrors({});
     setNotice("Personal details updated successfully!");
     setTimeout(() => setNotice(""), 3500);
@@ -806,7 +861,7 @@ export default function AccountPages({
             <div className="bg-white rounded-2xl border border-[#ECE8F8] p-3.5 sm:p-5 shadow-2xs">
               <div className="flex items-center justify-between gap-3 sm:gap-6">
                 <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-                  {/* Circular Avatar with Camera Badge */}
+                  {/* Circular Avatar */}
                   <div className="relative flex-shrink-0">
                     <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-[#5B21F5] to-[#7C3AED] flex items-center justify-center text-white text-xl sm:text-2xl font-black shadow-xs overflow-hidden border-2 border-white ring-2 ring-[#EDE9FE]">
                       {user.avatar ? (
@@ -819,17 +874,6 @@ export default function AccountPages({
                         (user.name || user.email || "B").charAt(0).toUpperCase()
                       )}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      title="Update profile photo"
-                      className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#5B21F5] hover:bg-[#4A17D4] text-white flex items-center justify-center absolute -bottom-0.5 -right-0.5 border-2 border-white shadow-xs cursor-pointer transition-transform hover:scale-105 active:scale-95"
-                    >
-                      <svg className="w-2.5 h-2.5 sm:w-3 sm:h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
-                        <circle cx="12" cy="13" r="3"/>
-                      </svg>
-                    </button>
                   </div>
 
                   {/* Name and Mobile */}
@@ -860,88 +904,90 @@ export default function AccountPages({
                 </button>
               </div>
 
-              {/* Quick Stats: 3 Cards in one row */}
-              <div className="grid grid-cols-3 gap-2 sm:gap-3 mt-3 pt-3 border-t border-[#F0EEFF]">
+              {/* Quick Stats: 3 Cards in one row (Vertical stack layout - 100% visible, zero truncation) */}
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-3 mt-3 pt-3 border-t border-[#F0EEFF]">
                 {/* 1. My Orders */}
                 <button
                   type="button"
                   onClick={() => handleSelectSection("orders")}
-                  className="p-2 sm:p-2.5 rounded-xl bg-[#F8F7FF] hover:bg-[#EDE9FE] transition-all flex items-center justify-between gap-1 border border-[#ECE8F8] text-left cursor-pointer group min-w-0"
+                  className="p-2 sm:p-3 rounded-xl bg-[#F8F7FF] hover:bg-[#EDE9FE] transition-all flex flex-col justify-between border border-[#ECE8F8] text-left cursor-pointer group min-w-0"
                 >
-                  <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
-                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#EDE9FE] flex items-center justify-center flex-shrink-0">
-                      <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#7C3AED]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <div className="flex items-center justify-between w-full mb-1 sm:mb-1.5">
+                    <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#EDE9FE] flex items-center justify-center flex-shrink-0">
+                      <svg className="w-3.5 h-3.5 text-[#7C3AED]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                         <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
                         <line x1="3" y1="6" x2="21" y2="6" />
                         <path d="M16 10a4 4 0 0 1-8 0" />
                       </svg>
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-[10px] sm:text-xs text-[#7C6FA0] font-medium truncate">
-                        My Orders
-                      </div>
-                      <div className="text-xs sm:text-sm font-black text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors truncate">
-                        0 Active
-                      </div>
+                    <svg className="w-3 h-3 text-[#A098AE] group-hover:text-[#5B21F5] group-hover:translate-x-0.5 transition-all flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                  </div>
+                  <div className="min-w-0 w-full">
+                    <div className="text-[10px] sm:text-xs text-[#7C6FA0] font-medium leading-tight whitespace-nowrap">
+                      My Orders
+                    </div>
+                    <div className="text-xs sm:text-sm font-black text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors leading-tight mt-0.5 whitespace-nowrap">
+                      {orders.filter((o) => (o.order_status || "placed").toLowerCase() !== "delivered" && (o.order_status || "placed").toLowerCase() !== "cancelled").length > 0
+                        ? `${orders.filter((o) => (o.order_status || "placed").toLowerCase() !== "delivered" && (o.order_status || "placed").toLowerCase() !== "cancelled").length} Active`
+                        : "0 Active"}
                     </div>
                   </div>
-                  <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#A098AE] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="9 18 15 12 9 6" />
-                  </svg>
                 </button>
 
                 {/* 2. Wallet Cash */}
                 <button
                   type="button"
                   onClick={() => handleSelectSection("wallet")}
-                  className="p-2 sm:p-2.5 rounded-xl bg-[#F8F7FF] hover:bg-[#EDE9FE] transition-all flex items-center justify-between gap-1 border border-[#ECE8F8] text-left cursor-pointer group min-w-0"
+                  className="p-2 sm:p-3 rounded-xl bg-[#F8F7FF] hover:bg-[#EDE9FE] transition-all flex flex-col justify-between border border-[#ECE8F8] text-left cursor-pointer group min-w-0"
                 >
-                  <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
-                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#DCFCE7] flex items-center justify-center flex-shrink-0">
-                      <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#16A34A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <div className="flex items-center justify-between w-full mb-1 sm:mb-1.5">
+                    <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#DCFCE7] flex items-center justify-center flex-shrink-0">
+                      <svg className="w-3.5 h-3.5 text-[#16A34A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                         <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
                         <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
                         <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" />
                       </svg>
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-[10px] sm:text-xs text-[#7C6FA0] font-medium truncate">
-                        Wallet Cash
-                      </div>
-                      <div className="text-xs sm:text-sm font-black text-[#16A34A] truncate">
-                        ₹{walletData.balance.toFixed(2)}
-                      </div>
+                    <svg className="w-3 h-3 text-[#A098AE] group-hover:text-[#16A34A] group-hover:translate-x-0.5 transition-all flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                  </div>
+                  <div className="min-w-0 w-full">
+                    <div className="text-[10px] sm:text-xs text-[#7C6FA0] font-medium leading-tight whitespace-nowrap">
+                      Wallet Cash
+                    </div>
+                    <div className="text-xs sm:text-sm font-black text-[#16A34A] leading-tight mt-0.5 whitespace-nowrap">
+                      ₹{walletData.balance.toFixed(2)}
                     </div>
                   </div>
-                  <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#A098AE] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="9 18 15 12 9 6" />
-                  </svg>
                 </button>
 
                 {/* 3. Saved Basket */}
                 <button
                   type="button"
                   onClick={() => handleSelectSection("basket")}
-                  className="p-2 sm:p-2.5 rounded-xl bg-[#F8F7FF] hover:bg-[#EDE9FE] transition-all flex items-center justify-between gap-1 border border-[#ECE8F8] text-left cursor-pointer group min-w-0"
+                  className="p-2 sm:p-3 rounded-xl bg-[#F8F7FF] hover:bg-[#EDE9FE] transition-all flex flex-col justify-between border border-[#ECE8F8] text-left cursor-pointer group min-w-0"
                 >
-                  <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
-                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#FFE4E6] flex items-center justify-center flex-shrink-0">
-                      <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#E11D48]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <div className="flex items-center justify-between w-full mb-1 sm:mb-1.5">
+                    <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#FFE4E6] flex items-center justify-center flex-shrink-0">
+                      <svg className="w-3.5 h-3.5 text-[#E11D48]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                         <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
                       </svg>
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-[10px] sm:text-xs text-[#7C6FA0] font-medium truncate">
-                        Saved Basket
-                      </div>
-                      <div className="text-xs sm:text-sm font-black text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors truncate">
-                        {cartItems.length} Items
-                      </div>
+                    <svg className="w-3 h-3 text-[#A098AE] group-hover:text-[#E11D48] group-hover:translate-x-0.5 transition-all flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                  </div>
+                  <div className="min-w-0 w-full">
+                    <div className="text-[10px] sm:text-xs text-[#7C6FA0] font-medium leading-tight whitespace-nowrap">
+                      Saved Basket
+                    </div>
+                    <div className="text-xs sm:text-sm font-black text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors leading-tight mt-0.5 whitespace-nowrap">
+                      {cartItems.length} Items
                     </div>
                   </div>
-                  <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#A098AE] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="9 18 15 12 9 6" />
-                  </svg>
                 </button>
               </div>
             </div>
@@ -1572,133 +1618,21 @@ export default function AccountPages({
                 </div>
               </div>
 
-              {/* 4. PAYMENT METHOD CARD */}
-              <div className="bg-white rounded-2xl border border-[#ECE8F8] p-3.5 sm:p-4 shadow-[0_2px_8px_rgba(91,33,245,0.03)] space-y-2">
-                <div>
-                  <h2 className="font-display font-bold text-[14px] sm:text-[15px] text-[#1A1A2E] leading-snug">
-                    Payment Method
-                  </h2>
-                  <p className="text-[10.5px] sm:text-[11px] text-[#7C6FA0] leading-snug mt-0.5">
-                    Choose a payment method to add money
-                  </p>
-                </div>
-
-                <div className="space-y-1.5 sm:space-y-2 pt-0.5">
-                  {/* 1. UPI / QR */}
-                  <button
-                    type="button"
-                    onClick={() => setWalletPaymentMethod("UPI")}
-                    className={`w-full p-2 sm:p-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between ${
-                      walletPaymentMethod === "UPI"
-                        ? "border-[#7C3AED] bg-[#F5F3FF] shadow-xs"
-                        : "border-[#ECE8F8] bg-white hover:border-[#5B21F5]/30"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-lg bg-white border border-[#E8E5F7] flex items-center justify-center flex-shrink-0 shadow-2xs">
-                        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none">
-                          <path d="M4 17L12 3L16 11L8 17H4Z" fill="#F97316" />
-                          <path d="M12 21L20 7L16 11L12 21Z" fill="#10B981" />
-                        </svg>
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold text-[#1A1A2E] leading-tight">
-                          UPI / QR
-                        </div>
-                        <div className="text-[10px] text-[#7C6FA0] leading-tight mt-0.5 truncate">
-                          GPay, PhonePe, Paytm etc.
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex-shrink-0 pl-2">
-                      {walletPaymentMethod === "UPI" ? (
-                        <span className="w-4 h-4 rounded-full border-2 border-[#5B21F5] flex items-center justify-center bg-white">
-                          <span className="w-2 h-2 rounded-full bg-[#5B21F5]"></span>
-                        </span>
-                      ) : (
-                        <span className="w-4 h-4 rounded-full border-2 border-[#D1D5DB] bg-white"></span>
-                      )}
-                    </div>
-                  </button>
-
-                  {/* 2. Card */}
-                  <button
-                    type="button"
-                    onClick={() => setWalletPaymentMethod("Card")}
-                    className={`w-full p-2 sm:p-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between ${
-                      walletPaymentMethod === "Card"
-                        ? "border-[#7C3AED] bg-[#F5F3FF] shadow-xs"
-                        : "border-[#ECE8F8] bg-white hover:border-[#5B21F5]/30"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-lg bg-[#EFF6FF] border border-[#DBEAFE] flex items-center justify-center flex-shrink-0 shadow-2xs text-[#2563EB]">
-                        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M20 4H4C2.89 4 2.01 4.89 2.01 6L2 18C2 19.11 2.89 20 4 20H20C21.11 20 22 19.11 22 18V6C22 4.89 21.11 4 20 4ZM20 18H4V12H20V18ZM20 8H4V6H20V8Z" />
-                        </svg>
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold text-[#1A1A2E] leading-tight">
-                          Card
-                        </div>
-                        <div className="text-[10px] text-[#7C6FA0] leading-tight mt-0.5 truncate">
-                          Debit / Credit Card
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex-shrink-0 pl-2">
-                      {walletPaymentMethod === "Card" ? (
-                        <span className="w-4 h-4 rounded-full border-2 border-[#5B21F5] flex items-center justify-center bg-white">
-                          <span className="w-2 h-2 rounded-full bg-[#5B21F5]"></span>
-                        </span>
-                      ) : (
-                        <span className="w-4 h-4 rounded-full border-2 border-[#D1D5DB] bg-white"></span>
-                      )}
-                    </div>
-                  </button>
-
-                  {/* 3. Net Banking */}
-                  <button
-                    type="button"
-                    onClick={() => setWalletPaymentMethod("NetBanking")}
-                    className={`w-full p-2 sm:p-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between ${
-                      walletPaymentMethod === "NetBanking"
-                        ? "border-[#7C3AED] bg-[#F5F3FF] shadow-xs"
-                        : "border-[#ECE8F8] bg-white hover:border-[#5B21F5]/30"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center flex-shrink-0 shadow-2xs text-[#475569]">
-                        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M4 10V17H7V10H4ZM10.5 10V17H13.5V10H10.5ZM2 22H22V19H2V22ZM17 10V17H20V10H17ZM12 1L2 6V8H22V6L12 1Z" />
-                        </svg>
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold text-[#1A1A2E] leading-tight">
-                          Net Banking
-                        </div>
-                        <div className="text-[10px] text-[#7C6FA0] leading-tight mt-0.5 truncate">
-                          All Banks
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex-shrink-0 pl-2">
-                      {walletPaymentMethod === "NetBanking" ? (
-                        <span className="w-4 h-4 rounded-full border-2 border-[#5B21F5] flex items-center justify-center bg-white">
-                          <span className="w-2 h-2 rounded-full bg-[#5B21F5]"></span>
-                        </span>
-                      ) : (
-                        <span className="w-4 h-4 rounded-full border-2 border-[#D1D5DB] bg-white"></span>
-                      )}
-                    </div>
-                  </button>
-                </div>
-              </div>
-
-              {/* 5. MAIN CTA BUTTON */}
+              {/* 4. MAIN CTA BUTTON */}
               <button
                 type="button"
-                onClick={handleAddWalletCash}
+                onClick={() => {
+                  const num = parseFloat(walletAmountInput.trim());
+                  if (isNaN(num) || num <= 0) {
+                    setWalletTopupNotice({ text: "Please enter a valid amount greater than ₹0", type: "error" });
+                    return;
+                  }
+                  if (onAddMoneyToWallet) {
+                    onAddMoneyToWallet(num);
+                  } else {
+                    handleAddWalletCash();
+                  }
+                }}
                 className="w-full h-11 sm:h-12 rounded-2xl bg-gradient-to-r from-[#5B21F5] via-[#6C2BD9] to-[#7C3AED] hover:from-[#4F19D4] hover:to-[#6D28D9] text-white font-bold text-[13px] sm:text-[14px] shadow-[0_4px_16px_rgba(91,33,245,0.28)] transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-[0.99]"
               >
                 <span className="text-base">👛</span>
@@ -1809,24 +1743,72 @@ export default function AccountPages({
         <div className="space-y-4">
           <div className="text-xs text-[#7C6FA0] font-medium hidden sm:flex items-center justify-between">
             <div>
-              Account / <span className="font-bold text-[#1A1A2E]">{info.title}</span>
+              <button
+                type="button"
+                onClick={() => handleSelectSection("menu")}
+                className="hover:text-[#5B21F5] hover:underline cursor-pointer"
+              >
+                Account
+              </button>{" "}
+              / <span className="font-bold text-[#1A1A2E]">{info.title}</span>
             </div>
           </div>
 
           <div className="bg-white rounded-2xl border border-[#E4E0F5] overflow-hidden shadow-xs">
             {/* Feature Header */}
-            <div className="bg-gradient-to-r from-[#F0EEFF] to-[#FFF3EC] px-4 py-3.5 sm:px-6 sm:py-5 flex items-center gap-3 sm:gap-3.5 border-b border-[#E4E0F5]">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white flex items-center justify-center text-xl sm:text-2xl shadow-xs flex-shrink-0">
-                {info.icon}
+            <div className="bg-gradient-to-r from-[#F0EEFF] to-[#FFF3EC] px-3.5 py-3 sm:px-6 sm:py-3.5 flex items-center justify-between border-b border-[#E4E0F5] gap-2">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white flex items-center justify-center text-base sm:text-lg shadow-xs flex-shrink-0 border border-[#E4E0F5]/50">
+                  {info.icon}
+                </div>
+                <div className="min-w-0">
+                  <h2 className="font-display font-bold text-[#1A1A2E] text-sm sm:text-base leading-snug truncate">
+                    {info.title}
+                  </h2>
+                  <p className="text-[11px] sm:text-xs text-[#7C6FA0] leading-tight truncate">
+                    {info.subtitle}
+                  </p>
+                </div>
               </div>
-              <div className="min-w-0">
-                <h2 className="font-display font-black text-[#1A1A2E] text-base sm:text-xl truncate">
-                  {info.title}
-                </h2>
-                <p className="text-[11px] sm:text-sm text-[#7C6FA0] mt-0.5 truncate">
-                  {info.subtitle}
-                </p>
-              </div>
+
+              {/* Action Button on the Right: Edit Profile / Cancel for Personal Details */}
+              {activeSection === "profile" && user && (
+                <div className="flex-shrink-0">
+                  {!isEditingProfile ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsEditingProfile(true);
+                        setNameInput(user?.name || "");
+                        setMobileInput(user?.mobile ? user.mobile.replace(/^\+91/, "").trim() : "");
+                        setEmailInput(user?.email || "");
+                        setAvatarInput(user?.avatar || "");
+                        setGenderInput(user?.gender || "Male");
+                        setDobInput(user?.dob || "");
+                        setAltPhoneInput(user?.altPhone || "");
+                        setLanguageInput(user?.language || "English");
+                        setCityInput(user?.city || "");
+                        setValidationErrors({});
+                      }}
+                      className="flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-xl bg-white hover:bg-[#FAF9FF] text-[#5B21F5] font-bold text-xs sm:text-sm border border-[#DDD6FE] shadow-2xs hover:shadow-xs transition-all cursor-pointer"
+                    >
+                      <span>✏️</span>
+                      <span>Edit Profile</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsEditingProfile(false);
+                        setValidationErrors({});
+                      }}
+                      className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white hover:bg-[#FAF9FF] text-[#524B66] font-bold text-xs border border-[#E4E0F5] transition-colors cursor-pointer"
+                    >
+                      ✕ Cancel
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Feature Content Body */}
@@ -1856,52 +1838,10 @@ export default function AccountPages({
                 <>
               {/* 1. PERSONAL DETAILS */}
               {activeSection === "profile" && (
-                <div className="space-y-4 max-w-2xl">
-                  {/* Top Bar inside Personal Details with Edit Option at Top Right */}
-                  <div className="flex items-center justify-between border-b border-[#F0EEFF] pb-3">
-                    <div>
-                      <h3 className="font-display font-bold text-sm sm:text-base text-[#1A1A2E]">
-                        Personal Information
-                      </h3>
-                      <p className="text-xs text-[#7C6FA0]">
-                        Manage your photo, name, contact info and security credentials
-                      </p>
-                    </div>
-
-                    {!isEditingProfile ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsEditingProfile(true);
-                          setNameInput(user?.name || "");
-                          setMobileInput(user?.mobile ? user.mobile.replace(/^\+91/, "").trim() : "");
-                          setEmailInput(user?.email || "");
-                          setAvatarInput(user?.avatar || "");
-                          setValidationErrors({});
-                        }}
-                        className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#EDE9FE] hover:bg-[#DDD6FE] text-[#5B21F5] font-bold text-xs sm:text-sm transition-all cursor-pointer shadow-2xs"
-                      >
-                        <span>✏️</span>
-                        <span>Edit Profile</span>
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsEditingProfile(false);
-                          setShowPasswordChange(false);
-                          setValidationErrors({});
-                        }}
-                        className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#F0EEFF] hover:bg-[#E4E0F5] text-[#524B66] font-bold text-xs transition-colors cursor-pointer"
-                      >
-                        ✕ Cancel
-                      </button>
-                    )}
-                  </div>
-
+                <div className="space-y-3.5 w-full">
                   {/* Profile Photo Display / Upload */}
-                  <div className="flex items-center gap-4 p-4 rounded-2xl bg-[#FAF9FF] border border-[#E4E0F5]">
-                    <div className="relative w-18 h-18 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-gradient-to-br from-[#5B21F5] to-[#7C3AED] flex items-center justify-center text-white text-2xl sm:text-3xl font-black shadow-sm flex-shrink-0">
+                  <div className="flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-[#FAF9FF] border border-[#E4E0F5]">
+                    <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden bg-gradient-to-br from-[#5B21F5] to-[#7C3AED] flex items-center justify-center text-white text-xl sm:text-2xl font-black shadow-xs flex-shrink-0">
                       {(isEditingProfile ? avatarInput : user?.avatar) ? (
                         <img
                           src={isEditingProfile ? avatarInput : user?.avatar}
@@ -1925,7 +1865,7 @@ export default function AccountPages({
                       </div>
                       <div className="text-[11px] text-[#7C6FA0] mt-0.5">
                         {isEditingProfile
-                          ? "Upload your personal avatar photo (JPG, PNG under 3MB)"
+                          ? "Upload personal photo (JPG, PNG under 3MB)"
                           : "Your profile picture displayed across MohallaMart"}
                       </div>
 
@@ -1967,8 +1907,10 @@ export default function AccountPages({
                   {/* VIEW MODE: Clean summary display */}
                   {!isEditingProfile ? (
                     <div className="space-y-3">
+                      {/* Grid 1: Basic Info */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div className="p-3.5 rounded-2xl border border-[#E4E0F5] bg-white">
+                        {/* 1. Full Name */}
+                        <div className="p-3.5 rounded-2xl border border-[#E4E0F5] bg-white shadow-2xs">
                           <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider">
                             Full Name
                           </div>
@@ -1978,9 +1920,15 @@ export default function AccountPages({
                           </div>
                         </div>
 
-                        <div className="p-3.5 rounded-2xl border border-[#E4E0F5] bg-white">
-                          <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider">
-                            Mobile Number
+                        {/* 2. Mobile Number */}
+                        <div className="p-3.5 rounded-2xl border border-[#E4E0F5] bg-white shadow-2xs">
+                          <div className="flex items-center justify-between">
+                            <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider">
+                              Mobile Number (Primary)
+                            </div>
+                            <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                              ✓ Verified
+                            </span>
                           </div>
                           <div className="text-sm font-bold text-[#1A1A2E] mt-1 flex items-center gap-1.5">
                             <span>📱</span>
@@ -1993,31 +1941,109 @@ export default function AccountPages({
                         </div>
                       </div>
 
+                      {/* Grid 2: Email & Alternate Phone */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div className="p-3.5 rounded-2xl border border-[#E4E0F5] bg-white">
+                        {/* 3. Email */}
+                        <div className="p-3.5 rounded-2xl border border-[#E4E0F5] bg-white shadow-2xs">
                           <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider">
                             Email Address
                           </div>
-                          <div className="text-sm font-bold text-[#1A1A2E] mt-1 flex items-center gap-1.5">
+                          <div className="text-sm font-bold text-[#1A1A2E] mt-1 flex items-center gap-1.5 truncate">
                             <span>✉️</span>
-                            <span>{user?.email || "No email"}</span>
+                            <span className="truncate">{user?.email || "No email added"}</span>
                           </div>
                         </div>
 
-                        <div className="p-3.5 rounded-2xl border border-[#E4E0F5] bg-white">
+                        {/* 4. Alternate / WhatsApp Mobile */}
+                        <div className="p-3.5 rounded-2xl border border-[#E4E0F5] bg-white shadow-2xs">
                           <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider">
-                            Password & Security
+                            WhatsApp / Alternate Mobile
                           </div>
                           <div className="text-sm font-bold text-[#1A1A2E] mt-1 flex items-center gap-1.5">
-                            <span>🔒</span>
-                            <span>•••••••• (Protected)</span>
+                            <span>💬</span>
+                            {user?.altPhone ? (
+                              <span>{user.altPhone.startsWith("+91") ? user.altPhone : `+91 ${user.altPhone}`}</span>
+                            ) : (
+                              <span className="text-[#A098AE] font-normal italic">Not added</span>
+                            )}
                           </div>
                         </div>
+                      </div>
+
+                      {/* Grid 3: Gender & Date of Birth */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {/* 5. Gender */}
+                        <div className="p-3.5 rounded-2xl border border-[#E4E0F5] bg-white shadow-2xs">
+                          <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider">
+                            Gender
+                          </div>
+                          <div className="text-sm font-bold text-[#1A1A2E] mt-1 flex items-center gap-1.5">
+                            <span>⚧</span>
+                            <span>{user?.gender || "Not specified"}</span>
+                          </div>
+                        </div>
+
+                        {/* 6. Date of Birth */}
+                        <div className="p-3.5 rounded-2xl border border-[#E4E0F5] bg-white shadow-2xs">
+                          <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider">
+                            Date of Birth
+                          </div>
+                          <div className="text-sm font-bold text-[#1A1A2E] mt-1 flex items-center gap-1.5">
+                            <span>🎂</span>
+                            <span>{user?.dob ? new Date(user.dob).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Not specified"}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Grid 4: Preferred Language & City */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {/* 7. Preferred Language */}
+                        <div className="p-3.5 rounded-2xl border border-[#E4E0F5] bg-white shadow-2xs">
+                          <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider">
+                            Preferred Language
+                          </div>
+                          <div className="text-sm font-bold text-[#1A1A2E] mt-1 flex items-center gap-1.5">
+                            <span>🌐</span>
+                            <span>{user?.language || "English"}</span>
+                          </div>
+                        </div>
+
+                        {/* 8. Current City / Locality */}
+                        <div className="p-3.5 rounded-2xl border border-[#E4E0F5] bg-white shadow-2xs">
+                          <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider">
+                            Current City / Locality
+                          </div>
+                          <div className="text-sm font-bold text-[#1A1A2E] mt-1 flex items-center gap-1.5 truncate">
+                            <span>📍</span>
+                            <span className="truncate">{user?.city || (deliveryAddress ? deliveryAddress.split(",")[0] : "Bhopal, MP")}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Membership / Account Status Card */}
+                      <div className="p-3.5 rounded-2xl border border-[#EDE9FE] bg-gradient-to-r from-[#FAF9FF] to-[#F5F3FF] flex items-center justify-between shadow-2xs">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 rounded-xl bg-[#5B21F5]/10 text-[#5B21F5] flex items-center justify-center text-base">
+                            ⭐
+                          </div>
+                          <div>
+                            <div className="text-xs font-bold text-[#1A1A2E]">
+                              Verified MohallaMart Shopper
+                            </div>
+                            <div className="text-[11px] text-[#7C6FA0]">
+                              Standard Member • Account active & verified
+                            </div>
+                          </div>
+                        </div>
+                        <span className="text-[10px] font-bold text-[#5B21F5] bg-white px-2.5 py-1 rounded-full border border-[#DDD6FE]">
+                          Active
+                        </span>
                       </div>
                     </div>
                   ) : (
                     /* EDIT MODE WITH FORM & REAL-TIME VALIDATIONS */
                     <form onSubmit={handleSaveProfile} className="space-y-4">
+                      {/* Row 1: Full Name & Primary Mobile */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         {/* Name Input */}
                         <div>
@@ -2055,7 +2081,7 @@ export default function AccountPages({
                         {/* Mobile Number Input */}
                         <div>
                           <label htmlFor="edit-profile-mobile" className="text-xs font-bold text-[#1A1A2E] block mb-1 cursor-pointer">
-                            Mobile Number <span className="text-red-500">*</span>
+                            Primary Mobile Number <span className="text-red-500">*</span>
                           </label>
                           <div className="relative">
                             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#7C6FA0] pointer-events-none select-none">
@@ -2092,201 +2118,157 @@ export default function AccountPages({
                         </div>
                       </div>
 
-                      {/* Email ID */}
-                      <div>
-                        <label className="text-xs font-bold text-[#1A1A2E] block mb-1">
-                          Email Address
-                        </label>
-                        <input
-                          type="email"
-                          value={emailInput}
-                          onChange={(e) => {
-                            setEmailInput(e.target.value);
-                            if (validationErrors.email) {
-                              setValidationErrors((prev) => {
-                                const next = { ...prev };
-                                delete next.email;
-                                return next;
-                              });
-                            }
-                          }}
-                          className={`w-full px-3.5 py-2.5 rounded-xl border text-sm font-medium focus:outline-none transition-all ${
-                            validationErrors.email
-                              ? "border-red-500 bg-red-50/50 focus:ring-2 focus:ring-red-300"
-                              : "border-[#E4E0F5] focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/20"
-                          }`}
-                          placeholder="name@example.com"
-                        />
-                        {validationErrors.email && (
-                          <p className="text-[11px] text-red-500 font-semibold mt-1">
-                            ⚠ {validationErrors.email}
-                          </p>
-                        )}
-                      </div>
-
-                      {/* CHANGE PASSWORD FEATURE */}
-                      <div className="p-4 rounded-2xl border border-[#E4E0F5] bg-[#FAF9FF] space-y-3">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <span className="text-base">🔒</span>
-                            <div>
-                              <div className="font-bold text-xs sm:text-sm text-[#1A1A2E]">
-                                Change Password
-                              </div>
-                              <div className="text-[11px] text-[#7C6FA0]">
-                                Update your account security credentials
-                              </div>
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setShowPasswordChange((v) => !v);
-                              setValidationErrors((prev) => {
-                                const next = { ...prev };
-                                delete next.oldPassword;
-                                delete next.newPassword;
-                                delete next.confirmPassword;
-                                return next;
-                              });
+                      {/* Row 2: Email & WhatsApp/Alternate Mobile */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {/* Email ID */}
+                        <div>
+                          <label className="text-xs font-bold text-[#1A1A2E] block mb-1">
+                            Email Address
+                          </label>
+                          <input
+                            type="email"
+                            value={emailInput}
+                            onChange={(e) => {
+                              setEmailInput(e.target.value);
+                              if (validationErrors.email) {
+                                setValidationErrors((prev) => {
+                                  const next = { ...prev };
+                                  delete next.email;
+                                  return next;
+                                });
+                              }
                             }}
-                            className="text-xs font-bold text-[#5B21F5] hover:underline cursor-pointer"
-                          >
-                            {showPasswordChange ? "✕ Cancel Password Change" : "+ Change Password"}
-                          </button>
+                            className={`w-full px-3.5 py-2.5 rounded-xl border text-sm font-medium focus:outline-none transition-all ${
+                              validationErrors.email
+                                ? "border-red-500 bg-red-50/50 focus:ring-2 focus:ring-red-300"
+                                : "border-[#E4E0F5] focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/20"
+                            }`}
+                            placeholder="name@example.com"
+                          />
+                          {validationErrors.email && (
+                            <p className="text-[11px] text-red-500 font-semibold mt-1">
+                              ⚠ {validationErrors.email}
+                            </p>
+                          )}
                         </div>
 
-                        {showPasswordChange && (
-                          <div className="pt-2 border-t border-[#E4E0F5] space-y-3 animate-in fade-in duration-200">
-                            {/* Current Password */}
-                            <div>
-                              <label className="text-[11px] font-bold text-[#1A1A2E] block mb-1">
-                                Current Password <span className="text-red-500">*</span>
-                              </label>
-                              <div className="relative">
-                                <input
-                                  type={showOldPass ? "text" : "password"}
-                                  value={oldPassword}
-                                  onChange={(e) => {
-                                    setOldPassword(e.target.value);
-                                    if (validationErrors.oldPassword) {
-                                      setValidationErrors((prev) => {
-                                        const next = { ...prev };
-                                        delete next.oldPassword;
-                                        return next;
-                                      });
-                                    }
-                                  }}
-                                  placeholder="Enter your current password"
-                                  className={`w-full px-3 py-2 text-xs rounded-xl border bg-white focus:outline-none ${
-                                    validationErrors.oldPassword
-                                      ? "border-red-500"
-                                      : "border-[#E4E0F5] focus:border-[#5B21F5]"
-                                  }`}
-                                />
-                                <button
-                                  type="button"
-                                  onClick={() => setShowOldPass((v) => !v)}
-                                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[#7C6FA0] hover:text-[#1A1A2E]"
-                                >
-                                  {showOldPass ? "🙈" : "👁️"}
-                                </button>
-                              </div>
-                              {validationErrors.oldPassword && (
-                                <p className="text-[10px] text-red-500 font-semibold mt-0.5">
-                                  ⚠ {validationErrors.oldPassword}
-                                </p>
-                              )}
-                            </div>
-
-                            {/* New Password & Confirm Password */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                              <div>
-                                <label className="text-[11px] font-bold text-[#1A1A2E] block mb-1">
-                                  New Password (Min 6 chars) <span className="text-red-500">*</span>
-                                </label>
-                                <div className="relative">
-                                  <input
-                                    type={showNewPass ? "text" : "password"}
-                                    value={newPassword}
-                                    onChange={(e) => {
-                                      setNewPassword(e.target.value);
-                                      if (validationErrors.newPassword) {
-                                        setValidationErrors((prev) => {
-                                          const next = { ...prev };
-                                          delete next.newPassword;
-                                          return next;
-                                        });
-                                      }
-                                    }}
-                                    placeholder="Min 6 characters"
-                                    className={`w-full px-3 py-2 text-xs rounded-xl border bg-white focus:outline-none ${
-                                      validationErrors.newPassword
-                                        ? "border-red-500"
-                                        : "border-[#E4E0F5] focus:border-[#5B21F5]"
-                                    }`}
-                                  />
-                                  <button
-                                    type="button"
-                                    onClick={() => setShowNewPass((v) => !v)}
-                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[#7C6FA0] hover:text-[#1A1A2E]"
-                                  >
-                                    {showNewPass ? "🙈" : "👁️"}
-                                  </button>
-                                </div>
-                                {validationErrors.newPassword && (
-                                  <p className="text-[10px] text-red-500 font-semibold mt-0.5">
-                                    ⚠ {validationErrors.newPassword}
-                                  </p>
-                                )}
-                              </div>
-
-                              <div>
-                                <label className="text-[11px] font-bold text-[#1A1A2E] block mb-1">
-                                  Confirm New Password <span className="text-red-500">*</span>
-                                </label>
-                                <div className="relative">
-                                  <input
-                                    type={showConfirmPass ? "text" : "password"}
-                                    value={confirmPassword}
-                                    onChange={(e) => {
-                                      setConfirmPassword(e.target.value);
-                                      if (validationErrors.confirmPassword) {
-                                        setValidationErrors((prev) => {
-                                          const next = { ...prev };
-                                          delete next.confirmPassword;
-                                          return next;
-                                        });
-                                      }
-                                    }}
-                                    placeholder="Re-enter new password"
-                                    className={`w-full px-3 py-2 text-xs rounded-xl border bg-white focus:outline-none ${
-                                      validationErrors.confirmPassword
-                                        ? "border-red-500"
-                                        : "border-[#E4E0F5] focus:border-[#5B21F5]"
-                                    }`}
-                                  />
-                                  <button
-                                    type="button"
-                                    onClick={() => setShowConfirmPass((v) => !v)}
-                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[#7C6FA0] hover:text-[#1A1A2E]"
-                                  >
-                                    {showConfirmPass ? "🙈" : "👁️"}
-                                  </button>
-                                </div>
-                                {validationErrors.confirmPassword && (
-                                  <p className="text-[10px] text-red-500 font-semibold mt-0.5">
-                                    ⚠ {validationErrors.confirmPassword}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
+                        {/* Alternate / WhatsApp Number */}
+                        <div>
+                          <label className="text-xs font-bold text-[#1A1A2E] block mb-1">
+                            WhatsApp / Alternate Mobile (Optional)
+                          </label>
+                          <div className="relative">
+                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#7C6FA0] pointer-events-none select-none">
+                              +91
+                            </span>
+                            <input
+                              type="tel"
+                              maxLength={10}
+                              value={altPhoneInput}
+                              onChange={(e) => {
+                                setAltPhoneInput(e.target.value.replace(/\D/g, "").slice(0, 10));
+                                if (validationErrors.altPhone) {
+                                  setValidationErrors((prev) => {
+                                    const next = { ...prev };
+                                    delete next.altPhone;
+                                    return next;
+                                  });
+                                }
+                              }}
+                              className="w-full pl-11 pr-3.5 py-2.5 rounded-xl border border-[#E4E0F5] focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/20 text-sm font-medium focus:outline-none transition-all"
+                              placeholder="For delivery updates & alerts"
+                            />
                           </div>
-                        )}
+                          {validationErrors.altPhone && (
+                            <p className="text-[11px] text-red-500 font-semibold mt-1">
+                              ⚠ {validationErrors.altPhone}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Row 3: Gender & Date of Birth */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {/* Gender Selector */}
+                        <div>
+                          <label className="text-xs font-bold text-[#1A1A2E] block mb-1.5">
+                            Gender
+                          </label>
+                          <div className="grid grid-cols-3 gap-2">
+                            {["Male", "Female", "Other"].map((g) => (
+                              <button
+                                key={g}
+                                type="button"
+                                onClick={() => setGenderInput(g)}
+                                className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer text-center ${
+                                  genderInput === g
+                                    ? "bg-[#5B21F5] text-white border-[#5B21F5] shadow-xs"
+                                    : "bg-white text-[#524B66] border-[#E4E0F5] hover:bg-[#F5F3FF]"
+                                }`}
+                              >
+                                {g}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Date of Birth */}
+                        <div>
+                          <label className="text-xs font-bold text-[#1A1A2E] block mb-1">
+                            Date of Birth
+                          </label>
+                          <input
+                            type="date"
+                            value={dobInput}
+                            max={new Date().toISOString().split("T")[0]}
+                            onChange={(e) => setDobInput(e.target.value)}
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4E0F5] focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/20 text-sm font-medium focus:outline-none transition-all bg-white"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Row 4: Preferred Language & City / Locality */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {/* Language Selector */}
+                        <div>
+                          <label className="text-xs font-bold text-[#1A1A2E] block mb-1.5">
+                            Preferred Language
+                          </label>
+                          <div className="grid grid-cols-3 gap-2">
+                            {["English", "हिन्दी", "Hinglish"].map((lang) => (
+                              <button
+                                key={lang}
+                                type="button"
+                                onClick={() => setLanguageInput(lang)}
+                                className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer text-center ${
+                                  languageInput === lang
+                                    ? "bg-[#5B21F5] text-white border-[#5B21F5] shadow-xs"
+                                    : "bg-white text-[#524B66] border-[#E4E0F5] hover:bg-[#F5F3FF]"
+                                }`}
+                              >
+                                {lang}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Current City / Locality */}
+                        <div>
+                          <label className="text-xs font-bold text-[#1A1A2E] block mb-1">
+                            Current City / Locality
+                          </label>
+                          <input
+                            type="text"
+                            value={cityInput}
+                            onChange={(e) => setCityInput(e.target.value)}
+                            placeholder="e.g. Bhopal, Indore, Delhi NCR"
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4E0F5] focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/20 text-sm font-medium focus:outline-none transition-all"
+                          />
+                        </div>
                       </div>
 
                       {/* Form Action Buttons */}
-                      <div className="pt-2 flex items-center gap-3">
+                      <div className="pt-3 border-t border-[#F0EEFF] flex items-center gap-3">
                         <button
                           type="submit"
                           className="bg-[#5B21F5] hover:bg-[#4A17D4] text-white font-bold text-xs sm:text-sm px-6 py-2.5 rounded-xl transition-all cursor-pointer shadow-md flex items-center gap-1.5"
@@ -2298,7 +2280,6 @@ export default function AccountPages({
                           type="button"
                           onClick={() => {
                             setIsEditingProfile(false);
-                            setShowPasswordChange(false);
                             setValidationErrors({});
                           }}
                           className="px-4 py-2.5 rounded-xl border border-[#E4E0F5] text-xs sm:text-sm font-semibold text-[#7C6FA0] hover:bg-[#F5F3FF] transition-colors cursor-pointer"
@@ -2313,7 +2294,7 @@ export default function AccountPages({
 
               {/* 2. SAVED ADDRESSES */}
               {activeSection === "addresses" && (
-                <div className="space-y-4 max-w-2xl">
+                <div className="space-y-4 w-full">
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <div>
                       <h2 className="text-sm font-bold text-[#1A1A2E]">
@@ -2592,7 +2573,13 @@ export default function AccountPages({
                                 )}
                                 <button
                                   type="button"
-                                  onClick={() => setSelectedOrderModal(order)}
+                                  onClick={() => {
+                                    if (onViewOrderDetails) {
+                                      onViewOrderDetails(order.id);
+                                    } else {
+                                      setSelectedOrderModal(order);
+                                    }
+                                  }}
                                   className="px-3 sm:px-3.5 py-1.5 bg-gradient-to-r from-[#5B21F5] to-[#7C3AED] hover:from-[#4A17D4] hover:to-[#6D28D9] active:scale-95 text-white text-[11px] sm:text-xs font-bold rounded-xl shadow-xs transition-all flex items-center gap-1 cursor-pointer"
                                 >
                                   <span>View Details</span>
@@ -2677,7 +2664,7 @@ export default function AccountPages({
 
               {/* 6. MY FAVOURITES */}
               {activeSection === "favourites" && (
-                <div className="space-y-3 max-w-xl">
+                <div className="space-y-3 w-full">
                   <div className="text-xs text-[#7C6FA0] font-medium mb-1">
                     Your favorite and daily essential items:
                   </div>
@@ -2776,7 +2763,7 @@ export default function AccountPages({
 
               {/* 9. BECOME A SELLER */}
               {activeSection === "seller" && (
-                <div className="space-y-4 max-w-xl">
+                <div className="space-y-4 w-full">
                   <div className="p-6 rounded-2xl bg-gradient-to-b from-[#F0FDF4] to-white border border-[#16A34A]/25 shadow-sm">
                     <div className="flex items-start gap-3.5">
                       <div className="w-12 h-12 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center font-bold text-lg shrink-0 border border-[#16A34A]/20">
@@ -2842,7 +2829,7 @@ export default function AccountPages({
 
               {/* 10. SECURITY & PRIVACY */}
               {activeSection === "security" && (
-                <div className="space-y-3 max-w-xl mx-auto pb-4">
+                <div className="space-y-3 w-full pb-4">
                   {/* Notification Banner */}
                   {notice && (
                     <div className="p-3 rounded-xl bg-purple-50 text-[#5B21F5] border border-purple-200 text-xs font-bold text-center animate-slide-up">
@@ -2964,23 +2951,44 @@ export default function AccountPages({
                     </div>
 
                     {/* Two-Step Verification (2FA) */}
-                    <div className="p-2.5 sm:p-3 rounded-xl border border-[#ECE8F8] bg-[#F8F7FF] flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm flex-shrink-0 font-bold">
-                          🛡️
+                    <div className="p-3 sm:p-3.5 rounded-xl border border-[#ECE8F8] bg-[#F8F7FF] flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-base flex-shrink-0 font-bold ${
+                          twoFactorEnabled
+                            ? (twoFactorMethod === "whatsapp" ? "bg-emerald-100 text-emerald-700" : "bg-blue-100 text-blue-700")
+                            : "bg-gray-100 text-gray-500"
+                        }`}>
+                          {twoFactorEnabled ? (twoFactorMethod === "whatsapp" ? "💬" : "✉️") : "🛡️"}
                         </div>
                         <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="font-bold text-xs sm:text-sm text-[#1A1A2E]">
                               Two-Step Verification (2FA)
                             </span>
-                            <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded-full ${twoFactorEnabled ? "bg-emerald-100 text-emerald-700" : "bg-gray-100 text-gray-500"}`}>
-                              {twoFactorEnabled ? "ON" : "OFF"}
+                            <span className={`text-[9.5px] font-black px-2 py-0.5 rounded-full ${
+                              twoFactorEnabled
+                                ? (twoFactorMethod === "whatsapp" ? "bg-emerald-100 text-emerald-700 border border-emerald-200" : "bg-blue-100 text-blue-700 border border-blue-200")
+                                : "bg-gray-100 text-gray-600"
+                            }`}>
+                              {twoFactorEnabled ? (twoFactorMethod === "whatsapp" ? "ON · WhatsApp" : "ON · SMS") : "OFF"}
                             </span>
                           </div>
-                          <div className="text-[10.5px] text-[#7C6FA0] mt-0.5">
-                            Require SMS OTP verification on every new device login
+                          <div className="text-[10.5px] text-[#7C6FA0] mt-0.5 leading-tight">
+                            {twoFactorEnabled
+                              ? (twoFactorMethod === "whatsapp"
+                                  ? `Protected via WhatsApp OTP verification (+91 ${user?.mobile || "8889025716"})`
+                                  : `Protected via SMS Text OTP verification (+91 ${user?.mobile || "8889025716"})`)
+                              : "Require WhatsApp or SMS OTP verification on every new login"}
                           </div>
+                          {twoFactorEnabled && (
+                            <button
+                              type="button"
+                              onClick={handleOpen2FAModal}
+                              className="text-[10.5px] text-[#5B21F5] font-bold hover:underline mt-1 cursor-pointer block text-left"
+                            >
+                              Change Method (WhatsApp / SMS) →
+                            </button>
+                          )}
                         </div>
                       </div>
                       <button
@@ -2988,13 +2996,13 @@ export default function AccountPages({
                         role="switch"
                         aria-checked={twoFactorEnabled}
                         onClick={handleToggle2FA}
-                        className={`w-10 h-6 flex items-center rounded-full p-0.5 transition-colors cursor-pointer flex-shrink-0 ${
+                        className={`w-11 h-6 flex items-center rounded-full p-0.5 transition-colors cursor-pointer flex-shrink-0 ${
                           twoFactorEnabled ? "bg-[#5B21F5]" : "bg-[#D1D5DB]"
                         }`}
                       >
                         <div
                           className={`bg-white w-5 h-5 rounded-full shadow-md transform transition-transform duration-200 ease-in-out ${
-                            twoFactorEnabled ? "translate-x-4" : "translate-x-0"
+                            twoFactorEnabled ? "translate-x-5" : "translate-x-0"
                           }`}
                         />
                       </button>
@@ -3160,32 +3168,243 @@ export default function AccountPages({
                     </button>
                   </div>
 
-                  {/* GROUP 4: DANGER ZONE - DELETE ACCOUNT */}
-                  <div className="bg-[#FEF2F2] rounded-2xl border border-red-200 p-3.5 sm:p-4 shadow-2xs space-y-2.5">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm">⚠️</span>
-                      <h3 className="font-display font-bold text-xs sm:text-sm text-red-700 uppercase tracking-wider">
+                  {/* GROUP 4: DANGER ZONE - DELETE ACCOUNT (Compact & Sleek) */}
+                  <div className="bg-red-50/60 rounded-xl border border-red-200/70 p-2.5 sm:p-3 space-y-1.5">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs">⚠️</span>
+                      <h4 className="font-bold text-[10.5px] text-red-600 uppercase tracking-wider">
                         Danger Zone
-                      </h3>
+                      </h4>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-white border border-red-100 flex items-center justify-between gap-3">
+                    <div className="p-2 sm:p-2.5 rounded-lg bg-white/90 border border-red-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div className="min-w-0">
-                        <div className="font-bold text-xs sm:text-sm text-red-700">
-                          Delete MohallaMart Account
+                        <div className="font-bold text-xs text-red-700">
+                          Delete Account
                         </div>
-                        <div className="text-[10.5px] text-[#7C6FA0] mt-0.5">
-                          Permanently erase all profile data, wallet cash, saved addresses &amp; history
+                        <div className="text-[10px] text-[#7C6FA0] leading-tight">
+                          Permanently erase profile, wallet cash &amp; orders
                         </div>
                       </div>
                       <button
                         type="button"
                         onClick={() => setShowDeleteAccountModal(true)}
-                        className="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs flex-shrink-0 shadow-xs cursor-pointer transition-colors"
+                        className="px-2.5 py-1 rounded-md bg-red-600 hover:bg-red-700 text-white font-bold text-[11px] flex-shrink-0 cursor-pointer transition-colors shadow-none self-start sm:self-auto"
                       >
                         Delete Account
                       </button>
                     </div>
                   </div>
+
+                  {/* TWO-STEP VERIFICATION METHOD MODAL */}
+                  {show2FAModal && (
+                    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
+                      <div className="bg-white rounded-2xl border border-[#E4E0F5] max-w-md w-full p-4 sm:p-5 shadow-2xl space-y-4 animate-scale-up">
+                        {twoFactorStep === "select" ? (
+                          <>
+                            <div className="flex items-start justify-between">
+                              <div className="flex items-center gap-2.5">
+                                <div className="w-10 h-10 rounded-xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center text-xl font-bold">
+                                  🛡️
+                                </div>
+                                <div>
+                                  <h3 className="font-display font-black text-base text-[#1A1A2E]">
+                                    Two-Step Verification
+                                  </h3>
+                                  <p className="text-xs text-[#7C6FA0] mt-0.5">
+                                    Choose where to receive your login security OTP
+                                  </p>
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => setShow2FAModal(false)}
+                                className="w-7 h-7 rounded-lg hover:bg-gray-100 text-[#7C6FA0] flex items-center justify-center cursor-pointer"
+                              >
+                                ✕
+                              </button>
+                            </div>
+
+                            <div className="space-y-2.5 pt-1">
+                              {/* Option 1: WhatsApp */}
+                              <div
+                                onClick={() => setSelectedMethodChoice("whatsapp")}
+                                className={`p-3 rounded-xl border-2 transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                                  selectedMethodChoice === "whatsapp"
+                                    ? "border-[#16A34A] bg-[#F0FDF4] shadow-xs"
+                                    : "border-[#ECE8F8] bg-white hover:border-[#16A34A]/40"
+                                }`}
+                              >
+                                <div className="flex items-center gap-3 min-w-0">
+                                  <div className="w-10 h-10 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center text-xl flex-shrink-0">
+                                    💬
+                                  </div>
+                                  <div className="min-w-0">
+                                    <div className="flex items-center gap-1.5">
+                                      <span className="font-bold text-xs sm:text-sm text-[#1A1A2E]">
+                                        WhatsApp Message
+                                      </span>
+                                      <span className="text-[9.5px] font-black px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                                        Fastest
+                                      </span>
+                                    </div>
+                                    <div className="text-[11px] text-[#7C6FA0] mt-0.5 truncate">
+                                      Instant 6-digit code via WhatsApp to +91 {user?.mobile || "8889025716"}
+                                    </div>
+                                  </div>
+                                </div>
+                                <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
+                                  selectedMethodChoice === "whatsapp"
+                                    ? "border-[#16A34A] bg-[#16A34A] text-white"
+                                    : "border-gray-300"
+                                }`}>
+                                  {selectedMethodChoice === "whatsapp" && (
+                                    <span className="text-white text-xs font-bold leading-none">✓</span>
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* Option 2: SMS / Text */}
+                              <div
+                                onClick={() => setSelectedMethodChoice("sms")}
+                                className={`p-3 rounded-xl border-2 transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                                  selectedMethodChoice === "sms"
+                                    ? "border-[#2563EB] bg-[#EFF6FF] shadow-xs"
+                                    : "border-[#ECE8F8] bg-white hover:border-[#2563EB]/40"
+                                }`}
+                              >
+                                <div className="flex items-center gap-3 min-w-0">
+                                  <div className="w-10 h-10 rounded-xl bg-[#DBEAFE] text-[#2563EB] flex items-center justify-center text-xl flex-shrink-0">
+                                    ✉️
+                                  </div>
+                                  <div className="min-w-0">
+                                    <div className="flex items-center gap-1.5">
+                                      <span className="font-bold text-xs sm:text-sm text-[#1A1A2E]">
+                                        SMS Text Message
+                                      </span>
+                                      <span className="text-[9.5px] font-black px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-800">
+                                        Cellular SMS
+                                      </span>
+                                    </div>
+                                    <div className="text-[11px] text-[#7C6FA0] mt-0.5 truncate">
+                                      Standard network SMS code to +91 {user?.mobile || "8889025716"}
+                                    </div>
+                                  </div>
+                                </div>
+                                <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
+                                  selectedMethodChoice === "sms"
+                                    ? "border-[#2563EB] bg-[#2563EB] text-white"
+                                    : "border-gray-300"
+                                }`}>
+                                  {selectedMethodChoice === "sms" && (
+                                    <span className="text-white text-xs font-bold leading-none">✓</span>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-2 pt-2">
+                              <button
+                                type="button"
+                                onClick={() => setShow2FAModal(false)}
+                                className="flex-1 py-2.5 rounded-xl border border-[#E4E0F5] hover:bg-gray-50 text-xs font-bold text-[#7C6FA0] cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="button"
+                                onClick={handleProceedToOtp}
+                                className={`flex-1 py-2.5 rounded-xl text-xs font-bold text-white transition-all cursor-pointer shadow-md ${
+                                  selectedMethodChoice === "whatsapp"
+                                    ? "bg-[#16A34A] hover:bg-[#15803D]"
+                                    : "bg-[#2563EB] hover:bg-[#1D4ED8]"
+                                }`}
+                              >
+                                Continue with {selectedMethodChoice === "whatsapp" ? "WhatsApp" : "SMS"} →
+                              </button>
+                            </div>
+                          </>
+                        ) : (
+                          <>
+                            <div className="flex items-start justify-between">
+                              <div className="flex items-center gap-2.5">
+                                <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl font-bold ${
+                                  selectedMethodChoice === "whatsapp" ? "bg-[#DCFCE7] text-[#16A34A]" : "bg-[#DBEAFE] text-[#2563EB]"
+                                }`}>
+                                  {selectedMethodChoice === "whatsapp" ? "💬" : "✉️"}
+                                </div>
+                                <div>
+                                  <h3 className="font-display font-black text-base text-[#1A1A2E]">
+                                    Verify {selectedMethodChoice === "whatsapp" ? "WhatsApp OTP" : "SMS Code"}
+                                  </h3>
+                                  <p className="text-xs text-[#7C6FA0] mt-0.5">
+                                    Code sent to +91 {user?.mobile || "8889025716"}
+                                  </p>
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => setShow2FAModal(false)}
+                                className="w-7 h-7 rounded-lg hover:bg-gray-100 text-[#7C6FA0] flex items-center justify-center cursor-pointer"
+                              >
+                                ✕
+                              </button>
+                            </div>
+
+                            <div className="space-y-3 pt-1">
+                              <div className="p-2.5 rounded-xl bg-[#F5F3FF] border border-[#DDD6FE] text-center text-xs text-[#5B21F5]">
+                                🔒 Demo Verification Code: <b className="font-mono font-black text-sm">1234</b> (or any 4 digits)
+                              </div>
+
+                              <div>
+                                <label className="block text-xs font-bold text-[#1A1A2E] mb-1.5 text-center">
+                                  Enter 4-Digit Code
+                                </label>
+                                <input
+                                  type="text"
+                                  maxLength={6}
+                                  autoFocus
+                                  value={twoFactorOtpCode}
+                                  onChange={(e) => {
+                                    setTwoFactorOtpCode(e.target.value.replace(/\D/g, ""));
+                                    setTwoFactorOtpError("");
+                                  }}
+                                  placeholder="• • • •"
+                                  className="w-full text-center tracking-[0.5em] font-mono font-black text-xl py-3 px-4 rounded-xl border border-[#ECE8F8] bg-[#F8F7FF] text-[#1A1A2E] focus:border-[#5B21F5] focus:outline-none"
+                                />
+                                {twoFactorOtpError && (
+                                  <div className="text-xs text-red-600 font-semibold text-center mt-1">
+                                    {twoFactorOtpError}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-2 pt-2">
+                              <button
+                                type="button"
+                                onClick={() => setTwoFactorStep("select")}
+                                className="py-2.5 px-4 rounded-xl border border-[#E4E0F5] hover:bg-gray-50 text-xs font-bold text-[#7C6FA0] cursor-pointer"
+                              >
+                                ← Back
+                              </button>
+                              <button
+                                type="button"
+                                disabled={twoFactorVerifying || twoFactorOtpCode.length < 4}
+                                onClick={handleVerifyAndEnable2FA}
+                                className={`flex-1 py-2.5 rounded-xl text-xs font-bold text-white transition-all cursor-pointer shadow-md ${
+                                  twoFactorOtpCode.length >= 4 && !twoFactorVerifying
+                                    ? "bg-[#5B21F5] hover:bg-[#4A17D4]"
+                                    : "bg-gray-300 cursor-not-allowed"
+                                }`}
+                              >
+                                {twoFactorVerifying ? "Verifying..." : "Verify & Enable 2FA ✓"}
+                              </button>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  )}
 
                   {/* CONFIRM DELETE MODAL */}
                   {showDeleteAccountModal && (
@@ -3254,7 +3473,7 @@ export default function AccountPages({
 
               {/* 11. HELP & SUPPORT */}
               {activeSection === "help" && (
-                <div className="space-y-3 max-w-xl mx-auto pb-4">
+                <div className="space-y-3 w-full pb-4">
                   {notice && (
                     <div className="p-3 rounded-xl bg-purple-50 text-[#5B21F5] border border-purple-200 text-xs font-bold text-center animate-slide-up">
                       {notice}
@@ -3412,7 +3631,7 @@ export default function AccountPages({
 
               {/* 12. FAQ & POLICIES */}
               {activeSection === "faq" && (
-                <div className="space-y-2.5 max-w-2xl">
+                <div className="space-y-2.5 w-full">
                   {faqs.map(([question, answer], index) => (
                     <button
                       key={question}

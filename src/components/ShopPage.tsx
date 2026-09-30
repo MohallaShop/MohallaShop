@@ -949,20 +949,43 @@ const CATALOG_BY_SHOP: Record<string, ShopProduct[]> = {
   ],
 
   "Gadget Hub": [
+    // Mobiles
     {
-      name: "USB-C 65W Fast Charger",
-      qty: "65W GaN Fast",
-      price: 799,
-      old: "₹999",
-      off: "20% OFF",
-      emoji: "🔌",
-      img: "/images/1593642632559-0c6d3fc62b89.jpg",
-      category: "Chargers & Power",
+      name: "5G Smartphone Pro 128GB",
+      qty: "8GB RAM | 128GB Storage",
+      price: 13999,
+      old: "₹17999",
+      off: "22% OFF",
+      emoji: "📱",
+      img: "/images/1586953208448-b95a79798f07.jpg",
+      category: "Mobiles",
       isBestseller: true,
     },
     {
+      name: "9H Tempered Screen Protector",
+      qty: "2 pcs pack edge-to-edge",
+      price: 199,
+      old: "₹249",
+      off: "20% OFF",
+      emoji: "📱",
+      img: "/images/1601784551446-20c9e07cdbdb.jpg",
+      category: "Mobiles",
+      isBestseller: true,
+    },
+    {
+      name: "Magnetic Armor Phone Case",
+      qty: "Shockproof hybrid cover",
+      price: 299,
+      old: "₹499",
+      off: "40% OFF",
+      emoji: "📱",
+      img: "/images/1586953208448-b95a79798f07.jpg",
+      category: "Mobiles",
+    },
+    // Audio
+    {
       name: "Wireless Earbuds Pro ANC",
-      qty: "1 pair with case",
+      qty: "Active Noise Cancellation",
       price: 1499,
       old: "₹1999",
       off: "25% OFF",
@@ -970,48 +993,6 @@ const CATALOG_BY_SHOP: Record<string, ShopProduct[]> = {
       img: "/images/1590658268037-6bf12165a8df.jpg",
       category: "Audio",
       isBestseller: true,
-    },
-    {
-      name: "Metallic Desktop Phone Stand",
-      qty: "1 pc aluminum",
-      price: 299,
-      old: "₹399",
-      off: "25% OFF",
-      emoji: "📱",
-      img: "/images/1586953208448-b95a79798f07.jpg",
-      category: "Accessories",
-      isBestseller: true,
-    },
-    {
-      name: "9H Tempered Screen Protector",
-      qty: "2 pcs pack",
-      price: 199,
-      old: "₹249",
-      off: "20% OFF",
-      emoji: "🛡️",
-      img: "/images/1601784551446-20c9e07cdbdb.jpg",
-      category: "Protection",
-      isBestseller: true,
-    },
-    {
-      name: "20,000mAh Fast Power Bank",
-      qty: "22.5W dual output",
-      price: 1999,
-      old: "₹2499",
-      off: "20% OFF",
-      emoji: "🔋",
-      img: "/images/1609091839311-d5365f9ff1c5.jpg",
-      category: "Chargers & Power",
-    },
-    {
-      name: "Braided Type-C Cable 2m",
-      qty: "60W durable nylon",
-      price: 349,
-      old: "₹499",
-      off: "30% OFF",
-      emoji: "🔌",
-      img: "/images/1593642632559-0c6d3fc62b89.jpg",
-      category: "Chargers & Power",
     },
     {
       name: "Bluetooth Portable Speaker",
@@ -1022,10 +1003,65 @@ const CATALOG_BY_SHOP: Record<string, ShopProduct[]> = {
       emoji: "🔊",
       img: "/images/1545454675-3531b543be5d.jpg",
       category: "Audio",
+      isBestseller: true,
+    },
+    {
+      name: "Wireless Studio Headphones",
+      qty: "40mm drivers, 30hr battery",
+      price: 1999,
+      old: "₹2999",
+      off: "33% OFF",
+      emoji: "🎧",
+      img: "/images/1545454675-3531b543be5d.jpg",
+      category: "Audio",
+    },
+    // Smart Watch
+    {
+      name: "Smart Watch Ultra Fit",
+      qty: "1.96'' AMOLED Display",
+      price: 2499,
+      old: "₹4999",
+      off: "50% OFF",
+      emoji: "⌚",
+      img: "/images/1523275335684-37898b6baf30.jpg",
+      category: "Smart Watch",
+      isBestseller: true,
+    },
+    {
+      name: "Silicone Sports Strap 22mm",
+      qty: "Breathable sweat-proof band",
+      price: 299,
+      old: "₹599",
+      off: "50% OFF",
+      emoji: "⌚",
+      img: "/images/1523275335684-37898b6baf30.jpg",
+      category: "Smart Watch",
+    },
+    // Accessories
+    {
+      name: "Braided Type-C Fast Cable 2m",
+      qty: "60W durable nylon cord",
+      price: 349,
+      old: "₹499",
+      off: "30% OFF",
+      emoji: "🔌",
+      img: "/images/1593642632559-0c6d3fc62b89.jpg",
+      category: "Accessories",
+      isBestseller: true,
+    },
+    {
+      name: "Metallic Desktop Phone Stand",
+      qty: "Aluminum ergonomic stand",
+      price: 299,
+      old: "₹399",
+      off: "25% OFF",
+      emoji: "📱",
+      img: "/images/1586953208448-b95a79798f07.jpg",
+      category: "Accessories",
     },
     {
       name: "Magnetic Car Phone Mount",
-      qty: "360° air vent grip",
+      qty: "360° air vent mount",
       price: 449,
       old: "₹599",
       off: "25% OFF",
@@ -1034,24 +1070,58 @@ const CATALOG_BY_SHOP: Record<string, ShopProduct[]> = {
       category: "Accessories",
     },
     {
-      name: "Silicone Earbuds Case",
-      qty: "With metal hook",
-      price: 249,
-      old: "₹349",
-      off: "28% OFF",
-      emoji: "🛡️",
-      img: "/images/1590658268037-6bf12165a8df.jpg",
-      category: "Protection",
-    },
-    {
-      name: "Universal Stylus Pen",
-      qty: "High precision tip",
+      name: "Universal Stylus Touch Pen",
+      qty: "High precision active tip",
       price: 599,
       old: "₹799",
       off: "25% OFF",
       emoji: "🖊️",
       img: "/images/1606824722920-4c652a70f348.jpg",
       category: "Accessories",
+    },
+    // Gaming
+    {
+      name: "Wireless Gaming Gamepad Controller",
+      qty: "Dual vibration, PC/Mobile",
+      price: 1299,
+      old: "₹1999",
+      off: "35% OFF",
+      emoji: "🎮",
+      img: "/images/1606824722920-4c652a70f348.jpg",
+      category: "Gaming",
+      isBestseller: true,
+    },
+    {
+      name: "Mobile Gaming Triggers 1 Pair",
+      qty: "Alloy capacitive triggers",
+      price: 299,
+      old: "₹499",
+      off: "40% OFF",
+      emoji: "🎮",
+      img: "/images/1606824722920-4c652a70f348.jpg",
+      category: "Gaming",
+    },
+    // Chargers & Power
+    {
+      name: "USB-C 65W GaN Fast Charger",
+      qty: "65W GaN triple port",
+      price: 799,
+      old: "₹999",
+      off: "20% OFF",
+      emoji: "🔌",
+      img: "/images/1593642632559-0c6d3fc62b89.jpg",
+      category: "Chargers & Power",
+      isBestseller: true,
+    },
+    {
+      name: "20,000mAh Fast Power Bank",
+      qty: "22.5W dual output fast charge",
+      price: 1999,
+      old: "₹2499",
+      off: "20% OFF",
+      emoji: "🔋",
+      img: "/images/1609091839311-d5365f9ff1c5.jpg",
+      category: "Chargers & Power",
     },
   ],
 };
@@ -1342,10 +1412,12 @@ function getShopSquircleCategories(shop: Shop): SquircleCategory[] {
   if (tag.includes("electronic") || name.includes("gadget")) {
     return [
       { id: "All", name: "All", icon: "⊞" },
-      { id: "Chargers & Power", name: "Chargers &\nPower", icon: "🔌" },
-      { id: "Audio", name: "Audio &\nMusic", icon: "🎧" },
-      { id: "Accessories", name: "Accessories", icon: "📱" },
-      { id: "Protection", name: "Protection", icon: "🛡️" },
+      { id: "Mobiles", name: "Mobiles", icon: "📱" },
+      { id: "Audio", name: "Audio", icon: "🎧" },
+      { id: "Smart Watch", name: "Smart Watch", icon: "⌚" },
+      { id: "Accessories", name: "Accessories", icon: "🔌" },
+      { id: "Gaming", name: "Gaming", icon: "🎮" },
+      { id: "Chargers & Power", name: "Chargers &\nPower", icon: "⚡" },
     ];
   }
 
@@ -1372,13 +1444,13 @@ function getShopSquircleCategories(shop: Shop): SquircleCategory[] {
   ];
 }
 
-// "All Products" section filter pills
+// "All Products" section filter pills / cards (matching 2nd reference image)
 function getShopFilterPills(shop: Shop): string[] {
   const tag = (shop.tag || "").toLowerCase();
   const name = (shop.name || "").toLowerCase();
 
   if (tag.includes("electronic") || name.includes("gadget")) {
-    return ["All", "Chargers & Power", "Audio", "Accessories", "Protection"];
+    return ["All", "Mobiles", "Audio", "Smart Watch", "Accessories", "Gaming", "Chargers & Power"];
   }
 
   if (tag.includes("pharmacy") || name.includes("med")) {
@@ -1397,6 +1469,151 @@ function getShopFilterPills(shop: Shop): string[] {
     "Beverages",
     "Daily Essentials",
   ];
+}
+
+// Category Card Icon matching the 2nd image precisely
+function CategoryCardIcon({ category, isSelected }: { category: string; isSelected: boolean }) {
+  const c = category.toLowerCase().trim();
+
+  if (c === "all") {
+    // 2x2 grid with 4 rounded squares in vivid purple (identical to 2nd image)
+    return (
+      <svg viewBox="0 0 24 24" className="w-6 h-6 sm:w-7 sm:h-7" fill="currentColor">
+        <rect x="3" y="3" width="7.5" height="7.5" rx="2" className="text-[#6C2BD9]" />
+        <rect x="13.5" y="3" width="7.5" height="7.5" rx="2" className="text-[#6C2BD9]" />
+        <rect x="3" y="13.5" width="7.5" height="7.5" rx="2" className="text-[#6C2BD9]" />
+        <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" className="text-[#6C2BD9]" />
+      </svg>
+    );
+  }
+
+  if (c.includes("mobile") || c.includes("phone")) {
+    // Smartphone with dark frame and gradient screen matching 2nd image
+    return (
+      <svg viewBox="0 0 32 32" className="w-7 h-7 sm:w-8 sm:h-8" fill="none">
+        <rect x="8.5" y="2" width="15" height="28" rx="3.5" fill="#1E293B" stroke="#0F172A" strokeWidth="0.8" />
+        <rect x="10" y="3.5" width="12" height="25" rx="2.2" fill="url(#catPhoneGrad)" />
+        <path d="M14 4.5h4" stroke="#64748B" strokeWidth="0.8" strokeLinecap="round" />
+        <circle cx="16" cy="4.5" r="0.6" fill="#0F172A" />
+        <line x1="13" y1="26" x2="19" y2="26" stroke="white" strokeWidth="1" strokeLinecap="round" opacity="0.85" />
+        <defs>
+          <linearGradient id="catPhoneGrad" x1="10" y1="3.5" x2="22" y2="28.5" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#3B82F6" />
+            <stop offset="0.45" stopColor="#EC4899" />
+            <stop offset="1" stopColor="#8B5CF6" />
+          </linearGradient>
+        </defs>
+      </svg>
+    );
+  }
+
+  if (c.includes("audio") || c.includes("headphone") || c.includes("music") || c.includes("speaker")) {
+    // Headphones with black headband & earcups with red accents matching 2nd image
+    return (
+      <svg viewBox="0 0 32 32" className="w-7 h-7 sm:w-8 sm:h-8" fill="none">
+        <path d="M7 16C7 11.029 11.029 7 16 7s9 4.029 9 9" stroke="#1E293B" strokeWidth="2.8" strokeLinecap="round" />
+        <path d="M10 14c0-3.314 2.686-6 6-6s6 2.686 6 6" stroke="#EF4444" strokeWidth="1" strokeLinecap="round" />
+        <rect x="5" y="14" width="5.5" height="10" rx="2.75" fill="#1E293B" />
+        <rect x="6.5" y="15.5" width="2.5" height="7" rx="1.25" fill="#EF4444" />
+        <rect x="21.5" y="14" width="5.5" height="10" rx="2.75" fill="#1E293B" />
+        <rect x="23" y="15.5" width="2.5" height="7" rx="1.25" fill="#EF4444" />
+      </svg>
+    );
+  }
+
+  if (c.includes("watch")) {
+    // Smartwatch with black strap and square dark display with blue circular indicator gauge matching 2nd image
+    return (
+      <svg viewBox="0 0 32 32" className="w-7 h-7 sm:w-8 sm:h-8" fill="none">
+        <path d="M11 2h10v6H11z" fill="#334155" />
+        <path d="M11 24h10v6H11z" fill="#334155" />
+        <rect x="7" y="6" width="18" height="20" rx="4" fill="#0F172A" stroke="#1E293B" strokeWidth="1" />
+        <rect x="9" y="8" width="14" height="16" rx="2.5" fill="#090D16" />
+        <circle cx="16" cy="16" r="5" stroke="#38BDF8" strokeWidth="1.2" strokeDasharray="1.5 1.5" />
+        <path d="M16 13v3l2.5 1.5" stroke="#F43F5E" strokeWidth="1.2" strokeLinecap="round" />
+        <circle cx="16" cy="16" r="1" fill="#F8FAFC" />
+        <rect x="25" y="13" width="1.5" height="5" rx="0.75" fill="#64748B" />
+      </svg>
+    );
+  }
+
+  if (c.includes("accessori") || c.includes("cable")) {
+    // Dual USB cables matching 2nd image
+    return (
+      <svg viewBox="0 0 32 32" className="w-7 h-7 sm:w-8 sm:h-8" fill="none">
+        <path d="M11 16c0 5 4 8 9 5s1-9-4-9" stroke="#1E293B" strokeWidth="2.5" strokeLinecap="round" />
+        <rect x="8" y="7" width="6" height="8" rx="1.5" fill="#334155" />
+        <rect x="9.5" y="3" width="3" height="4" fill="#94A3B8" />
+        <rect x="18" y="7" width="5" height="8" rx="1.5" fill="#475569" />
+        <rect x="19" y="3" width="3" height="4" rx="1" fill="#CBD5E1" />
+      </svg>
+    );
+  }
+
+  if (c.includes("gaming") || c.includes("game")) {
+    // Gamepad controller matching 2nd image
+    return (
+      <svg viewBox="0 0 32 32" className="w-7 h-7 sm:w-8 sm:h-8" fill="none">
+        <path d="M7 11c2-3 16-3 18 0 2 3 3 13 1 15-2 2-5 1-6-2l-1.5-2.5h-5L12 24c-1 3-4 4-6 2-2-2-1-12 1-15z" fill="#1E293B" stroke="#0F172A" strokeWidth="0.8" />
+        <path d="M10 14h3M11.5 12.5v3" stroke="#94A3B8" strokeWidth="1.5" strokeLinecap="round" />
+        <circle cx="21" cy="13" r="1" fill="#EF4444" />
+        <circle cx="23" cy="14.5" r="1" fill="#3B82F6" />
+        <circle cx="19" cy="14.5" r="1" fill="#10B981" />
+        <circle cx="21" cy="16" r="1" fill="#F59E0B" />
+        <circle cx="13" cy="18" r="2" fill="#334155" stroke="#475569" strokeWidth="0.8" />
+        <circle cx="19" cy="18" r="2" fill="#334155" stroke="#475569" strokeWidth="0.8" />
+      </svg>
+    );
+  }
+
+  if (c.includes("charger") || c.includes("power")) {
+    // Wall adapter / charger
+    return (
+      <svg viewBox="0 0 32 32" className="w-7 h-7 sm:w-8 sm:h-8" fill="none">
+        <rect x="8" y="11" width="16" height="15" rx="3" fill="#1E293B" />
+        <rect x="11" y="6" width="2.5" height="5" rx="0.5" fill="#94A3B8" />
+        <rect x="18.5" y="6" width="2.5" height="5" rx="0.5" fill="#94A3B8" />
+        <path d="M16.5 13.5L14 18h3.5l-1 4.5 4-5.5h-3.5l1-3.5z" fill="#F59E0B" />
+      </svg>
+    );
+  }
+
+  if (c.includes("protect") || c.includes("case") || c.includes("shield")) {
+    // Protection shield
+    return (
+      <svg viewBox="0 0 32 32" className="w-7 h-7 sm:w-8 sm:h-8" fill="none">
+        <path d="M16 4l9 3.5v7.5c0 6-4 10.5-9 13-5-2.5-9-7-9-13V7.5L16 4z" fill="#EEF2FF" stroke="#6366F1" strokeWidth="1.8" />
+        <path d="M12 15.5l3 3 5.5-6" stroke="#4F46E5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+
+  // Grocery, Pharmacy & Other items with vibrant emojis
+  const emojiMap: Record<string, string> = {
+    vegetable: "🥦",
+    fruit: "🍎",
+    dairy: "🥛",
+    atta: "🌾",
+    rice: "🌾",
+    snack: "🍿",
+    baker: "🍞",
+    beverage: "🧃",
+    essential: "🧴",
+    house: "🧼",
+    station: "📚",
+    med: "💊",
+    well: "🌿",
+    first: "🩹",
+    devic: "🩺",
+  };
+
+  for (const [k, emoji] of Object.entries(emojiMap)) {
+    if (c.includes(k)) {
+      return <span className="text-2xl select-none leading-none">{emoji}</span>;
+    }
+  }
+
+  return <span className="text-2xl select-none leading-none">🛍️</span>;
 }
 
 export default function ShopPage({
@@ -1493,6 +1710,14 @@ export default function ShopPage({
       }
     });
     if (pills.size > 1) {
+      const tag = (shop.tag || "").toLowerCase();
+      const name = (shop.name || "").toLowerCase();
+      if (tag.includes("electronic") || name.includes("gadget")) {
+        const preferred = ["All", "Mobiles", "Audio", "Smart Watch", "Accessories", "Gaming", "Chargers & Power"];
+        const remaining = Array.from(pills).filter((p) => !preferred.includes(p));
+        const ordered = preferred.filter((p) => pills.has(p) || p === "All");
+        return [...ordered, ...remaining];
+      }
       return Array.from(pills);
     }
     return getShopFilterPills(shop);
@@ -1517,7 +1742,17 @@ export default function ShopPage({
 
     // Filter by Filter Pill if not "All"
     if (activePill !== "All") {
-      list = list.filter((p) => p.category.toLowerCase().includes(activePill.toLowerCase()));
+      const target = activePill.toLowerCase().trim();
+      list = list.filter((p) => {
+        const cat = (p.category || "").toLowerCase().trim();
+        return (
+          cat === target ||
+          cat.includes(target) ||
+          target.includes(cat) ||
+          (target === "mobiles" && cat.includes("mobile")) ||
+          (target === "smart watch" && (cat.includes("watch") || cat.includes("smart")))
+        );
+      });
     }
 
     // Filter by In-shop search
@@ -1700,21 +1935,22 @@ export default function ShopPage({
       </div>
 
       {/* ==================================================================== */}
-      {/* 2. TOP DEALS & BESTSELLERS (2 ROWS, 4 PRODUCTS ON SCREEN RESPONSIVE) */}
+      {/* ==================================================================== */}
+      {/* 2. TOP DEALS (1 SINGLE ROW, SPECIALLY HIGHLIGHTED PRICES) */}
       {/* ==================================================================== */}
       {activeTab === "All" && activePill === "All" && !searchQuery && bestsellers.length > 0 && (
         <section className="bg-white rounded-l-2xl sm:rounded-3xl border-y border-l sm:border border-[#E8DFFF] -mr-3 sm:mr-0 rounded-r-none sm:rounded-r-3xl p-2.5 sm:p-3.5 pr-0 sm:pr-3.5 shadow-2xs overflow-hidden">
           <div className="flex items-center justify-between mb-2 sm:mb-2.5 pb-2 border-b border-gray-100 pr-3 sm:pr-0">
             <div className="flex items-center gap-1.5 sm:gap-2">
-              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center text-xs shadow-2xs">
+              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-gradient-to-br from-amber-500 to-red-500 text-white flex items-center justify-center text-xs shadow-xs">
                 🔥
               </div>
               <div>
-                <h2 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
-                  Top Deals & Bestsellers
+                <h2 className="font-display font-black text-[#171329] text-[13.5px] sm:text-[15px] md:text-base leading-tight tracking-tight">
+                  Top Deals
                 </h2>
-                <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
-                  Top picks from this store
+                <p className="text-[9px] sm:text-[10px] text-[#6B6580] leading-none mt-0.5">
+                  Best discounts & lowest prices from this store
                 </p>
               </div>
             </div>
@@ -1730,12 +1966,12 @@ export default function ShopPage({
             </button>
           </div>
 
-          {/* 2 Rows, 4 products visible on mobile (2 cols x 2 rows), responsive swipeable */}
+          {/* 1 Single Row, responsive swipeable horizontal carousel */}
           <div
             ref={bestsellersScrollRef}
             onScroll={handleBestsellersScroll}
-            className="grid grid-rows-2 grid-flow-col auto-cols-[calc(50vw-22px)] sm:auto-cols-[calc(33.333vw-30px)] md:auto-cols-[210px] lg:auto-cols-[230px] overflow-x-auto gap-2 sm:gap-2.5 pt-2.5 -mt-2 pb-2.5 pr-3 sm:pr-0 -mx-0.5 px-0.5 scroll-smooth"
-            style={{ scrollbarWidth: "none" }}
+            className="flex items-stretch overflow-x-auto gap-2.5 sm:gap-3.5 pt-1.5 pb-2.5 pr-3 sm:pr-0 -mx-0.5 px-0.5 scroll-smooth select-none"
+            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           >
             {bestsellers.map((p, idx) => {
               const qty = getQty(p.name);
@@ -1745,14 +1981,15 @@ export default function ShopPage({
               return (
                 <div
                   key={`${p.name}-${idx}`}
-                  className={`${theme.cardBg} rounded-2xl border ${theme.border} hover:border-[#6C2BD9]/50 p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs hover-lift transition-all group`}
+                  className={`${theme.cardBg} w-[142px] min-[380px]:w-[154px] sm:w-[185px] md:w-[205px] flex-shrink-0 rounded-2xl border ${theme.border} hover:border-[#6C2BD9]/50 p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs hover-lift transition-all group`}
                 >
                   {/* Top: Square Image Container with Badges */}
                   <div className={`relative w-full aspect-[4/3] rounded-xl ${theme.bg} flex-shrink-0 flex items-center justify-center border border-black/5 overflow-hidden mb-1.5`}>
-                    {/* Discount Badge */}
+                    {/* Highlighted Discount Badge */}
                     {p.off && (
-                      <span className="absolute top-1 left-1 z-10 bg-[#6C2BD9] text-white text-[7.5px] sm:text-[8.5px] font-black px-1.5 py-0.5 rounded leading-none shadow-2xs">
-                        {p.off}
+                      <span className="absolute top-1 left-1 z-10 bg-gradient-to-r from-[#DC2626] to-[#EF4444] text-white text-[8px] sm:text-[9px] font-black px-1.5 py-0.5 rounded-md leading-none shadow-xs flex items-center gap-0.5">
+                        <span>⚡</span>
+                        <span>{p.off}</span>
                       </span>
                     )}
 
@@ -1792,15 +2029,22 @@ export default function ShopPage({
                       </p>
                     </div>
 
-                    {/* Price & Add Action Row */}
-                    <div className="mt-1 pt-1 border-t border-gray-50 flex items-center justify-between gap-1">
+                    {/* Specially Highlighted Price & Add Action Row */}
+                    <div className="mt-1.5 pt-1.5 border-t border-emerald-100/60 flex items-center justify-between gap-1">
                       <div className="flex flex-col min-w-0">
-                        <span className="text-[11px] sm:text-xs font-black text-[#171329] leading-tight">
-                          ₹{p.price}
-                        </span>
-                        {p.old && (
-                          <span className="text-[8px] sm:text-[9px] text-gray-400 line-through font-medium leading-none">
-                            {p.old}
+                        <div className="flex items-baseline gap-1">
+                          <span className="text-[13px] sm:text-[14.5px] font-black text-[#15803D] leading-tight">
+                            ₹{p.price}
+                          </span>
+                          {p.old && (
+                            <span className="text-[9px] sm:text-[10px] text-gray-400 line-through font-semibold leading-none">
+                              {p.old}
+                            </span>
+                          )}
+                        </div>
+                        {p.off && (
+                          <span className="inline-block text-[8px] sm:text-[8.5px] font-extrabold text-[#16A34A] leading-tight mt-0.5">
+                            🔥 Save {p.off}
                           </span>
                         )}
                       </div>
@@ -1908,9 +2152,9 @@ export default function ShopPage({
           </button>
         </div>
 
-        {/* Category Filter Pills (Horizontal Scroll) */}
+        {/* Category Cards Row (Matching 2nd Reference Image) */}
         <div
-          className="flex gap-2 overflow-x-auto pt-1.5 -mt-1 pb-1.5 -mx-0.5 px-0.5 scroll-smooth"
+          className="flex items-center gap-2 sm:gap-2.5 overflow-x-auto pt-1 pb-2.5 -mx-1 px-1 scroll-smooth"
           style={{ scrollbarWidth: "none" }}
         >
           {filterPills.map((pill) => {
@@ -1923,13 +2167,23 @@ export default function ShopPage({
                   setActivePill(pill);
                   setActiveTab("All");
                 }}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold flex-shrink-0 transition-all cursor-pointer shadow-2xs ${
+                className={`w-[72px] sm:w-[78px] h-[74px] sm:h-[80px] rounded-2xl flex flex-col items-center justify-between p-2 flex-shrink-0 transition-all cursor-pointer group active:scale-95 ${
                   isSelected
-                    ? "bg-[#6C2BD9] text-white shadow-sm shadow-[#6C2BD9]/20"
-                    : "bg-white border border-[#E8DFFF] text-[#6B6580] hover:text-[#171329] hover:border-[#6C2BD9]/40"
+                    ? "bg-[#F5F1FF] border-2 border-[#6C2BD9] shadow-xs"
+                    : "bg-white border border-[#ECE8F8] hover:border-[#6C2BD9]/40 hover:bg-[#FAF9FF] shadow-2xs"
                 }`}
+                title={`Filter by ${pill}`}
               >
-                {pill}
+                <div className="w-8 h-8 flex items-center justify-center flex-shrink-0">
+                  <CategoryCardIcon category={pill} isSelected={isSelected} />
+                </div>
+                <span
+                  className={`text-[10px] sm:text-[11px] font-bold leading-tight truncate w-full text-center tracking-tight ${
+                    isSelected ? "text-[#6C2BD9] font-black" : "text-[#1E1B4B] group-hover:text-[#6C2BD9]"
+                  }`}
+                >
+                  {pill}
+                </span>
               </button>
             );
           })}

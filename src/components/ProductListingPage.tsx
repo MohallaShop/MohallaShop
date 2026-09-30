@@ -3,7 +3,6 @@ import type { CartItem, Shop } from "@/types";
 import { ALL_SEARCH_PRODUCTS, DEALS_DATA, SHOPS } from "@/data/mockData";
 import { getProductTheme } from "@/lib/productThemes";
 import CartIcon from "./CartIcon";
-import BackButton from "./BackButton";
 
 type ProductListingPageProps = {
   title?: string;
@@ -261,7 +260,6 @@ export default function ProductListingPage({
       {/* ─── 1. HEADER ROW ─── */}
       <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4 bg-white/80 backdrop-blur-md rounded-2xl p-2.5 sm:p-3 border border-[#E8DFFF] shadow-xs">
         <div className="flex items-center gap-2.5">
-          <BackButton onClick={onBack} />
           <div>
             <h1 className="font-display font-black text-[12px] sm:text-[13.5px] md:text-base text-[#171329] leading-tight flex items-center gap-1.5">
               <span>{title}</span>

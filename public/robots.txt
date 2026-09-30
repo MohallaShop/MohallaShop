@@ -1,0 +1,27 @@
+# robots.txt for MohallaMart / MohallaShop
+# Google Search Console & Webmaster Indexing Rules
+User-agent: *
+Allow: /
+Allow: /all-shops
+Allow: /categories
+Allow: /products
+Allow: /combo-offers
+Allow: /shop/
+Allow: /search
+
+# Disallow private transactional routes and administrative portals
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /supabase/
+Disallow: /functions/
+Disallow: /cart
+Disallow: /checkout
+Disallow: /payment
+Disallow: /order-success/
+Disallow: /track-order/
+Disallow: /orders/
+Disallow: /account
+
+# XML Sitemap Location
+Sitemap: https://mohallashop.in/sitemap.xml

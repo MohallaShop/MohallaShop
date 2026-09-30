@@ -240,12 +240,21 @@
 .skeleton-shimmer {
   background: linear-gradient(
     90deg,
-    rgba(238, 235, 252, 0.85) 0%,
-    rgba(224, 218, 250, 1) 35%,
-    rgba(238, 235, 252, 0.85) 70%
+    #F3EFFD 0%,
+    #E9E1FC 25%,
+    #FAF8FF 45%,
+    #E9E1FC 65%,
+    #F3EFFD 100%
   );
-  background-size: 200% 100%;
-  animation: shimmerWave 1.4s ease-in-out infinite;
+  background-size: 250% 100%;
+  animation: shimmerWave 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none !important;
+    background: #EDE8F7 !important;
+  }
 }
 
 /* ==========================================================================
@@ -486,6 +495,23 @@
 
 .animate-category-enter {
   animation: categoryEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* 1:1 Pixel Reference Rising Category Content Surface Animation */
+@keyframes categoryPanelRise {
+  0% {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-category-panel-rise {
+  animation: categoryPanelRise 380ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
 }
 
 /* ==========================================================================

@@ -212,3 +212,67 @@ export function deductWalletFunds(
 
   return true;
 }
+
+/**
+ * Refund funds into customer wallet (e.g. from Order Details support refund).
+ */
+export function refundToWallet(
+  userId: string | number | null | undefined,
+  amount: number,
+  orderNumber: string,
+): WalletData {
+  const current = getWalletData(userId);
+  const cleanAmt = Math.round(amount * 100) / 100;
+  if (cleanAmt <= 0) return current;
+
+  const now = new Date();
+  const dateStr = now.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  const newTx: WalletTransaction = {
+    id: `tx-refund-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    type: "credit",
+    amount: cleanAmt,
+    title: `Refund for Order #${orderNumber}`,
+    description: "MohallaShop Customer Support Refund",
+    date: dateStr,
+    status: "success",
+  };
+
+  const updated: WalletData = {
+    balance: Math.round((current.balance + cleanAmt) * 100) / 100,
+    transactions: [newTx, ...current.transactions],
+  };
+
+  try {
+    const key = getWalletStorageKey(userId);
+    localStorage.setItem(key, JSON.stringify(updated));
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("mohallamart:wallet_updated"));
+    }
+  } catch {}
+
+  // Also sync to server if userId is present
+  if (userId) {
+    fetch("/api/wallet/add", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-user-id": String(userId),
+      },
+      body: JSON.stringify({
+        userId: String(userId),
+        amount: cleanAmt,
+        description: `Refund for Order #${orderNumber}`,
+      }),
+    }).catch(() => {});
+  }
+
+  return updated;
+}
+

@@ -6,6 +6,11 @@ import AddToCartButton from "./AddToCartButton";
 import ShopInfoPill from "./ShopInfoPill";
 import MixedProductThemeShowcase from "./MixedProductThemeShowcase";
 import PopularProductsSection from "./PopularProductsSection";
+import {
+  MasterProductCard,
+  MasterShopCard,
+  MasterSectionHeader,
+} from "./ShowcaseMasterComponents";
 
 export type HomeShowcasesProps = {
   cartItems: CartItem[];
@@ -1582,7 +1587,7 @@ export default function HomeShowcases({
     dairyItems.length +
     medDeals.length;
 
-  // Render Product Card with Shop Pill & Responsive Layout
+  // Render Product Card with Shop Pill & Responsive Layout (Master Product Card 1:1)
   const renderProductCard = (
     item: ShowcaseProduct,
     hideShopPill = false,
@@ -1592,90 +1597,20 @@ export default function HomeShowcases({
   ) => {
     const qty = getQty(item.name);
     const isFav = favorites.includes(item.name);
-    const theme = getProductTheme(item.name);
 
     return (
-      <div
+      <MasterProductCard
         key={itemKey !== undefined ? itemKey : item.name}
-        className={
-          isGrid
-            ? `${isExtraDesktopOnly ? "hidden sm:flex" : "flex"} w-full flex-col justify-between ${theme.cardBg} rounded-xl sm:rounded-2xl border ${theme.border} hover:border-[#6C2BD9]/50 p-1.5 sm:p-2 md:p-2.5 hover-lift shadow-2xs group transition-all`
-            : `w-[128px] sm:w-[145px] md:w-[155px] lg:w-[165px] xl:w-[175px] flex-shrink-0 snap-start flex flex-col justify-between ${theme.cardBg} rounded-xl sm:rounded-2xl border ${theme.border} hover:border-[#6C2BD9]/50 p-1.5 sm:p-2 hover-lift shadow-2xs group transition-all`
-        }
-      >
-        <div>
-          {/* Image Container with Badges & Shop Pill Overlay */}
-          <div className={`relative rounded-lg sm:rounded-xl overflow-hidden aspect-square ${theme.bg} mb-1 sm:mb-1.5 border border-black/5`}>
-            {/* Discount Badge */}
-            {item.off && (
-              <span className="absolute top-1 left-1 z-10 bg-[#6C2BD9] text-white text-[7px] sm:text-[8px] font-black px-1.5 py-0.5 rounded leading-none shadow-xs">
-                {item.off}
-              </span>
-            )}
-            {/* Wishlist Heart */}
-            <button
-              type="button"
-              onClick={(e) => toggleFav(item.name, e)}
-              className="absolute top-1 right-1 z-10 w-5 h-5 rounded-full bg-white/90 hover:bg-white text-gray-500 hover:text-red-500 flex items-center justify-center text-[9px] shadow-2xs transition-colors cursor-pointer"
-              title="Add to wishlist"
-            >
-              {isFav ? "❤️" : "♡"}
-            </button>
-
-            {/* Product Photo */}
-            <img
-              src={item.img}
-              alt={item.name}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
-              loading="lazy"
-            />
-
-            {/* Shop Info Overlay Pill with Shop DP, Name and Distance */}
-            {!hideShopPill && (
-              <ShopInfoPill shopName={item.shop} dist={item.dist} />
-            )}
-          </div>
-
-          {/* Product Name */}
-          <div className="font-bold text-[#171329] text-[10px] sm:text-[11.5px] lg:text-[12px] leading-tight truncate px-0.5">
-            {item.name}
-          </div>
-
-          {/* Price Row */}
-          <div className="flex items-baseline gap-1 mt-0.5 mb-1.5 px-0.5">
-            <span className="text-[11px] sm:text-[12px] lg:text-[13px] font-black text-[#171329]">
-              ₹{item.price}
-            </span>
-            {item.old && (
-              <span className="text-[8px] sm:text-[9px] text-gray-400 line-through font-medium">
-                {item.old}
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Add Button */}
-        <div className="w-full">
-          <AddToCartButton
-            cartQty={qty}
-            size="sm"
-            className="h-6.5 sm:h-7.5 text-[9.5px] sm:text-[10.5px] px-1 font-bold rounded-lg sm:rounded-xl"
-            onAdd={(e) =>
-              onAdd(
-                {
-                  name: item.name,
-                  price: item.price,
-                  shop: item.shop,
-                  emoji: item.emoji || "🛍️",
-                  img: item.img,
-                },
-                e
-              )
-            }
-            onRemove={() => onRemove(item.name)}
-          />
-        </div>
-      </div>
+        item={item}
+        qty={qty}
+        isFav={isFav}
+        onToggleFav={toggleFav}
+        onAdd={onAdd}
+        onRemove={onRemove}
+        hideShopPill={hideShopPill}
+        isGrid={isGrid}
+        isExtraDesktopOnly={isExtraDesktopOnly}
+      />
     );
   };
 
@@ -1688,51 +1623,13 @@ export default function HomeShowcases({
   ) => (
     <div key={shop.name} className="animate-slide-up">
       {/* SECTION HEADER WITH TITLE + DESKTOP ARROWS + SEE ALL */}
-      <div className="flex items-center justify-between mb-2 sm:mb-2.5">
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-[#E9DFFF] text-[#6C2BD9] flex items-center justify-center text-xs sm:text-sm shadow-2xs">
-            🏪
-          </div>
-          <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
-            {sectionTitle}
-          </h3>
-        </div>
-
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          {/* Desktop Left/Right Navigation Arrows */}
-          <div className="hidden sm:flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => scrollCarousel(scrollRef, "left")}
-              aria-label="Scroll left"
-              className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
-                <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollCarousel(scrollRef, "right")}
-              aria-label="Scroll right"
-              className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
-                <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => onShopDetail && onShopDetail(shop)}
-            className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
-          >
-            <span>See all</span>
-            <span>→</span>
-          </button>
-        </div>
-      </div>
+      <MasterSectionHeader
+        title={sectionTitle}
+        icon={<span>🏪</span>}
+        onSeeAll={() => onShopDetail && onShopDetail(shop)}
+        onScrollLeft={() => scrollCarousel(scrollRef, "left")}
+        onScrollRight={() => scrollCarousel(scrollRef, "right")}
+      />
 
       {/* SINGLE HORIZONTAL CAROUSEL: Shop Card at start, followed by rich products */}
       <div
@@ -1741,44 +1638,17 @@ export default function HomeShowcases({
         style={{ scrollbarWidth: "none" }}
       >
         {/* Shop Card at start of row */}
-        <div
-          onClick={() => onShopDetail && onShopDetail(shop)}
-          className="w-[150px] sm:w-[175px] md:w-[195px] lg:w-[210px] flex-shrink-0 snap-start bg-white rounded-xl sm:rounded-2xl border border-[#E8DFFF] hover:border-[#6C2BD9]/50 p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs cursor-pointer group hover-lift transition-all"
-        >
-          <div>
-            <div className="h-18 sm:h-22 md:h-24 rounded-lg sm:rounded-xl overflow-hidden mb-1.5 sm:mb-2 bg-[#F8F5FF]">
-              <img
-                src={shop.img || "/images/1542838132-92c53300491e.jpg"}
-                alt={shop.name}
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="font-display font-extrabold text-[#171329] text-[11px] sm:text-xs md:text-sm leading-tight truncate">
-              {shop.name}
-            </div>
-            <div className="flex items-center gap-1 text-[8px] sm:text-[9px] text-[#6C2BD9] font-bold mt-0.5 sm:mt-1">
-              <span className="text-amber-500 text-[9px] sm:text-[10px]">★</span>
-              <span>{shop.rating || "4.8"} (180)</span>
-              <span className="text-gray-300">·</span>
-              <span className="text-gray-500">{shop.dist ? shop.dist.split("·")[0].trim() : "0.4 km"}</span>
-              <span className="bg-[#DCFCE7] text-[#16A34A] text-[7px] sm:text-[8px] px-1 py-0.1 rounded-full ml-auto">Open</span>
-            </div>
-            <div className="text-[7.5px] sm:text-[8.5px] text-[#16A34A] font-semibold mt-1">
-              🛵 Free delivery above {shop.min || "₹99"}
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => onShopDetail && onShopDetail(shop)}
-            className="w-full mt-2 bg-[#6C2BD9] hover:bg-[#5B21B6] text-white py-1.5 rounded-lg text-[8.5px] sm:text-[9.5px] font-extrabold transition-colors flex items-center justify-center gap-1 cursor-pointer"
-          >
-            <span>View Shop</span>
-            <span>→</span>
-          </button>
-        </div>
+        <MasterShopCard
+          shop={shop}
+          onSelectShop={() => onShopDetail && onShopDetail(shop)}
+          isFav={favorites.includes(shop.name)}
+          onToggleFav={toggleFav}
+        />
 
         {/* Rich Product cards in the same scrolling row */}
-        {deals.map((item, idx) => renderProductCard(item, true, false, false, `deals-${item.name}-${idx}`))}
+        {deals.map((item, idx) =>
+          renderProductCard(item, true, false, false, `deals-${item.name}-${idx}`)
+        )}
       </div>
     </div>
   );

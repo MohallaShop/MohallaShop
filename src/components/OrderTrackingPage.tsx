@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import { apiFetchTracking, apiCancelOrder } from "@/lib/api";
-import BackButton from "./BackButton";
 
 type OrderTrackingPageProps = {
   orderId: number | string;
@@ -408,7 +407,6 @@ export default function OrderTrackingPage({
       {/* Top Header */}
       <div className="flex items-center justify-between flex-wrap gap-3 pb-4 border-b border-[#E4E0F5]">
         <div className="flex items-center gap-3">
-          <BackButton onClick={onBack} />
           <div>
             <h1 className="text-xl sm:text-2xl font-black text-[#1A1A2E] font-display flex items-center gap-2">
               <span>Live Order Tracking</span>

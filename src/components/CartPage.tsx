@@ -1,7 +1,6 @@
 import React, { useMemo, useState, useEffect } from "react";
 import type { CartItem, User, Address, OrderRecord } from "@/types";
 import CartIcon from "./CartIcon";
-import BackButton from "./BackButton";
 import { apiFetchAddresses, apiSaveAddress, apiUpdateAddress, apiDeleteAddress } from "@/lib/api";
 import {
   findNearbySavedAddress,
@@ -572,11 +571,6 @@ export default function CartPage({
   if (cartItems.length === 0) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-16 sm:py-24 text-center animate-fade-in relative">
-        {onBack && (
-          <div className="text-left mb-4">
-            <BackButton onClick={onBack} />
-          </div>
-        )}
         <div className="w-24 h-24 sm:w-28 sm:h-28 mx-auto mb-6 bg-[#F0EEFF] rounded-3xl flex items-center justify-center p-4 shadow-inner border border-[#E4E0F5]">
           <CartIcon className="w-16 h-16 sm:w-20 sm:h-20 text-[#5B21F5] drop-shadow-md" />
         </div>

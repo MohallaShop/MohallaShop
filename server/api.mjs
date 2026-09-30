@@ -1541,11 +1541,15 @@ const server = createServer(async (request, response) => {
             query = query.eq("legacy_user_id", Number(userId) || 0);
           }
           const { data, error } = await query;
-          if (!error && data && data.length > 0) {
+          if (!error && data) {
             return send(response, 200, { addresses: data.map(normalizeAddressRecord) });
           }
         } catch (err) {
           console.warn("Supabase addresses GET error:", err.message);
+        }
+
+        if (isUuid(userId)) {
+          return send(response, 200, { addresses: [] });
         }
 
         const addresses = sqliteDb

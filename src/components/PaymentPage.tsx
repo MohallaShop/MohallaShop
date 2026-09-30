@@ -6,7 +6,7 @@ import type { DeliverySelection } from "./DeliveryOptionsSelector";
 import PaymentConfirmation from "./PaymentConfirmation";
 import InteractivePaymentCard from "./InteractivePaymentCard";
 import PaymentProcessingModal, { type PaymentStatus } from "./PaymentProcessingModal";
-import { getWalletData } from "@/lib/wallet";
+import { getWalletData, addWalletFunds } from "@/lib/wallet";
 import type { Coupon } from "./CouponSection";
 import { calculateCouponDiscount } from "./CouponSection";
 import { buildUpiUri, buildUpiQrCodeUrl, MERCHANT_UPI_CONFIG, isMobileDevice } from "@/lib/upiUtils";
@@ -22,6 +22,9 @@ type Props = {
   onPaymentSuccess: (order: OrderRecord, orderId: number, orderNumber: string) => void;
   onContinueShopping?: () => void;
   appliedCoupon?: Coupon | null;
+  walletTopUpAmount?: number | null;
+  onWalletTopUpSuccess?: (amount: number, method: string) => void;
+  onBackToWallet?: () => void;
 };
 
 type Section = "upi" | "card" | "wallet" | "netbanking" | "cod" | null;
@@ -37,9 +40,15 @@ export default function PaymentPage({
   onPaymentSuccess,
   onContinueShopping,
   appliedCoupon,
+  walletTopUpAmount,
+  onWalletTopUpSuccess,
+  onBackToWallet,
 }: Props) {
-  const [openSection, setOpenSection] = useState<Section>("cod");
-  const [method, setMethod] = useState<PaymentMethod>("cod");
+  const isWalletTopUp = Boolean(walletTopUpAmount && walletTopUpAmount > 0);
+  const [openSection, setOpenSection] = useState<Section>(isWalletTopUp ? "upi" : "cod");
+  const [method, setMethod] = useState<PaymentMethod>(isWalletTopUp ? "upi" : selectedPaymentMethod);
+  const [walletTopUpConfirmed, setWalletTopUpConfirmed] = useState(false);
+  const [walletConfirmedAmount, setWalletConfirmedAmount] = useState(0);
   const [upiSubOption, setUpiSubOption] = useState<"qr" | "phonepe" | "gpay" | "paytm" | "id" | "any">("phonepe");
   const [upiId, setUpiId] = useState("");
   const [isPaymentDetailsOpen, setIsPaymentDetailsOpen] = useState(false);
@@ -82,27 +91,31 @@ export default function PaymentPage({
     } as DeliverySelection);
 
   // Financial Calculations
-  const subtotal = cartItems.reduce(
-    (sum, item) => sum + Math.max(0, Number(item.price) || 0) * Math.max(1, Number(item.qty) || 1),
-    0
-  );
-  const rawDeliveryFee = delivery.type === "pickup" || subtotal >= 199 || !subtotal ? 0 : 40;
-  const isFreeDeliveryCoupon = appliedCoupon?.discountType === "free_delivery";
+  const subtotal = isWalletTopUp
+    ? Number(walletTopUpAmount) || 0
+    : cartItems.reduce(
+        (sum, item) => sum + Math.max(0, Number(item.price) || 0) * Math.max(1, Number(item.qty) || 1),
+        0
+      );
+  const rawDeliveryFee = isWalletTopUp ? 0 : (delivery.type === "pickup" || subtotal >= 199 || !subtotal ? 0 : 40);
+  const isFreeDeliveryCoupon = !isWalletTopUp && appliedCoupon?.discountType === "free_delivery";
   const deliveryFee = isFreeDeliveryCoupon ? 0 : rawDeliveryFee;
   const packagingFee = 0; // Excluded per requirements
-  const platformFee = subtotal > 0 ? 6 : 0;
-  const couponDiscount = appliedCoupon
+  const platformFee = isWalletTopUp ? 0 : (subtotal > 0 ? 6 : 0);
+  const couponDiscount = !isWalletTopUp && appliedCoupon
     ? calculateCouponDiscount(appliedCoupon, subtotal, rawDeliveryFee)
     : 0;
-  const total = Math.max(
-    0,
-    subtotal +
-      deliveryFee +
-      packagingFee +
-      platformFee -
-      (isFreeDeliveryCoupon ? 0 : couponDiscount)
-  );
-  const totalItemCount = cartItems.reduce((acc, i) => acc + Math.max(1, Number(i.qty) || 1), 0);
+  const total = isWalletTopUp
+    ? Number(walletTopUpAmount) || 0
+    : Math.max(
+        0,
+        subtotal +
+          deliveryFee +
+          packagingFee +
+          platformFee -
+          (isFreeDeliveryCoupon ? 0 : couponDiscount)
+      );
+  const totalItemCount = isWalletTopUp ? 1 : cartItems.reduce((acc, i) => acc + Math.max(1, Number(i.qty) || 1), 0);
   const walletData = getWalletData(user?.id);
   const walletBalance = walletData.balance;
 
@@ -111,7 +124,11 @@ export default function PaymentPage({
     setMethod(paymentMethod);
     onSelectPaymentMethod?.(paymentMethod);
     if (paymentMethod !== "cod" && paymentMethod !== "upi") {
-      setError("Note: Card and Net Banking payment methods are in preview mode pending Razorpay integration. Please select Cash on Delivery (COD) or PhonePe UPI QR to complete your order.");
+      if (isWalletTopUp) {
+        setError("Note: Card and Net Banking are in preview mode. Please select UPI / QR to add money to your wallet.");
+      } else {
+        setError("Note: Card and Net Banking payment methods are in preview mode pending Razorpay integration. Please select Cash on Delivery (COD) or PhonePe UPI QR to complete your order.");
+      }
     } else {
       setError("");
     }
@@ -154,12 +171,19 @@ export default function PaymentPage({
     if (orderCreatedRef.current || loading) return;
     setError("");
 
-    if (!cartItems.length) {
+    if (!isWalletTopUp && !cartItems.length) {
       setError("Your cart is empty. Please add items before proceeding.");
       return;
     }
 
-    if (method !== "cod" && method !== "upi") {
+    if (isWalletTopUp && method === "cod") {
+      setError("Cash on Delivery is not available for wallet top-up. Please pay via UPI, Card, or Net Banking.");
+      setMethod("upi");
+      setOpenSection("upi");
+      return;
+    }
+
+    if (!isWalletTopUp && method !== "cod" && method !== "upi") {
       setError("Card and Net Banking payment methods are in preview mode. Please select Cash on Delivery (COD) or PhonePe UPI QR to complete your order.");
       setMethod("cod");
       setOpenSection("cod");
@@ -172,9 +196,9 @@ export default function PaymentPage({
 
     try {
       const customerName =
-        selectedAddress?.receiver_name || selectedAddress?.name || user?.name || "Customer";
+        user?.name || selectedAddress?.receiver_name || selectedAddress?.name || "Customer";
       const customerPhone =
-        selectedAddress?.receiver_phone || selectedAddress?.phone || user?.mobile || "9999999999";
+        user?.mobile || selectedAddress?.receiver_phone || selectedAddress?.phone || "9999999999";
 
       // 1. Create Payment Order Session
       const session = await paymentService.createPaymentOrder({
@@ -202,6 +226,19 @@ export default function PaymentPage({
       const verification = await paymentService.verifyPayment(result);
       if (!verification.verified) {
         throw new Error(verification.error || "Payment verification failed.");
+      }
+
+      // 4b. Wallet Top-Up Handling
+      if (isWalletTopUp) {
+        const topUpAmt = Number(walletTopUpAmount) || total;
+        addWalletFunds(user?.id, topUpAmt, method.toUpperCase());
+        setProcessingStatus("idle");
+        setWalletConfirmedAmount(topUpAmt);
+        setWalletTopUpConfirmed(true);
+        if (onWalletTopUpSuccess) {
+          onWalletTopUpSuccess(topUpAmt, method.toUpperCase());
+        }
+        return;
       }
 
       // 5. Create actual Order record in database (Packaging fee: 0)
@@ -247,6 +284,68 @@ export default function PaymentPage({
       setLoading(false);
     }
   };
+
+  // Render wallet top-up confirmation if recharge succeeded
+  if (walletTopUpConfirmed) {
+    const currentWallet = getWalletData(user?.id);
+    return (
+      <div className="w-full max-w-md mx-auto px-4 py-8 animate-fade-in text-center space-y-4">
+        <div className="w-18 h-18 sm:w-20 sm:h-20 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl sm:text-4xl mx-auto shadow-md border border-emerald-200">
+          ✓
+        </div>
+        <div>
+          <span className="inline-block text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-0.5 rounded-full uppercase tracking-wider mb-2">
+            Wallet Recharged Successfully
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-black text-[#1A1A2E] font-display">
+            ₹{walletConfirmedAmount.toFixed(2)} Added!
+          </h1>
+          <p className="text-xs text-[#7C6FA0] mt-1">
+            Funds have been instantly credited to your MohallaMart Wallet.
+          </p>
+        </div>
+
+        <div className="bg-[#F8F7FF] rounded-2xl border border-[#ECE8F8] p-4 text-left space-y-2">
+          <div className="flex justify-between text-xs text-[#7C6FA0]">
+            <span>Transaction Type</span>
+            <span className="font-bold text-[#1A1A2E]">Wallet Top-Up</span>
+          </div>
+          <div className="flex justify-between text-xs text-[#7C6FA0]">
+            <span>Payment Mode</span>
+            <span className="font-bold text-[#1A1A2E]">{method.toUpperCase()}</span>
+          </div>
+          <div className="border-t border-[#ECE8F8] pt-2 flex justify-between text-sm font-bold text-[#1A1A2E]">
+            <span>Current Wallet Balance</span>
+            <span className="text-[#5B21F5]">₹{currentWallet.balance.toFixed(2)}</span>
+          </div>
+        </div>
+
+        <div className="space-y-2 pt-2">
+          <button
+            type="button"
+            onClick={() => {
+              if (onBackToWallet) onBackToWallet();
+              else onBackToCheckout();
+            }}
+            className="w-full py-3 rounded-xl bg-gradient-to-r from-[#5B21F5] via-[#6C2BD9] to-[#7C3AED] text-white font-bold text-sm shadow-md hover:opacity-95 transition-all cursor-pointer"
+          >
+            Go to MohallaMart Wallet
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (onContinueShopping) onContinueShopping();
+              else if (onBackToWallet) onBackToWallet();
+              else onBackToCheckout();
+            }}
+            className="w-full py-2.5 rounded-xl bg-white border border-[#E8E5F7] text-[#1A1A2E] hover:bg-[#F8F7FF] font-bold text-xs transition-colors cursor-pointer"
+          >
+            Continue Shopping
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   // Render animated thermal receipt payment confirmation if order is successfully verified and created
   if (confirmedOrder) {
@@ -309,18 +408,18 @@ export default function PaymentPage({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={onBackToCheckout}
+            onClick={isWalletTopUp ? (onBackToWallet || onBackToCheckout) : onBackToCheckout}
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#5B21F5] hover:text-[#4A17D4] transition-colors py-0.5 px-2 rounded-lg hover:bg-[#EDE9FE] cursor-pointer"
-            title="Return to shopping cart"
+            title={isWalletTopUp ? "Return to wallet" : "Return to shopping cart"}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3.5 h-3.5">
               <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            <span>Back to Cart</span>
+            <span>{isWalletTopUp ? "Back to Wallet" : "Back to Cart"}</span>
           </button>
           <span className="text-[#DDD6FE]">|</span>
           <span className="text-[10.5px] font-bold text-[#7C6FA0] tracking-wider uppercase">
-            Step 3 of 3: Checkout & Payment
+            {isWalletTopUp ? "Wallet Recharge & Payment" : "Step 3 of 3: Checkout & Payment"}
           </span>
         </div>
 
@@ -340,10 +439,10 @@ export default function PaymentPage({
         >
           <div>
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#7C6FA0] block leading-none">
-              STEP 3 OF 3
+              {isWalletTopUp ? "WALLET RECHARGE" : "STEP 3 OF 3"}
             </span>
             <h1 className="text-sm font-extrabold text-[#1A1A2E] leading-tight mt-0.5">
-              Payment
+              {isWalletTopUp ? "Wallet Payment" : "Payment"}
             </h1>
           </div>
           <div className="flex items-center gap-1.5 bg-[#F5F3FF] hover:bg-[#EDE9FE] px-2.5 py-1 rounded-xl border border-[#DDD6FE] transition-colors">
@@ -367,22 +466,26 @@ export default function PaymentPage({
         {isPaymentDetailsOpen && (
           <div className="px-4 pb-3.5 pt-2 border-t border-[#F0EEFF] space-y-1.5 text-xs text-[#334155] animate-fade-in bg-[#FAF9FF]">
             <div className="flex items-center justify-between text-[#475569]">
-              <span>Items Subtotal ({totalItemCount} {totalItemCount === 1 ? "item" : "items"})</span>
+              <span>{isWalletTopUp ? "Wallet Top-up Amount" : `Items Subtotal (${totalItemCount} ${totalItemCount === 1 ? "item" : "items"})`}</span>
               <span className="font-bold text-[#0F172A]">₹{subtotal.toLocaleString("en-IN")}</span>
             </div>
+            {!isWalletTopUp && (
+              <>
+                <div className="flex items-center justify-between text-[#475569]">
+                  <span>Delivery Partner Fee</span>
+                  <span className={`font-bold ${deliveryFee === 0 ? "text-[#15803D]" : "text-[#0F172A]"}`}>
+                    {deliveryFee === 0 ? "₹0 (Free)" : `₹${deliveryFee}`}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[#475569]">
+                  <span>Handling / Platform Fee</span>
+                  <span className="font-bold text-[#0F172A]">₹{platformFee}</span>
+                </div>
+              </>
+            )}
             <div className="flex items-center justify-between text-[#475569]">
-              <span>Delivery Partner Fee</span>
-              <span className={`font-bold ${deliveryFee === 0 ? "text-[#15803D]" : "text-[#0F172A]"}`}>
-                {deliveryFee === 0 ? "₹0 (Free)" : `₹${deliveryFee}`}
-              </span>
-            </div>
-            <div className="flex items-center justify-between text-[#475569]">
-              <span>Handling / Platform Fee</span>
-              <span className="font-bold text-[#0F172A]">₹{platformFee}</span>
-            </div>
-            <div className="flex items-center justify-between text-[#475569]">
-              <span>GST & Local Taxes</span>
-              <span className="font-bold text-[#15803D]">Included</span>
+              <span>GST & Convenience Fee</span>
+              <span className="font-bold text-[#15803D]">FREE</span>
             </div>
             <div className="pt-2 mt-1 border-t border-[#E4E0F5] flex items-center justify-between font-black text-sm">
               <span className="text-[#0F172A]">Total Amount Payable</span>
@@ -564,21 +667,23 @@ export default function PaymentPage({
                 )}
               </div>
 
-              {/* BOTTOM: "YOUR ORDER" Card matching Image 3 (w-[320px]) */}
+              {/* BOTTOM: "YOUR ORDER" / "WALLET TOP-UP DETAILS" Card (w-[320px]) */}
               <div className="w-[320px] bg-white rounded-2xl p-4 sm:p-5 shadow-[0_4px_25px_-4px_rgba(0,0,0,0.06)] border border-slate-100/90 text-left">
-                {/* Header matching Image 3 */}
+                {/* Header */}
                 <div className="text-[11px] font-extrabold uppercase tracking-widest text-[#94A3B8] mb-3">
-                  YOUR ORDER
+                  {isWalletTopUp ? "WALLET TOP-UP DETAILS" : "YOUR ORDER"}
                 </div>
 
                 {/* Line items */}
                 <div className="space-y-2 text-xs text-[#334155]">
-                  {/* Items Subtotal */}
+                  {/* Items Subtotal / Wallet Recharge */}
                   <div className="flex items-baseline justify-between">
                     <div>
-                      <span className="font-semibold text-[#1E293B]">Items Subtotal</span>
+                      <span className="font-semibold text-[#1E293B]">
+                        {isWalletTopUp ? "Wallet Recharge" : "Items Subtotal"}
+                      </span>
                       <span className="block text-[10px] text-[#94A3B8] font-medium leading-none mt-0.5">
-                        {totalItemCount} {totalItemCount === 1 ? "item" : "items"}
+                        {isWalletTopUp ? `Beneficiary: ${user?.name || "Customer"}` : `${totalItemCount} ${totalItemCount === 1 ? "item" : "items"}`}
                       </span>
                     </div>
                     <span className="font-bold text-[#0F172A] text-[13px]">
@@ -586,33 +691,52 @@ export default function PaymentPage({
                     </span>
                   </div>
 
-                  {/* Discount row if coupon applied */}
-                  {appliedCoupon && (
-                    <div className="flex items-center justify-between text-emerald-600 font-bold">
-                      <span>Discount ({appliedCoupon.code})</span>
-                      <span>{isFreeDeliveryCoupon ? "FREE DELIVERY" : `-₹${couponDiscount}`}</span>
-                    </div>
+                  {isWalletTopUp ? (
+                    <>
+                      <div className="flex items-center justify-between">
+                        <span className="font-medium text-[#475569]">Current Balance</span>
+                        <span className="font-bold text-[#5B21F5]">₹{walletBalance.toFixed(2)}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="font-medium text-[#475569]">New Balance</span>
+                        <span className="font-bold text-emerald-600">₹{(walletBalance + total).toFixed(2)}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="font-medium text-[#475569]">Convenience Fee</span>
+                        <span className="font-bold text-emerald-600">FREE</span>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      {/* Discount row if coupon applied */}
+                      {appliedCoupon && (
+                        <div className="flex items-center justify-between text-emerald-600 font-bold">
+                          <span>Discount ({appliedCoupon.code})</span>
+                          <span>{isFreeDeliveryCoupon ? "FREE DELIVERY" : `-₹${couponDiscount}`}</span>
+                        </div>
+                      )}
+
+                      {/* Priority delivery */}
+                      <div className="flex items-center justify-between">
+                        <span className="font-medium text-[#475569]">Priority delivery</span>
+                        <span className="font-bold text-emerald-600">
+                          {deliveryFee === 0 ? "Included" : `₹${deliveryFee}`}
+                        </span>
+                      </div>
+
+                      {/* Estimated tax & fees */}
+                      <div className="flex items-center justify-between">
+                        <span className="font-medium text-[#475569]">Estimated tax & fees</span>
+                        <span className="font-semibold text-[#0F172A]">₹{platformFee}</span>
+                      </div>
+                    </>
                   )}
-
-                  {/* Priority delivery */}
-                  <div className="flex items-center justify-between">
-                    <span className="font-medium text-[#475569]">Priority delivery</span>
-                    <span className="font-bold text-emerald-600">
-                      {deliveryFee === 0 ? "Included" : `₹${deliveryFee}`}
-                    </span>
-                  </div>
-
-                  {/* Estimated tax & fees */}
-                  <div className="flex items-center justify-between">
-                    <span className="font-medium text-[#475569]">Estimated tax & fees</span>
-                    <span className="font-semibold text-[#0F172A]">₹{platformFee}</span>
-                  </div>
                 </div>
 
                 {/* Hairline Divider */}
                 <div className="border-t border-slate-100 my-3" />
 
-                {/* Total due today matching Image 3 */}
+                {/* Total due today */}
                 <div className="flex items-baseline justify-between">
                   <span className="text-xs font-semibold text-[#64748B]">Total due today</span>
                   <span className="text-lg font-black font-display tracking-tight text-[#0F172A]">
@@ -649,43 +773,45 @@ export default function PaymentPage({
 
             {/* Scrollable Middle Container for Options */}
             <div className="space-y-1.5 overflow-y-auto pr-1 flex-1 py-1.5 min-h-0 scrollbar-thin">
-              {/* C2. Cash on Delivery (COD) - Default Active */}
-              <div className="rounded-xl border-2 border-[#5B21F5] bg-[#EDE9FE]/20 shadow-xs transition-all overflow-hidden">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOpenSection("cod");
-                    setMethod("cod");
-                    onSelectPaymentMethod?.("cod");
-                    setError("");
-                  }}
-                  className="w-full p-2 sm:p-2.5 flex items-center justify-between text-left cursor-pointer transition-colors"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-lg bg-[#5B21F5] text-white flex items-center justify-center text-xs shadow-xs flex-shrink-0">
-                      💵
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-xs font-black text-[#1A1A2E]">
-                          Cash on Delivery (COD)
-                        </span>
-                        <span className="text-[8.5px] font-extrabold bg-[#EDE9FE] text-[#5B21F5] px-1.5 py-0.2 rounded border border-[#DDD6FE]">
-                          Active & Available ✓
-                        </span>
+              {/* C2. Cash on Delivery (COD) - Hidden during wallet top-up */}
+              {!isWalletTopUp && (
+                <div className="rounded-xl border-2 border-[#5B21F5] bg-[#EDE9FE]/20 shadow-xs transition-all overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpenSection("cod");
+                      setMethod("cod");
+                      onSelectPaymentMethod?.("cod");
+                      setError("");
+                    }}
+                    className="w-full p-2 sm:p-2.5 flex items-center justify-between text-left cursor-pointer transition-colors"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-7 h-7 rounded-lg bg-[#5B21F5] text-white flex items-center justify-center text-xs shadow-xs flex-shrink-0">
+                        💵
                       </div>
-                      <p className="text-[9.5px] sm:text-[10px] text-gray-500 font-normal mt-0.5 leading-tight">
-                        Pay cash or scan rider's UPI QR at your doorstep. Zero advance payment.
-                      </p>
+                      <div>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-xs font-black text-[#1A1A2E]">
+                            Cash on Delivery (COD)
+                          </span>
+                          <span className="text-[8.5px] font-extrabold bg-[#EDE9FE] text-[#5B21F5] px-1.5 py-0.2 rounded border border-[#DDD6FE]">
+                            Active & Available ✓
+                          </span>
+                        </div>
+                        <p className="text-[9.5px] sm:text-[10px] text-gray-500 font-normal mt-0.5 leading-tight">
+                          Pay cash or scan rider's UPI QR at your doorstep. Zero advance payment.
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="w-4 h-4 rounded-full bg-[#5B21F5] text-white flex items-center justify-center flex-shrink-0 shadow-xs ml-2 text-[10px]">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} className="w-2.5 h-2.5">
-                      <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </div>
-                </button>
-              </div>
+                    <div className="w-4 h-4 rounded-full bg-[#5B21F5] text-white flex items-center justify-center flex-shrink-0 shadow-xs ml-2 text-[10px]">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} className="w-2.5 h-2.5">
+                        <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </div>
+                  </button>
+                </div>
+              )}
 
               {/* Online Payment Methods Accordions */}
               <div className="space-y-1.5">
@@ -1141,14 +1267,14 @@ export default function PaymentPage({
 
               {/* D. FINAL PAYMENT ACTION / CTA BUTTON - PINNED TO BOTTOM */}
               <div className="mt-auto pt-2 border-t border-gray-100 flex-shrink-0">
-                {/* Store Pill */}
+                {/* Store / Wallet Pill */}
                 <div className="mb-2 p-1.5 rounded-lg bg-purple-50/70 border border-purple-100/80 flex items-center justify-between text-[10px]">
                   <div className="flex items-center gap-1.5 text-gray-700 truncate">
-                    <span className="text-[#5B21F5] font-bold">🏪</span>
-                    <span className="truncate font-medium">{shopName}</span>
+                    <span className="text-[#5B21F5] font-bold">{isWalletTopUp ? "👛" : "🏪"}</span>
+                    <span className="truncate font-medium">{isWalletTopUp ? "MohallaMart Customer Wallet" : shopName}</span>
                   </div>
                   <span className="text-[9.5px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded flex-shrink-0">
-                    Verified Store
+                    {isWalletTopUp ? "Instant Credit" : "Verified Store"}
                   </span>
                 </div>
 
@@ -1164,12 +1290,16 @@ export default function PaymentPage({
                         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                       </svg>
-                      <span>Authorizing Order...</span>
+                      <span>{isWalletTopUp ? "Authorizing Recharge..." : "Authorizing Order..."}</span>
                     </>
                   ) : (
                     <>
                       <span>
-                        {method === "cod"
+                        {isWalletTopUp
+                          ? method === "upi"
+                            ? `Confirm Top-Up (Paid via UPI ₹${total.toLocaleString("en-IN")})`
+                            : `Add ₹${total.toLocaleString("en-IN")} to Wallet`
+                          : method === "cod"
                           ? `Confirm Order (₹${total.toLocaleString("en-IN")} on Delivery)`
                           : method === "upi"
                           ? `Confirm Order (Paid via UPI ₹${total.toLocaleString("en-IN")})`

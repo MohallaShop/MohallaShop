@@ -35,7 +35,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
   forceVisible,
 }) => {
   const isScrollVisible = useScrollDirection(20, 6);
-  const isVisible = forceVisible !== undefined ? forceVisible : isScrollVisible;
+  const isVisible = forceVisible !== undefined ? forceVisible : true;
 
   // Do not render bottom nav on cart, checkout, payment, or order tracking screens
   if (HIDDEN_VIEWS.includes(currentView)) {

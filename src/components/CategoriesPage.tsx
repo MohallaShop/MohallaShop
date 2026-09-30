@@ -1,6 +1,5 @@
 import { useState, useMemo } from "react";
 import CartIcon from "./CartIcon";
-import BackButton from "./BackButton";
 import { ROW_1_CATEGORIES, ROW_2_CATEGORIES, type CategoryCardData } from "./HomeSections";
 
 type CategoriesPageProps = {
@@ -82,7 +81,6 @@ export default function CategoriesPage({
       {/* ─── 1. HEADER ROW ─── */}
       <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4 bg-white/80 backdrop-blur-md rounded-2xl p-2.5 sm:p-3 border border-[#E8DFFF] shadow-xs">
         <div className="flex items-center gap-2.5">
-          <BackButton onClick={onBack} />
           <div>
             <h1 className="font-display font-black text-sm sm:text-base text-[#171329] leading-tight flex items-center gap-1.5">
               <span>Shop by Category</span>

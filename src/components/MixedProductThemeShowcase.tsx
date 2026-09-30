@@ -391,10 +391,10 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
           </div>
           <div>
             <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
-              Mixed Layout (Big Card + Small Cards)
+              Featured Deals & Daily Savers
             </h3>
             <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
-              Combination of a large featured product with smaller items
+              Handpicked savings on fresh vegetables, dairy & daily essentials
             </p>
           </div>
         </div>
@@ -460,13 +460,13 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
             >
               {/* ── 1. FEATURED HERO ITEM (Big Card, compact & proportioned) ── */}
               <div
-                className={`w-[145px] sm:w-[165px] md:w-[180px] flex-shrink-0 snap-start rounded-xl sm:rounded-2xl p-2 sm:p-2.5 flex flex-col justify-between relative overflow-hidden shadow-2xs border ${pack.bigCard.bgClass} ${pack.bigCard.borderClass} group hover-lift transition-all`}
+                className={`w-[124px] sm:w-[140px] md:w-[152px] flex-shrink-0 snap-start rounded-xl sm:rounded-2xl p-1.5 sm:p-2 flex flex-col justify-between relative overflow-hidden shadow-2xs border ${pack.bigCard.bgClass} ${pack.bigCard.borderClass} group hover-lift transition-all`}
               >
                 <div>
                   {/* Top Bar: Discount Badge + Wishlist */}
-                  <div className="flex items-center justify-between mb-1">
+                  <div className="flex items-center justify-between mb-0.5">
                     {pack.bigCard.off ? (
-                      <span className={`text-[7px] sm:text-[8px] font-black px-1.5 py-0.5 rounded shadow-2xs ${pack.bigCard.badgeClass}`}>
+                      <span className={`text-[7px] sm:text-[7.5px] font-black px-1.5 py-0.5 rounded shadow-2xs ${pack.bigCard.badgeClass}`}>
                         {pack.bigCard.off}
                       </span>
                     ) : (
@@ -476,7 +476,7 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                     <button
                       type="button"
                       onClick={(e) => toggleFavorite(pack.bigCard.name, e)}
-                      className="w-5 h-5 rounded-full bg-white/90 hover:bg-white text-gray-500 hover:text-red-500 flex items-center justify-center text-[9px] shadow-2xs transition-colors cursor-pointer"
+                      className="w-4.5 h-4.5 rounded-full bg-white/90 hover:bg-white text-gray-500 hover:text-red-500 flex items-center justify-center text-[8.5px] shadow-2xs transition-colors cursor-pointer"
                       title="Add to wishlist"
                     >
                       {isBigFav ? "❤️" : "♡"}
@@ -484,19 +484,19 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                   </div>
 
                   {/* Title & Subtitle */}
-                  <h4 className="font-display font-extrabold text-[#0F172A] text-[11px] sm:text-xs leading-tight truncate">
+                  <h4 className="font-display font-extrabold text-[#0F172A] text-[10.5px] sm:text-[11.5px] leading-tight truncate">
                     {pack.bigCard.name}
                   </h4>
-                  <p className="text-[8px] sm:text-[8.5px] text-[#64748B] leading-tight truncate mt-0.5">
+                  <p className="text-[7.5px] sm:text-[8px] text-[#64748B] leading-tight truncate mt-0.5">
                     {pack.bigCard.subtitle}
                   </p>
 
-                  {/* Product Visual Display */}
-                  <div className="my-1 sm:my-1.5 relative flex items-center justify-center aspect-square w-full rounded-lg bg-white/70 p-1 border border-black/5 overflow-hidden">
+                  {/* Product Visual Display - Compact Height */}
+                  <div className="my-1 relative flex items-center justify-center h-[76px] sm:h-[86px] w-full rounded-lg bg-white/70 p-1 border border-black/5 overflow-hidden">
                     <img
                       src={pack.bigCard.img}
                       alt={pack.bigCard.name}
-                      className="w-full h-full object-contain drop-shadow-xs group-hover:scale-105 transition-transform duration-200"
+                      className="h-full w-full object-contain drop-shadow-xs group-hover:scale-105 transition-transform duration-200"
                       loading="lazy"
                     />
                   </div>
@@ -505,11 +505,11 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                 {/* Bottom Row: Price + Add Button */}
                 <div>
                   <div className="flex items-baseline gap-1 mb-1 px-0.5">
-                    <span className="text-[11px] sm:text-[12px] font-black text-[#0F172A]">
+                    <span className="text-[10.5px] sm:text-[11.5px] font-black text-[#0F172A]">
                       ₹{pack.bigCard.price}
                     </span>
                     {pack.bigCard.old && (
-                      <span className="text-[8.5px] text-[#94A3B8] line-through font-medium">
+                      <span className="text-[8px] text-[#94A3B8] line-through font-medium">
                         {pack.bigCard.old}
                       </span>
                     )}
@@ -530,21 +530,21 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                           e
                         )
                       }
-                      className="w-full h-6.5 sm:h-7 rounded-lg bg-[#6C2BD9] hover:bg-[#5B21B6] text-white font-bold text-[9.5px] sm:text-[10px] shadow-2xs transition-all flex items-center justify-center gap-1 active:scale-95 cursor-pointer"
+                      className="w-full h-6 sm:h-6.5 rounded-lg bg-[#6C2BD9] hover:bg-[#5B21B6] text-white font-bold text-[9px] sm:text-[9.5px] shadow-2xs transition-all flex items-center justify-center gap-1 active:scale-95 cursor-pointer"
                     >
                       <span>+ Add to Cart</span>
                     </button>
                   ) : (
-                    <div className="flex items-center justify-between bg-[#6C2BD9] text-white rounded-lg h-6.5 sm:h-7 px-1.5 shadow-2xs">
+                    <div className="flex items-center justify-between bg-[#6C2BD9] text-white rounded-lg h-6 sm:h-6.5 px-1.5 shadow-2xs">
                       <button
                         type="button"
                         onClick={() => onRemove(pack.bigCard.name)}
-                        className="w-5 h-5 flex items-center justify-center font-black text-xs hover:bg-black/15 rounded cursor-pointer"
+                        className="w-4.5 h-4.5 flex items-center justify-center font-black text-xs hover:bg-black/15 rounded cursor-pointer"
                         aria-label="Decrease quantity"
                       >
                         −
                       </button>
-                      <span className="font-extrabold text-[9.5px] sm:text-[10px] px-1">{bigQty}</span>
+                      <span className="font-extrabold text-[9px] sm:text-[9.5px] px-1">{bigQty}</span>
                       <button
                         type="button"
                         onClick={(e) =>
@@ -559,7 +559,7 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                             e
                           )
                         }
-                        className="w-5 h-5 flex items-center justify-center font-black text-xs hover:bg-black/15 rounded cursor-pointer"
+                        className="w-4.5 h-4.5 flex items-center justify-center font-black text-xs hover:bg-black/15 rounded cursor-pointer"
                         aria-label="Increase quantity"
                       >
                         +
@@ -577,13 +577,13 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                 return (
                   <div
                     key={idx}
-                    className="w-[122px] sm:w-[138px] md:w-[148px] flex-shrink-0 snap-start bg-white rounded-xl sm:rounded-2xl border border-[#E8DFFF] hover:border-[#6C2BD9]/50 p-1.5 sm:p-2 flex flex-col justify-between shadow-2xs hover-lift transition-all group"
+                    className="w-[106px] sm:w-[118px] md:w-[128px] flex-shrink-0 snap-start bg-white rounded-xl sm:rounded-2xl border border-[#E8DFFF] hover:border-[#6C2BD9]/50 p-1.5 sm:p-2 flex flex-col justify-between shadow-2xs hover-lift transition-all group"
                   >
                     <div>
                       {/* Top: Discount Pill + Wishlist Heart */}
-                      <div className="flex items-center justify-between mb-1">
+                      <div className="flex items-center justify-between mb-0.5">
                         {item.off ? (
-                          <span className="bg-[#6C2BD9] text-white text-[7px] sm:text-[8px] font-black px-1.5 py-0.5 rounded shadow-2xs">
+                          <span className="bg-[#6C2BD9] text-white text-[7px] sm:text-[7.5px] font-black px-1.5 py-0.5 rounded shadow-2xs">
                             {item.off}
                           </span>
                         ) : (
@@ -593,41 +593,41 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                         <button
                           type="button"
                           onClick={(e) => toggleFavorite(item.name, e)}
-                          className="w-5 h-5 rounded-full bg-white/90 hover:bg-white text-gray-400 hover:text-red-500 flex items-center justify-center text-[9px] shadow-2xs transition-colors cursor-pointer"
+                          className="w-4.5 h-4.5 rounded-full bg-white/90 hover:bg-white text-gray-400 hover:text-red-500 flex items-center justify-center text-[8.5px] shadow-2xs transition-colors cursor-pointer"
                           title="Add to wishlist"
                         >
                           {isFav ? "❤️" : "♡"}
                         </button>
                       </div>
 
-                      {/* Product Image + Shop Pill overlay */}
-                      <div className="aspect-square w-full rounded-lg sm:rounded-xl overflow-hidden bg-[#FAF8FF] mb-1 sm:mb-1.5 flex items-center justify-center p-1 border border-black/5 relative">
+                      {/* Product Image + Shop Pill overlay - Compact Height */}
+                      <div className="h-[72px] sm:h-[80px] w-full rounded-lg sm:rounded-xl overflow-hidden bg-[#FAF8FF] mb-1 flex items-center justify-center p-1 border border-black/5 relative">
                         <img
                           src={item.img}
                           alt={item.name}
-                          className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
+                          className="h-full w-full object-contain group-hover:scale-105 transition-transform duration-200"
                           loading="lazy"
                         />
                         {/* Shop Pill at bottom of image matching Image 2 */}
-                        <div className="absolute bottom-1 left-1 right-1 z-10 bg-white/90 backdrop-blur-xs rounded px-1 py-0.5 flex items-center gap-0.5 shadow-2xs border border-black/5">
-                          <span className="text-[7px] font-extrabold text-[#171329] truncate">
+                        <div className="absolute bottom-0.5 left-0.5 right-0.5 z-10 bg-white/90 backdrop-blur-xs rounded px-1 py-0.5 flex items-center gap-0.5 shadow-2xs border border-black/5">
+                          <span className="text-[6.5px] font-extrabold text-[#171329] truncate">
                             {item.shop}
                           </span>
                         </div>
                       </div>
 
                       {/* Name */}
-                      <div className="font-bold text-[#171329] text-[10px] sm:text-[11.5px] leading-tight truncate px-0.5">
+                      <div className="font-bold text-[#171329] text-[9.5px] sm:text-[10.5px] leading-tight truncate px-0.5">
                         {item.name}
                       </div>
 
                       {/* Price Row */}
-                      <div className="flex items-baseline gap-1 mt-0.5 mb-1.5 px-0.5">
-                        <span className="text-[11px] sm:text-[12px] font-black text-[#171329]">
+                      <div className="flex items-baseline gap-1 my-0.5 px-0.5">
+                        <span className="text-[10.5px] sm:text-[11.5px] font-black text-[#171329]">
                           ₹{item.price}
                         </span>
                         {item.old && (
-                          <span className="text-[8px] sm:text-[8.5px] text-gray-400 line-through font-medium">
+                          <span className="text-[7.5px] sm:text-[8px] text-gray-400 line-through font-medium">
                             {item.old}
                           </span>
                         )}
@@ -651,20 +651,20 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                               e
                             )
                           }
-                          className="w-full h-6.5 sm:h-7 rounded-lg bg-[#F5F3FF] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white font-bold text-[9.5px] sm:text-[10px] border border-[#DDD6FE] hover:border-transparent transition-all flex items-center justify-center gap-1 cursor-pointer active:scale-95"
+                          className="w-full h-6 sm:h-6.5 rounded-lg bg-[#F5F3FF] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white font-bold text-[9px] sm:text-[9.5px] border border-[#DDD6FE] hover:border-transparent transition-all flex items-center justify-center gap-1 cursor-pointer active:scale-95"
                         >
                           <span>+ Add</span>
                         </button>
                       ) : (
-                        <div className="flex items-center justify-between bg-[#6C2BD9] text-white rounded-lg h-6.5 sm:h-7 px-1.5 shadow-2xs">
+                        <div className="flex items-center justify-between bg-[#6C2BD9] text-white rounded-lg h-6 sm:h-6.5 px-1.5 shadow-2xs">
                           <button
                             type="button"
                             onClick={() => onRemove(item.name)}
-                            className="w-5 h-5 flex items-center justify-center font-black text-xs hover:bg-black/15 rounded cursor-pointer"
+                            className="w-4.5 h-4.5 flex items-center justify-center font-black text-xs hover:bg-black/15 rounded cursor-pointer"
                           >
                             −
                           </button>
-                          <span className="font-extrabold text-[9.5px] sm:text-[10px]">{qty}</span>
+                          <span className="font-extrabold text-[9px] sm:text-[9.5px]">{qty}</span>
                           <button
                             type="button"
                             onClick={(e) =>
@@ -679,7 +679,7 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                                 e
                               )
                             }
-                            className="w-5 h-5 flex items-center justify-center font-black text-xs hover:bg-black/15 rounded cursor-pointer"
+                            className="w-4.5 h-4.5 flex items-center justify-center font-black text-xs hover:bg-black/15 rounded cursor-pointer"
                           >
                             +
                           </button>

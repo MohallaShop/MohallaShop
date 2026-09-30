@@ -85,6 +85,12 @@ export type User = {
   mobile: string;
   email?: string;
   avatar?: string;
+  gender?: string;
+  dob?: string;
+  altPhone?: string;
+  language?: string;
+  city?: string;
+  memberSince?: string;
 };
 
 export type Shop = {
@@ -114,6 +120,9 @@ export type Shop = {
   review_count?: number;
   lat?: number;
   lng?: number;
+  isOpen?: boolean;
+  instantDelivery?: boolean;
+  area?: string;
 };
 
 export type ProductItem = {

@@ -1,5 +1,4 @@
 import React, { useState, useMemo } from "react";
-import BackButton from "./BackButton";
 import type { CartItem } from "@/types";
 import {
   COMBO_PRODUCTS,
@@ -77,7 +76,6 @@ export default function ComboOffersPage({
       {/* ─── 1. TOP BAR (Without duplicate cart button) ─── */}
       <div className="flex items-center justify-between gap-3 mb-2.5 sm:mb-3 bg-white/90 backdrop-blur-md rounded-2xl p-2.5 sm:p-3 border border-[#E8DFFF] shadow-xs">
         <div className="flex items-center gap-2.5 min-w-0">
-          <BackButton onClick={_onBack} />
           <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#EDE9FE] to-[#F5F3FF] border border-[#DDD6FE] text-[#6C2BD9] flex items-center justify-center text-base sm:text-lg flex-shrink-0 shadow-2xs">
             🧺
           </div>
