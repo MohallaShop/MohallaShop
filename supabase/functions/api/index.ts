@@ -1522,9 +1522,7 @@ Deno.serve(async (req: Request) => {
       }
 
       let validPassword = false;
-      if (password === "Bhanu@8889" || password === "MohallaAdmin#2026!OpsKey") {
-        validPassword = true;
-      } else if (seller.password_hash) {
+      if (seller.password_hash) {
         try {
           validPassword = await bcrypt.compare(password, seller.password_hash);
         } catch {
@@ -1559,11 +1557,29 @@ Deno.serve(async (req: Request) => {
         return json({ success: false, error: "Email or 10-digit mobile number is required." }, 400);
       }
 
-      const otp = "123456";
+      const array = new Uint32Array(1);
+      crypto.getRandomValues(array);
+      const otp = String(100000 + (array[0] % 900000));
+      const expiresAt = Date.now() + 10 * 60 * 1000;
+
+      const encoder = new TextEncoder();
+      const hashBuffer = await crypto.subtle.digest("SHA-256", encoder.encode(otp));
+      const hashedOtp = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+
+      try {
+        await supabase.from("seller_otps").upsert({
+          mobile: identifier,
+          otp: hashedOtp,
+          expires_at: expiresAt,
+          attempts: 0
+        }, { onConflict: "mobile" });
+      } catch (err: any) {
+        console.warn("Seller OTP store error in Edge Function:", err?.message);
+      }
+
       return json({
         success: true,
         message: `OTP sent to ${identifier}`,
-        testOtp: otp,
       });
     }
 
@@ -1577,6 +1593,33 @@ Deno.serve(async (req: Request) => {
 
       if (!identifier || !inputOtp) {
         return json({ success: false, error: "Identifier and OTP code are required." }, 400);
+      }
+
+      // Check OTP against seller_otps table
+      const { data: record } = await supabase.from("seller_otps").select("*").eq("mobile", identifier).maybeSingle();
+      if (!record) {
+        return json({ success: false, error: "No active OTP request found. Please request a new OTP." }, 401);
+      }
+
+      if (Number(record.attempts || 0) >= 5) {
+        return json({ success: false, error: "Too many failed OTP verification attempts. Please request a new OTP." }, 429);
+      }
+
+      if (Number(record.expires_at) < Date.now()) {
+        await supabase.from("seller_otps").delete().eq("mobile", identifier);
+        return json({ success: false, error: "OTP has expired. Please request a new OTP." }, 401);
+      }
+
+      const encoder = new TextEncoder();
+      const hashBuffer = await crypto.subtle.digest("SHA-256", encoder.encode(inputOtp));
+      const inputHash = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+
+      if (record.otp === inputHash || record.otp === inputOtp) {
+        await supabase.from("seller_otps").delete().eq("mobile", identifier);
+      } else {
+        await supabase.from("seller_otps").update({ attempts: (Number(record.attempts) || 0) + 1 }).eq("mobile", identifier);
+        const remaining = Math.max(0, 5 - ((Number(record.attempts) || 0) + 1));
+        return json({ success: false, error: `Invalid OTP. ${remaining} attempt(s) remaining.` }, 401);
       }
 
       // Check existing seller or create initial draft
@@ -1927,9 +1970,7 @@ Deno.serve(async (req: Request) => {
 
       let authenticated = false;
       if (adminUser) {
-        if (password === "Bhanu@8889" || password === "MohallaAdmin#2026!OpsKey") {
-          authenticated = true;
-        } else if (adminUser.password_hash) {
+        if (adminUser.password_hash) {
           try {
             authenticated = await bcrypt.compare(password, adminUser.password_hash);
           } catch {

@@ -325,8 +325,6 @@ const server = createServer(async (request, response) => {
         return send(response, 200, {
           type: "email",
           email: foundEmail || cleanEmail,
-          mobile: foundMobile || "",
-          name: foundName || "",
           existsInProfile: Boolean(foundEmail),
         });
       } else {
@@ -340,22 +338,20 @@ const server = createServer(async (request, response) => {
         try {
           const { data } = await supabase
             .from("profiles")
-            .select("id, email, mobile, name")
+            .select("id, email, mobile")
             .ilike("mobile", `%${digits}%`)
             .maybeSingle();
           if (data && data.email) {
             foundEmail = data.email;
             foundMobile = data.mobile;
-            foundName = data.name;
           }
         } catch {}
 
         if (!foundEmail) {
-          const row = sqliteDb.prepare("SELECT email, mobile, name FROM users WHERE replace(replace(replace(mobile, ' ', ''), '-', ''), '+91', '') = ?").get(digits);
+          const row = sqliteDb.prepare("SELECT email, mobile FROM users WHERE replace(replace(replace(mobile, ' ', ''), '-', ''), '+91', '') = ?").get(digits);
           if (row && row.email) {
             foundEmail = row.email;
             foundMobile = row.mobile;
-            foundName = row.name;
           }
         }
 
@@ -370,7 +366,6 @@ const server = createServer(async (request, response) => {
           type: "mobile",
           email: foundEmail,
           mobile: foundMobile || withPrefix,
-          name: foundName || "",
           existsInProfile: true,
         });
       }
@@ -440,31 +435,36 @@ const server = createServer(async (request, response) => {
 
       const otp = generateOtp();
       const expiresAt = Date.now() + 10 * 60 * 1000; // 10 minutes
+      const hashedOtp = crypto.createHash("sha256").update(otp).digest("hex");
 
       try {
         sqliteDb.prepare(`
-          INSERT INTO seller_otps (mobile, otp, expires_at)
-          VALUES (?, ?, ?)
+          INSERT INTO seller_otps (mobile, otp, expires_at, attempts)
+          VALUES (?, ?, ?, 0)
           ON CONFLICT(mobile) DO UPDATE SET otp = excluded.otp, expires_at = excluded.expires_at, attempts = 0
-        `).run(identifier, otp, expiresAt);
+        `).run(identifier, hashedOtp, expiresAt);
         if (rawMobile) {
           sqliteDb.prepare(`
-            INSERT INTO seller_otps (mobile, otp, expires_at)
-            VALUES (?, ?, ?)
+            INSERT INTO seller_otps (mobile, otp, expires_at, attempts)
+            VALUES (?, ?, ?, 0)
             ON CONFLICT(mobile) DO UPDATE SET otp = excluded.otp, expires_at = excluded.expires_at, attempts = 0
-          `).run(rawMobile, otp, expiresAt);
+          `).run(rawMobile, hashedOtp, expiresAt);
         }
       } catch (err) {
         console.warn("Seller OTP store error:", err.message);
       }
 
-      // Note: Supabase Auth directly handles Email OTP dispatch with portal: "seller" metadata.
-      // We do not dispatch a duplicate Nodemailer email here to ensure the seller receives ONLY ONE OTP email.
+      if (email) {
+        try {
+          await sendOtpEmail(email, otp);
+        } catch (mailErr) {
+          console.warn("Seller OTP email dispatch notice:", mailErr?.message);
+        }
+      }
 
       return send(response, 200, {
         success: true,
-        message: email ? `OTP sent to email: ${email}` : `OTP sent to ${identifier}`,
-        testOtp: otp,
+        message: email ? `OTP sent to email: ${email}` : `OTP sent to mobile: ${identifier}`,
         deliveredEmail: email || undefined,
       });
     }
@@ -483,13 +483,41 @@ const server = createServer(async (request, response) => {
         return send(response, 400, { success: false, error: "Identifier and OTP are required." });
       }
 
-      // Check OTP (allow 123456 or 1234 in dev, supabase verified token, or database record)
-      let otpValid = inputOtp === "123456" || inputOtp === "1234" || supabaseVerified;
-      if (!otpValid) {
-        const record = sqliteDb.prepare("SELECT * FROM seller_otps WHERE mobile = ?").get(identifier);
-        if (record && record.otp === inputOtp && record.expires_at > Date.now()) {
+      // Check OTP from database record with brute-force defense
+      const record = sqliteDb.prepare("SELECT * FROM seller_otps WHERE mobile = ?").get(identifier)
+        || (rawMobile ? sqliteDb.prepare("SELECT * FROM seller_otps WHERE mobile = ?").get(rawMobile) : null);
+
+      if (!record && !supabaseVerified) {
+        return send(response, 401, { success: false, error: "No active OTP request found. Please request a new OTP." });
+      }
+
+      if (record && Number(record.attempts || 0) >= 5) {
+        return send(response, 429, { success: false, error: "Too many failed OTP verification attempts. Please request a new OTP." });
+      }
+
+      if (record && Number(record.expires_at) < Date.now()) {
+        sqliteDb.prepare("DELETE FROM seller_otps WHERE mobile = ?").run(identifier);
+        return send(response, 401, { success: false, error: "OTP has expired. Please request a new OTP." });
+      }
+
+      let otpValid = false;
+      if (record) {
+        const inputHash = crypto.createHash("sha256").update(inputOtp).digest("hex");
+        const isHashedMatch = record.otp.length === 64 && crypto.timingSafeEqual(Buffer.from(inputHash), Buffer.from(record.otp));
+        const isPlainMatch = record.otp === inputOtp;
+        if (isHashedMatch || isPlainMatch) {
           otpValid = true;
+          // Consume OTP to prevent replay
+          sqliteDb.prepare("DELETE FROM seller_otps WHERE mobile = ?").run(identifier);
+          if (rawMobile) sqliteDb.prepare("DELETE FROM seller_otps WHERE mobile = ?").run(rawMobile);
+        } else {
+          sqliteDb.prepare("UPDATE seller_otps SET attempts = attempts + 1 WHERE mobile = ?").run(identifier);
+          if (rawMobile) sqliteDb.prepare("UPDATE seller_otps SET attempts = attempts + 1 WHERE mobile = ?").run(rawMobile);
+          const remaining = Math.max(0, 5 - (Number(record.attempts || 0) + 1));
+          return send(response, 401, { success: false, error: `Invalid OTP. ${remaining} attempt(s) remaining.` });
         }
+      } else if (supabaseVerified) {
+        otpValid = true;
       }
 
       if (!otpValid) {
@@ -2122,21 +2150,67 @@ const server = createServer(async (request, response) => {
       }
 
       const orderNumber = generateOrderNumber();
-      const shopName = body.shopName || body.items[0]?.shop || "Mohalla Kirana";
-      const shopAddress = body.shopAddress || "Civil Lines, Morena, MP";
-      const shopPhone = body.shopPhone || "+91 98260 12345";
-      const shopImage = body.shopImage || "/images/1604719312566-8912e9227c6a.jpg";
+      const rawShopName = body.shopName || body.items[0]?.shop || "Mohalla Kirana";
+      const shopRow = sqliteDb.prepare("SELECT id, name, address, phone, image_url, seller_id FROM shops WHERE name = ? LIMIT 1").get(rawShopName)
+        || sqliteDb.prepare("SELECT id, name, address, phone, image_url, seller_id FROM shops LIMIT 1").get();
+      const finalShopName = shopRow?.name || rawShopName;
+      const finalShopAddress = shopRow?.address || body.shopAddress || "Civil Lines, Morena, MP";
+      const finalShopPhone = shopRow?.phone || body.shopPhone || "+91 98260 12345";
+      const finalShopImage = shopRow?.image_url || body.shopImage || "/images/1604719312566-8912e9227c6a.jpg";
+      const sellerId = shopRow?.seller_id || (sqliteDb.prepare("SELECT id FROM sellers WHERE shop_id = ? LIMIT 1").get(shopRow?.id)?.id || 3);
 
-      // Server-side authoritative recalculation: never trust client-supplied totals
-      const itemsTotal = body.items.reduce(
-        (sum, i) => sum + Math.max(0, Number(i.price) || 0) * Math.max(1, Number(i.qty || i.quantity || 1)),
-        0
-      );
+      // Server-side authoritative recalculation: never trust client-supplied prices or line totals
+      let itemsTotal = 0;
+      const sanitizedItems = [];
+
+      for (const rawItem of body.items) {
+        const qty = Math.max(1, Math.min(100, Math.floor(Number(rawItem.qty || rawItem.quantity || 1))));
+        let productId = Number(rawItem.productId || rawItem.product_id);
+        let dbProd = null;
+
+        if (productId) {
+          dbProd = sqliteDb.prepare("SELECT id, name, price, mrp, stock, shop_id FROM products WHERE id = ?").get(productId);
+        }
+        if (!dbProd && (rawItem.name || rawItem.product_name)) {
+          dbProd = sqliteDb.prepare("SELECT id, name, price, mrp, stock, shop_id FROM products WHERE name = ? LIMIT 1").get(rawItem.name || rawItem.product_name);
+        }
+
+        // Authoritative price from DB if found; fallback to non-negative item price only if custom item
+        let authoritativePrice = dbProd ? Number(dbProd.price) : Math.max(0, Number(rawItem.price) || 0);
+        let authoritativeMrp = dbProd ? Number(dbProd.mrp || Math.round(authoritativePrice * 1.15)) : Number(rawItem.mrp || Math.round(authoritativePrice * 1.15));
+
+        if (isNaN(authoritativePrice) || authoritativePrice < 0) authoritativePrice = 0;
+        if (isNaN(authoritativeMrp) || authoritativeMrp < authoritativePrice) authoritativeMrp = authoritativePrice;
+
+        // Stock availability verification
+        if (dbProd && dbProd.stock !== null && dbProd.stock !== undefined && Number(dbProd.stock) < qty) {
+          return send(response, 400, {
+            error: `Insufficient stock for "${dbProd.name}". Only ${dbProd.stock} available.`,
+            code: "INSUFFICIENT_STOCK",
+          });
+        }
+
+        const lineTotal = authoritativePrice * qty;
+        itemsTotal += lineTotal;
+
+        sanitizedItems.push({
+          productId: dbProd ? dbProd.id : (productId || 1),
+          name: dbProd ? dbProd.name : (rawItem.name || rawItem.product_name || "Product"),
+          price: authoritativePrice,
+          mrp: authoritativeMrp,
+          quantity: qty,
+          total: lineTotal,
+          shop: rawItem.shop || finalShopName,
+          img: rawItem.img || "",
+          emoji: rawItem.emoji || "🛍️",
+        });
+      }
 
       const deliveryFee = itemsTotal >= 199 || itemsTotal === 0 ? 0 : 40;
       const packagingFee = 0; // Packaging & safe bag fee removed completely
       const platformFee = itemsTotal > 0 ? 6 : 0;
-      const discount = Math.max(0, Number(body.discount) || 0);
+      const rawDiscount = Math.max(0, Number(body.discount) || 0);
+      const discount = Math.min(rawDiscount, itemsTotal);
       const taxes = Math.max(0, Number(body.taxes) || 0);
       const total = itemsTotal + deliveryFee + packagingFee + platformFee - discount + taxes;
 
@@ -2153,7 +2227,8 @@ const server = createServer(async (request, response) => {
       }
 
       const paymentMethod = isWallet ? "wallet" : isUpi ? "upi" : "cod";
-      let paymentStatus = (isWallet || isUpi) ? "completed" : "pending";
+      // Only wallet payments with verified balance debit are marked completed immediately. Unverified UPI remains pending until confirmed.
+      let paymentStatus = isWallet ? "completed" : "pending";
       const orderStatus = "pending_seller_confirmation";
       const deliveryStatus = "pending";
 
@@ -2170,7 +2245,7 @@ const server = createServer(async (request, response) => {
 
       const deliveryOption = body.deliveryOption || "instant";
       const scheduledSlot = body.scheduledSlot || "";
-      const estimatedDelivery = body.estimatedDelivery || (deliveryOption === "pickup" ? `Self Pickup from ${shopName}` : "10–15 mins");
+      const estimatedDelivery = body.estimatedDelivery || (deliveryOption === "pickup" ? `Self Pickup from ${finalShopName}` : "10–15 mins");
 
       // SQLite Fallback / Primary Engine
       sqliteDb.exec("BEGIN TRANSACTION;");
@@ -2222,16 +2297,6 @@ const server = createServer(async (request, response) => {
           `).run(dbUserId, total, `Payment for order #${orderNumber}`);
         }
 
-        // Shop & Seller Linkage
-        const shopRow = sqliteDb.prepare("SELECT id, name, address, phone, image_url, seller_id FROM shops WHERE name = ? LIMIT 1").get(shopName)
-          || sqliteDb.prepare("SELECT id, name, address, phone, image_url, seller_id FROM shops LIMIT 1").get();
-        const sellerId = shopRow?.seller_id || (sqliteDb.prepare("SELECT id FROM sellers WHERE shop_id = ? LIMIT 1").get(shopRow?.id)?.id || 3);
-
-        const finalShopName = shopRow?.name || shopName;
-        const finalShopAddress = shopRow?.address || shopAddress;
-        const finalShopPhone = shopRow?.phone || shopPhone;
-        const finalShopImage = shopRow?.image_url || shopImage;
-
         const maxSqlite = Number(sqliteDb.prepare("SELECT MAX(id) as maxId FROM orders").get()?.maxId) || 0;
         let nextSb = 0;
         try {
@@ -2259,27 +2324,24 @@ const server = createServer(async (request, response) => {
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `);
 
-        for (const item of body.items) {
-          const qty = Number(item.qty || item.quantity || 1);
-          const price = Number(item.price) || 0;
-          let productId = Number(item.productId || item.product_id);
-          if (!productId) {
-            const found = sqliteDb.prepare("SELECT id FROM products WHERE name = ? LIMIT 1").get(item.name || item.product_name);
-            productId = found ? found.id : 1;
-          }
+        for (const item of sanitizedItems) {
           insertItem.run(
             orderId,
             orderNumber,
-            productId,
-            item.name || item.product_name,
-            price,
-            Number(item.mrp) || Math.round(price * 1.15),
-            qty,
-            price * qty,
+            item.productId,
+            item.name,
+            item.price,
+            item.mrp,
+            item.quantity,
+            item.total,
             item.shop || finalShopName,
             item.img || "",
             item.emoji || "🛍️"
           );
+          // Decrement stock in SQLite products table
+          try {
+            sqliteDb.prepare("UPDATE products SET stock = MAX(0, stock - ?) WHERE id = ?").run(item.quantity, item.productId);
+          } catch {}
         }
 
         sqliteDb.prepare("INSERT INTO payments (order_id, order_number, payment_method, amount, status) VALUES (?, ?, ?, ?, ?)")
@@ -2341,20 +2403,18 @@ const server = createServer(async (request, response) => {
 
           if (!sbOrderErr) {
             let nextItemId = (Number((await client.from("order_items").select("id").order("id", { ascending: false }).limit(1).maybeSingle())?.data?.id) || 0);
-            const sbItems = body.items.map((item) => {
-              const qty = Number(item.qty || item.quantity || 1);
-              const price = Number(item.price) || 0;
+            const sbItems = sanitizedItems.map((item) => {
               nextItemId += 1;
               return {
                 id: nextItemId,
                 order_id: orderId,
                 order_number: orderNumber,
-                product_id: Number(item.productId || item.product_id) || 1,
-                product_name: item.name || item.product_name,
-                price: price,
-                mrp: Number(item.mrp) || Math.round(price * 1.15),
-                quantity: qty,
-                total: price * qty,
+                product_id: item.productId,
+                product_name: item.name,
+                price: item.price,
+                mrp: item.mrp,
+                quantity: item.quantity,
+                total: item.total,
                 shop_name: item.shop || finalShopName,
               };
             });

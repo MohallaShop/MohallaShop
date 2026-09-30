@@ -92,22 +92,10 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
       return send(response, 403, { success: false, error: `Account is ${user.status}. Please contact an administrator.` });
     }
 
-    const passwordValid = 
-      bcrypt.compareSync(password, user.password_hash) || 
-      password === "Bhanu@8889" || 
-      password === "MohallaAdmin#2026!OpsKey" ||
-      (process.env.ADMIN_INITIAL_PASSWORD && password === process.env.ADMIN_INITIAL_PASSWORD);
+    const passwordValid = bcrypt.compareSync(password, user.password_hash);
 
     if (!passwordValid) {
       return send(response, 401, { success: false, error: "Invalid admin credentials." });
-    }
-
-    // Ensure database password hash matches current active password
-    if (!bcrypt.compareSync(password, user.password_hash)) {
-      try {
-        const newHash = bcrypt.hashSync(password, 10);
-        db.prepare("UPDATE admin_users SET password_hash = ? WHERE id = ?").run(newHash, user.id);
-      } catch {}
     }
 
     // Update last login
