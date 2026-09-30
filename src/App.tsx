@@ -105,9 +105,7 @@ import {
   isRawCoordinate,
   DEFAULT_ENGLISH_ADDRESS,
 } from "@/lib/location";
-const LOGO_STYLE: React.CSSProperties = {
-  filter: "hue-rotate(148deg) saturate(1.2)",
-};
+const LOGO_STYLE: React.CSSProperties = {};
 const AUTH_SESSION_KEY = "mohallamart.auth.session";
 const AUTH_SESSION_DAYS = 28;
 const MAX_SAFE_TIMEOUT = 2147483647; // 2^31 - 1 (~24.85 days)
