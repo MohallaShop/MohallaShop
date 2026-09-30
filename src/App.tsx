@@ -105,9 +105,7 @@ import {
   isRawCoordinate,
   DEFAULT_ENGLISH_ADDRESS,
 } from "@/lib/location";
-const LOGO_STYLE: React.CSSProperties = {
-  filter: "hue-rotate(148deg) saturate(1.2)",
-};
+const LOGO_STYLE: React.CSSProperties = {};
 const AUTH_SESSION_KEY = "mohallamart.auth.session";
 const AUTH_SESSION_DAYS = 28;
 const MAX_SAFE_TIMEOUT = 2147483647; // 2^31 - 1 (~24.85 days)
@@ -1886,14 +1884,15 @@ function LoginPage({
       style={{
         minHeight: "100dvh",
         height: viewportHeight ? `${viewportHeight}px` : "100dvh",
+        contain: "paint",
       }}
-      className="w-full max-w-full relative flex flex-col bg-[#FAF9FF] bg-gradient-to-br from-[#FAF9FF] via-[#F4F1FD] to-[#EDE9FE] overflow-y-auto overflow-x-hidden selection:bg-[#5B21F5]/20 no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+      className="w-full max-w-full relative flex flex-col items-center bg-[#FAF9FF] bg-gradient-to-br from-[#FAF9FF] via-[#F4F1FD] to-[#EDE9FE] overflow-y-auto overflow-x-hidden selection:bg-[#5B21F5]/20 no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
     >
-      {/* Subtle decorative curved shapes in the top-right area */}
-      <div className="absolute top-0 right-0 w-56 h-56 sm:w-72 sm:h-72 pointer-events-none overflow-hidden z-0">
-        <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-gradient-to-br from-[#DDD6FE]/40 to-[#C4B5FD]/20 blur-2xl pointer-events-none" />
+      {/* Decorative curved shapes strictly contained within bounds */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none z-0" style={{ contain: "paint" }}>
+        <div className="absolute top-0 right-0 w-48 h-48 sm:w-64 sm:h-64 rounded-full bg-gradient-to-br from-[#DDD6FE]/35 to-[#C4B5FD]/15 blur-xl pointer-events-none transform translate-x-8 -translate-y-8" />
         <svg
-          className="absolute top-0 right-0 w-full h-full text-[#E9E4FA]/60 pointer-events-none"
+          className="absolute top-0 right-0 w-48 h-48 sm:w-64 sm:h-64 text-[#E9E4FA]/60 pointer-events-none"
           viewBox="0 0 200 200"
           fill="currentColor"
         >
@@ -1903,7 +1902,7 @@ function LoginPage({
       </div>
 
       {/* Top Bar with Safe-area Aware Circular Back Button */}
-      <div className="w-full px-5 sm:px-8 pt-5 sm:pt-6 z-10 shrink-0">
+      <div className="w-full max-w-sm sm:max-w-md mx-auto px-5 sm:px-6 pt-5 sm:pt-6 z-10 shrink-0">
         <button
           type="button"
           onClick={() => {
@@ -1918,7 +1917,7 @@ function LoginPage({
             }
           }}
           aria-label="Go back"
-          className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white shadow-md shadow-[#5B21F5]/10 border border-[#F0ECFC] flex items-center justify-center text-[#5B21F5] hover:bg-[#F9F7FF] active:scale-95 transition-all cursor-pointer"
+          className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white shadow-md shadow-[#5B21F5]/10 border border-[#F0ECFC] flex items-center justify-center text-[#5B21F5] hover:bg-[#F9F7FF] active:scale-95 transition-all cursor-pointer"
         >
           <svg className="w-5 h-5 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -1927,7 +1926,7 @@ function LoginPage({
       </div>
 
       {/* Main Container */}
-      <div className="w-full max-w-sm sm:max-w-md mx-auto flex-1 flex flex-col justify-between px-6 pb-6 z-10 sm:justify-center sm:my-auto sm:py-8">
+      <div className="w-full max-w-sm sm:max-w-md mx-auto flex-1 flex flex-col justify-between px-5 sm:px-6 pb-6 z-10 sm:justify-center sm:my-auto sm:py-8">
         {step === "details" ? (
           <form
             onSubmit={(event) => {
@@ -1944,7 +1943,7 @@ function LoginPage({
                   isKeyboardOpen ? "mt-1 mb-2.5" : "mt-2 sm:mt-4 mb-6 sm:mb-8"
                 }`}
               >
-                <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-[22px] bg-[#2E0B5B] flex items-center justify-center overflow-hidden shadow-lg shadow-[#5B21F5]/20">
+                <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-[22px] bg-[#008037] flex items-center justify-center overflow-hidden shadow-lg shadow-[#008037]/25">
                   <img
                     src={logoImg}
                     alt="MohallaMart"
@@ -1974,7 +1973,7 @@ function LoginPage({
               {/* Single Login Input: [ 👤 | Mobile number / Email ID ] */}
               <div className="w-full">
                 <div
-                  className={`w-full flex items-center px-4 h-[54px] rounded-2xl bg-white transition-all ${
+                  className={`w-full flex items-center px-4 h-[54px] rounded-2xl bg-white overflow-hidden transition-all ${
                     isInputFocused
                       ? "border-2 border-[#5B21F5] ring-2 ring-[#5B21F5]/10 shadow-sm"
                       : "border border-[#DFD7F7] hover:border-[#C4B5FD]"
@@ -1999,7 +1998,7 @@ function LoginPage({
                     type="text"
                     autoComplete="username"
                     autoFocus
-                    className="flex-1 bg-transparent text-[#111827] text-[15px] font-medium placeholder-[#9CA3AF] focus:outline-none"
+                    className="flex-1 min-w-0 w-full bg-transparent text-[#111827] text-[15px] font-medium placeholder-[#9CA3AF] focus:outline-none"
                   />
                 </div>
               </div>
@@ -2079,7 +2078,7 @@ function LoginPage({
             <div className="flex flex-col items-center w-full">
               {/* Centered Logo Area */}
               <div className="flex flex-col items-center mt-2 sm:mt-4 mb-6">
-                <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-[22px] bg-[#2E0B5B] flex items-center justify-center overflow-hidden shadow-lg shadow-[#5B21F5]/20">
+                <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-[22px] bg-[#008037] flex items-center justify-center overflow-hidden shadow-lg shadow-[#008037]/25">
                   <img
                     src={logoImg}
                     alt="MohallaMart"
@@ -2124,6 +2123,22 @@ function LoginPage({
                       setError("");
                     }}
                   />
+                </div>
+
+                {/* Helpful Spam / Promotions note */}
+                <div className="w-full mb-3 px-3 py-2 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-[11px] sm:text-xs flex items-center justify-between gap-1.5 text-left">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="flex-shrink-0">💡</span>
+                    <span className="truncate">Not in inbox? Check <b>Spam</b> or <b>Updates</b> folder</span>
+                  </div>
+                  <a
+                    href="https://mail.google.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#B45309] hover:underline font-bold text-[11px] whitespace-nowrap flex-shrink-0"
+                  >
+                    Open Gmail ↗
+                  </a>
                 </div>
 
                 {error && (
@@ -2431,14 +2446,15 @@ function RegisterPage({
       style={{
         minHeight: "100dvh",
         height: viewportHeight ? `${viewportHeight}px` : "100dvh",
+        contain: "paint",
       }}
-      className="w-full max-w-full relative flex flex-col bg-[#FAF9FF] bg-gradient-to-br from-[#FAF9FF] via-[#F4F1FD] to-[#EDE9FE] overflow-y-auto overflow-x-hidden selection:bg-[#5B21F5]/20 no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+      className="w-full max-w-full relative flex flex-col items-center bg-[#FAF9FF] bg-gradient-to-br from-[#FAF9FF] via-[#F4F1FD] to-[#EDE9FE] overflow-y-auto overflow-x-hidden selection:bg-[#5B21F5]/20 no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
     >
-      {/* Subtle decorative curved shapes in the top-right area */}
-      <div className="absolute top-0 right-0 w-56 h-56 sm:w-72 sm:h-72 pointer-events-none overflow-hidden z-0">
-        <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-gradient-to-br from-[#DDD6FE]/40 to-[#C4B5FD]/20 blur-2xl pointer-events-none" />
+      {/* Decorative curved shapes strictly contained within bounds */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none z-0" style={{ contain: "paint" }}>
+        <div className="absolute top-0 right-0 w-48 h-48 sm:w-64 sm:h-64 rounded-full bg-gradient-to-br from-[#DDD6FE]/35 to-[#C4B5FD]/15 blur-xl pointer-events-none transform translate-x-8 -translate-y-8" />
         <svg
-          className="absolute top-0 right-0 w-full h-full text-[#E9E4FA]/60 pointer-events-none"
+          className="absolute top-0 right-0 w-48 h-48 sm:w-64 sm:h-64 text-[#E9E4FA]/60 pointer-events-none"
           viewBox="0 0 200 200"
           fill="currentColor"
         >
@@ -2448,7 +2464,7 @@ function RegisterPage({
       </div>
 
       {/* Top Bar with Safe-area Aware Circular Back Button */}
-      <div className="w-full px-5 sm:px-8 pt-5 sm:pt-6 z-10 shrink-0">
+      <div className="w-full max-w-sm sm:max-w-md mx-auto px-5 sm:px-6 pt-5 sm:pt-6 z-10 shrink-0">
         <button
           type="button"
           onClick={() => {
@@ -2462,7 +2478,7 @@ function RegisterPage({
             }
           }}
           aria-label="Go back"
-          className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white shadow-md shadow-[#5B21F5]/10 border border-[#F0ECFC] flex items-center justify-center text-[#5B21F5] hover:bg-[#F9F7FF] active:scale-95 transition-all cursor-pointer"
+          className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white shadow-md shadow-[#5B21F5]/10 border border-[#F0ECFC] flex items-center justify-center text-[#5B21F5] hover:bg-[#F9F7FF] active:scale-95 transition-all cursor-pointer"
         >
           <svg className="w-5 h-5 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -2471,7 +2487,7 @@ function RegisterPage({
       </div>
 
       {/* Main Container */}
-      <div className="w-full max-w-sm sm:max-w-md mx-auto flex-1 flex flex-col justify-start px-6 pb-6 z-10 sm:justify-center sm:my-auto sm:py-8">
+      <div className="w-full max-w-sm sm:max-w-md mx-auto flex-1 flex flex-col justify-start px-5 sm:px-6 pb-6 z-10 sm:justify-center sm:my-auto sm:py-8">
         {step === "details" ? (
           <form
             onSubmit={(event) => {
@@ -2487,7 +2503,7 @@ function RegisterPage({
                   isKeyboardOpen ? "mt-1 mb-2" : "mt-2 sm:mt-4 mb-5 sm:mb-6"
                 }`}
               >
-                <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-[22px] bg-[#2E0B5B] flex items-center justify-center overflow-hidden shadow-lg shadow-[#5B21F5]/20">
+                <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-[22px] bg-[#008037] flex items-center justify-center overflow-hidden shadow-lg shadow-[#008037]/25">
                   <img
                     src={logoImg}
                     alt="MohallaMart"
@@ -2531,7 +2547,7 @@ function RegisterPage({
                     Full Name *
                   </label>
                   <div
-                    className={`w-full flex items-center px-4 h-[52px] rounded-2xl bg-white transition-all ${
+                    className={`w-full flex items-center px-4 h-[52px] rounded-2xl bg-white overflow-hidden transition-all ${
                       errors.name
                         ? "border-2 border-red-400 bg-red-50/40"
                         : focusedField === "name"
@@ -2558,7 +2574,7 @@ function RegisterPage({
                       placeholder="Enter your full name"
                       autoComplete="name"
                       autoFocus
-                      className="flex-1 bg-transparent text-[#111827] text-[15px] font-medium placeholder-[#9CA3AF] focus:outline-none"
+                      className="flex-1 min-w-0 w-full bg-transparent text-[#111827] text-[15px] font-medium placeholder-[#9CA3AF] focus:outline-none"
                     />
                   </div>
                   {errors.name && (
@@ -2575,7 +2591,7 @@ function RegisterPage({
                     Email ID (OTP will be sent here) *
                   </label>
                   <div
-                    className={`w-full flex items-center px-4 h-[52px] rounded-2xl bg-white transition-all ${
+                    className={`w-full flex items-center px-4 h-[52px] rounded-2xl bg-white overflow-hidden transition-all ${
                       errors.email
                         ? "border-2 border-red-400 bg-red-50/40"
                         : focusedField === "email"
@@ -2602,7 +2618,7 @@ function RegisterPage({
                       type="email"
                       placeholder="Enter your email address"
                       autoComplete="email"
-                      className="flex-1 bg-transparent text-[#111827] text-[15px] font-medium placeholder-[#9CA3AF] focus:outline-none"
+                      className="flex-1 min-w-0 w-full bg-transparent text-[#111827] text-[15px] font-medium placeholder-[#9CA3AF] focus:outline-none"
                     />
                   </div>
                   {errors.email && (
@@ -2619,7 +2635,7 @@ function RegisterPage({
                     Mobile Number *
                   </label>
                   <div
-                    className={`w-full flex items-center px-4 h-[52px] rounded-2xl bg-white transition-all ${
+                    className={`w-full flex items-center px-4 h-[52px] rounded-2xl bg-white overflow-hidden transition-all ${
                       errors.mobile
                         ? "border-2 border-red-400 bg-red-50/40"
                         : focusedField === "mobile"
@@ -2650,7 +2666,7 @@ function RegisterPage({
                       maxLength={10}
                       placeholder="Enter 10-digit mobile number"
                       autoComplete="tel"
-                      className="flex-1 bg-transparent text-[#111827] text-[15px] font-medium placeholder-[#9CA3AF] focus:outline-none"
+                      className="flex-1 min-w-0 w-full bg-transparent text-[#111827] text-[15px] font-medium placeholder-[#9CA3AF] focus:outline-none"
                     />
                   </div>
                   {errors.mobile && (
@@ -2740,7 +2756,7 @@ function RegisterPage({
                   isKeyboardOpen ? "mt-1 mb-2" : "mt-2 sm:mt-4 mb-5 sm:mb-6"
                 }`}
               >
-                <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-[22px] bg-[#2E0B5B] flex items-center justify-center overflow-hidden shadow-lg shadow-[#5B21F5]/20">
+                <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-[22px] bg-[#008037] flex items-center justify-center overflow-hidden shadow-lg shadow-[#008037]/25">
                   <img
                     src={logoImg}
                     alt="MohallaMart"
@@ -2800,6 +2816,22 @@ function RegisterPage({
                       setErrors({});
                     }}
                   />
+                </div>
+
+                {/* Helpful Spam / Promotions note */}
+                <div className="w-full mb-3 px-3 py-2 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-[11px] sm:text-xs flex items-center justify-between gap-1.5 text-left">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="flex-shrink-0">💡</span>
+                    <span className="truncate">Not in inbox? Check <b>Spam</b> or <b>Updates</b> folder</span>
+                  </div>
+                  <a
+                    href="https://mail.google.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#B45309] hover:underline font-bold text-[11px] whitespace-nowrap flex-shrink-0"
+                  >
+                    Open Gmail ↗
+                  </a>
                 </div>
 
                 {errors.otp && (
@@ -3999,6 +4031,7 @@ export default function App() {
     currentUserIdRef.current = null;
     setUser(null);
     setAuthInitializing(false);
+    setAccountSection("menu");
     localStorage.removeItem(AUTH_SESSION_KEY);
     localStorage.removeItem("mohallamart.cart");
     setCartItems([]);

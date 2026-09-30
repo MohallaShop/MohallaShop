@@ -372,19 +372,19 @@ CREATE POLICY "Users can insert own profile" ON public.profiles
 -- ADDRESSES: Users can manage their own addresses
 DROP POLICY IF EXISTS "Users can view own addresses" ON public.addresses;
 CREATE POLICY "Users can view own addresses" ON public.addresses
-  FOR SELECT USING (auth.uid() = user_id OR auth.uid() IS NULL);
+  FOR SELECT USING (auth.uid() = user_id);
 
 DROP POLICY IF EXISTS "Users can insert own addresses" ON public.addresses;
 CREATE POLICY "Users can insert own addresses" ON public.addresses
-  FOR INSERT WITH CHECK (auth.uid() = user_id OR auth.uid() IS NULL);
+  FOR INSERT WITH CHECK (auth.uid() = user_id);
 
 DROP POLICY IF EXISTS "Users can update own addresses" ON public.addresses;
 CREATE POLICY "Users can update own addresses" ON public.addresses
-  FOR UPDATE USING (auth.uid() = user_id OR auth.uid() IS NULL);
+  FOR UPDATE USING (auth.uid() = user_id);
 
 DROP POLICY IF EXISTS "Users can delete own addresses" ON public.addresses;
 CREATE POLICY "Users can delete own addresses" ON public.addresses
-  FOR DELETE USING (auth.uid() = user_id OR auth.uid() IS NULL);
+  FOR DELETE USING (auth.uid() = user_id);
 
 -- CART ITEMS: Users can manage their own cart (by user_id or session_id)
 DROP POLICY IF EXISTS "Users can view own cart" ON public.cart_items;
@@ -418,15 +418,15 @@ CREATE POLICY "Users can delete from own cart" ON public.cart_items
 -- ORDERS: Users can view their own orders
 DROP POLICY IF EXISTS "Users can view own orders" ON public.orders;
 CREATE POLICY "Users can view own orders" ON public.orders
-  FOR SELECT USING (auth.uid() = user_id OR auth.uid() IS NULL);
+  FOR SELECT USING (auth.uid() = user_id);
 
 DROP POLICY IF EXISTS "Users can create own orders" ON public.orders;
 CREATE POLICY "Users can create own orders" ON public.orders
-  FOR INSERT WITH CHECK (auth.uid() = user_id OR auth.uid() IS NULL);
+  FOR INSERT WITH CHECK (auth.uid() = user_id);
 
 DROP POLICY IF EXISTS "Users can update own orders" ON public.orders;
 CREATE POLICY "Users can update own orders" ON public.orders
-  FOR UPDATE USING (auth.uid() = user_id OR auth.uid() IS NULL);
+  FOR UPDATE USING (auth.uid() = user_id);
 
 -- ORDER ITEMS: Users can view items of orders they own
 DROP POLICY IF EXISTS "Users can view order items" ON public.order_items;
@@ -435,13 +435,19 @@ CREATE POLICY "Users can view order items" ON public.order_items
     EXISTS (
       SELECT 1 FROM public.orders o
       WHERE o.id = order_items.order_id
-        AND (o.user_id = auth.uid() OR auth.uid() IS NULL)
+        AND o.user_id = auth.uid()
     )
   );
 
 DROP POLICY IF EXISTS "Insert order items" ON public.order_items;
 CREATE POLICY "Insert order items" ON public.order_items
-  FOR INSERT WITH CHECK (true);
+  FOR INSERT WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM public.orders o
+      WHERE o.id = order_items.order_id
+        AND o.user_id = auth.uid()
+    )
+  );
 
 -- PAYMENTS: Order owners can view payments
 DROP POLICY IF EXISTS "Users can view payments" ON public.payments;
@@ -450,13 +456,19 @@ CREATE POLICY "Users can view payments" ON public.payments
     EXISTS (
       SELECT 1 FROM public.orders o
       WHERE o.id = payments.order_id
-        AND (o.user_id = auth.uid() OR auth.uid() IS NULL)
+        AND o.user_id = auth.uid()
     )
   );
 
 DROP POLICY IF EXISTS "Insert payments" ON public.payments;
 CREATE POLICY "Insert payments" ON public.payments
-  FOR INSERT WITH CHECK (true);
+  FOR INSERT WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM public.orders o
+      WHERE o.id = payments.order_id
+        AND o.user_id = auth.uid()
+    )
+  );
 
 -- DELIVERIES: Order owners and assigned riders can view delivery
 DROP POLICY IF EXISTS "Users can view deliveries" ON public.deliveries;
@@ -465,13 +477,19 @@ CREATE POLICY "Users can view deliveries" ON public.deliveries
     EXISTS (
       SELECT 1 FROM public.orders o
       WHERE o.id = deliveries.order_id
-        AND (o.user_id = auth.uid() OR auth.uid() IS NULL)
+        AND o.user_id = auth.uid()
     )
   );
 
 DROP POLICY IF EXISTS "Insert deliveries" ON public.deliveries;
 CREATE POLICY "Insert deliveries" ON public.deliveries
-  FOR INSERT WITH CHECK (true);
+  FOR INSERT WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM public.orders o
+      WHERE o.id = deliveries.order_id
+        AND o.user_id = auth.uid()
+    )
+  );
 
 -- ORDER TRACKING: Public/order owners can view order tracking
 DROP POLICY IF EXISTS "Users can view order tracking" ON public.order_tracking;

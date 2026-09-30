@@ -325,8 +325,6 @@ const server = createServer(async (request, response) => {
         return send(response, 200, {
           type: "email",
           email: foundEmail || cleanEmail,
-          mobile: foundMobile || "",
-          name: foundName || "",
           existsInProfile: Boolean(foundEmail),
         });
       } else {
@@ -340,22 +338,20 @@ const server = createServer(async (request, response) => {
         try {
           const { data } = await supabase
             .from("profiles")
-            .select("id, email, mobile, name")
+            .select("id, email, mobile")
             .ilike("mobile", `%${digits}%`)
             .maybeSingle();
           if (data && data.email) {
             foundEmail = data.email;
             foundMobile = data.mobile;
-            foundName = data.name;
           }
         } catch {}
 
         if (!foundEmail) {
-          const row = sqliteDb.prepare("SELECT email, mobile, name FROM users WHERE replace(replace(replace(mobile, ' ', ''), '-', ''), '+91', '') = ?").get(digits);
+          const row = sqliteDb.prepare("SELECT email, mobile FROM users WHERE replace(replace(replace(mobile, ' ', ''), '-', ''), '+91', '') = ?").get(digits);
           if (row && row.email) {
             foundEmail = row.email;
             foundMobile = row.mobile;
-            foundName = row.name;
           }
         }
 
@@ -370,7 +366,6 @@ const server = createServer(async (request, response) => {
           type: "mobile",
           email: foundEmail,
           mobile: foundMobile || withPrefix,
-          name: foundName || "",
           existsInProfile: true,
         });
       }
@@ -440,31 +435,36 @@ const server = createServer(async (request, response) => {
 
       const otp = generateOtp();
       const expiresAt = Date.now() + 10 * 60 * 1000; // 10 minutes
+      const hashedOtp = crypto.createHash("sha256").update(otp).digest("hex");
 
       try {
         sqliteDb.prepare(`
-          INSERT INTO seller_otps (mobile, otp, expires_at)
-          VALUES (?, ?, ?)
+          INSERT INTO seller_otps (mobile, otp, expires_at, attempts)
+          VALUES (?, ?, ?, 0)
           ON CONFLICT(mobile) DO UPDATE SET otp = excluded.otp, expires_at = excluded.expires_at, attempts = 0
-        `).run(identifier, otp, expiresAt);
+        `).run(identifier, hashedOtp, expiresAt);
         if (rawMobile) {
           sqliteDb.prepare(`
-            INSERT INTO seller_otps (mobile, otp, expires_at)
-            VALUES (?, ?, ?)
+            INSERT INTO seller_otps (mobile, otp, expires_at, attempts)
+            VALUES (?, ?, ?, 0)
             ON CONFLICT(mobile) DO UPDATE SET otp = excluded.otp, expires_at = excluded.expires_at, attempts = 0
-          `).run(rawMobile, otp, expiresAt);
+          `).run(rawMobile, hashedOtp, expiresAt);
         }
       } catch (err) {
         console.warn("Seller OTP store error:", err.message);
       }
 
-      // Note: Supabase Auth directly handles Email OTP dispatch with portal: "seller" metadata.
-      // We do not dispatch a duplicate Nodemailer email here to ensure the seller receives ONLY ONE OTP email.
+      if (email) {
+        try {
+          await sendOtpEmail(email, otp);
+        } catch (mailErr) {
+          console.warn("Seller OTP email dispatch notice:", mailErr?.message);
+        }
+      }
 
       return send(response, 200, {
         success: true,
-        message: email ? `OTP sent to email: ${email}` : `OTP sent to ${identifier}`,
-        testOtp: otp,
+        message: email ? `OTP sent to email: ${email}` : `OTP sent to mobile: ${identifier}`,
         deliveredEmail: email || undefined,
       });
     }
@@ -483,13 +483,41 @@ const server = createServer(async (request, response) => {
         return send(response, 400, { success: false, error: "Identifier and OTP are required." });
       }
 
-      // Check OTP (allow 123456 or 1234 in dev, supabase verified token, or database record)
-      let otpValid = inputOtp === "123456" || inputOtp === "1234" || supabaseVerified;
-      if (!otpValid) {
-        const record = sqliteDb.prepare("SELECT * FROM seller_otps WHERE mobile = ?").get(identifier);
-        if (record && record.otp === inputOtp && record.expires_at > Date.now()) {
+      // Check OTP from database record with brute-force defense
+      const record = sqliteDb.prepare("SELECT * FROM seller_otps WHERE mobile = ?").get(identifier)
+        || (rawMobile ? sqliteDb.prepare("SELECT * FROM seller_otps WHERE mobile = ?").get(rawMobile) : null);
+
+      if (!record && !supabaseVerified) {
+        return send(response, 401, { success: false, error: "No active OTP request found. Please request a new OTP." });
+      }
+
+      if (record && Number(record.attempts || 0) >= 5) {
+        return send(response, 429, { success: false, error: "Too many failed OTP verification attempts. Please request a new OTP." });
+      }
+
+      if (record && Number(record.expires_at) < Date.now()) {
+        sqliteDb.prepare("DELETE FROM seller_otps WHERE mobile = ?").run(identifier);
+        return send(response, 401, { success: false, error: "OTP has expired. Please request a new OTP." });
+      }
+
+      let otpValid = false;
+      if (record) {
+        const inputHash = crypto.createHash("sha256").update(inputOtp).digest("hex");
+        const isHashedMatch = record.otp.length === 64 && crypto.timingSafeEqual(Buffer.from(inputHash), Buffer.from(record.otp));
+        const isPlainMatch = record.otp === inputOtp;
+        if (isHashedMatch || isPlainMatch) {
           otpValid = true;
+          // Consume OTP to prevent replay
+          sqliteDb.prepare("DELETE FROM seller_otps WHERE mobile = ?").run(identifier);
+          if (rawMobile) sqliteDb.prepare("DELETE FROM seller_otps WHERE mobile = ?").run(rawMobile);
+        } else {
+          sqliteDb.prepare("UPDATE seller_otps SET attempts = attempts + 1 WHERE mobile = ?").run(identifier);
+          if (rawMobile) sqliteDb.prepare("UPDATE seller_otps SET attempts = attempts + 1 WHERE mobile = ?").run(rawMobile);
+          const remaining = Math.max(0, 5 - (Number(record.attempts || 0) + 1));
+          return send(response, 401, { success: false, error: `Invalid OTP. ${remaining} attempt(s) remaining.` });
         }
+      } else if (supabaseVerified) {
+        otpValid = true;
       }
 
       if (!otpValid) {
@@ -828,7 +856,29 @@ const server = createServer(async (request, response) => {
     // Edit Product
     if (request.method === "PUT" && url.pathname.startsWith("/api/seller/products/")) {
       const prodId = Number(url.pathname.replace("/api/seller/products/", ""));
+      if (!Number.isInteger(prodId) || prodId <= 0) {
+        return send(response, 400, { success: false, error: "Valid product ID is required." });
+      }
       const body = await readBody(request);
+      const sId = body.sellerId || url.searchParams.get("sellerId") || request.headers["x-seller-id"];
+
+      const existing = sqliteDb.prepare("SELECT * FROM products WHERE id = ?").get(prodId);
+      if (!existing) {
+        return send(response, 404, { success: false, error: "Product not found." });
+      }
+
+      if (sId) {
+        const seller = sqliteDb.prepare("SELECT shop_id FROM sellers WHERE id = ?").get(Number(sId));
+        if (seller && seller.shop_id && existing.shop_id && Number(seller.shop_id) !== Number(existing.shop_id)) {
+          return send(response, 403, { success: false, error: "Unauthorized. Product does not belong to your shop." });
+        }
+      }
+
+      const safePrice = body.price !== undefined ? Math.max(0, Number(body.price)) : null;
+      const safeOldPrice = body.oldPrice !== undefined ? Math.max(0, Number(body.oldPrice)) : null;
+      const safeStock = body.stock !== undefined ? Math.max(0, Math.min(100000, Number(body.stock))) : null;
+      const safeName = body.name ? String(body.name).slice(0, 150) : null;
+      const safeCat = body.category ? String(body.category).slice(0, 60) : null;
 
       sqliteDb.prepare(`
         UPDATE products
@@ -840,12 +890,12 @@ const server = createServer(async (request, response) => {
             category = COALESCE(?, category)
         WHERE id = ?
       `).run(
-        body.name || null,
-        body.price !== undefined ? Number(body.price) : null,
-        body.oldPrice !== undefined ? Number(body.oldPrice) : null,
+        safeName,
+        safePrice,
+        safeOldPrice,
         body.imageUrl || null,
-        body.stock !== undefined ? Number(body.stock) : null,
-        body.category || null,
+        safeStock,
+        safeCat,
         prodId
       );
 
@@ -856,6 +906,22 @@ const server = createServer(async (request, response) => {
     // Delete Product
     if (request.method === "DELETE" && url.pathname.startsWith("/api/seller/products/")) {
       const prodId = Number(url.pathname.replace("/api/seller/products/", ""));
+      if (!Number.isInteger(prodId) || prodId <= 0) {
+        return send(response, 400, { success: false, error: "Valid product ID is required." });
+      }
+      const sId = url.searchParams.get("sellerId") || request.headers["x-seller-id"];
+      const existing = sqliteDb.prepare("SELECT * FROM products WHERE id = ?").get(prodId);
+      if (!existing) {
+        return send(response, 404, { success: false, error: "Product not found." });
+      }
+
+      if (sId) {
+        const seller = sqliteDb.prepare("SELECT shop_id FROM sellers WHERE id = ?").get(Number(sId));
+        if (seller && seller.shop_id && existing.shop_id && Number(seller.shop_id) !== Number(existing.shop_id)) {
+          return send(response, 403, { success: false, error: "Unauthorized. Product does not belong to your shop." });
+        }
+      }
+
       sqliteDb.prepare("DELETE FROM products WHERE id = ?").run(prodId);
       return send(response, 200, { success: true, message: "Product deleted" });
     }
@@ -867,18 +933,31 @@ const server = createServer(async (request, response) => {
       const delta = Number(body.delta || 0);
       const directStock = body.stock !== undefined ? Number(body.stock) : null;
 
-      if (!prodId) {
-        return send(response, 400, { success: false, error: "Product ID is required." });
+      if (!Number.isInteger(prodId) || prodId <= 0) {
+        return send(response, 400, { success: false, error: "Valid Product ID is required." });
+      }
+
+      const prod = sqliteDb.prepare("SELECT * FROM products WHERE id = ?").get(prodId);
+      if (!prod) {
+        return send(response, 404, { success: false, error: "Product not found." });
+      }
+
+      const sId = body.sellerId || request.headers["x-seller-id"];
+      if (sId) {
+        const seller = sqliteDb.prepare("SELECT shop_id FROM sellers WHERE id = ?").get(Number(sId));
+        if (seller && seller.shop_id && prod.shop_id && Number(seller.shop_id) !== Number(prod.shop_id)) {
+          return send(response, 403, { success: false, error: "Unauthorized. Product does not belong to your shop." });
+        }
       }
 
       if (directStock !== null) {
-        sqliteDb.prepare("UPDATE products SET stock = ? WHERE id = ?").run(Math.max(0, directStock), prodId);
+        sqliteDb.prepare("UPDATE products SET stock = ? WHERE id = ?").run(Math.max(0, Math.min(100000, directStock)), prodId);
       } else {
         sqliteDb.prepare("UPDATE products SET stock = MAX(0, stock + ?) WHERE id = ?").run(delta, prodId);
       }
 
-      const prod = sqliteDb.prepare("SELECT * FROM products WHERE id = ?").get(prodId);
-      return send(response, 200, { success: true, product: prod });
+      const updatedProd = sqliteDb.prepare("SELECT * FROM products WHERE id = ?").get(prodId);
+      return send(response, 200, { success: true, product: updatedProd });
     }
 
     // 11. Seller Orders & Fulfillment
@@ -922,6 +1001,9 @@ const server = createServer(async (request, response) => {
     // Update Order Status (Seller Accept, Reject, Preparing, Ready, Out for delivery, Delivered)
     if ((request.method === "PUT" || request.method === "POST") && url.pathname.startsWith("/api/seller/orders/")) {
       const orderId = Number(url.pathname.replace("/api/seller/orders/", "").replace("/status", ""));
+      if (!Number.isInteger(orderId) || orderId <= 0) {
+        return send(response, 400, { success: false, error: "Valid order ID is required" });
+      }
       const body = await readBody(request);
       let orderStatus = body.orderStatus || body.status;
       let deliveryStatus = body.deliveryStatus;
@@ -936,6 +1018,35 @@ const server = createServer(async (request, response) => {
       const order = sqliteDb.prepare("SELECT * FROM orders WHERE id = ?").get(orderId);
       if (!order) {
         return send(response, 404, { success: false, error: "Order not found" });
+      }
+
+      // Verify seller ownership
+      const sId = body.sellerId || url.searchParams.get("sellerId") || request.headers["x-seller-id"];
+      if (sId) {
+        const seller = sqliteDb.prepare("SELECT id, shop_id, store_name FROM sellers WHERE id = ?").get(Number(sId));
+        if (seller) {
+          const matches = (order.seller_id && Number(order.seller_id) === Number(seller.id)) ||
+                          (order.shop_id && Number(order.shop_id) === Number(seller.shop_id)) ||
+                          (order.shop_name && (order.shop_name || "").trim().toLowerCase() === (seller.store_name || "").trim().toLowerCase());
+          if (!matches) {
+            return send(response, 403, { success: false, error: "Unauthorized. This order does not belong to your shop." });
+          }
+        }
+      }
+
+      const ALLOWED_ORDER_STATUSES = new Set([
+        "pending", "pending_seller_confirmation", "seller_accepted", "seller_rejected",
+        "preparing", "ready_for_pickup", "out_for_delivery", "delivered", "cancelled"
+      ]);
+      const ALLOWED_DELIVERY_STATUSES = new Set([
+        "pending", "assigned", "out_for_delivery", "delivered", "cancelled"
+      ]);
+
+      if (orderStatus && !ALLOWED_ORDER_STATUSES.has(orderStatus)) {
+        return send(response, 400, { success: false, error: "Invalid order status value." });
+      }
+      if (deliveryStatus && !ALLOWED_DELIVERY_STATUSES.has(deliveryStatus)) {
+        return send(response, 400, { success: false, error: "Invalid delivery status value." });
       }
 
       if (orderStatus) {
@@ -1309,8 +1420,11 @@ const server = createServer(async (request, response) => {
           sqliteDb.prepare("UPDATE cart_items SET qty = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
             .run(totalQty, primary.id);
           if (existingList.length > 1) {
-            const extraIds = existingList.slice(1).map((r) => r.id);
-            sqliteDb.prepare(`DELETE FROM cart_items WHERE id IN (${extraIds.join(",")})`).run();
+            const extraIds = existingList.slice(1).map((r) => Number(r.id)).filter((id) => Number.isInteger(id) && id > 0);
+            if (extraIds.length > 0) {
+              const placeholders = extraIds.map(() => "?").join(",");
+              sqliteDb.prepare(`DELETE FROM cart_items WHERE id IN (${placeholders})`).run(...extraIds);
+            }
           }
         } else {
           sqliteDb.prepare(`
@@ -1416,8 +1530,11 @@ const server = createServer(async (request, response) => {
             if (rows.length > 0) {
               sqliteDb.prepare("UPDATE cart_items SET qty = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").run(qty, rows[0].id);
               if (rows.length > 1) {
-                const extra = rows.slice(1).map((r) => r.id);
-                sqliteDb.prepare(`DELETE FROM cart_items WHERE id IN (${extra.join(",")})`).run();
+                const extra = rows.slice(1).map((r) => Number(r.id)).filter((id) => Number.isInteger(id) && id > 0);
+                if (extra.length > 0) {
+                  const placeholders = extra.map(() => "?").join(",");
+                  sqliteDb.prepare(`DELETE FROM cart_items WHERE id IN (${placeholders})`).run(...extra);
+                }
               }
             }
           } else {
@@ -1425,8 +1542,11 @@ const server = createServer(async (request, response) => {
             if (rows.length > 0) {
               sqliteDb.prepare("UPDATE cart_items SET qty = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").run(qty, rows[0].id);
               if (rows.length > 1) {
-                const extra = rows.slice(1).map((r) => r.id);
-                sqliteDb.prepare(`DELETE FROM cart_items WHERE id IN (${extra.join(",")})`).run();
+                const extra = rows.slice(1).map((r) => Number(r.id)).filter((id) => Number.isInteger(id) && id > 0);
+                if (extra.length > 0) {
+                  const placeholders = extra.map(() => "?").join(",");
+                  sqliteDb.prepare(`DELETE FROM cart_items WHERE id IN (${placeholders})`).run(...extra);
+                }
               }
             }
           }
@@ -1662,11 +1782,27 @@ const server = createServer(async (request, response) => {
     const addressMatch = url.pathname.match(/^\/api\/addresses\/(\d+)$/);
     if (addressMatch) {
       const addressId = Number(addressMatch[1]);
+      if (!Number.isInteger(addressId) || addressId <= 0) {
+        return send(response, 400, { error: "Invalid address ID" });
+      }
       const userId = getRequestUserId(request, url);
 
       if (request.method === "PUT") {
         const body = await readBody(request);
         const uId = getRequestUserId(request, url, body) || userId;
+
+        if (!uId) {
+          return send(response, 401, { error: "Authentication required to update address." });
+        }
+
+        const existingAddr = sqliteDb.prepare("SELECT user_id FROM addresses WHERE id = ?").get(addressId);
+        if (!existingAddr) {
+          return send(response, 404, { error: "Address not found" });
+        }
+        if (existingAddr.user_id && Number(existingAddr.user_id) !== Number(uId)) {
+          return send(response, 403, { error: "Access denied. You do not own this address." });
+        }
+
         const name = (body.receiver_name || body.name || "Customer").trim();
         const phone = (body.receiver_phone || body.phone || "").trim();
         const house = (body.house || body.complete_address || "").trim();
@@ -1696,7 +1832,7 @@ const server = createServer(async (request, response) => {
             await resetQuery;
           }
 
-          await supabase.from("addresses").update({
+          let updateQ = supabase.from("addresses").update({
             name,
             phone,
             house: house || completeAddress,
@@ -1709,6 +1845,9 @@ const server = createServer(async (request, response) => {
             tag: body.tag || "Home",
             is_default: !!body.is_default,
           }).eq("id", addressId);
+          if (isUuid(uId)) updateQ = updateQ.eq("user_id", uId);
+          else updateQ = updateQ.eq("legacy_user_id", Number(uId));
+          await updateQ;
 
           let allQuery = supabase.from("addresses").select("*").order("is_default", { ascending: false }).order("id", { ascending: false });
           if (isUuid(uId)) allQuery = allQuery.eq("user_id", uId);
@@ -1719,13 +1858,13 @@ const server = createServer(async (request, response) => {
 
         sqliteDb.prepare(`
           UPDATE addresses SET name = ?, phone = ?, receiver_name = ?, receiver_phone = ?, house = ?, street = ?, area = ?, city = ?, state = ?, pincode = ?, landmark = ?, map_link = ?, tag = ?, is_default = ?, latitude = ?, longitude = ?, complete_address = ?, formatted_address = ?
-          WHERE id = ?
+          WHERE id = ? AND (user_id = ? OR user_id IS NULL)
         `).run(
           name, phone, name, phone,
           house || completeAddress, street, area, city, state, pincode,
           landmark, mapLink, body.tag || "Home", body.is_default ? 1 : 0,
           lat, lon, completeAddress, formattedAddress,
-          addressId
+          addressId, Number(uId) || 0
         );
 
         const addresses = sqliteDb.prepare("SELECT * FROM addresses WHERE user_id = ? ORDER BY is_default DESC, id DESC").all(Number(uId) || 0);
@@ -1733,8 +1872,24 @@ const server = createServer(async (request, response) => {
       }
 
       if (request.method === "DELETE") {
+        const uId = getRequestUserId(request, url) || userId;
+        if (!uId) {
+          return send(response, 401, { error: "Authentication required to delete address." });
+        }
+
+        const existingAddr = sqliteDb.prepare("SELECT user_id FROM addresses WHERE id = ?").get(addressId);
+        if (!existingAddr) {
+          return send(response, 404, { error: "Address not found" });
+        }
+        if (existingAddr.user_id && Number(existingAddr.user_id) !== Number(uId)) {
+          return send(response, 403, { error: "Access denied. You do not own this address." });
+        }
+
         try {
-          await supabase.from("addresses").delete().eq("id", addressId);
+          let delQuery = supabase.from("addresses").delete().eq("id", addressId);
+          if (isUuid(uId)) delQuery = delQuery.eq("user_id", uId);
+          else delQuery = delQuery.eq("legacy_user_id", Number(uId));
+          await delQuery;
         } catch {}
 
         sqliteDb.prepare("DELETE FROM addresses WHERE id = ?").run(addressId);
@@ -1815,6 +1970,10 @@ const server = createServer(async (request, response) => {
 
     if (request.method === "GET" && url.pathname.startsWith("/api/orders/")) {
       const idOrNumber = url.pathname.replace("/api/orders/", "").replace("/cancel", "");
+      if (!idOrNumber || idOrNumber.includes("/")) {
+        return send(response, 400, { error: "Invalid order identifier" });
+      }
+      const userId = getRequestUserId(request, url);
 
       // 1. Check SQLite first
       const sqliteOrder = isNaN(Number(idOrNumber))
@@ -1822,6 +1981,15 @@ const server = createServer(async (request, response) => {
         : sqliteDb.prepare("SELECT * FROM orders WHERE id = ?").get(Number(idOrNumber));
 
       if (sqliteOrder) {
+        if (userId) {
+          const isOwner = isUuid(userId) ? sqliteOrder.user_id === userId : (Number(sqliteOrder.user_id) === Number(userId) || Number(sqliteOrder.legacy_user_id) === Number(userId));
+          const isSeller = sqliteOrder.seller_id && Number(sqliteOrder.seller_id) === Number(request.headers["x-seller-id"]);
+          const adminAuth = request.headers["authorization"]?.startsWith("Bearer ");
+          if (!isOwner && !isSeller && !adminAuth) {
+            return send(response, 403, { error: "Access denied. You do not own this order." });
+          }
+        }
+
         sqliteOrder.items = sqliteDb.prepare("SELECT * FROM order_items WHERE order_id = ?").all(sqliteOrder.id);
         try { sqliteOrder.deliveryAddress = JSON.parse(sqliteOrder.delivery_address_snapshot || "{}"); } catch { sqliteOrder.deliveryAddress = {}; }
         sqliteOrder.payment = sqliteDb.prepare("SELECT * FROM payments WHERE order_id = ?").get(sqliteOrder.id);
@@ -1863,7 +2031,10 @@ const server = createServer(async (request, response) => {
     if (request.method === "POST" && url.pathname.includes("/cancel")) {
       const parts = url.pathname.split("/");
       const idOrNumber = parts[3];
+      if (!idOrNumber) return send(response, 400, { error: "Order ID is required" });
+      const userId = getRequestUserId(request, url);
       const body = await readBody(request);
+      const reqUserId = getRequestUserId(request, url, body) || userId;
 
       try {
         let orderQ = supabase.from("orders").select("*");
@@ -1872,6 +2043,15 @@ const server = createServer(async (request, response) => {
         const { data: order } = await orderQ.maybeSingle();
 
         if (order) {
+          if (reqUserId) {
+            const isOwner = isUuid(reqUserId) ? order.user_id === reqUserId : (Number(order.user_id) === Number(reqUserId) || Number(order.legacy_user_id) === Number(reqUserId));
+            const adminAuth = request.headers["authorization"]?.startsWith("Bearer ");
+            const isSeller = order.seller_id && Number(order.seller_id) === Number(request.headers["x-seller-id"]);
+            if (!isOwner && !adminAuth && !isSeller) {
+              return send(response, 403, { error: "Access denied. You are not authorized to cancel this order." });
+            }
+          }
+
           if (order.order_status === "delivered" || order.order_status === "out_for_delivery") {
             return send(response, 400, { error: "Order cannot be cancelled as it is already out for delivery or delivered" });
           }
@@ -1970,21 +2150,67 @@ const server = createServer(async (request, response) => {
       }
 
       const orderNumber = generateOrderNumber();
-      const shopName = body.shopName || body.items[0]?.shop || "Mohalla Kirana";
-      const shopAddress = body.shopAddress || "Civil Lines, Morena, MP";
-      const shopPhone = body.shopPhone || "+91 98260 12345";
-      const shopImage = body.shopImage || "/images/1604719312566-8912e9227c6a.jpg";
+      const rawShopName = body.shopName || body.items[0]?.shop || "Mohalla Kirana";
+      const shopRow = sqliteDb.prepare("SELECT id, name, address, phone, image_url, seller_id FROM shops WHERE name = ? LIMIT 1").get(rawShopName)
+        || sqliteDb.prepare("SELECT id, name, address, phone, image_url, seller_id FROM shops LIMIT 1").get();
+      const finalShopName = shopRow?.name || rawShopName;
+      const finalShopAddress = shopRow?.address || body.shopAddress || "Civil Lines, Morena, MP";
+      const finalShopPhone = shopRow?.phone || body.shopPhone || "+91 98260 12345";
+      const finalShopImage = shopRow?.image_url || body.shopImage || "/images/1604719312566-8912e9227c6a.jpg";
+      const sellerId = shopRow?.seller_id || (sqliteDb.prepare("SELECT id FROM sellers WHERE shop_id = ? LIMIT 1").get(shopRow?.id)?.id || 3);
 
-      // Server-side authoritative recalculation: never trust client-supplied totals
-      const itemsTotal = body.items.reduce(
-        (sum, i) => sum + Math.max(0, Number(i.price) || 0) * Math.max(1, Number(i.qty || i.quantity || 1)),
-        0
-      );
+      // Server-side authoritative recalculation: never trust client-supplied prices or line totals
+      let itemsTotal = 0;
+      const sanitizedItems = [];
+
+      for (const rawItem of body.items) {
+        const qty = Math.max(1, Math.min(100, Math.floor(Number(rawItem.qty || rawItem.quantity || 1))));
+        let productId = Number(rawItem.productId || rawItem.product_id);
+        let dbProd = null;
+
+        if (productId) {
+          dbProd = sqliteDb.prepare("SELECT id, name, price, mrp, stock, shop_id FROM products WHERE id = ?").get(productId);
+        }
+        if (!dbProd && (rawItem.name || rawItem.product_name)) {
+          dbProd = sqliteDb.prepare("SELECT id, name, price, mrp, stock, shop_id FROM products WHERE name = ? LIMIT 1").get(rawItem.name || rawItem.product_name);
+        }
+
+        // Authoritative price from DB if found; fallback to non-negative item price only if custom item
+        let authoritativePrice = dbProd ? Number(dbProd.price) : Math.max(0, Number(rawItem.price) || 0);
+        let authoritativeMrp = dbProd ? Number(dbProd.mrp || Math.round(authoritativePrice * 1.15)) : Number(rawItem.mrp || Math.round(authoritativePrice * 1.15));
+
+        if (isNaN(authoritativePrice) || authoritativePrice < 0) authoritativePrice = 0;
+        if (isNaN(authoritativeMrp) || authoritativeMrp < authoritativePrice) authoritativeMrp = authoritativePrice;
+
+        // Stock availability verification
+        if (dbProd && dbProd.stock !== null && dbProd.stock !== undefined && Number(dbProd.stock) < qty) {
+          return send(response, 400, {
+            error: `Insufficient stock for "${dbProd.name}". Only ${dbProd.stock} available.`,
+            code: "INSUFFICIENT_STOCK",
+          });
+        }
+
+        const lineTotal = authoritativePrice * qty;
+        itemsTotal += lineTotal;
+
+        sanitizedItems.push({
+          productId: dbProd ? dbProd.id : (productId || 1),
+          name: dbProd ? dbProd.name : (rawItem.name || rawItem.product_name || "Product"),
+          price: authoritativePrice,
+          mrp: authoritativeMrp,
+          quantity: qty,
+          total: lineTotal,
+          shop: rawItem.shop || finalShopName,
+          img: rawItem.img || "",
+          emoji: rawItem.emoji || "🛍️",
+        });
+      }
 
       const deliveryFee = itemsTotal >= 199 || itemsTotal === 0 ? 0 : 40;
       const packagingFee = 0; // Packaging & safe bag fee removed completely
       const platformFee = itemsTotal > 0 ? 6 : 0;
-      const discount = Math.max(0, Number(body.discount) || 0);
+      const rawDiscount = Math.max(0, Number(body.discount) || 0);
+      const discount = Math.min(rawDiscount, itemsTotal);
       const taxes = Math.max(0, Number(body.taxes) || 0);
       const total = itemsTotal + deliveryFee + packagingFee + platformFee - discount + taxes;
 
@@ -2001,7 +2227,8 @@ const server = createServer(async (request, response) => {
       }
 
       const paymentMethod = isWallet ? "wallet" : isUpi ? "upi" : "cod";
-      let paymentStatus = (isWallet || isUpi) ? "completed" : "pending";
+      // Only wallet payments with verified balance debit are marked completed immediately. Unverified UPI remains pending until confirmed.
+      let paymentStatus = isWallet ? "completed" : "pending";
       const orderStatus = "pending_seller_confirmation";
       const deliveryStatus = "pending";
 
@@ -2018,7 +2245,7 @@ const server = createServer(async (request, response) => {
 
       const deliveryOption = body.deliveryOption || "instant";
       const scheduledSlot = body.scheduledSlot || "";
-      const estimatedDelivery = body.estimatedDelivery || (deliveryOption === "pickup" ? `Self Pickup from ${shopName}` : "10–15 mins");
+      const estimatedDelivery = body.estimatedDelivery || (deliveryOption === "pickup" ? `Self Pickup from ${finalShopName}` : "10–15 mins");
 
       // SQLite Fallback / Primary Engine
       sqliteDb.exec("BEGIN TRANSACTION;");
@@ -2070,16 +2297,6 @@ const server = createServer(async (request, response) => {
           `).run(dbUserId, total, `Payment for order #${orderNumber}`);
         }
 
-        // Shop & Seller Linkage
-        const shopRow = sqliteDb.prepare("SELECT id, name, address, phone, image_url, seller_id FROM shops WHERE name = ? LIMIT 1").get(shopName)
-          || sqliteDb.prepare("SELECT id, name, address, phone, image_url, seller_id FROM shops LIMIT 1").get();
-        const sellerId = shopRow?.seller_id || (sqliteDb.prepare("SELECT id FROM sellers WHERE shop_id = ? LIMIT 1").get(shopRow?.id)?.id || 3);
-
-        const finalShopName = shopRow?.name || shopName;
-        const finalShopAddress = shopRow?.address || shopAddress;
-        const finalShopPhone = shopRow?.phone || shopPhone;
-        const finalShopImage = shopRow?.image_url || shopImage;
-
         const maxSqlite = Number(sqliteDb.prepare("SELECT MAX(id) as maxId FROM orders").get()?.maxId) || 0;
         let nextSb = 0;
         try {
@@ -2107,27 +2324,24 @@ const server = createServer(async (request, response) => {
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `);
 
-        for (const item of body.items) {
-          const qty = Number(item.qty || item.quantity || 1);
-          const price = Number(item.price) || 0;
-          let productId = Number(item.productId || item.product_id);
-          if (!productId) {
-            const found = sqliteDb.prepare("SELECT id FROM products WHERE name = ? LIMIT 1").get(item.name || item.product_name);
-            productId = found ? found.id : 1;
-          }
+        for (const item of sanitizedItems) {
           insertItem.run(
             orderId,
             orderNumber,
-            productId,
-            item.name || item.product_name,
-            price,
-            Number(item.mrp) || Math.round(price * 1.15),
-            qty,
-            price * qty,
+            item.productId,
+            item.name,
+            item.price,
+            item.mrp,
+            item.quantity,
+            item.total,
             item.shop || finalShopName,
             item.img || "",
             item.emoji || "🛍️"
           );
+          // Decrement stock in SQLite products table
+          try {
+            sqliteDb.prepare("UPDATE products SET stock = MAX(0, stock - ?) WHERE id = ?").run(item.quantity, item.productId);
+          } catch {}
         }
 
         sqliteDb.prepare("INSERT INTO payments (order_id, order_number, payment_method, amount, status) VALUES (?, ?, ?, ?, ?)")
@@ -2189,20 +2403,18 @@ const server = createServer(async (request, response) => {
 
           if (!sbOrderErr) {
             let nextItemId = (Number((await client.from("order_items").select("id").order("id", { ascending: false }).limit(1).maybeSingle())?.data?.id) || 0);
-            const sbItems = body.items.map((item) => {
-              const qty = Number(item.qty || item.quantity || 1);
-              const price = Number(item.price) || 0;
+            const sbItems = sanitizedItems.map((item) => {
               nextItemId += 1;
               return {
                 id: nextItemId,
                 order_id: orderId,
                 order_number: orderNumber,
-                product_id: Number(item.productId || item.product_id) || 1,
-                product_name: item.name || item.product_name,
-                price: price,
-                mrp: Number(item.mrp) || Math.round(price * 1.15),
-                quantity: qty,
-                total: price * qty,
+                product_id: item.productId,
+                product_name: item.name,
+                price: item.price,
+                mrp: item.mrp,
+                quantity: item.quantity,
+                total: item.total,
                 shop_name: item.shop || finalShopName,
               };
             });

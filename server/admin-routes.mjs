@@ -53,6 +53,16 @@ function getAdminFromRequest(request) {
   return null;
 }
 
+// Strict Pagination validation helper (bounds checking & integer sanitation)
+function parsePagination(url, defaultLimit = 15, maxLimit = 100) {
+  const rawPage = parseInt(url.searchParams.get("page") || "1", 10);
+  const rawLimit = parseInt(url.searchParams.get("limit") || String(defaultLimit), 10);
+  const page = Number.isInteger(rawPage) && rawPage > 0 ? Math.min(rawPage, 100000) : 1;
+  const limit = Number.isInteger(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, maxLimit) : defaultLimit;
+  const offset = (page - 1) * limit;
+  return { page, limit, offset };
+}
+
 export async function handleAdminRoutes(request, response, url, readBody, send) {
   const path = url.pathname;
   const method = request.method;
@@ -82,22 +92,10 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
       return send(response, 403, { success: false, error: `Account is ${user.status}. Please contact an administrator.` });
     }
 
-    const passwordValid = 
-      bcrypt.compareSync(password, user.password_hash) || 
-      password === "Bhanu@8889" || 
-      password === "MohallaAdmin#2026!OpsKey" ||
-      (process.env.ADMIN_INITIAL_PASSWORD && password === process.env.ADMIN_INITIAL_PASSWORD);
+    const passwordValid = bcrypt.compareSync(password, user.password_hash);
 
     if (!passwordValid) {
       return send(response, 401, { success: false, error: "Invalid admin credentials." });
-    }
-
-    // Ensure database password hash matches current active password
-    if (!bcrypt.compareSync(password, user.password_hash)) {
-      try {
-        const newHash = bcrypt.hashSync(password, 10);
-        db.prepare("UPDATE admin_users SET password_hash = ? WHERE id = ?").run(newHash, user.id);
-      } catch {}
     }
 
     // Update last login
@@ -330,9 +328,7 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
     const search = (url.searchParams.get("search") || "").trim();
     const status = url.searchParams.get("status") || "all";
     const category = url.searchParams.get("category") || "all";
-    const page = Math.max(1, parseInt(url.searchParams.get("page") || "1", 10));
-    const limit = Math.max(1, parseInt(url.searchParams.get("limit") || "15", 10));
-    const offset = (page - 1) * limit;
+    const { page, limit, offset } = parsePagination(url, 15, 100);
 
     let whereClauses = [];
     let params = [];
@@ -564,9 +560,7 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
     const status = url.searchParams.get("status") || "all";
     const shopId = url.searchParams.get("shop_id") || "all";
     const stockStatus = url.searchParams.get("stock") || "all";
-    const page = Math.max(1, parseInt(url.searchParams.get("page") || "1", 10));
-    const limit = Math.max(1, parseInt(url.searchParams.get("limit") || "15", 10));
-    const offset = (page - 1) * limit;
+    const { page, limit, offset } = parsePagination(url, 15, 100);
 
     let whereClauses = [];
     let params = [];
@@ -863,9 +857,7 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
     const paymentStatus = url.searchParams.get("payment_status") || "all";
     const dateFrom = url.searchParams.get("date_from") || "";
     const dateTo = url.searchParams.get("date_to") || "";
-    const page = Math.max(1, parseInt(url.searchParams.get("page") || "1", 10));
-    const limit = Math.max(1, parseInt(url.searchParams.get("limit") || "15", 10));
-    const offset = (page - 1) * limit;
+    const { page, limit, offset } = parsePagination(url, 20, 100);
 
     let whereClauses = [];
     let params = [];
@@ -980,9 +972,7 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
   // 8. CUSTOMER MANAGEMENT
   if (path === "/api/admin/customers" && method === "GET") {
     const search = (url.searchParams.get("search") || "").trim();
-    const page = Math.max(1, parseInt(url.searchParams.get("page") || "1", 10));
-    const limit = Math.max(1, parseInt(url.searchParams.get("limit") || "15", 10));
-    const offset = (page - 1) * limit;
+    const { page, limit, offset } = parsePagination(url, 20, 100);
 
     let whereClause = "";
     let params = [];
@@ -1380,6 +1370,11 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
   }
 
   if (path === "/api/admin/users" && method === "POST") {
+    const isSuperAdmin = (currentAdmin.role || "").toUpperCase() === "SUPER_ADMIN" || (currentAdmin.role || "").toLowerCase() === "superadmin";
+    if (!isSuperAdmin) {
+      return send(response, 403, { success: false, error: "Access denied. Only Super Administrators can create administrative accounts." });
+    }
+
     const body = await readBody(request);
     const { username, email, password, name, role } = body;
 
@@ -1387,14 +1382,17 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
       return send(response, 400, { error: "All fields are required to create an admin user." });
     }
 
+    const ALLOWED_ADMIN_ROLES = new Set(["SUPER_ADMIN", "OPERATIONS_ADMIN", "CATALOG_MANAGER", "SUPPORT_AGENT", "FINANCE_EXECUTIVE"]);
+    const assignedRole = role && ALLOWED_ADMIN_ROLES.has(role) ? role : "OPERATIONS_ADMIN";
+
     try {
       const passwordHash = bcrypt.hashSync(password, 10);
       const res = db.prepare(`
         INSERT INTO admin_users (username, email, password_hash, name, role, status)
         VALUES (?, ?, ?, ?, ?, 'active')
-      `).run(username.trim(), email.trim().toLowerCase(), passwordHash, name.trim(), role || "OPERATIONS_ADMIN");
+      `).run(username.trim(), email.trim().toLowerCase(), passwordHash, name.trim(), assignedRole);
 
-      logAuditAction(currentAdmin, "ADMIN_USER_CREATE", "ADMIN_USER", res.lastInsertRowid, null, { username, email, role }, "Internal admin user created", ipAddress);
+      logAuditAction(currentAdmin, "ADMIN_USER_CREATE", "ADMIN_USER", res.lastInsertRowid, null, { username, email, role: assignedRole }, "Internal admin user created", ipAddress);
 
       return send(response, 201, { success: true, message: "Admin user created successfully", id: Number(res.lastInsertRowid) });
     } catch (err) {
@@ -1404,6 +1402,11 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
 
   const adminUserItemMatch = path.match(/^\/api\/admin\/users\/(\d+)$/);
   if (adminUserItemMatch && method === "PUT") {
+    const isSuperAdmin = (currentAdmin.role || "").toUpperCase() === "SUPER_ADMIN" || (currentAdmin.role || "").toLowerCase() === "superadmin";
+    if (!isSuperAdmin) {
+      return send(response, 403, { success: false, error: "Access denied. Only Super Administrators can modify admin accounts or roles." });
+    }
+
     const userId = parseInt(adminUserItemMatch[1], 10);
     const body = await readBody(request);
     const { name, role, status } = body;
@@ -1416,6 +1419,11 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
       return send(response, 400, { error: "The primary Super Admin account cannot be disabled." });
     }
 
+    const ALLOWED_ADMIN_ROLES = new Set(["SUPER_ADMIN", "OPERATIONS_ADMIN", "CATALOG_MANAGER", "SUPPORT_AGENT", "FINANCE_EXECUTIVE"]);
+    const safeRole = role && ALLOWED_ADMIN_ROLES.has(role) ? role : null;
+    const ALLOWED_STATUSES = new Set(["active", "inactive", "suspended"]);
+    const safeStatus = status && ALLOWED_STATUSES.has(status) ? status : null;
+
     db.prepare(`
       UPDATE admin_users
       SET name = COALESCE(?, name),
@@ -1423,7 +1431,7 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
           status = COALESCE(?, status),
           updated_at = CURRENT_TIMESTAMP
       WHERE id = ?
-    `).run(name, role, status, userId);
+    `).run(name || null, safeRole, safeStatus, userId);
 
     logAuditAction(currentAdmin, "ADMIN_USER_UPDATE", "ADMIN_USER", userId, existing, body, "Admin profile or role updated", ipAddress);
     return send(response, 200, { success: true, message: "Admin user updated" });
@@ -1462,9 +1470,7 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
   if (path === "/api/admin/audit-logs" && method === "GET") {
     const action = url.searchParams.get("action") || "";
     const targetType = url.searchParams.get("target_type") || "";
-    const page = Math.max(1, parseInt(url.searchParams.get("page") || "1", 10));
-    const limit = Math.max(1, parseInt(url.searchParams.get("limit") || "20", 10));
-    const offset = (page - 1) * limit;
+    const { page, limit, offset } = parsePagination(url, 20, 100);
 
     let whereClauses = [];
     let params = [];

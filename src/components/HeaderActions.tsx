@@ -40,19 +40,13 @@ export default function HeaderActions({
       )}
 
       {/* User / Login Button: Distinct handling for authInitializing vs user vs unauthenticated */}
+      {/* User / Login Button: Distinct handling for authInitializing vs user vs unauthenticated */}
       {authInitializing && !user ? (
         <div
-          className="header-user-btn opacity-80 pointer-events-none select-none transition-opacity"
+          className="header-login-btn opacity-60 pointer-events-none select-none"
           title="Restoring session..."
         >
-          <div className="header-user-avatar overflow-hidden bg-purple-100 animate-pulse flex items-center justify-center">
-            <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4 text-purple-400">
-              <path fillRule="evenodd" d="M7.5 6a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM3.751 20.105a8.25 8.25 0 0116.498 0 .75.75 0 01-.437.695A18.683 18.683 0 0112 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 01-.437-.695z" clipRule="evenodd" />
-            </svg>
-          </div>
-          <span className="header-user-greeting text-slate-400">
-            ···
-          </span>
+          <span>Login</span>
         </div>
       ) : user ? (
         <button
@@ -65,7 +59,7 @@ export default function HeaderActions({
             {user.avatar ? (
               <img
                 src={user.avatar}
-                alt={user.name}
+                alt={user.name || "Customer"}
                 className="w-full h-full object-cover"
               />
             ) : (
@@ -80,18 +74,11 @@ export default function HeaderActions({
         <button
           type="button"
           onClick={() => onSignIn()}
-          className="header-user-btn"
+          className="header-login-btn"
           title="Sign In / Register"
-          aria-label="Sign In or Register"
+          aria-label="Login to MohallaMart"
         >
-          <div className="header-user-avatar overflow-hidden">
-            <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4 text-white">
-              <path fillRule="evenodd" d="M7.5 6a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM3.751 20.105a8.25 8.25 0 0116.498 0 .75.75 0 01-.437.695A18.683 18.683 0 0112 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 01-.437-.695z" clipRule="evenodd" />
-            </svg>
-          </div>
-          <span className="header-user-greeting">
-            Login
-          </span>
+          Login
         </button>
       )}
     </div>

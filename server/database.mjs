@@ -354,6 +354,9 @@ database.exec(`
 
 // Safe migrations to add missing columns to existing tables if needed
 function addColumnIfNotExists(table, columnDef) {
+  if (!table || typeof table !== "string" || !/^[a-zA-Z0-9_]+$/.test(table)) return;
+  const colName = (columnDef || "").trim().split(/\s+/)[0];
+  if (!colName || !/^[a-zA-Z0-9_]+$/.test(colName)) return;
   try {
     database.exec(`ALTER TABLE ${table} ADD COLUMN ${columnDef};`);
   } catch {

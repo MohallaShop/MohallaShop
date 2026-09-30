@@ -42,11 +42,8 @@ export default function SitePasswordGate({ children }: SitePasswordGateProps) {
     setError("");
 
     try {
-      // 1. Direct validation against configured client variable or canonical access password
-      if (
-        (REQUIRED_PASSWORD && cleanPassword === REQUIRED_PASSWORD) ||
-        cleanPassword === "Bhanu@8889"
-      ) {
+      // 1. Direct validation against configured client variable if provided
+      if (REQUIRED_PASSWORD && cleanPassword === REQUIRED_PASSWORD) {
         try {
           sessionStorage.setItem(STORAGE_KEY, "granted");
         } catch {
