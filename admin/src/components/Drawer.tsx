@@ -19,7 +19,7 @@ export const Drawer: React.FC<DrawerProps> = ({
   children,
   footer,
   badge,
-  widthClass = "max-w-xl",
+  widthClass = "max-w-2xl sm:max-w-3xl",
 }) => {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -34,15 +34,16 @@ export const Drawer: React.FC<DrawerProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden">
-      {/* Backdrop */}
+    <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true">
+      {/* Backdrop without harsh blur - clean dimmed overlay */}
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-slate-900/40 transition-opacity animate-in fade-in duration-200"
+        aria-hidden="true"
       />
 
       {/* Slide-over panel */}
-      <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 sm:pl-8">
+      <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 sm:pl-6">
         <div
           className={`w-screen ${widthClass} bg-white dark:bg-[#131B2E] border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col animate-in slide-in-from-right duration-250`}
         >

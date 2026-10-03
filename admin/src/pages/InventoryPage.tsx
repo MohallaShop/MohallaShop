@@ -3,12 +3,16 @@ import { adminApi } from "../lib/adminApi";
 import { FilterBar } from "../components/FilterBar";
 import { useToast } from "../context/ToastContext";
 
-export const InventoryPage: React.FC = () => {
+export interface InventoryPageProps {
+  initialFilter?: string;
+}
+
+export const InventoryPage: React.FC<InventoryPageProps> = ({ initialFilter }) => {
   const { toast } = useToast();
   const [inventory, setInventory] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [stockFilter, setStockFilter] = useState("all");
+  const [stockFilter, setStockFilter] = useState(initialFilter || "all");
   const [categoryFilter, setCategoryFilter] = useState("all");
 
   // Stock Adjustment Modal

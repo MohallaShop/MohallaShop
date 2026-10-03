@@ -547,12 +547,12 @@ function Header({
           )}
           <img
             src={logoImg}
-            alt="MohallaMart"
+            alt="MohallaShop"
             className="w-8 h-8 rounded-full object-cover flex-shrink-0"
             style={LOGO_STYLE}
           />
           <span className="font-display font-bold text-sm text-[#1A1A2E] hidden sm:block">
-            MohallaMart
+            MohallaShop
           </span>
         </div>
       ) : (
@@ -1397,7 +1397,7 @@ function HeroBanner() {
   };
 
   return (
-    <section className="hero-banner-root animate-fade-in" aria-label="MohallaMart Hero Banner">
+    <section className="hero-banner-root animate-fade-in" aria-label="MohallaShop Hero Banner">
       <div className="hero-banner-container">
         {/* Left Side: Headline, Subtext, Action Buttons & Features */}
         <div className="hero-content-col">
@@ -1470,16 +1470,16 @@ function HeroBanner() {
           {/* Scenic Background with Soft Neighborhood Landscape */}
           <img
             src={mohallaBgImg}
-            alt="MohallaMart Neighborhood Scene"
+            alt="MohallaShop Neighborhood Scene"
             className="hero-bg-scene"
           />
           <div className="hero-bg-fade" />
 
-          {/* Floating Large Smartphone with MohallaMart Map & Navigation */}
+          {/* Floating Large Smartphone with MohallaShop Map & Navigation */}
           <div className="hero-phone-wrap hero-phone-float">
             <img
               src={mohallaPhoneImg}
-              alt="MohallaMart Live Tracking & Map Route"
+              alt="MohallaShop Live Tracking & Map Route"
               className="hero-phone-img"
             />
           </div>
@@ -1492,7 +1492,7 @@ function HeroBanner() {
           >
             <img
               src={mohallaRiderImg}
-              alt="MohallaMart Delivery Boy on Scooter"
+              alt="MohallaShop Delivery Boy on Scooter"
               className="hero-rider-img"
             />
           </div>
@@ -1902,7 +1902,7 @@ function LoginPage({
       </div>
 
       {/* Top Bar with Safe-area Aware Circular Back Button */}
-      <div className="w-full max-w-sm sm:max-w-md mx-auto px-5 sm:px-6 pt-5 sm:pt-6 z-10 shrink-0">
+      <div className="w-full px-5 sm:px-8 lg:px-12 pt-5 sm:pt-6 z-20 shrink-0 flex items-center justify-start">
         <button
           type="button"
           onClick={() => {
@@ -1946,13 +1946,13 @@ function LoginPage({
                 <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-[22px] bg-[#008037] flex items-center justify-center overflow-hidden shadow-lg shadow-[#008037]/25">
                   <img
                     src={logoImg}
-                    alt="MohallaMart"
+                    alt="MohallaShop"
                     className="w-full h-full object-cover"
                     style={LOGO_STYLE}
                   />
                 </div>
                 <div className="font-display font-extrabold text-[22px] sm:text-[24px] tracking-tight text-[#1A162B] mt-2">
-                  Mohalla<span className="text-[#5B21F5]">Mart</span>
+                  Mohalla<span className="text-[#5B21F5]">Shop</span>
                 </div>
               </div>
 
@@ -2081,13 +2081,13 @@ function LoginPage({
                 <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-[22px] bg-[#008037] flex items-center justify-center overflow-hidden shadow-lg shadow-[#008037]/25">
                   <img
                     src={logoImg}
-                    alt="MohallaMart"
+                    alt="MohallaShop"
                     className="w-full h-full object-cover"
                     style={LOGO_STYLE}
                   />
                 </div>
                 <div className="font-display font-extrabold text-[22px] sm:text-[24px] tracking-tight text-[#1A162B] mt-2">
-                  Mohalla<span className="text-[#5B21F5]">Mart</span>
+                  Mohalla<span className="text-[#5B21F5]">Shop</span>
                 </div>
               </div>
 
@@ -2506,13 +2506,13 @@ function RegisterPage({
                 <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-[22px] bg-[#008037] flex items-center justify-center overflow-hidden shadow-lg shadow-[#008037]/25">
                   <img
                     src={logoImg}
-                    alt="MohallaMart"
+                    alt="MohallaShop"
                     className="w-full h-full object-cover"
                     style={LOGO_STYLE}
                   />
                 </div>
                 <div className="font-display font-extrabold text-[22px] sm:text-[24px] tracking-tight text-[#1A162B] mt-2">
-                  Mohalla<span className="text-[#5B21F5]">Mart</span>
+                  Mohalla<span className="text-[#5B21F5]">Shop</span>
                 </div>
               </div>
 
@@ -2759,13 +2759,13 @@ function RegisterPage({
                 <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-[22px] bg-[#008037] flex items-center justify-center overflow-hidden shadow-lg shadow-[#008037]/25">
                   <img
                     src={logoImg}
-                    alt="MohallaMart"
+                    alt="MohallaShop"
                     className="w-full h-full object-cover"
                     style={LOGO_STYLE}
                   />
                 </div>
                 <div className="font-display font-extrabold text-[22px] sm:text-[24px] tracking-tight text-[#1A162B] mt-2">
-                  Mohalla<span className="text-[#5B21F5]">Mart</span>
+                  Mohalla<span className="text-[#5B21F5]">Shop</span>
                 </div>
               </div>
 
@@ -2936,7 +2936,7 @@ function CookieConsentBanner({ onOpenPolicy }: { onOpenPolicy: (tab: PolicyTab) 
             <span>🍪</span> We value your privacy
           </p>
           <p className="text-[11px] sm:text-xs text-[#A198BD] leading-relaxed">
-            MohallaMart uses browser storage (not tracking cookies) for essential functions like keeping you logged in and saving your cart. No third-party analytics or advertising trackers are used.{" "}
+            MohallaShop uses browser storage (not tracking cookies) for essential functions like keeping you logged in and saving your cart. No third-party analytics or advertising trackers are used.{" "}
             <button
               type="button"
               onClick={() => onOpenPolicy("cookie")}
@@ -3037,6 +3037,39 @@ export default function App() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+  }, [view]);
+
+  const [headerHeight, setHeaderHeight] = useState<number>(view === "home" ? 112 : 60);
+
+  useEffect(() => {
+    const updateHeaderHeight = () => {
+      const el = document.querySelector(".app-header");
+      if (el) {
+        const h = Math.round(el.getBoundingClientRect().height);
+        if (h > 0) {
+          setHeaderHeight(h);
+          document.documentElement.style.setProperty("--app-header-height", `${h}px`);
+        }
+      }
+    };
+    updateHeaderHeight();
+    const timer = setTimeout(updateHeaderHeight, 60);
+    window.addEventListener("resize", updateHeaderHeight);
+
+    const el = document.querySelector(".app-header");
+    let observer: ResizeObserver | null = null;
+    if (el && typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(() => {
+        updateHeaderHeight();
+      });
+      observer.observe(el);
+    }
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("resize", updateHeaderHeight);
+      if (observer) observer.disconnect();
+    };
   }, [view]);
   const [user, setUser] = useState<User | null>(
     () => getInitialSupabaseUser(),
@@ -4385,21 +4418,23 @@ export default function App() {
         ? "Search"
         : view === "all-shops" || view === "shop"
           ? "Shops"
-          : view === "become-a-seller"
-            ? "Become a Seller"
-            : view === "account" || (view as string) === "orders"
-              ? accountSection === "orders" || (view as string) === "orders"
-                ? "Orders"
-                : accountSection === "favourites"
-                  ? "Favourites"
-                  : accountSection === "wallet"
-                    ? "Wallet"
-                    : accountSection === "seller"
-                      ? "Become a Seller"
-                      : accountSection === "help"
-                        ? "Support"
-                        : "Profile"
-              : undefined;
+          : view === "categories"
+            ? "Categories"
+            : view === "become-a-seller"
+              ? "Become a Seller"
+              : view === "account" || (view as string) === "orders"
+                ? accountSection === "orders" || (view as string) === "orders"
+                  ? "Orders"
+                  : accountSection === "favourites"
+                    ? "Favourites"
+                    : accountSection === "wallet"
+                      ? "Wallet"
+                      : accountSection === "seller"
+                        ? "Become a Seller"
+                        : accountSection === "help"
+                          ? "Support"
+                          : "Profile"
+                : undefined;
 
   if (view === "admin") {
     return <AdminPortalApp />;
@@ -4444,6 +4479,7 @@ export default function App() {
         onToggle={() => setSidebarExpanded((v) => !v)}
         isMobile={isMobile}
         activeItem={activeSidebarItem}
+        topOffset={headerHeight}
         onNavigate={(label) => {
           if (label === "Home") {
             goHome();
@@ -4452,6 +4488,8 @@ export default function App() {
             goSearch();
           } else if (label === "Shops" || label === "Browse Shops") {
             goAllShops();
+          } else if (label === "Categories") {
+            goCategories();
           } else if (label === "Orders" || label === "My Orders") {
             goAccountPage("orders");
           } else if (label === "Profile") {
@@ -4528,23 +4566,27 @@ export default function App() {
         selectedCategory={selectedNavCategory}
         onSelectCategory={handleNavCategorySelect}
         onOpenMoreCategories={goCategories}
+        effectiveSidebarWidth={effectiveSidebarWidth}
       />
 
       <main
         id="main-content"
-        className="w-full flex-1 transition-[margin-left] duration-300 ease-in-out pt-0 sm:pt-1 flex flex-col min-h-screen"
+        className="w-full flex-1 transition-all duration-300 ease-in-out pt-0 sm:pt-1 flex flex-col min-h-screen"
         style={{
           marginLeft: effectiveSidebarWidth,
           width: isMobile ? "100%" : `calc(100% - ${effectiveSidebarWidth}px)`,
+          transition: "margin-left 0.18s cubic-bezier(0.16, 1, 0.3, 1), width 0.18s cubic-bezier(0.16, 1, 0.3, 1)",
         }}
       >
         <div
           className={`w-full flex-1 ${
-            view === "cart" || view === "payment" || view === "search" || view === "all-shops"
+            view === "cart" || view === "payment"
               ? "px-0 pt-0 pb-0"
-              : view === "home" && selectedNavCategory !== "all"
-                ? "px-0 pt-0 pb-6 sm:pb-8 md:pb-12"
-                : "px-2.5 min-[380px]:px-3 sm:px-6 pt-0.5 sm:pt-2 space-y-2.5 sm:space-y-4 pb-6 sm:pb-8 md:pb-12"
+              : view === "search" || view === "all-shops"
+                ? "px-2.5 min-[380px]:px-3 sm:px-6 pt-1 sm:pt-2 space-y-2.5 sm:space-y-4 pb-6 sm:pb-8 md:pb-12"
+                : view === "home" && selectedNavCategory !== "all"
+                  ? "px-0 pt-0 pb-6 sm:pb-8 md:pb-12"
+                  : "px-2.5 min-[380px]:px-3 sm:px-6 pt-0.5 sm:pt-2 space-y-2.5 sm:space-y-4 pb-6 sm:pb-8 md:pb-12"
           }`}
         >
           {/* Halfway Fake Layout / Skeleton Screen (Ghost UI) */}

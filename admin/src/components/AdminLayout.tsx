@@ -109,9 +109,9 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           onNavigate={onNavigate}
         />
 
-        {/* Scrollable Page Body with smooth transition */}
-        <main className="flex-1 overflow-y-auto p-3 sm:p-5 lg:p-8">
-          <div key={currentRoute} className="max-w-7xl mx-auto w-full animate-page-fade">
+        {/* Scrollable Page Body with smooth transition and full available width */}
+        <main className="flex-1 overflow-y-auto p-3 sm:p-5 lg:p-6 min-w-0">
+          <div key={currentRoute} className="w-full min-w-0 animate-page-fade">
             {children}
           </div>
         </main>

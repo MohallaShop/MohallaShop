@@ -244,11 +244,7 @@ export function NearbyShops({
                   alt={shop.name}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   onError={(e) => {
-                    const img = e.currentTarget;
-                    if (!img.dataset.retried) {
-                      img.dataset.retried = "true";
-                      img.src = `${shop.img}?retry=${Date.now()}`;
-                    }
+                    (e.currentTarget as HTMLImageElement).src = "/images/1655522060985-6769176edff7.jpg";
                   }}
                 />
 
@@ -680,6 +676,16 @@ export function ShopByCategory({
               style={{ mixBlendMode: "multiply" }}
               loading="eager"
               decoding="async"
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+                const p = e.currentTarget.parentElement;
+                if (p && !p.querySelector(".fallback-emoji")) {
+                  const s = document.createElement("span");
+                  s.className = "fallback-emoji text-xl sm:text-2xl flex items-center justify-center w-full h-full select-none";
+                  s.innerText = cat.emoji || "🛍️";
+                  p.appendChild(s);
+                }
+              }}
             />
           )}
         </div>

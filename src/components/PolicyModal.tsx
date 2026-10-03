@@ -41,7 +41,7 @@ export default function PolicyModal({
             <span className="text-xl">📜</span>
             <div>
               <h2 className="text-base font-black text-[#1A1A2E] font-display">
-                MohallaMart Policies & Legal Information
+                MohallaShop Policies & Legal Information
               </h2>
               <p className="text-[11px] text-[#5B4F7A]">
                 Official hyperlocal commerce terms • Registered in Morena, MP
@@ -101,22 +101,22 @@ export default function PolicyModal({
               <h3 className="text-sm font-black text-[#1A1A2E]">Terms of Service</h3>
               <p className="text-[10px] text-[#5B4F7A]">Last updated: 26 September 2026</p>
               <p>
-                Welcome to <b>MohallaMart Technologies Pvt. Ltd.</b> ("MohallaMart", "we", "us", or "our"). By accessing our web application, placing orders, or using our hyperlocal delivery service, you agree to be bound by these Terms and Conditions ("Terms"). If you do not agree, please do not use our platform.
+                Welcome to <b>MohallaShop Technologies Pvt. Ltd.</b> ("MohallaShop", "we", "us", or "our"). By accessing our web application, placing orders, or using our hyperlocal delivery service, you agree to be bound by these Terms and Conditions ("Terms"). If you do not agree, please do not use our platform.
               </p>
 
-              <h4 className="font-bold text-[#1A1A2E] pt-2">1. About MohallaMart</h4>
+              <h4 className="font-bold text-[#1A1A2E] pt-2">1. About MohallaShop</h4>
               <p>
-                MohallaMart operates as a hyperlocal technology platform connecting neighbourhood customers with verified local kirana stores, dairies, bakeries, and essential merchants located in Morena and surrounding regional sectors. We act as an intermediary facilitator and are not the direct seller of goods listed by merchants on our platform.
+                MohallaShop operates as a hyperlocal technology platform connecting neighbourhood customers with verified local kirana stores, dairies, bakeries, and essential merchants located in Morena and surrounding regional sectors. We act as an intermediary facilitator and are not the direct seller of goods listed by merchants on our platform.
               </p>
 
               <h4 className="font-bold text-[#1A1A2E] pt-2">2. Eligibility</h4>
               <p>
-                You must be at least 18 years of age to use MohallaMart. By using our services, you represent and warrant that you are of legal age. Minors may use the platform only under the supervision of a parent or legal guardian.
+                You must be at least 18 years of age to use MohallaShop. By using our services, you represent and warrant that you are of legal age. Minors may use the platform only under the supervision of a parent or legal guardian.
               </p>
 
               <h4 className="font-bold text-[#1A1A2E] pt-2">3. Pricing & Availability</h4>
               <p>
-                All retail prices displayed reflect local store selling rates. MohallaMart strives for transparent real-time pricing. Items are subject to local merchant inventory at the time of packing. We do not guarantee the availability of any listed product.
+                All retail prices displayed reflect local store selling rates. MohallaShop strives for transparent real-time pricing. Items are subject to local merchant inventory at the time of packing. We do not guarantee the availability of any listed product.
               </p>
 
               <h4 className="font-bold text-[#1A1A2E] pt-2">4. User Account & Safety</h4>
@@ -126,12 +126,12 @@ export default function PolicyModal({
 
               <h4 className="font-bold text-[#1A1A2E] pt-2">5. Intellectual Property</h4>
               <p>
-                All content, logos, branding, text, graphics, UI design, and software on MohallaMart are the property of MohallaMart Technologies Pvt. Ltd. or its licensors and are protected under applicable intellectual property laws. You may not reproduce, distribute, or create derivative works without our prior written consent.
+                All content, logos, branding, text, graphics, UI design, and software on MohallaShop are the property of MohallaShop Technologies Pvt. Ltd. or its licensors and are protected under applicable intellectual property laws. You may not reproduce, distribute, or create derivative works without our prior written consent.
               </p>
 
               <h4 className="font-bold text-[#1A1A2E] pt-2">6. Limitation of Liability</h4>
               <p>
-                MohallaMart acts as a technology platform and marketplace facilitator. To the maximum extent permitted by law, we shall not be liable for: (a) the quality, safety, or legality of products sold by merchants; (b) delays caused by external factors such as weather, traffic, or merchant-side issues; (c) any indirect, incidental, or consequential damages arising from the use of our platform.
+                MohallaShop acts as a technology platform and marketplace facilitator. To the maximum extent permitted by law, we shall not be liable for: (a) the quality, safety, or legality of products sold by merchants; (b) delays caused by external factors such as weather, traffic, or merchant-side issues; (c) any indirect, incidental, or consequential damages arising from the use of our platform.
               </p>
 
               <h4 className="font-bold text-[#1A1A2E] pt-2">7. Governing Law & Dispute Resolution</h4>
@@ -141,7 +141,7 @@ export default function PolicyModal({
 
               <h4 className="font-bold text-[#1A1A2E] pt-2">8. Modifications</h4>
               <p>
-                MohallaMart reserves the right to modify these Terms at any time. Material changes will be communicated via the platform or email. Continued use of MohallaMart after changes constitutes acceptance of the updated Terms.
+                MohallaShop reserves the right to modify these Terms at any time. Material changes will be communicated via the platform or email. Continued use of MohallaShop after changes constitutes acceptance of the updated Terms.
               </p>
             </div>
           )}
@@ -152,7 +152,7 @@ export default function PolicyModal({
               <h3 className="text-sm font-black text-[#1A1A2E]">Privacy & Data Protection Policy</h3>
               <p className="text-[10px] text-[#5B4F7A]">Last updated: 26 September 2026 • Compliant with India's Digital Personal Data Protection Act, 2023 (DPDP Act)</p>
               <p>
-                Your privacy is paramount. This Privacy Policy explains how MohallaMart Technologies Pvt. Ltd. ("Data Fiduciary" under the DPDP Act) collects, uses, stores, and protects your personal data.
+                Your privacy is paramount. This Privacy Policy explains how MohallaShop Technologies Pvt. Ltd. ("Data Fiduciary" under the DPDP Act) collects, uses, stores, and protects your personal data.
               </p>
 
               <h4 className="font-bold text-[#1A1A2E] pt-2">1. Information We Collect</h4>
@@ -172,7 +172,7 @@ export default function PolicyModal({
 
               <h4 className="font-bold text-[#1A1A2E] pt-2">3. How We Use Your Data</h4>
               <ul className="list-disc list-inside space-y-1 pl-2">
-                <li>To create and manage your MohallaMart account.</li>
+                <li>To create and manage your MohallaShop account.</li>
                 <li>To process, fulfil, and deliver your orders.</li>
                 <li>To communicate order status updates via email or SMS.</li>
                 <li>To process refunds and handle customer support inquiries.</li>
@@ -206,12 +206,12 @@ export default function PolicyModal({
 
               <h4 className="font-bold text-[#1A1A2E] pt-2">7. Data Security</h4>
               <p>
-                All online payments are securely processed through encrypted banking channels. MohallaMart never stores sensitive CVV or card PINs on our servers. We implement appropriate technical and organisational measures to protect your data against unauthorised access, loss, or alteration.
+                All online payments are securely processed through encrypted banking channels. MohallaShop never stores sensitive CVV or card PINs on our servers. We implement appropriate technical and organisational measures to protect your data against unauthorised access, loss, or alteration.
               </p>
 
               <h4 className="font-bold text-[#1A1A2E] pt-2">8. Children's Data</h4>
               <p>
-                MohallaMart is not intended for users under 18 years of age. We do not knowingly collect personal data from minors without verifiable parental consent.
+                MohallaShop is not intended for users under 18 years of age. We do not knowingly collect personal data from minors without verifiable parental consent.
               </p>
 
               <h4 className="font-bold text-[#1A1A2E] pt-2">9. Grievance Officer</h4>
@@ -232,12 +232,12 @@ export default function PolicyModal({
               <h3 className="text-sm font-black text-[#1A1A2E]">Cookie & Storage Policy</h3>
               <p className="text-[10px] text-[#5B4F7A]">Last updated: 26 September 2026</p>
               <p>
-                This policy explains how MohallaMart uses cookies and similar browser storage technologies when you visit our platform.
+                This policy explains how MohallaShop uses cookies and similar browser storage technologies when you visit our platform.
               </p>
 
               <h4 className="font-bold text-[#1A1A2E] pt-2">1. Do We Use Cookies?</h4>
               <p>
-                MohallaMart does <b>not</b> set any tracking cookies, advertising cookies, or third-party analytics cookies. We do not use Google Analytics, Facebook Pixel, or any other external tracking tools.
+                MohallaShop does <b>not</b> set any tracking cookies, advertising cookies, or third-party analytics cookies. We do not use Google Analytics, Facebook Pixel, or any other external tracking tools.
               </p>
 
               <h4 className="font-bold text-[#1A1A2E] pt-2">2. What We Use Instead: Local Storage</h4>
@@ -276,12 +276,12 @@ export default function PolicyModal({
 
               <h4 className="font-bold text-[#1A1A2E] pt-2">5. How to Clear Browser Storage</h4>
               <p>
-                You can clear all MohallaMart data by clearing your browser's site data:
+                You can clear all MohallaShop data by clearing your browser's site data:
               </p>
               <ul className="list-disc list-inside space-y-1 pl-2">
                 <li><b>Chrome:</b> Settings → Privacy → Clear Browsing Data → Cookies and other site data</li>
                 <li><b>Firefox:</b> Settings → Privacy → Clear Data → Cookies and Site Data</li>
-                <li><b>Mobile:</b> Browser Settings → Site Data → Clear for MohallaMart</li>
+                <li><b>Mobile:</b> Browser Settings → Site Data → Clear for MohallaShop</li>
               </ul>
               <p className="mt-1 text-[10px] text-[#5B4F7A]">
                 Note: Clearing browser data will log you out and clear your saved cart.
@@ -314,7 +314,7 @@ export default function PolicyModal({
             <div className="space-y-3 animate-fade-in">
               <h3 className="text-sm font-black text-[#1A1A2E]">Refund & Returns Policy</h3>
               <p>
-                MohallaMart strives to ensure fresh and authentic products from your neighbourhood merchants. However, in case of any issues, here is our refund process:
+                MohallaShop strives to ensure fresh and authentic products from your neighbourhood merchants. However, in case of any issues, here is our refund process:
               </p>
               <div className="p-3 bg-[#FAF9FF] border border-[#EDE9FE] rounded-xl space-y-1">
                 <div className="font-bold text-[#5B21F5]">24-Hour Resolution Window:</div>
@@ -324,7 +324,7 @@ export default function PolicyModal({
               </div>
               <h4 className="font-bold text-[#1A1A2E] pt-2">Refund Processing Times:</h4>
               <ul className="list-disc list-inside space-y-1 pl-2">
-                <li><b>MohallaMart Wallet:</b> Instant (within 5 minutes).</li>
+                <li><b>MohallaShop Wallet:</b> Instant (within 5 minutes).</li>
                 <li><b>UPI / Net Banking:</b> 1–2 business days.</li>
                 <li><b>Credit/Debit Cards:</b> 3–5 business days as per banking standards.</li>
                 <li><b>Cash on Delivery:</b> Instant refund to your digital wallet or bank transfer.</li>
@@ -341,7 +341,7 @@ export default function PolicyModal({
             <div className="space-y-3 animate-fade-in">
               <h3 className="text-sm font-black text-[#1A1A2E]">Hyperlocal Delivery Information</h3>
               <p>
-                MohallaMart connects you directly to stores located within a 0.5 km to 3.0 km radius in Morena, Madhya Pradesh.
+                MohallaShop connects you directly to stores located within a 0.5 km to 3.0 km radius in Morena, Madhya Pradesh.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
                 <div className="p-3 rounded-xl bg-[#FAF9FF] border border-[#EDE9FE]">
@@ -387,7 +387,7 @@ export default function PolicyModal({
           {/* ═══════════════════════ CONTACT US ═══════════════════════ */}
           {activeTab === "contact" && (
             <div className="space-y-3 animate-fade-in">
-              <h3 className="text-sm font-black text-[#1A1A2E]">Contact MohallaMart Support</h3>
+              <h3 className="text-sm font-black text-[#1A1A2E]">Contact MohallaShop Support</h3>
               <p>
                 We are proud to serve our local community. Reach out to our dedicated support hub in Morena anytime.
               </p>
@@ -397,7 +397,7 @@ export default function PolicyModal({
                   <div className="font-bold text-[#1A1A2E] flex items-center gap-1.5 mb-1">
                     <span>📍</span> Registered Head Office
                   </div>
-                  <p className="text-xs font-semibold text-[#1A1A2E]">MohallaMart Technologies Pvt. Ltd.</p>
+                  <p className="text-xs font-semibold text-[#1A1A2E]">MohallaShop Technologies Pvt. Ltd.</p>
                   <p className="text-xs font-semibold text-[#1A1A2E]">395, Singhal Basti, Nai Aabadi</p>
                   <p className="text-[11px] text-[#5B4F7A]">Morena, Madhya Pradesh – 476001</p>
                 </div>
@@ -450,7 +450,7 @@ export default function PolicyModal({
 
         {/* Footer info bar */}
         <div className="px-5 py-3 bg-[#F8F6FF] border-t border-[#E4E0F5] flex items-center justify-between text-[11px] text-[#5B4F7A] flex-shrink-0">
-          <span>© 2026 MohallaMart Technologies Pvt. Ltd.</span>
+          <span>© 2026 MohallaShop Technologies Pvt. Ltd.</span>
           <button
             type="button"
             onClick={onClose}

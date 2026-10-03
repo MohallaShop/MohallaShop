@@ -202,6 +202,9 @@ export interface AdminCustomer {
   name: string;
   mobile: string;
   email?: string;
+  status: "active" | "suspended" | "flagged";
+  wallet_balance?: number;
+  internal_notes?: string;
   created_at: string;
   total_orders: number;
   total_spend: number;
@@ -318,4 +321,46 @@ export interface PlatformSetting {
   group_name: string;
   updated_at: string;
   updated_by?: string;
+}
+
+export interface DeliveryZone {
+  id: number;
+  name: string;
+  pincode: string;
+  area: string;
+  city: string;
+  state: string;
+  delivery_fee: number;
+  min_order: number;
+  estimated_time: string;
+  is_active: number;
+  created_at: string;
+  updated_at?: string;
+}
+
+export interface DeliveryPartner {
+  id: number;
+  name: string;
+  phone: string;
+  vehicle_type: string;
+  vehicle_number?: string;
+  status: "active" | "inactive" | "on_break";
+  current_lat?: number;
+  current_lng?: number;
+  active_orders_count: number;
+  created_at: string;
+}
+
+export interface DeliveryAssignment {
+  id: number;
+  order_number: string;
+  shop_name: string;
+  order_status: string;
+  delivery_status?: string;
+  total: number;
+  delivery_fee: number;
+  created_at: string;
+  updated_at?: string;
+  customer_name?: string;
+  customer_phone?: string;
 }

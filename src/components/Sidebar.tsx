@@ -1,6 +1,4 @@
-import { useState } from "react";
-
-type Category = { emoji: string; label: string };
+import React, { memo } from "react";
 
 type SidebarProps = {
   expanded: boolean;
@@ -8,6 +6,7 @@ type SidebarProps = {
   isMobile: boolean;
   onNavigate: (label: string) => void;
   activeItem?: string;
+  topOffset?: number;
 };
 
 const SIDEBAR_COLLAPSED = 52;
@@ -24,6 +23,7 @@ const NAV_ITEMS: NavItem[] = [
   { icon: "home", label: "Home" },
   { icon: "search", label: "Search" },
   { icon: "shop", label: "Shops" },
+  { icon: "grid", label: "Categories" },
   { icon: "orders", label: "Orders" },
   { icon: "profile", label: "Profile" },
   { icon: "heart", label: "Favourites" },
@@ -32,7 +32,7 @@ const NAV_ITEMS: NavItem[] = [
   { icon: "support", label: "Support" },
 ];
 
-function Icon({ name }: { name: string }) {
+function Icon({ name, className = "w-4 h-4" }: { name: string; className?: string }) {
   const icons: Record<string, string> = {
     home: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6",
     search: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z",
@@ -62,10 +62,10 @@ function Icon({ name }: { name: string }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.75}
+      strokeWidth={1.85}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="w-5 h-5"
+      className={className}
     >
       {(icons[name] || "")
         .split("M")
@@ -77,92 +77,199 @@ function Icon({ name }: { name: string }) {
   );
 }
 
-export default function Sidebar({
+function SidebarComponent({
   expanded,
   onToggle,
   isMobile,
   onNavigate,
   activeItem,
+  topOffset = 60,
 }: SidebarProps) {
   return (
     <>
+      {/* Mobile Backdrop (Lightweight, zero-blur for instant 60fps response) */}
       {expanded && isMobile && (
-        <div className="fixed inset-0 z-20 bg-black/20" onClick={onToggle} />
+        <div
+          className="fixed inset-0 z-45 bg-black/40 transition-opacity duration-150"
+          style={{ top: topOffset }}
+          onClick={onToggle}
+          aria-hidden="true"
+        />
       )}
+
+      {/* Main Sidebar Rail / Drawer */}
       <aside
-        style={
-          isMobile
-            ? {
-                width: SIDEBAR_EXPANDED,
-                transform: expanded ? "translateX(0)" : "translateX(-120%)",
-              }
-            : { width: expanded ? SIDEBAR_EXPANDED : SIDEBAR_COLLAPSED }
-        }
-        className="fixed top-16 left-0 h-[calc(100%-4rem)] bg-white border-r border-[#E4E0F5] z-30 flex flex-col transition-all duration-300 overflow-hidden"
+        style={{
+          width: expanded ? (isMobile ? 260 : SIDEBAR_EXPANDED) : isMobile ? 0 : SIDEBAR_COLLAPSED,
+          top: topOffset + 2,
+          height: `calc(100vh - ${topOffset + 2}px)`,
+          transform: isMobile
+            ? expanded
+              ? "translate3d(0, 0, 0)"
+              : "translate3d(-105%, 0, 0)"
+            : "translate3d(0, 0, 0)",
+          willChange: "transform, width",
+          transition: "transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), width 0.18s cubic-bezier(0.16, 1, 0.3, 1)",
+          pointerEvents: isMobile && !expanded ? "none" : "auto",
+        }}
+        className={`fixed left-0 flex flex-col ${
+          isMobile ? "z-50 shadow-2xl" : "z-35 shadow-xs"
+        } overflow-hidden bg-gradient-to-b from-[#EDE5FF] via-[#F4EEFF] to-[#FAF8FF] border-r border-[#E2D8F9] select-none`}
       >
-        <div className="h-16 flex items-center border-b border-[#E4E0F5] flex-shrink-0">
-          <button
-            onClick={onToggle}
-            style={{ width: SIDEBAR_COLLAPSED, minWidth: SIDEBAR_COLLAPSED }}
-            className="flex items-center justify-center h-full text-[#7C6FA0] hover:text-[#5B21F5] hover:bg-[#F0EEFF] transition-colors flex-shrink-0"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              className="w-5 h-5"
-            >
-              <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
-            </svg>
-          </button>
-          {expanded && (
-            <span className="font-display font-bold text-[#1A1A2E] text-sm whitespace-nowrap animate-fade-in">
-              Menu
-            </span>
+        {/* Top Header / 3-Line Hamburger Menu Toggle */}
+        <div className="h-[46px] flex items-center justify-between border-b border-[#E2D8F9]/80 bg-gradient-to-r from-[#EDE5FF] to-[#F2EAFF] flex-shrink-0 px-2">
+          {!expanded ? (
+            /* COLLAPSED 3-LINE BUTTON */
+            <div className="w-full flex items-center justify-center">
+              <button
+                type="button"
+                onClick={onToggle}
+                className="w-9 h-9 rounded-lg flex items-center justify-center text-[#6C2BD9] hover:text-[#5B21F5] hover:bg-white/80 active:scale-95 transition-all cursor-pointer shadow-2xs"
+                title="Expand menu"
+                aria-label="Expand menu"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2.2}
+                  className="w-4.5 h-4.5"
+                >
+                  <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
+                </svg>
+              </button>
+            </div>
+          ) : (
+            /* EXPANDED HEADER WITH MENU TITLE AND CLOSE ACTION */
+            <div className="flex items-center justify-between w-full px-2 h-full">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={onToggle}
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-[#6C2BD9] hover:text-[#5B21F5] hover:bg-white/80 active:scale-95 transition-all cursor-pointer shadow-2xs"
+                  title="Collapse menu"
+                  aria-label="Collapse menu"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2.2}
+                    className="w-4 h-4"
+                  >
+                    <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
+                  </svg>
+                </button>
+                <span className="font-display font-extrabold text-[#1F1635] text-[14px] tracking-tight">
+                  Menu
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={onToggle}
+                className="p-1 text-[#7C6FA0] hover:text-[#6C2BD9] rounded-lg hover:bg-white/80 transition-colors cursor-pointer"
+                aria-label="Collapse menu"
+                title="Collapse"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className="w-4 h-4">
+                  <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            </div>
           )}
         </div>
-        <nav className="flex-1 py-2 overflow-y-auto overflow-x-hidden flex flex-col">
+
+        {/* Navigation Items (Perfect Fit: Compact Spacing, Zero Bloat) */}
+        <nav className="flex-1 py-1.5 overflow-y-auto overflow-x-hidden flex flex-col gap-0.5 px-1.5">
           {NAV_ITEMS.map((item) => {
             const isActive = activeItem ? item.label === activeItem : item.label === "Home";
             return (
               <button
                 key={item.label}
+                type="button"
                 onClick={() => onNavigate(item.label)}
                 title={!expanded ? item.label : undefined}
-                className={`w-full flex items-center transition-all duration-200 relative group ${
-                  isActive ? "text-[#5B21F5]" : "text-[#7C6FA0] hover:text-[#5B21F5]"
+                className={`w-full flex items-center transition-all duration-150 relative group cursor-pointer text-left ${
+                  !expanded ? "justify-center py-1" : "px-1 py-0.5"
                 }`}
               >
-                {isActive && (
-                  <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-7 bg-[#5B21F5] rounded-r-full" />
-                )}
-                <span
-                  style={{
-                    width: SIDEBAR_COLLAPSED,
-                    minWidth: SIDEBAR_COLLAPSED,
-                  }}
-                  className={`flex items-center justify-center py-3 transition-colors ${
-                    isActive ? "bg-[#EDE9FE]" : "hover:bg-[#F0EEFF]"
-                  }`}
-                >
-                  <Icon name={item.icon} />
-                </span>
-                {expanded && (
-                  <span className="flex-1 flex items-center justify-between pr-3 py-3 text-sm font-medium whitespace-nowrap animate-fade-in">
-                    {item.label}
+                {!expanded ? (
+                  /* COLLAPSED ICON BADGE */
+                  <div
+                    className={`w-9 h-9 rounded-lg flex items-center justify-center transition-all duration-150 relative ${
+                      isActive
+                        ? "bg-gradient-to-br from-[#6C2BD9] to-[#5B21F5] text-white shadow-md shadow-[#6C2BD9]/35 scale-105"
+                        : "text-[#5A4B81] hover:text-[#6C2BD9] hover:bg-white/90 hover:shadow-2xs group-hover:scale-105"
+                    }`}
+                  >
+                    <Icon name={item.icon} className="w-4.5 h-4.5" />
                     {item.badge && (
-                      <span className="text-[9px] font-bold bg-[#5B21F5] text-white px-1.5 py-0.5 rounded-full">
+                      <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#EF4444] border-2 border-white ring-1 ring-[#EF4444]/30" />
+                    )}
+                  </div>
+                ) : (
+                  /* EXPANDED ROW: 2-COLUMN ALIGNED LAYOUT WITH PERFECT COMPACT SPACING */
+                  <div
+                    className={`w-full px-2 py-1.5 rounded-lg flex items-center justify-start gap-2 transition-colors ${
+                      isActive
+                        ? "bg-gradient-to-r from-[#6C2BD9] to-[#5B21F5] text-white shadow-xs font-bold"
+                        : "text-[#483B6F] hover:text-[#6C2BD9] hover:bg-white/80"
+                    }`}
+                  >
+                    {/* Column 1: Fixed Icon Container */}
+                    <div
+                      className={`w-7 h-7 rounded-md flex items-center justify-center transition-all shrink-0 ${
+                        isActive
+                          ? "bg-white/20 text-white"
+                          : "text-[#6C2BD9] bg-white/80 border border-[#E2D8F9]/80 group-hover:bg-white"
+                      }`}
+                    >
+                      <Icon name={item.icon} className="w-4 h-4" />
+                    </div>
+
+                    {/* Column 2: Compact Left-Aligned Label */}
+                    <span
+                      className={`font-display text-[13px] tracking-tight whitespace-nowrap text-left flex-1 truncate ${
+                        isActive
+                          ? "font-bold text-white"
+                          : "font-semibold text-[#2D2252] group-hover:text-[#6C2BD9]"
+                      }`}
+                      style={{ textAlign: "left" }}
+                    >
+                      {item.label}
+                    </span>
+
+                    {/* Column 3: Optional Badge */}
+                    {item.badge && (
+                      <span
+                        className={`text-[8.5px] font-black px-1.5 py-0.5 rounded-full shrink-0 ml-auto ${
+                          isActive ? "bg-white text-[#6C2BD9]" : "bg-[#6C2BD9] text-white"
+                        }`}
+                      >
                         {item.badge}
                       </span>
                     )}
-                  </span>
+                  </div>
                 )}
               </button>
             );
           })}
         </nav>
+
+        {/* Bottom subtle brand pill */}
+        {expanded && (
+          <div className="p-2 border-t border-[#E2D8F9]/80 mt-auto bg-white/30 backdrop-blur-xs flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse" />
+              <span className="text-[10px] font-bold text-[#5A4B81] tracking-tight">MohallaShop Local</span>
+            </div>
+            <span className="text-[9px] font-semibold text-[#8B7BAF]">v1.0</span>
+          </div>
+        )}
       </aside>
     </>
   );
 }
+
+export default memo(SidebarComponent);

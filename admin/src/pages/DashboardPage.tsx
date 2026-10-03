@@ -8,6 +8,7 @@ import { PlatformKPIs, OperationalAttention, PerformancePoint } from "../types/a
 
 export interface DashboardPageProps {
   onNavigate: (route: string, state?: any) => void;
+  initialTab?: string;
 }
 
 export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {

@@ -304,7 +304,7 @@ export default function SearchPage({
   };
 
   return (
-    <div className="min-h-[85vh] animate-in fade-in duration-200 pb-28 sm:pb-24 max-w-[1000px] mx-auto w-full">
+    <div className="min-h-[85vh] animate-in fade-in duration-200 pb-28 sm:pb-24 max-w-[1000px] mx-auto w-full px-3 sm:px-4 lg:px-6">
       {/* ─── 1. CATEGORY / FILTER CHIP AREA (Below Search Bar with proper breathing room) ─── */}
       <div className="pt-1.5 pb-2 px-0.5">
         {selectedCategory ? (

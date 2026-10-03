@@ -34,8 +34,8 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
   onNavigateProfile,
   forceVisible,
 }) => {
-  const isScrollVisible = useScrollDirection(20, 6);
-  const isVisible = forceVisible !== undefined ? forceVisible : true;
+  const isScrollVisible = useScrollDirection(15, 6);
+  const isVisible = forceVisible !== undefined ? forceVisible : isScrollVisible;
 
   // Do not render bottom nav on cart, checkout, payment, or order tracking screens
   if (HIDDEN_VIEWS.includes(currentView)) {
@@ -55,7 +55,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
     {
       id: "home",
       label: "Home",
-      tooltip: "MohallaMart Homepage",
+      tooltip: "MohallaShop Homepage",
       active: isHomeActive,
       onClick: onNavigateHome,
       icon: (active: boolean) => (

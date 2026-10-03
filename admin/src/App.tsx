@@ -16,6 +16,7 @@ import { PayoutsPage } from "./pages/PayoutsPage";
 import { AnalyticsPage } from "./pages/AnalyticsPage";
 import { ReportsPage } from "./pages/ReportsPage";
 import { SupportPage } from "./pages/SupportPage";
+import { DeliveryPage } from "./pages/DeliveryPage";
 import { NotificationsPage } from "./pages/NotificationsPage";
 import { AdminUsersPage } from "./pages/AdminUsersPage";
 import { RolesPage } from "./pages/RolesPage";
@@ -57,11 +58,11 @@ class AdminModuleErrorBoundary extends React.Component<AdminModuleErrorBoundaryP
   render() {
     if (this.state.hasError) {
       return (
-        <div className="p-8 max-w-lg mx-auto my-12 bg-white rounded-2xl border border-slate-200 shadow-sm text-center">
-          <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl mx-auto mb-3 border border-amber-200">
+        <div className="p-8 max-w-lg mx-auto my-12 bg-white dark:bg-[#131B2E] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm text-center">
+          <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl mx-auto mb-3 border border-amber-200 dark:border-amber-800">
             ⚠️
           </div>
-          <h3 className="text-base font-bold text-slate-900 mb-1">
+          <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1">
             Section Load Glitch
           </h3>
           <p className="text-xs text-slate-500 mb-4">
@@ -95,7 +96,7 @@ export const App: React.FC = () => {
 
   // Route state
   const [currentRoute, setCurrentRoute] = useState<string>(() => {
-    return normalizeRoute(window.location.pathname);
+    return normalizeRoute(window.location.pathname + window.location.search);
   });
 
   const [routeState, setRouteState] = useState<any>(null);
@@ -105,7 +106,7 @@ export const App: React.FC = () => {
   useEffect(() => {
     const handlePopState = () => {
       setIsPageLoading(true);
-      setCurrentRoute(normalizeRoute(window.location.pathname));
+      setCurrentRoute(normalizeRoute(window.location.pathname + window.location.search));
       const t = setTimeout(() => setIsPageLoading(false), 240);
       return () => clearTimeout(t);
     };
@@ -122,7 +123,7 @@ export const App: React.FC = () => {
     const targetPath = isUnderAdmin
       ? "/admin" + (route.startsWith("/") ? route : "/" + route)
       : route;
-    if (window.location.pathname !== targetPath) {
+    if (window.location.pathname + window.location.search !== targetPath) {
       window.history.pushState({}, "", targetPath);
     }
     setCurrentRoute(route);
@@ -149,6 +150,10 @@ export const App: React.FC = () => {
     return <LoginPage onLoginSuccess={() => navigate("/dashboard")} />;
   }
 
+  // Parse path and query parameters
+  const [baseRoute, queryString] = currentRoute.split("?");
+  const queryParams = new URLSearchParams(queryString || "");
+
   // Route page title mapping
   const routeTitles: Record<string, string> = {
     "/dashboard": "Operations Overview",
@@ -157,7 +162,7 @@ export const App: React.FC = () => {
     "/categories": "Global Category Taxonomy",
     "/inventory": "Central Inventory Monitor",
     "/orders": "Order Monitoring & Fulfillment",
-    "/customers": "Customer Directory",
+    "/customers": "Customer Accounts & 360 Dossier",
     "/offers": "Promotions & Offers",
     "/reviews": "Reviews & Feedback Moderation",
     "/payments": "Payment Transactions Audit",
@@ -165,6 +170,7 @@ export const App: React.FC = () => {
     "/analytics": "Marketplace Analytics",
     "/reports": "Report & Export Center",
     "/support": "Support & Escalations",
+    "/delivery": "Delivery & Logistics Operations",
     "/notifications": "Admin Alerts & Notifications",
     "/admins": "Internal Admin Users",
     "/roles": "Roles & Permission Matrix",
@@ -173,122 +179,183 @@ export const App: React.FC = () => {
   };
 
   const renderCurrentPage = () => {
-    switch (currentRoute) {
+    switch (baseRoute) {
       case "/dashboard":
         return (
           <PermissionGate permission="dashboard.view" fallback={<PermissionDeniedScreen requiredPermission="dashboard.view" />}>
-            <DashboardPage onNavigate={navigate} />
+            <DashboardPage onNavigate={navigate} initialTab={queryParams.get("tab") || undefined} />
           </PermissionGate>
         );
       case "/sellers":
         return (
           <PermissionGate permission="sellers.view" fallback={<PermissionDeniedScreen requiredPermission="sellers.view" />}>
             <SellersPage
-              initialSellerId={routeState?.sellerId}
-              initialStatus={routeState?.status}
+              initialSellerId={routeState?.sellerId ? Number(routeState.sellerId) : (queryParams.get("id") ? Number(queryParams.get("id")) : undefined)}
+              initialStatus={routeState?.status || queryParams.get("status") || undefined}
+              initialTab={queryParams.get("tab") || undefined}
             />
           </PermissionGate>
         );
       case "/products":
         return (
           <PermissionGate permission="products.view" fallback={<PermissionDeniedScreen requiredPermission="products.view" />}>
-            <ProductsPage />
+            <ProductsPage
+              initialStatus={queryParams.get("status") || undefined}
+              initialTab={queryParams.get("tab") || undefined}
+            />
           </PermissionGate>
         );
       case "/categories":
         return (
           <PermissionGate permission="categories.view" fallback={<PermissionDeniedScreen requiredPermission="categories.view" />}>
-            <CategoriesPage />
+            <CategoriesPage
+              initialAction={queryParams.get("action") || undefined}
+              initialTab={queryParams.get("tab") || undefined}
+            />
           </PermissionGate>
         );
       case "/inventory":
         return (
           <PermissionGate permission="inventory.view" fallback={<PermissionDeniedScreen requiredPermission="inventory.view" />}>
-            <InventoryPage />
+            <InventoryPage
+              initialFilter={queryParams.get("filter") || undefined}
+            />
           </PermissionGate>
         );
       case "/orders":
         return (
           <PermissionGate permission="orders.view" fallback={<PermissionDeniedScreen requiredPermission="orders.view" />}>
-            <OrdersPage />
+            <OrdersPage
+              initialStatus={queryParams.get("status") || undefined}
+              initialOrderId={routeState?.orderId ? Number(routeState.orderId) : (queryParams.get("id") ? Number(queryParams.get("id")) : undefined)}
+              initialView={queryParams.get("view") || undefined}
+              initialTab={queryParams.get("tab") || undefined}
+            />
           </PermissionGate>
         );
       case "/customers":
         return (
           <PermissionGate permission="customers.view" fallback={<PermissionDeniedScreen requiredPermission="customers.view" />}>
-            <CustomersPage />
+            <CustomersPage
+              initialCustomerId={routeState?.customerId ? Number(routeState.customerId) : (queryParams.get("id") ? Number(queryParams.get("id")) : undefined)}
+              initialStatus={routeState?.status || queryParams.get("status") || undefined}
+              initialView={queryParams.get("view") === "360" ? "360" : undefined}
+              initialTab={queryParams.get("tab") || undefined}
+            />
           </PermissionGate>
         );
       case "/offers":
         return (
           <PermissionGate permission="offers.view" fallback={<PermissionDeniedScreen requiredPermission="offers.view" />}>
-            <OffersPage />
+            <OffersPage
+              initialType={queryParams.get("type") || undefined}
+              initialStatus={queryParams.get("status") || undefined}
+              initialAction={queryParams.get("action") || undefined}
+            />
           </PermissionGate>
         );
       case "/reviews":
         return (
           <PermissionGate permission="reviews.view" fallback={<PermissionDeniedScreen requiredPermission="reviews.view" />}>
-            <ReviewsPage />
+            <ReviewsPage
+              initialStatus={queryParams.get("status") || undefined}
+              initialType={queryParams.get("type") || undefined}
+            />
           </PermissionGate>
         );
       case "/payments":
         return (
           <PermissionGate permission="payments.view" fallback={<PermissionDeniedScreen requiredPermission="payments.view" />}>
-            <PaymentsPage />
+            <PaymentsPage
+              initialStatus={queryParams.get("status") || undefined}
+              initialTab={queryParams.get("tab") || undefined}
+            />
           </PermissionGate>
         );
       case "/payouts":
         return (
           <PermissionGate permission="payouts.view" fallback={<PermissionDeniedScreen requiredPermission="payouts.view" />}>
-            <PayoutsPage />
+            <PayoutsPage
+              initialStatus={queryParams.get("status") || undefined}
+              initialTab={queryParams.get("tab") || undefined}
+            />
           </PermissionGate>
         );
       case "/analytics":
         return (
           <PermissionGate permission="reports.view" fallback={<PermissionDeniedScreen requiredPermission="reports.view" />}>
-            <AnalyticsPage />
+            <AnalyticsPage
+              initialTab={queryParams.get("tab") || undefined}
+              initialRange={queryParams.get("range") || undefined}
+            />
           </PermissionGate>
         );
       case "/reports":
         return (
           <PermissionGate permission="reports.export" fallback={<PermissionDeniedScreen requiredPermission="reports.export" />}>
-            <ReportsPage />
+            <ReportsPage
+              initialType={queryParams.get("type") || undefined}
+              initialTab={queryParams.get("tab") || undefined}
+            />
           </PermissionGate>
         );
       case "/support":
         return (
           <PermissionGate permission="support.view" fallback={<PermissionDeniedScreen requiredPermission="support.view" />}>
-            <SupportPage />
+            <SupportPage
+              initialStatus={queryParams.get("status") || undefined}
+              initialTab={queryParams.get("tab") || undefined}
+              initialFilter={queryParams.get("filter") || undefined}
+            />
+          </PermissionGate>
+        );
+      case "/delivery":
+        return (
+          <PermissionGate permission="orders.view" fallback={<PermissionDeniedScreen requiredPermission="orders.view" />}>
+            <DeliveryPage
+              initialTab={queryParams.get("tab") || undefined}
+              initialStatus={queryParams.get("status") || undefined}
+            />
           </PermissionGate>
         );
       case "/notifications":
         return (
           <PermissionGate permission="notifications.view" fallback={<PermissionDeniedScreen requiredPermission="notifications.view" />}>
-            <NotificationsPage onNavigate={navigate} />
+            <NotificationsPage onNavigate={navigate} initialTab={queryParams.get("tab") || undefined} />
           </PermissionGate>
         );
       case "/admins":
         return (
           <PermissionGate permission="admins.view" fallback={<PermissionDeniedScreen requiredPermission="admins.view" />}>
-            <AdminUsersPage />
+            <AdminUsersPage
+              initialAction={queryParams.get("action") || undefined}
+              initialTab={queryParams.get("tab") || undefined}
+            />
           </PermissionGate>
         );
       case "/roles":
         return (
           <PermissionGate permission="roles.view" fallback={<PermissionDeniedScreen requiredPermission="roles.view" />}>
-            <RolesPage />
+            <RolesPage
+              initialTab={queryParams.get("tab") || undefined}
+            />
           </PermissionGate>
         );
       case "/audit":
         return (
           <PermissionGate permission="audit.view" fallback={<PermissionDeniedScreen requiredPermission="audit.view" />}>
-            <AuditLogsPage />
+            <AuditLogsPage
+              initialTab={queryParams.get("tab") || undefined}
+              initialAction={queryParams.get("action") || undefined}
+            />
           </PermissionGate>
         );
       case "/settings":
         return (
           <PermissionGate permission="settings.view" fallback={<PermissionDeniedScreen requiredPermission="settings.view" />}>
-            <SettingsPage />
+            <SettingsPage
+              initialTab={queryParams.get("tab") || queryParams.get("section") || undefined}
+            />
           </PermissionGate>
         );
       default:
@@ -304,7 +371,7 @@ export const App: React.FC = () => {
     <AdminLayout
       currentRoute={currentRoute}
       onNavigate={navigate}
-      pageTitle={routeTitles[currentRoute] || "Control Center"}
+      pageTitle={routeTitles[baseRoute] || "Control Center"}
       isPageLoading={isPageLoading}
     >
       <AdminModuleErrorBoundary route={currentRoute} onRetry={() => navigate(currentRoute)}>

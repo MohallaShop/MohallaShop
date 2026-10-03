@@ -217,6 +217,9 @@ export const HomeHeroCarousel: React.FC<HomeHeroCarouselProps> = ({
                           alt={banner.imageAlt}
                           className="max-h-[120px] sm:max-h-[220px] md:max-h-[240px] w-auto object-contain drop-shadow-md rounded-xl sm:rounded-2xl transition-transform duration-300 hover:scale-105"
                           loading="lazy"
+                          onError={(e) => {
+                            (e.currentTarget as HTMLImageElement).src = "/images/combo-basket.jpg";
+                          }}
                         />
                         {/* Floating Farm Fresh Pill */}
                         <div className="absolute top-1 sm:top-3 right-1 sm:right-4 bg-white/95 backdrop-blur-xs rounded-lg sm:rounded-xl px-2 sm:px-2.5 py-0.5 sm:py-1 shadow-2xs border border-emerald-100 flex items-center gap-1">
@@ -238,6 +241,9 @@ export const HomeHeroCarousel: React.FC<HomeHeroCarouselProps> = ({
                             alt={banner.imageAlt}
                             className="w-full h-16 sm:h-28 md:h-32 object-cover"
                             loading="lazy"
+                            onError={(e) => {
+                              (e.currentTarget as HTMLImageElement).src = "/images/1655522060985-6769176edff7.jpg";
+                            }}
                           />
                           <div className="p-1 sm:p-2 bg-white flex items-center justify-between">
                             <div>
@@ -267,6 +273,9 @@ export const HomeHeroCarousel: React.FC<HomeHeroCarouselProps> = ({
                             alt={banner.imageAlt}
                             className="w-full h-16 sm:h-28 md:h-32 object-cover"
                             loading="lazy"
+                            onError={(e) => {
+                              (e.currentTarget as HTMLImageElement).src = "/images/1542838132-92c53300491e.jpg";
+                            }}
                           />
                           <div className="p-1 sm:p-1.5 bg-gradient-to-r from-[#FFF5F5] to-white flex items-center justify-between">
                             <span className="text-[7px] sm:text-[8.5px] font-black text-[#6C2BD9]">Weekly Steals</span>

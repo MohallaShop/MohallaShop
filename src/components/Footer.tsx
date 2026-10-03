@@ -84,7 +84,7 @@ export default function Footer({
     <footer
       className="bg-[#121224] text-[#A198BD] text-xs pt-6 sm:pt-10 pb-20 sm:pb-8 border-t border-[#232338] transition-all select-none print:hidden mt-auto mb-0"
       role="contentinfo"
-      aria-label="MohallaMart Website Footer"
+      aria-label="MohallaShop Website Footer"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* COMPACT TOP BRAND & REGISTERED OFFICE BAR */}
@@ -94,12 +94,12 @@ export default function Footer({
             <div className="flex items-center gap-2.5">
               <img
                 src={logoImg}
-                alt="MohallaMart Logo"
+                alt="MohallaShop Logo"
                 className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover border border-[#373554] shadow-xs"
               />
               <div>
                 <span className="font-display font-black text-lg sm:text-xl text-white tracking-tight leading-none block">
-                  Mohalla<span className="text-[#10B981]">Mart</span>
+                  Mohalla<span className="text-[#10B981]">Shop</span>
                 </span>
                 <span className="text-[9px] sm:text-[10px] text-[#A198BD] font-semibold tracking-wide uppercase block">
                   Local Shops • Fast Delivery • Stronger Communities
@@ -490,7 +490,7 @@ export default function Footer({
                       onClick={() => onAccountPage("wallet")}
                       className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
                     >
-                      MohallaMart Wallet
+                      MohallaShop Wallet
                     </button>
                   </div>
                   <div>
@@ -548,7 +548,7 @@ export default function Footer({
         {/* BOTTOM LEGAL & COPYRIGHT BAR */}
         <div className="pt-4 sm:pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[10px] sm:text-[11px] text-[#787291]">
           <div>
-            © 2026 <b>MohallaMart Technologies Pvt. Ltd.</b> All rights reserved.
+            © 2026 <b>MohallaShop Technologies</b> All rights reserved.
           </div>
 
           {/* Policy Links */}

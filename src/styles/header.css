@@ -19,13 +19,15 @@
   pointer-events: none;
 }
 
-/* On desktop (768px and wider), lock the navbar so it remains completely stable and never hides or moves on scroll */
+/* On desktop (768px and wider), lock the navbar so it remains completely stable, full width, and constant */
 @media (min-width: 768px) {
   .app-header {
     position: sticky !important;
     top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    margin-left: 0 !important;
     transform: none !important;
-    transition: none !important;
     will-change: auto !important;
   }
 
@@ -417,9 +419,9 @@
     flex: 1;
     position: relative;
     min-width: 0;
-    max-width: 36rem;
-    margin-left: 0.5rem;
-    margin-right: 0.5rem;
+    max-width: 38rem;
+    margin-left: auto;
+    margin-right: auto;
   }
 }
 

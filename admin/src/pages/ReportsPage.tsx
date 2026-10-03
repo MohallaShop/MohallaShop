@@ -2,9 +2,14 @@ import React, { useState } from "react";
 import { adminApi } from "../lib/adminApi";
 import { useToast } from "../context/ToastContext";
 
-export const ReportsPage: React.FC = () => {
+export interface ReportsPageProps {
+  initialType?: string;
+  initialTab?: string;
+}
+
+export const ReportsPage: React.FC<ReportsPageProps> = ({ initialType }) => {
   const { toast } = useToast();
-  const [selectedType, setSelectedType] = useState("sales");
+  const [selectedType, setSelectedType] = useState(initialType || "sales");
   const [previewRows, setPreviewRows] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
 
