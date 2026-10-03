@@ -3046,15 +3046,29 @@ export default function App() {
       const el = document.querySelector(".app-header");
       if (el) {
         const h = Math.round(el.getBoundingClientRect().height);
-        if (h > 0) setHeaderHeight(h);
+        if (h > 0) {
+          setHeaderHeight(h);
+          document.documentElement.style.setProperty("--app-header-height", `${h}px`);
+        }
       }
     };
     updateHeaderHeight();
-    const timer = setTimeout(updateHeaderHeight, 100);
+    const timer = setTimeout(updateHeaderHeight, 60);
     window.addEventListener("resize", updateHeaderHeight);
+
+    const el = document.querySelector(".app-header");
+    let observer: ResizeObserver | null = null;
+    if (el && typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(() => {
+        updateHeaderHeight();
+      });
+      observer.observe(el);
+    }
+
     return () => {
       clearTimeout(timer);
       window.removeEventListener("resize", updateHeaderHeight);
+      if (observer) observer.disconnect();
     };
   }, [view]);
   const [user, setUser] = useState<User | null>(
@@ -4404,21 +4418,23 @@ export default function App() {
         ? "Search"
         : view === "all-shops" || view === "shop"
           ? "Shops"
-          : view === "become-a-seller"
-            ? "Become a Seller"
-            : view === "account" || (view as string) === "orders"
-              ? accountSection === "orders" || (view as string) === "orders"
-                ? "Orders"
-                : accountSection === "favourites"
-                  ? "Favourites"
-                  : accountSection === "wallet"
-                    ? "Wallet"
-                    : accountSection === "seller"
-                      ? "Become a Seller"
-                      : accountSection === "help"
-                        ? "Support"
-                        : "Profile"
-              : undefined;
+          : view === "categories"
+            ? "Categories"
+            : view === "become-a-seller"
+              ? "Become a Seller"
+              : view === "account" || (view as string) === "orders"
+                ? accountSection === "orders" || (view as string) === "orders"
+                  ? "Orders"
+                  : accountSection === "favourites"
+                    ? "Favourites"
+                    : accountSection === "wallet"
+                      ? "Wallet"
+                      : accountSection === "seller"
+                        ? "Become a Seller"
+                        : accountSection === "help"
+                          ? "Support"
+                          : "Profile"
+                : undefined;
 
   if (view === "admin") {
     return <AdminPortalApp />;
@@ -4463,7 +4479,7 @@ export default function App() {
         onToggle={() => setSidebarExpanded((v) => !v)}
         isMobile={isMobile}
         activeItem={activeSidebarItem}
-        topOffset={isMobile ? 0 : 60}
+        topOffset={headerHeight}
         onNavigate={(label) => {
           if (label === "Home") {
             goHome();
@@ -4472,6 +4488,8 @@ export default function App() {
             goSearch();
           } else if (label === "Shops" || label === "Browse Shops") {
             goAllShops();
+          } else if (label === "Categories") {
+            goCategories();
           } else if (label === "Orders" || label === "My Orders") {
             goAccountPage("orders");
           } else if (label === "Profile") {
@@ -4557,16 +4575,18 @@ export default function App() {
         style={{
           marginLeft: effectiveSidebarWidth,
           width: isMobile ? "100%" : `calc(100% - ${effectiveSidebarWidth}px)`,
-          transition: "margin-left 0.3s ease-in-out, width 0.3s ease-in-out",
+          transition: "margin-left 0.18s cubic-bezier(0.16, 1, 0.3, 1), width 0.18s cubic-bezier(0.16, 1, 0.3, 1)",
         }}
       >
         <div
           className={`w-full flex-1 ${
-            view === "cart" || view === "payment" || view === "search" || view === "all-shops"
+            view === "cart" || view === "payment"
               ? "px-0 pt-0 pb-0"
-              : view === "home" && selectedNavCategory !== "all"
-                ? "px-0 pt-0 pb-6 sm:pb-8 md:pb-12"
-                : "px-2.5 min-[380px]:px-3 sm:px-6 pt-0.5 sm:pt-2 space-y-2.5 sm:space-y-4 pb-6 sm:pb-8 md:pb-12"
+              : view === "search" || view === "all-shops"
+                ? "px-2.5 min-[380px]:px-3 sm:px-6 pt-1 sm:pt-2 space-y-2.5 sm:space-y-4 pb-6 sm:pb-8 md:pb-12"
+                : view === "home" && selectedNavCategory !== "all"
+                  ? "px-0 pt-0 pb-6 sm:pb-8 md:pb-12"
+                  : "px-2.5 min-[380px]:px-3 sm:px-6 pt-0.5 sm:pt-2 space-y-2.5 sm:space-y-4 pb-6 sm:pb-8 md:pb-12"
           }`}
         >
           {/* Halfway Fake Layout / Skeleton Screen (Ghost UI) */}

@@ -254,38 +254,7 @@ export default function Header({
           <div className="header-top-row relative z-10">
             {/* LEFT: Desktop Logo + Delivery Info | Mobile: Delivery Info Only (No Duplicate Logo) */}
             <div className="header-left-col flex items-center gap-2 sm:gap-3 flex-shrink-0">
-              {view === "home" ? (
-                <>
-                  {/* Brand Logo: Mobile shows square logo; Desktop shows logo + name */}
-                  <div
-                    className="header-brand-wrap flex items-center gap-2 cursor-pointer"
-                    onClick={onHomeClick}
-                    title="MohallaShop Home"
-                  >
-                    <img
-                      src={logoImg}
-                      alt="MohallaShop"
-                      className="header-logo-img"
-                      style={LOGO_STYLE}
-                    />
-                    <span className="header-brand-name">
-                      MohallaShop
-                    </span>
-                  </div>
-
-                  {/* Vertical divider on desktop between Logo and Location */}
-                  <div className="h-6 w-px bg-purple-200/80 hidden md:block" />
-
-                  {/* Delivery Location: Desktop shows clean text (no duplicate logo); Mobile shows single icon + text */}
-                  <HeaderLocation
-                    isLocating={isLocating}
-                    deliveryTime={deliveryTime}
-                    deliveryAddress={deliveryAddress}
-                    onRequestLocation={onRequestLocation}
-                    showIconOnDesktop={false}
-                  />
-                </>
-              ) : view === "cart" || view === "payment" ? (
+              {view === "cart" || view === "payment" ? (
                 /* CART & PAYMENT COMPACT HOME + LOCATION HEADER WITH BACK ON LEFT */
                 <div className="header-cart-nav-location flex items-center gap-1 sm:gap-1.5">
                   {onBack && (
@@ -319,12 +288,31 @@ export default function Header({
                   </button>
                 </div>
               ) : (
-                <div className="flex items-center gap-2">
-                  {onBack && (
-                    <BackButton onClick={onBack} />
+                /* ALL CUSTOMER WEBSITE VIEWS: HOME, SEARCH, SHOPS, CATEGORIES, ACCOUNT */
+                <>
+                  {/* Detail sub-page back button if navigating deep */}
+                  {onBack && view !== "home" && view !== "search" && view !== "all-shops" && view !== "categories" && (
+                    <BackButton onClick={onBack} className="mr-0.5" />
                   )}
+
+                  {/* Mobile 3-Line Hamburger Menu Toggle (Directly accessible on all pages) */}
+                  {isMobileEffective && (
+                    <button
+                      type="button"
+                      onClick={onMenuOpen}
+                      className="w-8 h-8 rounded-xl flex items-center justify-center text-[#6C2BD9] hover:text-[#5B21F5] hover:bg-white/60 active:scale-95 transition-all flex-shrink-0 cursor-pointer mr-0.5"
+                      title="Open Menu"
+                      aria-label="Open Menu"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className="w-5 h-5">
+                        <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
+                      </svg>
+                    </button>
+                  )}
+
+                  {/* Brand Logo: Always visible with original purple branding & styling */}
                   <div
-                    className="header-brand-wrap hidden md:flex items-center gap-2 cursor-pointer"
+                    className="header-brand-wrap flex items-center gap-2 cursor-pointer"
                     onClick={onHomeClick || onBack}
                     title="MohallaShop Home"
                   >
@@ -338,7 +326,11 @@ export default function Header({
                       MohallaShop
                     </span>
                   </div>
+
+                  {/* Vertical divider on desktop between Logo and Location */}
                   <div className="h-6 w-px bg-purple-200/80 hidden md:block" />
+
+                  {/* Delivery Location */}
                   <HeaderLocation
                     isLocating={isLocating}
                     deliveryTime={deliveryTime}
@@ -346,7 +338,7 @@ export default function Header({
                     onRequestLocation={onRequestLocation}
                     showIconOnDesktop={false}
                   />
-                </div>
+                </>
               )}
             </div>
 
