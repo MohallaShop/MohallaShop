@@ -350,6 +350,34 @@ database.exec(`
     order_id INTEGER,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
+
+  CREATE TABLE IF NOT EXISTS delivery_zones (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    pincode TEXT NOT NULL,
+    area TEXT NOT NULL,
+    city TEXT NOT NULL DEFAULT 'Morena',
+    state TEXT NOT NULL DEFAULT 'Madhya Pradesh',
+    delivery_fee INTEGER NOT NULL DEFAULT 20,
+    min_order INTEGER NOT NULL DEFAULT 99,
+    estimated_time TEXT NOT NULL DEFAULT '15-30 mins',
+    is_active INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE TABLE IF NOT EXISTS delivery_partners (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    phone TEXT NOT NULL UNIQUE,
+    vehicle_type TEXT NOT NULL DEFAULT 'bike',
+    vehicle_number TEXT,
+    status TEXT NOT NULL DEFAULT 'active',
+    current_lat REAL,
+    current_lng REAL,
+    active_orders_count INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
 `);
 
 // Safe migrations to add missing columns to existing tables if needed
@@ -367,6 +395,7 @@ function addColumnIfNotExists(table, columnDef) {
 addColumnIfNotExists("users", "role TEXT DEFAULT 'customer'");
 addColumnIfNotExists("users", "wallet_balance INTEGER DEFAULT 0");
 addColumnIfNotExists("users", "status TEXT DEFAULT 'active'");
+addColumnIfNotExists("users", "internal_notes TEXT");
 
 addColumnIfNotExists("sellers", "user_id INTEGER");
 addColumnIfNotExists("shops", "seller_id INTEGER");
@@ -639,14 +668,12 @@ const bhanuAdmin = database.prepare("SELECT * FROM admin_users WHERE username = 
 const adminHash = bcrypt.hashSync(adminInitialPassword, 10);
 
 if (!bhanuAdmin) {
-  database.prepare("DELETE FROM admin_users").run();
   database.prepare(`
     INSERT INTO admin_users (username, email, password_hash, name, role, status)
     VALUES (?, ?, ?, ?, ?, ?)
   `).run("bhanujonwar", "bhanupratapjonwar@gmail.com", adminHash, "Bhanu Pratap Jonwar", "SUPER_ADMIN", "active");
 } else {
   database.prepare("UPDATE admin_users SET email = 'bhanupratapjonwar@gmail.com', password_hash = ?, role = 'SUPER_ADMIN', status = 'active' WHERE username = ?").run(adminHash, "bhanujonwar");
-  database.prepare("DELETE FROM admin_users WHERE username != 'bhanujonwar'").run();
 }
 
 // Seed Admin Categories if empty
@@ -694,6 +721,43 @@ if (settingsCount === 0) {
   ];
   for (const s of settings) {
     insertSetting.run(s.key, s.value, s.group);
+  }
+}
+
+// Seed Delivery Zones if empty
+const deliveryZonesCount = database.prepare("SELECT COUNT(*) AS count FROM delivery_zones").get().count;
+if (deliveryZonesCount === 0) {
+  const insertZone = database.prepare(`
+    INSERT INTO delivery_zones (name, pincode, area, city, state, delivery_fee, min_order, estimated_time, is_active)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)
+  `);
+  const zones = [
+    { name: "Civil Lines & Collectorate", pincode: "476001", area: "Civil Lines", city: "Morena", state: "Madhya Pradesh", fee: 15, min: 99, time: "15-25 mins" },
+    { name: "Jiwaji Ganj Commercial Hub", pincode: "476001", area: "Jiwaji Ganj", city: "Morena", state: "Madhya Pradesh", fee: 20, min: 99, time: "20-30 mins" },
+    { name: "Gopal Pura Residential", pincode: "476001", area: "Gopal Pura", city: "Morena", state: "Madhya Pradesh", fee: 20, min: 99, time: "20-35 mins" },
+    { name: "Porsa Road Sector", pincode: "476001", area: "Porsa Road", city: "Morena", state: "Madhya Pradesh", fee: 25, min: 149, time: "25-40 mins" },
+    { name: "Ambah Road Outskirts", pincode: "476001", area: "Ambah Road", city: "Morena", state: "Madhya Pradesh", fee: 25, min: 149, time: "25-40 mins" },
+    { name: "Industrial Area & Transport Nagar", pincode: "476001", area: "Industrial Area", city: "Morena", state: "Madhya Pradesh", fee: 30, min: 199, time: "30-45 mins" },
+  ];
+  for (const z of zones) {
+    insertZone.run(z.name, z.pincode, z.area, z.city, z.state, z.fee, z.min, z.time);
+  }
+}
+
+// Seed Delivery Fleet Partners if empty
+const partnersCount = database.prepare("SELECT COUNT(*) AS count FROM delivery_partners").get().count;
+if (partnersCount === 0) {
+  const insertPartner = database.prepare(`
+    INSERT INTO delivery_partners (name, phone, vehicle_type, vehicle_number, status, current_lat, current_lng, active_orders_count)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  const partners = [
+    { name: "Rajesh Kushwah", phone: "+91 98260 11122", vehicle: "Bike", number: "MP-06-EA-1234", status: "active", lat: 26.4950, lng: 77.9945, active: 1 },
+    { name: "Amit Sharma", phone: "+91 98260 22233", vehicle: "Bike", number: "MP-06-EB-5678", status: "active", lat: 26.4930, lng: 77.9920, active: 0 },
+    { name: "Sonu Gurjar", phone: "+91 98260 33344", vehicle: "Scooter", number: "MP-06-EC-9012", status: "active", lat: 26.4980, lng: 77.9960, active: 2 },
+  ];
+  for (const p of partners) {
+    insertPartner.run(p.name, p.phone, p.vehicle, p.number, p.status, p.lat, p.lng, p.active);
   }
 }
 

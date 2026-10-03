@@ -5,11 +5,16 @@ import { ROLE_LABELS } from "../lib/permissions";
 import { useToast } from "../context/ToastContext";
 import { AdminUser, AdminRoleSlug } from "../types/admin";
 
-export const AdminUsersPage: React.FC = () => {
+export interface AdminUsersPageProps {
+  initialAction?: string;
+  initialTab?: string;
+}
+
+export const AdminUsersPage: React.FC<AdminUsersPageProps> = ({ initialAction }) => {
   const { toast } = useToast();
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showCreateModal, setShowCreateModal] = useState(initialAction === "create");
 
   // Form states
   const [username, setUsername] = useState("");

@@ -34,6 +34,7 @@ type HeaderProps = {
   selectedCategory?: string;
   onSelectCategory?: (categoryId: string) => void;
   onOpenMoreCategories?: () => void;
+  effectiveSidebarWidth?: number;
   style?: React.CSSProperties;
   className?: string;
 };
@@ -63,6 +64,7 @@ export default function Header({
   selectedCategory = "all",
   onSelectCategory,
   onOpenMoreCategories,
+  effectiveSidebarWidth = 0,
   style,
   className,
 }: HeaderProps & { addressTag?: string }) {
@@ -115,11 +117,13 @@ export default function Header({
   const isMobileEffective =
     isMobile || (typeof window !== "undefined" && window.innerWidth < 768);
 
+  const isScrollVisible = useScrollDirection(15, 6);
+
   return (
     <header
       className={`app-header relative overflow-hidden ${
-        isScrolled ? "is-scrolled" : ""
-      } ${className || ""}`}
+        isMobileEffective && !isScrollVisible ? "header-hidden" : ""
+      } ${isScrolled ? "is-scrolled" : ""} ${className || ""}`}
       style={style}
     >
       {/* Rich MohallaShop Brand Purple Gradient Background (#6C2BD9) */}
@@ -171,11 +175,11 @@ export default function Header({
               type="button"
               onClick={onHomeClick || onBack}
               className="flex items-center flex-shrink-0 cursor-pointer active:scale-95 transition-transform"
-              title="MohallaMart Home"
+              title="MohallaShop Home"
             >
               <img
                 src={logoImg}
-                alt="MohallaMart"
+                alt="MohallaShop"
                 className="w-7 h-7 rounded-lg object-contain shadow-2xs"
                 style={LOGO_STYLE}
               />
@@ -256,16 +260,16 @@ export default function Header({
                   <div
                     className="header-brand-wrap flex items-center gap-2 cursor-pointer"
                     onClick={onHomeClick}
-                    title="MohallaMart Home"
+                    title="MohallaShop Home"
                   >
                     <img
                       src={logoImg}
-                      alt="MohallaMart"
+                      alt="MohallaShop"
                       className="header-logo-img"
                       style={LOGO_STYLE}
                     />
                     <span className="header-brand-name">
-                      MohallaMart
+                      MohallaShop
                     </span>
                   </div>
 
@@ -322,16 +326,16 @@ export default function Header({
                   <div
                     className="header-brand-wrap hidden md:flex items-center gap-2 cursor-pointer"
                     onClick={onHomeClick || onBack}
-                    title="MohallaMart Home"
+                    title="MohallaShop Home"
                   >
                     <img
                       src={logoImg}
-                      alt="MohallaMart"
+                      alt="MohallaShop"
                       className="header-logo-img"
                       style={LOGO_STYLE}
                     />
                     <span className="header-brand-name">
-                      MohallaMart
+                      MohallaShop
                     </span>
                   </div>
                   <div className="h-6 w-px bg-purple-200/80 hidden md:block" />
@@ -388,7 +392,14 @@ export default function Header({
 
       {/* CATEGORY NAVIGATION: Responsive Category Strip (Source of Truth 1:1) */}
       {view === "home" && onSelectCategory && (
-        <div className="header-category-nav-bar">
+        <div
+          className="header-category-nav-bar transition-[padding] duration-300"
+          style={
+            !isMobileEffective && effectiveSidebarWidth > 0
+              ? { paddingLeft: `${effectiveSidebarWidth}px` }
+              : undefined
+          }
+        >
           <CategoryNavigation
             selectedCategory={selectedCategory || "all"}
             onSelectCategory={onSelectCategory}

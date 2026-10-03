@@ -23,43 +23,43 @@ const STATIC_ROUTES = [
     path: "/",
     priority: "1.0",
     changefreq: "daily",
-    title: "MohallaMart - Apne Mohalle Ki Dukan",
-    description: "Fast 15-30 minute delivery from your trusted neighborhood kirana, dairy, and local shops in Morena.",
+    title: "MohallaShop - Apne Mohalle Ki Dukan",
+    description: "Fast 15-30 minute delivery from your trusted neighborhood kirana, dairy, pharmacy, and local shops in Morena.",
   },
   {
     path: "/all-shops",
     priority: "0.9",
     changefreq: "daily",
-    title: "All Local Stores & Kirana Dukaan - MohallaMart",
-    description: "Browse verified local kirana, dairy, pharmacy, and daily needs stores.",
+    title: "All Local Stores & Kirana Dukaan - MohallaShop",
+    description: "Browse verified local kirana, dairy, pharmacy, and daily needs stores on MohallaShop.",
   },
   {
     path: "/categories",
     priority: "0.9",
     changefreq: "weekly",
-    title: "Shop by Category - Fresh Groceries & Daily Needs",
-    description: "Fruits, vegetables, dairy, staples, snacks, personal care, and more.",
+    title: "Shop by Category - Fresh Groceries & Daily Needs | MohallaShop",
+    description: "Fruits, vegetables, dairy, staples, snacks, personal care, and more delivered in 15-30 mins.",
   },
   {
     path: "/products",
     priority: "0.9",
     changefreq: "daily",
-    title: "Products, Daily Deals & Discounts - MohallaMart",
-    description: "Explore discounted grocery items and fresh essentials with instant delivery.",
+    title: "Products, Daily Deals & Discounts - MohallaShop",
+    description: "Explore discounted grocery items and fresh essentials with instant delivery on MohallaShop.",
   },
   {
     path: "/combo-offers",
     priority: "0.8",
     changefreq: "daily",
-    title: "Value Packs & Combo Offers - MohallaMart",
-    description: "Save big on family grocery combos and daily kitchen value bundles.",
+    title: "Value Packs & Combo Offers - MohallaShop",
+    description: "Save big on family grocery combos and daily kitchen value bundles on MohallaShop.",
   },
   {
     path: "/search",
     priority: "0.7",
     changefreq: "weekly",
-    title: "Search Essentials & Groceries - MohallaMart",
-    description: "Search across hundreds of grocery items and neighborhood stores.",
+    title: "Search Essentials & Groceries - MohallaShop",
+    description: "Search across hundreds of grocery items and neighborhood stores on MohallaShop.",
   },
 ];
 
@@ -299,7 +299,7 @@ ${urlEntries.join("\n")}
 }
 
 function generateRobotsTxt() {
-  return `# robots.txt for MohallaMart / MohallaShop
+  return `# robots.txt for MohallaShop
 # Google Search Console & Webmaster Indexing Rules
 User-agent: *
 Allow: /

@@ -183,6 +183,16 @@ export default function Deals({
                       alt={deal.name}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                       loading="lazy"
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                        const p = e.currentTarget.parentElement;
+                        if (p && !p.querySelector(".fallback-emoji")) {
+                          const s = document.createElement("span");
+                          s.className = "fallback-emoji text-2xl flex items-center justify-center w-full h-full select-none";
+                          s.innerText = deal.emoji || "🛍️";
+                          p.appendChild(s);
+                        }
+                      }}
                     />
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center text-center p-1">

@@ -5,10 +5,17 @@ import { Drawer } from "../components/Drawer";
 import { useToast } from "../context/ToastContext";
 import { SupportTicket } from "../types/admin";
 
-export const SupportPage: React.FC = () => {
+export interface SupportPageProps {
+  initialStatus?: string;
+  initialTab?: string;
+  initialFilter?: string;
+}
+
+export const SupportPage: React.FC<SupportPageProps> = ({ initialStatus }) => {
   const { toast } = useToast();
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [loading, setLoading] = useState(true);
+  const [statusFilter, setStatusFilter] = useState<string>(initialStatus || "all");
 
   // Selected Ticket for Drawer
   const [selectedTicket, setSelectedTicket] = useState<SupportTicket | null>(null);
@@ -198,6 +205,7 @@ export const SupportPage: React.FC = () => {
         title={selectedTicket?.ticket_number || "Support Ticket"}
         subtitle={`From ${selectedTicket?.requester_name} (${selectedTicket?.requester_type})`}
         badge={<StatusBadge status={selectedTicket?.status || "open"} />}
+        widthClass="max-w-2xl sm:max-w-3xl"
         footer={
           <div className="flex items-center gap-2">
             <button

@@ -4,12 +4,17 @@ import { FilterBar } from "../components/FilterBar";
 import { useToast } from "../context/ToastContext";
 import { AuditLog } from "../types/admin";
 
-export const AuditLogsPage: React.FC = () => {
+export interface AuditLogsPageProps {
+  initialTab?: string;
+  initialAction?: string;
+}
+
+export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ initialAction }) => {
   const { toast } = useToast();
   const [logs, setLogs] = useState<AuditLog[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [actionFilter, setActionFilter] = useState("");
+  const [actionFilter, setActionFilter] = useState(initialAction || "");
   const [targetTypeFilter, setTargetTypeFilter] = useState("");
   const [page, setPage] = useState(1);
   const limit = 20;

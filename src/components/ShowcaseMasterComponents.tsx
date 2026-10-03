@@ -104,15 +104,13 @@ export const MasterProductCard: React.FC<MasterProductCardProps> = ({
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
             loading="lazy"
             onError={(e) => {
-              if (item.emoji) {
-                e.currentTarget.style.display = "none";
-                const p = e.currentTarget.parentElement;
-                if (p && !p.querySelector(".fallback-emoji")) {
-                  const s = document.createElement("span");
-                  s.className = "fallback-emoji text-2xl flex items-center justify-center w-full h-full";
-                  s.innerText = item.emoji;
-                  p.appendChild(s);
-                }
+              e.currentTarget.style.display = "none";
+              const p = e.currentTarget.parentElement;
+              if (p && !p.querySelector(".fallback-emoji")) {
+                const s = document.createElement("span");
+                s.className = "fallback-emoji text-2xl flex items-center justify-center w-full h-full select-none";
+                s.innerText = item.emoji || "🛍️";
+                p.appendChild(s);
               }
             }}
           />
@@ -263,6 +261,9 @@ export const MasterShopCard: React.FC<MasterShopCardProps> = ({
             alt={shop.name}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             loading="lazy"
+            onError={(e) => {
+              (e.currentTarget as HTMLImageElement).src = "/images/1655522060985-6769176edff7.jpg";
+            }}
           />
         </div>
 

@@ -594,9 +594,9 @@ export default function CartPage({
 
   // ─── DEDICATED CART PAGE ───────────────────────────────────────────────────────
   return (
-    <div className="w-full max-w-6xl mx-auto px-0 sm:px-2 pt-1 sm:pt-4 pb-36 lg:pb-12 animate-fade-in">
+    <div className="w-full max-w-6xl mx-auto px-3 sm:px-4 lg:px-6 pt-2 sm:pt-4 pb-36 lg:pb-12 animate-fade-in">
       {/* Page Title & Compact Back Action */}
-      <div className="flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-4 px-1 sm:px-0">
+      <div className="flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-4 px-0.5 sm:px-0">
 
         <div className="flex items-center gap-2 min-w-0">
           <h1 className="text-xl sm:text-2xl font-black text-[#1A1A2E] font-display tracking-tight truncate">
@@ -611,7 +611,7 @@ export default function CartPage({
       </div>
 
       {/* Main Grid: Left Items / Right Bill Summary */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-6 lg:gap-8 items-start">
         {/* LEFT: Cart Items Grouped by Shop (lg:col-span-7) */}
         <div className="lg:col-span-7 space-y-3 sm:space-y-4">
           {/* ⚡ TOP DELIVERY OPTIONS SELECTOR (Instant, Schedule, Self Pickup) */}

@@ -4,7 +4,11 @@ import { PERMISSION_MODULES, ROLE_LABELS } from "../lib/permissions";
 import { useToast } from "../context/ToastContext";
 import { AdminRole, AdminRoleSlug } from "../types/admin";
 
-export const RolesPage: React.FC = () => {
+export interface RolesPageProps {
+  initialTab?: string;
+}
+
+export const RolesPage: React.FC<RolesPageProps> = () => {
   const { toast } = useToast();
   const [roles, setRoles] = useState<AdminRole[]>([]);
   const [loading, setLoading] = useState(true);

@@ -399,7 +399,8 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
   if (sellerStatusMatch && method === "POST") {
     const sellerId = parseInt(sellerStatusMatch[1], 10);
     const body = await readBody(request);
-    const { status, reason } = body;
+    let { status, reason } = body;
+    if (status === "active") status = "approved";
 
     const validStatuses = ["pending", "under_review", "approved", "changes_requested", "rejected", "suspended", "inactive"];
     if (!validStatuses.includes(status)) {
@@ -412,6 +413,22 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
 
     const existingSeller = db.prepare("SELECT * FROM sellers WHERE id = ?").get(sellerId);
     if (!existingSeller) return send(response, 404, { error: "Seller not found" });
+
+    // Explicit Policy Check on Suspension: Retain orders, financial records & payout ledgers intact
+    let suspensionImpact = null;
+    if (status === "suspended") {
+      const openOrders = db.prepare(`
+        SELECT COUNT(*) as count, COALESCE(SUM(total), 0) as totalValue 
+        FROM orders 
+        WHERE (seller_id = ? OR shop_id = ?) AND status NOT IN ('delivered', 'cancelled', 'refunded')
+      `).get(sellerId, existingSeller.shop_id || 0);
+
+      suspensionImpact = {
+        activeOrdersCount: openOrders?.count || 0,
+        activeOrdersValue: openOrders?.totalValue || 0,
+        policy: "Orders and financial records preserved. Active orders continue fulfillment or dispute review."
+      };
+    }
 
     // If approving and shop_id is missing, create or link shop in central shops table
     let shopId = existingSeller.shop_id;
@@ -467,7 +484,7 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
       "SELLER",
       sellerId,
       { status: existingSeller.status },
-      { status, reason },
+      { status, reason, suspensionImpact },
       reason,
       ipAddress
     );
@@ -915,6 +932,7 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
 
     const items = db.prepare("SELECT * FROM order_items WHERE order_id = ?").all(orderId);
     const payments = db.prepare("SELECT * FROM payments WHERE order_id = ?").all(orderId);
+    const delivery = db.prepare("SELECT * FROM deliveries WHERE order_id = ? LIMIT 1").get(orderId) || null;
     const auditLogs = db.prepare("SELECT * FROM admin_audit_logs WHERE target_type = 'ORDER' AND target_id = ?").all(String(orderId));
 
     let address = null;
@@ -926,6 +944,7 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
       order,
       items,
       payments,
+      delivery,
       customerAddress: address,
       auditLogs,
     });
@@ -952,12 +971,20 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
       WHERE id = ?
     `).run(status, orderId);
 
+    // Sync financial payment status if refunding or completing delivery
+    if (status === "refunded") {
+      db.prepare("UPDATE orders SET payment_status = 'refunded' WHERE id = ?").run(orderId);
+      db.prepare("UPDATE payments SET status = 'refunded' WHERE order_id = ?").run(orderId);
+    } else if (status === "delivered") {
+      db.prepare("UPDATE orders SET payment_status = 'paid' WHERE id = ? AND payment_status = 'pending'").run(orderId);
+    }
+
     logAuditAction(
       currentAdmin,
       `ORDER_${status.toUpperCase()}`,
       "ORDER",
       orderId,
-      { status: order.order_status },
+      { status: order.order_status, payment_status: order.payment_status },
       { status, reason },
       reason,
       ipAddress
@@ -972,20 +999,28 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
   // 8. CUSTOMER MANAGEMENT
   if (path === "/api/admin/customers" && method === "GET") {
     const search = (url.searchParams.get("search") || "").trim();
+    const statusFilter = (url.searchParams.get("status") || "all").trim();
     const { page, limit, offset } = parsePagination(url, 20, 100);
 
-    let whereClause = "";
-    let params = [];
+    const conditions = [];
+    const params = [];
     if (search) {
-      whereClause = "WHERE (name LIKE ? OR mobile LIKE ? OR email LIKE ?)";
+      conditions.push("(name LIKE ? OR mobile LIKE ? OR email LIKE ?)");
       const term = `%${search}%`;
       params.push(term, term, term);
     }
+    if (statusFilter && statusFilter !== "all") {
+      conditions.push("COALESCE(status, 'active') = ?");
+      params.push(statusFilter);
+    }
+
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
 
     const total = db.prepare(`SELECT COUNT(*) AS count FROM users ${whereClause}`).get(...params).count;
 
     const customers = db.prepare(`
-      SELECT u.id, u.name, u.mobile, u.email, u.created_at,
+      SELECT u.id, u.name, u.mobile, u.email, COALESCE(u.status, 'active') AS status, 
+             u.wallet_balance, u.internal_notes, u.created_at,
              (SELECT COUNT(*) FROM orders o WHERE o.user_id = u.id) AS total_orders,
              COALESCE((SELECT SUM(o.total) FROM orders o WHERE o.user_id = u.id AND o.order_status != 'cancelled'), 0) AS total_spend,
              (SELECT MAX(o.created_at) FROM orders o WHERE o.user_id = u.id) AS last_order_date
@@ -1008,7 +1043,8 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
   if (customerDetailMatch && method === "GET") {
     const customerId = parseInt(customerDetailMatch[1], 10);
     const customer = db.prepare(`
-      SELECT u.id, u.name, u.mobile, u.email, u.wallet_balance, u.created_at,
+      SELECT u.id, u.name, u.mobile, u.email, COALESCE(u.status, 'active') AS status,
+             u.wallet_balance, u.internal_notes, u.created_at,
              (SELECT COUNT(*) FROM orders o WHERE o.user_id = u.id) AS total_orders,
              COALESCE((SELECT SUM(o.total) FROM orders o WHERE o.user_id = u.id AND o.order_status != 'cancelled'), 0) AS total_spend,
              (SELECT MAX(o.created_at) FROM orders o WHERE o.user_id = u.id) AS last_order_date
@@ -1038,14 +1074,129 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
 
     const walletTransactions = db.prepare("SELECT * FROM wallet_transactions WHERE user_id = ? ORDER BY id DESC").all(customerId);
 
+    const supportTickets = db.prepare(`
+      SELECT * FROM admin_support_tickets 
+      WHERE requester_type = 'customer' AND (requester_id = ? OR requester_contact = ?)
+      ORDER BY id DESC
+    `).all(customerId, customer.mobile || "");
+
+    const auditLogs = db.prepare(`
+      SELECT * FROM admin_audit_logs 
+      WHERE target_type = 'CUSTOMER' AND target_id = ? 
+      ORDER BY id DESC
+    `).all(String(customerId));
+
     return send(response, 200, {
       customer,
       addresses,
       orders,
       transactions,
       walletTransactions,
+      supportTickets,
+      auditLogs,
       last_order: orders.length > 0 ? orders[0] : null,
     });
+  }
+
+  // Customer Status Update (Suspend, Restore, Flag)
+  const customerStatusMatch = path.match(/^\/api\/admin\/customers\/(\d+)\/status$/);
+  if (customerStatusMatch && method === "POST") {
+    const customerId = parseInt(customerStatusMatch[1], 10);
+    const body = await readBody(request);
+    const { status, reason } = body;
+
+    const validStatuses = ["active", "suspended", "flagged"];
+    if (!validStatuses.includes(status)) {
+      return send(response, 400, { error: `Invalid status. Must be one of: ${validStatuses.join(", ")}` });
+    }
+
+    if (["suspended", "flagged"].includes(status) && (!reason || !reason.trim())) {
+      return send(response, 400, { error: "A clear operational reason is required for suspension or flagging." });
+    }
+
+    const existingCustomer = db.prepare("SELECT id, name, mobile, status FROM users WHERE id = ?").get(customerId);
+    if (!existingCustomer) return send(response, 404, { error: "Customer not found" });
+
+    db.prepare("UPDATE users SET status = ? WHERE id = ?").run(status, customerId);
+
+    logAuditAction(
+      currentAdmin,
+      `CUSTOMER_${status.toUpperCase()}`,
+      "CUSTOMER",
+      customerId,
+      { status: existingCustomer.status || "active" },
+      { status, reason },
+      reason || `Customer status changed to ${status}`,
+      ipAddress
+    );
+
+    return send(response, 200, {
+      success: true,
+      message: `Customer account ${existingCustomer.name || `#${customerId}`} status updated to ${status}.`,
+      status,
+    });
+  }
+
+  // Customer Internal Notes Update
+  const customerNotesMatch = path.match(/^\/api\/admin\/customers\/(\d+)\/notes$/);
+  if (customerNotesMatch && method === "POST") {
+    const customerId = parseInt(customerNotesMatch[1], 10);
+    const body = await readBody(request);
+    const notes = typeof body.notes === "string" ? body.notes.trim() : "";
+
+    const existingCustomer = db.prepare("SELECT id, name, internal_notes FROM users WHERE id = ?").get(customerId);
+    if (!existingCustomer) return send(response, 404, { error: "Customer not found" });
+
+    db.prepare("UPDATE users SET internal_notes = ? WHERE id = ?").run(notes, customerId);
+
+    logAuditAction(
+      currentAdmin,
+      "CUSTOMER_NOTES_UPDATED",
+      "CUSTOMER",
+      customerId,
+      { notes: existingCustomer.internal_notes },
+      { notes },
+      "Internal administrative note updated",
+      ipAddress
+    );
+
+    return send(response, 200, {
+      success: true,
+      message: "Customer internal notes updated.",
+      notes,
+    });
+  }
+
+  // Customer Privacy / Deletion Request
+  const customerPrivacyMatch = path.match(/^\/api\/admin\/customers\/(\d+)\/privacy-request$/);
+  if (customerPrivacyMatch && method === "POST") {
+    const customerId = parseInt(customerPrivacyMatch[1], 10);
+    const body = await readBody(request);
+    const { action, reason } = body;
+
+    const existingCustomer = db.prepare("SELECT id, name, mobile, email FROM users WHERE id = ?").get(customerId);
+    if (!existingCustomer) return send(response, 404, { error: "Customer not found" });
+
+    if (action === "anonymize") {
+      const anonPhone = `+9199999${String(customerId).padStart(5, "0")}`;
+      db.prepare("UPDATE users SET name = 'Anonymized User', email = NULL, mobile = ?, status = 'suspended' WHERE id = ?")
+        .run(anonPhone, customerId);
+
+      logAuditAction(
+        currentAdmin,
+        "CUSTOMER_ANONYMIZED",
+        "CUSTOMER",
+        customerId,
+        { name: existingCustomer.name, mobile: existingCustomer.mobile },
+        { name: "Anonymized User", mobile: anonPhone },
+        reason || "Privacy request: data anonymization processed",
+        ipAddress
+      );
+
+      return send(response, 200, { success: true, message: "Customer identity has been successfully anonymized." });
+    }
+
+    return send(response, 400, { error: "Invalid action. Supported: 'anonymize'" });
   }
 
   // 9. OFFERS & PROMOTIONS
@@ -1162,15 +1313,85 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
 
   // 11. FINANCE: PAYMENTS & PAYOUTS
   if (path === "/api/admin/payments" && method === "GET") {
+    const search = (url.searchParams.get("search") || "").trim();
+    const status = (url.searchParams.get("status") || "all").trim();
+    const { page, limit, offset } = parsePagination(url, 20, 100);
+
+    const conditions = [];
+    const params = [];
+
+    if (search) {
+      conditions.push("(p.transaction_id LIKE ? OR o.order_number LIKE ? OR o.shop_name LIKE ?)");
+      const term = `%${search}%`;
+      params.push(term, term, term);
+    }
+
+    if (status !== "all") {
+      conditions.push("p.status = ?");
+      params.push(status);
+    }
+
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+
+    const total = db.prepare(`
+      SELECT COUNT(p.id) as count
+      FROM payments p
+      LEFT JOIN orders o ON p.order_id = o.id
+      ${whereClause}
+    `).get(...params)?.count || 0;
+
     const payments = db.prepare(`
       SELECT p.*, o.order_number, o.shop_name, o.payment_method, o.order_status,
              o.items_total, o.platform_fee, o.total AS order_total
       FROM payments p
       LEFT JOIN orders o ON p.order_id = o.id
+      ${whereClause}
       ORDER BY p.id DESC
-      LIMIT 100
-    `).all();
-    return send(response, 200, { payments });
+      LIMIT ? OFFSET ?
+    `).all(...params, limit, offset);
+
+    return send(response, 200, { payments, total, page, limit });
+  }
+
+  // Payment Refund Endpoint
+  const paymentRefundMatch = path.match(/^\/api\/admin\/payments\/(\d+)\/refund$/);
+  if (paymentRefundMatch && method === "POST") {
+    const paymentId = parseInt(paymentRefundMatch[1], 10);
+    const body = await readBody(request);
+    const { reason } = body;
+
+    if (!reason || !reason.trim()) {
+      return send(response, 400, { error: "A clear operational reason is required to process a refund." });
+    }
+
+    const payment = db.prepare("SELECT * FROM payments WHERE id = ?").get(paymentId);
+    if (!payment) return send(response, 404, { error: "Payment record not found." });
+
+    if (payment.status === "refunded") {
+      return send(response, 400, { error: "Payment has already been refunded." });
+    }
+
+    // Mark payment and order as refunded
+    db.prepare("UPDATE payments SET status = 'refunded' WHERE id = ?").run(paymentId);
+    if (payment.order_id) {
+      db.prepare("UPDATE orders SET order_status = 'refunded', payment_status = 'refunded', updated_at = CURRENT_TIMESTAMP WHERE id = ?").run(payment.order_id);
+    }
+
+    logAuditAction(
+      currentAdmin,
+      "PAYMENT_REFUNDED",
+      "PAYMENT",
+      paymentId,
+      { status: payment.status, amount: payment.amount, order_id: payment.order_id },
+      { status: "refunded", reason },
+      reason,
+      ipAddress
+    );
+
+    return send(response, 200, {
+      success: true,
+      message: `Payment of ₹${payment.amount} refunded successfully. Order and accounting records updated.`,
+    });
   }
 
   if (path === "/api/admin/payouts" && method === "GET") {
@@ -1363,6 +1584,36 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
     return send(response, 200, { success: true });
   }
 
+  if (path === "/api/admin/notifications/broadcast" && method === "POST") {
+    const body = await readBody(request);
+    const { title, message, type = "announcement", target_audience = "all", link = "/" } = body;
+
+    if (!title || !message) {
+      return send(response, 400, { error: "Title and message are required." });
+    }
+
+    db.prepare(`
+      INSERT INTO admin_notifications (type, title, message, link)
+      VALUES (?, ?, ?, ?)
+    `).run(type, `[Broadcast - ${target_audience.toUpperCase()}]: ${title}`, message, link);
+
+    logAuditAction(
+      currentAdmin,
+      "NOTIFICATION_BROADCAST",
+      "NOTIFICATION",
+      null,
+      null,
+      { title, message, type, target_audience, link },
+      `Broadcast dispatched to ${target_audience}`,
+      ipAddress
+    );
+
+    return send(response, 200, {
+      success: true,
+      message: `Announcement broadcast successfully queued for audience: ${target_audience}.`,
+    });
+  }
+
   // 15. ADMIN USER MANAGEMENT & RBAC
   if (path === "/api/admin/users" && method === "GET") {
     const users = db.prepare("SELECT id, username, email, name, role, status, last_login_at, created_at FROM admin_users ORDER BY id ASC").all();
@@ -1517,6 +1768,183 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
 
     logAuditAction(currentAdmin, "SETTING_UPDATE", "SETTING", key, null, { value }, "Platform setting modified", ipAddress);
     return send(response, 200, { success: true, message: "Setting saved" });
+  }
+
+  // 18B. DELIVERY, SERVICE AREAS & LOGISTICS
+  if (path === "/api/admin/delivery/zones" && method === "GET") {
+    const zones = db.prepare("SELECT * FROM delivery_zones ORDER BY pincode ASC, name ASC").all();
+    return send(response, 200, { zones });
+  }
+
+  if (path === "/api/admin/delivery/zones" && method === "POST") {
+    const body = await readBody(request);
+    const { name, pincode, area, city, state, delivery_fee, min_order, estimated_time, is_active } = body;
+
+    if (!name || !pincode || !area) {
+      return send(response, 400, { error: "Name, pincode, and area are required." });
+    }
+
+    const res = db.prepare(`
+      INSERT INTO delivery_zones (name, pincode, area, city, state, delivery_fee, min_order, estimated_time, is_active)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      name.trim(),
+      pincode.trim(),
+      area.trim(),
+      (city || "Morena").trim(),
+      (state || "Madhya Pradesh").trim(),
+      Number(delivery_fee) || 20,
+      Number(min_order) || 99,
+      (estimated_time || "15-30 mins").trim(),
+      is_active !== undefined ? (is_active ? 1 : 0) : 1
+    );
+
+    logAuditAction(
+      currentAdmin,
+      "DELIVERY_ZONE_CREATED",
+      "DELIVERY_ZONE",
+      res.lastInsertRowid,
+      null,
+      body,
+      `Delivery zone ${name} created`,
+      ipAddress
+    );
+
+    return send(response, 201, { success: true, id: Number(res.lastInsertRowid), message: "Delivery zone created" });
+  }
+
+  const zoneItemMatch = path.match(/^\/api\/admin\/delivery\/zones\/(\d+)$/);
+  if (zoneItemMatch && method === "PUT") {
+    const zoneId = parseInt(zoneItemMatch[1], 10);
+    const body = await readBody(request);
+    const { name, pincode, area, city, state, delivery_fee, min_order, estimated_time, is_active } = body;
+
+    const existing = db.prepare("SELECT * FROM delivery_zones WHERE id = ?").get(zoneId);
+    if (!existing) return send(response, 404, { error: "Delivery zone not found" });
+
+    db.prepare(`
+      UPDATE delivery_zones
+      SET name = COALESCE(?, name),
+          pincode = COALESCE(?, pincode),
+          area = COALESCE(?, area),
+          city = COALESCE(?, city),
+          state = COALESCE(?, state),
+          delivery_fee = COALESCE(?, delivery_fee),
+          min_order = COALESCE(?, min_order),
+          estimated_time = COALESCE(?, estimated_time),
+          is_active = COALESCE(?, is_active),
+          updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `).run(
+      name?.trim() || null,
+      pincode?.trim() || null,
+      area?.trim() || null,
+      city?.trim() || null,
+      state?.trim() || null,
+      delivery_fee !== undefined ? Number(delivery_fee) : null,
+      min_order !== undefined ? Number(min_order) : null,
+      estimated_time?.trim() || null,
+      is_active !== undefined ? (is_active ? 1 : 0) : null,
+      zoneId
+    );
+
+    logAuditAction(currentAdmin, "DELIVERY_ZONE_UPDATED", "DELIVERY_ZONE", zoneId, existing, body, "Zone updated", ipAddress);
+    return send(response, 200, { success: true, message: "Delivery zone updated" });
+  }
+
+  if (zoneItemMatch && method === "DELETE") {
+    const zoneId = parseInt(zoneItemMatch[1], 10);
+    const existing = db.prepare("SELECT * FROM delivery_zones WHERE id = ?").get(zoneId);
+    if (!existing) return send(response, 404, { error: "Delivery zone not found" });
+
+    db.prepare("DELETE FROM delivery_zones WHERE id = ?").run(zoneId);
+    logAuditAction(currentAdmin, "DELIVERY_ZONE_DELETED", "DELIVERY_ZONE", zoneId, existing, null, "Zone deleted", ipAddress);
+    return send(response, 200, { success: true, message: "Delivery zone removed" });
+  }
+
+  // Delivery Partners Fleet
+  if (path === "/api/admin/delivery/partners" && method === "GET") {
+    const partners = db.prepare("SELECT * FROM delivery_partners ORDER BY id DESC").all();
+    return send(response, 200, { partners });
+  }
+
+  if (path === "/api/admin/delivery/partners" && method === "POST") {
+    const body = await readBody(request);
+    const { name, phone, vehicle_type, vehicle_number, status } = body;
+
+    if (!name || !phone) {
+      return send(response, 400, { error: "Name and phone are required for delivery partner." });
+    }
+
+    const res = db.prepare(`
+      INSERT INTO delivery_partners (name, phone, vehicle_type, vehicle_number, status)
+      VALUES (?, ?, ?, ?, ?)
+    `).run(
+      name.trim(),
+      phone.trim(),
+      (vehicle_type || "bike").trim(),
+      vehicle_number?.trim() || null,
+      status || "active"
+    );
+
+    logAuditAction(
+      currentAdmin,
+      "DELIVERY_PARTNER_ADDED",
+      "DELIVERY_PARTNER",
+      res.lastInsertRowid,
+      null,
+      body,
+      `Delivery partner ${name} enrolled`,
+      ipAddress
+    );
+
+    return send(response, 201, { success: true, id: Number(res.lastInsertRowid), message: "Delivery partner registered" });
+  }
+
+  const partnerItemMatch = path.match(/^\/api\/admin\/delivery\/partners\/(\d+)$/);
+  if (partnerItemMatch && method === "PUT") {
+    const partnerId = parseInt(partnerItemMatch[1], 10);
+    const body = await readBody(request);
+    const { name, phone, vehicle_type, vehicle_number, status } = body;
+
+    const existing = db.prepare("SELECT * FROM delivery_partners WHERE id = ?").get(partnerId);
+    if (!existing) return send(response, 404, { error: "Delivery partner not found" });
+
+    db.prepare(`
+      UPDATE delivery_partners
+      SET name = COALESCE(?, name),
+          phone = COALESCE(?, phone),
+          vehicle_type = COALESCE(?, vehicle_type),
+          vehicle_number = COALESCE(?, vehicle_number),
+          status = COALESCE(?, status)
+      WHERE id = ?
+    `).run(
+      name?.trim() || null,
+      phone?.trim() || null,
+      vehicle_type?.trim() || null,
+      vehicle_number?.trim() || null,
+      status || null,
+      partnerId
+    );
+
+    logAuditAction(currentAdmin, "DELIVERY_PARTNER_UPDATED", "DELIVERY_PARTNER", partnerId, existing, body, "Partner updated", ipAddress);
+    return send(response, 200, { success: true, message: "Delivery partner updated" });
+  }
+
+  // Active Live Order Deliveries
+  if (path === "/api/admin/delivery/assignments" && method === "GET") {
+    const activeDeliveries = db.prepare(`
+      SELECT o.id, o.order_number, o.shop_name, o.order_status, o.delivery_status, o.total,
+             o.delivery_fee, o.created_at, o.updated_at,
+             u.name AS customer_name, u.mobile AS customer_phone
+      FROM orders o
+      LEFT JOIN users u ON o.user_id = u.id
+      WHERE o.order_status IN ('placed', 'accepted', 'preparing', 'ready', 'dispatched')
+      ORDER BY o.id DESC
+      LIMIT 50
+    `).all();
+
+    return send(response, 200, { activeDeliveries });
   }
 
   // 19. GLOBAL SEARCH

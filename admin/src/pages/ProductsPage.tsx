@@ -8,13 +8,18 @@ import { ConfirmDialog } from "../components/ConfirmDialog";
 import { useToast } from "../context/ToastContext";
 import { AdminProduct } from "../types/admin";
 
-export const ProductsPage: React.FC = () => {
+export interface ProductsPageProps {
+  initialStatus?: string;
+  initialTab?: string;
+}
+
+export const ProductsPage: React.FC<ProductsPageProps> = ({ initialStatus }) => {
   const { toast } = useToast();
   const [products, setProducts] = useState<AdminProduct[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState(initialStatus || "all");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [stockFilter, setStockFilter] = useState("all");
   const [page, setPage] = useState(1);
@@ -340,6 +345,7 @@ export const ProductsPage: React.FC = () => {
         title={selectedProduct?.name || "Product Inspection"}
         subtitle={`Store: ${selectedProduct?.shop_name || "Merchant"} · Category: ${selectedProduct?.category}`}
         badge={<StatusBadge status={selectedProduct?.status || "published"} />}
+        widthClass="max-w-2xl sm:max-w-3xl"
         footer={
           <div className="flex items-center gap-2">
             <button

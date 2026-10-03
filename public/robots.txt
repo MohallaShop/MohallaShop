@@ -1,4 +1,4 @@
-# robots.txt for MohallaMart / MohallaShop
+# robots.txt for MohallaShop
 # Google Search Console & Webmaster Indexing Rules
 User-agent: *
 Allow: /

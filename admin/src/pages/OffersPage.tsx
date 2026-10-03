@@ -4,11 +4,17 @@ import { StatusBadge } from "../components/StatusBadge";
 import { useToast } from "../context/ToastContext";
 import { AdminOffer } from "../types/admin";
 
-export const OffersPage: React.FC = () => {
+export interface OffersPageProps {
+  initialType?: string;
+  initialStatus?: string;
+  initialAction?: string;
+}
+
+export const OffersPage: React.FC<OffersPageProps> = ({ initialAction }) => {
   const { toast } = useToast();
   const [offers, setOffers] = useState<AdminOffer[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showModal, setShowModal] = useState(false);
+  const [showModal, setShowModal] = useState(initialAction === "create");
   const [editingOffer, setEditingOffer] = useState<AdminOffer | null>(null);
 
   // Form states

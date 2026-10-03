@@ -4,10 +4,16 @@ import { StatusBadge } from "../components/StatusBadge";
 import { useToast } from "../context/ToastContext";
 import { AdminPayout } from "../types/admin";
 
-export const PayoutsPage: React.FC = () => {
+export interface PayoutsPageProps {
+  initialStatus?: string;
+  initialTab?: string;
+}
+
+export const PayoutsPage: React.FC<PayoutsPageProps> = ({ initialStatus }) => {
   const { toast } = useToast();
   const [payouts, setPayouts] = useState<AdminPayout[]>([]);
   const [loading, setLoading] = useState(true);
+  const [statusFilter, setStatusFilter] = useState<string>(initialStatus || "all");
 
   // Settlement Processing Modal
   const [selectedPayout, setSelectedPayout] = useState<AdminPayout | null>(null);
@@ -56,6 +62,15 @@ export const PayoutsPage: React.FC = () => {
   const totalCommission = payouts.reduce((acc, p) => acc + p.commission, 0);
   const totalNetDue = payouts.reduce((acc, p) => acc + p.netPayout, 0);
 
+  const displayedPayouts = statusFilter === "all"
+    ? payouts
+    : payouts.filter((p) => {
+        if (statusFilter === "pending") return p.status === "pending";
+        if (statusFilter === "approved") return p.status === "processing";
+        if (statusFilter === "completed") return p.status === "paid" || p.status === "settled";
+        return (p.status as string) === statusFilter;
+      });
+
   return (
     <div className="space-y-3 sm:space-y-4">
       <div>
@@ -80,16 +95,39 @@ export const PayoutsPage: React.FC = () => {
         </div>
       </div>
 
+      {/* Filter Tabs */}
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-slate-200 dark:border-slate-800">
+        {[
+          { id: "all", label: "All Settlements" },
+          { id: "pending", label: "Pending Requests" },
+          { id: "approved", label: "Approved" },
+          { id: "completed", label: "Completed Payouts" },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setStatusFilter(tab.id)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+              statusFilter === tab.id
+                ? "bg-purple-600 text-white shadow-xs"
+                : "bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
       <div className="admin-card overflow-hidden">
         {loading ? (
           <div className="p-8 text-center text-xs text-slate-400">Loading payout balances...</div>
-        ) : payouts.length === 0 ? (
-          <div className="p-12 text-center text-xs text-slate-400">No active sellers available for payout.</div>
+        ) : displayedPayouts.length === 0 ? (
+          <div className="p-12 text-center text-xs text-slate-400">No payout records matching this filter.</div>
         ) : (
           <>
             {/* Mobile View */}
             <div className="block md:hidden divide-y divide-slate-100 dark:divide-slate-800">
-              {payouts.map((p) => (
+              {displayedPayouts.map((p) => (
                 <div key={p.sellerId} className="p-2 sm:p-2.5 space-y-1.5 hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
@@ -147,7 +185,7 @@ export const PayoutsPage: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 bg-white dark:bg-[#131B2E]">
-                  {payouts.map((p) => (
+                  {displayedPayouts.map((p) => (
                     <tr key={p.sellerId} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
                       <td className="px-3.5 py-2.5">
                         <div className="font-bold text-slate-900 dark:text-white">{p.storeName}</div>

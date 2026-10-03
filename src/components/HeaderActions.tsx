@@ -76,7 +76,7 @@ export default function HeaderActions({
           onClick={() => onSignIn()}
           className="header-login-btn"
           title="Sign In / Register"
-          aria-label="Login to MohallaMart"
+          aria-label="Login to MohallaShop"
         >
           Login
         </button>

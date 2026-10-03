@@ -166,108 +166,110 @@ export default function CategoryNavigation({
       aria-label="Category Navigation"
       className={`w-full overflow-hidden select-none relative ${className}`}
     >
-      <div className="relative max-w-7xl mx-auto px-2 sm:px-4 md:px-6">
+      <div className="relative w-full px-2 sm:px-4 md:px-6">
         <div
           ref={scrollRef}
-          className="flex items-center justify-start gap-1.5 sm:gap-2.5 md:gap-3.5 overflow-x-auto py-1.5 px-1 scroll-smooth"
+          className="w-full overflow-x-auto py-1.5 px-1 scroll-smooth flex justify-start md:justify-center"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
-          {TOP_NAV_CATEGORIES.map((cat) => {
-            const isActive = selectedCategory === cat.id;
+          <div className="flex items-center justify-start md:justify-center gap-1.5 sm:gap-2.5 md:gap-3.5 min-w-max mx-auto">
+            {TOP_NAV_CATEGORIES.map((cat) => {
+              const isActive = selectedCategory === cat.id;
 
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => handleClick(cat)}
-                className="group flex flex-col items-center justify-start flex-shrink-0 cursor-pointer focus:outline-none transition-all active:scale-95"
-                title={`Filter by ${cat.label}`}
-              >
-                {/* Compact Icon Container (Same compact height for both active and inactive) */}
-                <div
-                  className={`w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center relative overflow-hidden transition-all duration-150 ${
-                    isActive
-                      ? "bg-[#6C2BD9] text-white shadow-sm ring-2 ring-[#6C2BD9]/35"
-                      : `${cat.bgClass} ${cat.borderClass} border shadow-2xs group-hover:scale-105`
-                  }`}
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => handleClick(cat)}
+                  className="group flex flex-col items-center justify-start flex-shrink-0 cursor-pointer focus:outline-none transition-all active:scale-95"
+                  title={`Filter by ${cat.label}`}
                 >
-                  {cat.id === "all" ? (
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                      className={`w-4 h-4 sm:w-5 sm:h-5 ${
-                        isActive ? "text-white" : "text-[#6C2BD9]"
-                      }`}
-                    >
-                      <rect x="3" y="3" width="7" height="7" rx="2" />
-                      <rect x="14" y="3" width="7" height="7" rx="2" />
-                      <rect x="3" y="14" width="7" height="7" rx="2" />
-                      <rect x="14" y="14" width="7" height="7" rx="2" />
-                    </svg>
-                  ) : cat.id === "grocery" ? (
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth={2.2}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className={`w-4 h-4 sm:w-5 sm:h-5 ${
-                        isActive ? "text-white" : "text-[#16A34A]"
-                      }`}
-                    >
-                      <path d="M4 10h16l-1.5 10h-13z" fill={isActive ? "rgba(255,255,255,0.2)" : "#DCFCE7"} />
-                      <path d="M4 10h16l-1.5 10h-13z" />
-                      <path d="M9 10V6a3 3 0 0 1 6 0v4" />
-                      <line x1="9" y1="14" x2="9" y2="17" />
-                      <line x1="15" y1="14" x2="15" y2="17" />
-                    </svg>
-                  ) : cat.iconType === "dots" ? (
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                      className={`w-4 h-4 sm:w-5 sm:h-5 ${
-                        isActive ? "text-white" : "text-[#6C2BD9]"
-                      }`}
-                    >
-                      <circle cx="5" cy="12" r="2" />
-                      <circle cx="12" cy="12" r="2" />
-                      <circle cx="19" cy="12" r="2" />
-                    </svg>
-                  ) : cat.image ? (
-                    <img
-                      src={cat.image}
-                      alt={cat.label}
-                      className="w-full h-full object-cover p-0.5 rounded-lg sm:rounded-xl"
-                      onError={(e) => {
-                        e.currentTarget.style.display = "none";
-                        const parent = e.currentTarget.parentElement;
-                        if (parent) {
-                          const span = document.createElement("span");
-                          span.className = "text-base sm:text-lg";
-                          span.innerText = cat.fallbackEmoji;
-                          parent.appendChild(span);
-                        }
-                      }}
-                    />
-                  ) : (
-                    <span className="text-base sm:text-lg">{cat.fallbackEmoji}</span>
-                  )}
-                </div>
+                  {/* Compact Icon Container (Same compact height for both active and inactive) */}
+                  <div
+                    className={`w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center relative overflow-hidden transition-all duration-150 ${
+                      isActive
+                        ? "bg-[#6C2BD9] text-white shadow-sm ring-2 ring-[#6C2BD9]/35"
+                        : `${cat.bgClass} ${cat.borderClass} border shadow-2xs group-hover:scale-105`
+                    }`}
+                  >
+                    {cat.id === "all" ? (
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        className={`w-4 h-4 sm:w-5 sm:h-5 ${
+                          isActive ? "text-white" : "text-[#6C2BD9]"
+                        }`}
+                      >
+                        <rect x="3" y="3" width="7" height="7" rx="2" />
+                        <rect x="14" y="3" width="7" height="7" rx="2" />
+                        <rect x="3" y="14" width="7" height="7" rx="2" />
+                        <rect x="14" y="14" width="7" height="7" rx="2" />
+                      </svg>
+                    ) : cat.id === "grocery" ? (
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2.2}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className={`w-4 h-4 sm:w-5 sm:h-5 ${
+                          isActive ? "text-white" : "text-[#16A34A]"
+                        }`}
+                      >
+                        <path d="M4 10h16l-1.5 10h-13z" fill={isActive ? "rgba(255,255,255,0.2)" : "#DCFCE7"} />
+                        <path d="M4 10h16l-1.5 10h-13z" />
+                        <path d="M9 10V6a3 3 0 0 1 6 0v4" />
+                        <line x1="9" y1="14" x2="9" y2="17" />
+                        <line x1="15" y1="14" x2="15" y2="17" />
+                      </svg>
+                    ) : cat.iconType === "dots" ? (
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        className={`w-4 h-4 sm:w-5 sm:h-5 ${
+                          isActive ? "text-white" : "text-[#6C2BD9]"
+                        }`}
+                      >
+                        <circle cx="5" cy="12" r="2" />
+                        <circle cx="12" cy="12" r="2" />
+                        <circle cx="19" cy="12" r="2" />
+                      </svg>
+                    ) : cat.image ? (
+                      <img
+                        src={cat.image}
+                        alt={cat.label}
+                        className="w-full h-full object-cover p-0.5 rounded-lg sm:rounded-xl"
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                          const parent = e.currentTarget.parentElement;
+                          if (parent) {
+                            const span = document.createElement("span");
+                            span.className = "text-base sm:text-lg";
+                            span.innerText = cat.fallbackEmoji;
+                            parent.appendChild(span);
+                          }
+                        }}
+                      />
+                    ) : (
+                      <span className="text-base sm:text-lg">{cat.fallbackEmoji}</span>
+                    )}
+                  </div>
 
-                {/* Compact Category Label */}
-                <span
-                  className={`text-[10px] sm:text-[11px] md:text-[11.5px] text-center leading-tight line-clamp-1 max-w-[52px] sm:max-w-[62px] md:max-w-[70px] mt-1 transition-colors ${
-                    isActive
-                      ? "font-extrabold text-[#6C2BD9]"
-                      : "font-semibold text-[#4B5563] group-hover:text-[#171329]"
-                  }`}
-                >
-                  {cat.label}
-                </span>
-              </button>
-            );
-          })}
+                  {/* Compact Category Label */}
+                  <span
+                    className={`text-[10px] sm:text-[11px] md:text-[11.5px] text-center leading-tight line-clamp-1 max-w-[52px] sm:max-w-[62px] md:max-w-[70px] mt-1 transition-colors ${
+                      isActive
+                        ? "font-extrabold text-[#6C2BD9]"
+                        : "font-semibold text-[#4B5563] group-hover:text-[#171329]"
+                    }`}
+                  >
+                    {cat.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </nav>

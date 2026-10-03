@@ -1835,7 +1835,7 @@ export default function ShopPage({
   }
 
   return (
-    <div className="animate-fade-in pb-20 space-y-4">
+    <div className="animate-fade-in pb-20 space-y-4 px-3 sm:px-4 lg:px-6">
       {/* Delivery status banner */}
       <div className="hidden sm:block">
         <DeliveryStatusBanner shop={shop} />

@@ -198,15 +198,68 @@ export const adminApi = {
     }),
 
   // Customers
-  getCustomers: (params: { search?: string; page?: number; limit?: number }) => {
+  getCustomers: (params: { search?: string; status?: string; page?: number; limit?: number }) => {
     const q = new URLSearchParams();
     if (params.search) q.set("search", params.search);
+    if (params.status) q.set("status", params.status);
     if (params.page) q.set("page", String(params.page));
     if (params.limit) q.set("limit", String(params.limit));
     return request<any>(`/api/admin/customers?${q.toString()}`);
   },
 
   getCustomer: (id: number) => request<any>(`/api/admin/customers/${id}`),
+
+  updateCustomerStatus: (id: number, status: string, reason?: string) =>
+    request<any>(`/api/admin/customers/${id}/status`, {
+      method: "POST",
+      body: JSON.stringify({ status, reason }),
+    }),
+
+  updateCustomerNotes: (id: number, notes: string) =>
+    request<any>(`/api/admin/customers/${id}/notes`, {
+      method: "POST",
+      body: JSON.stringify({ notes }),
+    }),
+
+  customerPrivacyRequest: (id: number, action: string, reason?: string) =>
+    request<any>(`/api/admin/customers/${id}/privacy-request`, {
+      method: "POST",
+      body: JSON.stringify({ action, reason }),
+    }),
+
+  // Delivery & Logistics
+  getDeliveryZones: () => request<{ zones: any[] }>("/api/admin/delivery/zones"),
+
+  createDeliveryZone: (data: any) =>
+    request<any>("/api/admin/delivery/zones", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  updateDeliveryZone: (id: number, data: any) =>
+    request<any>(`/api/admin/delivery/zones/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }),
+
+  deleteDeliveryZone: (id: number) =>
+    request<any>(`/api/admin/delivery/zones/${id}`, { method: "DELETE" }),
+
+  getDeliveryPartners: () => request<{ partners: any[] }>("/api/admin/delivery/partners"),
+
+  createDeliveryPartner: (data: any) =>
+    request<any>("/api/admin/delivery/partners", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  updateDeliveryPartner: (id: number, data: any) =>
+    request<any>(`/api/admin/delivery/partners/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }),
+
+  getDeliveryAssignments: () => request<{ activeDeliveries: any[] }>("/api/admin/delivery/assignments"),
 
   // Offers
   getOffers: () => request<{ offers: any[] }>("/api/admin/offers"),
@@ -232,7 +285,20 @@ export const adminApi = {
     }),
 
   // Finance
-  getPayments: () => request<{ payments: any[] }>("/api/admin/payments"),
+  getPayments: (params?: { search?: string; status?: string; page?: number; limit?: number }) => {
+    const q = new URLSearchParams();
+    if (params?.search) q.set("search", params.search);
+    if (params?.status) q.set("status", params.status);
+    if (params?.page) q.set("page", String(params.page));
+    if (params?.limit) q.set("limit", String(params.limit));
+    const qs = q.toString();
+    return request<{ payments: any[]; total?: number; page?: number; limit?: number }>(`/api/admin/payments${qs ? `?${qs}` : ""}`);
+  },
+  refundPayment: (paymentId: number, reason: string) =>
+    request<any>(`/api/admin/payments/${paymentId}/refund`, {
+      method: "POST",
+      body: JSON.stringify({ reason }),
+    }),
   getPayouts: () => request<{ payouts: any[] }>("/api/admin/payouts"),
   processPayout: (sellerId: number, amount: number, transaction_ref: string, reason?: string) =>
     request<any>(`/api/admin/payouts/${sellerId}/process`, {
@@ -263,6 +329,11 @@ export const adminApi = {
     request<any>("/api/admin/notifications/mark-read", {
       method: "POST",
       body: JSON.stringify({ id }),
+    }),
+  broadcastNotification: (data: { title: string; message: string; type?: string; target_audience?: string; link?: string }) =>
+    request<any>("/api/admin/notifications/broadcast", {
+      method: "POST",
+      body: JSON.stringify(data),
     }),
 
   // Admin Users

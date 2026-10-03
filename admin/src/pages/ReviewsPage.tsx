@@ -4,7 +4,12 @@ import { StatusBadge } from "../components/StatusBadge";
 import { useToast } from "../context/ToastContext";
 import { AdminReview } from "../types/admin";
 
-export const ReviewsPage: React.FC = () => {
+export interface ReviewsPageProps {
+  initialStatus?: string;
+  initialType?: string;
+}
+
+export const ReviewsPage: React.FC<ReviewsPageProps> = () => {
   const { toast } = useToast();
   const [reviews, setReviews] = useState<AdminReview[]>([]);
   const [loading, setLoading] = useState(true);

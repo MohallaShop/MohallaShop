@@ -4,11 +4,16 @@ import { StatusBadge } from "../components/StatusBadge";
 import { useToast } from "../context/ToastContext";
 import { AdminCategory } from "../types/admin";
 
-export const CategoriesPage: React.FC = () => {
+export interface CategoriesPageProps {
+  initialAction?: string;
+  initialTab?: string;
+}
+
+export const CategoriesPage: React.FC<CategoriesPageProps> = ({ initialAction }) => {
   const { toast } = useToast();
   const [categories, setCategories] = useState<AdminCategory[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showModal, setShowModal] = useState(false);
+  const [showModal, setShowModal] = useState(initialAction === "create");
   const [editingCat, setEditingCat] = useState<AdminCategory | null>(null);
 
   // Form fields

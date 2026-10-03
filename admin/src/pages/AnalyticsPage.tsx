@@ -2,9 +2,14 @@ import React, { useState, useEffect } from "react";
 import { adminApi } from "../lib/adminApi";
 import { useToast } from "../context/ToastContext";
 
-export const AnalyticsPage: React.FC = () => {
+export interface AnalyticsPageProps {
+  initialTab?: string;
+  initialRange?: string;
+}
+
+export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({ initialRange }) => {
   const { toast } = useToast();
-  const [range, setRange] = useState("30d");
+  const [range, setRange] = useState(initialRange || "30d");
   const [loading, setLoading] = useState(true);
   const [dailyMetrics, setDailyMetrics] = useState<any[]>([]);
   const [categoryDistribution, setCategoryDistribution] = useState<any[]>([]);
