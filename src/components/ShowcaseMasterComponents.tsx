@@ -71,14 +71,14 @@ export const MasterProductCard: React.FC<MasterProductCardProps> = ({
     <div
       className={
         isGrid
-          ? `${isExtraDesktopOnly ? "hidden sm:flex" : "flex"} w-full flex-col justify-between ${theme.cardBg} rounded-xl sm:rounded-2xl border ${theme.border} hover:border-[#6C2BD9]/50 p-1.5 sm:p-2 md:p-2.5 hover-lift shadow-2xs group transition-all ${className}`
-          : `w-[128px] sm:w-[145px] md:w-[155px] lg:w-[165px] xl:w-[175px] flex-shrink-0 snap-start flex flex-col justify-between ${theme.cardBg} rounded-xl sm:rounded-2xl border ${theme.border} hover:border-[#6C2BD9]/50 p-1.5 sm:p-2 hover-lift shadow-2xs group transition-all ${className}`
+          ? `${isExtraDesktopOnly ? "hidden sm:flex" : "flex"} w-full flex-col justify-between bg-white rounded-2xl border border-slate-100 hover:border-[#6C2BD9]/40 p-1.5 sm:p-2 md:p-2.5 hover-lift shadow-2xs group transition-all ${className}`
+          : `w-[128px] sm:w-[145px] md:w-[155px] lg:w-[165px] xl:w-[175px] flex-shrink-0 snap-start flex flex-col justify-between bg-white rounded-2xl border border-slate-100 hover:border-[#6C2BD9]/40 p-1.5 sm:p-2 hover-lift shadow-2xs group transition-all ${className}`
       }
     >
       <div>
         {/* Image Container with Badges & Shop Pill Overlay */}
         <div
-          className={`relative rounded-lg sm:rounded-xl overflow-hidden aspect-square ${theme.bg} mb-1 sm:mb-1.5 border border-black/5`}
+          className="relative rounded-xl overflow-hidden aspect-square bg-[#FAF8FF] mb-1 sm:mb-1.5 border border-black/5"
         >
           {/* Discount Badge */}
           {item.off && (

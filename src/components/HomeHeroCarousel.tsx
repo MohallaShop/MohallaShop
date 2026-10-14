@@ -111,7 +111,7 @@ export const HomeHeroCarousel: React.FC<HomeHeroCarouselProps> = ({
 
   return (
     <div
-      className="hero-carousel-wrapper relative w-full group select-none"
+      className="hero-carousel-wrapper relative w-full group select-none mt-1 sm:mt-1.5"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onTouchStart={handleTouchStart}
@@ -167,11 +167,11 @@ export const HomeHeroCarousel: React.FC<HomeHeroCarouselProps> = ({
 
                     {/* Main Headline */}
                     <h2 className="hero-main-heading">
-                      <span className="block mb-0.5 sm:mb-1 whitespace-nowrap">
+                      <span className="block mb-0.5 sm:mb-1 sm:whitespace-nowrap">
                         {banner.title}
                       </span>
                       {banner.titleHighlight && (
-                        <span className="block whitespace-nowrap">
+                        <span className="block sm:whitespace-nowrap">
                           <span className="hero-brand-highlight">
                             {banner.titleHighlight}
                           </span>
@@ -197,9 +197,9 @@ export const HomeHeroCarousel: React.FC<HomeHeroCarouselProps> = ({
                     </div>
 
                     {/* Feature Micro-Pills */}
-                    <div className="hero-features-flow flex items-center gap-1 sm:gap-1.5 pt-0.5 sm:pt-1 flex-wrap">
+                    <div className="hero-features-flow flex items-center gap-1 sm:gap-1.5 pt-0.5 sm:pt-1">
                       {banner.tags.map((tag, i) => (
-                        <div key={i} className="hero-feature-item">
+                        <div key={i} className={`hero-feature-item ${i >= 2 ? "hidden sm:inline-flex" : ""}`}>
                           <span className="hero-feature-icon">{tag.icon}</span>
                           <span>{tag.label}</span>
                         </div>
@@ -299,17 +299,17 @@ export const HomeHeroCarousel: React.FC<HomeHeroCarouselProps> = ({
       </div>
 
       {/* ─── NAVIGATION DOTS (• ○ ○ ○) ─── */}
-      <div className="absolute bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 sm:gap-2 bg-transparent py-1">
+      <div className="absolute bottom-1.5 sm:bottom-2.5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 sm:gap-2 bg-white/75 backdrop-blur-xs px-2.5 py-0.5 rounded-full shadow-2xs border border-purple-100/60">
         {Array.from({ length: totalSlides }).map((_, idx) => (
           <button
             key={idx}
             type="button"
             onClick={() => goToSlide(idx)}
             aria-label={`Go to slide ${idx + 1}`}
-            className={`transition-all duration-300 cursor-pointer shadow-xs ${
+            className={`transition-all duration-300 cursor-pointer ${
               activeSlide === idx
-                ? "w-5 sm:w-6 h-1.5 sm:h-2 rounded-full bg-[#6C2BD9]"
-                : "w-1.5 sm:w-2 h-1.5 sm:h-2 rounded-full bg-slate-400/70 hover:bg-slate-500"
+                ? "w-4 sm:w-5 h-1 sm:h-1.5 rounded-full bg-[#6C2BD9]"
+                : "w-1 sm:w-1.5 h-1 sm:h-1.5 rounded-full bg-slate-300 hover:bg-slate-400"
             }`}
           />
         ))}

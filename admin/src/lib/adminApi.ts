@@ -351,10 +351,19 @@ export const adminApi = {
 
   // Roles
   getRoles: () => request<{ roles: any[] }>("/api/admin/roles"),
-  updateRole: (slug: string, data: { permissions?: string[]; description?: string }) =>
+  createRole: (data: { name: string; slug: string; description?: string; permissions?: string[] }) =>
+    request<any>("/api/admin/roles", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  updateRole: (slug: string, data: { name?: string; permissions?: string[]; description?: string }) =>
     request<any>(`/api/admin/roles/${slug}`, {
       method: "PUT",
       body: JSON.stringify(data),
+    }),
+  deleteRole: (slug: string) =>
+    request<any>(`/api/admin/roles/${slug}`, {
+      method: "DELETE",
     }),
 
   // Audit Logs

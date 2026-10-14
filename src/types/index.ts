@@ -118,6 +118,7 @@ export type Shop = {
   contactNumber?: string;
   reviews_count?: number;
   review_count?: number;
+  reviewsCount?: string | number;
   lat?: number;
   lng?: number;
   isOpen?: boolean;

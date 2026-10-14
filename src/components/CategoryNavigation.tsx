@@ -11,29 +11,31 @@ export type CategoryNavTab = {
   borderClass: string;
 };
 
+// Existing MohallaShop categories matching Approved Reference Image 3
 export const TOP_NAV_CATEGORIES: CategoryNavTab[] = [
   {
     id: "all",
     label: "All",
-    iconType: "grid",
-    fallbackEmoji: "⊞",
+    iconType: "basket",
+    image: "/categories/basket-all.jpg",
+    fallbackEmoji: "🧺",
     bgClass: "bg-[#F3EEFF] text-[#6C2BD9]",
     borderClass: "border-[#E9DFFF]",
   },
   {
     id: "grocery",
     label: "Grocery",
-    iconType: "basket",
-    image: "/categories/atta-rice-dal.jpg",
-    fallbackEmoji: "🧺",
-    bgClass: "bg-[#E8F8EE] text-[#16A34A]",
-    borderClass: "border-[#B7F4CE]",
+    iconType: "image",
+    image: "/categories/home-tomato.jpg",
+    fallbackEmoji: "🍅",
+    bgClass: "bg-[#FEF2F2] text-[#DC2626]",
+    borderClass: "border-[#FECACA]",
   },
   {
     id: "fruits-veg",
     label: "Fruits & Veg",
     iconType: "image",
-    image: "/categories/fruits-veg.jpg",
+    image: "/categories/home-fruits-basket.jpg",
     fallbackEmoji: "🍎",
     bgClass: "bg-[#FEFAE7] text-[#CA8A04]",
     borderClass: "border-[#FEF08A]",
@@ -42,7 +44,7 @@ export const TOP_NAV_CATEGORIES: CategoryNavTab[] = [
     id: "dairy",
     label: "Milk",
     iconType: "image",
-    image: "/categories/dairy-milk.jpg",
+    image: "/categories/home-milk.jpg",
     fallbackEmoji: "🥛",
     bgClass: "bg-[#EBF5FE] text-[#2563EB]",
     borderClass: "border-[#BEDDFE]",
@@ -51,7 +53,7 @@ export const TOP_NAV_CATEGORIES: CategoryNavTab[] = [
     id: "atta-dal",
     label: "Atta & Dal",
     iconType: "image",
-    image: "/categories/atta-rice-dal.jpg",
+    image: "/categories/home-atta-dal.jpg",
     fallbackEmoji: "🌾",
     bgClass: "bg-[#FEF8E7] text-[#D97706]",
     borderClass: "border-[#FDE68A]",
@@ -60,7 +62,7 @@ export const TOP_NAV_CATEGORIES: CategoryNavTab[] = [
     id: "bakery",
     label: "Bakery",
     iconType: "image",
-    image: "/categories/bakery-bread.jpg",
+    image: "/categories/home-bakery.jpg",
     fallbackEmoji: "🍞",
     bgClass: "bg-[#FEF3E8] text-[#EA580C]",
     borderClass: "border-[#FED7AA]",
@@ -69,7 +71,7 @@ export const TOP_NAV_CATEGORIES: CategoryNavTab[] = [
     id: "snacks",
     label: "Snacks",
     iconType: "image",
-    image: "/categories/snacks-drinks.jpg",
+    image: "/categories/home-snacks.jpg",
     fallbackEmoji: "🍿",
     bgClass: "bg-[#FDF0F0] text-[#E11D48]",
     borderClass: "border-[#FECDD3]",
@@ -169,10 +171,10 @@ export default function CategoryNavigation({
       <div className="relative w-full px-2 sm:px-4 md:px-6">
         <div
           ref={scrollRef}
-          className="w-full overflow-x-auto py-1.5 px-1 scroll-smooth flex justify-start md:justify-center"
+          className="w-full overflow-x-auto py-2 px-0.5 scroll-smooth flex justify-start md:justify-center select-none"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
-          <div className="flex items-center justify-start md:justify-center gap-1.5 sm:gap-2.5 md:gap-3.5 min-w-max mx-auto">
+          <div className="flex items-center justify-start md:justify-center gap-2 sm:gap-2.5 min-w-max mx-auto">
             {TOP_NAV_CATEGORIES.map((cat) => {
               const isActive = selectedCategory === cat.id;
 
@@ -181,65 +183,27 @@ export default function CategoryNavigation({
                   key={cat.id}
                   type="button"
                   onClick={() => handleClick(cat)}
-                  className="group flex flex-col items-center justify-start flex-shrink-0 cursor-pointer focus:outline-none transition-all active:scale-95"
+                  className="w-[54px] sm:w-[60px] flex flex-col items-center justify-start flex-shrink-0 cursor-pointer focus:outline-none transition-transform active:scale-95 group"
                   title={`Filter by ${cat.label}`}
                 >
-                  {/* Compact Icon Container (Same compact height for both active and inactive) */}
+                  {/* Rounded-Square Image Thumbnail matching Approved Image 3 (Compact ~46-52px square) */}
                   <div
-                    className={`w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center relative overflow-hidden transition-all duration-150 ${
+                    className={`w-[46px] h-[46px] sm:w-[52px] sm:h-[52px] rounded-xl flex items-center justify-center p-1 relative overflow-hidden transition-all duration-150 ${
                       isActive
-                        ? "bg-[#6C2BD9] text-white shadow-sm ring-2 ring-[#6C2BD9]/35"
-                        : `${cat.bgClass} ${cat.borderClass} border shadow-2xs group-hover:scale-105`
+                        ? "bg-[#F5F0FF] border-[1.8px] border-[#6C2BD9] shadow-xs"
+                        : "bg-white border border-[#EDE9F6] hover:border-[#6C2BD9]/40 hover:bg-[#FAF9FF] shadow-2xs"
                     }`}
                   >
-                    {cat.id === "all" ? (
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                        className={`w-4 h-4 sm:w-5 sm:h-5 ${
-                          isActive ? "text-white" : "text-[#6C2BD9]"
-                        }`}
-                      >
-                        <rect x="3" y="3" width="7" height="7" rx="2" />
-                        <rect x="14" y="3" width="7" height="7" rx="2" />
-                        <rect x="3" y="14" width="7" height="7" rx="2" />
-                        <rect x="14" y="14" width="7" height="7" rx="2" />
-                      </svg>
-                    ) : cat.id === "grocery" ? (
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth={2.2}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className={`w-4 h-4 sm:w-5 sm:h-5 ${
-                          isActive ? "text-white" : "text-[#16A34A]"
-                        }`}
-                      >
-                        <path d="M4 10h16l-1.5 10h-13z" fill={isActive ? "rgba(255,255,255,0.2)" : "#DCFCE7"} />
-                        <path d="M4 10h16l-1.5 10h-13z" />
-                        <path d="M9 10V6a3 3 0 0 1 6 0v4" />
-                        <line x1="9" y1="14" x2="9" y2="17" />
-                        <line x1="15" y1="14" x2="15" y2="17" />
-                      </svg>
-                    ) : cat.iconType === "dots" ? (
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                        className={`w-4 h-4 sm:w-5 sm:h-5 ${
-                          isActive ? "text-white" : "text-[#6C2BD9]"
-                        }`}
-                      >
-                        <circle cx="5" cy="12" r="2" />
-                        <circle cx="12" cy="12" r="2" />
-                        <circle cx="19" cy="12" r="2" />
-                      </svg>
+                    {cat.iconType === "dots" ? (
+                      <div className="w-6 h-6 rounded-lg bg-[#F3EEFF] text-[#6C2BD9] flex items-center justify-center font-black text-xs">
+                        •••
+                      </div>
                     ) : cat.image ? (
                       <img
                         src={cat.image}
                         alt={cat.label}
-                        className="w-full h-full object-cover p-0.5 rounded-lg sm:rounded-xl"
+                        className="w-full h-full object-contain rounded-lg group-hover:scale-105 transition-transform duration-200"
+                        loading="lazy"
                         onError={(e) => {
                           e.currentTarget.style.display = "none";
                           const parent = e.currentTarget.parentElement;
@@ -256,16 +220,23 @@ export default function CategoryNavigation({
                     )}
                   </div>
 
-                  {/* Compact Category Label */}
+                  {/* Category Label directly below thumbnail */}
                   <span
-                    className={`text-[10px] sm:text-[11px] md:text-[11.5px] text-center leading-tight line-clamp-1 max-w-[52px] sm:max-w-[62px] md:max-w-[70px] mt-1 transition-colors ${
+                    className={`text-[10px] sm:text-[11px] text-center leading-tight whitespace-nowrap mt-1 transition-colors tracking-tight ${
                       isActive
-                        ? "font-extrabold text-[#6C2BD9]"
-                        : "font-semibold text-[#4B5563] group-hover:text-[#171329]"
+                        ? "font-bold text-[#6C2BD9]"
+                        : "font-semibold text-[#171329] group-hover:text-[#6C2BD9]"
                     }`}
                   >
                     {cat.label}
                   </span>
+
+                  {/* Active Indicator Underline */}
+                  {isActive ? (
+                    <div className="w-4 sm:w-5 h-[2px] bg-[#6C2BD9] rounded-full mx-auto mt-0.5" />
+                  ) : (
+                    <div className="h-[2px] mt-0.5" />
+                  )}
                 </button>
               );
             })}

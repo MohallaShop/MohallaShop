@@ -1714,9 +1714,9 @@ export default function HomeShowcases({
 
       {/* 3. BESTSELLERS NEARBY */}
       {bestsellers.length > 0 && (
-        <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E8DFFF] p-2.5 sm:p-4 shadow-2xs">
-          {/* Header inside the rounded box */}
-          <div className="flex items-center justify-between mb-2 sm:mb-2.5 pb-2 border-b border-gray-100">
+        <div className="space-y-2">
+          {/* Header */}
+          <div className="flex items-center justify-between mb-1.5 pb-1.5 border-b border-gray-100/80">
             <div className="flex items-center gap-1.5 sm:gap-2">
               <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
                 👑
@@ -1768,8 +1768,8 @@ export default function HomeShowcases({
 
       {/* 5. FRESH VEGETABLES SECTION */}
       {vegItems.length > 0 && (
-        <div className="bg-white border border-[#E8DFFF] rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 shadow-2xs">
-          <div className="flex items-center justify-between mb-2 sm:mb-2.5">
+        <div className="space-y-2">
+          <div className="flex items-center justify-between mb-1.5 pb-1.5 border-b border-gray-100/80">
             <div className="flex items-center gap-1.5 sm:gap-2">
               <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-[#EDE9FE] text-[#6C2BD9] flex items-center justify-center text-xs sm:text-sm shadow-2xs">
                 🍃

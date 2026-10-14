@@ -252,10 +252,10 @@ export const PopularProductsSection: React.FC<PopularProductsSectionProps> = ({
         </div>
       </div>
 
-      {/* ─── 2. POPULAR PRODUCTS CAROUSEL (From Screenshot 2) ─── */}
-      <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E8DFFF] p-3 sm:p-4 shadow-2xs">
+      {/* ─── 2. POPULAR PRODUCTS CAROUSEL (Seamless Section Without Box) ─── */}
+      <div className="space-y-2 pt-1 pb-1">
         {/* Header */}
-        <div className="flex items-center justify-between mb-2.5 pb-2 border-b border-[#F1F5F9]">
+        <div className="flex items-center justify-between mb-1.5 pb-1.5 border-b border-gray-100/80">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-sm shadow-2xs border border-amber-200">
               ⭐
@@ -327,7 +327,7 @@ export const PopularProductsSection: React.FC<PopularProductsSectionProps> = ({
             return (
               <div
                 key={idx}
-                className="w-[130px] sm:w-[145px] md:w-[160px] flex-shrink-0 snap-start bg-white rounded-2xl border border-[#E8DFFF] hover:border-[#6C2BD9]/50 p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs hover:shadow-xs transition-all group"
+                className="w-[130px] sm:w-[145px] md:w-[160px] flex-shrink-0 snap-start bg-white rounded-2xl border border-slate-100 hover:border-[#6C2BD9]/40 p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs hover:shadow-xs transition-all group"
               >
                 <div>
                   {/* Top: Discount Tag + Heart Icon */}
@@ -363,8 +363,16 @@ export const PopularProductsSection: React.FC<PopularProductsSectionProps> = ({
                     {item.name}
                   </div>
 
+                  {/* Shop Name Tag Badge (Requested by user) */}
+                  {item.shop && (
+                    <div className="mt-1 flex items-center gap-1 text-[8.5px] sm:text-[9.5px] font-bold text-[#6C2BD9] bg-[#F5F3FF] px-1.5 py-0.5 rounded-md w-fit max-w-full truncate border border-[#EDE9FE]">
+                      <span className="text-[9px]">🏪</span>
+                      <span className="truncate">{item.shop}</span>
+                    </div>
+                  )}
+
                   {/* Price Row */}
-                  <div className="flex items-baseline gap-1 mt-0.5 mb-2 px-0.5">
+                  <div className="flex items-baseline gap-1 mt-1 mb-2 px-0.5">
                     <span className="text-xs sm:text-[13px] font-black text-[#0F172A]">
                       ₹{item.price}
                     </span>
@@ -376,7 +384,7 @@ export const PopularProductsSection: React.FC<PopularProductsSectionProps> = ({
                   </div>
                 </div>
 
-                {/* Add Button */}
+                {/* Add Button (Brand Theme, slightly bigger) */}
                 <div>
                   {qty === 0 ? (
                     <button
@@ -393,12 +401,12 @@ export const PopularProductsSection: React.FC<PopularProductsSectionProps> = ({
                           e
                         )
                       }
-                      className="w-full py-1.5 px-2 rounded-lg bg-[#F5F3FF] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white font-bold text-[10.5px] border border-[#DDD6FE] hover:border-transparent transition-all flex items-center justify-center gap-1 cursor-pointer active:scale-95"
+                      className="w-full py-1.5 sm:py-2 px-2.5 rounded-xl bg-[#F5F3FF] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white font-extrabold text-xs border border-[#DDD6FE] hover:border-transparent transition-all flex items-center justify-center gap-1 cursor-pointer active:scale-95 shadow-2xs"
                     >
                       <span>+ Add</span>
                     </button>
                   ) : (
-                    <div className="flex items-center justify-between bg-[#6C2BD9] text-white rounded-lg py-0.5 px-1.5">
+                    <div className="flex items-center justify-between bg-[#6C2BD9] text-white rounded-xl py-1 px-2 shadow-2xs">
                       <button
                         type="button"
                         onClick={() => onRemove(item.name)}
@@ -406,7 +414,7 @@ export const PopularProductsSection: React.FC<PopularProductsSectionProps> = ({
                       >
                         −
                       </button>
-                      <span className="font-extrabold text-[10px]">{qty}</span>
+                      <span className="font-extrabold text-[11px]">{qty}</span>
                       <button
                         type="button"
                         onClick={(e) =>

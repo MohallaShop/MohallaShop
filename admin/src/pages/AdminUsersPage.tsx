@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { adminApi } from "../lib/adminApi";
 import { StatusBadge } from "../components/StatusBadge";
 import { ROLE_LABELS } from "../lib/permissions";
@@ -13,6 +14,7 @@ export interface AdminUsersPageProps {
 export const AdminUsersPage: React.FC<AdminUsersPageProps> = ({ initialAction }) => {
   const { toast } = useToast();
   const [users, setUsers] = useState<AdminUser[]>([]);
+  const [rolesList, setRolesList] = useState<{ slug: string; name: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(initialAction === "create");
 
@@ -21,14 +23,20 @@ export const AdminUsersPage: React.FC<AdminUsersPageProps> = ({ initialAction })
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
-  const [role, setRole] = useState<AdminRoleSlug>("OPERATIONS_ADMIN");
+  const [role, setRole] = useState<string>("OPERATIONS_ADMIN");
 
   const fetchUsers = async () => {
     setLoading(true);
     try {
-      const res = await adminApi.getAdminUsers();
-      if (res && res.users) {
-        setUsers(res.users);
+      const [uRes, rRes] = await Promise.all([
+        adminApi.getAdminUsers(),
+        adminApi.getRoles(),
+      ]);
+      if (uRes && uRes.users) {
+        setUsers(uRes.users);
+      }
+      if (rRes && rRes.roles) {
+        setRolesList(rRes.roles.map((r: any) => ({ slug: r.slug, name: r.name })));
       }
     } catch (err: any) {
       toast.error(err.message || "Failed to load admin users");
@@ -190,100 +198,130 @@ export const AdminUsersPage: React.FC<AdminUsersPageProps> = ({ initialAction })
         )}
       </div>
 
-      {/* Internal Provisioning Modal */}
-      {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="w-full max-w-md bg-white rounded-lg border border-slate-200 shadow-2xl overflow-hidden">
-            <div className="p-4 border-b border-slate-100 flex items-center justify-between">
-              <div>
-                <h3 className="font-bold text-slate-900 text-sm">Provision New Administrator</h3>
-                <p className="text-xs text-slate-500">Internal authorization credential setup.</p>
-              </div>
-              <button onClick={() => setShowCreateModal(false)} className="text-slate-400 hover:text-slate-600">
-                ✕
-              </button>
-            </div>
-            <form onSubmit={handleCreate} className="p-4 space-y-3 text-xs">
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Full Name *</label>
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                  placeholder="e.g. Rahul Sharma"
-                  className="w-full p-2 bg-slate-50 border border-slate-200 rounded text-slate-900"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-2">
+      {/* Internal Provisioning Modal (Portal centered in middle of viewport) */}
+      {showCreateModal &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150"
+            role="dialog"
+            aria-modal="true"
+          >
+            <div
+              className="w-full max-w-md bg-white dark:bg-[#131B2E] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150 text-slate-900 dark:text-white"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-[#131B2E]">
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Username *</label>
-                  <input
-                    type="text"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    required
-                    placeholder="e.g. rahul_admin"
-                    className="w-full p-2 bg-slate-50 border border-slate-200 rounded font-mono text-slate-900"
-                  />
+                  <h3 className="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base">
+                    Provision New Administrator
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    Internal authorization and credential setup.
+                  </p>
                 </div>
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Assigned Role *</label>
-                  <select
-                    value={role}
-                    onChange={(e: any) => setRole(e.target.value)}
-                    className="w-full p-2 bg-slate-50 border border-slate-200 rounded font-semibold text-slate-800"
-                  >
-                    {Object.entries(ROLE_LABELS).map(([k, v]) => (
-                      <option key={k} value={k}>{v}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Work Email *</label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  placeholder="rahul@mohallashop.in"
-                  className="w-full p-2 bg-slate-50 border border-slate-200 rounded text-slate-900"
-                />
-              </div>
-
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Temporary Password *</label>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  placeholder="••••••••••••"
-                  className="w-full p-2 bg-slate-50 border border-slate-200 rounded text-slate-900"
-                />
-              </div>
-
-              <div className="pt-2 flex justify-end gap-2 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="px-3 py-1.5 bg-slate-100 text-slate-600 rounded font-medium"
+                  className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-white transition-colors cursor-pointer text-sm"
+                  aria-label="Close modal"
                 >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-1.5 bg-emerald-600 text-white rounded font-bold shadow-xs hover:bg-emerald-700"
-                >
-                  Create Admin Account
+                  ✕
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+
+              <form onSubmit={handleCreate} className="p-4 sm:p-5 space-y-3.5 text-xs">
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Full Name *</label>
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                    placeholder="e.g. Rahul Sharma"
+                    className="w-full h-9 px-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-1 focus:ring-purple-600"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Username *</label>
+                    <input
+                      type="text"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      required
+                      placeholder="e.g. rahul_admin"
+                      className="w-full h-9 px-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-purple-600"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Assigned Role *</label>
+                    <select
+                      value={role}
+                      onChange={(e: any) => setRole(e.target.value)}
+                      className="w-full h-9 px-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-purple-600 cursor-pointer"
+                    >
+                      {rolesList.length > 0 ? (
+                        rolesList.map((r) => (
+                          <option key={r.slug} value={r.slug}>
+                            {r.name}
+                          </option>
+                        ))
+                      ) : (
+                        Object.entries(ROLE_LABELS).map(([k, v]) => (
+                          <option key={k} value={k}>
+                            {v}
+                          </option>
+                        ))
+                      )}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Work Email *</label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    placeholder="rahul@mohallashop.in"
+                    className="w-full h-9 px-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-1 focus:ring-purple-600"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Temporary Password *</label>
+                  <input
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    placeholder="••••••••••••"
+                    className="w-full h-9 px-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-purple-600"
+                  />
+                </div>
+
+                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowCreateModal(false)}
+                    className="px-3.5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg font-semibold transition-colors cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-4.5 py-2 bg-[#6C2BD9] hover:bg-[#5B21B6] text-white rounded-lg font-bold shadow-xs transition-colors cursor-pointer"
+                  >
+                    Create Admin Account
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 };

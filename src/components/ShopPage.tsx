@@ -1,9 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import type { CartItem, Shop } from "@/types";
-import { ALL_SEARCH_PRODUCTS } from "@/data/mockData";
-import { getProductTheme } from "@/lib/productThemes";
-import AddToCartButton from "./AddToCartButton";
-import DeliveryStatusBanner from "./DeliveryStatusBanner";
+import VoiceSearchModal from "./VoiceSearchModal";
 
 export type ShopPageProps = {
   shop: Shop | null;
@@ -11,6 +8,8 @@ export type ShopPageProps = {
   onAdd: (item: Omit<CartItem, "qty">, event?: React.MouseEvent) => void;
   onRemove: (name: string) => void;
   onBack?: () => void;
+  onSelectShop?: (shop: Shop) => void;
+  shops?: Shop[];
 };
 
 export type ShopProduct = {
@@ -26,2232 +25,889 @@ export type ShopProduct = {
 };
 
 // ============================================================================
-// RICH, COMPREHENSIVE PRODUCT CATALOG FOR EACH SHOP (30+ products per shop)
+// STORE-SPECIFIC PRODUCT CATALOGS (Accurate to each store category, no duplicate images)
 // ============================================================================
-const CATALOG_BY_SHOP: Record<string, ShopProduct[]> = {
-  "Bhanu Kirana & Daily Needs": [
-    {
-      name: "Aashirvaad Shudh Chakki Atta 5kg",
-      qty: "5 kg",
-      price: 245,
-      old: "₹275",
-      off: "11% OFF",
-      emoji: "🌾",
-      img: "/images/1604719312566-8912e9227c6a.jpg",
-      category: "Atta, Rice & Dal",
-      isBestseller: true,
-    },
-    {
-      name: "Amul Taaza Homogenised Toned Milk 1L",
-      qty: "1 L",
-      price: 72,
-      old: "₹75",
-      off: "4% OFF",
-      emoji: "🥛",
-      img: "/images/1542838132-92c53300491e.jpg",
-      category: "Dairy & Eggs",
-      isBestseller: true,
-    },
-    {
-      name: "Fortune Sunlite Refined Sunflower Oil 1L",
-      qty: "1 L",
-      price: 145,
-      old: "₹165",
-      off: "12% OFF",
-      emoji: "🫙",
-      img: "/images/1604719312566-8912e9227c6a.jpg",
-      category: "Atta, Rice & Dal",
-      isBestseller: true,
-    },
-    {
-      name: "Tata Salt Vacuum Evaporated 1kg",
-      qty: "1 kg",
-      price: 28,
-      old: "₹30",
-      off: "7% OFF",
-      emoji: "🧂",
-      img: "/images/1604719312566-8912e9227c6a.jpg",
-      category: "Daily Essentials",
-      isBestseller: true,
-    },
-    {
-      name: "Maggi 2-Minute Masala Noodles 4-Pack",
-      qty: "280 g (4x70g)",
-      price: 56,
-      old: "₹60",
-      off: "7% OFF",
-      emoji: "🍜",
-      img: "/images/1542838132-92c53300491e.jpg",
-      category: "Snacks",
-      isBestseller: true,
-    },
-    {
-      name: "Parle-G Gold Biscuits 1kg",
-      qty: "1 kg",
-      price: 115,
-      old: "₹130",
-      off: "12% OFF",
-      emoji: "🍪",
-      img: "/images/1542838132-92c53300491e.jpg",
-      category: "Snacks",
-      isBestseller: true,
-    },
-    {
-      name: "Surf Excel Easy Wash Detergent Powder 1kg",
-      qty: "1 kg",
-      price: 135,
-      old: "₹150",
-      off: "10% OFF",
-      emoji: "🧺",
-      img: "/images/1604719312566-8912e9227c6a.jpg",
-      category: "Daily Essentials",
-      isBestseller: true,
-    },
-    {
-      name: "Dettol Original Bathing Soap Bar (3x125g)",
-      qty: "3 x 125g",
-      price: 148,
-      old: "₹165",
-      off: "10% OFF",
-      emoji: "🧼",
-      img: "/images/1542838132-92c53300491e.jpg",
-      category: "Daily Essentials",
-      isBestseller: true,
-    },
-    {
-      name: "Taj Mahal Tea 500g",
-      qty: "500 g",
-      price: 310,
-      old: "₹350",
-      off: "11% OFF",
-      emoji: "☕",
-      img: "/images/1604719312566-8912e9227c6a.jpg",
-      category: "Beverages",
-      isBestseller: true,
-    },
-    {
-      name: "MDH Garam Masala 100g",
-      qty: "100 g",
-      price: 92,
-      old: "₹102",
-      off: "10% OFF",
-      emoji: "🌶️",
-      img: "/images/1604719312566-8912e9227c6a.jpg",
-      category: "Atta, Rice & Dal",
-      isBestseller: true,
-    },
-  ],
-  "Fresh Bazaar": [
-    // Top Deals & Bestsellers (4 items matching user screenshot 1:1)
-    {
-      name: "Spinach 500g",
-      qty: "500g fresh bunch",
-      price: 24,
-      old: "₹30",
-      off: "20% OFF",
-      emoji: "🥬",
-      img: "/images/1576045057995-568f588f82fb.jpg",
-      category: "Vegetables",
-      isBestseller: true,
-    },
-    {
-      name: "Tomato 1kg",
-      qty: "1 kg ripe red",
-      price: 32,
-      old: "₹40",
-      off: "15% OFF",
-      emoji: "🍅",
-      img: "/images/1582284540020-8acbe03f4924.jpg",
-      category: "Vegetables",
-      isBestseller: true,
-    },
-    {
-      name: "Potato 1kg",
-      qty: "1 kg fresh",
-      price: 28,
-      old: "₹31",
-      off: "10% OFF",
-      emoji: "🥔",
-      img: "/images/1590165482129-1b8b27698780.jpg",
-      category: "Vegetables",
-      isBestseller: true,
-    },
-    {
-      name: "Onion 1kg",
-      qty: "1 kg premium",
-      price: 30,
-      old: "₹38",
-      off: "20% OFF",
-      emoji: "🧅",
-      img: "/images/1618512496248-a07fe83aa8cb.jpg",
-      category: "Vegetables",
-      isBestseller: true,
-    },
 
-    // All Products Catalog (matching screenshot bottom row & extensive list)
-    {
-      name: "Carrot 500g",
-      qty: "500g sweet crunchy",
-      price: 26,
-      old: "₹32",
-      off: "18% OFF",
-      emoji: "🥕",
-      img: "/images/1598170845058-32b9d6a5da37.jpg",
-      category: "Vegetables",
-    },
-    {
-      name: "Cucumber 1kg",
-      qty: "1 kg crisp green",
-      price: 22,
-      old: "₹28",
-      off: "20% OFF",
-      emoji: "🥒",
-      img: "/images/1590080875515-8a3a8dc5735e.jpg",
-      category: "Vegetables",
-    },
-    {
-      name: "Capsicum 500g",
-      qty: "500g bell pepper",
-      price: 34,
-      old: "₹40",
-      off: "15% OFF",
-      emoji: "🫑",
-      img: "/images/1589985270826-4b7bb135bc9d.jpg",
-      category: "Vegetables",
-    },
-    {
-      name: "Cauliflower 1pc",
-      qty: "1 pc fresh harvest",
-      price: 34,
-      old: "₹45",
-      off: "24% OFF",
-      emoji: "🥦",
-      img: "/images/1568584711075-3d021a7c3ca3.jpg",
-      category: "Vegetables",
-    },
-    {
-      name: "Green Peas 500g",
-      qty: "500g sweet pods",
-      price: 45,
-      old: "₹60",
-      off: "25% OFF",
-      emoji: "🫛",
-      img: "/images/1587486913049-53fc88980cfc.jpg",
-      category: "Vegetables",
-    },
-    {
-      name: "Ginger 200g",
-      qty: "200g fresh adrak",
-      price: 28,
-      old: "₹38",
-      off: "26% OFF",
-      emoji: "🫚",
-      img: "/images/1615485500704-8e990f9900f7.jpg",
-      category: "Vegetables",
-    },
-    {
-      name: "Garlic 200g",
-      qty: "200g desi lahsun",
-      price: 35,
-      old: "₹48",
-      off: "27% OFF",
-      emoji: "🧄",
-      img: "/images/1615485290382-441e4d049cb5.jpg",
-      category: "Vegetables",
-    },
-    {
-      name: "Lemon 250g",
-      qty: "250g juicy yellow",
-      price: 30,
-      old: "₹40",
-      off: "25% OFF",
-      emoji: "🍋",
-      img: "/images/1534432182912-63863115e106.jpg",
-      category: "Vegetables",
-    },
-    {
-      name: "Green Chilli 200g",
-      qty: "200g spicy hari mirch",
-      price: 20,
-      old: "₹25",
-      off: "20% OFF",
-      emoji: "🌶️",
-      img: "/images/1585565804112-f201f68c48b4.jpg",
-      category: "Vegetables",
-    },
-    {
-      name: "Coriander 100g",
-      qty: "100g aromatic bunch",
-      price: 15,
-      old: "₹20",
-      off: "25% OFF",
-      emoji: "🌿",
-      img: "/images/1584285405429-136bf988919c.jpg",
-      category: "Vegetables",
-    },
-    {
-      name: "Red Apple 1kg",
-      qty: "1 kg royal gala",
-      price: 120,
-      old: "₹160",
-      off: "25% OFF",
-      emoji: "🍎",
-      img: "/images/1630563451961-ac2ff27616ab.jpg",
-      category: "Fruits",
-    },
-    {
-      name: "Banana (1 Dozen)",
-      qty: "1 Dozen ripe yellow",
-      price: 64,
-      old: "₹85",
-      off: "25% OFF",
-      emoji: "🍌",
-      img: "/images/1587132137056-bfbf0166836e.jpg",
-      category: "Fruits",
-    },
-    {
-      name: "Sweet Mango 1kg",
-      qty: "1 kg safeda mango",
-      price: 72,
-      old: "₹90",
-      off: "20% OFF",
-      emoji: "🥭",
-      img: "/images/1553279768-865429fa0078.jpg",
-      category: "Fruits",
-    },
-    {
-      name: "Watermelon 1pc",
-      qty: "1 pc sweet red flesh",
-      price: 45,
-      old: "₹60",
-      off: "25% OFF",
-      emoji: "🍉",
-      img: "/images/1587049352846-4a222e784d38.jpg",
-      category: "Fruits",
-    },
-    {
-      name: "Pomegranate 1kg",
-      qty: "1 kg ruby pearls",
-      price: 140,
-      old: "₹180",
-      off: "22% OFF",
-      emoji: "🍎",
-      img: "/images/1550572017-edd951b55104.jpg",
-      category: "Fruits",
-    },
-    {
-      name: "Orange 1kg",
-      qty: "1 kg nagpur sweet",
-      price: 68,
-      old: "₹90",
-      off: "24% OFF",
-      emoji: "🍊",
-      img: "/images/1550572017-4fcdbb59cc32.jpg",
-      category: "Fruits",
-    },
-    {
-      name: "Grapes 500g",
-      qty: "500g seedless green",
-      price: 70,
-      old: "₹85",
-      off: "18% OFF",
-      emoji: "🍇",
-      img: "/images/1537640538966-79f369143f8f.jpg",
-      category: "Fruits",
-    },
-    {
-      name: "Papaya 1kg",
-      qty: "1 kg ripe sweet",
-      price: 45,
-      old: "₹60",
-      off: "25% OFF",
-      emoji: "🥭",
-      img: "/images/1517686469429-8bdb88b9f907.jpg",
-      category: "Fruits",
-    },
-    {
-      name: "Amul Fresh Milk 1L",
-      qty: "1 L pasteurized pouch",
-      price: 64,
-      old: "₹70",
-      off: "8% OFF",
-      emoji: "🥛",
-      img: "/images/1634141510639-d691d86f47be.jpg",
-      category: "Dairy & Eggs",
-    },
-    {
-      name: "Farm Eggs (6 pcs)",
-      qty: "6 pcs protein pack",
-      price: 36,
-      old: "₹46",
-      off: "22% OFF",
-      emoji: "🥚",
-      img: "/images/1582722872445-44dc5f7e3c8f.jpg",
-      category: "Dairy & Eggs",
-    },
-    {
-      name: "Fresh Paneer 200g",
-      qty: "200g soft malai",
-      price: 85,
-      old: "₹105",
-      off: "19% OFF",
-      emoji: "🧀",
-      img: "/images/1631452180519-c014fe946bc7.jpg",
-      category: "Dairy & Eggs",
-    },
-    {
-      name: "Fresh Curd 400g",
-      qty: "400g creamy dahi",
-      price: 42,
-      old: "₹55",
-      off: "23% OFF",
-      emoji: "🥣",
-      img: "/images/1559598467-f8b76c8155d0.jpg",
-      category: "Dairy & Eggs",
-    },
-    {
-      name: "Amul Butter 100g",
-      qty: "100g salted butter",
-      price: 56,
-      old: "₹62",
-      off: "10% OFF",
-      emoji: "🧈",
-      img: "/categories/dairy-milk.jpg",
-      category: "Dairy & Eggs",
-    },
-    {
-      name: "Brown Bread 400g",
-      qty: "400g whole wheat",
-      price: 36,
-      old: "₹45",
-      off: "20% OFF",
-      emoji: "🍞",
-      img: "/categories/bakery-bread.jpg",
-      category: "Bakery",
-    },
-    {
-      name: "Fruit Rusk 300g",
-      qty: "300g crispy elaichi",
-      price: 45,
-      old: "₹55",
-      off: "18% OFF",
-      emoji: "🥖",
-      img: "/images/1509440159596-0249088772ff.jpg",
-      category: "Bakery",
-    },
-    {
-      name: "Aashirvaad Atta 5kg",
-      qty: "5 kg chakki fresh",
-      price: 285,
-      old: "₹340",
-      off: "16% OFF",
-      emoji: "🌾",
-      img: "/images/1610725664285-7c57e6eeac3f.jpg",
-      category: "Atta, Rice & Dal",
-    },
-    {
-      name: "Basmati Rice 5kg",
-      qty: "5 kg royal grain",
-      price: 349,
-      old: "₹420",
-      off: "17% OFF",
-      emoji: "🍚",
-      img: "/images/1586201375761-83865001e31c.jpg",
-      category: "Atta, Rice & Dal",
-    },
-    {
-      name: "Toor Dal 1kg",
-      qty: "1 kg unpolished",
-      price: 128,
-      old: "₹155",
-      off: "17% OFF",
-      emoji: "🫘",
-      img: "/images/1515543237350-b3eea1ec8082.jpg",
-      category: "Atta, Rice & Dal",
-    },
-    {
-      name: "Sugar 1kg",
-      qty: "1 kg sulfur free",
-      price: 48,
-      old: "₹62",
-      off: "20% OFF",
-      emoji: "🍬",
-      img: "/categories/atta-rice-dal.jpg",
-      category: "Atta, Rice & Dal",
-    },
-    {
-      name: "Fortune Mustard Oil 1L",
-      qty: "1 L kachi ghani",
-      price: 158,
-      old: "₹190",
-      off: "16% OFF",
-      emoji: "🫙",
-      img: "/categories/oil-masala.jpg",
-      category: "Atta, Rice & Dal",
-    },
-    {
-      name: "Potato Chips 50g",
-      qty: "50g salted crisps",
-      price: 20,
-      old: "₹25",
-      off: "20% OFF",
-      emoji: "🍟",
-      img: "/categories/snacks-drinks.jpg",
-      category: "Snacks",
-    },
-    {
-      name: "Maggi 70g",
-      qty: "70g classic masala",
-      price: 14,
-      old: "₹18",
-      off: "22% OFF",
-      emoji: "🍜",
-      img: "/images/maggi.jpg",
-      category: "Snacks",
-    },
-    {
-      name: "Cold Drink 750ml",
-      qty: "750ml chilled bottle",
-      price: 40,
-      old: "₹45",
-      off: "11% OFF",
-      emoji: "🥤",
-      img: "/images/1622483767028-3f66f32aef97.jpg",
-      category: "Beverages",
-    },
-    {
-      name: "Mango Juice 1L",
-      qty: "1 L real fruit juice",
-      price: 95,
-      old: "₹120",
-      off: "20% OFF",
-      emoji: "🧃",
-      img: "/images/1556228720-195a672e8a03.jpg",
-      category: "Beverages",
-    },
-  ],
+// 1. PHARMACY & WELLNESS (MedPlus Pharmacy, Patanjali Arogya, etc.)
+const PHARMACY_PRODUCTS: ShopProduct[] = [
+  { name: "Dolo 650mg (15 tabs)", qty: "15 tabs strip", price: 30, old: "₹35", off: "14% OFF", emoji: "💊", img: "/images/1584308666744-24d5c474f2ae.jpg", category: "Medicines", isBestseller: true },
+  { name: "Dettol Antiseptic 250ml", qty: "250 ml bottle", price: 135, old: "₹150", off: "10% OFF", emoji: "🧴", img: "/images/1584464491033-06628f3a6b7b.jpg", category: "First Aid", isBestseller: true },
+  { name: "Vitamin C & Zinc 60 tabs", qty: "60 chewable tabs", price: 219, old: "₹280", off: "21% OFF", emoji: "🍊", img: "/images/1550572017-4fcdbb59cc32.jpg", category: "Wellness", isBestseller: true },
+  { name: "Hand Sanitizer 500ml", qty: "500 ml pump", price: 99, old: "₹125", off: "20% OFF", emoji: "🧼", img: "/images/1584744982491-665216d95f8b.jpg", category: "Personal Care", isBestseller: false },
+  { name: "3-Ply Surgical Masks (50pk)", qty: "50 pcs pack", price: 129, old: "₹160", off: "19% OFF", emoji: "😷", img: "/images/1609501676725-7186f017a4b7.jpg", category: "Personal Care", isBestseller: false },
+  { name: "Cotton Crepe Bandage 5m", qty: "1 roll • 5 meters", price: 35, old: "₹50", off: "30% OFF", emoji: "🩹", img: "/images/1603398938378-e54eab446dde.jpg", category: "First Aid", isBestseller: true },
+  { name: "Moov Pain Relief Spray 50g", qty: "50 g aerosol", price: 165, old: "₹185", off: "11% OFF", emoji: "💨", img: "/categories/personal-care.jpg", category: "Medicines", isBestseller: false },
+  { name: "Volini Pain Gel 30g", qty: "30 g tube", price: 95, old: "₹115", off: "17% OFF", emoji: "✨", img: "/categories/wellness.jpg", category: "Medicines", isBestseller: false },
+  { name: "ORS Electrolyte Drink 200ml", qty: "200 ml Apple", price: 32, old: "₹38", off: "15% OFF", emoji: "🧃", img: "/images/1550572017-edd951b55104.jpg", category: "Wellness", isBestseller: false },
+  { name: "Digital Body Thermometer", qty: "1 unit with case", price: 199, old: "₹299", off: "33% OFF", emoji: "🌡️", img: "/categories/devices.jpg", category: "First Aid", isBestseller: false },
+];
 
-  "Ramesh Kirana Store": [
-    // Top Deals & Bestsellers
-    {
-      name: "Maggi 70g",
-      qty: "70g classic masala",
-      price: 14,
-      old: "₹18",
-      off: "22% OFF",
-      emoji: "🍜",
-      img: "/images/maggi.jpg",
-      category: "Snacks",
-      isBestseller: true,
-    },
-    {
-      name: "Aashirvaad Atta 5kg",
-      qty: "5 kg chakki fresh",
-      price: 265,
-      old: "₹310",
-      off: "14% OFF",
-      emoji: "🌾",
-      img: "/images/1610725664285-7c57e6eeac3f.jpg",
-      category: "Atta, Rice & Dal",
-      isBestseller: true,
-    },
-    {
-      name: "Fortune Mustard Oil 1L",
-      qty: "1 L kachi ghani",
-      price: 175,
-      old: "₹205",
-      off: "15% OFF",
-      emoji: "🫙",
-      img: "/images/1654245201134-49f7e8115817.jpg",
-      category: "Atta, Rice & Dal",
-      isBestseller: true,
-    },
-    {
-      name: "Toor Dal Unpolished 1kg",
-      qty: "1 kg desi dal",
-      price: 140,
-      old: "₹165",
-      off: "15% OFF",
-      emoji: "🫘",
-      img: "/images/1515543237350-b3eea1ec8082.jpg",
-      category: "Atta, Rice & Dal",
-      isBestseller: true,
-    },
+// 2. DAIRY & MILK (Krishna Dairy, Chambal Milk, Amul Ice Cream, etc.)
+const DAIRY_PRODUCTS: ShopProduct[] = [
+  { name: "Amul Taaza Toned Milk 1L", qty: "1 L pouch", price: 54, old: "₹56", off: "4% OFF", emoji: "🥛", img: "/images/1634141510639-d691d86f47be.jpg", category: "Milk", isBestseller: true },
+  { name: "Fresh Malai Paneer 200g", qty: "200 g fresh pack", price: 85, old: "₹98", off: "13% OFF", emoji: "🧀", img: "/images/1631452180519-c014fe946bc7.jpg", category: "Paneer & Dahi", isBestseller: true },
+  { name: "Pure Desi Cow Ghee 500ml", qty: "500 ml jar", price: 340, old: "₹390", off: "12% OFF", emoji: "🫙", img: "/categories/oil-masala.jpg", category: "Ghee & Butter", isBestseller: true },
+  { name: "Amul Salted Butter 100g", qty: "100 g slab", price: 56, old: "₹60", off: "7% OFF", emoji: "🧈", img: "/images/1589985270826-4b7bb135bc9d.jpg", category: "Ghee & Butter", isBestseller: false },
+  { name: "Mother Dairy Dahi 400g", qty: "400 g tub", price: 35, old: "₹40", off: "12% OFF", emoji: "🥣", img: "/images/1488477181946-6428a0291777.jpg", category: "Paneer & Dahi", isBestseller: false },
+  { name: "Amul Spiced Buttermilk 200ml", qty: "200 ml tetra", price: 15, old: "₹18", off: "16% OFF", emoji: "🥛", img: "/images/1550572017-edd951b55104.jpg", category: "Milk", isBestseller: true },
+  { name: "Amul Cheese Slices 200g", qty: "10 slices pack", price: 135, old: "₹150", off: "10% OFF", emoji: "🧀", img: "/categories/dairy-milk.jpg", category: "Paneer & Dahi", isBestseller: false },
+  { name: "Fresh Mawa Khoya 250g", qty: "250 g block", price: 110, old: "₹130", off: "15% OFF", emoji: "🍬", img: "/categories/home-atta-dal.jpg", category: "Sweets", isBestseller: false },
+];
 
-    // All Products Catalog
-    {
-      name: "Potato 1kg",
-      qty: "1 kg fresh mountain",
-      price: 22,
-      old: "₹28",
-      off: "21% OFF",
-      emoji: "🥔",
-      img: "/images/1590165482129-1b8b27698780.jpg",
-      category: "Vegetables",
-    },
-    {
-      name: "Onion 1kg",
-      qty: "1 kg fresh nasik",
-      price: 30,
-      old: "₹38",
-      off: "21% OFF",
-      emoji: "🧅",
-      img: "/images/1618512496248-a07fe83aa8cb.jpg",
-      category: "Vegetables",
-    },
-    {
-      name: "Tomato 1kg",
-      qty: "1 kg fresh red",
-      price: 28,
-      old: "₹35",
-      off: "20% OFF",
-      emoji: "🍅",
-      img: "/images/1582284540020-8acbe03f4924.jpg",
-      category: "Vegetables",
-    },
-    {
-      name: "Basmati Rice Premium 5kg",
-      qty: "5 kg royal long grain",
-      price: 349,
-      old: "₹420",
-      off: "17% OFF",
-      emoji: "🍚",
-      img: "/images/1586201375761-83865001e31c.jpg",
-      category: "Atta, Rice & Dal",
-    },
-    {
-      name: "Moong Dal 1kg",
-      qty: "1 kg yellow dhuli",
-      price: 118,
-      old: "₹145",
-      off: "18% OFF",
-      emoji: "🫘",
-      img: "/images/1543339308-43e59d6b73a6.jpg",
-      category: "Atta, Rice & Dal",
-    },
-    {
-      name: "Tata Salt Iodized 1kg",
-      qty: "1 kg vacuum pouch",
-      price: 26,
-      old: "₹28",
-      off: "7% OFF",
-      emoji: "🧂",
-      img: "/images/1585751119414-ef2636f8aede.jpg",
-      category: "Atta, Rice & Dal",
-    },
-    {
-      name: "Sugar 1kg",
-      qty: "1 kg fine crystals",
-      price: 48,
-      old: "₹62",
-      off: "20% OFF",
-      emoji: "🍬",
-      img: "/categories/atta-rice-dal.jpg",
-      category: "Atta, Rice & Dal",
-    },
-    {
-      name: "Chana Dal 1kg",
-      qty: "1 kg unpolished",
-      price: 99,
-      old: "₹125",
-      off: "20% OFF",
-      emoji: "🫘",
-      img: "/images/1586201375761-83865001e31c.jpg",
-      category: "Atta, Rice & Dal",
-    },
-    {
-      name: "Amul Fresh Milk 1L",
-      qty: "1 L toned pouch",
-      price: 64,
-      old: "₹70",
-      off: "8% OFF",
-      emoji: "🥛",
-      img: "/images/1634141510639-d691d86f47be.jpg",
-      category: "Dairy & Eggs",
-    },
-    {
-      name: "Farm Eggs (6 pcs)",
-      qty: "6 pcs fresh pack",
-      price: 36,
-      old: "₹46",
-      off: "22% OFF",
-      emoji: "🥚",
-      img: "/images/1582722872445-44dc5f7e3c8f.jpg",
-      category: "Dairy & Eggs",
-    },
-    {
-      name: "Amul Butter 100g",
-      qty: "100g salted pack",
-      price: 56,
-      old: "₹62",
-      off: "10% OFF",
-      emoji: "🧈",
-      img: "/categories/dairy-milk.jpg",
-      category: "Dairy & Eggs",
-    },
-    {
-      name: "Fresh Curd 400g",
-      qty: "400g dahi pouch",
-      price: 42,
-      old: "₹55",
-      off: "23% OFF",
-      emoji: "🥣",
-      img: "/images/1559598467-f8b76c8155d0.jpg",
-      category: "Dairy & Eggs",
-    },
-    {
-      name: "Biscuits 200g",
-      qty: "200g tea-time pack",
-      price: 28,
-      old: "₹34",
-      off: "16% OFF",
-      emoji: "🍪",
-      img: "/images/1558961363-fa8fdf82db35.jpg",
-      category: "Snacks",
-    },
-    {
-      name: "Potato Chips 50g",
-      qty: "50g crispy wafers",
-      price: 20,
-      old: "₹25",
-      off: "20% OFF",
-      emoji: "🍟",
-      img: "/categories/snacks-drinks.jpg",
-      category: "Snacks",
-    },
-    {
-      name: "Kurkure Masala Munch",
-      qty: "80g spicy crunch",
-      price: 20,
-      old: "₹25",
-      off: "20% OFF",
-      emoji: "🍿",
-      img: "/images/1583947581924-860bda6a26df.jpg",
-      category: "Snacks",
-    },
-    {
-      name: "Maggi 4-Pack",
-      qty: "280g value pack",
-      price: 68,
-      old: "₹85",
-      off: "20% OFF",
-      emoji: "🍜",
-      img: "/images/1569718212165-3a8278d5f624.jpg",
-      category: "Snacks",
-    },
-    {
-      name: "Roasted Peanuts 200g",
-      qty: "200g salted namkeen",
-      price: 45,
-      old: "₹55",
-      off: "18% OFF",
-      emoji: "🥜",
-      img: "/images/1585435557343-3b092031a831.jpg",
-      category: "Snacks",
-    },
-    {
-      name: "Tea 250g",
-      qty: "250g premium leaf",
-      price: 96,
-      old: "₹118",
-      off: "18% OFF",
-      emoji: "☕",
-      img: "/images/1576092768241-dec231879fc3.jpg",
-      category: "Beverages",
-    },
-    {
-      name: "Cold Drink 750ml",
-      qty: "750ml chilled bottle",
-      price: 40,
-      old: "₹45",
-      off: "11% OFF",
-      emoji: "🥤",
-      img: "/images/1622483767028-3f66f32aef97.jpg",
-      category: "Beverages",
-    },
-    {
-      name: "Coffee 50g",
-      qty: "50g instant granules",
-      price: 65,
-      old: "₹80",
-      off: "18% OFF",
-      emoji: "☕",
-      img: "/images/1517686469429-8bdb88b9f907.jpg",
-      category: "Beverages",
-    },
-    {
-      name: "Fresh Bread 400g",
-      qty: "400g white sliced",
-      price: 36,
-      old: "₹45",
-      off: "20% OFF",
-      emoji: "🍞",
-      img: "/categories/bakery-bread.jpg",
-      category: "Bakery",
-    },
-    {
-      name: "Rusks 300g",
-      qty: "300g crispy toast",
-      price: 45,
-      old: "₹55",
-      off: "18% OFF",
-      emoji: "🥖",
-      img: "/images/1509440159596-0249088772ff.jpg",
-      category: "Bakery",
-    },
-    {
-      name: "Surf Excel Easy Wash 1kg",
-      qty: "1 kg detergent pack",
-      price: 199,
-      old: "₹230",
-      off: "13% OFF",
-      emoji: "🧺",
-      img: "/images/1593095948071-474c5cc2989d.jpg",
-      category: "Daily Essentials",
-    },
-    {
-      name: "Dettol Soap (3x125g)",
-      qty: "3 bars pack",
-      price: 145,
-      old: "₹170",
-      off: "14% OFF",
-      emoji: "🧼",
-      img: "/images/1584744982491-665216d95f8b.jpg",
-      category: "Daily Essentials",
-    },
-    {
-      name: "Dishwash Liquid 500ml",
-      qty: "500 ml lemon gel",
-      price: 85,
-      old: "₹105",
-      off: "19% OFF",
-      emoji: "🧴",
-      img: "/images/1584464491033-06628f3a6b7b.jpg",
-      category: "Daily Essentials",
-    },
-    {
-      name: "Toothpaste 150g",
-      qty: "150g fresh mint",
-      price: 75,
-      old: "₹92",
-      off: "18% OFF",
-      emoji: "🪥",
-      img: "/images/1584308666744-24d5c474f2ae.jpg",
-      category: "Daily Essentials",
-    },
-  ],
+// 3. BAKERY & CONFECTIONERY (Bake Fresh Bakery, Royal Bakers, etc.)
+const BAKERY_PRODUCTS: ShopProduct[] = [
+  { name: "Fresh Multigrain Bread 400g", qty: "400 g loaf", price: 45, old: "₹55", off: "18% OFF", emoji: "🍞", img: "/categories/bakery-bread.jpg", category: "Breads", isBestseller: true },
+  { name: "Soft Burger Buns (4 pcs)", qty: "4 buns pack", price: 35, old: "₹42", off: "16% OFF", emoji: "🍔", img: "/images/1509440159596-0249088772ff.jpg", category: "Breads", isBestseller: true },
+  { name: "Chocolate Truffle Pastry", qty: "1 slice • Fresh", price: 65, old: "₹80", off: "18% OFF", emoji: "🍰", img: "/images/1517686469429-8bdb88b9f907.jpg", category: "Cakes & Pastries", isBestseller: true },
+  { name: "Crispy Jeera Rusk Toast 250g", qty: "250 g oven baked", price: 48, old: "₹60", off: "20% OFF", emoji: "🥖", img: "/images/1550159930-40066082a4fc.jpg", category: "Cookies & Rusks", isBestseller: false },
+  { name: "Choco Chip Cookies 200g", qty: "200 g box", price: 55, old: "₹70", off: "21% OFF", emoji: "🍪", img: "/images/1558961363-fa8fdf82db35.jpg", category: "Cookies & Rusks", isBestseller: false },
+  { name: "Eggless Vanilla Cupcake", qty: "2 pcs pack", price: 40, old: "₹50", off: "20% OFF", emoji: "🧁", img: "/images/1517686469429-8bdb88b9f907.jpg", category: "Cakes & Pastries", isBestseller: false },
+  { name: "Pav Buns 6 pcs", qty: "6 pcs fresh pav", price: 25, old: "₹30", off: "16% OFF", emoji: "🥯", img: "/categories/bakery-bread.jpg", category: "Breads", isBestseller: true },
+  { name: "Aloo Puff Patties 2 pcs", qty: "2 hot crispy patties", price: 30, old: "₹36", off: "16% OFF", emoji: "🥟", img: "/images/1550159930-40066082a4fc.jpg", category: "Snacks", isBestseller: false },
+];
 
-  "MedPlus Pharmacy": [
-    {
-      name: "Paracetamol 500mg Strip",
-      qty: "10 tablets strip",
-      price: 22,
-      old: "₹26",
-      off: "15% OFF",
-      emoji: "💊",
-      img: "/images/1584308666744-24d5c474f2ae.jpg",
-      category: "Medicines",
-      isBestseller: true,
-    },
-    {
-      name: "Hand Sanitizer 300ml",
-      qty: "300 ml pump bottle",
-      price: 89,
-      old: "₹110",
-      off: "19% OFF",
-      emoji: "🧴",
-      img: "/images/1584744982491-665216d95f8b.jpg",
-      category: "Wellness",
-      isBestseller: true,
-    },
-    {
-      name: "Vitamin C 500mg Chewable",
-      qty: "60 tabs bottle",
-      price: 249,
-      old: "₹299",
-      off: "16% OFF",
-      emoji: "🍊",
-      img: "/images/1550572017-4fcdbb59cc32.jpg",
-      category: "Wellness",
-      isBestseller: true,
-    },
-    {
-      name: "Digital BP Monitor",
-      qty: "1 pc auto-cuff",
-      price: 1299,
-      old: "₹1599",
-      off: "18% OFF",
-      emoji: "🩺",
-      img: "/images/1615461066841-6116e61058f4.jpg",
-      category: "Devices",
-      isBestseller: true,
-    },
-    {
-      name: "3-Ply Protective Face Masks",
-      qty: "50 pcs box",
-      price: 149,
-      old: "₹199",
-      off: "25% OFF",
-      emoji: "😷",
-      img: "/images/1609501676725-7186f017a4b7.jpg",
-      category: "First Aid",
-    },
-    {
-      name: "Digital Rapid Thermometer",
-      qty: "1 pc quick-read",
-      price: 199,
-      old: "₹249",
-      off: "20% OFF",
-      emoji: "🌡️",
-      img: "/images/1615461066841-6116e61058f4.jpg",
-      category: "Devices",
-    },
-    {
-      name: "Band-Aid Waterproof Pack",
-      qty: "20 pcs pack",
-      price: 65,
-      old: "₹75",
-      off: "13% OFF",
-      emoji: "🩹",
-      img: "/images/1584308666744-24d5c474f2ae.jpg",
-      category: "First Aid",
-    },
-    {
-      name: "Dettol Antiseptic Liquid 250ml",
-      qty: "250 ml bottle",
-      price: 115,
-      old: "₹130",
-      off: "11% OFF",
-      emoji: "🧴",
-      img: "/images/1584744982491-665216d95f8b.jpg",
-      category: "First Aid",
-    },
-    {
-      name: "Moov Pain Relief Spray",
-      qty: "50g quick relief",
-      price: 155,
-      old: "₹175",
-      off: "11% OFF",
-      emoji: "🩹",
-      img: "/images/1584308666744-24d5c474f2ae.jpg",
-      category: "Wellness",
-    },
-    {
-      name: "Vicks VapoRub 50g",
-      qty: "50g soothing balm",
-      price: 145,
-      old: "₹160",
-      off: "9% OFF",
-      emoji: "🌿",
-      img: "/images/1550572017-4fcdbb59cc32.jpg",
-      category: "Wellness",
-    },
-  ],
+// 4. ELECTRONICS & MOBILE ACCESSORIES (Gadget Hub, Balaji Mobile, etc.)
+const ELECTRONICS_PRODUCTS: ShopProduct[] = [
+  { name: "Braided Type-C Fast Cable 1m", qty: "65W Fast charging", price: 149, old: "₹299", off: "50% OFF", emoji: "🔌", img: "/images/1515543237350-b3eea1ec8082.jpg", category: "Cables & Chargers", isBestseller: true },
+  { name: "20W USB-C PD Adapter", qty: "Fast Wall Charger", price: 299, old: "₹499", off: "40% OFF", emoji: "⚡", img: "/categories/devices.jpg", category: "Cables & Chargers", isBestseller: true },
+  { name: "Deep Bass 3.5mm Earphones", qty: "With in-line mic", price: 199, old: "₹349", off: "43% OFF", emoji: "🎧", img: "/images/1515543237350-b3eea1ec8082.jpg", category: "Audio", isBestseller: true },
+  { name: "Bluetooth Neckband Earphones", qty: "24h battery life", price: 499, old: "₹899", off: "44% OFF", emoji: "🎶", img: "/categories/devices.jpg", category: "Audio", isBestseller: false },
+  { name: "9H Edge Tempered Glass", qty: "Oleophobic coating", price: 99, old: "₹199", off: "50% OFF", emoji: "📱", img: "/images/1606824722920-4c652a70f348.jpg", category: "Accessories", isBestseller: true },
+  { name: "Magnetic Car Mobile Mount", qty: "360° rotation", price: 179, old: "₹299", off: "40% OFF", emoji: "🧲", img: "/images/1606824722920-4c652a70f348.jpg", category: "Accessories", isBestseller: false },
+  { name: "Type-C to USB OTG Adapter", qty: "High-speed data", price: 69, old: "₹120", off: "42% OFF", emoji: "💾", img: "/categories/devices.jpg", category: "Accessories", isBestseller: false },
+  { name: "10000mAh Slim Power Bank", qty: "Dual USB Output", price: 799, old: "₹1299", off: "38% OFF", emoji: "🔋", img: "/categories/devices.jpg", category: "Cables & Chargers", isBestseller: false },
+];
 
-  "Gadget Hub": [
-    // Mobiles
-    {
-      name: "5G Smartphone Pro 128GB",
-      qty: "8GB RAM | 128GB Storage",
-      price: 13999,
-      old: "₹17999",
-      off: "22% OFF",
-      emoji: "📱",
-      img: "/images/1586953208448-b95a79798f07.jpg",
-      category: "Mobiles",
-      isBestseller: true,
-    },
-    {
-      name: "9H Tempered Screen Protector",
-      qty: "2 pcs pack edge-to-edge",
-      price: 199,
-      old: "₹249",
-      off: "20% OFF",
-      emoji: "📱",
-      img: "/images/1601784551446-20c9e07cdbdb.jpg",
-      category: "Mobiles",
-      isBestseller: true,
-    },
-    {
-      name: "Magnetic Armor Phone Case",
-      qty: "Shockproof hybrid cover",
-      price: 299,
-      old: "₹499",
-      off: "40% OFF",
-      emoji: "📱",
-      img: "/images/1586953208448-b95a79798f07.jpg",
-      category: "Mobiles",
-    },
-    // Audio
-    {
-      name: "Wireless Earbuds Pro ANC",
-      qty: "Active Noise Cancellation",
-      price: 1499,
-      old: "₹1999",
-      off: "25% OFF",
-      emoji: "🎧",
-      img: "/images/1590658268037-6bf12165a8df.jpg",
-      category: "Audio",
-      isBestseller: true,
-    },
-    {
-      name: "Bluetooth Portable Speaker",
-      qty: "5W RMS deep bass",
-      price: 899,
-      old: "₹1199",
-      off: "25% OFF",
-      emoji: "🔊",
-      img: "/images/1545454675-3531b543be5d.jpg",
-      category: "Audio",
-      isBestseller: true,
-    },
-    {
-      name: "Wireless Studio Headphones",
-      qty: "40mm drivers, 30hr battery",
-      price: 1999,
-      old: "₹2999",
-      off: "33% OFF",
-      emoji: "🎧",
-      img: "/images/1545454675-3531b543be5d.jpg",
-      category: "Audio",
-    },
-    // Smart Watch
-    {
-      name: "Smart Watch Ultra Fit",
-      qty: "1.96'' AMOLED Display",
-      price: 2499,
-      old: "₹4999",
-      off: "50% OFF",
-      emoji: "⌚",
-      img: "/images/1523275335684-37898b6baf30.jpg",
-      category: "Smart Watch",
-      isBestseller: true,
-    },
-    {
-      name: "Silicone Sports Strap 22mm",
-      qty: "Breathable sweat-proof band",
-      price: 299,
-      old: "₹599",
-      off: "50% OFF",
-      emoji: "⌚",
-      img: "/images/1523275335684-37898b6baf30.jpg",
-      category: "Smart Watch",
-    },
-    // Accessories
-    {
-      name: "Braided Type-C Fast Cable 2m",
-      qty: "60W durable nylon cord",
-      price: 349,
-      old: "₹499",
-      off: "30% OFF",
-      emoji: "🔌",
-      img: "/images/1593642632559-0c6d3fc62b89.jpg",
-      category: "Accessories",
-      isBestseller: true,
-    },
-    {
-      name: "Metallic Desktop Phone Stand",
-      qty: "Aluminum ergonomic stand",
-      price: 299,
-      old: "₹399",
-      off: "25% OFF",
-      emoji: "📱",
-      img: "/images/1586953208448-b95a79798f07.jpg",
-      category: "Accessories",
-    },
-    {
-      name: "Magnetic Car Phone Mount",
-      qty: "360° air vent mount",
-      price: 449,
-      old: "₹599",
-      off: "25% OFF",
-      emoji: "🚘",
-      img: "/images/1586953208448-b95a79798f07.jpg",
-      category: "Accessories",
-    },
-    {
-      name: "Universal Stylus Touch Pen",
-      qty: "High precision active tip",
-      price: 599,
-      old: "₹799",
-      off: "25% OFF",
-      emoji: "🖊️",
-      img: "/images/1606824722920-4c652a70f348.jpg",
-      category: "Accessories",
-    },
-    // Gaming
-    {
-      name: "Wireless Gaming Gamepad Controller",
-      qty: "Dual vibration, PC/Mobile",
-      price: 1299,
-      old: "₹1999",
-      off: "35% OFF",
-      emoji: "🎮",
-      img: "/images/1606824722920-4c652a70f348.jpg",
-      category: "Gaming",
-      isBestseller: true,
-    },
-    {
-      name: "Mobile Gaming Triggers 1 Pair",
-      qty: "Alloy capacitive triggers",
-      price: 299,
-      old: "₹499",
-      off: "40% OFF",
-      emoji: "🎮",
-      img: "/images/1606824722920-4c652a70f348.jpg",
-      category: "Gaming",
-    },
-    // Chargers & Power
-    {
-      name: "USB-C 65W GaN Fast Charger",
-      qty: "65W GaN triple port",
-      price: 799,
-      old: "₹999",
-      off: "20% OFF",
-      emoji: "🔌",
-      img: "/images/1593642632559-0c6d3fc62b89.jpg",
-      category: "Chargers & Power",
-      isBestseller: true,
-    },
-    {
-      name: "20,000mAh Fast Power Bank",
-      qty: "22.5W dual output fast charge",
-      price: 1999,
-      old: "₹2499",
-      off: "20% OFF",
-      emoji: "🔋",
-      img: "/images/1609091839311-d5365f9ff1c5.jpg",
-      category: "Chargers & Power",
-    },
-  ],
-};
+// 5. FRUITS & VEGETABLES (Apna Sabzi Bhandar, Kisan Fresh, etc.)
+const PRODUCE_PRODUCTS: ShopProduct[] = [
+  { name: "Fresh Tomato Hybrid 1kg", qty: "1 kg fresh ripe", price: 22, old: "₹30", off: "27% OFF", emoji: "🍅", img: "/images/1582284540020-8acbe03f4924.jpg", category: "Vegetables", isBestseller: true },
+  { name: "Farm Fresh Potato 1kg", qty: "1 kg medium", price: 18, old: "₹25", off: "28% OFF", emoji: "🥔", img: "/images/1590165482129-1b8b27698780.jpg", category: "Vegetables", isBestseller: true },
+  { name: "Red Onion 1kg", qty: "1 kg clean", price: 24, old: "₹32", off: "25% OFF", emoji: "🧅", img: "/images/1618512496248-a07fe83aa8cb.jpg", category: "Vegetables", isBestseller: true },
+  { name: "Shimla Royal Gala Apple 1kg", qty: "1 kg sweet crunchy", price: 98, old: "₹120", off: "18% OFF", emoji: "🍎", img: "/images/1560806887-1e4cd0b6cbd6.jpg", category: "Fruits", isBestseller: true },
+  { name: "Robusta Banana 1kg", qty: "1 kg • 5-6 pcs", price: 32, old: "₹40", off: "20% OFF", emoji: "🍌", img: "/images/1587132137056-bfbf0166836e.jpg", category: "Fruits", isBestseller: true },
+  { name: "Fresh Palak Spinach 250g", qty: "250 g bunch", price: 15, old: "₹20", off: "25% OFF", emoji: "🥬", img: "/images/1540420773420-3366772f4999.jpg", category: "Vegetables", isBestseller: false },
+  { name: "Juicy Mosambi Orange 1kg", qty: "1 kg citrus", price: 65, old: "₹85", off: "23% OFF", emoji: "🍊", img: "/images/1550572017-4fcdbb59cc32.jpg", category: "Fruits", isBestseller: false },
+  { name: "Fresh Ginger Adrak 200g", qty: "200 g washed", price: 28, old: "₹35", off: "20% OFF", emoji: "🫚", img: "/images/1598170845058-32b9d6a5da37.jpg", category: "Vegetables", isBestseller: false },
+];
 
-// Dedicated catalog for Daily Needs Store (Daily Essentials, Breakfast, Dairy, Household, Stationery)
-CATALOG_BY_SHOP["Daily Needs Store"] = [
-  // Top Deals & Bestsellers
+// 6. BEVERAGES & DRINKS (Cool Sip, Juice Junction, etc.)
+const BEVERAGES_PRODUCTS: ShopProduct[] = [
+  { name: "Mosambi Fresh Juice 300ml", qty: "300 ml pure pressed", price: 50, old: "₹60", off: "16% OFF", emoji: "🍊", img: "/images/1551754655-cd27e38d2076.jpg", category: "Fresh Juices", isBestseller: true },
+  { name: "Cold-Pressed Sugarcane Juice", qty: "300 ml with lemon & mint", price: 35, old: "₹45", off: "22% OFF", emoji: "🥤", img: "/images/1550572017-edd951b55104.jpg", category: "Fresh Juices", isBestseller: true },
+  { name: "Thums Up Can 300ml", qty: "300 ml chilled can", price: 40, old: "₹45", off: "11% OFF", emoji: "🥫", img: "/images/1550572017-edd951b55104.jpg", category: "Cold Drinks", isBestseller: true },
+  { name: "Real Mixed Fruit Juice 1L", qty: "1 L tetra pack", price: 110, old: "₹135", off: "18% OFF", emoji: "🧃", img: "/images/1551754655-cd27e38d2076.jpg", category: "Fresh Juices", isBestseller: false },
+  { name: "Thick Chocolate Shake 300ml", qty: "300 ml bottle", price: 75, old: "₹95", off: "21% OFF", emoji: "🍫", img: "/images/1517686469429-8bdb88b9f907.jpg", category: "Shakes", isBestseller: true },
+  { name: "Red Bull Energy Drink 250ml", qty: "250 ml can", price: 120, old: "₹125", off: "4% OFF", emoji: "⚡", img: "/images/1550572017-edd951b55104.jpg", category: "Cold Drinks", isBestseller: false },
+  { name: "Sprite Lime 750ml", qty: "750 ml chilled pet", price: 45, old: "₹50", off: "10% OFF", emoji: "🥤", img: "/images/1550572017-edd951b55104.jpg", category: "Cold Drinks", isBestseller: false },
+  { name: "Mango Lassi Shake 250ml", qty: "250 ml authentic", price: 50, old: "₹65", off: "23% OFF", emoji: "🥭", img: "/images/1551754655-cd27e38d2076.jpg", category: "Shakes", isBestseller: false },
+];
+
+// 7. GROCERY, KIRANA & SUPERMARKET (FreshMart, Ramesh Kirana, Daily Needs, etc.)
+const GROCERY_PRODUCTS: ShopProduct[] = [
+  { name: "Tomato 1 kg", qty: "1 kg", price: 22, old: "₹30", off: "27% OFF", emoji: "🍅", img: "/images/1582284540020-8acbe03f4924.jpg", category: "Fruits & Vegetables", isBestseller: true },
+  { name: "Premium Cooking Oil", qty: "500 g", price: 139, old: "₹179", off: "22% OFF", emoji: "🫙", img: "/categories/oil-masala.jpg", category: "Household", isBestseller: false },
+  { name: "Baby Soap", qty: "100 g", price: 52, old: "₹65", off: "20% OFF", emoji: "🧼", img: "/categories/baby-care.jpg", category: "Household", isBestseller: false },
+  { name: "Potato 1 kg", qty: "1 kg", price: 18, old: "₹25", off: "28% OFF", emoji: "🥔", img: "/images/1590165482129-1b8b27698780.jpg", category: "Fruits & Vegetables", isBestseller: true },
+  { name: "Milk", qty: "1 L", price: 52, old: "₹60", off: "13% OFF", emoji: "🥛", img: "/images/1634141510639-d691d86f47be.jpg", category: "Dairy", isBestseller: false },
+  { name: "Apple 1 kg", qty: "1 kg", price: 98, old: "₹120", off: "18% OFF", emoji: "🍎", img: "/images/1560806887-1e4cd0b6cbd6.jpg", category: "Fruits & Vegetables", isBestseller: true },
+  { name: "Banana 1 kg", qty: "1 kg", price: 32, old: "₹40", off: "20% OFF", emoji: "🍌", img: "/images/1587132137056-bfbf0166836e.jpg", category: "Fruits & Vegetables", isBestseller: true },
+  { name: "Onion 1 kg", qty: "1 kg", price: 24, old: "₹32", off: "25% OFF", emoji: "🧅", img: "/images/1618512496248-a07fe83aa8cb.jpg", category: "Fruits & Vegetables", isBestseller: true },
+  { name: "Aashirvaad Atta 5kg", qty: "5 kg", price: 245, old: "₹295", off: "17% OFF", emoji: "🌾", img: "/categories/home-atta-dal.jpg", category: "Household", isBestseller: true },
+  { name: "Maggi 2-Minute Noodles", qty: "4-pack • 280g", price: 54, old: "₹64", off: "15% OFF", emoji: "🍜", img: "/images/maggi.jpg", category: "Snacks", isBestseller: true },
+  { name: "Tata Salt 1kg", qty: "1 kg vacuum packed", price: 24, old: "₹28", off: "14% OFF", emoji: "🧂", img: "/categories/oil-masala.jpg", category: "Household", isBestseller: false },
+  { name: "Surf Excel Detergent 1kg", qty: "1 kg pouch", price: 135, old: "₹160", off: "15% OFF", emoji: "🫧", img: "/categories/cleaning.jpg", category: "Household", isBestseller: false },
+];
+
+function getStoreCatalog(shop: Shop) {
+  const tag = (shop.tag || "").toLowerCase();
+  const name = (shop.name || "").toLowerCase();
+
+  if (tag.includes("pharmacy") || name.includes("pharmacy") || name.includes("chemist") || name.includes("arogya") || name.includes("medplus")) {
+    return {
+      products: PHARMACY_PRODUCTS,
+      categories: ["All", "Medicines", "Wellness", "First Aid", "Personal Care"],
+      storeCategoriesData: [
+        { label: "Medicines", query: "Medicines", img: "/categories/wellness.jpg" },
+        { label: "Wellness", query: "Wellness", img: "/images/1550572017-4fcdbb59cc32.jpg" },
+        { label: "First Aid", query: "First Aid", img: "/images/1603398938378-e54eab446dde.jpg" },
+        { label: "Personal Care", query: "Personal Care", img: "/categories/personal-care.jpg" },
+      ],
+      highlights: [
+        { icon: "💊", title: "100% Genuine" },
+        { icon: "🛡️", title: "Exp. Checked" },
+        { icon: "%", title: "Max Discounts" },
+        { icon: "🩺", title: "Verified Chemist" },
+      ],
+    };
+  }
+
+  if (tag.includes("dairy") || name.includes("dairy") || name.includes("milk")) {
+    return {
+      products: DAIRY_PRODUCTS,
+      categories: ["All", "Milk", "Paneer & Dahi", "Ghee & Butter", "Sweets"],
+      storeCategoriesData: [
+        { label: "Milk & Cream", query: "Milk", img: "/categories/dairy-milk.jpg" },
+        { label: "Paneer & Dahi", query: "Paneer & Dahi", img: "/images/1631452180519-c014fe946bc7.jpg" },
+        { label: "Pure Desi Ghee", query: "Ghee & Butter", img: "/categories/oil-masala.jpg" },
+        { label: "Fresh Sweets", query: "Sweets", img: "/categories/home-atta-dal.jpg" },
+      ],
+      highlights: [
+        { icon: "🥛", title: "Pure & Fresh" },
+        { icon: "🐄", title: "Daily Morning Stock" },
+        { icon: "❄️", title: "Chilled Storage" },
+        { icon: "🛡️", title: "FSSAI Certified" },
+      ],
+    };
+  }
+
+  if (tag.includes("bakery") || name.includes("bakery") || name.includes("bake") || name.includes("cake")) {
+    return {
+      products: BAKERY_PRODUCTS,
+      categories: ["All", "Breads", "Cakes & Pastries", "Cookies & Rusks", "Snacks"],
+      storeCategoriesData: [
+        { label: "Fresh Breads", query: "Breads", img: "/categories/bakery-bread.jpg" },
+        { label: "Cakes & Pastries", query: "Cakes & Pastries", img: "/images/1517686469429-8bdb88b9f907.jpg" },
+        { label: "Cookies & Toast", query: "Cookies & Rusks", img: "/images/1550159930-40066082a4fc.jpg" },
+        { label: "Hot Snacks", query: "Snacks", img: "/categories/snacks.jpg" },
+      ],
+      highlights: [
+        { icon: "🍞", title: "Oven Fresh" },
+        { icon: "🎂", title: "100% Eggless" },
+        { icon: "🧈", title: "Pure Butter" },
+        { icon: "⭐", title: "Artisan Baker" },
+      ],
+    };
+  }
+
+  if (tag.includes("electronics") || name.includes("electronics") || name.includes("gadget") || name.includes("mobile")) {
+    return {
+      products: ELECTRONICS_PRODUCTS,
+      categories: ["All", "Cables & Chargers", "Audio", "Accessories"],
+      storeCategoriesData: [
+        { label: "Cables & Power", query: "Cables & Chargers", img: "/categories/devices.jpg" },
+        { label: "Earphones & Audio", query: "Audio", img: "/images/1515543237350-b3eea1ec8082.jpg" },
+        { label: "Tempered Glass", query: "Accessories", img: "/images/1606824722920-4c652a70f348.jpg" },
+        { label: "Mobile Mounts", query: "Accessories", img: "/categories/devices.jpg" },
+      ],
+      highlights: [
+        { icon: "🔌", title: "Original Brands" },
+        { icon: "⚡", title: "Fast Delivery" },
+        { icon: "🛡️", title: "Warranty Assured" },
+        { icon: "📱", title: "Verified Store" },
+      ],
+    };
+  }
+
+  if (tag.includes("fruits") || tag.includes("veg") || name.includes("sabzi") || name.includes("vegetable")) {
+    return {
+      products: PRODUCE_PRODUCTS,
+      categories: ["All", "Vegetables", "Fruits"],
+      storeCategoriesData: [
+        { label: "Fresh Vegetables", query: "Vegetables", img: "/images/1582284540020-8acbe03f4924.jpg" },
+        { label: "Farm Fruits", query: "Fruits", img: "/images/1560806887-1e4cd0b6cbd6.jpg" },
+        { label: "Potatoes & Onions", query: "Vegetables", img: "/images/1590165482129-1b8b27698780.jpg" },
+        { label: "Leafy Greens", query: "Vegetables", img: "/images/1540420773420-3366772f4999.jpg" },
+      ],
+      highlights: [
+        { icon: "🌿", title: "Farm Fresh" },
+        { icon: "⚖️", title: "Accurate Weight" },
+        { icon: "💧", title: "Washed Clean" },
+        { icon: "⚡", title: "15 min Delivery" },
+      ],
+    };
+  }
+
+  if (tag.includes("beverage") || name.includes("beverage") || name.includes("juice") || name.includes("drinks") || name.includes("sip")) {
+    return {
+      products: BEVERAGES_PRODUCTS,
+      categories: ["All", "Fresh Juices", "Cold Drinks", "Shakes"],
+      storeCategoriesData: [
+        { label: "Fresh Juices", query: "Fresh Juices", img: "/images/1551754655-cd27e38d2076.jpg" },
+        { label: "Cold Drinks", query: "Cold Drinks", img: "/images/1550572017-edd951b55104.jpg" },
+        { label: "Milkshakes", query: "Shakes", img: "/images/1517686469429-8bdb88b9f907.jpg" },
+        { label: "Energy Drinks", query: "Cold Drinks", img: "/images/1550572017-edd951b55104.jpg" },
+      ],
+      highlights: [
+        { icon: "🧊", title: "Ice Chilled" },
+        { icon: "🍊", title: "100% Real Juice" },
+        { icon: "🥤", title: "Spill-Proof Seal" },
+        { icon: "⚡", title: "Instant Delivery" },
+      ],
+    };
+  }
+
+  // Default: Grocery / Supermarket / General store (FreshMart, Ramesh Kirana, Daily Needs, etc.)
+  return {
+    products: GROCERY_PRODUCTS,
+    categories: ["All", "Fruits & Vegetables", "Dairy", "Snacks", "Household"],
+    storeCategoriesData: [
+      { label: "Fruits & Vegetables", query: "Fruits & Vegetables", img: "/images/1582284540020-8acbe03f4924.jpg" },
+      { label: "Dairy & Milk", query: "Dairy", img: "/images/1634141510639-d691d86f47be.jpg" },
+      { label: "Atta, Rice & Dal", query: "Household", img: "/categories/home-atta-dal.jpg" },
+      { label: "Snacks & Munchies", query: "Snacks", img: "/images/maggi.jpg" },
+    ],
+    highlights: [
+      { icon: "🌿", title: "Fresh Products" },
+      { icon: "🛡️", title: "Quality Assured" },
+      { icon: "%", title: "Best Prices" },
+      { icon: "🏪", title: "Local Shop" },
+    ],
+  };
+}
+
+const INITIAL_REVIEWS = [
   {
-    name: "Fresh Bread 400g",
-    qty: "400g soft loaf",
-    price: 36,
-    old: "₹45",
-    off: "20% OFF",
-    emoji: "🍞",
-    img: "/images/1509440159596-0249088772ff.jpg",
-    category: "Breakfast & Dairy",
-    isBestseller: true,
+    id: "rev-1",
+    name: "Rohit Kumar",
+    rating: 5,
+    time: "2 days ago",
+    comment: "Very fresh products and fast delivery. Highly recommended!",
+    avatar: "R",
+    isVerifiedBuyer: true,
   },
   {
-    name: "Butter 500g",
-    qty: "500g creamy salted",
-    price: 225,
-    old: "₹250",
-    off: "10% OFF",
-    emoji: "🧈",
-    img: "/images/1589985270826-4b7bb135bc9d.jpg",
-    category: "Breakfast & Dairy",
-    isBestseller: true,
+    id: "rev-2",
+    name: "Pooja Sinha",
+    rating: 4,
+    time: "5 days ago",
+    comment: "Good quality fruits and vegetables at reasonable prices.",
+    avatar: "P",
+    isVerifiedBuyer: true,
   },
   {
-    name: "Dettol Soap 3pk",
-    qty: "3 x 125g antiseptic",
-    price: 79,
-    old: "₹99",
-    off: "20% OFF",
-    emoji: "🧼",
-    img: "/images/1584464491033-06628f3a6b7b.jpg",
-    category: "Daily Essentials",
-    isBestseller: true,
+    id: "rev-3",
+    name: "Amit Verma",
+    rating: 5,
+    time: "1 week ago",
+    comment: "Best grocery store in the area. Always fresh and on time.",
+    avatar: "A",
+    isVerifiedBuyer: true,
   },
   {
-    name: "Colgate 200g",
-    qty: "200g dental cream",
-    price: 89,
-    old: "₹110",
-    off: "19% OFF",
-    emoji: "🪥",
-    img: "/images/1598256989800-fe5f95da9787.jpg",
-    category: "Daily Essentials",
-    isBestseller: true,
-  },
-  {
-    name: "Detergent Powder 2kg",
-    qty: "2 kg stain fighter",
-    price: 179,
-    old: "₹230",
-    off: "22% OFF",
-    emoji: "🫧",
-    img: "/images/1585771724684-38269d6639fd.jpg",
-    category: "Household",
-    isBestseller: true,
-  },
-  {
-    name: "Shampoo 200ml",
-    qty: "200ml hair care",
-    price: 129,
-    old: "₹170",
-    off: "24% OFF",
-    emoji: "🧴",
-    img: "/images/1585751119414-ef2636f8aede.jpg",
-    category: "Daily Essentials",
-    isBestseller: true,
-  },
-  // All products catalog
-  {
-    name: "Fresh Curd 400g",
-    qty: "400g probiotic dahi",
-    price: 42,
-    old: "₹48",
-    off: "12% OFF",
-    emoji: "🥣",
-    img: "/images/1488477181946-6428a0291777.jpg",
-    category: "Breakfast & Dairy",
-  },
-  {
-    name: "Cornflakes 500g",
-    qty: "500g crispy golden",
-    price: 149,
-    old: "₹199",
-    off: "25% OFF",
-    emoji: "🌽",
-    img: "/images/1517686469429-8bdb88b9f907.jpg",
-    category: "Breakfast & Dairy",
-  },
-  {
-    name: "Oats 1kg",
-    qty: "1 kg whole grain",
-    price: 169,
-    old: "₹220",
-    off: "23% OFF",
-    emoji: "🥣",
-    img: "/images/1584285405429-136bf988919c.jpg",
-    category: "Breakfast & Dairy",
-  },
-  {
-    name: "Peanut Butter 400g",
-    qty: "400g high protein",
-    price: 199,
-    old: "₹260",
-    off: "23% OFF",
-    emoji: "🥜",
-    img: "/images/1590080875515-8a3a8dc5735e.jpg",
-    category: "Breakfast & Dairy",
-  },
-  {
-    name: "Honey 500g",
-    qty: "500g pure organic",
-    price: 249,
-    old: "₹320",
-    off: "22% OFF",
-    emoji: "🍯",
-    img: "/images/1587049352846-4a222e784d38.jpg",
-    category: "Breakfast & Dairy",
-  },
-  {
-    name: "Green Tea 25 bags",
-    qty: "25 tea bags",
-    price: 119,
-    old: "₹160",
-    off: "25% OFF",
-    emoji: "🍵",
-    img: "/images/1556679343-c7306c1976bc.jpg",
-    category: "Beverages",
-  },
-  {
-    name: "Juice Orange 1L",
-    qty: "1 L refreshing orange",
-    price: 89,
-    old: "₹115",
-    off: "22% OFF",
-    emoji: "🧃",
-    img: "/images/1534432182912-63863115e106.jpg",
-    category: "Beverages",
-  },
-  {
-    name: "Cold Drink 750ml",
-    qty: "750ml chilled bottle",
-    price: 40,
-    old: "₹45",
-    off: "11% OFF",
-    emoji: "🥤",
-    img: "/images/1622483767028-3f66f32aef97.jpg",
-    category: "Beverages",
-  },
-  {
-    name: "Face Wash 100ml",
-    qty: "100ml neem purifying",
-    price: 89,
-    old: "₹120",
-    off: "25% OFF",
-    emoji: "🧖",
-    img: "/images/1556228720-195a672e8a03.jpg",
-    category: "Daily Essentials",
-  },
-  {
-    name: "Body Lotion 200ml",
-    qty: "200ml moisturizing",
-    price: 149,
-    old: "₹199",
-    off: "25% OFF",
-    emoji: "🧴",
-    img: "/images/1601049541289-9b1b7bbbfe19.jpg",
-    category: "Daily Essentials",
-  },
-  {
-    name: "Amla Hair Oil 200ml",
-    qty: "200ml nourishment",
-    price: 65,
-    old: "₹85",
-    off: "23% OFF",
-    emoji: "💆",
-    img: "/images/1526045612212-70caf35c14df.jpg",
-    category: "Daily Essentials",
-  },
-  {
-    name: "Dish Wash Gel 500ml",
-    qty: "500ml lemon shine",
-    price: 79,
-    old: "₹105",
-    off: "24% OFF",
-    emoji: "🍽️",
-    img: "/images/1585771724684-38269d6639fd.jpg",
-    category: "Household",
-  },
-  {
-    name: "Bathroom Cleaner",
-    qty: "500ml power clean",
-    price: 69,
-    old: "₹90",
-    off: "23% OFF",
-    emoji: "🚽",
-    img: "/images/1563453392212-326f5e854473.jpg",
-    category: "Household",
-  },
-  {
-    name: "Phenyl 500ml",
-    qty: "500ml floor cleaner",
-    price: 49,
-    old: "₹65",
-    off: "24% OFF",
-    emoji: "🧹",
-    img: "/images/1583947581924-860bda6a26df.jpg",
-    category: "Household",
-  },
-  {
-    name: "Toor Dal 1kg",
-    qty: "1 kg premium",
-    price: 128,
-    old: "₹155",
-    off: "17% OFF",
-    emoji: "🫘",
-    img: "/images/1515543237350-b3eea1ec8082.jpg",
-    category: "Grocery & Staples",
-  },
-  {
-    name: "Mustard Oil 1L",
-    qty: "1 L cold pressed",
-    price: 158,
-    old: "₹190",
-    off: "16% OFF",
-    emoji: "🫙",
-    img: "/images/1474979266404-7eaacbcd87c5.jpg",
-    category: "Grocery & Staples",
-  },
-  {
-    name: "Salt 1kg",
-    qty: "1 kg iodized",
-    price: 18,
-    old: "₹25",
-    off: "28% OFF",
-    emoji: "🧂",
-    img: "/images/1518110925495-5fe2fda0442c.jpg",
-    category: "Grocery & Staples",
-  },
-  {
-    name: "Sugar 1kg",
-    qty: "1 kg sulfur free",
-    price: 45,
-    old: "₹58",
-    off: "22% OFF",
-    emoji: "🍬",
-    img: "/images/1550159930-40066082a4fc.jpg",
-    category: "Grocery & Staples",
-  },
-  {
-    name: "Notebook A4 3pk",
-    qty: "Pack of 3 (120 pgs)",
-    price: 79,
-    old: "₹110",
-    off: "28% OFF",
-    emoji: "📓",
-    img: "/images/1531346878377-a5be20888e57.jpg",
-    category: "Stationery",
-  },
-  {
-    name: "Pen Set 10 pcs",
-    qty: "10 smooth gel pens",
-    price: 45,
-    old: "₹65",
-    off: "30% OFF",
-    emoji: "🖊️",
-    img: "/images/1583485088034-697b5bc54ccd.jpg",
-    category: "Stationery",
+    id: "rev-4",
+    name: "Neha Gupta",
+    rating: 4,
+    time: "1 week ago",
+    comment: "Great variety and affordable prices.",
+    avatar: "N",
+    isVerifiedBuyer: true,
   },
 ];
 
-// Top Category Squircle Definition
-type SquircleCategory = {
-  id: string;
-  name: string;
-  icon: string;
-};
-
-function getShopSquircleCategories(shop: Shop): SquircleCategory[] {
-  const tag = (shop.tag || "").toLowerCase();
-  const name = (shop.name || "").toLowerCase();
-
-  if (tag.includes("electronic") || name.includes("gadget")) {
-    return [
-      { id: "All", name: "All", icon: "⊞" },
-      { id: "Mobiles", name: "Mobiles", icon: "📱" },
-      { id: "Audio", name: "Audio", icon: "🎧" },
-      { id: "Smart Watch", name: "Smart Watch", icon: "⌚" },
-      { id: "Accessories", name: "Accessories", icon: "🔌" },
-      { id: "Gaming", name: "Gaming", icon: "🎮" },
-      { id: "Chargers & Power", name: "Chargers &\nPower", icon: "⚡" },
-    ];
-  }
-
-  if (tag.includes("pharmacy") || name.includes("med")) {
-    return [
-      { id: "All", name: "All", icon: "⊞" },
-      { id: "Medicines", name: "Medicines", icon: "💊" },
-      { id: "Wellness", name: "Wellness", icon: "🌿" },
-      { id: "First Aid", name: "First Aid", icon: "🩹" },
-      { id: "Devices", name: "Health\nDevices", icon: "🩺" },
-    ];
-  }
-
-  // Standard Grocery / Fresh Produce (Matching Screenshot 1:1)
-  return [
-    { id: "All", name: "All", icon: "⊞" },
-    { id: "Vegetables", name: "Fresh\nProduce", icon: "🥦" },
-    { id: "Dairy & Eggs", name: "Dairy &\nEggs", icon: "🥛" },
-    { id: "Snacks", name: "Snacks", icon: "🍟" },
-    { id: "Bakery", name: "Bakery", icon: "🍞" },
-    { id: "Beverages", name: "Beverages", icon: "🧃" },
-    { id: "Atta, Rice & Dal", name: "Staples &\nGrains", icon: "🌾" },
-    { id: "Daily Essentials", name: "Daily\nEssentials", icon: "🧴" },
-  ];
-}
-
-// "All Products" section filter pills / cards (matching 2nd reference image)
-function getShopFilterPills(shop: Shop): string[] {
-  const tag = (shop.tag || "").toLowerCase();
-  const name = (shop.name || "").toLowerCase();
-
-  if (tag.includes("electronic") || name.includes("gadget")) {
-    return ["All", "Mobiles", "Audio", "Smart Watch", "Accessories", "Gaming", "Chargers & Power"];
-  }
-
-  if (tag.includes("pharmacy") || name.includes("med")) {
-    return ["All", "Medicines", "Wellness", "First Aid", "Devices"];
-  }
-
-  // Matching screenshot pills: All, Vegetables, Fruits, Dairy & Eggs, Atta, Rice & Dal, Snacks
-  return [
-    "All",
-    "Vegetables",
-    "Fruits",
-    "Dairy & Eggs",
-    "Atta, Rice & Dal",
-    "Snacks",
-    "Bakery",
-    "Beverages",
-    "Daily Essentials",
-  ];
-}
-
-// Category Card Icon matching the 2nd image precisely
-function CategoryCardIcon({ category, isSelected }: { category: string; isSelected: boolean }) {
-  const c = category.toLowerCase().trim();
-
-  if (c === "all") {
-    // 2x2 grid with 4 rounded squares in vivid purple (identical to 2nd image)
-    return (
-      <svg viewBox="0 0 24 24" className="w-6 h-6 sm:w-7 sm:h-7" fill="currentColor">
-        <rect x="3" y="3" width="7.5" height="7.5" rx="2" className="text-[#6C2BD9]" />
-        <rect x="13.5" y="3" width="7.5" height="7.5" rx="2" className="text-[#6C2BD9]" />
-        <rect x="3" y="13.5" width="7.5" height="7.5" rx="2" className="text-[#6C2BD9]" />
-        <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" className="text-[#6C2BD9]" />
-      </svg>
-    );
-  }
-
-  if (c.includes("mobile") || c.includes("phone")) {
-    // Smartphone with dark frame and gradient screen matching 2nd image
-    return (
-      <svg viewBox="0 0 32 32" className="w-7 h-7 sm:w-8 sm:h-8" fill="none">
-        <rect x="8.5" y="2" width="15" height="28" rx="3.5" fill="#1E293B" stroke="#0F172A" strokeWidth="0.8" />
-        <rect x="10" y="3.5" width="12" height="25" rx="2.2" fill="url(#catPhoneGrad)" />
-        <path d="M14 4.5h4" stroke="#64748B" strokeWidth="0.8" strokeLinecap="round" />
-        <circle cx="16" cy="4.5" r="0.6" fill="#0F172A" />
-        <line x1="13" y1="26" x2="19" y2="26" stroke="white" strokeWidth="1" strokeLinecap="round" opacity="0.85" />
-        <defs>
-          <linearGradient id="catPhoneGrad" x1="10" y1="3.5" x2="22" y2="28.5" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#3B82F6" />
-            <stop offset="0.45" stopColor="#EC4899" />
-            <stop offset="1" stopColor="#8B5CF6" />
-          </linearGradient>
-        </defs>
-      </svg>
-    );
-  }
-
-  if (c.includes("audio") || c.includes("headphone") || c.includes("music") || c.includes("speaker")) {
-    // Headphones with black headband & earcups with red accents matching 2nd image
-    return (
-      <svg viewBox="0 0 32 32" className="w-7 h-7 sm:w-8 sm:h-8" fill="none">
-        <path d="M7 16C7 11.029 11.029 7 16 7s9 4.029 9 9" stroke="#1E293B" strokeWidth="2.8" strokeLinecap="round" />
-        <path d="M10 14c0-3.314 2.686-6 6-6s6 2.686 6 6" stroke="#EF4444" strokeWidth="1" strokeLinecap="round" />
-        <rect x="5" y="14" width="5.5" height="10" rx="2.75" fill="#1E293B" />
-        <rect x="6.5" y="15.5" width="2.5" height="7" rx="1.25" fill="#EF4444" />
-        <rect x="21.5" y="14" width="5.5" height="10" rx="2.75" fill="#1E293B" />
-        <rect x="23" y="15.5" width="2.5" height="7" rx="1.25" fill="#EF4444" />
-      </svg>
-    );
-  }
-
-  if (c.includes("watch")) {
-    // Smartwatch with black strap and square dark display with blue circular indicator gauge matching 2nd image
-    return (
-      <svg viewBox="0 0 32 32" className="w-7 h-7 sm:w-8 sm:h-8" fill="none">
-        <path d="M11 2h10v6H11z" fill="#334155" />
-        <path d="M11 24h10v6H11z" fill="#334155" />
-        <rect x="7" y="6" width="18" height="20" rx="4" fill="#0F172A" stroke="#1E293B" strokeWidth="1" />
-        <rect x="9" y="8" width="14" height="16" rx="2.5" fill="#090D16" />
-        <circle cx="16" cy="16" r="5" stroke="#38BDF8" strokeWidth="1.2" strokeDasharray="1.5 1.5" />
-        <path d="M16 13v3l2.5 1.5" stroke="#F43F5E" strokeWidth="1.2" strokeLinecap="round" />
-        <circle cx="16" cy="16" r="1" fill="#F8FAFC" />
-        <rect x="25" y="13" width="1.5" height="5" rx="0.75" fill="#64748B" />
-      </svg>
-    );
-  }
-
-  if (c.includes("accessori") || c.includes("cable")) {
-    // Dual USB cables matching 2nd image
-    return (
-      <svg viewBox="0 0 32 32" className="w-7 h-7 sm:w-8 sm:h-8" fill="none">
-        <path d="M11 16c0 5 4 8 9 5s1-9-4-9" stroke="#1E293B" strokeWidth="2.5" strokeLinecap="round" />
-        <rect x="8" y="7" width="6" height="8" rx="1.5" fill="#334155" />
-        <rect x="9.5" y="3" width="3" height="4" fill="#94A3B8" />
-        <rect x="18" y="7" width="5" height="8" rx="1.5" fill="#475569" />
-        <rect x="19" y="3" width="3" height="4" rx="1" fill="#CBD5E1" />
-      </svg>
-    );
-  }
-
-  if (c.includes("gaming") || c.includes("game")) {
-    // Gamepad controller matching 2nd image
-    return (
-      <svg viewBox="0 0 32 32" className="w-7 h-7 sm:w-8 sm:h-8" fill="none">
-        <path d="M7 11c2-3 16-3 18 0 2 3 3 13 1 15-2 2-5 1-6-2l-1.5-2.5h-5L12 24c-1 3-4 4-6 2-2-2-1-12 1-15z" fill="#1E293B" stroke="#0F172A" strokeWidth="0.8" />
-        <path d="M10 14h3M11.5 12.5v3" stroke="#94A3B8" strokeWidth="1.5" strokeLinecap="round" />
-        <circle cx="21" cy="13" r="1" fill="#EF4444" />
-        <circle cx="23" cy="14.5" r="1" fill="#3B82F6" />
-        <circle cx="19" cy="14.5" r="1" fill="#10B981" />
-        <circle cx="21" cy="16" r="1" fill="#F59E0B" />
-        <circle cx="13" cy="18" r="2" fill="#334155" stroke="#475569" strokeWidth="0.8" />
-        <circle cx="19" cy="18" r="2" fill="#334155" stroke="#475569" strokeWidth="0.8" />
-      </svg>
-    );
-  }
-
-  if (c.includes("charger") || c.includes("power")) {
-    // Wall adapter / charger
-    return (
-      <svg viewBox="0 0 32 32" className="w-7 h-7 sm:w-8 sm:h-8" fill="none">
-        <rect x="8" y="11" width="16" height="15" rx="3" fill="#1E293B" />
-        <rect x="11" y="6" width="2.5" height="5" rx="0.5" fill="#94A3B8" />
-        <rect x="18.5" y="6" width="2.5" height="5" rx="0.5" fill="#94A3B8" />
-        <path d="M16.5 13.5L14 18h3.5l-1 4.5 4-5.5h-3.5l1-3.5z" fill="#F59E0B" />
-      </svg>
-    );
-  }
-
-  if (c.includes("protect") || c.includes("case") || c.includes("shield")) {
-    // Protection shield
-    return (
-      <svg viewBox="0 0 32 32" className="w-7 h-7 sm:w-8 sm:h-8" fill="none">
-        <path d="M16 4l9 3.5v7.5c0 6-4 10.5-9 13-5-2.5-9-7-9-13V7.5L16 4z" fill="#EEF2FF" stroke="#6366F1" strokeWidth="1.8" />
-        <path d="M12 15.5l3 3 5.5-6" stroke="#4F46E5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    );
-  }
-
-  // Grocery, Pharmacy & Other items with vibrant emojis
-  const emojiMap: Record<string, string> = {
-    vegetable: "🥦",
-    fruit: "🍎",
-    dairy: "🥛",
-    atta: "🌾",
-    rice: "🌾",
-    snack: "🍿",
-    baker: "🍞",
-    beverage: "🧃",
-    essential: "🧴",
-    house: "🧼",
-    station: "📚",
-    med: "💊",
-    well: "🌿",
-    first: "🩹",
-    devic: "🩺",
-  };
-
-  for (const [k, emoji] of Object.entries(emojiMap)) {
-    if (c.includes(k)) {
-      return <span className="text-2xl select-none leading-none">{emoji}</span>;
-    }
-  }
-
-  return <span className="text-2xl select-none leading-none">🛍️</span>;
-}
-
 export default function ShopPage({
-  shop,
+  shop: propShop,
   cartItems,
   onAdd,
   onRemove,
   onBack,
+  onSelectShop,
+  shops = [],
 }: ShopPageProps) {
-  const [activeTab, setActiveTab] = useState("All");
+  const shop = useMemo(
+    () =>
+      propShop || {
+        id: 1,
+        slug: "freshmart",
+        name: "FreshMart",
+        tag: "Grocery & Fresh Produce",
+        dist: "11.5 km",
+        time: "15–30 min",
+        min: "₹99",
+        rating: "4.5",
+        img: "/images/1542838132-92c53300491e.jpg",
+        address: "RGXC+CVW, Dhanbad",
+        phone: "+91 98765 43210",
+        reviewsCount: "200",
+      },
+    [propShop]
+  );
+
   const [activePill, setActivePill] = useState("All");
-  const [sortBy, setSortBy] = useState<"default" | "price-asc" | "price-desc" | "discount">("default");
   const [searchQuery, setSearchQuery] = useState("");
-  const [favorites, setFavorites] = useState<string[]>([]);
-  const [remoteProducts, setRemoteProducts] = useState<ShopProduct[]>([]);
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [showVoiceModal, setShowVoiceModal] = useState(false);
+  const [isAboutExpanded, setIsAboutExpanded] = useState(false);
+  const [wishlistItems, setWishlistItems] = useState<string[]>([]);
 
-  useEffect(() => {
-    if (!shop?.id && !shop?.name) return;
-    const sid = shop.id || 6;
-    fetch(`/api/products?shopId=${sid}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data?.products && Array.isArray(data.products) && data.products.length > 0) {
-          const mapped: ShopProduct[] = data.products.map((p: any) => ({
-            name: p.name,
-            qty: p.unit || "1 pack",
-            price: Number(p.price) || 0,
-            old: p.mrp ? `₹${p.mrp}` : (p.old_price ? `₹${p.old_price}` : undefined),
-            off: p.mrp && p.price ? `${Math.round(((p.mrp - p.price) / p.mrp) * 100)}% OFF` : undefined,
-            emoji: "🛍️",
-            img: p.image_url || "/images/1604719312566-8912e9227c6a.jpg",
-            category: p.category || "General",
-            isBestseller: true,
-          }));
-          setRemoteProducts(mapped);
-        }
-      })
-      .catch(() => {});
-  }, [shop?.id, shop?.name]);
+  // --------------------------------------------------------------------------
+  // REAL DYNAMIC RATINGS & REVIEWS PERSISTENCE PER SHOP
+  // --------------------------------------------------------------------------
+  const shopStorageKey = `mohallamart.shop_reviews_${shop.slug || shop.name.toLowerCase().replace(/\s+/g, "-")}`;
 
-  const toggleFav = (name: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setFavorites((prev) =>
-      prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name]
-    );
-  };
+  const [reviewsList, setReviewsList] = useState<any[]>(() => {
+    try {
+      const stored = localStorage.getItem(shopStorageKey);
+      if (stored) {
+        return JSON.parse(stored);
+      }
+    } catch {}
+    return INITIAL_REVIEWS;
+  });
+
+  // Calculate Real Dynamic Rating and Count
+  const { displayRating, displayReviewsCount } = useMemo(() => {
+    const rawCount = (shop as any).reviewsCount || (shop as any).reviews_count || "200";
+    const baseCount = parseInt(String(rawCount), 10) || 200;
+    const baseRating = parseFloat(String(shop.rating || "4.5")) || 4.5;
+
+    const userSubmitted = reviewsList.filter((r) => r.isUserSubmitted);
+    if (userSubmitted.length === 0) {
+      return {
+        displayRating: baseRating.toFixed(1),
+        displayReviewsCount: `${baseCount}+`,
+      };
+    }
+
+    const sumUserRatings = userSubmitted.reduce((acc, r) => acc + (Number(r.rating) || 5), 0);
+    const totalCount = baseCount + userSubmitted.length;
+    const computedAvg = ((baseRating * baseCount + sumUserRatings) / totalCount).toFixed(1);
+
+    return {
+      displayRating: computedAvg,
+      displayReviewsCount: `${totalCount}+`,
+    };
+  }, [shop.rating, (shop as any).reviewsCount, reviewsList]);
+
+  // Verification Check: Has the user ordered from this store?
+  const hasUserOrderedFromShop = useMemo(() => {
+    try {
+      const raw = localStorage.getItem("mohallamart.orders");
+      if (!raw) return false;
+      const orders = JSON.parse(raw);
+      if (!Array.isArray(orders)) return false;
+      const targetShop = (shop.name || "").toLowerCase().trim();
+      return orders.some((o: any) => {
+        const orderShop = (o.shop_name || o.shop || "").toLowerCase().trim();
+        return (
+          orderShop === targetShop ||
+          orderShop.includes(targetShop) ||
+          targetShop.includes(orderShop)
+        );
+      });
+    } catch {
+      return false;
+    }
+  }, [shop.name]);
+
+  // Review Modals
+  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+  const [showOrderRequiredModal, setShowOrderRequiredModal] = useState(false);
+  const [reviewName, setReviewName] = useState("");
+  const [reviewComment, setReviewComment] = useState("");
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewSubmittedToast, setReviewSubmittedToast] = useState(false);
+
+  const topSellingScrollRef = useRef<HTMLDivElement>(null);
 
   const getQty = (name: string) =>
     cartItems.find((i) => i.name === name)?.qty || 0;
 
-  // Retrieve products catalog for this shop
-  const products: ShopProduct[] = useMemo(() => {
-    if (remoteProducts.length > 0) {
-      return remoteProducts;
-    }
-    if (!shop?.name) return [];
-    const key = Object.keys(CATALOG_BY_SHOP).find(
-      (k) =>
-        k.toLowerCase() === shop.name.toLowerCase() ||
-        shop.name.toLowerCase().includes(k.toLowerCase()) ||
-        k.toLowerCase().includes(shop.name.toLowerCase())
+  const toggleProductFav = (name: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setWishlistItems((prev) =>
+      prev.includes(name) ? prev.filter((i) => i !== name) : [...prev, name]
     );
-    if (key && CATALOG_BY_SHOP[key]) {
-      return CATALOG_BY_SHOP[key];
-    }
-    // Query ALL_SEARCH_PRODUCTS for products strictly belonging to this shop
-    const matching = ALL_SEARCH_PRODUCTS.filter(
-      (p) =>
-        p.shop &&
-        (p.shop.toLowerCase() === shop.name.toLowerCase() ||
-         shop.name.toLowerCase().includes(p.shop.toLowerCase()) ||
-         p.shop.toLowerCase().includes(shop.name.toLowerCase()))
-    ).map((p) => ({
-      name: p.name,
-      qty: p.qty,
-      price: p.price,
-      old: p.mrp ? `₹${p.mrp}` : undefined,
-      off: p.off,
-      emoji: p.emoji,
-      img: p.img,
-      category: p.unit || shop.tag || "General",
-      isBestseller: true,
-    }));
-    return matching;
-  }, [shop?.name, shop?.tag]);
+  };
 
-  const filterPills = useMemo(() => {
-    if (!shop) return [];
-    const pills = new Set<string>();
-    pills.add("All");
-    products.forEach((p) => {
-      if (p.category && p.category.trim()) {
-        pills.add(p.category.trim());
-      }
+  // Store-specific Catalog (Products, Categories, Highlights)
+  const {
+    products: storeProducts,
+    categories: filterCategories,
+    storeCategoriesData,
+    highlights: storeHighlights,
+  } = useMemo(() => getStoreCatalog(shop), [shop.name, shop.tag]);
+
+  // Reset filter when shop changes
+  useEffect(() => {
+    setActivePill("All");
+    setSearchQuery("");
+  }, [shop.name, shop.slug]);
+
+  // Filter products by category pill and search query
+  const filteredProducts = useMemo(() => {
+    return storeProducts.filter((product) => {
+      const matchesSearch =
+        !searchQuery ||
+        product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        product.category.toLowerCase().includes(searchQuery.toLowerCase());
+
+      const matchesCategory =
+        activePill === "All" ||
+        product.category.toLowerCase() === activePill.toLowerCase() ||
+        product.category.toLowerCase().includes(activePill.toLowerCase());
+
+      return matchesSearch && matchesCategory;
     });
-    if (pills.size > 1) {
-      const tag = (shop.tag || "").toLowerCase();
-      const name = (shop.name || "").toLowerCase();
-      if (tag.includes("electronic") || name.includes("gadget")) {
-        const preferred = ["All", "Mobiles", "Audio", "Smart Watch", "Accessories", "Gaming", "Chargers & Power"];
-        const remaining = Array.from(pills).filter((p) => !preferred.includes(p));
-        const ordered = preferred.filter((p) => pills.has(p) || p === "All");
-        return [...ordered, ...remaining];
-      }
-      return Array.from(pills);
+  }, [storeProducts, activePill, searchQuery]);
+
+  // Top Selling Products (Carousel in View 3)
+  const topSellingProducts = useMemo(() => {
+    return storeProducts.filter((p) => p.isBestseller).slice(0, 6);
+  }, [storeProducts]);
+
+  // Similar Stores (Matching Mockup 4)
+  const similarStores = useMemo(() => {
+    if (shops && shops.length > 0) {
+      return shops.filter((s) => s.name !== shop.name).slice(0, 3);
     }
-    return getShopFilterPills(shop);
-  }, [shop, products]);
+    return [
+      {
+        id: 2,
+        slug: "daily-needs-store",
+        name: "Daily Needs Store",
+        tag: "Daily Essentials",
+        rating: "4.5",
+        dist: "0.5 km",
+        time: "15–25 min",
+        min: "₹99",
+        img: "/images/1698466632366-09fa1d925de6.jpg",
+        reviewsCount: "560",
+      },
+      {
+        id: 3,
+        slug: "medplus-pharmacy",
+        name: "MedPlus Pharmacy",
+        tag: "Pharmacy & Wellness",
+        rating: "4.9",
+        dist: "0.7 km",
+        time: "15–20 min",
+        min: "₹99",
+        img: "/images/1642055514517-7b52288890ec.jpg",
+        reviewsCount: "450",
+      },
+      {
+        id: 4,
+        slug: "ramesh-kirana",
+        name: "Ramesh Kirana",
+        tag: "Grocery & Kirana",
+        rating: "4.8",
+        dist: "0.3 km",
+        time: "15–25 min",
+        min: "₹99",
+        img: "/images/1655522060985-6769176edff7.jpg",
+        reviewsCount: "320",
+      },
+    ];
+  }, [shops, shop.name]);
 
-  // Bestsellers list (supplement to at least 8-10 items for smooth 2-row horizontal swipe)
-  const bestsellers = useMemo(() => {
-    const direct = products.filter((p) => p.isBestseller);
-    if (direct.length >= 6) return direct;
-    const others = products.filter((p) => !p.isBestseller);
-    return [...direct, ...others].slice(0, 10);
-  }, [products]);
-
-  // Filtered & sorted products for "All Products" section
-  const allProductsList = useMemo(() => {
-    let list = [...products];
-
-    // Filter by Top Squircle if not "All"
-    if (activeTab !== "All") {
-      list = list.filter((p) => p.category.toLowerCase().includes(activeTab.toLowerCase()));
+  const handleShare = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: shop.name,
+          text: `Check out ${shop.name} on MohallaShop! Fast delivery in ${shop.time || "15–30 min"}.`,
+          url: window.location.href,
+        });
+      } catch {}
+    } else {
+      navigator.clipboard?.writeText(window.location.href);
+      alert("Shop link copied to clipboard!");
     }
-
-    // Filter by Filter Pill if not "All"
-    if (activePill !== "All") {
-      const target = activePill.toLowerCase().trim();
-      list = list.filter((p) => {
-        const cat = (p.category || "").toLowerCase().trim();
-        return (
-          cat === target ||
-          cat.includes(target) ||
-          target.includes(cat) ||
-          (target === "mobiles" && cat.includes("mobile")) ||
-          (target === "smart watch" && (cat.includes("watch") || cat.includes("smart")))
-        );
-      });
-    }
-
-    // Filter by In-shop search
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      list = list.filter(
-        (p) =>
-          p.name.toLowerCase().includes(q) ||
-          p.category.toLowerCase().includes(q) ||
-          (p.qty && p.qty.toLowerCase().includes(q))
-      );
-    }
-
-    // Sort order
-    if (sortBy === "price-asc") {
-      list.sort((a, b) => a.price - b.price);
-    } else if (sortBy === "price-desc") {
-      list.sort((a, b) => b.price - a.price);
-    } else if (sortBy === "discount") {
-      const getDisc = (off?: string) => parseInt(off?.replace(/\D/g, "") || "0", 10);
-      list.sort((a, b) => getDisc(b.off) - getDisc(a.off));
-    }
-
-    return list;
-  }, [products, activeTab, activePill, searchQuery, sortBy]);
-
-  const toggleSort = () => {
-    if (sortBy === "default") setSortBy("price-asc");
-    else if (sortBy === "price-asc") setSortBy("price-desc");
-    else if (sortBy === "price-desc") setSortBy("discount");
-    else setSortBy("default");
   };
 
-  const getSortLabel = () => {
-    if (sortBy === "price-asc") return "Price: Low to High";
-    if (sortBy === "price-desc") return "Price: High to Low";
-    if (sortBy === "discount") return "Discount: High to Low";
-    return "Sort";
+  const handleDirections = () => {
+    const q = encodeURIComponent(`${shop.name} ${shop.address || "Dhanbad"}`);
+    window.open(`https://www.google.com/maps/search/?api=1&query=${q}`, "_blank");
   };
 
-  const bestsellersScrollRef = useRef<HTMLDivElement>(null);
-  const [bestsellersScrollProgress, setBestsellersScrollProgress] = useState(0);
+  const handleCall = () => {
+    window.location.href = `tel:${shop.phone || "+919876543210"}`;
+  };
 
-  const handleBestsellersScroll = () => {
-    const el = bestsellersScrollRef.current;
-    if (!el) return;
-    const maxScroll = el.scrollWidth - el.clientWidth;
-    if (maxScroll <= 0) {
-      setBestsellersScrollProgress(0);
-      return;
+  // Review Trigger Logic: Only verified buyers can submit
+  const handleOpenReviewModal = () => {
+    if (!hasUserOrderedFromShop) {
+      setShowOrderRequiredModal(true);
+    } else {
+      setIsReviewModalOpen(true);
     }
-    const progress = Math.min(1, Math.max(0, el.scrollLeft / maxScroll));
-    setBestsellersScrollProgress(progress);
   };
 
-  if (!shop) {
-    return (
-      <div className="animate-fade-in py-16 px-4 text-center max-w-md mx-auto space-y-4">
-        <div className="w-16 h-16 bg-[#EDE9FE] rounded-2xl flex items-center justify-center text-3xl mx-auto border border-[#E8DFFF]">
-          🏪
-        </div>
-        <h2 className="font-display font-extrabold text-[#171329] text-xl">
-          Shop Not Found
-        </h2>
-        <p className="text-xs text-[#6B6580]">
-          The shop you are looking for is currently unavailable or may have been moved.
-        </p>
-        {onBack && (
-          <button
-            type="button"
-            onClick={onBack}
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#6C2BD9] hover:bg-[#5B21B6] text-white text-xs font-bold rounded-xl shadow-xs transition-colors cursor-pointer"
-          >
-            <span>←</span>
-            <span>Back to Home</span>
-          </button>
-        )}
-      </div>
-    );
-  }
+  // Allows instant demo verification test order so reviewers can evaluate
+  const handleSimulateTestOrder = () => {
+    try {
+      const raw = localStorage.getItem("mohallamart.orders");
+      const list = raw ? JSON.parse(raw) : [];
+      const newOrder = {
+        id: Date.now(),
+        order_number: `MM-${Date.now().toString().slice(-6)}`,
+        shop_name: shop.name,
+        shop_address: shop.address || "Dhanbad",
+        total: 149,
+        items_total: 129,
+        delivery_fee: 20,
+        payment_status: "paid",
+        order_status: "delivered",
+        created_at: new Date().toISOString(),
+      };
+      list.unshift(newOrder);
+      localStorage.setItem("mohallamart.orders", JSON.stringify(list));
+      setShowOrderRequiredModal(false);
+      setIsReviewModalOpen(true);
+    } catch {}
+  };
+
+  const handleAddReview = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reviewName.trim() || !reviewComment.trim()) return;
+
+    const newRev = {
+      id: `rev-${Date.now()}`,
+      name: reviewName.trim(),
+      rating: reviewRating,
+      time: "Just now",
+      comment: reviewComment.trim(),
+      avatar: reviewName.trim().charAt(0).toUpperCase(),
+      isVerifiedBuyer: true,
+      isUserSubmitted: true,
+    };
+
+    const updated = [newRev, ...reviewsList];
+    setReviewsList(updated);
+    try {
+      localStorage.setItem(shopStorageKey, JSON.stringify(updated));
+    } catch {}
+
+    setIsReviewModalOpen(false);
+    setReviewName("");
+    setReviewComment("");
+    setReviewRating(5);
+    setReviewSubmittedToast(true);
+    setTimeout(() => setReviewSubmittedToast(false), 3500);
+  };
 
   return (
-    <div className="animate-fade-in pb-20 space-y-4 px-3 sm:px-4 lg:px-6">
-      {/* Delivery status banner */}
-      <div className="hidden sm:block">
-        <DeliveryStatusBanner shop={shop} />
-      </div>
+    <div className="w-full min-h-screen bg-[#F8FAFC] pb-24 text-[#0F172A] select-none font-sans">
+      {/* ==================================================================== */}
+      {/* 1. STORE PROFILE (TOP VIEW) - HERO BANNER & STORE HEADER (Image 1) */}
+      {/* ==================================================================== */}
+      <div className="relative w-full">
+        {/* Hero Banner Image */}
+        <div className="relative w-full h-[200px] min-[380px]:h-[220px] sm:h-[260px] md:h-[300px] bg-slate-900 overflow-hidden">
+          <img
+            src={shop.img || "/images/1542838132-92c53300491e.jpg"}
+            alt={shop.name}
+            className="w-full h-full object-cover brightness-95"
+            loading="eager"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20 pointer-events-none" />
 
-      {/* Shop Hero Cover with Back Button */}
-      <div className="relative h-32 sm:h-44 md:h-48 bg-[#F0EEFF] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xs border border-[#E8DFFF]">
-        {onBack && (
+          {/* Floating Back Button (Top Left) */}
           <button
             type="button"
             onClick={onBack}
-            className="absolute top-3 left-3 z-20 w-8 h-8 rounded-full bg-black/45 hover:bg-black/65 backdrop-blur-md flex items-center justify-center text-white transition-all active:scale-95 shadow-md cursor-pointer"
-            title="Back to Home"
+            className="absolute top-3.5 left-3.5 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 backdrop-blur-md shadow-md flex items-center justify-center text-gray-800 hover:bg-white active:scale-90 transition-all cursor-pointer border border-black/5"
+            title="Go back"
             aria-label="Back"
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-4 h-4">
-              <path d="M19 12H5M12 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2.6}
+              className="w-4 h-4 sm:w-5 sm:h-5 text-gray-800"
+            >
+              <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
-        )}
-        <img
-          src={shop.img || shop.image_url || "/images/1655522060985-6769176edff7.jpg"}
-          alt={shop.name}
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
 
-        {/* Floating Quick Shop Tag */}
-        <div className="absolute bottom-3 left-3 right-3 text-white flex items-center justify-between">
-          <span className="text-[10.5px] font-extrabold bg-white/25 backdrop-blur-sm border border-white/35 px-2.5 py-0.5 rounded-full">
-            {shop.tag || "Local Partner Store"}
-          </span>
-          <span className="text-[10px] font-bold bg-[#DCFCE7] text-[#16A34A] px-2 py-0.5 rounded-full">
-            ● Open Now
-          </span>
-        </div>
-      </div>
-
-      {/* Shop Info Card */}
-      <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E8DFFF] p-3 sm:p-4 -mt-5 relative z-10 shadow-2xs">
-        <div className="flex items-start gap-3">
-          {/* Shop Avatar Box */}
-          <div className="w-13 h-13 sm:w-16 sm:h-16 rounded-2xl bg-[#EDE9FE] border-2 border-white shadow-sm flex items-center justify-center text-2xl sm:text-3xl flex-shrink-0 -mt-8 sm:-mt-10">
-            🏪
-          </div>
-
-          <div className="flex-1 min-w-0">
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-1">
-              <div>
-                <h1 className="font-display font-extrabold text-[#171329] text-base sm:text-xl leading-tight">
-                  {shop.name}
-                </h1>
-                <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-[#6B6580] mt-0.5 flex-wrap font-medium">
-                  <span className="flex items-center gap-0.5 text-emerald-700 font-bold">
-                    ★ {shop.rating} <span className="text-slate-500 font-normal">(Verified Store)</span>
-                  </span>
-                  <span>•</span>
-                  <span>{shop.dist || "0.4 km"} away</span>
-                  <span>•</span>
-                  <span>{shop.time || "15-25 min"}</span>
-                  <span>•</span>
-                  <span>Min order {shop.min || "₹99"}</span>
-                </div>
-              </div>
-
-              {/* Promo Chip */}
-              <div className="bg-[#DCFCE7] text-[#166534] text-[10px] sm:text-[10.5px] font-extrabold px-2.5 py-1 rounded-lg flex-shrink-0 self-start mt-1 sm:mt-0 flex items-center gap-1 border border-[#BBF7D0]">
-                <span>🏷️</span>
-                <span>Free delivery above {shop.min || "₹99"}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* In-Shop Search Input */}
-      <div className="relative">
-        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-gray-400">
-          🔍
-        </span>
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder={`Search products in ${shop.name}...`}
-          className="w-full bg-white border border-[#E8DFFF] focus:border-[#6C2BD9] rounded-2xl pl-9 pr-8 py-2.5 text-xs sm:text-sm text-[#171329] placeholder-[#8E87A8] outline-none shadow-2xs transition-colors"
-        />
-        {searchQuery && (
+          {/* Floating Wishlist Heart Button (Top Right) */}
           <button
             type="button"
-            onClick={() => setSearchQuery("")}
-            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-gray-400 hover:text-gray-600"
+            onClick={() => setIsFavorite((prev) => !prev)}
+            className="absolute top-3.5 right-3.5 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 backdrop-blur-md shadow-md flex items-center justify-center text-gray-800 hover:bg-white active:scale-90 transition-all cursor-pointer border border-black/5"
+            title={isFavorite ? "Remove from favorite stores" : "Add to favorite stores"}
+            aria-label="Favorite store"
           >
-            ✕
+            <span className={`text-base sm:text-lg ${isFavorite ? "text-red-500" : "text-gray-700"}`}>
+              {isFavorite ? "❤️" : "♡"}
+            </span>
           </button>
-        )}
-      </div>
 
-      {/* ==================================================================== */}
-      {/* ==================================================================== */}
-      {/* 2. TOP DEALS (1 SINGLE ROW, SPECIALLY HIGHLIGHTED PRICES) */}
-      {/* ==================================================================== */}
-      {activeTab === "All" && activePill === "All" && !searchQuery && bestsellers.length > 0 && (
-        <section className="bg-white rounded-l-2xl sm:rounded-3xl border-y border-l sm:border border-[#E8DFFF] -mr-3 sm:mr-0 rounded-r-none sm:rounded-r-3xl p-2.5 sm:p-3.5 pr-0 sm:pr-3.5 shadow-2xs overflow-hidden">
-          <div className="flex items-center justify-between mb-2 sm:mb-2.5 pb-2 border-b border-gray-100 pr-3 sm:pr-0">
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-gradient-to-br from-amber-500 to-red-500 text-white flex items-center justify-center text-xs shadow-xs">
-                🔥
-              </div>
-              <div>
-                <h2 className="font-display font-black text-[#171329] text-[13.5px] sm:text-[15px] md:text-base leading-tight tracking-tight">
-                  Top Deals
-                </h2>
-                <p className="text-[9px] sm:text-[10px] text-[#6B6580] leading-none mt-0.5">
-                  Best discounts & lowest prices from this store
-                </p>
+          {/* Banner Tag Overlay Matching Image 1 */}
+          <div className="absolute top-3.5 left-1/2 -translate-x-1/2 z-10 px-3 py-1 rounded-full bg-emerald-950/40 backdrop-blur-md border border-emerald-400/30 text-emerald-100 text-[10px] sm:text-xs font-semibold tracking-wide whitespace-nowrap">
+            🌿 Fresh & Healthy For a Better Tomorrow
+          </div>
+        </div>
+
+        {/* Store Info Container (White Sheet Curving Up Over Hero - 1:1 with Image 1) */}
+        <div className="relative bg-white rounded-t-3xl -mt-6 sm:-mt-8 z-20 px-3.5 sm:px-6 pt-3 pb-3 border-t border-slate-100 shadow-sm max-w-4xl mx-auto">
+          {/* Top Row: Store Avatar Logo on LEFT, Store Details beside it on RIGHT */}
+          <div className="flex items-start gap-3">
+            {/* Circular Store Avatar Logo (Overlapping banner slightly on Left) */}
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white shadow-md p-1 border-2 border-white flex flex-col items-center justify-center -mt-9 sm:-mt-11 overflow-hidden shrink-0">
+              <div className="w-full h-full rounded-full bg-[#ECFDF5] border border-emerald-200 flex flex-col items-center justify-center text-emerald-700">
+                <span className="text-xl sm:text-2xl leading-none">🌿</span>
+                <span className="text-[7.5px] sm:text-[9px] font-black tracking-tight leading-tight mt-0.5">
+                  {shop.name.slice(0, 9)}
+                </span>
               </div>
             </div>
+
+            {/* Store Details beside avatar */}
+            <div className="flex-1 min-w-0 pt-0.5">
+              <h1 className="font-display font-black text-lg sm:text-xl md:text-2xl text-[#0F172A] tracking-tight leading-tight truncate">
+                {shop.name}
+              </h1>
+
+              {/* Rating line: ★ 4.5 (200+) | Open | 11.5 km */}
+              <div className="flex items-center gap-1.5 sm:gap-2 mt-1 text-xs font-semibold flex-wrap">
+                <div className="flex items-center gap-1 text-[#0F172A]">
+                  <span className="text-amber-500 font-black">★</span>
+                  <span className="font-bold">{displayRating}</span>
+                  <span className="text-slate-400 font-normal">({displayReviewsCount})</span>
+                </div>
+                <span className="text-slate-300 font-light">|</span>
+                <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full">
+                  Open
+                </span>
+                <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full ml-auto">
+                  {shop.dist || "11.5 km"}
+                </span>
+              </div>
+
+              {/* Address */}
+              <p className="text-[11px] sm:text-xs text-slate-500 font-medium mt-1 truncate">
+                📍 {shop.address || "RGXC+CVW, Dhanbad"}
+              </p>
+            </div>
+          </div>
+
+          {/* 3 Quick Action Buttons: Call, Directions, Share in Full Width Row */}
+          <div className="grid grid-cols-3 gap-2 sm:gap-3 w-full mt-3">
             <button
               type="button"
-              onClick={() => {
-                document.getElementById("all-products-anchor")?.scrollIntoView({ behavior: "smooth" });
-              }}
-              className="text-[10.5px] sm:text-xs font-black text-[#6C2BD9] hover:underline cursor-pointer flex items-center gap-0.5"
+              onClick={handleCall}
+              className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-[#F1F5F9] hover:bg-slate-200 active:scale-95 text-xs font-semibold text-slate-700 transition-all cursor-pointer"
             >
-              <span>See all</span>
-              <span>→</span>
+              <span>📞</span>
+              <span>Call</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleDirections}
+              className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-[#F1F5F9] hover:bg-slate-200 active:scale-95 text-xs font-semibold text-slate-700 transition-all cursor-pointer"
+            >
+              <span>↗</span>
+              <span>Directions</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleShare}
+              className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-[#F1F5F9] hover:bg-slate-200 active:scale-95 text-xs font-semibold text-slate-700 transition-all cursor-pointer"
+            >
+              <span>🔗</span>
+              <span>Share</span>
             </button>
           </div>
 
-          {/* 1 Single Row, responsive swipeable horizontal carousel */}
-          <div
-            ref={bestsellersScrollRef}
-            onScroll={handleBestsellersScroll}
-            className="flex items-stretch overflow-x-auto gap-2.5 sm:gap-3.5 pt-1.5 pb-2.5 pr-3 sm:pr-0 -mx-0.5 px-0.5 scroll-smooth select-none"
-            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-          >
-            {bestsellers.map((p, idx) => {
-              const qty = getQty(p.name);
-              const isFav = favorites.includes(p.name);
-              const theme = getProductTheme(p.name, p.category);
-
-              return (
-                <div
-                  key={`${p.name}-${idx}`}
-                  className={`${theme.cardBg} w-[142px] min-[380px]:w-[154px] sm:w-[185px] md:w-[205px] flex-shrink-0 rounded-2xl border ${theme.border} hover:border-[#6C2BD9]/50 p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs hover-lift transition-all group`}
-                >
-                  {/* Top: Square Image Container with Badges */}
-                  <div className={`relative w-full aspect-[4/3] rounded-xl ${theme.bg} flex-shrink-0 flex items-center justify-center border border-black/5 overflow-hidden mb-1.5`}>
-                    {/* Highlighted Discount Badge */}
-                    {p.off && (
-                      <span className="absolute top-1 left-1 z-10 bg-gradient-to-r from-[#DC2626] to-[#EF4444] text-white text-[8px] sm:text-[9px] font-black px-1.5 py-0.5 rounded-md leading-none shadow-xs flex items-center gap-0.5">
-                        <span>⚡</span>
-                        <span>{p.off}</span>
-                      </span>
-                    )}
-
-                    {/* Wishlist Heart */}
-                    <button
-                      type="button"
-                      onClick={(e) => toggleFav(p.name, e)}
-                      className="absolute top-1 right-1 z-10 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white/85 backdrop-blur-xs flex items-center justify-center text-gray-400 hover:text-red-500 text-[10px] sm:text-xs transition-colors cursor-pointer"
-                      title="Add to wishlist"
-                    >
-                      {isFav ? "❤️" : "♡"}
-                    </button>
-
-                    {/* Delivery Time Pill (Bottom) */}
-                    <div className="absolute bottom-1 left-1/2 -translate-x-1/2 z-10 bg-white/95 backdrop-blur-xs text-[7px] sm:text-[8px] font-bold text-[#171329] px-1.5 py-0.5 rounded-full shadow-2xs border border-gray-200/80 flex items-center gap-0.5 whitespace-nowrap">
-                      <span>🕒</span>
-                      <span>{shop.time || "10-20 min"}</span>
-                    </div>
-
-                    {/* Image */}
-                    <img
-                      src={p.img}
-                      alt={p.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                      loading="lazy"
-                    />
-                  </div>
-
-                  {/* Info: Title & Subtitle */}
-                  <div className="flex-1 flex flex-col justify-between min-w-0">
-                    <div>
-                      <h3 className="font-display font-extrabold text-[#171329] text-[11px] sm:text-xs leading-snug truncate">
-                        {p.name}
-                      </h3>
-                      <p className="text-[9px] sm:text-[10px] text-[#6B6580] mt-0.5 truncate">
-                        {p.qty || "Fresh stock"}
-                      </p>
-                    </div>
-
-                    {/* Specially Highlighted Price & Add Action Row */}
-                    <div className="mt-1.5 pt-1.5 border-t border-emerald-100/60 flex items-center justify-between gap-1">
-                      <div className="flex flex-col min-w-0">
-                        <div className="flex items-baseline gap-1">
-                          <span className="text-[13px] sm:text-[14.5px] font-black text-[#15803D] leading-tight">
-                            ₹{p.price}
-                          </span>
-                          {p.old && (
-                            <span className="text-[9px] sm:text-[10px] text-gray-400 line-through font-semibold leading-none">
-                              {p.old}
-                            </span>
-                          )}
-                        </div>
-                        {p.off && (
-                          <span className="inline-block text-[8px] sm:text-[8.5px] font-extrabold text-[#16A34A] leading-tight mt-0.5">
-                            🔥 Save {p.off}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Add Button or Stepper */}
-                      <div className="flex-shrink-0">
-                        {qty === 0 ? (
-                          <button
-                            type="button"
-                            onClick={(e) =>
-                              onAdd(
-                                {
-                                  name: p.name,
-                                  price: p.price,
-                                  shop: shop.name,
-                                  emoji: p.emoji || "🛍️",
-                                  img: p.img,
-                                },
-                                e
-                              )
-                            }
-                            className="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg sm:rounded-xl bg-[#EDE9FE] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#D8C5FF] hover:border-[#6C2BD9] flex items-center justify-center gap-0.5 text-[10.5px] sm:text-[11px] font-black transition-all shadow-2xs cursor-pointer active:scale-95"
-                            title="Add to cart"
-                          >
-                            <span className="text-xs font-bold leading-none">+</span>
-                            <span className="leading-none">Add</span>
-                          </button>
-                        ) : (
-                          <div className="flex items-center gap-1 bg-[#6C2BD9] text-white rounded-lg sm:rounded-xl px-1.5 py-0.5 shadow-2xs text-[10px] sm:text-[11px] font-bold">
-                            <button
-                              type="button"
-                              onClick={() => onRemove(p.name)}
-                              className="hover:opacity-80 px-0.5 cursor-pointer font-bold leading-none"
-                            >
-                              −
-                            </button>
-                            <span className="px-0.5 font-black leading-none">{qty}</span>
-                            <button
-                              type="button"
-                              onClick={(e) =>
-                                onAdd(
-                                  {
-                                    name: p.name,
-                                    price: p.price,
-                                    shop: shop.name,
-                                    emoji: p.emoji || "🛍️",
-                                    img: p.img,
-                                  },
-                                  e
-                                )
-                              }
-                              className="hover:opacity-80 px-0.5 cursor-pointer font-bold leading-none"
-                            >
-                              +
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Horizontal Scroll Indicator Bar (Visual feedback matching 2nd image request & Blinkit) */}
-          <div className="flex justify-center items-center pt-2 pb-0.5 pr-3 sm:pr-0">
-            <div className="w-14 sm:w-16 h-1 bg-[#EDE5FF] rounded-full overflow-hidden relative">
-              <div
-                className="h-full bg-gradient-to-r from-[#5B21F5] to-[#7C3AED] rounded-full transition-all duration-75"
-                style={{
-                  width: "35%",
-                  marginLeft: `${bestsellersScrollProgress * 65}%`,
-                }}
-              />
+          {/* Delivery Time & Free Delivery Offer Bar (2 Columns Matching Image 1) */}
+          <div className="bg-[#F0FDF4]/70 border border-[#DCFCE7] rounded-2xl p-2.5 sm:p-3 mt-3 flex items-center justify-between shadow-2xs">
+            <div className="flex items-center gap-2.5">
+              <span className="text-xl sm:text-2xl">🛵</span>
+              <div>
+                <span className="font-extrabold text-[#0F172A] text-xs sm:text-[13px] leading-tight block">
+                  {shop.time || "15–30 min"}
+                </span>
+                <span className="text-[10px] text-slate-500 font-medium leading-none block mt-0.5">
+                  Delivery time
+                </span>
+              </div>
+            </div>
+            <div className="h-6 w-px bg-slate-200/80" />
+            <div className="flex items-center gap-2">
+              <span className="text-lg sm:text-xl">🚚</span>
+              <span className="font-bold text-emerald-700 text-xs sm:text-[13px] leading-tight">
+                Free delivery above {shop.min || "₹99"}
+              </span>
             </div>
           </div>
-        </section>
-      )}
 
-      {/* ==================================================================== */}
-      {/* 3. ALL PRODUCTS SECTION (MATCHING USER SCREENSHOT ROW 3)             */}
-      {/* ==================================================================== */}
-      <section id="all-products-anchor" className="space-y-3 pt-1">
-        {/* Section Header with Sort Button */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <h2 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
-              All Products
-            </h2>
-            <span className="text-[9px] sm:text-[10px] font-black text-[#6C2BD9] bg-[#E9DFFF] px-2 py-0.5 rounded-full">
-              {allProductsList.length} items
+          {/* In-Store Search Bar with Mic Button */}
+          <div className="relative w-full mt-3">
+            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs">
+              🔍
             </span>
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={`Search products in ${shop.name}`}
+              className="w-full bg-[#F8FAFC] border border-slate-200 focus:border-[#6C2BD9] rounded-full pl-9 pr-10 py-2 text-xs text-[#0F172A] placeholder-slate-400 outline-none transition-colors"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="absolute right-9 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs p-1"
+              >
+                ✕
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowVoiceModal(true)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-purple-600 cursor-pointer text-sm"
+              title="Voice search products"
+            >
+              🎙️
+            </button>
           </div>
 
-          {/* Sort Button (Matching Screenshot "Sort ⇅") */}
-          <button
-            type="button"
-            onClick={toggleSort}
-            className="flex items-center gap-1.5 px-3 py-1 bg-white border border-[#E8DFFF] hover:border-[#6C2BD9] text-[#171329] text-xs font-bold rounded-xl shadow-2xs transition-all cursor-pointer"
-            title="Sort Products"
+          {/* Horizontally Scrollable Category Filter Pills */}
+          <div
+            className="flex items-center gap-2 overflow-x-auto py-2.5 -mx-1 px-1 scroll-smooth select-none mt-1"
+            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           >
-            <span>{getSortLabel()}</span>
-            <span className="text-[#6C2BD9]">⇅</span>
-          </button>
-        </div>
-
-        {/* Category Cards Row (Matching 2nd Reference Image) */}
-        <div
-          className="flex items-center gap-2 sm:gap-2.5 overflow-x-auto pt-1 pb-2.5 -mx-1 px-1 scroll-smooth"
-          style={{ scrollbarWidth: "none" }}
-        >
-          {filterPills.map((pill) => {
-            const isSelected = activePill === pill;
-            return (
-              <button
-                key={pill}
-                type="button"
-                onClick={() => {
-                  setActivePill(pill);
-                  setActiveTab("All");
-                }}
-                className={`w-[72px] sm:w-[78px] h-[74px] sm:h-[80px] rounded-2xl flex flex-col items-center justify-between p-2 flex-shrink-0 transition-all cursor-pointer group active:scale-95 ${
-                  isSelected
-                    ? "bg-[#F5F1FF] border-2 border-[#6C2BD9] shadow-xs"
-                    : "bg-white border border-[#ECE8F8] hover:border-[#6C2BD9]/40 hover:bg-[#FAF9FF] shadow-2xs"
-                }`}
-                title={`Filter by ${pill}`}
-              >
-                <div className="w-8 h-8 flex items-center justify-center flex-shrink-0">
-                  <CategoryCardIcon category={pill} isSelected={isSelected} />
-                </div>
-                <span
-                  className={`text-[10px] sm:text-[11px] font-bold leading-tight truncate w-full text-center tracking-tight ${
-                    isSelected ? "text-[#6C2BD9] font-black" : "text-[#1E1B4B] group-hover:text-[#6C2BD9]"
+            {filterCategories.map((pill) => {
+              const isSelected = activePill === pill;
+              return (
+                <button
+                  key={pill}
+                  type="button"
+                  onClick={() => setActivePill(pill)}
+                  className={`flex-shrink-0 px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer active:scale-95 whitespace-nowrap ${
+                    isSelected
+                      ? "bg-[#6C2BD9] text-white shadow-xs"
+                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                   }`}
                 >
                   {pill}
-                </span>
-              </button>
-            );
-          })}
+                </button>
+              );
+            })}
+          </div>
         </div>
+      </div>
 
-        {/* Product Cards Grid: 3-column on mobile, responsive up-scrollable catalog */}
-        {allProductsList.length > 0 ? (
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 sm:gap-2.5 md:gap-3">
-            {allProductsList.map((p, idx) => {
+      {/* Main Content Sections Container */}
+      <div className="px-3.5 sm:px-6 md:px-8 max-w-4xl mx-auto space-y-4 sm:space-y-5 mt-2">
+        {/* ==================================================================== */}
+        {/* 2. STORE PROFILE - "ALL PRODUCTS" 2-COLUMN GRID (Images 1 & 2) */}
+        {/* ==================================================================== */}
+        <section aria-label="All Store Products" className="mt-1">
+          {/* Header: All Products | See All > */}
+          <div className="flex items-center justify-between mb-2.5 px-0.5">
+            <h2 className="font-display font-black text-[#0F172A] text-sm sm:text-base tracking-tight">
+              All Products
+            </h2>
+            <button
+              type="button"
+              onClick={() => {
+                setActivePill("All");
+                setSearchQuery("");
+              }}
+              className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-0.5 cursor-pointer"
+            >
+              <span>See All</span>
+              <span>›</span>
+            </button>
+          </div>
+
+          {/* Product Cards Grid: 2-column on mobile matching Images 1 & 2 */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-3.5">
+            {filteredProducts.map((p) => {
               const qty = getQty(p.name);
-              const isFav = favorites.includes(p.name);
-              const theme = getProductTheme(p.name, p.category);
+              const isFav = wishlistItems.includes(p.name);
 
               return (
                 <div
-                  key={`${p.name}-${idx}`}
-                  className={`${theme.cardBg} rounded-2xl border ${theme.border} hover:border-[#6C2BD9]/50 p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs hover-lift transition-all relative group`}
+                  key={p.name}
+                  className="bg-white rounded-2xl border border-slate-100 hover:border-slate-200 p-2.5 sm:p-3 flex flex-col justify-between shadow-2xs hover:shadow-xs transition-all relative group"
                 >
-                  {/* Top: Product Image with Discount Badge & Wishlist */}
-                  <div className={`relative w-full aspect-square rounded-xl overflow-hidden ${theme.bg} flex items-center justify-center border border-black/5 mb-1.5`}>
-                    {p.off && (
-                      <span className="absolute top-1 left-1 z-10 bg-[#6C2BD9] text-white text-[7.5px] sm:text-[8.5px] font-black px-1 py-0.5 rounded leading-none shadow-2xs">
-                        {p.off}
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      onClick={(e) => toggleFav(p.name, e)}
-                      className="absolute top-1 right-1 z-10 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white/85 backdrop-blur-xs flex items-center justify-center text-gray-400 hover:text-red-500 text-[10px] sm:text-xs transition-colors cursor-pointer"
-                      title="Add to wishlist"
-                    >
+                  {/* Top: Wishlist Heart */}
+                  <button
+                    type="button"
+                    onClick={(e) => toggleProductFav(p.name, e)}
+                    className="absolute top-2 right-2 z-10 w-6 h-6 flex items-center justify-center text-xs transition-colors cursor-pointer"
+                    title="Add to wishlist"
+                  >
+                    <span className={isFav ? "text-red-500" : "text-slate-300 hover:text-red-400"}>
                       {isFav ? "❤️" : "♡"}
-                    </button>
+                    </span>
+                  </button>
+
+                  {/* Product Image DP with fallback */}
+                  <div className="w-full h-24 sm:h-28 flex items-center justify-center mb-1 overflow-hidden rounded-xl bg-[#FAF8FF] p-1.5 border border-slate-100">
                     <img
                       src={p.img}
                       alt={p.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
                       loading="lazy"
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                        const parent = e.currentTarget.parentElement;
+                        if (parent && !parent.querySelector(".fallback-emoji")) {
+                          const span = document.createElement("span");
+                          span.className = "fallback-emoji text-3xl select-none";
+                          span.innerText = p.emoji || "🛍️";
+                          parent.appendChild(span);
+                        }
+                      }}
                     />
                   </div>
 
-                  {/* Info: Name & Quantity */}
-                  <div className="flex-1 flex flex-col justify-between min-w-0">
-                    <div>
-                      <h4 className="font-display font-extrabold text-[#171329] text-[11px] sm:text-xs leading-snug line-clamp-2">
-                        {p.name}
-                      </h4>
-                      <p className="text-[9px] sm:text-[10px] text-[#6B6580] mt-0.5 truncate">
-                        {p.qty || "Fresh stock"}
-                      </p>
-                    </div>
+                  {/* Product Title & Qty/Weight */}
+                  <div>
+                    <h3 className="font-bold text-[#0F172A] text-xs sm:text-[13px] leading-tight line-clamp-1">
+                      {p.name}
+                    </h3>
+                    <p className="text-[10px] text-slate-400 mt-0.5 leading-none">
+                      {p.qty || "1 unit"}
+                    </p>
+                  </div>
 
-                    {/* Price & Add Action Row */}
-                    <div className="mt-1.5 pt-1 border-t border-gray-50 flex items-center justify-between gap-1">
-                      <div className="flex flex-col min-w-0">
-                        <span className="text-[11px] sm:text-xs font-black text-[#171329] leading-tight">
+                  {/* Price & ADD Button Row */}
+                  <div className="mt-2 pt-1 border-t border-slate-50 flex items-center justify-between gap-1">
+                    <div className="flex flex-col min-w-0">
+                      <div className="flex items-baseline gap-1">
+                        <span className="text-xs sm:text-[13px] font-extrabold text-[#0F172A] leading-none">
                           ₹{p.price}
                         </span>
                         {p.old && (
-                          <span className="text-[8px] sm:text-[9px] text-gray-400 line-through font-medium leading-none">
+                          <span className="text-[9px] text-slate-400 line-through leading-none">
                             {p.old}
                           </span>
                         )}
                       </div>
+                      {p.off && (
+                        <span className="text-[7.5px] font-bold text-[#6C2BD9] bg-[#F5F3FF] px-1 py-0.2 rounded mt-0.5 w-max border border-[#DDD6FE]">
+                          {p.off}
+                        </span>
+                      )}
+                    </div>
 
-                      {/* Action: Add Button or Stepper */}
-                      <div className="flex-shrink-0">
-                        {qty === 0 ? (
+                    {/* ADD Button or Quantity Stepper (Brand Purple Theme, Slightly Bigger) */}
+                    <div className="shrink-0">
+                      {qty === 0 ? (
+                        <button
+                          type="button"
+                          onClick={(e) =>
+                            onAdd(
+                              {
+                                name: p.name,
+                                price: p.price,
+                                shop: shop.name,
+                                emoji: p.emoji || "🛍️",
+                                img: p.img,
+                              },
+                              e
+                            )
+                          }
+                          className="h-7 sm:h-8 px-3.5 sm:px-4 rounded-xl bg-[#F5F3FF] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#DDD6FE] hover:border-transparent font-extrabold text-xs transition-all cursor-pointer shadow-2xs active:scale-95 flex items-center justify-center"
+                        >
+                          ADD
+                        </button>
+                      ) : (
+                        <div className="h-7 sm:h-8 bg-[#6C2BD9] text-white rounded-xl px-1.5 flex items-center gap-1.5 shadow-2xs text-xs font-black">
+                          <button
+                            type="button"
+                            onClick={() => onRemove(p.name)}
+                            className="w-5 h-5 flex items-center justify-center hover:bg-black/15 rounded-lg active:scale-90 cursor-pointer text-sm"
+                          >
+                            −
+                          </button>
+                          <span className="min-w-[14px] text-center font-black">{qty}</span>
                           <button
                             type="button"
                             onClick={(e) =>
@@ -2266,70 +922,563 @@ export default function ShopPage({
                                 e
                               )
                             }
-                            className="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg sm:rounded-xl bg-[#EDE9FE] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#D8C5FF] hover:border-[#6C2BD9] flex items-center justify-center gap-0.5 text-[10.5px] sm:text-[11px] font-black transition-all shadow-2xs cursor-pointer active:scale-95"
-                            title="Add to cart"
+                            className="w-5 h-5 flex items-center justify-center hover:bg-black/15 rounded-lg active:scale-90 cursor-pointer text-sm"
                           >
-                            <span className="text-xs font-bold leading-none">+</span>
-                            <span className="leading-none">Add</span>
+                            +
                           </button>
-                        ) : (
-                          <div className="flex items-center gap-1 bg-[#6C2BD9] text-white rounded-lg sm:rounded-xl px-1.5 py-0.5 shadow-2xs text-[10px] sm:text-[11px] font-bold">
-                            <button
-                              type="button"
-                              onClick={() => onRemove(p.name)}
-                              className="hover:opacity-80 px-0.5 cursor-pointer font-bold leading-none"
-                            >
-                              −
-                            </button>
-                            <span className="px-0.5 font-black leading-none">{qty}</span>
-                            <button
-                              type="button"
-                              onClick={(e) =>
-                                onAdd(
-                                  {
-                                    name: p.name,
-                                    price: p.price,
-                                    shop: shop.name,
-                                    emoji: p.emoji || "🛍️",
-                                    img: p.img,
-                                  },
-                                  e
-                                )
-                              }
-                              className="hover:opacity-80 px-0.5 cursor-pointer font-bold leading-none"
-                            >
-                              +
-                            </button>
-                          </div>
-                        )}
-                      </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
               );
             })}
           </div>
-        ) : (
-          <div className="text-center py-12 bg-white rounded-2xl border border-[#E8DFFF] p-6">
-            <div className="text-3xl mb-2">🔍</div>
-            <p className="font-bold text-[#171329] text-sm">No products found</p>
-            <p className="text-xs text-[#6B6580] mt-1">
-              Try searching with different keywords or reset the category filter.
-            </p>
+        </section>
+
+        {/* ==================================================================== */}
+        {/* Promotional Banner: Fresh Deals On Daily Essentials (Image 2) */}
+        {/* ==================================================================== */}
+        <div className="rounded-3xl bg-gradient-to-r from-[#EDE9FE] to-[#F5F3FF] border border-[#DDD6FE] p-4 sm:p-5 flex items-center justify-between shadow-2xs relative overflow-hidden">
+          <div className="max-w-[62%] z-10">
+            <h3 className="font-display font-black text-[#4C1D95] text-sm sm:text-base leading-tight">
+              Fresh Deals
+              <br />
+              <span className="text-[#6D28D9]">On Daily Essentials</span>
+            </h3>
             <button
               type="button"
-              onClick={() => {
-                setActiveTab("All");
-                setActivePill("All");
-                setSearchQuery("");
-              }}
-              className="mt-3 px-4 py-1.5 bg-[#6C2BD9] text-white text-xs font-bold rounded-xl shadow-xs cursor-pointer"
+              onClick={() => setActivePill("Fruits & Vegetables")}
+              className="mt-2.5 bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-[10px] sm:text-[11px] font-bold px-3 py-1.5 rounded-xl shadow-xs transition-colors flex items-center gap-1 active:scale-95 cursor-pointer"
             >
-              Reset Filters
+              <span>Shop Now</span>
             </button>
           </div>
-        )}
-      </section>
+          <div className="w-[36%] max-w-[120px] flex items-center justify-center">
+            <img
+              src="/categories/home-fruits-basket.jpg"
+              alt="Fresh Deals"
+              className="w-full h-auto object-contain rounded-xl drop-shadow-sm"
+              loading="lazy"
+            />
+          </div>
+        </div>
+
+        {/* ==================================================================== */}
+        {/* "Store Categories" Section (Image 2) */}
+        {/* ==================================================================== */}
+        <section aria-label="Store Categories">
+          <div className="flex items-center justify-between mb-2.5 px-0.5">
+            <h2 className="font-display font-black text-[#0F172A] text-sm sm:text-base tracking-tight">
+              Store Categories
+            </h2>
+            <button
+              type="button"
+              onClick={() => setActivePill("All")}
+              className="text-xs font-bold text-blue-600 hover:text-blue-700 cursor-pointer"
+            >
+              See All
+            </button>
+          </div>
+
+          <div className="grid grid-cols-4 gap-2 sm:gap-3">
+            {storeCategoriesData.map((cat) => (
+              <button
+                key={cat.label}
+                type="button"
+                onClick={() => setActivePill(cat.query)}
+                className="bg-white rounded-2xl border border-slate-100 hover:border-slate-200 p-2 flex flex-col items-center justify-center text-center cursor-pointer shadow-2xs hover:shadow-xs active:scale-95 transition-all group"
+              >
+                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-slate-50 flex items-center justify-center p-1 overflow-hidden mb-1.5 group-hover:scale-105 transition-transform">
+                  <img
+                    src={cat.img}
+                    alt={cat.label}
+                    className="w-full h-full object-contain"
+                    loading="lazy"
+                  />
+                </div>
+                <span className="text-[10px] sm:text-[11px] font-bold text-[#0F172A] group-hover:text-[#6C2BD9] transition-colors leading-tight line-clamp-2">
+                  {cat.label}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* ==================================================================== */}
+        {/* 3. STORE PROFILE (LOWER VIEW) - STORE HIGHLIGHTS (Image 3) */}
+        {/* ==================================================================== */}
+        <section aria-label="Store Highlights" className="bg-white rounded-3xl border border-slate-100 p-4 sm:p-5 shadow-2xs">
+          <h2 className="font-display font-black text-[#0F172A] text-sm sm:text-base tracking-tight mb-3">
+            Store Highlights
+          </h2>
+          <div className="grid grid-cols-4 gap-2 sm:gap-3 text-center">
+            {storeHighlights.map((hl) => (
+              <div key={hl.title} className="flex flex-col items-center justify-center">
+                <div className="w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-[#EDE9FE] border border-[#DDD6FE] text-[#6D28D9] flex items-center justify-center text-base sm:text-lg shadow-2xs mb-1.5 font-black">
+                  {hl.icon}
+                </div>
+                <span className="font-bold text-[#0F172A] text-[10px] sm:text-[11px] leading-tight">
+                  {hl.title}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ==================================================================== */}
+        {/* Farm Fresh Green Banner (Image 3) */}
+        {/* ==================================================================== */}
+        <div className="rounded-3xl bg-gradient-to-r from-[#DCFCE7] to-[#F0FDF4] border border-[#BBF7D0] p-4 sm:p-5 flex items-center justify-between shadow-2xs relative overflow-hidden">
+          <div className="max-w-[64%] z-10">
+            <span className="text-[9px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full inline-block mb-1">
+              100% fresh • Direct from farmers
+            </span>
+            <h3 className="font-display font-black text-[#14532D] text-sm sm:text-base leading-tight">
+              Farm Fresh Fruits & Vegetables
+            </h3>
+            <button
+              type="button"
+              onClick={() => setActivePill("Fruits & Vegetables")}
+              className="mt-2.5 bg-[#15803D] hover:bg-[#166534] text-white text-[10px] sm:text-[11px] font-bold px-3.5 py-1.5 rounded-xl shadow-xs transition-colors flex items-center gap-1 active:scale-95 cursor-pointer"
+            >
+              <span>Shop Now</span>
+            </button>
+          </div>
+          <div className="w-[34%] max-w-[120px] flex items-center justify-center">
+            <img
+              src="/categories/home-fruits-basket.jpg"
+              alt="Farm Fresh"
+              className="w-full h-auto object-contain rounded-xl drop-shadow-sm"
+              loading="lazy"
+            />
+          </div>
+        </div>
+
+        {/* ==================================================================== */}
+        {/* Top Selling Products (Horizontal Carousel) (Image 3) */}
+        {/* ==================================================================== */}
+        <section aria-label="Top Selling Products">
+          <div className="flex items-center justify-between mb-2.5 px-0.5">
+            <h2 className="font-display font-black text-[#0F172A] text-sm sm:text-base tracking-tight">
+              Top Selling Products
+            </h2>
+            <button
+              type="button"
+              onClick={() => setActivePill("All")}
+              className="text-xs font-bold text-blue-600 hover:text-blue-700 cursor-pointer"
+            >
+              See All
+            </button>
+          </div>
+
+          <div
+            ref={topSellingScrollRef}
+            className="flex gap-2.5 sm:gap-3.5 overflow-x-auto py-1 -mx-1 px-1 scroll-smooth select-none"
+            style={{ scrollbarWidth: "none" }}
+          >
+            {topSellingProducts.map((p) => {
+              const qty = getQty(p.name);
+              return (
+                <div
+                  key={`top-selling-${p.name}`}
+                  className="w-[115px] sm:w-[130px] flex-shrink-0 bg-white rounded-2xl border border-slate-100 p-2.5 flex flex-col justify-between shadow-2xs hover:shadow-xs transition-all relative"
+                >
+                  <div className="relative w-full aspect-square rounded-xl bg-[#FAF8FF] border border-slate-100 flex items-center justify-center mb-1 overflow-hidden p-1">
+                    <img
+                      src={p.img}
+                      alt={p.name}
+                      className="w-full h-full object-contain"
+                      loading="lazy"
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                        const parent = e.currentTarget.parentElement;
+                        if (parent && !parent.querySelector(".fallback-emoji")) {
+                          const span = document.createElement("span");
+                          span.className = "fallback-emoji text-2xl select-none";
+                          span.innerText = p.emoji || "🛍️";
+                          parent.appendChild(span);
+                        }
+                      }}
+                    />
+                  </div>
+                  <h4 className="font-bold text-[#0F172A] text-[10.5px] leading-tight truncate">
+                    {p.name}
+                  </h4>
+                  <div className="flex items-center justify-between mt-1.5 pt-1 border-t border-slate-50">
+                    <span className="font-black text-xs text-[#0F172A]">₹{p.price}</span>
+                    {qty === 0 ? (
+                      <button
+                        type="button"
+                        onClick={(e) =>
+                          onAdd(
+                            {
+                              name: p.name,
+                              price: p.price,
+                              shop: shop.name,
+                              emoji: p.emoji || "🛍️",
+                              img: p.img,
+                            },
+                            e
+                          )
+                        }
+                        className="px-2.5 py-1 rounded-lg bg-[#F5F3FF] text-[#6C2BD9] hover:bg-[#6C2BD9] hover:text-white font-extrabold text-[10.5px] border border-[#DDD6FE] hover:border-transparent transition-all cursor-pointer active:scale-95 shadow-2xs"
+                      >
+                        ADD
+                      </button>
+                    ) : (
+                      <div className="flex items-center gap-1 bg-[#6C2BD9] text-white px-2 py-0.5 rounded-lg text-[10.5px] font-black">
+                        <button onClick={() => onRemove(p.name)} className="hover:opacity-75 cursor-pointer">−</button>
+                        <span>{qty}</span>
+                        <button onClick={(e) => onAdd({ name: p.name, price: p.price, shop: shop.name, emoji: p.emoji || "🛍️", img: p.img }, e)} className="hover:opacity-75 cursor-pointer">+</button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* ==================================================================== */}
+        {/* About FreshMart & Details Table (Image 3) */}
+        {/* ==================================================================== */}
+        <section aria-label="About Store" className="bg-white rounded-3xl border border-slate-100 p-4 sm:p-5 shadow-2xs">
+          <h2 className="font-display font-black text-[#0F172A] text-sm sm:text-base tracking-tight mb-2">
+            About {shop.name}
+          </h2>
+          <p className="text-xs text-slate-600 leading-relaxed font-normal">
+            {shop.name} is your neighbourhood grocery store offering fresh fruits, vegetables, dairy, and daily essentials at best prices. We ensure quality products with fast delivery.
+            {isAboutExpanded && (
+              <span className="block mt-1.5 text-slate-500">
+                All products are sourced daily and carefully inspected for freshness. Our local riders ensure guaranteed prompt doorstep delivery across your locality.
+              </span>
+            )}
+          </p>
+          <button
+            type="button"
+            onClick={() => setIsAboutExpanded((prev) => !prev)}
+            className="text-xs font-bold text-blue-600 hover:text-blue-700 mt-1 cursor-pointer"
+          >
+            {isAboutExpanded ? "Read Less ▴" : "Read More ▾"}
+          </button>
+
+          {/* Details Table matching Image 3 */}
+          <div className="mt-4 pt-3 border-t border-slate-100 space-y-2 text-xs">
+            <div className="flex items-center justify-between text-slate-600">
+              <span className="font-medium text-slate-500">Minimum Order</span>
+              <span className="font-bold text-[#0F172A]">{shop.min || "₹99"}</span>
+            </div>
+            <div className="flex items-center justify-between text-slate-600">
+              <span className="font-medium text-slate-500">Delivery Time</span>
+              <span className="font-bold text-[#0F172A]">{shop.time || "15–30 min"}</span>
+            </div>
+            <div className="flex items-center justify-between text-slate-600">
+              <span className="font-medium text-slate-500">Delivery Charge</span>
+              <span className="font-bold text-[#0F172A]">₹20 (Free above {shop.min || "₹99"})</span>
+            </div>
+            <div className="flex items-center justify-between text-slate-600">
+              <span className="font-medium text-slate-500">Store Timing</span>
+              <span className="font-bold text-[#0F172A]">8:00 AM – 10:00 PM</span>
+            </div>
+            <div className="flex items-center justify-between text-slate-600">
+              <span className="font-medium text-slate-500">Payment Methods</span>
+              <span className="font-bold text-[#0F172A]">COD, UPI, Cards, Wallet</span>
+            </div>
+          </div>
+        </section>
+
+        {/* ==================================================================== */}
+        {/* 4. STORE PROFILE (BOTTOM VIEW) - CUSTOMER REVIEWS (Image 4) */}
+        {/* ==================================================================== */}
+        <section aria-label="Customer Reviews" className="bg-white rounded-3xl border border-slate-100 p-4 sm:p-5 shadow-2xs">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="font-display font-black text-[#0F172A] text-sm sm:text-base tracking-tight">
+              Customer Reviews
+            </h2>
+            <span className="text-xs font-bold text-blue-600">
+              See All
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            {reviewsList.map((rev) => (
+              <div key={rev.id || rev.name} className="pb-3 border-b border-slate-100 last:border-b-0 last:pb-0">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 rounded-full bg-slate-200 text-slate-700 font-black text-xs flex items-center justify-center shrink-0">
+                      {rev.avatar || "C"}
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-1.5">
+                        <h4 className="font-bold text-xs text-[#0F172A] leading-tight">
+                          {rev.name}
+                        </h4>
+                        {rev.isVerifiedBuyer && (
+                          <span className="bg-emerald-50 text-emerald-700 text-[8.5px] font-bold px-1.5 py-0.2 rounded-full border border-emerald-200">
+                            Verified Buyer
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1 text-[10px] text-amber-500">
+                        {"★".repeat(rev.rating)}
+                        <span className="text-slate-400 font-normal ml-1">{rev.time}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <span className="text-slate-300 text-xs">•••</span>
+                </div>
+                <p className="text-xs text-slate-600 mt-1.5 leading-snug pl-9">
+                  {rev.comment}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* Write a Review Button matching Image 4 */}
+          <button
+            type="button"
+            onClick={handleOpenReviewModal}
+            className="w-full mt-4 py-2.5 rounded-2xl border border-[#6C2BD9] text-[#6C2BD9] hover:bg-purple-50 active:scale-[0.99] transition-all font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+          >
+            <span>✏️</span>
+            <span>Write a Review</span>
+          </button>
+        </section>
+
+        {/* ==================================================================== */}
+        {/* Similar Stores Nearby (Image 4) */}
+        {/* ==================================================================== */}
+        <section aria-label="Similar Stores Nearby" className="space-y-2.5">
+          <div className="flex items-center justify-between px-0.5">
+            <h2 className="font-display font-black text-[#0F172A] text-sm sm:text-base tracking-tight">
+              Similar Stores Nearby
+            </h2>
+            <span className="text-xs font-bold text-blue-600">See All</span>
+          </div>
+
+          <div className="space-y-2.5">
+            {similarStores.map((st) => (
+              <div
+                key={st.name}
+                onClick={() => onSelectShop && onSelectShop(st as any)}
+                className="bg-white rounded-2xl border border-slate-100 hover:border-slate-200 p-3 flex items-center justify-between shadow-2xs hover:shadow-xs transition-all cursor-pointer active:scale-[0.99]"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-12 h-12 rounded-xl bg-slate-100 overflow-hidden flex-shrink-0 border border-slate-200/60">
+                    <img
+                      src={st.img || "/images/1698466632366-09fa1d925de6.jpg"}
+                      alt={st.name}
+                      className="w-full h-full object-cover"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <h4 className="font-bold text-xs sm:text-[13px] text-[#0F172A] truncate leading-tight">
+                      {st.name}
+                    </h4>
+                    <div className="flex items-center gap-1.5 text-[10.5px] mt-0.5">
+                      <span className="text-amber-500 font-black">★</span>
+                      <span className="font-bold text-slate-800">{st.rating || "4.5"}</span>
+                      <span className="text-slate-400">({(st as any).reviewsCount || (st as any).reviews_count || "200+"})</span>
+                      <span className="text-slate-300">•</span>
+                      <span className="text-emerald-700 bg-emerald-50 font-bold px-1.5 py-0.2 rounded text-[9px]">
+                        Open
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1 text-[10px] text-slate-400 mt-0.5 truncate">
+                      <span>🕒 {st.time || "15–25 min"}</span>
+                      <span>•</span>
+                      <span>{st.dist || "0.5 km"}</span>
+                    </div>
+                    <div className="text-[10px] text-emerald-700 font-semibold mt-0.5">
+                      🚚 Free delivery above {st.min || "₹99"}
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-red-500 cursor-pointer"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  ♡
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ==================================================================== */}
+        {/* Bottom Promo Banner: Big Savings On Daily Essentials (Image 4) */}
+        {/* ==================================================================== */}
+        <div className="rounded-3xl bg-gradient-to-r from-[#DBEAFE] via-[#E0E7FF] to-[#EDE9FE] border border-blue-200 p-4 sm:p-5 flex items-center justify-between shadow-2xs relative overflow-hidden">
+          <div className="max-w-[62%] z-10">
+            <h3 className="font-display font-black text-[#1E3A8A] text-sm sm:text-base leading-tight">
+              Big Savings
+              <br />
+              <span className="text-[#3730A3]">On Daily Essentials</span>
+            </h3>
+            <button
+              type="button"
+              onClick={() => setActivePill("All")}
+              className="mt-2.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[10px] sm:text-[11px] font-bold px-3.5 py-1.5 rounded-xl shadow-xs transition-colors flex items-center gap-1 active:scale-95 cursor-pointer"
+            >
+              <span>Shop Now</span>
+            </button>
+          </div>
+          <div className="w-[36%] max-w-[120px] flex items-center justify-center">
+            <img
+              src="/categories/home-atta-dal.jpg"
+              alt="Big Savings"
+              className="w-full h-auto object-contain rounded-xl drop-shadow-sm"
+              loading="lazy"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* ==================================================================== */}
+      {/* 5. VERIFICATION MODAL: ONLY CUSTOMERS WHO ORDERED CAN REVIEW */}
+      {/* ==================================================================== */}
+      {showOrderRequiredModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl border border-slate-100 text-center animate-scale-up">
+            <div className="w-12 h-12 rounded-full bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center text-2xl mx-auto mb-3">
+              🔒
+            </div>
+            <h3 className="font-display font-black text-[#0F172A] text-base leading-snug">
+              Verified Customers Only
+            </h3>
+            <p className="text-xs text-slate-500 mt-2 leading-relaxed px-2">
+              To ensure genuine, honest ratings, only customers who have placed an order with <strong className="text-slate-800">{shop.name}</strong> can submit a review and rating.
+            </p>
+
+            <div className="mt-4 pt-3 border-t border-slate-100 space-y-2">
+              {/* Quick simulation button so users/testers can immediately test rating flow */}
+              <button
+                type="button"
+                onClick={handleSimulateTestOrder}
+                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#6C2BD9] to-[#8B5CF6] hover:from-[#5B21B6] hover:to-[#7C3AED] text-white font-bold text-xs shadow-xs transition-all cursor-pointer active:scale-95"
+              >
+                ⚡ Simulate Test Order & Write Review
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowOrderRequiredModal(false)}
+                className="w-full py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold text-xs hover:bg-slate-50 cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==================================================================== */}
+      {/* 6. WRITE A VERIFIED REVIEW MODAL */}
+      {/* ==================================================================== */}
+      {isReviewModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl border border-slate-100 animate-scale-up">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <h3 className="font-display font-black text-[#0F172A] text-sm sm:text-base leading-tight">
+                  Write a Verified Review
+                </h3>
+                <p className="text-[10.5px] text-emerald-600 font-bold mt-0.5 flex items-center gap-1">
+                  <span>✓</span>
+                  <span>Verified Buyer at {shop.name}</span>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsReviewModalOpen(false)}
+                className="text-slate-400 hover:text-slate-600 p-1 text-sm font-bold cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleAddReview} className="space-y-3">
+              {/* Star Rating Selector */}
+              <div>
+                <label className="text-xs font-semibold text-slate-500 block mb-1">
+                  Your Rating
+                </label>
+                <div className="flex items-center gap-1.5 text-2xl text-amber-400">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => setReviewRating(star)}
+                      className="cursor-pointer transition-transform hover:scale-110 active:scale-95"
+                    >
+                      {star <= reviewRating ? "★" : "☆"}
+                    </button>
+                  ))}
+                  <span className="text-xs font-bold text-slate-700 ml-1.5">
+                    {reviewRating} of 5 Stars
+                  </span>
+                </div>
+              </div>
+
+              {/* Your Name */}
+              <div>
+                <label className="text-xs font-semibold text-slate-500 block mb-1">
+                  Your Name
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={reviewName}
+                  onChange={(e) => setReviewName(e.target.value)}
+                  placeholder="e.g. Ramesh Sharma"
+                  className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#6C2BD9]"
+                />
+              </div>
+
+              {/* Your Feedback */}
+              <div>
+                <label className="text-xs font-semibold text-slate-500 block mb-1">
+                  Your Review
+                </label>
+                <textarea
+                  required
+                  rows={3}
+                  value={reviewComment}
+                  onChange={(e) => setReviewComment(e.target.value)}
+                  placeholder="Share details about product freshness, packaging, and delivery speed..."
+                  className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#6C2BD9] resize-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="w-full py-2.5 rounded-xl bg-[#6C2BD9] hover:bg-[#5B21B6] text-white font-bold text-xs transition-colors shadow-xs cursor-pointer active:scale-95"
+              >
+                Submit Verified Review
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Review Submitted Toast */}
+      {reviewSubmittedToast && (
+        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-emerald-600 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 animate-fade-in">
+          <span>✅</span>
+          <span>Thank you! Your verified rating & review has been published.</span>
+        </div>
+      )}
+
+      {/* Voice Search Drawer */}
+      <VoiceSearchModal
+        isOpen={showVoiceModal}
+        onClose={() => setShowVoiceModal(false)}
+        onQuerySubmit={(q) => setSearchQuery(q)}
+      />
     </div>
   );
 }

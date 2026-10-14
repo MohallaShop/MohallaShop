@@ -19,6 +19,7 @@ import SearchPage from "@/components/SearchPage";
 import AccountPages from "@/components/AccountPages";
 import AllShopsPage from "@/components/AllShopsPage";
 import Deals from "./components/Deals";
+import BestsellersGrid from "@/components/BestsellersGrid";
 import HomeShowcases from "./components/HomeShowcases";
 import HomeHeroCarousel from "./components/HomeHeroCarousel";
 import CategoryProductsCarousel from "@/components/CategoryProductsCarousel";
@@ -96,6 +97,7 @@ import {
   FullPageSkeleton,
 } from "@/components/PageSkeletons";
 import useIsMobile from "@/hooks/useIsMobile";
+import useScrollDirection from "@/hooks/useScrollDirection";
 import type { AccountSection, Address, CartItem, OrderRecord, Shop, User, View } from "@/types";
 import { supabase } from "@/lib/supabase";
 import {
@@ -529,22 +531,20 @@ function Header({
       {/* Logo always in header */}
       {view === "home" ? (
         <div className="flex items-center gap-2 flex-shrink-0">
-          {isMobile && (
-            <button
-              onClick={onMenuOpen}
-              className="p-2 rounded-xl hover:bg-[#F0EEFF] transition-colors text-[#7C6FA0] flex-shrink-0"
+          <button
+            onClick={onMenuOpen}
+            className="hidden md:flex p-2 rounded-xl hover:bg-[#F0EEFF] transition-colors text-[#7C6FA0] flex-shrink-0"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              className="w-5 h-5"
             >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-                className="w-5 h-5"
-              >
-                <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
-              </svg>
-            </button>
-          )}
+              <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
+            </svg>
+          </button>
           <img
             src={logoImg}
             alt="MohallaShop"
@@ -1402,14 +1402,14 @@ function HeroBanner() {
         {/* Left Side: Headline, Subtext, Action Buttons & Features */}
         <div className="hero-content-col">
           <h1 className="hero-main-heading">
-            <span className="block mb-1 sm:mb-1.5 whitespace-nowrap">Your Neighborhood Store.</span>
-            <span className="block whitespace-nowrap">
+            <span className="block mb-0.5 sm:mb-1 sm:whitespace-nowrap">Your Neighborhood Store.</span>
+            <span className="block sm:whitespace-nowrap">
               Now On Your <span className="hero-brand-highlight">Mobile.</span>
             </span>
           </h1>
 
           <p className="hero-subtext-para">
-            Order fresh groceries, dairy, and daily essentials from your trusted neighborhood kirana shops delivered right to your doorstep.
+            Order fresh groceries, dairy & essentials from trusted local shops in 15-30 min.
           </p>
 
           <div className="hero-actions-row">
@@ -1435,7 +1435,7 @@ function HeroBanner() {
             </button>
           </div>
 
-          <div className="hero-features-flow flex items-center gap-1 sm:gap-1.5 pt-0.5 sm:pt-1 flex-wrap">
+          <div className="hero-features-flow flex items-center gap-1 sm:gap-1.5 pt-0.5 sm:pt-1">
             <div className="hero-feature-item">
               <span className="hero-feature-icon text-[#15803D]">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5">
@@ -1443,7 +1443,7 @@ function HeroBanner() {
                   <polyline points="9 22 9 12 15 12 15 22" />
                 </svg>
               </span>
-              <span>Verified Local Shops</span>
+              <span>Verified Stores</span>
             </div>
             <div className="hero-feature-item">
               <span className="hero-feature-icon text-[#2563EB]">
@@ -1453,7 +1453,7 @@ function HeroBanner() {
               </span>
               <span>15-30 Min Delivery</span>
             </div>
-            <div className="hero-feature-item">
+            <div className="hero-feature-item hidden sm:inline-flex">
               <span className="hero-feature-icon text-[#059669]">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5">
                   <path d="M12 2a10 10 0 0 1 10 10c0 5.523-4.477 10-10 10S2 17.523 2 12c0-2.5 1-4.8 2.6-6.6L12 2z" />
@@ -3047,7 +3047,7 @@ export default function App() {
       if (el) {
         const h = Math.round(el.getBoundingClientRect().height);
         if (h > 0) {
-          setHeaderHeight(h);
+          setHeaderHeight((prev) => (Math.abs(prev - h) > 3 ? h : prev));
           document.documentElement.style.setProperty("--app-header-height", `${h}px`);
         }
       }
@@ -3259,6 +3259,7 @@ export default function App() {
   const [accountSection, setAccountSection] =
     useState<AccountSection>("menu");
   const isMobile = useIsMobile();
+  const isNavVisible = useScrollDirection(20, 8);
   const [productListingParams, setProductListingParams] = useState<{
     title?: string;
     subtitle?: string;
@@ -3272,17 +3273,32 @@ export default function App() {
   const [deliveryAddress, setDeliveryAddress] = useState<string>(() => {
     try {
       const stored = localStorage.getItem("mohallamart.delivery_address");
-      if (stored && !isRawCoordinate(stored)) {
+      if (stored && !isRawCoordinate(stored) && stored !== DEFAULT_ENGLISH_ADDRESS) {
         return cleanEnglishAddress(stored);
       }
-      return DEFAULT_ENGLISH_ADDRESS;
+      return "Select Location";
     } catch {
-      return DEFAULT_ENGLISH_ADDRESS;
+      return "Select Location";
     }
   });
-  const [deliveryTime, setDeliveryTime] = useState<string>("8 minutes");
+  const [deliveryTime, setDeliveryTime] = useState<string>("15–25 min");
   const [isLocating, setIsLocating] = useState<boolean>(false);
   const [showLocationModal, setShowLocationModal] = useState<boolean>(false);
+
+  // Synchronize deliveryTime dynamically with selected activeShop or cart store
+  useEffect(() => {
+    if (view === "shop" && activeShop) {
+      setDeliveryTime(activeShop.time || activeShop.delivery_time || "15–25 min");
+    } else if (cartItems.length > 0) {
+      const firstShopName = cartItems[0]?.shop;
+      const matched = shops.find((s) => s.name === firstShopName);
+      if (matched?.time) {
+        setDeliveryTime(matched.time);
+      }
+    } else if (shops.length > 0 && shops[0]?.time) {
+      setDeliveryTime(shops[0].time);
+    }
+  }, [view, activeShop, cartItems, shops]);
 
   const fetchAddressFromCoords = useCallback(
     async (lat: number, lon: number, isInteractive = false, accuracy?: number) => {
@@ -3423,7 +3439,9 @@ export default function App() {
     try {
       const isManual = localStorage.getItem("mohallamart.manual_location_set") === "true";
       const stored = localStorage.getItem("mohallamart.delivery_address") || "";
-      const isOutdatedCityOnly =
+      const isDefaultPlaceholder =
+        !stored ||
+        stored === "Select Location" ||
         stored === "Morena, Madhya Pradesh" ||
         stored === "Morena" ||
         stored === DEFAULT_ENGLISH_ADDRESS;
@@ -3434,7 +3452,7 @@ export default function App() {
           .then((result) => {
             if (result.state === "granted") {
               setLocationStatus("granted");
-              if (!isManual || isOutdatedCityOnly) {
+              if (!isManual || isDefaultPlaceholder) {
                 requestLocation(false);
               }
             } else if (result.state === "denied") {
@@ -4508,66 +4526,69 @@ export default function App() {
           if (isMobile) setSidebarExpanded(false);
         }}
       />
-      <AppHeader
-        view={view}
-        onBack={() => {
-          if (view === "cart") {
-            if (activeShop) setView("shop");
-            else goHome();
-          } else if (view === "payment") {
-            if (walletTopUpAmount) {
-              setWalletTopUpAmount(null);
-              navigateTo("account", { section: "wallet" });
-            } else {
-              navigateTo("cart");
-            }
-          } else if (view === "order-details") {
-            if (orderDetailSource === "confirmation" && completedOrderId) {
-              navigateTo("order-confirmation", { orderId: completedOrderId });
-            } else {
-              navigateTo("account", { section: "orders" });
-            }
-          } else if (view === "track-order") {
-            if (orderDetailSource === "confirmation" && completedOrderId) {
-              navigateTo("order-confirmation", { orderId: completedOrderId });
-            } else {
-              navigateTo("account", { section: "orders" });
-            }
-          } else if (view === "account" || (view as string) === "orders") {
-            if (accountSection !== "menu") {
-              setAccountSection("menu");
-              if ((view as string) === "orders") setView("account");
+      {view !== "shop" && (
+        <AppHeader
+          view={view}
+          onBack={() => {
+            if (view === "cart") {
+              if (activeShop) setView("shop");
+              else goHome();
+            } else if (view === "payment") {
+              if (walletTopUpAmount) {
+                setWalletTopUpAmount(null);
+                navigateTo("account", { section: "wallet" });
+              } else {
+                navigateTo("cart");
+              }
+            } else if (view === "order-details") {
+              if (orderDetailSource === "confirmation" && completedOrderId) {
+                navigateTo("order-confirmation", { orderId: completedOrderId });
+              } else {
+                navigateTo("account", { section: "orders" });
+              }
+            } else if (view === "track-order") {
+              if (orderDetailSource === "confirmation" && completedOrderId) {
+                navigateTo("order-confirmation", { orderId: completedOrderId });
+              } else {
+                navigateTo("account", { section: "orders" });
+              }
+            } else if (view === "account" || (view as string) === "orders") {
+              if (accountSection !== "menu") {
+                setAccountSection("menu");
+                if ((view as string) === "orders") setView("account");
+              } else {
+                goHome();
+              }
             } else {
               goHome();
             }
-          } else {
-            goHome();
-          }
-        }}
-        onHomeClick={goHome}
-        onCartClick={goCart}
-        cartCount={totalItems}
-        user={user}
-        authInitializing={authInitializing}
-        onSignIn={() => goLogin()}
-        onSignOut={handleSignOut}
-        isMobile={isMobile}
-        onMenuOpen={() => setSidebarExpanded(true)}
-        onRequestLocation={() => setShowLocationModal(true)}
-        isLocating={isLocating}
-        locationStatus={locationStatus}
-        onAccountPage={goAccountPage}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        onOpenSearch={goSearch}
-        deliveryAddress={deliveryAddress}
-        deliveryTime={deliveryTime}
-        addressTag={selectedDeliveryAddress?.tag || "Home"}
-        selectedCategory={selectedNavCategory}
-        onSelectCategory={handleNavCategorySelect}
-        onOpenMoreCategories={goCategories}
-        effectiveSidebarWidth={effectiveSidebarWidth}
-      />
+          }}
+          onHomeClick={goHome}
+          onCartClick={goCart}
+          cartCount={totalItems}
+          user={user}
+          authInitializing={authInitializing}
+          onSignIn={() => goLogin()}
+          onSignOut={handleSignOut}
+          isMobile={isMobile}
+          onMenuOpen={() => setSidebarExpanded((v) => !v)}
+          onRequestLocation={() => setShowLocationModal(true)}
+          isLocating={isLocating}
+          locationStatus={locationStatus}
+          onAccountPage={goAccountPage}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          onOpenSearch={goSearch}
+          deliveryAddress={deliveryAddress}
+          deliveryTime={deliveryTime}
+          addressTag={selectedDeliveryAddress?.tag || "Home"}
+          selectedCategory={selectedNavCategory}
+          onSelectCategory={handleNavCategorySelect}
+          onOpenMoreCategories={goCategories}
+          effectiveSidebarWidth={effectiveSidebarWidth}
+          isNavVisible={isNavVisible}
+        />
+      )}
 
       <main
         id="main-content"
@@ -4582,11 +4603,13 @@ export default function App() {
           className={`w-full flex-1 ${
             view === "cart" || view === "payment"
               ? "px-0 pt-0 pb-0"
+              : view === "shop"
+                ? "px-0 pt-0 pb-12 sm:pb-16"
               : view === "search" || view === "all-shops"
                 ? "px-2.5 min-[380px]:px-3 sm:px-6 pt-1 sm:pt-2 space-y-2.5 sm:space-y-4 pb-6 sm:pb-8 md:pb-12"
                 : view === "home" && selectedNavCategory !== "all"
                   ? "px-0 pt-0 pb-6 sm:pb-8 md:pb-12"
-                  : "px-2.5 min-[380px]:px-3 sm:px-6 pt-0.5 sm:pt-2 space-y-2.5 sm:space-y-4 pb-6 sm:pb-8 md:pb-12"
+                  : "px-2.5 min-[380px]:px-3 sm:px-6 pt-2.5 min-[380px]:pt-3 sm:pt-4 space-y-2.5 sm:space-y-4 pb-6 sm:pb-8 md:pb-12"
           }`}
         >
           {/* Halfway Fake Layout / Skeleton Screen (Ghost UI) */}
@@ -4699,6 +4722,22 @@ export default function App() {
                         })
                       }
                     />
+                    <BestsellersGrid
+                      onSelectCategory={(categoryQuery, label) => {
+                        goProducts({
+                          title: label,
+                          subtitle: "Top bestselling products in your neighborhood",
+                          category: categoryQuery,
+                        });
+                      }}
+                      onViewAllProducts={() => {
+                        goProducts({
+                          title: "Bestseller Products",
+                          subtitle: "Most loved products from local shops",
+                          collection: "bestsellers",
+                        });
+                      }}
+                    />
                     <HomeShowcases
                       cartItems={cartItems}
                       onAdd={addToCart}
@@ -4778,6 +4817,8 @@ export default function App() {
                   onAdd={addToCart}
                   onRemove={removeFromCart}
                   onBack={goHome}
+                  onSelectShop={goToShop}
+                  shops={shops}
                 />
               )}
               {view === "cart" && (
@@ -5033,6 +5074,7 @@ export default function App() {
             onRemove={removeFromCart}
             onUpdateQty={updateCartQty}
             isMobile={isMobile}
+            isNavVisible={isNavVisible}
           />
         )}
 
@@ -5059,6 +5101,7 @@ export default function App() {
       <BottomNavBar
         currentView={view}
         accountSection={accountSection}
+        isNavVisible={isNavVisible}
         onNavigateHome={() => {
           goHome();
           window.scrollTo(0, 0);

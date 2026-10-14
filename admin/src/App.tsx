@@ -338,6 +338,7 @@ export const App: React.FC = () => {
           <PermissionGate permission="roles.view" fallback={<PermissionDeniedScreen requiredPermission="roles.view" />}>
             <RolesPage
               initialTab={queryParams.get("tab") || undefined}
+              initialAction={queryParams.get("action") || undefined}
             />
           </PermissionGate>
         );

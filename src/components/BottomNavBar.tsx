@@ -1,6 +1,5 @@
 import React from "react";
 import type { View, AccountSection } from "@/types";
-import useScrollDirection from "@/hooks/useScrollDirection";
 
 interface BottomNavBarProps {
   currentView: View;
@@ -12,6 +11,7 @@ interface BottomNavBarProps {
   onNavigateProfile: () => void;
   onNavigateWishlist?: () => void;
   forceVisible?: boolean;
+  isNavVisible?: boolean;
 }
 
 const HIDDEN_VIEWS: View[] = [
@@ -33,12 +33,10 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
   onNavigateOrders,
   onNavigateProfile,
   forceVisible,
+  isNavVisible = true,
 }) => {
-  const isScrollVisible = useScrollDirection(15, 6);
-  const isVisible = forceVisible !== undefined ? forceVisible : isScrollVisible;
-
-  // Do not render bottom nav on cart, checkout, payment, or order tracking screens
-  if (HIDDEN_VIEWS.includes(currentView)) {
+  // Do not render bottom nav on cart, checkout, payment, or order tracking screens, or if forced false
+  if (HIDDEN_VIEWS.includes(currentView) || forceVisible === false) {
     return null;
   }
 
@@ -163,10 +161,13 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
   return (
     <nav
       aria-label="Bottom Navigation"
-      className={`sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E8DFFF] shadow-[0_-4px_24px_rgba(108,43,217,0.06)] transition-transform duration-300 ease-in-out will-change-transform ${
-        isVisible ? "translate-y-0" : "translate-y-full pointer-events-none"
+      className={`sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E8DFFF] shadow-[0_-4px_24px_rgba(108,43,217,0.06)] will-change-transform ${
+        isNavVisible === false ? "translate-y-full" : "translate-y-0"
       }`}
-      style={{ paddingBottom: "max(0.35rem, env(safe-area-inset-bottom))" }}
+      style={{
+        paddingBottom: "max(0.35rem, env(safe-area-inset-bottom))",
+        transition: "transform 0.42s cubic-bezier(0.33, 1, 0.68, 1)",
+      }}
     >
       <div className="max-w-md md:max-w-xl mx-auto px-2 pt-1 pb-0.5 flex items-center justify-between">
         {navItems.map((item) => {

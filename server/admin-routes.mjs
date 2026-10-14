@@ -1633,8 +1633,8 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
       return send(response, 400, { error: "All fields are required to create an admin user." });
     }
 
-    const ALLOWED_ADMIN_ROLES = new Set(["SUPER_ADMIN", "OPERATIONS_ADMIN", "CATALOG_MANAGER", "SUPPORT_AGENT", "FINANCE_EXECUTIVE"]);
-    const assignedRole = role && ALLOWED_ADMIN_ROLES.has(role) ? role : "OPERATIONS_ADMIN";
+    const roleCheck = role ? db.prepare("SELECT slug FROM admin_roles WHERE slug = ?").get(role) : null;
+    const assignedRole = roleCheck ? roleCheck.slug : "OPERATIONS_ADMIN";
 
     try {
       const passwordHash = bcrypt.hashSync(password, 10);
@@ -1670,8 +1670,8 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
       return send(response, 400, { error: "The primary Super Admin account cannot be disabled." });
     }
 
-    const ALLOWED_ADMIN_ROLES = new Set(["SUPER_ADMIN", "OPERATIONS_ADMIN", "CATALOG_MANAGER", "SUPPORT_AGENT", "FINANCE_EXECUTIVE"]);
-    const safeRole = role && ALLOWED_ADMIN_ROLES.has(role) ? role : null;
+    const roleCheck = role ? db.prepare("SELECT slug FROM admin_roles WHERE slug = ?").get(role) : null;
+    const safeRole = roleCheck ? roleCheck.slug : null;
     const ALLOWED_STATUSES = new Set(["active", "inactive", "suspended"]);
     const safeStatus = status && ALLOWED_STATUSES.has(status) ? status : null;
 
@@ -1697,24 +1697,64 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
     return send(response, 200, { roles });
   }
 
+  if (path === "/api/admin/roles" && method === "POST") {
+    const body = await readBody(request);
+    const { name, slug, description, permissions } = body;
+    if (!name || !slug) return send(response, 400, { error: "Name and slug are required" });
+
+    const normalizedSlug = slug.trim().toUpperCase().replace(/[^A-Z0-9_]/g, "_");
+    const existing = db.prepare("SELECT * FROM admin_roles WHERE slug = ?").get(normalizedSlug);
+    if (existing) return send(response, 400, { error: "A role with this slug already exists" });
+
+    const info = db.prepare(`
+      INSERT INTO admin_roles (name, slug, description, permissions_json, is_system)
+      VALUES (?, ?, ?, ?, 0)
+    `).run(name.trim(), normalizedSlug, description || "", JSON.stringify(permissions || []));
+
+    logAuditAction(currentAdmin, "ROLE_CREATED", "ROLE", normalizedSlug, null, body, `Custom role ${name} created`, ipAddress);
+    return send(response, 201, {
+      success: true,
+      role: {
+        id: Number(info.lastInsertRowid),
+        name: name.trim(),
+        slug: normalizedSlug,
+        description: description || "",
+        permissions: permissions || [],
+        is_system: 0,
+      },
+    });
+  }
+
   const roleItemMatch = path.match(/^\/api\/admin\/roles\/([a-zA-Z0-9_]+)$/);
   if (roleItemMatch && method === "PUT") {
     const slug = roleItemMatch[1];
     const body = await readBody(request);
-    const { permissions, description } = body;
+    const { name, permissions, description } = body;
 
     const existing = db.prepare("SELECT * FROM admin_roles WHERE slug = ?").get(slug);
     if (!existing) return send(response, 404, { error: "Role not found" });
 
     db.prepare(`
       UPDATE admin_roles
-      SET permissions_json = COALESCE(?, permissions_json),
+      SET name = COALESCE(?, name),
+          permissions_json = COALESCE(?, permissions_json),
           description = COALESCE(?, description)
       WHERE slug = ?
-    `).run(permissions ? JSON.stringify(permissions) : null, description, slug);
+    `).run(name ? name.trim() : null, permissions ? JSON.stringify(permissions) : null, description, slug);
 
     logAuditAction(currentAdmin, "ROLE_PERMISSIONS_UPDATE", "ROLE", slug, existing, body, "Role permissions matrix updated", ipAddress);
     return send(response, 200, { success: true, message: "Role updated" });
+  }
+
+  if (roleItemMatch && method === "DELETE") {
+    const slug = roleItemMatch[1];
+    const existing = db.prepare("SELECT * FROM admin_roles WHERE slug = ?").get(slug);
+    if (!existing) return send(response, 404, { error: "Role not found" });
+    if (existing.is_system) return send(response, 400, { error: "System roles cannot be deleted." });
+
+    db.prepare("DELETE FROM admin_roles WHERE slug = ?").run(slug);
+    logAuditAction(currentAdmin, "ROLE_DELETED", "ROLE", slug, existing, null, `Custom role ${slug} deleted`, ipAddress);
+    return send(response, 200, { success: true, message: "Role deleted" });
   }
 
   // 17. AUDIT LOGS

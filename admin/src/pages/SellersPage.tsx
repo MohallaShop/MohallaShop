@@ -62,7 +62,9 @@ export const SellersPage: React.FC<SellersPageProps> = ({ initialSellerId, initi
     setLoading(true);
     try {
       let queryStatus = statusFilter;
-      if (statusFilter === "pending_kyc") queryStatus = "pending";
+      if (statusFilter === "pending_kyc" || statusFilter === "under_review" || statusFilter === "pending_app") {
+        queryStatus = "pending";
+      }
       const res = await adminApi.getSellers({
         search,
         status: queryStatus,

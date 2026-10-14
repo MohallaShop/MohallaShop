@@ -186,21 +186,90 @@ export default function ProductListingPage({
             shopLower.includes("kirana")
           );
         }
-        if (catLower.includes("snack") || catLower.includes("drink")) {
+        if (catLower.includes("cold drink") || catLower.includes("juice") || catLower.includes("beverage")) {
           return (
-            nameLower.includes("maggi") ||
-            nameLower.includes("chips") ||
-            nameLower.includes("biscuit") ||
             nameLower.includes("drink") ||
             nameLower.includes("coke") ||
             nameLower.includes("pepsi") ||
+            nameLower.includes("juice") ||
+            nameLower.includes("frooti") ||
+            nameLower.includes("sprite") ||
+            nameLower.includes("soda")
+          );
+        }
+        if (catLower.includes("snack") || catLower.includes("munchies")) {
+          return (
+            nameLower.includes("chips") ||
             nameLower.includes("namkeen") ||
+            nameLower.includes("lays") ||
+            nameLower.includes("kurkure") ||
+            nameLower.includes("biscuit") ||
+            nameLower.includes("snack")
+          );
+        }
+        if (catLower.includes("sweet") || catLower.includes("chocolate") || catLower.includes("dessert")) {
+          return (
             nameLower.includes("chocolate") ||
-            nameLower.includes("tea")
+            nameLower.includes("silk") ||
+            nameLower.includes("cadbury") ||
+            nameLower.includes("kitkat") ||
+            nameLower.includes("ice cream") ||
+            nameLower.includes("sweet") ||
+            nameLower.includes("oreo")
+          );
+        }
+        if (catLower.includes("tea") || catLower.includes("coffee") || catLower.includes("health drink")) {
+          return (
+            nameLower.includes("tea") ||
+            nameLower.includes("coffee") ||
+            nameLower.includes("bournvita") ||
+            nameLower.includes("horlicks") ||
+            nameLower.includes("tata") ||
+            nameLower.includes("bru")
+          );
+        }
+        if (catLower.includes("sauce") || catLower.includes("instant") || catLower.includes("maggi") || catLower.includes("noodle")) {
+          return (
+            nameLower.includes("maggi") ||
+            nameLower.includes("ketchup") ||
+            nameLower.includes("sauce") ||
+            nameLower.includes("noodle") ||
+            nameLower.includes("pasta") ||
+            nameLower.includes("soup")
+          );
+        }
+        if (catLower.includes("gourmet") || catLower.includes("world food")) {
+          return (
+            nameLower.includes("olive") ||
+            nameLower.includes("pasta") ||
+            nameLower.includes("cheese") ||
+            nameLower.includes("dark chocolate") ||
+            nameLower.includes("sauce")
+          );
+        }
+        if (catLower.includes("chicken") || catLower.includes("meat") || catLower.includes("fish") || catLower.includes("egg")) {
+          return (
+            nameLower.includes("chicken") ||
+            nameLower.includes("meat") ||
+            nameLower.includes("fish") ||
+            nameLower.includes("egg") ||
+            shopLower.includes("meat")
+          );
+        }
+        if (catLower.includes("oil") || catLower.includes("ghee") || catLower.includes("masala") || catLower.includes("spice")) {
+          return (
+            nameLower.includes("oil") ||
+            nameLower.includes("ghee") ||
+            nameLower.includes("masala") ||
+            nameLower.includes("haldi") ||
+            nameLower.includes("mirch") ||
+            nameLower.includes("jeera") ||
+            nameLower.includes("fortune") ||
+            nameLower.includes("mustard")
           );
         }
         if (catLower.includes("bakery") || catLower.includes("bread")) {
-          return nameLower.includes("bread") || nameLower.includes("pav") || nameLower.includes("bun") || nameLower.includes("cake");
+          return nameLower.includes("bread") || nameLower.includes("pav") || nameLower.includes("bun") || nameLower.includes("cake") || nameLower.includes("biscuit") || nameLower.includes("toast");
         }
         if (catLower.includes("personal") || catLower.includes("care")) {
           return (
@@ -208,7 +277,8 @@ export default function ProductListingPage({
             nameLower.includes("shampoo") ||
             nameLower.includes("paste") ||
             nameLower.includes("dettol") ||
-            nameLower.includes("dove")
+            nameLower.includes("dove") ||
+            nameLower.includes("colgate")
           );
         }
         if (catLower.includes("pharmacy") || catLower.includes("medicine")) {
@@ -220,12 +290,40 @@ export default function ProductListingPage({
             nameLower.includes("balm")
           );
         }
-        if (catLower.includes("household")) {
+        if (catLower.includes("cleaning") || catLower.includes("household")) {
           return (
             nameLower.includes("surf") ||
             nameLower.includes("vim") ||
             nameLower.includes("cleaner") ||
-            nameLower.includes("detergent")
+            nameLower.includes("harpic") ||
+            nameLower.includes("detergent") ||
+            nameLower.includes("dishwash")
+          );
+        }
+        if (catLower.includes("baby")) {
+          return (
+            nameLower.includes("pampers") ||
+            nameLower.includes("baby") ||
+            nameLower.includes("huggies") ||
+            nameLower.includes("diaper") ||
+            nameLower.includes("johnson")
+          );
+        }
+        if (catLower.includes("pet")) {
+          return (
+            nameLower.includes("pedigree") ||
+            nameLower.includes("whiskas") ||
+            nameLower.includes("pet") ||
+            nameLower.includes("dog") ||
+            nameLower.includes("cat")
+          );
+        }
+        if (catLower.includes("stationery") || catLower.includes("game") || catLower.includes("book")) {
+          return (
+            nameLower.includes("pen") ||
+            nameLower.includes("book") ||
+            nameLower.includes("note") ||
+            nameLower.includes("pencil")
           );
         }
         return true;

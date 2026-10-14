@@ -60,44 +60,34 @@ export default function Deals({
     <div id="deals" className="animate-slide-up stagger-3">
       {/* SECTION HEADER */}
       <div className="flex items-center justify-between mb-2 sm:mb-2.5 flex-wrap gap-2">
-        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-gradient-to-br from-[#5B21F5] to-[#8B5CF6] text-white flex items-center justify-center text-[9px] sm:text-[10px] font-black shadow-2xs">
-            ₹99
-          </div>
-          <div>
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <h2 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
-                {isFiltered
-                  ? `${cleanCat} Deals & Items`
-                  : shopName
-                    ? `${shopName}'s Best Sellers`
-                    : "₹99 Deals"}
-              </h2>
-              {!isFiltered && !shopName && (
-                <span className="bg-[#6C2BD9] text-white text-[7px] sm:text-[8px] font-black px-1.5 py-0.5 rounded leading-none shadow-2xs">
-                  UNDER ₹99
-                </span>
-              )}
-              {isFiltered && (
-                <button
-                  type="button"
-                  onClick={onResetCategory}
-                  className="text-[8.5px] sm:text-[9.5px] bg-[#E9DFFF] hover:bg-[#E8DFFF] text-[#6C2BD9] font-black px-1.5 py-0.2 rounded-full flex items-center gap-0.5 transition-colors"
-                  title="Reset category filter"
-                >
-                  <span>{cleanCat} ({deals.length})</span>
-                  <span>✕</span>
-                </button>
-              )}
-            </div>
-            <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
+        <div className="flex flex-col">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <h2 className="font-display font-black text-[#171329] text-base sm:text-lg md:text-xl leading-tight tracking-tight">
               {isFiltered
-                ? "Best prices from nearby shops"
+                ? `${cleanCat} Deals & Items`
                 : shopName
-                  ? "Top picks from this store"
-                  : "Best budget deals under ₹99 from nearby shops"}
-            </p>
+                  ? `${shopName}'s Best Sellers`
+                  : "₹99 Deals"}
+            </h2>
+            {isFiltered && (
+              <button
+                type="button"
+                onClick={onResetCategory}
+                className="text-[8.5px] sm:text-[9.5px] bg-[#E9DFFF] hover:bg-[#E8DFFF] text-[#6C2BD9] font-black px-1.5 py-0.2 rounded-full flex items-center gap-0.5 transition-colors"
+                title="Reset category filter"
+              >
+                <span>{cleanCat} ({deals.length})</span>
+                <span>✕</span>
+              </button>
+            )}
           </div>
+          <p className="text-[10px] sm:text-xs text-[#6B6580] leading-none mt-0.5 sm:mt-1">
+            {isFiltered
+              ? "Best prices from nearby shops"
+              : shopName
+                ? "Top picks from this store"
+                : "Best budget deals under ₹99 from nearby shops"}
+          </p>
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
@@ -156,11 +146,11 @@ export default function Deals({
           return (
             <div
               key={`deal-${deal.name}-${idx}`}
-              className={`w-[126px] sm:w-[142px] md:w-[155px] lg:w-[165px] flex-shrink-0 snap-start flex flex-col justify-between ${theme.cardBg} rounded-xl sm:rounded-2xl border ${theme.border} hover:border-[#6C2BD9]/50 p-1.5 sm:p-2 hover-lift shadow-2xs group transition-all`}
+              className="w-[126px] sm:w-[142px] md:w-[155px] lg:w-[165px] flex-shrink-0 snap-start flex flex-col justify-between bg-white rounded-2xl border border-slate-100 hover:border-[#6C2BD9]/40 p-2 sm:p-2.5 hover-lift shadow-2xs transition-all group"
             >
               <div>
                 {/* Product Photo with Badges & Shop Pill */}
-                <div className={`relative rounded-lg sm:rounded-xl overflow-hidden aspect-square ${theme.bg} mb-1 sm:mb-1.5 border border-black/5`}>
+                <div className="relative rounded-xl overflow-hidden aspect-square bg-[#FAF8FF] mb-1.5 flex items-center justify-center p-1">
                   {/* Discount Badge */}
                   {deal.off && (
                     <span className="absolute top-1 left-1 z-10 bg-[#6C2BD9] text-white text-[7px] sm:text-[8px] font-black px-1.5 py-0.5 rounded leading-none shadow-xs">
