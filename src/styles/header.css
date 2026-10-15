@@ -694,8 +694,8 @@
   color: #FFFFFF;
   font-size: 0.8125rem;
   font-weight: 800;
-  height: 2.15rem;
-  padding: 0 1.05rem;
+  height: 1.95rem;
+  padding: 0 0.95rem;
   border-radius: 9999px;
   border: none;
   box-shadow: 0 2px 6px rgba(108, 43, 217, 0.28);
@@ -708,8 +708,8 @@
 @media (min-width: 640px) {
   .header-login-btn {
     font-size: 0.875rem;
-    height: 2.375rem;
-    padding: 0 1.25rem;
+    height: 2.15rem;
+    padding: 0 1.15rem;
   }
 }
 

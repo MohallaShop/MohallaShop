@@ -8,6 +8,22 @@ await mkdir(dirname(databasePath), { recursive: true });
 
 const database = new DatabaseSync(databasePath);
 
+database.transaction = function (fn) {
+  return function (...args) {
+    database.exec("BEGIN");
+    try {
+      const result = fn(...args);
+      database.exec("COMMIT");
+      return result;
+    } catch (error) {
+      try {
+        database.exec("ROLLBACK");
+      } catch {}
+      throw error;
+    }
+  };
+};
+
 database.exec(`
   PRAGMA foreign_keys = ON;
 
@@ -368,14 +384,168 @@ database.exec(`
 
   CREATE TABLE IF NOT EXISTS delivery_partners (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id TEXT,
     name TEXT NOT NULL,
     phone TEXT NOT NULL UNIQUE,
+    email TEXT,
+    profile_photo TEXT,
     vehicle_type TEXT NOT NULL DEFAULT 'bike',
     vehicle_number TEXT,
+    city TEXT NOT NULL DEFAULT 'Morena',
+    service_pincode TEXT NOT NULL DEFAULT '476001',
     status TEXT NOT NULL DEFAULT 'active',
+    is_online INTEGER NOT NULL DEFAULT 0,
     current_lat REAL,
     current_lng REAL,
+    last_location_at TEXT,
+    h3_index TEXT,
+    location_accuracy REAL,
+    kyc_status TEXT NOT NULL DEFAULT 'pending',
+    kyc_rejection_reason TEXT,
+    id_card_type TEXT DEFAULT 'aadhaar',
+    id_card_number TEXT,
+    id_card_front_url TEXT,
+    id_card_back_url TEXT,
+    driving_license_number TEXT,
+    driving_license_url TEXT,
+    driving_license_expiry TEXT,
+    rc_number TEXT,
+    rc_document_url TEXT,
+    insurance_policy_number TEXT,
+    insurance_expiry TEXT,
+    bank_name TEXT,
+    bank_account_number TEXT,
+    bank_ifsc_code TEXT,
+    bank_account_holder TEXT,
+    upi_id TEXT,
+    wallet_balance INTEGER NOT NULL DEFAULT 0,
+    total_earned INTEGER NOT NULL DEFAULT 0,
+    today_earned INTEGER NOT NULL DEFAULT 0,
+    completed_orders_count INTEGER NOT NULL DEFAULT 0,
+    rating REAL NOT NULL DEFAULT 4.90,
+    onboarding_step INTEGER NOT NULL DEFAULT 1,
+    terms_accepted_at TEXT,
+    device_info TEXT,
     active_orders_count INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE TABLE IF NOT EXISTS rider_documents (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    rider_id INTEGER NOT NULL REFERENCES delivery_partners(id) ON DELETE CASCADE,
+    doc_type TEXT NOT NULL,
+    file_name TEXT NOT NULL,
+    file_url TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    rejection_reason TEXT,
+    expiry_date TEXT,
+    verified_by TEXT,
+    verified_at TEXT,
+    uploaded_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE TABLE IF NOT EXISTS delivery_offers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+    rider_id INTEGER REFERENCES delivery_partners(id) ON DELETE CASCADE,
+    h3_cell TEXT,
+    pickup_distance_km REAL NOT NULL DEFAULT 0.5,
+    est_travel_time_mins INTEGER NOT NULL DEFAULT 15,
+    payout_amount INTEGER NOT NULL DEFAULT 40,
+    status TEXT NOT NULL DEFAULT 'offered',
+    expires_at TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE TABLE IF NOT EXISTS delivery_assignments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER NOT NULL UNIQUE REFERENCES orders(id) ON DELETE CASCADE,
+    rider_id INTEGER NOT NULL REFERENCES delivery_partners(id) ON DELETE CASCADE,
+    assigned_by TEXT NOT NULL DEFAULT 'system',
+    assigned_by_user_id TEXT,
+    status TEXT NOT NULL DEFAULT 'ASSIGNED',
+    delivery_otp TEXT NOT NULL,
+    proof_of_delivery_photo_url TEXT,
+    proof_signature_url TEXT,
+    failed_reason TEXT,
+    cancellation_reason TEXT,
+    pickup_lat REAL,
+    pickup_lng REAL,
+    delivery_lat REAL,
+    delivery_lng REAL,
+    accepted_at TEXT,
+    arrived_at_pickup_at TEXT,
+    picked_up_at TEXT,
+    out_for_delivery_at TEXT,
+    delivered_at TEXT,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE TABLE IF NOT EXISTS rider_location_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    rider_id INTEGER NOT NULL REFERENCES delivery_partners(id) ON DELETE CASCADE,
+    order_id INTEGER REFERENCES orders(id) ON DELETE SET NULL,
+    latitude REAL NOT NULL,
+    longitude REAL NOT NULL,
+    h3_index TEXT,
+    accuracy REAL,
+    speed REAL,
+    heading REAL,
+    battery_level INTEGER,
+    recorded_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE TABLE IF NOT EXISTS rider_earnings_ledger (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    rider_id INTEGER NOT NULL REFERENCES delivery_partners(id) ON DELETE CASCADE,
+    order_id INTEGER REFERENCES orders(id) ON DELETE SET NULL,
+    type TEXT NOT NULL,
+    amount INTEGER NOT NULL,
+    balance_after INTEGER NOT NULL,
+    description TEXT NOT NULL,
+    reference_id TEXT,
+    created_by TEXT NOT NULL DEFAULT 'system',
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE TABLE IF NOT EXISTS rider_payouts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    payout_number TEXT NOT NULL UNIQUE,
+    rider_id INTEGER NOT NULL REFERENCES delivery_partners(id) ON DELETE CASCADE,
+    amount INTEGER NOT NULL,
+    method TEXT NOT NULL DEFAULT 'upi',
+    status TEXT NOT NULL DEFAULT 'pending',
+    transaction_reference TEXT,
+    account_details_snapshot TEXT,
+    processed_by TEXT,
+    processed_at TEXT,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE TABLE IF NOT EXISTS rider_support_tickets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ticket_number TEXT NOT NULL UNIQUE,
+    rider_id INTEGER NOT NULL REFERENCES delivery_partners(id) ON DELETE CASCADE,
+    order_id INTEGER REFERENCES orders(id) ON DELETE SET NULL,
+    category TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    description TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open',
+    priority TEXT NOT NULL DEFAULT 'normal',
+    admin_notes TEXT,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE TABLE IF NOT EXISTS rider_audit_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    action TEXT NOT NULL,
+    rider_id INTEGER NOT NULL REFERENCES delivery_partners(id) ON DELETE CASCADE,
+    actor_id TEXT NOT NULL,
+    actor_role TEXT NOT NULL DEFAULT 'admin',
+    details TEXT,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
 `);
@@ -409,6 +579,18 @@ addColumnIfNotExists("products", "status TEXT DEFAULT 'published'");
 addColumnIfNotExists("products", "rejection_reason TEXT");
 addColumnIfNotExists("products", "created_at TEXT DEFAULT CURRENT_TIMESTAMP");
 addColumnIfNotExists("products", "updated_at TEXT DEFAULT CURRENT_TIMESTAMP");
+addColumnIfNotExists("products", "is_bestseller INTEGER DEFAULT 0");
+addColumnIfNotExists("products", "is_trending INTEGER DEFAULT 0");
+addColumnIfNotExists("products", "is_deal_99 INTEGER DEFAULT 0");
+addColumnIfNotExists("products", "is_combo INTEGER DEFAULT 0");
+addColumnIfNotExists("products", "sales_count INTEGER DEFAULT 0");
+addColumnIfNotExists("products", "homepage_group TEXT DEFAULT 'grocery-kitchen'");
+
+try {
+  database.exec("CREATE INDEX IF NOT EXISTS idx_products_stock_status ON products(stock, status);");
+  database.exec("CREATE INDEX IF NOT EXISTS idx_products_price ON products(price);");
+  database.exec("CREATE INDEX IF NOT EXISTS idx_order_items_product_id ON order_items(product_id);");
+} catch {}
 
 addColumnIfNotExists("orders", "seller_id INTEGER");
 addColumnIfNotExists("orders", "shop_id INTEGER");
@@ -457,6 +639,13 @@ addColumnIfNotExists("orders", "idempotency_key TEXT");
 addColumnIfNotExists("orders", "estimated_delivery TEXT DEFAULT '10–15 mins'");
 addColumnIfNotExists("orders", "delivery_option TEXT DEFAULT 'instant'");
 addColumnIfNotExists("orders", "scheduled_slot TEXT");
+addColumnIfNotExists("orders", "delivery_partner_id INTEGER");
+addColumnIfNotExists("orders", "delivery_otp TEXT");
+addColumnIfNotExists("orders", "delivered_at TEXT");
+addColumnIfNotExists("orders", "pickup_lat REAL");
+addColumnIfNotExists("orders", "pickup_lng REAL");
+addColumnIfNotExists("orders", "delivery_lat REAL");
+addColumnIfNotExists("orders", "delivery_lng REAL");
 addColumnIfNotExists("orders", "updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP");
 
 addColumnIfNotExists("order_items", "order_number TEXT");
@@ -465,8 +654,44 @@ addColumnIfNotExists("order_items", "mrp INTEGER");
 addColumnIfNotExists("order_items", "total INTEGER DEFAULT 0");
 addColumnIfNotExists("order_items", "shop_name TEXT");
 addColumnIfNotExists("order_items", "img TEXT");
-addColumnIfNotExists("order_items", "emoji TEXT");
 addColumnIfNotExists("cart_items", "unit TEXT");
+
+addColumnIfNotExists("delivery_partners", "user_id TEXT");
+addColumnIfNotExists("delivery_partners", "email TEXT");
+addColumnIfNotExists("delivery_partners", "profile_photo TEXT");
+addColumnIfNotExists("delivery_partners", "city TEXT DEFAULT 'Morena'");
+addColumnIfNotExists("delivery_partners", "service_pincode TEXT DEFAULT '476001'");
+addColumnIfNotExists("delivery_partners", "is_online INTEGER DEFAULT 0");
+addColumnIfNotExists("delivery_partners", "last_location_at TEXT");
+addColumnIfNotExists("delivery_partners", "h3_index TEXT");
+addColumnIfNotExists("delivery_partners", "location_accuracy REAL");
+addColumnIfNotExists("delivery_partners", "kyc_status TEXT DEFAULT 'pending'");
+addColumnIfNotExists("delivery_partners", "kyc_rejection_reason TEXT");
+addColumnIfNotExists("delivery_partners", "id_card_type TEXT DEFAULT 'aadhaar'");
+addColumnIfNotExists("delivery_partners", "id_card_number TEXT");
+addColumnIfNotExists("delivery_partners", "id_card_front_url TEXT");
+addColumnIfNotExists("delivery_partners", "id_card_back_url TEXT");
+addColumnIfNotExists("delivery_partners", "driving_license_number TEXT");
+addColumnIfNotExists("delivery_partners", "driving_license_url TEXT");
+addColumnIfNotExists("delivery_partners", "driving_license_expiry TEXT");
+addColumnIfNotExists("delivery_partners", "rc_number TEXT");
+addColumnIfNotExists("delivery_partners", "rc_document_url TEXT");
+addColumnIfNotExists("delivery_partners", "insurance_policy_number TEXT");
+addColumnIfNotExists("delivery_partners", "insurance_expiry TEXT");
+addColumnIfNotExists("delivery_partners", "bank_name TEXT");
+addColumnIfNotExists("delivery_partners", "bank_account_number TEXT");
+addColumnIfNotExists("delivery_partners", "bank_ifsc_code TEXT");
+addColumnIfNotExists("delivery_partners", "bank_account_holder TEXT");
+addColumnIfNotExists("delivery_partners", "upi_id TEXT");
+addColumnIfNotExists("delivery_partners", "wallet_balance INTEGER DEFAULT 0");
+addColumnIfNotExists("delivery_partners", "total_earned INTEGER DEFAULT 0");
+addColumnIfNotExists("delivery_partners", "today_earned INTEGER DEFAULT 0");
+addColumnIfNotExists("delivery_partners", "completed_orders_count INTEGER DEFAULT 0");
+addColumnIfNotExists("delivery_partners", "rating REAL DEFAULT 4.90");
+addColumnIfNotExists("delivery_partners", "onboarding_step INTEGER DEFAULT 1");
+addColumnIfNotExists("delivery_partners", "terms_accepted_at TEXT");
+addColumnIfNotExists("delivery_partners", "device_info TEXT");
+addColumnIfNotExists("delivery_partners", "updated_at TEXT");
 
 // Ensure default user exists
 try {
@@ -854,7 +1079,7 @@ export function seedDemoData() {
     if (!bhanuShop) {
       const shopRes = database.prepare(`
         INSERT INTO shops (name, category, tag, distance, delivery_time, minimum_order, rating, image_url, address, phone, lat, lng, is_open, seller_id)
-        VALUES ('Bhanu Kirana & Daily Needs', 'Grocery', 'Grocery', '0.4 km · Morena', '15–25 min', '₹99', 4.9, '/images/1604719312566-8912e9227c6a.jpg', 'Station Road, Civil Lines, Morena', '+91 62632 66817', 26.4952, 77.9935, 1, ?)
+        VALUES ('Bhanu Kirana & Daily Needs', 'Grocery', 'Grocery', '0.4 km · Morena', '15–25 min', '₹99', 4.9, '/images/1698466632366-09fa1d925de6.jpg', 'Station Road, Civil Lines, Morena', '+91 62632 66817', 26.4952, 77.9935, 1, ?)
       `).run(bhanuSeller.id);
       bhanuShop = database.prepare("SELECT * FROM shops WHERE id = ?").get(shopRes.lastInsertRowid);
     } else {
@@ -876,16 +1101,16 @@ export function seedDemoData() {
     const prodCount = database.prepare("SELECT COUNT(*) AS count FROM products WHERE shop_id = ?").get(bhanuShop.id).count;
     if (prodCount < 8) {
       const demoProducts = [
-        { name: "Aashirvaad Shudh Chakki Atta 5kg", price: 245, oldPrice: 275, mrp: 275, stock: 45, unit: "5 kg", category: "Grocery & Staples", img: "/images/1604719312566-8912e9227c6a.jpg" },
-        { name: "Amul Taaza Homogenised Toned Milk 1L", price: 72, oldPrice: 75, mrp: 75, stock: 60, unit: "1 L", category: "Dairy, Bread & Eggs", img: "/images/1542838132-92c53300491e.jpg" },
-        { name: "Fortune Sunlite Refined Sunflower Oil 1L", price: 145, oldPrice: 165, mrp: 165, stock: 35, unit: "1 L", category: "Grocery & Staples", img: "/images/1604719312566-8912e9227c6a.jpg" },
-        { name: "Tata Salt Vacuum Evaporated 1kg", price: 28, oldPrice: 30, mrp: 30, stock: 100, unit: "1 kg", category: "Grocery & Staples", img: "/images/1604719312566-8912e9227c6a.jpg" },
-        { name: "Maggi 2-Minute Masala Noodles 4-Pack", price: 56, oldPrice: 60, mrp: 60, stock: 80, unit: "280 g", category: "Snacks & Packaged Food", img: "/images/1542838132-92c53300491e.jpg" },
-        { name: "Parle-G Gold Biscuits 1kg", price: 115, oldPrice: 130, mrp: 130, stock: 50, unit: "1 kg", category: "Snacks & Packaged Food", img: "/images/1542838132-92c53300491e.jpg" },
-        { name: "Surf Excel Easy Wash Detergent Powder 1kg", price: 135, oldPrice: 150, mrp: 150, stock: 25, unit: "1 kg", category: "Household Essentials", img: "/images/1604719312566-8912e9227c6a.jpg" },
-        { name: "Dettol Original Bathing Soap Bar (3x125g)", price: 148, oldPrice: 165, mrp: 165, stock: 30, unit: "375 g", category: "Personal Care", img: "/images/1542838132-92c53300491e.jpg" },
-        { name: "Taj Mahal Tea 500g", price: 310, oldPrice: 350, mrp: 350, stock: 20, unit: "500 g", category: "Beverages & Juices", img: "/images/1604719312566-8912e9227c6a.jpg" },
-        { name: "MDH Garam Masala 100g", price: 92, oldPrice: 102, mrp: 102, stock: 40, unit: "100 g", category: "Grocery & Staples", img: "/images/1604719312566-8912e9227c6a.jpg" },
+        { name: "Aashirvaad Shudh Chakki Atta 5kg", price: 245, oldPrice: 275, mrp: 275, stock: 45, unit: "5 kg", category: "Grocery & Staples", img: "/images/1610725664285-7c57e6eeac3f.jpg" },
+        { name: "Amul Taaza Homogenised Toned Milk 1L", price: 72, oldPrice: 75, mrp: 75, stock: 60, unit: "1 L", category: "Dairy, Bread & Eggs", img: "/images/1634141510639-d691d86f47be.jpg" },
+        { name: "Fortune Sunlite Refined Sunflower Oil 1L", price: 145, oldPrice: 165, mrp: 165, stock: 35, unit: "1 L", category: "Grocery & Staples", img: "/images/1558618666-fcd25c85cd64.jpg" },
+        { name: "Tata Salt Vacuum Evaporated 1kg", price: 28, oldPrice: 30, mrp: 30, stock: 100, unit: "1 kg", category: "Grocery & Staples", img: "/images/1518110925495-5fe2fda0442c.jpg" },
+        { name: "Maggi 2-Minute Masala Noodles 4-Pack", price: 56, oldPrice: 60, mrp: 60, stock: 80, unit: "280 g", category: "Snacks & Packaged Food", img: "/images/maggi.jpg" },
+        { name: "Parle-G Gold Biscuits 1kg", price: 115, oldPrice: 130, mrp: 130, stock: 50, unit: "1 kg", category: "Snacks & Packaged Food", img: "/images/1558961363-fa8fdf82db35.jpg" },
+        { name: "Surf Excel Easy Wash Detergent Powder 1kg", price: 135, oldPrice: 150, mrp: 150, stock: 25, unit: "1 kg", category: "Household Essentials", img: "/categories/household.jpg" },
+        { name: "Dettol Original Bathing Soap Bar (3x125g)", price: 148, oldPrice: 165, mrp: 165, stock: 30, unit: "375 g", category: "Personal Care", img: "/images/1584464491033-06628f3a6b7b.jpg" },
+        { name: "Taj Mahal Tea 500g", price: 310, oldPrice: 350, mrp: 350, stock: 20, unit: "500 g", category: "Beverages & Juices", img: "/images/1544787219-7f47ccb76574.jpg" },
+        { name: "MDH Garam Masala 100g", price: 92, oldPrice: 102, mrp: 102, stock: 40, unit: "100 g", category: "Grocery & Staples", img: "/categories/oil-masala.jpg" },
       ];
 
       const insProd = database.prepare(`
@@ -1136,6 +1361,91 @@ export function seedDemoData() {
           }
         }
       }
+    }
+
+    // 6. Idempotent image association repair for existing test products and shops
+    try {
+      database.prepare(`
+        UPDATE products SET image_url = '/images/1634141510639-d691d86f47be.jpg' 
+        WHERE (LOWER(name) LIKE '%milk%' OR LOWER(name) LIKE '%dairy%') 
+          AND (image_url LIKE '%1542838132%' OR image_url LIKE '%1604719312566%')
+      `).run();
+
+      database.prepare(`
+        UPDATE products SET image_url = '/categories/bakery-bread.jpg' 
+        WHERE LOWER(name) LIKE '%bread%' 
+          AND (image_url LIKE '%1542838132%' OR image_url LIKE '%1604719312566%')
+      `).run();
+
+      database.prepare(`
+        UPDATE products SET image_url = '/images/1558961363-fa8fdf82db35.jpg' 
+        WHERE (LOWER(name) LIKE '%biscuit%' OR LOWER(name) LIKE '%parle%') 
+          AND (image_url LIKE '%1542838132%' OR image_url LIKE '%1604719312566%')
+      `).run();
+
+      database.prepare(`
+        UPDATE products SET image_url = '/images/1610725664285-7c57e6eeac3f.jpg' 
+        WHERE LOWER(name) LIKE '%atta%' 
+          AND (image_url LIKE '%1604719312566%' OR image_url LIKE '%1542838132%')
+      `).run();
+
+      database.prepare(`
+        UPDATE products SET image_url = '/images/1558618666-fcd25c85cd64.jpg' 
+        WHERE (LOWER(name) LIKE '%oil%' OR LOWER(name) LIKE '%sunflower%') 
+          AND (image_url LIKE '%1604719312566%' OR image_url LIKE '%1542838132%')
+      `).run();
+
+      database.prepare(`
+        UPDATE products SET image_url = '/images/1518110925495-5fe2fda0442c.jpg' 
+        WHERE LOWER(name) LIKE '%salt%' 
+          AND (image_url LIKE '%1604719312566%' OR image_url LIKE '%1542838132%')
+      `).run();
+
+      database.prepare(`
+        UPDATE products SET image_url = '/images/maggi.jpg' 
+        WHERE (LOWER(name) LIKE '%maggi%' OR LOWER(name) LIKE '%noodles%') 
+          AND (image_url LIKE '%1542838132%' OR image_url LIKE '%1604719312566%')
+      `).run();
+
+      database.prepare(`
+        UPDATE products SET image_url = '/categories/household.jpg' 
+        WHERE (LOWER(name) LIKE '%detergent%' OR LOWER(name) LIKE '%surf%') 
+          AND (image_url LIKE '%1604719312566%' OR image_url LIKE '%1542838132%')
+      `).run();
+
+      database.prepare(`
+        UPDATE products SET image_url = '/images/1584464491033-06628f3a6b7b.jpg' 
+        WHERE (LOWER(name) LIKE '%soap%' OR LOWER(name) LIKE '%dettol%') 
+          AND (image_url LIKE '%1542838132%' OR image_url LIKE '%1604719312566%')
+      `).run();
+
+      database.prepare(`
+        UPDATE products SET image_url = '/images/1544787219-7f47ccb76574.jpg' 
+        WHERE LOWER(name) LIKE '%tea%' 
+          AND (image_url LIKE '%1604719312566%' OR image_url LIKE '%1542838132%')
+      `).run();
+
+      database.prepare(`
+        UPDATE products SET image_url = '/categories/oil-masala.jpg' 
+        WHERE LOWER(name) LIKE '%masala%' 
+          AND (image_url LIKE '%1604719312566%' OR image_url LIKE '%photo-1542838132%')
+      `).run();
+
+      // Repair shop images
+      database.prepare(`
+        UPDATE shops SET image_url = '/images/1698466632366-09fa1d925de6.jpg' 
+        WHERE LOWER(name) LIKE '%bhanu kirana%'
+      `).run();
+      database.prepare(`
+        UPDATE shops SET image_url = '/images/1655522060985-6769176edff7.jpg' 
+        WHERE LOWER(name) LIKE '%ramesh kirana%' AND (image_url LIKE '%1604719312566%' OR image_url IS NULL)
+      `).run();
+      database.prepare(`
+        UPDATE shops SET image_url = '/images/1654245201134-49f7e8115817.jpg' 
+        WHERE LOWER(name) LIKE '%sharma kirana%' AND (image_url LIKE '%1604719312566%' OR image_url IS NULL)
+      `).run();
+    } catch (err) {
+      console.warn("Product & shop image repair query error:", err.message);
     }
 
     console.log("Demo seed successfully verified for Seller:", bhanuSeller.email, "Shop:", bhanuShop.name);

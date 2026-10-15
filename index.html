@@ -8,9 +8,58 @@
   <meta name="description"
     content="MohallaShop - Apne Mohalle Ki Dukan. Fast 15-30 minute doorstep delivery from your trusted neighborhood kirana, fresh fruits &amp; vegetables, dairy, pharmacy, and local stores in your mohalla." />
   <meta name="keywords" content="MohallaShop, Mohalla Shop, Apne Mohalle Ki Dukan, local kirana delivery, quick commerce, neighborhood shopping, grocery delivery, Morena shopping" />
-  <meta name="theme-color" content="#6C2BD9" />
   <link rel="canonical" href="https://mohallashop.in/" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <script>
+    (function() {
+      try {
+        var h = (window.location.hostname || "").toLowerCase();
+        var p = (window.location.pathname || "/").toLowerCase();
+        var s = window.location.search || "";
+        var isPartner = h === "partner.mohallashop.in" || h.indexOf("partner.") === 0;
+        var canonical = document.querySelector('link[rel="canonical"]');
+        var robots = document.querySelector('meta[name="robots"]');
+        var base = isPartner ? "https://partner.mohallashop.in" : "https://mohallashop.in";
+
+        if (isPartner) {
+          if (p === "/register" || p.indexOf("/register") === 0 || p === "/login" || p.indexOf("/login") === 0 || p === "/status" || p.indexOf("/status") === 0 || p === "/dashboard" || p.indexOf("/dashboard") === 0) {
+            if (robots) robots.setAttribute("content", "noindex, nofollow");
+            if (canonical) canonical.setAttribute("href", base + p);
+            document.title = "Seller Portal - MohallaShop Partner";
+          } else {
+            if (robots) robots.setAttribute("content", "index, follow");
+            if (canonical) canonical.setAttribute("href", base + "/");
+            document.title = "Partner with MohallaShop - Sell Locally & Grow Your Store";
+          }
+          return;
+        }
+
+        // Main domain: check path
+        if (p === "/" || p === "") {
+          if (robots) robots.setAttribute("content", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
+          if (canonical) canonical.setAttribute("href", "https://mohallashop.in/");
+        } else if (p === "/all-shops" || p === "/categories" || p === "/combo-offers" || p === "/products") {
+          if (robots) robots.setAttribute("content", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
+          if (canonical) canonical.setAttribute("href", "https://mohallashop.in" + p);
+        } else if (p === "/search") {
+          if (canonical) canonical.setAttribute("href", "https://mohallashop.in/search");
+          if (s && s.length > 1) {
+            if (robots) robots.setAttribute("content", "noindex, follow");
+          } else {
+            if (robots) robots.setAttribute("content", "index, follow");
+          }
+        } else if (p.indexOf("/shop/") === 0) {
+          // Safe default for dummy shop profiles during preview
+          if (robots) robots.setAttribute("content", "noindex, nofollow");
+          if (canonical) canonical.setAttribute("href", "https://mohallashop.in" + p);
+        } else {
+          // Private or transactional routes
+          if (robots) robots.setAttribute("content", "noindex, nofollow");
+          if (canonical) canonical.setAttribute("href", "https://mohallashop.in" + p);
+        }
+      } catch(e) {}
+    })();
+  </script>
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website" />

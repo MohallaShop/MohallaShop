@@ -6,8 +6,9 @@ Allow: /all-shops
 Allow: /categories
 Allow: /products
 Allow: /combo-offers
-Allow: /shop/
+Allow: /search$
 Allow: /search
+Allow: /shop/
 
 # Disallow private transactional routes and administrative portals
 Disallow: /admin
@@ -21,7 +22,20 @@ Disallow: /payment
 Disallow: /order-success/
 Disallow: /track-order/
 Disallow: /orders/
+Disallow: /orders
 Disallow: /account
+Disallow: /login
+Disallow: /register
+
+# Disallow partner portal authentication and status tracking
+Disallow: /seller/register
+Disallow: /seller/login
+Disallow: /seller/status
+Disallow: /seller/dashboard
+
+# Disallow dynamic search query parameter crawling to protect crawl budget
+Disallow: /search?*
+Disallow: /*?*q=*
 
 # XML Sitemap Location
 Sitemap: https://mohallashop.in/sitemap.xml

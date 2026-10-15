@@ -1,6 +1,8 @@
 import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
+import * as h3 from "h3-js";
 import { database as db } from "./database.mjs";
+import { broadcastRealtimeEvent } from "./api.mjs";
 import {
   sendSellerApprovedEmail,
   sendSellerChangesRequestedEmail,
@@ -1902,84 +1904,430 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
     return send(response, 200, { success: true, message: "Delivery zone removed" });
   }
 
-  // Delivery Partners Fleet
-  if (path === "/api/admin/delivery/partners" && method === "GET") {
-    const partners = db.prepare("SELECT * FROM delivery_partners ORDER BY id DESC").all();
-    return send(response, 200, { partners });
-  }
+  // ─── DELIVERY PARTNERS / RIDERS FLEET ──────────────────────────────────
+  if ((path === "/api/admin/riders" || path === "/api/admin/delivery/partners") && method === "GET") {
+    const kycFilter = url.searchParams.get("kyc_status");
+    const statusFilter = url.searchParams.get("status");
+    const onlineFilter = url.searchParams.get("online");
+    const search = (url.searchParams.get("search") || "").trim();
 
-  if (path === "/api/admin/delivery/partners" && method === "POST") {
-    const body = await readBody(request);
-    const { name, phone, vehicle_type, vehicle_number, status } = body;
+    let query = "SELECT * FROM delivery_partners WHERE 1=1";
+    const params = [];
 
-    if (!name || !phone) {
-      return send(response, 400, { error: "Name and phone are required for delivery partner." });
+    if (kycFilter) {
+      query += " AND kyc_status = ?";
+      params.push(kycFilter);
+    }
+    if (statusFilter) {
+      query += " AND status = ?";
+      params.push(statusFilter);
+    }
+    if (onlineFilter !== null && onlineFilter !== undefined && onlineFilter !== "") {
+      query += " AND is_online = ?";
+      params.push(onlineFilter === "true" || onlineFilter === "1" ? 1 : 0);
+    }
+    if (search) {
+      query += " AND (name LIKE ? OR phone LIKE ? OR vehicle_number LIKE ?)";
+      params.push(`%${search}%`, `%${search}%`, `%${search}%`);
     }
 
-    const res = db.prepare(`
-      INSERT INTO delivery_partners (name, phone, vehicle_type, vehicle_number, status)
-      VALUES (?, ?, ?, ?, ?)
-    `).run(
-      name.trim(),
-      phone.trim(),
-      (vehicle_type || "bike").trim(),
-      vehicle_number?.trim() || null,
-      status || "active"
-    );
+    query += " ORDER BY id DESC";
+    const partners = db.prepare(query).all(...params);
 
-    logAuditAction(
-      currentAdmin,
-      "DELIVERY_PARTNER_ADDED",
-      "DELIVERY_PARTNER",
-      res.lastInsertRowid,
-      null,
-      body,
-      `Delivery partner ${name} enrolled`,
-      ipAddress
-    );
+    // Attach document counts
+    const enriched = partners.map((p) => {
+      const docCount = db.prepare("SELECT COUNT(*) as c FROM rider_documents WHERE rider_id = ?").get(p.id)?.c || 0;
+      return {
+        ...p,
+        is_online: Boolean(p.is_online),
+        document_count: docCount,
+      };
+    });
 
-    return send(response, 201, { success: true, id: Number(res.lastInsertRowid), message: "Delivery partner registered" });
+    return send(response, 200, { success: true, riders: enriched, partners: enriched });
   }
 
-  const partnerItemMatch = path.match(/^\/api\/admin\/delivery\/partners\/(\d+)$/);
-  if (partnerItemMatch && method === "PUT") {
-    const partnerId = parseInt(partnerItemMatch[1], 10);
+  // Delivery Partner Single Profile & KYC Review Details
+  const riderDetailMatch = path.match(/^\/api\/admin\/riders\/(\d+)$/);
+  if (riderDetailMatch && method === "GET") {
+    const riderId = parseInt(riderDetailMatch[1], 10);
+    const rider = db.prepare("SELECT * FROM delivery_partners WHERE id = ?").get(riderId);
+    if (!rider) return send(response, 404, { success: false, error: "Rider not found." });
+
+    const documents = db.prepare("SELECT * FROM rider_documents WHERE rider_id = ? ORDER BY id DESC").all(riderId);
+    const recentDeliveries = db.prepare(`
+      SELECT da.*, o.order_number, o.total, o.shop_name, o.delivery_address
+      FROM delivery_assignments da
+      JOIN orders o ON o.id = da.order_id
+      WHERE da.rider_id = ?
+      ORDER BY da.id DESC LIMIT 10
+    `).all(riderId);
+
+    const auditLogs = db.prepare("SELECT * FROM rider_audit_logs WHERE rider_id = ? ORDER BY id DESC LIMIT 20").all(riderId);
+
+    return send(response, 200, {
+      success: true,
+      rider: {
+        ...rider,
+        is_online: Boolean(rider.is_online),
+      },
+      documents,
+      recentDeliveries,
+      auditLogs,
+    });
+  }
+
+  // Admin Approve / Reject KYC
+  const riderKycMatch = path.match(/^\/api\/admin\/riders\/(\d+)\/kyc$/);
+  if (riderKycMatch && method === "POST") {
+    const riderId = parseInt(riderKycMatch[1], 10);
     const body = await readBody(request);
-    const { name, phone, vehicle_type, vehicle_number, status } = body;
+    const action = (body.action || "").toLowerCase();
+    const reason = body.reason || body.rejection_reason || null;
 
-    const existing = db.prepare("SELECT * FROM delivery_partners WHERE id = ?").get(partnerId);
-    if (!existing) return send(response, 404, { error: "Delivery partner not found" });
+    const rider = db.prepare("SELECT * FROM delivery_partners WHERE id = ?").get(riderId);
+    if (!rider) return send(response, 404, { success: false, error: "Rider not found." });
 
-    db.prepare(`
-      UPDATE delivery_partners
-      SET name = COALESCE(?, name),
-          phone = COALESCE(?, phone),
-          vehicle_type = COALESCE(?, vehicle_type),
-          vehicle_number = COALESCE(?, vehicle_number),
-          status = COALESCE(?, status)
-      WHERE id = ?
-    `).run(
-      name?.trim() || null,
-      phone?.trim() || null,
-      vehicle_type?.trim() || null,
-      vehicle_number?.trim() || null,
-      status || null,
-      partnerId
-    );
+    if (action === "approve") {
+      db.prepare(`
+        UPDATE delivery_partners
+        SET kyc_status = 'approved',
+            status = 'active',
+            kyc_rejection_reason = NULL,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+      `).run(riderId);
 
-    logAuditAction(currentAdmin, "DELIVERY_PARTNER_UPDATED", "DELIVERY_PARTNER", partnerId, existing, body, "Partner updated", ipAddress);
-    return send(response, 200, { success: true, message: "Delivery partner updated" });
+      db.prepare("UPDATE rider_documents SET status = 'verified', verified_by = ?, verified_at = CURRENT_TIMESTAMP WHERE rider_id = ?").run(currentAdmin?.name || "Admin", riderId);
+
+      logAuditAction(currentAdmin, "RIDER_KYC_APPROVED", "RIDER", riderId, rider, { kyc_status: "approved" }, "KYC verified and approved", ipAddress);
+      broadcastRealtimeEvent("rider_kyc_approved", { riderId });
+
+      return send(response, 200, {
+        success: true,
+        message: `Rider ${rider.name}'s KYC has been successfully approved! They can now go online and accept delivery orders.`,
+      });
+    }
+
+    if (action === "reject") {
+      if (!reason) {
+        return send(response, 400, { success: false, error: "A mandatory rejection reason must be provided to the rider." });
+      }
+
+      db.prepare(`
+        UPDATE delivery_partners
+        SET kyc_status = 'rejected',
+            is_online = 0,
+            kyc_rejection_reason = ?,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+      `).run(reason, riderId);
+
+      logAuditAction(currentAdmin, "RIDER_KYC_REJECTED", "RIDER", riderId, rider, { kyc_status: "rejected", reason }, reason, ipAddress);
+      broadcastRealtimeEvent("rider_kyc_rejected", { riderId, reason });
+
+      return send(response, 200, {
+        success: true,
+        message: `Rider KYC has been rejected with reason: "${reason}". The rider will be asked to re-upload invalid documents.`,
+      });
+    }
+
+    return send(response, 400, { success: false, error: "Action must be 'approve' or 'reject'." });
+  }
+
+  // Admin Suspend / Reactivate Rider
+  const riderStatusMatch = path.match(/^\/api\/admin\/riders\/(\d+)\/status$/);
+  if (riderStatusMatch && method === "POST") {
+    const riderId = parseInt(riderStatusMatch[1], 10);
+    const body = await readBody(request);
+    const status = (body.status || "active").toLowerCase();
+    const reason = body.reason || null;
+
+    const rider = db.prepare("SELECT * FROM delivery_partners WHERE id = ?").get(riderId);
+    if (!rider) return send(response, 404, { success: false, error: "Rider not found." });
+
+    const isOnline = status === "active" ? rider.is_online : 0;
+    db.prepare("UPDATE delivery_partners SET status = ?, is_online = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").run(status, isOnline, riderId);
+
+    logAuditAction(currentAdmin, `RIDER_${status.toUpperCase()}`, "RIDER", riderId, rider, { status }, reason, ipAddress);
+    return send(response, 200, { success: true, message: `Rider status updated to ${status}.` });
+  }
+
+  // Proximity Search: Find online riders for an order using H3 and Haversine
+  const availableRidersMatch = path.match(/^\/api\/admin\/riders\/available-for-order\/(\d+)$/);
+  if (availableRidersMatch && method === "GET") {
+    const orderId = parseInt(availableRidersMatch[1], 10);
+    const order = db.prepare(`
+      SELECT o.*, COALESCE(s.lat, 26.4947) as pickup_lat,
+             COALESCE(s.lng, 77.9940) as pickup_lng
+      FROM orders o
+      LEFT JOIN shops s ON s.name = o.shop_name
+      WHERE o.id = ?
+    `).get(orderId);
+
+    if (!order) return send(response, 404, { success: false, error: "Order not found." });
+
+    // Compute H3 cell for shop pickup location
+    let shopH3 = null;
+    let neighboringCells = [];
+    try {
+      shopH3 = h3.latLngToCell(order.pickup_lat, order.pickup_lng, 8);
+      neighboringCells = h3.gridDisk(shopH3, 2); // 2 rings (~19 hexagonal cells)
+    } catch {}
+
+    // Find online, KYC-approved riders
+    const onlineRiders = db.prepare(`
+      SELECT id, name, phone, vehicle_type, vehicle_number, rating,
+             current_lat, current_lng, h3_index, location_accuracy,
+             last_location_at, active_orders_count, completed_orders_count
+      FROM delivery_partners
+      WHERE status = 'active' AND kyc_status = 'approved' AND is_online = 1
+      ORDER BY active_orders_count ASC
+    `).all();
+
+    // Rank candidates by distance to pickup shop
+    const rankedRiders = onlineRiders.map((r) => {
+      const lat = r.current_lat || 26.4952;
+      const lng = r.current_lng || 77.9935;
+      const dLat = ((order.pickup_lat - lat) * Math.PI) / 180;
+      const dLon = ((order.pickup_lng - lng) * Math.PI) / 180;
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos((lat * Math.PI) / 180) * Math.cos((order.pickup_lat * Math.PI) / 180) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const distKm = Math.round(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 10) / 10;
+
+      const inH3Disk = r.h3_index && neighboringCells.includes(r.h3_index);
+
+      return {
+        ...r,
+        distanceToPickupKm: distKm,
+        inHexagonalCluster: inH3Disk,
+        h3Cell: r.h3_index,
+      };
+    }).sort((a, b) => a.distanceToPickupKm - b.distanceToPickupKm);
+
+    return send(response, 200, {
+      success: true,
+      order: {
+        id: order.id,
+        order_number: order.order_number,
+        shop_name: order.shop_name,
+        pickup_lat: order.pickup_lat,
+        pickup_lng: order.pickup_lng,
+        shopH3,
+      },
+      availableRiders: rankedRiders,
+    });
+  }
+
+  // Admin Manual Order Assignment or Reassignment
+  const assignRiderMatch = path.match(/^\/api\/admin\/orders\/(\d+)\/assign-rider$/);
+  if (assignRiderMatch && method === "POST") {
+    const orderId = parseInt(assignRiderMatch[1], 10);
+    const body = await readBody(request);
+    const riderId = Number(body.rider_id);
+    const reason = body.reason || "Admin manual dispatch";
+
+    if (!riderId) {
+      return send(response, 400, { success: false, error: "Valid rider_id is required." });
+    }
+
+    const order = db.prepare("SELECT * FROM orders WHERE id = ?").get(orderId);
+    if (!order) return send(response, 404, { success: false, error: "Order not found." });
+
+    const rider = db.prepare("SELECT * FROM delivery_partners WHERE id = ?").get(riderId);
+    if (!rider) return send(response, 404, { success: false, error: "Rider not found." });
+
+    if (rider.status !== "active" || rider.kyc_status !== "approved") {
+      return send(response, 400, { success: false, error: `Cannot assign order to rider with status '${rider.status}' and KYC '${rider.kyc_status}'.` });
+    }
+
+    const prevRiderId = order.delivery_partner_id;
+    const deliveryOtp = order.delivery_otp || Math.floor(1000 + Math.random() * 9000).toString();
+
+    const assignTx = db.transaction(() => {
+      // If reassigning, decrement previous rider's count
+      if (prevRiderId && prevRiderId !== riderId) {
+        db.prepare("UPDATE delivery_partners SET active_orders_count = MAX(0, active_orders_count - 1) WHERE id = ?").run(prevRiderId);
+      }
+
+      // Update order
+      db.prepare(`
+        UPDATE orders
+        SET delivery_partner_id = ?,
+            delivery_status = 'assigned',
+            delivery_otp = ?,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+      `).run(riderId, deliveryOtp, orderId);
+
+      // Upsert delivery_assignments
+      const existing = db.prepare("SELECT id FROM delivery_assignments WHERE order_id = ?").get(orderId);
+      if (existing) {
+        db.prepare(`
+          UPDATE delivery_assignments
+          SET rider_id = ?,
+              assigned_by = 'admin',
+              assigned_by_user_id = ?,
+              status = 'ASSIGNED',
+              delivery_otp = ?,
+              updated_at = CURRENT_TIMESTAMP
+          WHERE id = ?
+        `).run(riderId, String(currentAdmin?.id || "admin"), deliveryOtp, existing.id);
+      } else {
+        db.prepare(`
+          INSERT INTO delivery_assignments (
+            order_id, rider_id, assigned_by, assigned_by_user_id, status, delivery_otp
+          ) VALUES (?, ?, 'admin', ?, 'ASSIGNED', ?)
+        `).run(orderId, riderId, String(currentAdmin?.id || "admin"), deliveryOtp);
+      }
+
+      // Increment new rider active orders
+      db.prepare("UPDATE delivery_partners SET active_orders_count = active_orders_count + 1 WHERE id = ?").run(riderId);
+    });
+
+    assignTx();
+    logAuditAction(currentAdmin, prevRiderId ? "ORDER_REASSIGNED" : "ORDER_ASSIGNED", "ORDER", orderId, { prevRiderId }, { newRiderId: riderId }, reason, ipAddress);
+    broadcastRealtimeEvent("order_assigned", { orderId, riderId, riderName: rider.name });
+
+    return send(response, 200, {
+      success: true,
+      message: `Order #${order.order_number || orderId} successfully assigned to ${rider.name}.`,
+      delivery_otp: deliveryOtp,
+      deliveryOtp,
+    });
+  }
+
+  // Admin Rider Payouts Administration
+  if ((path === "/api/admin/riders/payouts" || path === "/api/admin/rider-payouts") && method === "GET") {
+    const statusFilter = url.searchParams.get("status");
+    let query = `
+      SELECT rp.*, dp.name AS rider_name, dp.phone AS rider_phone, dp.wallet_balance
+      FROM rider_payouts rp
+      JOIN delivery_partners dp ON dp.id = rp.rider_id
+      WHERE 1=1
+    `;
+    const params = [];
+    if (statusFilter) {
+      query += " AND rp.status = ?";
+      params.push(statusFilter);
+    }
+    query += " ORDER BY rp.id DESC";
+
+    const payouts = db.prepare(query).all(...params);
+    return send(response, 200, { success: true, payouts });
+  }
+
+  // Admin Process Rider Payout (Complete or Reject)
+  const riderPayoutProcessMatch = path.match(/^\/api\/admin\/(?:riders\/payouts|rider-payouts)\/(\d+)\/process$/);
+  if (riderPayoutProcessMatch && method === "POST") {
+    const payoutId = parseInt(riderPayoutProcessMatch[1], 10);
+    const body = await readBody(request);
+    const action = (body.action || "").toLowerCase(); // 'complete' or 'reject'
+    const ref = body.transaction_reference || `BANK-${Date.now()}`;
+    const reason = body.reason || null;
+
+    const payout = db.prepare("SELECT * FROM rider_payouts WHERE id = ?").get(payoutId);
+    if (!payout) return send(response, 404, { success: false, error: "Payout request not found." });
+
+    if (payout.status !== "pending") {
+      return send(response, 400, { success: false, error: `Payout already has status '${payout.status}'.` });
+    }
+
+    if (action === "complete") {
+      db.prepare(`
+        UPDATE rider_payouts
+        SET status = 'completed',
+            transaction_reference = ?,
+            processed_by = ?,
+            processed_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+      `).run(ref, currentAdmin?.name || "Admin", payoutId);
+
+      logAuditAction(currentAdmin, "PAYOUT_COMPLETED", "PAYOUT", payoutId, payout, { status: "completed", ref }, "Payout transferred", ipAddress);
+      return send(response, 200, {
+        success: true,
+        message: `Payout of ₹${payout.amount} marked as completed.`,
+        payout: {
+          ...payout,
+          status: "completed",
+          transaction_reference: ref,
+        },
+      });
+    }
+
+    if (action === "reject") {
+      // Revert funds back to rider's wallet
+      const refundTx = db.transaction(() => {
+        db.prepare(`
+          UPDATE rider_payouts
+          SET status = 'rejected',
+              processed_by = ?,
+              processed_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+        `).run(currentAdmin?.name || "Admin", payoutId);
+
+        const currentRider = db.prepare("SELECT wallet_balance FROM delivery_partners WHERE id = ?").get(payout.rider_id);
+        const newBalance = (currentRider.wallet_balance || 0) + payout.amount;
+
+        db.prepare("UPDATE delivery_partners SET wallet_balance = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").run(newBalance, payout.rider_id);
+
+        db.prepare(`
+          INSERT INTO rider_earnings_ledger (
+            rider_id, type, amount, balance_after, description, reference_id, created_by
+          ) VALUES (?, 'payout_refund', ?, ?, ?, ?, 'admin')
+        `).run(
+          payout.rider_id,
+          payout.amount,
+          newBalance,
+          `Refund for rejected payout #${payout.payout_number}: ${reason || "Admin rejected"}`,
+          payout.payout_number
+        );
+      });
+
+      refundTx();
+      logAuditAction(currentAdmin, "PAYOUT_REJECTED", "PAYOUT", payoutId, payout, { status: "rejected", reason }, reason, ipAddress);
+      return send(response, 200, { success: true, message: `Payout rejected and ₹${payout.amount} refunded back to rider's wallet.` });
+    }
+
+    return send(response, 400, { success: false, error: "Action must be 'complete' or 'reject'." });
+  }
+
+  // Delivery Overview & Fleet Health Metrics
+  if (path === "/api/admin/delivery-overview" && method === "GET") {
+    const totalRiders = db.prepare("SELECT COUNT(*) as c FROM delivery_partners").get().c;
+    const onlineRiders = db.prepare("SELECT COUNT(*) as c FROM delivery_partners WHERE is_online = 1 AND status = 'active'").get().c;
+    const pendingKyc = db.prepare("SELECT COUNT(*) as c FROM delivery_partners WHERE kyc_status IN ('pending', 'under_review')").get().c;
+    const pendingPayouts = db.prepare("SELECT COUNT(*) as c FROM rider_payouts WHERE status = 'pending'").get().c;
+    const activeDeliveries = db.prepare("SELECT COUNT(*) as c FROM delivery_assignments WHERE status NOT IN ('DELIVERED', 'CANCELLED', 'FAILED')").get().c;
+    const unassignedOrders = db.prepare("SELECT COUNT(*) as c FROM orders WHERE (delivery_partner_id IS NULL OR delivery_partner_id = 0) AND order_status IN ('confirmed', 'processing', 'preparing')").get().c;
+
+    return send(response, 200, {
+      success: true,
+      metrics: {
+        totalRiders,
+        onlineRiders,
+        pendingKyc,
+        pendingPayouts,
+        activeDeliveries,
+        unassignedOrders,
+      },
+    });
   }
 
   // Active Live Order Deliveries
   if (path === "/api/admin/delivery/assignments" && method === "GET") {
     const activeDeliveries = db.prepare(`
       SELECT o.id, o.order_number, o.shop_name, o.order_status, o.delivery_status, o.total,
-             o.delivery_fee, o.created_at, o.updated_at,
-             u.name AS customer_name, u.mobile AS customer_phone
+             o.delivery_fee, o.created_at, o.updated_at, o.delivery_otp,
+             u.name AS customer_name, u.mobile AS customer_phone,
+             dp.id AS rider_id, dp.name AS rider_name, dp.phone AS rider_phone,
+             da.status AS assignment_status, da.accepted_at, da.picked_up_at
       FROM orders o
       LEFT JOIN users u ON o.user_id = u.id
-      WHERE o.order_status IN ('placed', 'accepted', 'preparing', 'ready', 'dispatched')
+      LEFT JOIN delivery_partners dp ON dp.id = o.delivery_partner_id
+      LEFT JOIN delivery_assignments da ON da.order_id = o.id
+      WHERE o.order_status IN ('placed', 'confirmed', 'accepted', 'preparing', 'ready', 'dispatched', 'processing')
       ORDER BY o.id DESC
       LIMIT 50
     `).all();

@@ -72,7 +72,7 @@ export default function ComboOffersPage({
   }, [selectedCategory, searchQuery]);
 
   return (
-    <div className="w-full min-h-[85vh] animate-fade-in pb-16">
+    <div className="w-full animate-fade-in pb-4 sm:pb-6">
       {/* ─── 1. TOP BAR (Without duplicate cart button) ─── */}
       <div className="flex items-center justify-between gap-3 mb-2.5 sm:mb-3 bg-white/90 backdrop-blur-md rounded-2xl p-2.5 sm:p-3 border border-[#E8DFFF] shadow-xs">
         <div className="flex items-center gap-2.5 min-w-0">

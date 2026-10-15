@@ -5,6 +5,12 @@ import { generateOtp, sendOtpEmail, sendSellerApplicationSubmittedEmail } from "
 import { supabase, supabaseAdmin } from "./supabase.mjs";
 import { database as sqliteDb } from "./database.mjs";
 import { handleAdminRoutes } from "./admin-routes.mjs";
+import { handleRiderRoutes } from "./rider-routes.mjs";
+import {
+  getDiscoverySections,
+  invalidateDiscoveryCache,
+  validateAndSanitizeSellerProduct,
+} from "./discovery-engine.mjs";
 
 const port = Number(process.env.API_PORT || 8787);
 
@@ -198,6 +204,12 @@ const server = createServer(async (request, response) => {
     // ─── ADMIN CONTROL CENTER ROUTES ──────────────────────────────────────────
     if (url.pathname.startsWith("/api/admin")) {
       const handled = await handleAdminRoutes(request, response, url, readBody, send);
+      if (handled !== false) return;
+    }
+
+    // ─── RIDER / DELIVERY PARTNER ROUTES ──────────────────────────────────────
+    if (url.pathname.startsWith("/api/rider")) {
+      const handled = await handleRiderRoutes(request, response, url, readBody, send);
       if (handled !== false) return;
     }
 
@@ -835,19 +847,31 @@ const server = createServer(async (request, response) => {
 
       if (request.method === "POST") {
         const body = await readBody(request);
-        const shopId = Number(body.shopId || 1);
-        const name = body.name || "New Product";
-        const price = Number(body.price || 0);
-        const oldPrice = body.oldPrice ? Number(body.oldPrice) : null;
-        const imageUrl = body.imageUrl || "/images/1542838132-92c53300491e.jpg";
-        const stock = Number(body.stock || 50);
-        const category = body.category || "General";
+        const sId = body.sellerId || url.searchParams.get("sellerId") || request.headers["x-seller-id"];
+        let seller = null;
+        if (sId) {
+          seller = sqliteDb.prepare("SELECT * FROM sellers WHERE id = ?").get(Number(sId));
+        }
+        const shopId = Number(body.shopId || seller?.shop_id || 1);
+
+        const validation = validateAndSanitizeSellerProduct(body, seller);
+        if (!validation.valid) {
+          return send(response, 400, { success: false, error: validation.error });
+        }
+        const d = validation.data;
 
         const result = sqliteDb.prepare(`
-          INSERT INTO products (shop_id, name, price, old_price, image_url, stock, category)
-          VALUES (?, ?, ?, ?, ?, ?, ?)
-        `).run(shopId, name, price, oldPrice, imageUrl, stock, category);
+          INSERT INTO products (
+            shop_id, name, price, old_price, image_url, stock, category,
+            subcategory, description, unit, status, is_deal_99, is_combo, homepage_group
+          )
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `).run(
+          shopId, d.name, d.price, d.oldPrice, d.imageUrl, d.stock, d.category,
+          d.subcategory, d.description, d.unit, d.status, d.isDeal99, d.isCombo, d.homepageGroup
+        );
 
+        invalidateDiscoveryCache();
         const newProd = sqliteDb.prepare("SELECT * FROM products WHERE id = ?").get(result.lastInsertRowid);
         return send(response, 200, { success: true, product: newProd });
       }
@@ -867,38 +891,52 @@ const server = createServer(async (request, response) => {
         return send(response, 404, { success: false, error: "Product not found." });
       }
 
+      let seller = null;
       if (sId) {
-        const seller = sqliteDb.prepare("SELECT shop_id FROM sellers WHERE id = ?").get(Number(sId));
-        if (seller && seller.shop_id && existing.shop_id && Number(seller.shop_id) !== Number(existing.shop_id)) {
-          return send(response, 403, { success: false, error: "Unauthorized. Product does not belong to your shop." });
-        }
+        seller = sqliteDb.prepare("SELECT * FROM sellers WHERE id = ?").get(Number(sId));
       }
 
-      const safePrice = body.price !== undefined ? Math.max(0, Number(body.price)) : null;
-      const safeOldPrice = body.oldPrice !== undefined ? Math.max(0, Number(body.oldPrice)) : null;
-      const safeStock = body.stock !== undefined ? Math.max(0, Math.min(100000, Number(body.stock))) : null;
-      const safeName = body.name ? String(body.name).slice(0, 150) : null;
-      const safeCat = body.category ? String(body.category).slice(0, 60) : null;
+      const validation = validateAndSanitizeSellerProduct(body, seller, existing);
+      if (!validation.valid) {
+        return send(response, 400, { success: false, error: validation.error });
+      }
+      const d = validation.data;
 
       sqliteDb.prepare(`
         UPDATE products
         SET name = COALESCE(?, name),
             price = COALESCE(?, price),
-            old_price = COALESCE(?, old_price),
+            old_price = ?,
             image_url = COALESCE(?, image_url),
             stock = COALESCE(?, stock),
-            category = COALESCE(?, category)
+            category = COALESCE(?, category),
+            subcategory = COALESCE(?, subcategory),
+            description = COALESCE(?, description),
+            unit = COALESCE(?, unit),
+            status = COALESCE(?, status),
+            is_deal_99 = ?,
+            is_combo = ?,
+            homepage_group = ?,
+            updated_at = CURRENT_TIMESTAMP
         WHERE id = ?
       `).run(
-        safeName,
-        safePrice,
-        safeOldPrice,
-        body.imageUrl || null,
-        safeStock,
-        safeCat,
+        d.name,
+        d.price,
+        d.oldPrice,
+        d.imageUrl,
+        d.stock,
+        d.category,
+        d.subcategory,
+        d.description,
+        d.unit,
+        d.status,
+        d.isDeal99,
+        d.isCombo,
+        d.homepageGroup,
         prodId
       );
 
+      invalidateDiscoveryCache();
       const updated = sqliteDb.prepare("SELECT * FROM products WHERE id = ?").get(prodId);
       return send(response, 200, { success: true, product: updated });
     }
@@ -923,7 +961,8 @@ const server = createServer(async (request, response) => {
       }
 
       sqliteDb.prepare("DELETE FROM products WHERE id = ?").run(prodId);
-      return send(response, 200, { success: true, message: "Product deleted" });
+      invalidateDiscoveryCache();
+      return send(response, 200, { success: true, message: "Product deleted successfully." });
     }
 
     // 10. Inventory Adjust (Immediate Stock +/-)
@@ -956,6 +995,7 @@ const server = createServer(async (request, response) => {
         sqliteDb.prepare("UPDATE products SET stock = MAX(0, stock + ?) WHERE id = ?").run(delta, prodId);
       }
 
+      invalidateDiscoveryCache();
       const updatedProd = sqliteDb.prepare("SELECT * FROM products WHERE id = ?").get(prodId);
       return send(response, 200, { success: true, product: updatedProd });
     }
@@ -1269,6 +1309,13 @@ const server = createServer(async (request, response) => {
       return send(response, 200, {
         products: Array.from(productMap.values()),
       });
+    }
+
+    // ─── HOMEPAGE AUTOMATIC PRODUCT DISCOVERY & RANKING ──────────────────────────
+    if (request.method === "GET" && url.pathname === "/api/discovery/sections") {
+      const forceRefresh = url.searchParams.get("refresh") === "true";
+      const discovery = getDiscoverySections(sqliteDb, forceRefresh);
+      return send(response, 200, discovery);
     }
 
     // Helper: deduplicate cart items by normalized name
@@ -2355,6 +2402,8 @@ const server = createServer(async (request, response) => {
           VALUES (?, ?, 'pending_seller_confirmation', 'Order Placed', 'Waiting for seller confirmation', 'customer')
         `).run(orderId, orderNumber);
 
+        invalidateDiscoveryCache();
+
         sqliteDb.prepare("DELETE FROM cart_items WHERE session_id = ? OR (user_id IS NOT NULL AND user_id = ?)").run(sessionId, dbUserId);
         try {
           if (isUuid(userId)) {
@@ -2525,14 +2574,30 @@ const server = createServer(async (request, response) => {
             lat: delivery?.customer_lat || 26.4990,
             lng: delivery?.customer_lng || 77.9985,
           },
-          rider: delivery?.rider_name ? {
-            name: delivery.rider_name,
-            phone: delivery.rider_phone,
-            vehicle: delivery.rider_vehicle,
-            vehicleNo: delivery.rider_vehicle_no,
-            lat: delivery.rider_lat,
-            lng: delivery.rider_lng,
-          } : null,
+          rider: (() => {
+            if (sqliteOrder.delivery_partner_id) {
+              const partner = sqliteDb.prepare("SELECT * FROM delivery_partners WHERE id = ?").get(sqliteOrder.delivery_partner_id);
+              if (partner) {
+                return {
+                  name: partner.name,
+                  phone: partner.phone,
+                  vehicle: partner.vehicle_type,
+                  vehicleNo: partner.vehicle_number,
+                  lat: partner.current_lat || 26.4952,
+                  lng: partner.current_lng || 77.9935,
+                };
+              }
+            }
+            return delivery?.rider_name ? {
+              name: delivery.rider_name,
+              phone: delivery.rider_phone,
+              vehicle: delivery.rider_vehicle,
+              vehicleNo: delivery.rider_vehicle_no,
+              lat: delivery.rider_lat,
+              lng: delivery.rider_lng,
+            } : null;
+          })(),
+          delivery_otp: sqliteOrder.delivery_otp || null,
           estimatedDelivery: sqliteOrder.estimated_delivery || "10–15 mins",
           timeline: tracking || [],
         });
@@ -2576,6 +2641,7 @@ const server = createServer(async (request, response) => {
               lat: delivery.rider_lat,
               lng: delivery.rider_lng,
             } : null,
+            delivery_otp: order.delivery_otp || null,
             estimatedDelivery: order.estimated_delivery || "10–15 mins",
             timeline: order.tracking || [],
           });

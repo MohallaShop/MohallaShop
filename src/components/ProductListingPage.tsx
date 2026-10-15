@@ -3,12 +3,15 @@ import type { CartItem, Shop } from "@/types";
 import { ALL_SEARCH_PRODUCTS, DEALS_DATA, SHOPS } from "@/data/mockData";
 import { getProductTheme } from "@/lib/productThemes";
 import CartIcon from "./CartIcon";
+import { matchesProductSearch } from "@/lib/searchUtils";
+import { classifyProduct, getRankedProductsForSection } from "@/lib/productDiscoveryEngine";
 
 type ProductListingPageProps = {
   title?: string;
   subtitle?: string;
   initialCategory?: string;
   initialCollection?: string;
+  initialShopName?: string;
   cartItems: CartItem[];
   onAdd: (item: Omit<CartItem, "qty">, event?: React.MouseEvent) => void;
   onRemove: (name: string) => void;
@@ -34,6 +37,7 @@ export default function ProductListingPage({
   subtitle = "Fresh essentials delivered in 15–25 minutes from local shops",
   initialCategory = "All",
   initialCollection,
+  initialShopName,
   cartItems,
   onAdd,
   onRemove,
@@ -115,33 +119,23 @@ export default function ProductListingPage({
   const filteredProducts = useMemo(() => {
     let list = [...allAvailableProducts];
 
-    // Filter by collection if specified
+    // Filter by collection if specified using deterministic discovery rules
     if (initialCollection === "deals" || title.toLowerCase().includes("deal")) {
-      list = list.filter((p) => p.isDeal || p.price <= 99 || (p.discountPercent && p.discountPercent >= 15));
+      const classified = list.map((p) => classifyProduct(p));
+      const ranked = getRankedProductsForSection(classified, "deals99", 100);
+      list = ranked.length > 0 ? (ranked as any) : list.filter((p) => p.isDeal || p.price <= 99);
     } else if (initialCollection === "bestsellers") {
-      list = list.filter((p) => p.price <= 150);
+      const classified = list.map((p) => classifyProduct(p));
+      const ranked = getRankedProductsForSection(classified, "bestsellers", 100);
+      list = ranked.length > 0 ? (ranked as any) : list;
     } else if (initialCollection === "quick-needs") {
-      list = list.filter(
-        (p) =>
-          p.name.toLowerCase().includes("maggi") ||
-          p.name.toLowerCase().includes("milk") ||
-          p.name.toLowerCase().includes("bread") ||
-          p.name.toLowerCase().includes("biscuit") ||
-          p.name.toLowerCase().includes("tea") ||
-          p.name.toLowerCase().includes("sugar") ||
-          p.name.toLowerCase().includes("salt") ||
-          p.name.toLowerCase().includes("oil")
-      );
+      const classified = list.map((p) => classifyProduct(p));
+      const ranked = getRankedProductsForSection(classified, "everyday_essentials", 100);
+      list = ranked.length > 0 ? (ranked as any) : list;
     } else if (initialCollection === "seasonal") {
-      list = list.filter(
-        (p) =>
-          p.name.toLowerCase().includes("apple") ||
-          p.name.toLowerCase().includes("banana") ||
-          p.name.toLowerCase().includes("mango") ||
-          p.name.toLowerCase().includes("potato") ||
-          p.name.toLowerCase().includes("tomato") ||
-          p.name.toLowerCase().includes("onion")
-      );
+      const classified = list.map((p) => classifyProduct(p));
+      const ranked = getRankedProductsForSection(classified, "fresh_produce", 100);
+      list = ranked.length > 0 ? (ranked as any) : list;
     }
 
     // Filter by category
@@ -330,15 +324,22 @@ export default function ProductListingPage({
       });
     }
 
-    // Filter by search query
+    // Filter by search query (intelligent synonym search)
     if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim();
-      list = list.filter(
+      list = list.filter((p) => matchesProductSearch(searchQuery, p));
+    }
+
+    // Filter by shop if specified
+    if (initialShopName) {
+      const sLower = initialShopName.toLowerCase();
+      const shopMatches = list.filter(
         (p) =>
-          p.name.toLowerCase().includes(q) ||
-          p.shop.toLowerCase().includes(q) ||
-          (p.qty && p.qty.toLowerCase().includes(q))
+          (p.shop || "").toLowerCase().includes(sLower) ||
+          sLower.includes((p.shop || "").toLowerCase())
       );
+      if (shopMatches.length > 0) {
+        list = shopMatches;
+      }
     }
 
     // Sort
@@ -351,10 +352,10 @@ export default function ProductListingPage({
     }
 
     return list;
-  }, [allAvailableProducts, initialCollection, title, selectedCategory, searchQuery, sortBy]);
+  }, [allAvailableProducts, initialCollection, initialShopName, title, selectedCategory, searchQuery, sortBy]);
 
   return (
-    <div className="w-full min-h-[85vh] animate-fade-in pb-16">
+    <div className="w-full animate-fade-in pb-4 sm:pb-6">
       {/* ─── 1. HEADER ROW ─── */}
       <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4 bg-white/80 backdrop-blur-md rounded-2xl p-2.5 sm:p-3 border border-[#E8DFFF] shadow-xs">
         <div className="flex items-center gap-2.5">

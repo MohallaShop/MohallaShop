@@ -7,6 +7,7 @@ import {
   fetchSellerProducts,
   fetchSellerOrders,
 } from "@/lib/sellerApi";
+import { applySEO, PARTNER_BASE_URL } from "@/lib/seo";
 import { SellerIntroPage } from "./SellerIntroPage";
 import { SellerAuthModal } from "./SellerAuthModal";
 import { SellerRegistration } from "./SellerRegistration";
@@ -234,6 +235,52 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
       }
     }
   }, [initialMode, isPartnerHost]);
+
+  // Reactive partner portal SEO synchronization (ensures /register, /login, /status, /dashboard stay noindex)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const base = isPartnerHost ? PARTNER_BASE_URL : "https://mohallashop.in/seller";
+
+    if (isAuthModalOpen) {
+      applySEO({
+        title: "Seller Login - MohallaShop Partner",
+        description: "Log in to your MohallaShop seller account to manage your store inventory, orders, and daily payouts.",
+        canonical: `${base}/login`,
+        robots: "noindex, nofollow",
+      });
+      return;
+    }
+
+    if (activeScreen === "registration") {
+      applySEO({
+        title: "Register as Seller - MohallaShop Partner",
+        description: "Join MohallaShop as a verified neighborhood merchant. Reach nearby local customers and get online orders delivered in 15-30 mins.",
+        canonical: `${base}/register`,
+        robots: "noindex, nofollow",
+      });
+    } else if (activeScreen === "status") {
+      applySEO({
+        title: "Application Status - MohallaShop Partner",
+        description: "Check the status of your MohallaShop seller registration and store verification.",
+        canonical: `${base}/status`,
+        robots: "noindex, nofollow",
+      });
+    } else if (activeScreen === "dashboard") {
+      applySEO({
+        title: "Seller Dashboard - MohallaShop Partner",
+        description: "Manage your local store products, live orders, and business earnings on MohallaShop Partner.",
+        canonical: `${base}/dashboard`,
+        robots: "noindex, nofollow",
+      });
+    } else {
+      applySEO({
+        title: "Partner with MohallaShop - Sell Locally & Grow Your Store",
+        description: "Partner with MohallaShop to bring your kirana, pharmacy, dairy, or local shop online. 0% onboarding fee, doorstep delivery fleet provided.",
+        canonical: isPartnerHost ? `${PARTNER_BASE_URL}/` : `${base}`,
+        robots: isPartnerHost ? "index, follow" : "noindex, follow",
+      });
+    }
+  }, [activeScreen, isAuthModalOpen, isPartnerHost]);
 
   // Dashboard Data State
   const [dashboardData, setDashboardData] = useState<SellerDashboardData | null>(null);

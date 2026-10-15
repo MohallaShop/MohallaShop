@@ -1745,40 +1745,41 @@ export default function AccountPages({
         /* ============================================================ */
         /* 2. DEDICATED SEPARATE FEATURE PAGE WITH BACK BUTTON          */
         /* ============================================================ */
-        <div className="space-y-4">
-          <div className="text-xs text-[#7C6FA0] font-medium hidden sm:flex items-center justify-between">
-            <div>
-              <button
-                type="button"
-                onClick={() => handleSelectSection("menu")}
-                className="hover:text-[#5B21F5] hover:underline cursor-pointer"
-              >
-                Account
-              </button>{" "}
-              / <span className="font-bold text-[#1A1A2E]">{info.title}</span>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-2xl border border-[#E4E0F5] overflow-hidden shadow-xs">
-            {/* Feature Header */}
-            <div className="bg-gradient-to-r from-[#F0EEFF] to-[#FFF3EC] px-3.5 py-3 sm:px-6 sm:py-3.5 flex items-center justify-between border-b border-[#E4E0F5] gap-2">
-              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white flex items-center justify-center text-base sm:text-lg shadow-xs flex-shrink-0 border border-[#E4E0F5]/50">
-                  {info.icon}
-                </div>
-                <div className="min-w-0">
-                  <h2 className="font-display font-bold text-[#1A1A2E] text-sm sm:text-base leading-snug truncate">
+        <div className="space-y-4 max-w-4xl mx-auto">
+          {/* Clean Modern Feature Page Header (No Clunky Outer Box-in-Box) */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#ECE8F8]">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-lg sm:text-xl">{info.icon}</span>
+                  <h1 className="font-display font-black text-base sm:text-xl text-[#0F172A] tracking-tight leading-tight">
                     {info.title}
-                  </h2>
-                  <p className="text-[11px] sm:text-xs text-[#7C6FA0] leading-tight truncate">
-                    {info.subtitle}
-                  </p>
+                  </h1>
                 </div>
+                <p className="text-[11px] sm:text-xs text-[#7C6FA0] mt-0.5 truncate">
+                  {info.subtitle}
+                </p>
               </div>
+            </div>
 
-              {/* Action Button on the Right: Edit Profile / Cancel for Personal Details */}
+            {/* Header Right Actions */}
+            <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
+              {activeSection === "addresses" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingAddr(null);
+                    setIsAddModalOpen(true);
+                  }}
+                  className="bg-[#5B21F5] hover:bg-[#4A17D4] text-white text-xs font-bold px-3.5 py-2 rounded-xl transition-all cursor-pointer shadow-xs flex items-center gap-1.5 active:scale-98"
+                >
+                  <span className="text-sm font-black leading-none">+</span>
+                  <span>Add New Address</span>
+                </button>
+              )}
+
               {activeSection === "profile" && user && (
-                <div className="flex-shrink-0">
+                <div>
                   {!isEditingProfile ? (
                     <button
                       type="button"
@@ -1815,9 +1816,10 @@ export default function AccountPages({
                 </div>
               )}
             </div>
+          </div>
 
-            {/* Feature Content Body */}
-            <div className="p-3 sm:p-6">
+          {/* Clean Content Body (No Nested Outer Box) */}
+          <div className="w-full">
               {!user && activeSection !== "help" && activeSection !== "faq" && activeSection !== "seller" ? (
                 <div className="text-center py-10 px-4 max-w-sm mx-auto">
                   <div className="w-14 h-14 rounded-2xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center text-2xl mx-auto mb-3">
@@ -2299,28 +2301,22 @@ export default function AccountPages({
 
               {/* 2. SAVED ADDRESSES */}
               {activeSection === "addresses" && (
-                <div className="space-y-4 w-full">
-                  <div className="flex items-center justify-between flex-wrap gap-2">
-                    <div>
-                      <h2 className="text-sm font-bold text-[#1A1A2E]">
-                        Delivery Addresses
-                      </h2>
-                      <p className="text-xs text-[#7C6FA0]">
-                        Manage your home, work and local Mohalla delivery locations
-                      </p>
+                <div className="space-y-3 w-full">
+                  {addresses.length > 0 && (
+                    <div className="flex items-center justify-between text-xs text-[#7C6FA0] px-0.5">
+                      <span className="font-semibold">Saved Locations ({addresses.length})</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingAddr(null);
+                          setIsAddModalOpen(true);
+                        }}
+                        className="sm:hidden text-[#5B21F5] font-bold hover:underline cursor-pointer flex items-center gap-1"
+                      >
+                        + Add Address
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingAddr(null);
-                        setIsAddModalOpen(true);
-                      }}
-                      className="bg-[#5B21F5] hover:bg-[#4A17D4] text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all cursor-pointer shadow-md shadow-[#5B21F5]/20 flex items-center gap-1.5 active:scale-98"
-                    >
-                      <span>+</span>
-                      <span>Add New Address</span>
-                    </button>
-                  </div>
+                  )}
 
                   {notice && (
                     <div className="p-3 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-2 animate-fade-in">
@@ -2369,19 +2365,19 @@ export default function AccountPages({
                         return (
                           <div
                             key={addr.id || Math.random()}
-                            className={`p-4 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                            className={`p-4 sm:p-5 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 bg-white shadow-2xs hover:shadow-xs ${
                               isDef
-                                ? "border-[#5B21F5] bg-[#FAF9FF] shadow-xs"
+                                ? "border-[#5B21F5] ring-2 ring-[#5B21F5]/10 bg-[#FAF9FF]"
                                 : "border-[#E4E0F5] bg-white hover:border-[#C4B5FD]"
                             }`}
                           >
-                            <div className="space-y-1 min-w-0">
+                            <div className="space-y-1.5 min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#EDE9FE] text-[#5B21F5]">
+                                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#EDE9FE] text-[#5B21F5]">
                                   {tagEmoji} {displayTag}
                                 </span>
                                 {isDef && (
-                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
+                                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
                                     Default Delivery Address
                                   </span>
                                 )}
@@ -2392,7 +2388,7 @@ export default function AccountPages({
                                   </span>
                                 )}
                               </div>
-                              <div className="text-xs sm:text-sm font-medium text-[#1A1A2E] leading-relaxed break-words">
+                              <div className="text-xs sm:text-sm font-medium text-[#334155] leading-relaxed break-words">
                                 {fullText}
                               </div>
                             </div>
@@ -2404,7 +2400,7 @@ export default function AccountPages({
                                   setEditingAddr(addr);
                                   setIsAddModalOpen(true);
                                 }}
-                                className="px-2.5 py-1.5 rounded-lg border border-[#E4E0F5] hover:border-[#5B21F5] text-[11px] font-bold text-[#5B21F5] hover:bg-[#F5F3FF] transition-all cursor-pointer flex items-center gap-1"
+                                className="px-3 py-1.5 rounded-xl border border-[#E4E0F5] hover:border-[#5B21F5] text-xs font-bold text-[#5B21F5] hover:bg-[#F5F3FF] transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
                                 title="Edit address"
                               >
                                 <span>✏️</span>
@@ -2414,7 +2410,7 @@ export default function AccountPages({
                                 <button
                                   type="button"
                                   onClick={() => handleSetDefaultAddress(addr.id!)}
-                                  className="px-2.5 py-1.5 rounded-lg border border-[#E4E0F5] hover:border-[#5B21F5] text-[11px] font-bold text-[#7C6FA0] hover:text-[#5B21F5] hover:bg-[#F5F3FF] transition-all cursor-pointer"
+                                  className="px-3 py-1.5 rounded-xl border border-[#E4E0F5] hover:border-[#5B21F5] text-xs font-bold text-[#7C6FA0] hover:text-[#5B21F5] hover:bg-[#F5F3FF] transition-all cursor-pointer shadow-2xs"
                                 >
                                   Set as Default
                                 </button>
@@ -2423,7 +2419,7 @@ export default function AccountPages({
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteAddress(addr.id!)}
-                                  className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 text-xs transition-colors cursor-pointer"
+                                  className="p-2 rounded-xl text-red-500 hover:bg-red-50 text-xs transition-colors cursor-pointer border border-transparent hover:border-red-200"
                                   title="Delete address"
                                 >
                                   🗑️
@@ -3664,7 +3660,6 @@ export default function AccountPages({
                 </>
               )}
             </div>
-          </div>
         </div>
       )}
       {/* Add / Edit Address Modal (Leaflet Map + High Accuracy GPS + Detailed Form) */}

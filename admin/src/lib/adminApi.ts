@@ -245,7 +245,7 @@ export const adminApi = {
   deleteDeliveryZone: (id: number) =>
     request<any>(`/api/admin/delivery/zones/${id}`, { method: "DELETE" }),
 
-  getDeliveryPartners: () => request<{ partners: any[] }>("/api/admin/delivery/partners"),
+  getDeliveryPartners: () => request<{ partners: any[]; riders: any[] }>("/api/admin/delivery/partners"),
 
   createDeliveryPartner: (data: any) =>
     request<any>("/api/admin/delivery/partners", {
@@ -260,6 +260,47 @@ export const adminApi = {
     }),
 
   getDeliveryAssignments: () => request<{ activeDeliveries: any[] }>("/api/admin/delivery/assignments"),
+
+  // Enhanced Rider Fleet Administration
+  getRiders: (params?: Record<string, any>) => {
+    const qs = params ? "?" + new URLSearchParams(params).toString() : "";
+    return request<{ riders: any[] }>(`/api/admin/riders${qs}`);
+  },
+
+  getRiderDetails: (id: number) =>
+    request<{ rider: any; documents: any[]; recentDeliveries: any[]; auditLogs: any[] }>(`/api/admin/riders/${id}`),
+
+  updateRiderKyc: (id: number, action: "approve" | "reject", reason?: string) =>
+    request<any>(`/api/admin/riders/${id}/kyc`, {
+      method: "POST",
+      body: JSON.stringify({ action, reason }),
+    }),
+
+  updateRiderStatus: (id: number, status: string, reason?: string) =>
+    request<any>(`/api/admin/riders/${id}/status`, {
+      method: "POST",
+      body: JSON.stringify({ status, reason }),
+    }),
+
+  getAvailableRidersForOrder: (orderId: number) =>
+    request<{ order: any; availableRiders: any[] }>(`/api/admin/riders/available-for-order/${orderId}`),
+
+  assignOrderToRider: (orderId: number, riderId: number, reason?: string) =>
+    request<any>(`/api/admin/orders/${orderId}/assign-rider`, {
+      method: "POST",
+      body: JSON.stringify({ rider_id: riderId, reason }),
+    }),
+
+  getRiderPayouts: (status?: string) =>
+    request<{ payouts: any[] }>(`/api/admin/riders/payouts${status ? "?status=" + status : ""}`),
+
+  processRiderPayout: (id: number, action: "complete" | "reject", ref?: string, reason?: string) =>
+    request<any>(`/api/admin/riders/payouts/${id}/process`, {
+      method: "POST",
+      body: JSON.stringify({ action, transaction_reference: ref, reason }),
+    }),
+
+  getDeliveryOverview: () => request<{ metrics: any }>("/api/admin/delivery-overview"),
 
   // Offers
   getOffers: () => request<{ offers: any[] }>("/api/admin/offers"),

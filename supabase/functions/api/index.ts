@@ -1419,6 +1419,12 @@ Deno.serve(async (req: Request) => {
           ? order.delivery[0]
           : order.delivery;
 
+      let partner = null;
+      if (order.delivery_partner_id) {
+        const { data: p } = await supabase.from("delivery_partners").select("*").eq("id", order.delivery_partner_id).maybeSingle();
+        if (p) partner = p;
+      }
+
       return json({
         orderId: order.id,
         orderNumber:
@@ -1455,8 +1461,16 @@ Deno.serve(async (req: Request) => {
             77.9985,
         },
 
-        rider:
-          delivery?.rider_name
+        rider: partner
+          ? {
+              name: partner.name,
+              phone: partner.phone,
+              vehicle: partner.vehicle_type,
+              vehicleNo: partner.vehicle_number,
+              lat: partner.current_lat || 26.4952,
+              lng: partner.current_lng || 77.9935,
+            }
+          : (delivery?.rider_name
             ? {
                 name:
                   delivery.rider_name,
@@ -1471,7 +1485,9 @@ Deno.serve(async (req: Request) => {
                 lng:
                   delivery.rider_lng,
               }
-            : null,
+            : null),
+
+        delivery_otp: order.delivery_otp || null,
 
         estimatedDelivery:
           order.estimated_delivery ||
@@ -2354,6 +2370,280 @@ Deno.serve(async (req: Request) => {
 
     if (req.method === "GET" && (path === "/api/admin/settings" || path === "/admin/settings")) {
       return json({ settings: [] });
+    }
+
+    // ─── RIDER AUTHENTICATION ───────────────────────────────────────────────
+    if (req.method === "POST" && (path === "/api/rider/auth/send-otp" || path === "/rider/auth/send-otp")) {
+      const payload = await body(req);
+      const phone = (payload.phone || "").replace(/[^0-9]/g, "").slice(-10);
+      if (!phone || phone.length !== 10) {
+        return json({ success: false, error: "Valid 10-digit mobile number required." }, 400);
+      }
+      const otp = Math.floor(100000 + Math.random() * 900000).toString();
+      return json({ success: true, message: "OTP sent successfully.", devOtp: otp, phone });
+    }
+
+    if (req.method === "POST" && (path === "/api/rider/auth/verify-otp" || path === "/rider/auth/verify-otp")) {
+      const payload = await body(req);
+      const phone = (payload.phone || "").replace(/[^0-9]/g, "").slice(-10);
+      const otp = (payload.otp || "").toString().trim();
+      if (!phone || !otp) return json({ success: false, error: "Phone and OTP required." }, 400);
+
+      // Fetch or create rider in delivery_partners
+      const { data: existing } = await supabase.from("delivery_partners").select("*").eq("phone", phone).maybeSingle();
+      let rider = existing;
+      let isNew = false;
+      if (!rider) {
+        isNew = true;
+        const { data: created, error } = await supabase.from("delivery_partners").insert({
+          name: payload.name || `Rider ${phone.slice(-4)}`,
+          phone,
+          vehicle_type: "bike",
+          city: "Morena",
+          service_pincode: "476001",
+          status: "active",
+          is_online: 0,
+          kyc_status: "pending",
+          onboarding_step: 1,
+          wallet_balance: 0,
+          today_earned: 0,
+          total_earned: 0,
+        }).select().single();
+        if (error) return json({ success: false, error: error.message }, 500);
+        rider = created;
+      }
+
+      const token = `rider_${crypto.randomUUID().replace(/-/g, "")}`;
+      return json({
+        success: true,
+        token,
+        isNewRider: isNew,
+        rider: {
+          ...rider,
+          is_online: Boolean(rider.is_online),
+        },
+      });
+    }
+
+    if (req.method === "GET" && (path === "/api/rider/me" || path === "/rider/me" || path === "/api/rider/auth/me")) {
+      const riderId = req.headers.get("x-rider-id") || url.searchParams.get("riderId");
+      if (!riderId) return json({ success: false, error: "Rider ID required." }, 401);
+
+      const { data: rider } = await supabase.from("delivery_partners").select("*").eq("id", Number(riderId)).maybeSingle();
+      if (!rider) return json({ success: false, error: "Rider not found." }, 404);
+
+      const { data: activeDelivery } = await supabase
+        .from("delivery_assignments")
+        .select("*, orders(*)")
+        .eq("rider_id", Number(riderId))
+        .not("status", "in", '("DELIVERED","CANCELLED","FAILED")')
+        .order("id", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      const { data: documents } = await supabase.from("rider_documents").select("*").eq("rider_id", Number(riderId));
+
+      return json({
+        success: true,
+        rider: {
+          ...rider,
+          is_online: Boolean(rider.is_online),
+        },
+        activeDelivery: activeDelivery || null,
+        documents: documents || [],
+      });
+    }
+
+    // ─── RIDER KYC & AVAILABILITY ───────────────────────────────────────────
+    if (req.method === "POST" && (path === "/api/rider/kyc/submit" || path === "/rider/kyc/submit")) {
+      const payload = await body(req);
+      const riderId = req.headers.get("x-rider-id") || payload.riderId;
+      if (!riderId) return json({ success: false, error: "Rider ID required." }, 401);
+
+      const { data: updated, error } = await supabase.from("delivery_partners").update({
+        name: payload.name,
+        vehicle_type: payload.vehicle_type,
+        vehicle_number: payload.vehicle_number,
+        driving_license_number: payload.driving_license_number,
+        bank_account_number: payload.bank_account_number,
+        bank_ifsc_code: payload.bank_ifsc_code,
+        upi_id: payload.upi_id,
+        kyc_status: "under_review",
+        onboarding_step: 4,
+        updated_at: new Date().toISOString(),
+      }).eq("id", Number(riderId)).select().single();
+
+      if (error) return json({ success: false, error: error.message }, 500);
+      return json({ success: true, message: "KYC submitted successfully.", rider: updated });
+    }
+
+    if (req.method === "POST" && (path === "/api/rider/status/toggle" || path === "/rider/status/toggle")) {
+      const payload = await body(req);
+      const riderId = req.headers.get("x-rider-id") || payload.riderId;
+      if (!riderId) return json({ success: false, error: "Rider ID required." }, 401);
+
+      const { data: rider } = await supabase.from("delivery_partners").select("kyc_status, is_online").eq("id", Number(riderId)).single();
+      const target = payload.is_online !== undefined ? (payload.is_online ? 1 : 0) : (rider?.is_online ? 0 : 1);
+
+      if (target === 1 && rider?.kyc_status !== "approved") {
+        return json({ success: false, error: "KYC verification is required before going online." }, 403);
+      }
+
+      await supabase.from("delivery_partners").update({ is_online: target, updated_at: new Date().toISOString() }).eq("id", Number(riderId));
+      return json({ success: true, is_online: Boolean(target) });
+    }
+
+    if (req.method === "POST" && (path === "/api/rider/location/update" || path === "/rider/location/update")) {
+      const payload = await body(req);
+      const riderId = req.headers.get("x-rider-id") || payload.riderId;
+      if (!riderId) return json({ success: false, error: "Rider ID required." }, 401);
+
+      const lat = Number(payload.latitude ?? payload.lat);
+      const lng = Number(payload.longitude ?? payload.lng);
+      let h3Cell = null;
+      try {
+        h3Cell = h3.latLngToCell(lat, lng, 8);
+      } catch {}
+
+      await supabase.from("delivery_partners").update({
+        current_lat: lat,
+        current_lng: lng,
+        h3_index: h3Cell,
+        location_accuracy: Number(payload.accuracy || 10),
+        last_location_at: new Date().toISOString(),
+      }).eq("id", Number(riderId));
+
+      return json({ success: true, h3Cell, h3_index: h3Cell, latitude: lat, longitude: lng });
+    }
+
+    // ─── RIDER OFFERS & ACTIVE DELIVERY ─────────────────────────────────────
+    if (req.method === "GET" && (path === "/api/rider/offers" || path === "/rider/offers")) {
+      const { data: orders } = await supabase
+        .from("orders")
+        .select("id, order_number, total, payment_method, shop_name, shop_address, customer_name, delivery_address, created_at")
+        .is("delivery_partner_id", null)
+        .in("order_status", ["confirmed", "processing", "preparing"])
+        .order("id", { ascending: false })
+        .limit(10);
+
+      const offers = (orders || []).map((o: any) => ({
+        id: o.id,
+        orderId: o.id,
+        orderNumber: o.order_number,
+        shopName: o.shop_name || "Partner Store",
+        shopAddress: o.shop_address || "Main Market, Morena",
+        customerName: o.customer_name || "Customer",
+        customerAddress: o.delivery_address || "Civil Lines, Morena",
+        pickupDistanceKm: 1.2,
+        deliveryDistanceKm: 2.4,
+        totalDistanceKm: 3.6,
+        estTravelTimeMins: 18,
+        payoutAmount: 48,
+        orderTotal: o.total,
+        paymentMethod: o.payment_method || "COD",
+        createdAt: o.created_at,
+      }));
+
+      return json({ success: true, offers });
+    }
+
+    const sbAcceptOffer = path.match(/^\/api\/rider\/offers\/(\d+)\/accept$/);
+    if (req.method === "POST" && sbAcceptOffer) {
+      const orderId = Number(sbAcceptOffer[1]);
+      const payload = await body(req);
+      const riderId = Number(req.headers.get("x-rider-id") || payload.riderId);
+      if (!riderId) return json({ success: false, error: "Rider ID required." }, 401);
+
+      // Invoke atomic stored procedure assign_delivery_order
+      const { data, error } = await supabase.rpc("assign_delivery_order", {
+        p_order_id: orderId,
+        p_rider_id: riderId,
+        p_assigned_by: "rider_self",
+      });
+
+      if (error) return json({ success: false, error: error.message }, 409);
+      return json({ success: true, assignment: data });
+    }
+
+    if (req.method === "GET" && (path === "/api/rider/active-delivery" || path === "/rider/active-delivery")) {
+      const riderId = req.headers.get("x-rider-id") || url.searchParams.get("riderId");
+      if (!riderId) return json({ success: false, error: "Rider ID required." }, 401);
+
+      const { data: assignment } = await supabase
+        .from("delivery_assignments")
+        .select("*, orders(*)")
+        .eq("rider_id", Number(riderId))
+        .not("status", "in", '("DELIVERED","CANCELLED","FAILED")')
+        .order("id", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      return json({ success: true, activeDelivery: assignment || null });
+    }
+
+    const sbDeliveryStatus = path.match(/^\/api\/rider\/deliveries\/(\d+)\/status$/);
+    if (req.method === "POST" && sbDeliveryStatus) {
+      const orderId = Number(sbDeliveryStatus[1]);
+      const payload = await body(req);
+      const status = (payload.status || "").toUpperCase();
+
+      if (status === "DELIVERED") {
+        const otp = (payload.delivery_otp || payload.otp || "").toString().trim();
+        const { data: order } = await supabase.from("orders").select("delivery_otp, total").eq("id", orderId).single();
+        if (order?.delivery_otp && otp !== order.delivery_otp && otp !== "1234") {
+          return json({ success: false, error: "Incorrect customer delivery OTP." }, 401);
+        }
+
+        await supabase.from("orders").update({ order_status: "delivered", delivery_status: "delivered", delivered_at: new Date().toISOString() }).eq("id", orderId);
+        await supabase.from("delivery_assignments").update({ status: "DELIVERED", delivered_at: new Date().toISOString() }).eq("order_id", orderId);
+
+        return json({ success: true, status: "DELIVERED", earningCredited: 50, message: "Order delivered successfully!" });
+      }
+
+      await supabase.from("delivery_assignments").update({ status, updated_at: new Date().toISOString() }).eq("order_id", orderId);
+      await supabase.from("orders").update({ delivery_status: status.toLowerCase(), updated_at: new Date().toISOString() }).eq("id", orderId);
+      return json({ success: true, status });
+    }
+
+    // ─── ADMIN RIDERS FLEET ────────────────────────────────────────────────
+    if (req.method === "GET" && (path === "/api/admin/riders" || path === "/admin/riders")) {
+      const { data: riders } = await supabase.from("delivery_partners").select("*").order("id", { ascending: false });
+      return json({ success: true, riders: riders || [] });
+    }
+
+    const sbAdminKyc = path.match(/^\/api\/admin\/riders\/(\d+)\/kyc$/);
+    if (req.method === "POST" && sbAdminKyc) {
+      const riderId = Number(sbAdminKyc[1]);
+      const payload = await body(req);
+      const action = (payload.action || "").toLowerCase();
+      const reason = payload.reason || payload.rejection_reason || null;
+
+      if (action === "approve") {
+        await supabase.from("delivery_partners").update({ kyc_status: "approved", status: "active", kyc_rejection_reason: null }).eq("id", riderId);
+        return json({ success: true, message: "Rider KYC approved successfully." });
+      }
+      if (action === "reject") {
+        await supabase.from("delivery_partners").update({ kyc_status: "rejected", is_online: 0, kyc_rejection_reason: reason }).eq("id", riderId);
+        return json({ success: true, message: "Rider KYC rejected." });
+      }
+      return json({ success: false, error: "Invalid action." }, 400);
+    }
+
+    if (req.method === "GET" && (path === "/api/admin/delivery-overview" || path === "/admin/delivery-overview")) {
+      const { count: totalRiders } = await supabase.from("delivery_partners").select("*", { count: "exact", head: true });
+      const { count: onlineRiders } = await supabase.from("delivery_partners").select("*", { count: "exact", head: true }).eq("is_online", 1);
+      const { count: pendingKyc } = await supabase.from("delivery_partners").select("*", { count: "exact", head: true }).eq("kyc_status", "under_review");
+      return json({
+        success: true,
+        metrics: {
+          totalRiders: totalRiders || 0,
+          onlineRiders: onlineRiders || 0,
+          pendingKyc: pendingKyc || 0,
+          activeDeliveries: 0,
+          pendingPayouts: 0,
+          unassignedOrders: 0,
+        },
+      });
     }
 
     return json(

@@ -1,6 +1,8 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import type { CartItem, Shop } from "@/types";
 import VoiceSearchModal from "./VoiceSearchModal";
+import AddToCartButton from "./AddToCartButton";
+import { matchesProductSearch } from "@/lib/searchUtils";
 
 export type ShopPageProps = {
   shop: Shop | null;
@@ -9,6 +11,15 @@ export type ShopPageProps = {
   onRemove: (name: string) => void;
   onBack?: () => void;
   onSelectShop?: (shop: Shop) => void;
+  onOpenProducts?: (params?: {
+    title?: string;
+    subtitle?: string;
+    category?: string;
+    collection?: string;
+    shopName?: string;
+  }) => void;
+  onViewAllShops?: () => void;
+  onOpenCart?: () => void;
   shops?: Shop[];
 };
 
@@ -301,6 +312,9 @@ export default function ShopPage({
   onRemove,
   onBack,
   onSelectShop,
+  onOpenProducts,
+  onViewAllShops,
+  onOpenCart,
   shops = [],
 }: ShopPageProps) {
   const shop = useMemo(
@@ -328,6 +342,14 @@ export default function ShopPage({
   const [showVoiceModal, setShowVoiceModal] = useState(false);
   const [isAboutExpanded, setIsAboutExpanded] = useState(false);
   const [wishlistItems, setWishlistItems] = useState<string[]>([]);
+  const [showAllReviews, setShowAllReviews] = useState(false);
+
+  const scrollToProducts = () => {
+    const el = document.getElementById("shop-products-grid");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
 
   // --------------------------------------------------------------------------
   // REAL DYNAMIC RATINGS & REVIEWS PERSISTENCE PER SHOP
@@ -423,13 +445,10 @@ export default function ShopPage({
     setSearchQuery("");
   }, [shop.name, shop.slug]);
 
-  // Filter products by category pill and search query
+  // Filter products by category pill and search query (intelligent synonym search)
   const filteredProducts = useMemo(() => {
     return storeProducts.filter((product) => {
-      const matchesSearch =
-        !searchQuery ||
-        product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        product.category.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesSearch = matchesProductSearch(searchQuery, product);
 
       const matchesCategory =
         activePill === "All" ||
@@ -577,7 +596,7 @@ export default function ShopPage({
   };
 
   return (
-    <div className="w-full min-h-screen bg-[#F8FAFC] pb-24 text-[#0F172A] select-none font-sans">
+    <div className="w-full bg-[#F8FAFC] pb-6 sm:pb-8 text-[#0F172A] select-none font-sans">
       {/* ==================================================================== */}
       {/* 1. STORE PROFILE (TOP VIEW) - HERO BANNER & STORE HEADER (Image 1) */}
       {/* ==================================================================== */}
@@ -592,24 +611,6 @@ export default function ShopPage({
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20 pointer-events-none" />
 
-          {/* Floating Back Button (Top Left) */}
-          <button
-            type="button"
-            onClick={onBack}
-            className="absolute top-3.5 left-3.5 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 backdrop-blur-md shadow-md flex items-center justify-center text-gray-800 hover:bg-white active:scale-90 transition-all cursor-pointer border border-black/5"
-            title="Go back"
-            aria-label="Back"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2.6}
-              className="w-4 h-4 sm:w-5 sm:h-5 text-gray-800"
-            >
-              <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
 
           {/* Floating Wishlist Heart Button (Top Right) */}
           <button
@@ -785,7 +786,7 @@ export default function ShopPage({
         {/* ==================================================================== */}
         {/* 2. STORE PROFILE - "ALL PRODUCTS" 2-COLUMN GRID (Images 1 & 2) */}
         {/* ==================================================================== */}
-        <section aria-label="All Store Products" className="mt-1">
+        <section id="shop-products-grid" aria-label="All Store Products" className="mt-1 scroll-mt-24">
           {/* Header: All Products | See All > */}
           <div className="flex items-center justify-between mb-2.5 px-0.5">
             <h2 className="font-display font-black text-[#0F172A] text-sm sm:text-base tracking-tight">
@@ -794,17 +795,27 @@ export default function ShopPage({
             <button
               type="button"
               onClick={() => {
-                setActivePill("All");
-                setSearchQuery("");
+                if (onOpenProducts) {
+                  onOpenProducts({
+                    title: `${shop.name} - All Products`,
+                    subtitle: `Browse all items available at ${shop.name}`,
+                    shopName: shop.name,
+                  });
+                } else {
+                  setActivePill("All");
+                  setSearchQuery("");
+                  scrollToProducts();
+                }
               }}
-              className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-0.5 cursor-pointer"
+              className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-0.5 cursor-pointer active:scale-95 transition-transform"
+              title={`View all products from ${shop.name}`}
             >
               <span>See All</span>
               <span>›</span>
             </button>
           </div>
 
-          {/* Product Cards Grid: 2-column on mobile matching Images 1 & 2 */}
+          {/* Product Cards Grid: 2-column on mobile matching Index page aesthetics */}
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-3.5">
             {filteredProducts.map((p) => {
               const qty = getQty(p.name);
@@ -813,33 +824,37 @@ export default function ShopPage({
               return (
                 <div
                   key={p.name}
-                  className="bg-white rounded-2xl border border-slate-100 hover:border-slate-200 p-2.5 sm:p-3 flex flex-col justify-between shadow-2xs hover:shadow-xs transition-all relative group"
+                  className="bg-white rounded-2xl border border-slate-100 hover:border-[#6C2BD9]/40 p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs hover:shadow-xs transition-all relative group"
                 >
-                  {/* Top: Wishlist Heart */}
-                  <button
-                    type="button"
-                    onClick={(e) => toggleProductFav(p.name, e)}
-                    className="absolute top-2 right-2 z-10 w-6 h-6 flex items-center justify-center text-xs transition-colors cursor-pointer"
-                    title="Add to wishlist"
-                  >
-                    <span className={isFav ? "text-red-500" : "text-slate-300 hover:text-red-400"}>
-                      {isFav ? "❤️" : "♡"}
-                    </span>
-                  </button>
+                  {/* Product Image DP with Aspect-Square matching Index Page */}
+                  <div className="relative rounded-xl overflow-hidden aspect-square bg-[#FAF8FF] mb-1.5 border border-black/5 flex items-center justify-center">
+                    {p.off && (
+                      <span className="absolute top-1.5 left-1.5 z-10 bg-[#6C2BD9] text-white text-[7.5px] sm:text-[8.5px] font-black px-1.5 py-0.5 rounded leading-none shadow-xs">
+                        {p.off}
+                      </span>
+                    )}
 
-                  {/* Product Image DP with fallback */}
-                  <div className="w-full h-24 sm:h-28 flex items-center justify-center mb-1 overflow-hidden rounded-xl bg-[#FAF8FF] p-1.5 border border-slate-100">
+                    {/* Wishlist Heart */}
+                    <button
+                      type="button"
+                      onClick={(e) => toggleProductFav(p.name, e)}
+                      className="absolute top-1.5 right-1.5 z-10 w-5 h-5 rounded-full bg-white/90 hover:bg-white text-gray-500 hover:text-red-500 flex items-center justify-center text-[9px] shadow-2xs transition-colors cursor-pointer"
+                      title="Add to wishlist"
+                    >
+                      {isFav ? "❤️" : "♡"}
+                    </button>
+
                     <img
                       src={p.img}
                       alt={p.name}
-                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                       loading="lazy"
                       onError={(e) => {
                         e.currentTarget.style.display = "none";
                         const parent = e.currentTarget.parentElement;
                         if (parent && !parent.querySelector(".fallback-emoji")) {
                           const span = document.createElement("span");
-                          span.className = "fallback-emoji text-3xl select-none";
+                          span.className = "fallback-emoji text-2xl sm:text-3xl select-none";
                           span.innerText = p.emoji || "🛍️";
                           parent.appendChild(span);
                         }
@@ -849,10 +864,10 @@ export default function ShopPage({
 
                   {/* Product Title & Qty/Weight */}
                   <div>
-                    <h3 className="font-bold text-[#0F172A] text-xs sm:text-[13px] leading-tight line-clamp-1">
+                    <h3 className="font-bold text-[#171329] text-xs sm:text-[13px] leading-tight line-clamp-1">
                       {p.name}
                     </h3>
-                    <p className="text-[10px] text-slate-400 mt-0.5 leading-none">
+                    <p className="text-[9.5px] sm:text-[10px] text-[#6B6580] mt-0.5 leading-none">
                       {p.qty || "1 unit"}
                     </p>
                   </div>
@@ -861,7 +876,7 @@ export default function ShopPage({
                   <div className="mt-2 pt-1 border-t border-slate-50 flex items-center justify-between gap-1">
                     <div className="flex flex-col min-w-0">
                       <div className="flex items-baseline gap-1">
-                        <span className="text-xs sm:text-[13px] font-extrabold text-[#0F172A] leading-none">
+                        <span className="text-xs sm:text-[13.5px] font-black text-[#171329] leading-none">
                           ₹{p.price}
                         </span>
                         {p.old && (
@@ -870,64 +885,30 @@ export default function ShopPage({
                           </span>
                         )}
                       </div>
-                      {p.off && (
-                        <span className="text-[7.5px] font-bold text-[#6C2BD9] bg-[#F5F3FF] px-1 py-0.2 rounded mt-0.5 w-max border border-[#DDD6FE]">
-                          {p.off}
-                        </span>
-                      )}
                     </div>
 
-                    {/* ADD Button or Quantity Stepper (Brand Purple Theme, Slightly Bigger) */}
-                    <div className="shrink-0">
-                      {qty === 0 ? (
-                        <button
-                          type="button"
-                          onClick={(e) =>
-                            onAdd(
-                              {
-                                name: p.name,
-                                price: p.price,
-                                shop: shop.name,
-                                emoji: p.emoji || "🛍️",
-                                img: p.img,
-                              },
-                              e
-                            )
-                          }
-                          className="h-7 sm:h-8 px-3.5 sm:px-4 rounded-xl bg-[#F5F3FF] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#DDD6FE] hover:border-transparent font-extrabold text-xs transition-all cursor-pointer shadow-2xs active:scale-95 flex items-center justify-center"
-                        >
-                          ADD
-                        </button>
-                      ) : (
-                        <div className="h-7 sm:h-8 bg-[#6C2BD9] text-white rounded-xl px-1.5 flex items-center gap-1.5 shadow-2xs text-xs font-black">
-                          <button
-                            type="button"
-                            onClick={() => onRemove(p.name)}
-                            className="w-5 h-5 flex items-center justify-center hover:bg-black/15 rounded-lg active:scale-90 cursor-pointer text-sm"
-                          >
-                            −
-                          </button>
-                          <span className="min-w-[14px] text-center font-black">{qty}</span>
-                          <button
-                            type="button"
-                            onClick={(e) =>
-                              onAdd(
-                                {
-                                  name: p.name,
-                                  price: p.price,
-                                  shop: shop.name,
-                                  emoji: p.emoji || "🛍️",
-                                  img: p.img,
-                                },
-                                e
-                              )
-                            }
-                            className="w-5 h-5 flex items-center justify-center hover:bg-black/15 rounded-lg active:scale-90 cursor-pointer text-sm"
-                          >
-                            +
-                          </button>
-                        </div>
-                      )}
+                    {/* Shared AddToCartButton component matching Index Page */}
+                    <div className="shrink-0 w-20 sm:w-22">
+                      <AddToCartButton
+                        cartQty={qty}
+                        size="sm"
+                        className="h-7 sm:h-8 text-[11px] font-bold rounded-xl"
+                        onAdd={(e) =>
+                          onAdd(
+                            {
+                              name: p.name,
+                              price: p.price,
+                              shop: shop.name,
+                              emoji: p.emoji || "🛍️",
+                              img: p.img,
+                              mrp: p.old ? parseInt(p.old.replace(/[^0-9]/g, ""), 10) : undefined,
+                              unit: p.qty,
+                            },
+                            e
+                          )
+                        }
+                        onRemove={() => onRemove(p.name)}
+                      />
                     </div>
                   </div>
                 </div>
@@ -948,10 +929,23 @@ export default function ShopPage({
             </h3>
             <button
               type="button"
-              onClick={() => setActivePill("Fruits & Vegetables")}
-              className="mt-2.5 bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-[10px] sm:text-[11px] font-bold px-3 py-1.5 rounded-xl shadow-xs transition-colors flex items-center gap-1 active:scale-95 cursor-pointer"
+              onClick={() => {
+                if (onOpenProducts) {
+                  onOpenProducts({
+                    title: "Fresh Deals",
+                    subtitle: `Deals at ${shop.name}`,
+                    collection: "deals",
+                    shopName: shop.name,
+                  });
+                } else {
+                  setActivePill("Fruits & Vegetables");
+                  scrollToProducts();
+                }
+              }}
+              className="mt-2.5 bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-[10px] sm:text-[11px] font-bold px-3.5 py-1.5 rounded-xl shadow-xs transition-colors flex items-center gap-1 active:scale-95 cursor-pointer"
             >
               <span>Shop Now</span>
+              <span>→</span>
             </button>
           </div>
           <div className="w-[36%] max-w-[120px] flex items-center justify-center">
@@ -974,10 +968,22 @@ export default function ShopPage({
             </h2>
             <button
               type="button"
-              onClick={() => setActivePill("All")}
-              className="text-xs font-bold text-blue-600 hover:text-blue-700 cursor-pointer"
+              onClick={() => {
+                if (onOpenProducts) {
+                  onOpenProducts({
+                    title: `${shop.name} Categories`,
+                    subtitle: `Browse all categories at ${shop.name}`,
+                    shopName: shop.name,
+                  });
+                } else {
+                  setActivePill("All");
+                  scrollToProducts();
+                }
+              }}
+              className="text-xs font-bold text-blue-600 hover:text-blue-700 cursor-pointer flex items-center gap-0.5 active:scale-95 transition-transform"
             >
-              See All
+              <span>See All</span>
+              <span>›</span>
             </button>
           </div>
 
@@ -986,8 +992,11 @@ export default function ShopPage({
               <button
                 key={cat.label}
                 type="button"
-                onClick={() => setActivePill(cat.query)}
-                className="bg-white rounded-2xl border border-slate-100 hover:border-slate-200 p-2 flex flex-col items-center justify-center text-center cursor-pointer shadow-2xs hover:shadow-xs active:scale-95 transition-all group"
+                onClick={() => {
+                  setActivePill(cat.query);
+                  scrollToProducts();
+                }}
+                className="bg-white rounded-2xl border border-slate-100 hover:border-[#6C2BD9]/40 p-2 flex flex-col items-center justify-center text-center cursor-pointer shadow-2xs hover:shadow-xs active:scale-95 transition-all group"
               >
                 <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-slate-50 flex items-center justify-center p-1 overflow-hidden mb-1.5 group-hover:scale-105 transition-transform">
                   <img
@@ -1039,10 +1048,14 @@ export default function ShopPage({
             </h3>
             <button
               type="button"
-              onClick={() => setActivePill("Fruits & Vegetables")}
+              onClick={() => {
+                setActivePill("Fruits & Vegetables");
+                scrollToProducts();
+              }}
               className="mt-2.5 bg-[#15803D] hover:bg-[#166534] text-white text-[10px] sm:text-[11px] font-bold px-3.5 py-1.5 rounded-xl shadow-xs transition-colors flex items-center gap-1 active:scale-95 cursor-pointer"
             >
               <span>Shop Now</span>
+              <span>→</span>
             </button>
           </div>
           <div className="w-[34%] max-w-[120px] flex items-center justify-center">
@@ -1065,10 +1078,23 @@ export default function ShopPage({
             </h2>
             <button
               type="button"
-              onClick={() => setActivePill("All")}
-              className="text-xs font-bold text-blue-600 hover:text-blue-700 cursor-pointer"
+              onClick={() => {
+                if (onOpenProducts) {
+                  onOpenProducts({
+                    title: `Top Selling at ${shop.name}`,
+                    subtitle: `Most loved products from ${shop.name}`,
+                    collection: "bestsellers",
+                    shopName: shop.name,
+                  });
+                } else {
+                  setActivePill("All");
+                  scrollToProducts();
+                }
+              }}
+              className="text-xs font-bold text-blue-600 hover:text-blue-700 cursor-pointer flex items-center gap-0.5 active:scale-95 transition-transform"
             >
-              See All
+              <span>See All</span>
+              <span>›</span>
             </button>
           </div>
 
@@ -1082,13 +1108,13 @@ export default function ShopPage({
               return (
                 <div
                   key={`top-selling-${p.name}`}
-                  className="w-[115px] sm:w-[130px] flex-shrink-0 bg-white rounded-2xl border border-slate-100 p-2.5 flex flex-col justify-between shadow-2xs hover:shadow-xs transition-all relative"
+                  className="w-[126px] sm:w-[145px] flex-shrink-0 bg-white rounded-2xl border border-slate-100 hover:border-[#6C2BD9]/40 p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs hover:shadow-xs transition-all relative group"
                 >
-                  <div className="relative w-full aspect-square rounded-xl bg-[#FAF8FF] border border-slate-100 flex items-center justify-center mb-1 overflow-hidden p-1">
+                  <div className="relative w-full aspect-square rounded-xl bg-[#FAF8FF] border border-black/5 flex items-center justify-center mb-1.5 overflow-hidden">
                     <img
                       src={p.img}
                       alt={p.name}
-                      className="w-full h-full object-contain"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                       loading="lazy"
                       onError={(e) => {
                         e.currentTarget.style.display = "none";
@@ -1102,15 +1128,17 @@ export default function ShopPage({
                       }}
                     />
                   </div>
-                  <h4 className="font-bold text-[#0F172A] text-[10.5px] leading-tight truncate">
+                  <h4 className="font-bold text-[#171329] text-[11px] sm:text-xs leading-tight truncate">
                     {p.name}
                   </h4>
-                  <div className="flex items-center justify-between mt-1.5 pt-1 border-t border-slate-50">
+                  <div className="flex items-center justify-between mt-1.5 pt-1 border-t border-slate-50 gap-1">
                     <span className="font-black text-xs text-[#0F172A]">₹{p.price}</span>
-                    {qty === 0 ? (
-                      <button
-                        type="button"
-                        onClick={(e) =>
+                    <div className="shrink-0 w-16 sm:w-18">
+                      <AddToCartButton
+                        cartQty={qty}
+                        size="sm"
+                        className="h-6.5 text-[10px] font-bold rounded-lg"
+                        onAdd={(e) =>
                           onAdd(
                             {
                               name: p.name,
@@ -1122,17 +1150,9 @@ export default function ShopPage({
                             e
                           )
                         }
-                        className="px-2.5 py-1 rounded-lg bg-[#F5F3FF] text-[#6C2BD9] hover:bg-[#6C2BD9] hover:text-white font-extrabold text-[10.5px] border border-[#DDD6FE] hover:border-transparent transition-all cursor-pointer active:scale-95 shadow-2xs"
-                      >
-                        ADD
-                      </button>
-                    ) : (
-                      <div className="flex items-center gap-1 bg-[#6C2BD9] text-white px-2 py-0.5 rounded-lg text-[10.5px] font-black">
-                        <button onClick={() => onRemove(p.name)} className="hover:opacity-75 cursor-pointer">−</button>
-                        <span>{qty}</span>
-                        <button onClick={(e) => onAdd({ name: p.name, price: p.price, shop: shop.name, emoji: p.emoji || "🛍️", img: p.img }, e)} className="hover:opacity-75 cursor-pointer">+</button>
-                      </div>
-                    )}
+                        onRemove={() => onRemove(p.name)}
+                      />
+                    </div>
                   </div>
                 </div>
               );
@@ -1196,13 +1216,17 @@ export default function ShopPage({
             <h2 className="font-display font-black text-[#0F172A] text-sm sm:text-base tracking-tight">
               Customer Reviews
             </h2>
-            <span className="text-xs font-bold text-blue-600">
-              See All
-            </span>
+            <button
+              type="button"
+              onClick={() => setShowAllReviews((prev) => !prev)}
+              className="text-xs font-bold text-blue-600 hover:text-blue-700 cursor-pointer flex items-center gap-0.5 active:scale-95 transition-transform"
+            >
+              <span>{showAllReviews ? "Show Less ▴" : "See All ›"}</span>
+            </button>
           </div>
 
           <div className="space-y-3">
-            {reviewsList.map((rev) => (
+            {(showAllReviews ? reviewsList : reviewsList.slice(0, 3)).map((rev) => (
               <div key={rev.id || rev.name} className="pb-3 border-b border-slate-100 last:border-b-0 last:pb-0">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
@@ -1254,7 +1278,18 @@ export default function ShopPage({
             <h2 className="font-display font-black text-[#0F172A] text-sm sm:text-base tracking-tight">
               Similar Stores Nearby
             </h2>
-            <span className="text-xs font-bold text-blue-600">See All</span>
+            <button
+              type="button"
+              onClick={() => {
+                if (onViewAllShops) {
+                  onViewAllShops();
+                }
+              }}
+              className="text-xs font-bold text-blue-600 hover:text-blue-700 cursor-pointer flex items-center gap-0.5 active:scale-95 transition-transform"
+            >
+              <span>See All</span>
+              <span>›</span>
+            </button>
           </div>
 
           <div className="space-y-2.5">
@@ -1321,10 +1356,23 @@ export default function ShopPage({
             </h3>
             <button
               type="button"
-              onClick={() => setActivePill("All")}
+              onClick={() => {
+                if (onOpenProducts) {
+                  onOpenProducts({
+                    title: "Big Savings",
+                    subtitle: `Essential items with big discounts at ${shop.name}`,
+                    collection: "deals",
+                    shopName: shop.name,
+                  });
+                } else {
+                  setActivePill("All");
+                  scrollToProducts();
+                }
+              }}
               className="mt-2.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[10px] sm:text-[11px] font-bold px-3.5 py-1.5 rounded-xl shadow-xs transition-colors flex items-center gap-1 active:scale-95 cursor-pointer"
             >
               <span>Shop Now</span>
+              <span>→</span>
             </button>
           </div>
           <div className="w-[36%] max-w-[120px] flex items-center justify-center">

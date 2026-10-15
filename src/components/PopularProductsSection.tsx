@@ -1,6 +1,7 @@
 import React, { useState, useRef } from "react";
 import type { CartItem } from "@/types";
 import { matchesCategory } from "@/data/mockData";
+import { MasterProductCard } from "./ShowcaseMasterComponents";
 
 export type PopularProductsSectionProps = {
   cartItems: CartItem[];
@@ -325,118 +326,15 @@ export const PopularProductsSection: React.FC<PopularProductsSectionProps> = ({
             const isFav = favorites.includes(item.name);
 
             return (
-              <div
-                key={idx}
-                className="w-[130px] sm:w-[145px] md:w-[160px] flex-shrink-0 snap-start bg-white rounded-2xl border border-slate-100 hover:border-[#6C2BD9]/40 p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs hover:shadow-xs transition-all group"
-              >
-                <div>
-                  {/* Top: Discount Tag + Heart Icon */}
-                  <div className="flex items-center justify-between mb-1">
-                    {item.off && (
-                      <span className="bg-[#6C2BD9] text-white text-[7.5px] sm:text-[8px] font-black px-1.5 py-0.5 rounded shadow-2xs">
-                        {item.off}
-                      </span>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={(e) => toggleFavorite(item.name, e)}
-                      className="w-5 h-5 rounded-full bg-white/90 hover:bg-white text-gray-400 hover:text-red-500 flex items-center justify-center text-[10px] transition-colors cursor-pointer ml-auto"
-                      title="Add to wishlist"
-                    >
-                      {isFav ? "❤️" : "♡"}
-                    </button>
-                  </div>
-
-                  {/* Product Image */}
-                  <div className="aspect-square w-full rounded-xl overflow-hidden bg-[#FAF8FF] mb-1.5 flex items-center justify-center p-1">
-                    <img
-                      src={item.img}
-                      alt={item.name}
-                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
-                      loading="lazy"
-                    />
-                  </div>
-
-                  {/* Title */}
-                  <div className="font-bold text-[#0F172A] text-[11px] sm:text-xs leading-tight truncate px-0.5">
-                    {item.name}
-                  </div>
-
-                  {/* Shop Name Tag Badge (Requested by user) */}
-                  {item.shop && (
-                    <div className="mt-1 flex items-center gap-1 text-[8.5px] sm:text-[9.5px] font-bold text-[#6C2BD9] bg-[#F5F3FF] px-1.5 py-0.5 rounded-md w-fit max-w-full truncate border border-[#EDE9FE]">
-                      <span className="text-[9px]">🏪</span>
-                      <span className="truncate">{item.shop}</span>
-                    </div>
-                  )}
-
-                  {/* Price Row */}
-                  <div className="flex items-baseline gap-1 mt-1 mb-2 px-0.5">
-                    <span className="text-xs sm:text-[13px] font-black text-[#0F172A]">
-                      ₹{item.price}
-                    </span>
-                    {item.old && (
-                      <span className="text-[9px] text-gray-400 line-through font-medium">
-                        {item.old}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Add Button (Brand Theme, slightly bigger) */}
-                <div>
-                  {qty === 0 ? (
-                    <button
-                      type="button"
-                      onClick={(e) =>
-                        onAdd(
-                          {
-                            name: item.name,
-                            price: item.price,
-                            shop: item.shop,
-                            emoji: item.emoji || "🛍️",
-                            img: item.img,
-                          },
-                          e
-                        )
-                      }
-                      className="w-full py-1.5 sm:py-2 px-2.5 rounded-xl bg-[#F5F3FF] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white font-extrabold text-xs border border-[#DDD6FE] hover:border-transparent transition-all flex items-center justify-center gap-1 cursor-pointer active:scale-95 shadow-2xs"
-                    >
-                      <span>+ Add</span>
-                    </button>
-                  ) : (
-                    <div className="flex items-center justify-between bg-[#6C2BD9] text-white rounded-xl py-1 px-2 shadow-2xs">
-                      <button
-                        type="button"
-                        onClick={() => onRemove(item.name)}
-                        className="w-5 h-5 flex items-center justify-center font-black text-xs hover:bg-black/15 rounded cursor-pointer"
-                      >
-                        −
-                      </button>
-                      <span className="font-extrabold text-[11px]">{qty}</span>
-                      <button
-                        type="button"
-                        onClick={(e) =>
-                          onAdd(
-                            {
-                              name: item.name,
-                              price: item.price,
-                              shop: item.shop,
-                              emoji: item.emoji || "🛍️",
-                              img: item.img,
-                            },
-                            e
-                          )
-                        }
-                        className="w-5 h-5 flex items-center justify-center font-black text-xs hover:bg-black/15 rounded cursor-pointer"
-                      >
-                        +
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </div>
+              <MasterProductCard
+                key={`popular-${item.name}-${idx}`}
+                item={item}
+                qty={qty}
+                isFav={isFav}
+                onToggleFav={toggleFavorite}
+                onAdd={onAdd}
+                onRemove={onRemove}
+              />
             );
           })}
         </div>

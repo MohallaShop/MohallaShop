@@ -28,6 +28,7 @@ export type View =
   | "products"
   | "seller"
   | "become-a-seller"
+  | "rider"
   | "admin"
   | "not-found";
 

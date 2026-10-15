@@ -116,69 +116,26 @@ function SidebarComponent({
           isMobile ? "z-50 shadow-2xl" : "z-35 shadow-xs"
         } overflow-hidden bg-gradient-to-b from-[#EDE5FF] via-[#F4EEFF] to-[#FAF8FF] border-r border-[#E2D8F9] select-none`}
       >
-        {/* Top Header / 3-Line Hamburger Menu Toggle */}
-        <div className="h-[46px] flex items-center justify-between border-b border-[#E2D8F9]/80 bg-gradient-to-r from-[#EDE5FF] to-[#F2EAFF] flex-shrink-0 px-2">
-          {!expanded ? (
-            /* COLLAPSED 3-LINE BUTTON */
-            <div className="w-full flex items-center justify-center">
-              <button
-                type="button"
-                onClick={onToggle}
-                className="w-9 h-9 rounded-lg flex items-center justify-center text-[#6C2BD9] hover:text-[#5B21F5] hover:bg-white/80 active:scale-95 transition-all cursor-pointer shadow-2xs"
-                title="Expand menu"
-                aria-label="Expand menu"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2.2}
-                  className="w-4.5 h-4.5"
-                >
-                  <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
-                </svg>
-              </button>
-            </div>
-          ) : (
-            /* EXPANDED HEADER WITH MENU TITLE AND CLOSE ACTION */
-            <div className="flex items-center justify-between w-full px-2 h-full">
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={onToggle}
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-[#6C2BD9] hover:text-[#5B21F5] hover:bg-white/80 active:scale-95 transition-all cursor-pointer shadow-2xs"
-                  title="Collapse menu"
-                  aria-label="Collapse menu"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={2.2}
-                    className="w-4 h-4"
-                  >
-                    <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
-                  </svg>
-                </button>
-                <span className="font-display font-extrabold text-[#1F1635] text-[14px] tracking-tight">
-                  Menu
-                </span>
-              </div>
+        {/* Top Header / Close Action when Expanded (No duplicate hamburger icon) */}
+        {expanded && (
+          <div className="h-[46px] flex items-center justify-between border-b border-[#E2D8F9]/80 bg-gradient-to-r from-[#EDE5FF] to-[#F2EAFF] flex-shrink-0 px-3">
+            <span className="font-display font-extrabold text-[#1F1635] text-[14px] tracking-tight">
+              Menu
+            </span>
 
-              <button
-                type="button"
-                onClick={onToggle}
-                className="p-1 text-[#7C6FA0] hover:text-[#6C2BD9] rounded-lg hover:bg-white/80 transition-colors cursor-pointer"
-                aria-label="Collapse menu"
-                title="Collapse"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className="w-4 h-4">
-                  <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-            </div>
-          )}
-        </div>
+            <button
+              type="button"
+              onClick={onToggle}
+              className="p-1 text-[#7C6FA0] hover:text-[#6C2BD9] rounded-lg hover:bg-white/80 transition-colors cursor-pointer"
+              aria-label="Collapse menu"
+              title="Collapse"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className="w-4 h-4">
+                <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          </div>
+        )}
 
         {/* Navigation Items (Perfect Fit: Compact Spacing, Zero Bloat) */}
         <nav className="flex-1 py-1.5 overflow-y-auto overflow-x-hidden flex flex-col gap-0.5 px-1.5">

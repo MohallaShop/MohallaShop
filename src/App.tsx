@@ -19,11 +19,14 @@ import SearchPage from "@/components/SearchPage";
 import AccountPages from "@/components/AccountPages";
 import AllShopsPage from "@/components/AllShopsPage";
 import Deals from "./components/Deals";
+import HomeCategoriesSection, { type CategoryTileItem } from "@/components/HomeCategoriesSection";
+import CategoryDetailModal from "@/components/CategoryDetailModal";
 import BestsellersGrid from "@/components/BestsellersGrid";
 import HomeShowcases from "./components/HomeShowcases";
 import HomeHeroCarousel from "./components/HomeHeroCarousel";
 import CategoryProductsCarousel from "@/components/CategoryProductsCarousel";
 import ShopPage from "./components/ShopPage";
+import { applySEO, getShopPageSEO, getBreadcrumbJsonLd, MAIN_BASE_URL, PARTNER_BASE_URL } from "@/lib/seo";
 
 const CATEGORY_CHIP_META: Record<string, { label: string; emoji: string }> = {
   all: { label: "All", emoji: "✨" },
@@ -63,10 +66,12 @@ import CategoryRisingPanel from "./components/CategoryRisingPanel";
 import { TOP_NAV_CATEGORIES } from "./components/CategoryNavigation";
 import ProductListingPage from "./components/ProductListingPage";
 import Footer from "./components/Footer";
+import NotFoundPage from "./components/NotFoundPage";
 import PolicyModal, { type PolicyTab } from "./components/PolicyModal";
 import PartnerPortalModal from "./components/PartnerPortalModal";
 import { SellerPortalApp } from "./components/seller/SellerPortalApp";
 import { AdminPortalApp } from "./components/admin/AdminPortalApp";
+import { RiderPortalApp } from "./components/rider/RiderPortalApp";
 import {
   apiFetchCart,
   apiAddToCart,
@@ -738,11 +743,11 @@ function LegacyHeroBanner() {
       <div className="flex flex-row items-stretch min-h-[220px] md:min-h-[220px]">
         {/* Left: text */}
         <div className="flex-1 min-w-0 px-3 sm:px-7 py-4 sm:py-7 z-10 flex flex-col justify-center">
-          <h1 className="font-sans text-[1.05rem] sm:text-2xl md:text-[1.85rem] font-black text-[#1A1A2E] leading-tight mb-2.5">
+          <h2 className="font-sans text-[1.05rem] sm:text-2xl md:text-[1.85rem] font-black text-[#1A1A2E] leading-tight mb-2.5">
             Your Neighborhood Store.
             <br />
             Now On Your <span className="text-[#6C2BD9]">Mobile.</span>
-          </h1>
+          </h2>
           <p className="text-[10px] sm:text-sm leading-relaxed mb-3 sm:mb-5 max-w-[280px] text-slate-600">
             Order fresh groceries, dairy, and daily essentials from your trusted neighborhood kirana shops in 15-30 minutes.
           </p>
@@ -1962,9 +1967,9 @@ function LoginPage({
                   isKeyboardOpen ? "mb-2.5" : "mb-5 sm:mb-6"
                 }`}
               >
-                <h1 className="font-display font-extrabold text-[22px] sm:text-[26px] text-[#111827] leading-snug tracking-tight">
+                <h2 className="font-display font-extrabold text-[22px] sm:text-[26px] text-[#111827] leading-snug tracking-tight">
                   Enter your mobile number or Email ID
-                </h1>
+                </h2>
                 <p className="text-[12px] sm:text-[13px] text-[#6B5E87] mt-1.5 font-medium">
                   We'll send a 6-digit verification code to log you in
                 </p>
@@ -2093,9 +2098,9 @@ function LoginPage({
 
               {/* Heading */}
               <div className="w-full text-center mb-5">
-                <h1 className="font-display font-extrabold text-[24px] sm:text-[28px] text-[#111827] leading-tight">
+                <h2 className="font-display font-extrabold text-[24px] sm:text-[28px] text-[#111827] leading-tight">
                   Verify Your Email
-                </h1>
+                </h2>
                 <div className="mt-2.5 bg-[#FAF7FF] border border-[#E9DFFC] rounded-2xl px-4 py-2.5 inline-block max-w-full">
                   <p className="text-xs text-[#5B21F5] font-semibold flex items-center justify-center gap-1.5 truncate">
                     <span>📩</span>
@@ -2522,9 +2527,9 @@ function RegisterPage({
                   isKeyboardOpen ? "mb-3" : "mb-5 sm:mb-6"
                 }`}
               >
-                <h1 className="font-display font-extrabold text-[24px] sm:text-[28px] text-[#111827] leading-tight">
+                <h2 className="font-display font-extrabold text-[24px] sm:text-[28px] text-[#111827] leading-tight">
                   Create Account
-                </h1>
+                </h2>
                 <p className="text-[13px] sm:text-[14px] text-[#6B5E87] mt-1 font-medium">
                   Fill in your details to get started
                 </p>
@@ -2771,9 +2776,9 @@ function RegisterPage({
 
               {/* Heading & Subheading */}
               <div className="w-full text-center mb-5">
-                <h1 className="font-display font-extrabold text-[24px] sm:text-[28px] text-[#111827] leading-tight">
+                <h2 className="font-display font-extrabold text-[24px] sm:text-[28px] text-[#111827] leading-tight">
                   Verify Your Email
-                </h1>
+                </h2>
                 <p className="text-[13px] sm:text-[14px] text-[#6B5E87] mt-1 font-medium">
                   Enter the 6-digit OTP sent to your email
                 </p>
@@ -2983,31 +2988,26 @@ export default function App() {
     return "intro";
   });
 
-  // Default view: checks direct path (e.g. /seller) or falls back to 'home'
+  // Default view: checks direct path (e.g. /seller, /rider) or falls back to 'home'
   const [view, setView] = useState<View>(() => {
     if (typeof window !== "undefined") {
       const h = window.location.hostname.toLowerCase();
       const p = window.location.pathname.toLowerCase();
 
-      // If accessing via partner subdomain (e.g. partner.mohallashop.in), always open seller portal
-      if (h === "partner.mohallashop.in" || h.startsWith("partner.")) {
+      // If accessing via partner subdomain (e.g. partner.mohallashop.in) or /rider, open Rider Portal
+      const isRider = h === "partner.mohallashop.in" || h.startsWith("rider.") || h.startsWith("delivery.");
+      if (isRider || p === "/rider" || p.startsWith("/rider/") || p === "/partner" || p.startsWith("/partner/") || p === "/delivery-partner" || p.startsWith("/delivery-partner/")) {
+        return "rider";
+      }
+
+      // If accessing seller portal
+      const isSeller = h === "seller.mohallashop.in" || h.startsWith("seller.") || h.startsWith("shop.");
+      if (isSeller || p.startsWith("/become-a-seller") || p.startsWith("/seller-partner") || p.startsWith("/seller")) {
         return "seller";
       }
 
-      // If accessing mohallashop.in/seller on production domain, redirect to partner.mohallashop.in
-      if (h === "mohallashop.in" || h === "www.mohallashop.in") {
-        if (p === "/seller" || p.startsWith("/seller/") || p === "/become-a-seller" || p.startsWith("/become-a-seller/") || p === "/seller-partner" || p.startsWith("/seller-partner/")) {
-          const sub = p.replace(/^\/(?:seller|become-a-seller|seller-partner)/, "");
-          window.location.href = `https://partner.mohallashop.in${sub || ""}`;
-          return "seller";
-        }
-      }
-
-      if (p.startsWith("/admin") || window.location.hostname.startsWith("admin.")) {
+      if (p.startsWith("/admin") || h.startsWith("admin.")) {
         return "admin";
-      }
-      if (p.startsWith("/become-a-seller") || p.startsWith("/seller-partner") || p.startsWith("/seller") || window.location.hostname.startsWith("shop.")) {
-        return "seller";
       }
       if (p.startsWith("/cart") || p === "/checkout") return "cart";
       if (p.startsWith("/track-order/")) return "track-order";
@@ -3021,6 +3021,9 @@ export default function App() {
       if (p === "/combo-offers") return "combo-offers";
       if (p === "/categories") return "categories";
       if (p === "/products" || p === "/deals") return "products";
+      if (p.startsWith("/shop/")) return "shop";
+      if (p === "/" || p === "" || p === "/home") return "home";
+      return "not-found";
     }
     return "home";
   });
@@ -3134,24 +3137,46 @@ export default function App() {
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.shops && Array.isArray(data.shops) && data.shops.length > 0) {
-          const apiShops: Shop[] = data.shops.map((s: any) => ({
-            id: s.id,
-            slug: s.slug || slugifyShop(s.name),
-            name: s.name,
-            tag: s.tag || s.category || "Grocery",
-            dist: s.distance || "0.4 km · Morena",
-            time: s.delivery_time || "15–25 min",
-            min: s.minimum_order || "₹99",
-            rating: String(s.rating || "4.9"),
-            img: s.image_url || "/images/1604719312566-8912e9227c6a.jpg",
-            address: s.address,
-            phone: s.phone,
-            sellerId: s.seller_id,
-          }));
+          const apiShops: Shop[] = data.shops.map((s: any) => {
+            const curatedMatch = SHOPS.find(
+              (cs) => cs.name.trim().toLowerCase() === (s.name || "").trim().toLowerCase()
+            );
+            const validImg =
+              s.image_url && s.image_url !== "/images/1604719312566-8912e9227c6a.jpg"
+                ? s.image_url
+                : curatedMatch?.img || s.image_url || "/categories/placeholder.svg";
 
-          const merged = [...apiShops];
+            return {
+              id: s.id,
+              slug: s.slug || slugifyShop(s.name),
+              name: s.name,
+              tag: s.tag || s.category || "Grocery",
+              dist: s.distance || "0.4 km · Morena",
+              time: s.delivery_time || "15–25 min",
+              min: s.minimum_order || "₹99",
+              rating: String(s.rating || "4.9"),
+              img: validImg,
+              address: s.address,
+              phone: s.phone,
+              sellerId: s.seller_id,
+            };
+          });
+
+          // Deduplicate shops by normalized name and ID so duplicate database rows don't repeat the same shop
+          const merged: Shop[] = [];
+          const seenShopKeys = new Set<string>();
+
+          for (const s of apiShops) {
+            const key = s.name.trim().toLowerCase();
+            if (!seenShopKeys.has(key)) {
+              seenShopKeys.add(key);
+              merged.push(s);
+            }
+          }
           for (const s of SHOPS) {
-            if (!merged.some((m) => m.name.toLowerCase() === s.name.toLowerCase() || m.id === s.id)) {
+            const key = s.name.trim().toLowerCase();
+            if (!seenShopKeys.has(key) && !merged.some((m) => m.id === s.id)) {
+              seenShopKeys.add(key);
               merged.push(s);
             }
           }
@@ -3284,6 +3309,7 @@ export default function App() {
   const [deliveryTime, setDeliveryTime] = useState<string>("15–25 min");
   const [isLocating, setIsLocating] = useState<boolean>(false);
   const [showLocationModal, setShowLocationModal] = useState<boolean>(false);
+  const [selectedGridCategory, setSelectedGridCategory] = useState<CategoryTileItem | null>(null);
 
   // Synchronize deliveryTime dynamically with selected activeShop or cart store
   useEffect(() => {
@@ -3574,20 +3600,23 @@ export default function App() {
         walletTopUpAmount?: number | null;
       },
     ) => {
-      // Cross-domain redirection: mohallashop.in -> partner.mohallashop.in
+      // Cross-domain redirection: mohallashop.in -> partner.mohallashop.in (rider) or seller.mohallashop.in (seller)
       if (typeof window !== "undefined") {
         const h = (window.location.hostname || "").toLowerCase();
         const isMainDomain = h === "mohallashop.in" || h === "www.mohallashop.in";
-        const isPartnerDomain = h === "partner.mohallashop.in" || h.startsWith("partner.");
 
-        // If user clicks seller link on main website, send directly to partner.mohallashop.in
+        if (isMainDomain && newView === "rider") {
+          window.location.href = "https://partner.mohallashop.in";
+          return;
+        }
+
         if (isMainDomain && (newView === "seller" || newView === "become-a-seller")) {
           let targetSub = "";
           if (options?.sellerMode === "registration") targetSub = "/register";
           else if (options?.sellerMode === "status") targetSub = "/status";
           else if (options?.sellerMode === "dashboard") targetSub = "/dashboard";
           else if (options?.sellerMode === "login") targetSub = "/login";
-          window.location.href = `https://partner.mohallashop.in${targetSub}`;
+          window.location.href = `https://seller.mohallashop.in${targetSub}`;
           return;
         }
       }
@@ -3650,8 +3679,14 @@ export default function App() {
             else path = isPartnerDomain ? "/" : "/seller";
             break;
           }
+          case "rider":
+            path = "/rider";
+            break;
           case "admin":
             path = "/admin";
+            break;
+          case "not-found":
+            path = "/404";
             break;
           default:
             path = "/";
@@ -3738,14 +3773,228 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [view]);
 
+  // Reactive SEO & Canonical Head Synchronization
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const h = (window.location.hostname || "").toLowerCase();
+    const isPartner = h === "partner.mohallashop.in" || h.startsWith("partner.");
+
+    if (isPartner) {
+      if (sellerInitialMode === "registration") {
+        applySEO({
+          title: "Register as Seller - MohallaShop Partner",
+          description: "Join MohallaShop as a verified neighborhood merchant. Reach nearby local customers and get online orders delivered in 15-30 mins.",
+          canonical: `${PARTNER_BASE_URL}/register`,
+          robots: "noindex, nofollow",
+        });
+      } else if (sellerInitialMode === "login") {
+        applySEO({
+          title: "Seller Login - MohallaShop Partner",
+          description: "Log in to your MohallaShop seller portal to manage store inventory, orders, and daily payouts.",
+          canonical: `${PARTNER_BASE_URL}/login`,
+          robots: "noindex, nofollow",
+        });
+      } else if (sellerInitialMode === "status") {
+        applySEO({
+          title: "Application Status - MohallaShop Partner",
+          description: "Check the status of your MohallaShop seller registration and store verification.",
+          canonical: `${PARTNER_BASE_URL}/status`,
+          robots: "noindex, nofollow",
+        });
+      } else if (sellerInitialMode === "dashboard") {
+        applySEO({
+          title: "Seller Dashboard - MohallaShop Partner",
+          description: "Manage your local store products, live orders, and business earnings on MohallaShop Partner.",
+          canonical: `${PARTNER_BASE_URL}/dashboard`,
+          robots: "noindex, nofollow",
+        });
+      } else {
+        applySEO({
+          title: "Partner with MohallaShop - Sell Locally & Grow Your Store",
+          description: "Partner with MohallaShop to bring your kirana, pharmacy, dairy, or local shop online. 0% onboarding fee, doorstep delivery fleet provided.",
+          canonical: `${PARTNER_BASE_URL}/`,
+          robots: "index, follow",
+        });
+      }
+      return;
+    }
+
+    switch (view) {
+      case "home":
+        applySEO({
+          title: "MohallaShop - Apne Mohalle Ki Dukan | Fast Local Delivery",
+          description: "Fast 15-30 minute doorstep delivery from your trusted neighborhood kirana, fresh fruits & vegetables, dairy, pharmacy, and local stores in your mohalla.",
+          canonical: `${MAIN_BASE_URL}/`,
+          robots: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        });
+        break;
+      case "all-shops":
+        applySEO({
+          title: "All Local Stores & Kirana Dukaan Near You | MohallaShop",
+          description: "Browse verified local kirana, dairy, pharmacy, and daily needs stores with instant 15-30 minute delivery on MohallaShop.",
+          canonical: `${MAIN_BASE_URL}/all-shops`,
+          robots: "index, follow",
+          jsonLd: getBreadcrumbJsonLd([
+            { name: "Home", url: `${MAIN_BASE_URL}/` },
+            { name: "All Shops", url: `${MAIN_BASE_URL}/all-shops` },
+          ]),
+        });
+        break;
+      case "categories":
+        applySEO({
+          title: "Shop by Category - Groceries & Daily Needs | MohallaShop",
+          description: "Browse all grocery categories: fresh fruits, vegetables, dairy, snacks, bakery, staples, and personal care on MohallaShop.",
+          canonical: `${MAIN_BASE_URL}/categories`,
+          robots: "index, follow",
+          jsonLd: getBreadcrumbJsonLd([
+            { name: "Home", url: `${MAIN_BASE_URL}/` },
+            { name: "Categories", url: `${MAIN_BASE_URL}/categories` },
+          ]),
+        });
+        break;
+      case "combo-offers":
+        applySEO({
+          title: "Value Packs & Grocery Combo Offers Online | MohallaShop",
+          description: "Save big on family grocery combos, kitchen value bundles, and daily grocery essentials with fast doorstep delivery on MohallaShop.",
+          canonical: `${MAIN_BASE_URL}/combo-offers`,
+          robots: "index, follow",
+          jsonLd: getBreadcrumbJsonLd([
+            { name: "Home", url: `${MAIN_BASE_URL}/` },
+            { name: "Combo Offers", url: `${MAIN_BASE_URL}/combo-offers` },
+          ]),
+        });
+        break;
+      case "products":
+        applySEO({
+          title: "Daily Grocery Products, Deals & Discounts | MohallaShop",
+          description: "Explore discounted grocery items, daily kitchen essentials, and fresh produce with fast 15-30 min delivery on MohallaShop.",
+          canonical: `${MAIN_BASE_URL}/products`,
+          robots: "index, follow",
+          jsonLd: getBreadcrumbJsonLd([
+            { name: "Home", url: `${MAIN_BASE_URL}/` },
+            { name: "Products & Deals", url: `${MAIN_BASE_URL}/products` },
+          ]),
+        });
+        break;
+      case "search":
+        if (searchQuery && searchQuery.trim()) {
+          applySEO({
+            title: `Search for "${searchQuery.trim()}" | MohallaShop Marketplace`,
+            description: `Browse search results for "${searchQuery.trim()}" across local neighborhood stores with fast doorstep delivery on MohallaShop.`,
+            canonical: `${MAIN_BASE_URL}/search`,
+            robots: "noindex, follow",
+            jsonLd: null,
+          });
+        } else {
+          applySEO({
+            title: "Search Local Stores & Daily Groceries | MohallaShop",
+            description: "Search across hundreds of grocery items, daily essentials, and neighborhood stores with fast 15-30 min delivery on MohallaShop.",
+            canonical: `${MAIN_BASE_URL}/search`,
+            robots: "index, follow",
+            jsonLd: getBreadcrumbJsonLd([
+              { name: "Home", url: `${MAIN_BASE_URL}/` },
+              { name: "Search", url: `${MAIN_BASE_URL}/search` },
+            ]),
+          });
+        }
+        break;
+      case "shop": {
+        const idOrSlug = activeShop?.slug || (typeof window !== "undefined" ? window.location.pathname.replace(/^\/shop\//i, "") : "");
+        const shopSEO = getShopPageSEO(activeShop, idOrSlug);
+        applySEO(shopSEO);
+        break;
+      }
+      case "cart":
+        applySEO({
+          title: "My Cart - MohallaShop",
+          description: "Review items in your cart and proceed to secure checkout on MohallaShop.",
+          canonical: `${MAIN_BASE_URL}/cart`,
+          robots: "noindex, nofollow",
+        });
+        break;
+      case "payment":
+        applySEO({
+          title: "Checkout & Payment - MohallaShop",
+          description: "Complete payment securely for your MohallaShop order.",
+          canonical: `${MAIN_BASE_URL}/payment`,
+          robots: "noindex, nofollow",
+        });
+        break;
+      case "order-confirmation":
+      case "track-order":
+      case "order-details":
+        applySEO({
+          title: "Order Status - MohallaShop",
+          description: "Live tracking and details for your MohallaShop delivery order.",
+          canonical: `${MAIN_BASE_URL}${typeof window !== "undefined" ? window.location.pathname : "/"}`,
+          robots: "noindex, nofollow",
+        });
+        break;
+      case "account":
+        applySEO({
+          title: "My Account - MohallaShop",
+          description: "Manage your profile, delivery addresses, and past orders on MohallaShop.",
+          canonical: `${MAIN_BASE_URL}/account`,
+          robots: "noindex, nofollow",
+        });
+        break;
+      case "login":
+      case "register":
+        applySEO({
+          title: view === "login" ? "Login - MohallaShop" : "Register - MohallaShop",
+          description: "Access your customer account on MohallaShop.",
+          canonical: `${MAIN_BASE_URL}/${view}`,
+          robots: "noindex, nofollow",
+        });
+        break;
+      case "admin":
+        applySEO({
+          title: "Administration Portal - MohallaShop",
+          description: "Internal operations and system management.",
+          canonical: `${MAIN_BASE_URL}/admin`,
+          robots: "noindex, nofollow",
+        });
+        break;
+      case "seller":
+      case "become-a-seller":
+        applySEO({
+          title: "Partner with MohallaShop - Sell Locally & Grow Your Store",
+          description: "Register your local store on MohallaShop. 0% onboarding fee, instant customer reach, and delivery fleet provided.",
+          canonical: `${PARTNER_BASE_URL}/`,
+          robots: "index, follow",
+        });
+        break;
+      case "not-found":
+        applySEO({
+          title: "404 - Page Not Found | MohallaShop",
+          description: "The page or shop you are looking for does not exist on MohallaShop.",
+          canonical: `${MAIN_BASE_URL}/404`,
+          robots: "noindex, nofollow",
+        });
+        break;
+      default:
+        applySEO({
+          title: "MohallaShop - Apne Mohalle Ki Dukan",
+          description: "Fast 15-30 minute doorstep delivery from your trusted neighborhood stores.",
+          canonical: `${MAIN_BASE_URL}/`,
+          robots: "index, follow",
+        });
+        break;
+    }
+  }, [view, activeShop, sellerInitialMode, searchQuery]);
+
   useEffect(() => {
     const handlePopState = () => {
       const path = (window.location.pathname || "").toLowerCase();
       const host = (window.location.hostname || "").toLowerCase();
-      const isPartnerSubdomain = host === "partner.mohallashop.in" || host.startsWith("partner.");
-      const isMainDomain = host === "mohallashop.in" || host === "www.mohallashop.in";
+      const isRiderSubdomain = host === "partner.mohallashop.in" || host.startsWith("rider.") || host.startsWith("delivery.");
+      if (isRiderSubdomain || path === "/rider" || path.startsWith("/rider/") || path === "/partner" || path.startsWith("/partner/")) {
+        setView("rider");
+        return;
+      }
 
-      if (isPartnerSubdomain) {
+      const isSellerSubdomain = host === "seller.mohallashop.in" || host.startsWith("seller.") || host.startsWith("shop.");
+      if (isSellerSubdomain) {
         if (path === "/register" || path.startsWith("/register") || path === "/seller/register" || path.startsWith("/seller/register")) {
           setSellerInitialMode("registration");
         } else if (path === "/status" || path.startsWith("/status") || path === "/seller/status" || path.startsWith("/seller/status")) {
@@ -3758,12 +4007,6 @@ export default function App() {
           setSellerInitialMode("intro");
         }
         setView("seller");
-        return;
-      }
-
-      if (isMainDomain && (path.startsWith("/seller") || path.startsWith("/become-a-seller") || path.startsWith("/seller-partner"))) {
-        const sub = path.replace(/^\/(?:seller|become-a-seller|seller-partner)/, "");
-        window.location.href = `https://partner.mohallashop.in${sub || ""}`;
         return;
       }
 
@@ -3832,8 +4075,10 @@ export default function App() {
         setView("login");
       } else if (path === "/register") {
         setView("register");
-      } else {
+      } else if (path === "/" || path === "" || path === "/home") {
         setView("home");
+      } else {
+        setView("not-found");
       }
     };
 
@@ -3846,7 +4091,7 @@ export default function App() {
       return () => window.removeEventListener("popstate", handlePopState);
     }
 
-    // Detect fresh session (when user opens the website anew after leaving/closing)
+    // Detect fresh session
     let isFreshSession = false;
     try {
       if (!sessionStorage.getItem("mohallamart.session_active")) {
@@ -3856,35 +4101,10 @@ export default function App() {
     } catch { }
 
     const pathname = (window.location.pathname || "").toLowerCase();
-    const isDirectLink =
-      pathname.startsWith("/shop/") ||
-      pathname.startsWith("/admin") ||
-      pathname.startsWith("/seller") ||
-      pathname.startsWith("/become-a-seller") ||
-      pathname.startsWith("/seller-partner") ||
-      pathname.startsWith("/track-order/") ||
-      pathname.startsWith("/order-success/") ||
-      pathname.startsWith("/orders/") ||
-      pathname === "/orders" ||
-      pathname === "/account" ||
-      pathname === "/cart" ||
-      pathname === "/checkout" ||
-      pathname === "/payment" ||
-      pathname === "/all-shops" ||
-      pathname === "/search" ||
-      pathname === "/combo-offers" ||
-      pathname === "/categories" ||
-      pathname === "/products" ||
-      pathname === "/deals";
 
-    // If user opened the website fresh, only redirect to home if it wasn't a specific direct route
-    if (isFreshSession && !isDirectLink) {
+    // If user opened root directly in a fresh session, ensure home view. Otherwise, resolve exact route (or 404)
+    if (isFreshSession && (pathname === "/" || pathname === "" || pathname === "/home")) {
       setView("home");
-      if (pathname !== "/" && pathname !== "") {
-        try {
-          window.history.replaceState({ view: "home" }, "", "/");
-        } catch { }
-      }
     } else {
       handlePopState();
     }
@@ -3961,20 +4181,6 @@ export default function App() {
       };
       const targetIndex = slugIndexMap[catId] ?? 0;
       setSelectedCategoryIndex(targetIndex);
-
-      if (catId === "all") {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else {
-        setTimeout(() => {
-          const resultsEl = document.getElementById("category-results");
-          if (resultsEl) {
-            const headerEl = document.querySelector(".app-header");
-            const headerH = headerEl ? headerEl.getBoundingClientRect().height : 110;
-            const targetY = window.pageYOffset + resultsEl.getBoundingClientRect().top - headerH + 8;
-            window.scrollTo({ top: Math.max(0, targetY), behavior: "smooth" });
-          }
-        }, 50);
-      }
     },
     [goCategories],
   );
@@ -4011,20 +4217,6 @@ export default function App() {
         targetCatId = slugMap[finalIdx] || "all";
         setSelectedNavCategory(targetCatId);
       }
-    }
-
-    if (targetCatId === "all") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else {
-      setTimeout(() => {
-        const resultsEl = document.getElementById("category-results");
-        if (resultsEl) {
-          const headerEl = document.querySelector(".app-header");
-          const headerH = headerEl ? headerEl.getBoundingClientRect().height : 110;
-          const targetY = window.pageYOffset + resultsEl.getBoundingClientRect().top - headerH + 8;
-          window.scrollTo({ top: Math.max(0, targetY), behavior: "smooth" });
-        }
-      }, 50);
     }
   }, []);
 
@@ -4458,17 +4650,27 @@ export default function App() {
     return <AdminPortalApp />;
   }
 
-  const isPartnerSubdomain =
+  const isRiderSubdomain =
     typeof window !== "undefined" &&
     ((window.location.hostname || "").toLowerCase() === "partner.mohallashop.in" ||
+      (window.location.hostname || "").toLowerCase().startsWith("rider.") ||
       (window.location.hostname || "").toLowerCase().startsWith("partner."));
 
-  if (isPartnerSubdomain || view === "seller" || view === "become-a-seller") {
+  if (view === "rider" || isRiderSubdomain) {
+    return <RiderPortalApp />;
+  }
+
+  const isSellerSubdomain =
+    typeof window !== "undefined" &&
+    ((window.location.hostname || "").toLowerCase() === "seller.mohallashop.in" ||
+      (window.location.hostname || "").toLowerCase().startsWith("seller."));
+
+  if (isSellerSubdomain || view === "seller" || view === "become-a-seller") {
     return (
       <SellerPortalApp
         initialMode={sellerInitialMode}
         onBackToStore={() => {
-          if (isPartnerSubdomain) {
+          if (isSellerSubdomain) {
             window.location.href = "https://mohallashop.in";
             return;
           }
@@ -4526,69 +4728,73 @@ export default function App() {
           if (isMobile) setSidebarExpanded(false);
         }}
       />
-      {view !== "shop" && (
-        <AppHeader
-          view={view}
-          onBack={() => {
-            if (view === "cart") {
-              if (activeShop) setView("shop");
-              else goHome();
-            } else if (view === "payment") {
-              if (walletTopUpAmount) {
-                setWalletTopUpAmount(null);
-                navigateTo("account", { section: "wallet" });
-              } else {
-                navigateTo("cart");
-              }
-            } else if (view === "order-details") {
-              if (orderDetailSource === "confirmation" && completedOrderId) {
-                navigateTo("order-confirmation", { orderId: completedOrderId });
-              } else {
-                navigateTo("account", { section: "orders" });
-              }
-            } else if (view === "track-order") {
-              if (orderDetailSource === "confirmation" && completedOrderId) {
-                navigateTo("order-confirmation", { orderId: completedOrderId });
-              } else {
-                navigateTo("account", { section: "orders" });
-              }
-            } else if (view === "account" || (view as string) === "orders") {
-              if (accountSection !== "menu") {
-                setAccountSection("menu");
-                if ((view as string) === "orders") setView("account");
-              } else {
-                goHome();
-              }
+      <AppHeader
+        view={view}
+        onBack={() => {
+          if (view === "cart") {
+            if (activeShop) setView("shop");
+            else goHome();
+          } else if (view === "payment") {
+            if (walletTopUpAmount) {
+              setWalletTopUpAmount(null);
+              navigateTo("account", { section: "wallet" });
+            } else {
+              navigateTo("cart");
+            }
+          } else if (view === "order-details") {
+            if (orderDetailSource === "confirmation" && completedOrderId) {
+              navigateTo("order-confirmation", { orderId: completedOrderId });
+            } else {
+              navigateTo("account", { section: "orders" });
+            }
+          } else if (view === "track-order") {
+            if (orderDetailSource === "confirmation" && completedOrderId) {
+              navigateTo("order-confirmation", { orderId: completedOrderId });
+            } else {
+              navigateTo("account", { section: "orders" });
+            }
+          } else if (view === "account" || (view as string) === "orders") {
+            if (accountSection !== "menu") {
+              setAccountSection("menu");
+              if ((view as string) === "orders") setView("account");
             } else {
               goHome();
             }
-          }}
-          onHomeClick={goHome}
-          onCartClick={goCart}
-          cartCount={totalItems}
-          user={user}
-          authInitializing={authInitializing}
-          onSignIn={() => goLogin()}
-          onSignOut={handleSignOut}
-          isMobile={isMobile}
-          onMenuOpen={() => setSidebarExpanded((v) => !v)}
-          onRequestLocation={() => setShowLocationModal(true)}
-          isLocating={isLocating}
-          locationStatus={locationStatus}
-          onAccountPage={goAccountPage}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          onOpenSearch={goSearch}
-          deliveryAddress={deliveryAddress}
-          deliveryTime={deliveryTime}
-          addressTag={selectedDeliveryAddress?.tag || "Home"}
-          selectedCategory={selectedNavCategory}
-          onSelectCategory={handleNavCategorySelect}
-          onOpenMoreCategories={goCategories}
-          effectiveSidebarWidth={effectiveSidebarWidth}
-          isNavVisible={isNavVisible}
-        />
-      )}
+          } else if (view === "shop") {
+            if (window.history.length > 1) {
+              window.history.back();
+            } else {
+              goHome();
+            }
+          } else {
+            goHome();
+          }
+        }}
+        onHomeClick={goHome}
+        onCartClick={goCart}
+        cartCount={totalItems}
+        user={user}
+        authInitializing={authInitializing}
+        onSignIn={() => goLogin()}
+        onSignOut={handleSignOut}
+        isMobile={isMobile}
+        onMenuOpen={() => setSidebarExpanded((v) => !v)}
+        onRequestLocation={() => setShowLocationModal(true)}
+        isLocating={isLocating}
+        locationStatus={locationStatus}
+        onAccountPage={goAccountPage}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        onOpenSearch={goSearch}
+        deliveryAddress={deliveryAddress}
+        deliveryTime={deliveryTime}
+        addressTag={selectedDeliveryAddress?.tag || "Home"}
+        selectedCategory={selectedNavCategory}
+        onSelectCategory={handleNavCategorySelect}
+        onOpenMoreCategories={goCategories}
+        effectiveSidebarWidth={effectiveSidebarWidth}
+        isNavVisible={isNavVisible}
+      />
 
       <main
         id="main-content"
@@ -4604,12 +4810,12 @@ export default function App() {
             view === "cart" || view === "payment"
               ? "px-0 pt-0 pb-0"
               : view === "shop"
-                ? "px-0 pt-0 pb-12 sm:pb-16"
+                ? "px-0 pt-0 pb-2"
               : view === "search" || view === "all-shops"
-                ? "px-2.5 min-[380px]:px-3 sm:px-6 pt-1 sm:pt-2 space-y-2.5 sm:space-y-4 pb-6 sm:pb-8 md:pb-12"
+                ? "px-2.5 min-[380px]:px-3 sm:px-6 pt-1 sm:pt-2 space-y-2.5 sm:space-y-4 pb-2 sm:pb-3"
                 : view === "home" && selectedNavCategory !== "all"
-                  ? "px-0 pt-0 pb-6 sm:pb-8 md:pb-12"
-                  : "px-2.5 min-[380px]:px-3 sm:px-6 pt-2.5 min-[380px]:pt-3 sm:pt-4 space-y-2.5 sm:space-y-4 pb-6 sm:pb-8 md:pb-12"
+                  ? "px-0 pt-0 pb-3 sm:pb-4"
+                  : "px-2.5 min-[380px]:px-3 sm:px-6 pt-2.5 min-[380px]:pt-3 sm:pt-4 space-y-2.5 sm:space-y-4 pb-3 sm:pb-4"
           }`}
         >
           {/* Halfway Fake Layout / Skeleton Screen (Ghost UI) */}
@@ -4658,106 +4864,268 @@ export default function App() {
                 />
               )}
               {(view === "home" || !["search", "combo-offers", "categories", "products", "all-shops", "shop", "cart", "payment", "order-confirmation", "track-order", "order-details", "account", "orders"].includes(view)) && (
-                selectedNavCategory !== "all" ? (
-                  /* CATEGORY SELECTED: Hero disappears + Category Content Panel rises and connects directly to Category Bar (1:1 with reference) */
-                  <CategoryRisingPanel
-                    categoryId={selectedNavCategory}
-                    categoryLabel={
-                      TOP_NAV_CATEGORIES.find((c) => c.id === selectedNavCategory)?.label ||
-                      CATEGORY_CHIP_META[selectedNavCategory]?.label ||
-                      selectedNavCategory
-                    }
-                    onClose={() => handleNavCategorySelect("all")}
-                    onSelectCategory={handleNavCategorySelect}
-                    onSelectShop={goToShop}
-                    onViewAllShops={goAllShops}
-                    cartItems={cartItems}
-                    onAddToCart={addToCart}
-                    onRemoveFromCart={removeFromCart}
-                    onOpenProducts={goProducts}
-                    shops={shops}
-                  />
-                ) : (
-                  /* DEFAULT STATE: ALL CATEGORY - Normal Home/Index Layout */
-                  <>
-                    {inlineShop && (
-                      <DeliveryStatusBanner
-                        shop={inlineShop}
-                        onClose={() => setInlineShop(null)}
-                        onShopDetail={goToShop}
-                      />
-                    )}
-                    <HomeHeroCarousel
-                      firstSlide={<HeroBanner />}
-                      shops={shops}
-                      onShopClick={goToShop}
-                      onProductsClick={goProducts}
-                      onSelectCategory={handleCategorySelect}
-                    />
-
-                    {/* All Homepage Master View */}
-                    <div id="category-results">
-                      <HomeShopCards
-                        shops={shops}
-                        onShopSelect={goToShop}
-                        onShopDetail={goToShop}
-                        onViewAllShops={goAllShops}
-                        selectedShopName={undefined}
-                        activeCategoryLabel={undefined}
-                        onResetCategory={() => handleNavCategorySelect("all")}
-                      />
-                    </div>
-                    <Deals
-                      cartItems={cartItems}
-                      onAdd={addToCart}
-                      onRemove={removeFromCart}
-                      shopName={undefined}
-                      categoryLabel={undefined}
-                      onResetCategory={() => handleNavCategorySelect("all")}
-                      onViewAllDeals={() =>
-                        goProducts({
-                          title: "Top Deals for You",
-                          subtitle: "Grab lowest prices today",
-                          collection: "deals",
-                        })
-                      }
-                    />
-                    <BestsellersGrid
-                      onSelectCategory={(categoryQuery, label) => {
-                        goProducts({
-                          title: label,
-                          subtitle: "Top bestselling products in your neighborhood",
-                          category: categoryQuery,
-                        });
-                      }}
-                      onViewAllProducts={() => {
-                        goProducts({
-                          title: "Bestseller Products",
-                          subtitle: "Most loved products from local shops",
-                          collection: "bestsellers",
-                        });
-                      }}
-                    />
-                    <HomeShowcases
-                      cartItems={cartItems}
-                      onAdd={addToCart}
-                      onRemove={removeFromCart}
-                      shops={shops}
+                <>
+                  {inlineShop && (
+                    <DeliveryStatusBanner
+                      shop={inlineShop}
+                      onClose={() => setInlineShop(null)}
                       onShopDetail={goToShop}
-                      onOpenComboOffers={goComboOffers}
-                      onOpenProducts={goProducts}
-                      categoryLabel={undefined}
-                      onResetCategory={() => handleNavCategorySelect("all")}
-                      onViewAllDeals={() =>
-                        goProducts({
-                          title: "Top Deals for You",
-                          subtitle: "Grab lowest prices today",
-                          collection: "deals",
-                        })
-                      }
                     />
-                  </>
-                )
+                  )}
+                  <HomeHeroCarousel
+                    firstSlide={<HeroBanner />}
+                    shops={shops}
+                    onShopClick={goToShop}
+                    onProductsClick={goProducts}
+                    onSelectCategory={handleCategorySelect}
+                  />
+
+                  {/* All Homepage Master View */}
+                  <div id="category-results">
+                    <HomeShopCards
+                      shops={shops}
+                      onShopSelect={goToShop}
+                      onShopDetail={goToShop}
+                      onViewAllShops={goAllShops}
+                      selectedShopName={undefined}
+                      activeCategoryLabel={
+                        selectedNavCategory !== "all"
+                          ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
+                            TOP_NAV_CATEGORIES.find((c) => c.id === selectedNavCategory)?.label ||
+                            selectedNavCategory
+                          : undefined
+                      }
+                      onResetCategory={() => handleNavCategorySelect("all")}
+                    />
+                  </div>
+
+                  {/* ₹99 DEALS: Positioned directly below Nearby Shops as requested */}
+                  <Deals
+                    cartItems={cartItems}
+                    onAdd={addToCart}
+                    onRemove={removeFromCart}
+                    shopName={undefined}
+                    categoryLabel={
+                      selectedNavCategory !== "all"
+                        ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
+                          TOP_NAV_CATEGORIES.find((c) => c.id === selectedNavCategory)?.label ||
+                          selectedNavCategory
+                        : undefined
+                    }
+                    onResetCategory={() => handleNavCategorySelect("all")}
+                    onViewAllDeals={() =>
+                      goProducts({
+                        title: "Top Deals for You",
+                        subtitle: "Grab lowest prices today",
+                        collection: "deals",
+                      })
+                    }
+                  />
+
+                  {/* 1. GROCERY & KITCHEN: Category Discovery Grid -> Followed by Fresh Vegetables, Popular Groceries, Fresh Bazaar, Dairy */}
+                  <HomeCategoriesSection
+                    groupId="grocery-kitchen"
+                    onSelectCategory={(cat) => setSelectedGridCategory(cat)}
+                  />
+                  <HomeShowcases
+                    sectionGroup="grocery"
+                    cartItems={cartItems}
+                    onAdd={addToCart}
+                    onRemove={removeFromCart}
+                    shops={shops}
+                    onShopDetail={goToShop}
+                    onOpenComboOffers={goComboOffers}
+                    onOpenProducts={goProducts}
+                    categoryLabel={
+                      selectedNavCategory !== "all"
+                        ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
+                          TOP_NAV_CATEGORIES.find((c) => c.id === selectedNavCategory)?.label ||
+                          selectedNavCategory
+                        : undefined
+                    }
+                    onResetCategory={() => handleNavCategorySelect("all")}
+                    onViewAllDeals={() =>
+                      goProducts({
+                        title: "Top Deals for You",
+                        subtitle: "Grab lowest prices today",
+                        collection: "deals",
+                      })
+                    }
+                  />
+
+                  {/* 2. GLOBAL SAVINGS: Combo Offers & Featured Deals */}
+                  <HomeShowcases
+                    sectionGroup="global-promo"
+                    cartItems={cartItems}
+                    onAdd={addToCart}
+                    onRemove={removeFromCart}
+                    shops={shops}
+                    onShopDetail={goToShop}
+                    onOpenComboOffers={goComboOffers}
+                    onOpenProducts={goProducts}
+                    categoryLabel={
+                      selectedNavCategory !== "all"
+                        ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
+                          TOP_NAV_CATEGORIES.find((c) => c.id === selectedNavCategory)?.label ||
+                          selectedNavCategory
+                        : undefined
+                    }
+                    onResetCategory={() => handleNavCategorySelect("all")}
+                    onViewAllDeals={() =>
+                      goProducts({
+                        title: "Top Deals for You",
+                        subtitle: "Grab lowest prices today",
+                        collection: "deals",
+                      })
+                    }
+                  />
+
+                  {/* BESTSELLERS: Category Card Grid (Swapped into position of Bestsellers Nearby) */}
+                  <BestsellersGrid
+                    onSelectCategory={(categoryQuery, label) => {
+                      goProducts({
+                        title: label,
+                        subtitle: "Top bestselling products in your neighborhood",
+                        category: categoryQuery,
+                      });
+                    }}
+                    onViewAllProducts={() => {
+                      goProducts({
+                        title: "Bestseller Products",
+                        subtitle: "Most loved products from local shops",
+                        collection: "bestsellers",
+                      });
+                    }}
+                  />
+
+                  {/* BESTSELLERS NEARBY: Product Cards (Swapped into position of BestsellersGrid) */}
+                  <HomeShowcases
+                    sectionGroup="bestsellers-nearby"
+                    cartItems={cartItems}
+                    onAdd={addToCart}
+                    onRemove={removeFromCart}
+                    shops={shops}
+                    onShopDetail={goToShop}
+                    onOpenComboOffers={goComboOffers}
+                    onOpenProducts={goProducts}
+                    categoryLabel={
+                      selectedNavCategory !== "all"
+                        ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
+                          TOP_NAV_CATEGORIES.find((c) => c.id === selectedNavCategory)?.label ||
+                          selectedNavCategory
+                        : undefined
+                    }
+                    onResetCategory={() => handleNavCategorySelect("all")}
+                    onViewAllDeals={() =>
+                      goProducts({
+                        title: "Top Deals for You",
+                        subtitle: "Grab lowest prices today",
+                        collection: "deals",
+                      })
+                    }
+                  />
+
+                  {/* 3. SNACKS & DRINKS: Category Discovery Grid -> Followed by Quick Needs, Munchies, Ramesh Kirana, Seasonal */}
+                  <HomeCategoriesSection
+                    groupId="snacks-drinks"
+                    onSelectCategory={(cat) => setSelectedGridCategory(cat)}
+                  />
+                  <HomeShowcases
+                    sectionGroup="snacks"
+                    cartItems={cartItems}
+                    onAdd={addToCart}
+                    onRemove={removeFromCart}
+                    shops={shops}
+                    onShopDetail={goToShop}
+                    onOpenComboOffers={goComboOffers}
+                    onOpenProducts={goProducts}
+                    categoryLabel={
+                      selectedNavCategory !== "all"
+                        ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
+                          TOP_NAV_CATEGORIES.find((c) => c.id === selectedNavCategory)?.label ||
+                          selectedNavCategory
+                        : undefined
+                    }
+                    onResetCategory={() => handleNavCategorySelect("all")}
+                    onViewAllDeals={() =>
+                      goProducts({
+                        title: "Top Deals for You",
+                        subtitle: "Grab lowest prices today",
+                        collection: "deals",
+                      })
+                    }
+                  />
+
+                  {/* 4. BEAUTY & PERSONAL CARE: Category Discovery Grid -> Followed by Health & Pharmacy */}
+                  <HomeCategoriesSection
+                    groupId="beauty-personal-care"
+                    onSelectCategory={(cat) => setSelectedGridCategory(cat)}
+                  />
+                  <HomeShowcases
+                    sectionGroup="beauty"
+                    cartItems={cartItems}
+                    onAdd={addToCart}
+                    onRemove={removeFromCart}
+                    shops={shops}
+                    onShopDetail={goToShop}
+                    onOpenComboOffers={goComboOffers}
+                    onOpenProducts={goProducts}
+                    categoryLabel={
+                      selectedNavCategory !== "all"
+                        ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
+                          TOP_NAV_CATEGORIES.find((c) => c.id === selectedNavCategory)?.label ||
+                          selectedNavCategory
+                        : undefined
+                    }
+                    onResetCategory={() => handleNavCategorySelect("all")}
+                    onViewAllDeals={() =>
+                      goProducts({
+                        title: "Top Deals for You",
+                        subtitle: "Grab lowest prices today",
+                        collection: "deals",
+                      })
+                    }
+                  />
+
+                  {/* 5. HOUSEHOLD ESSENTIALS: Category Discovery Grid -> Followed by Daily Needs Store & Home Care */}
+                  <HomeCategoriesSection
+                    groupId="household-essentials"
+                    onSelectCategory={(cat) => setSelectedGridCategory(cat)}
+                  />
+                  <HomeShowcases
+                    sectionGroup="household"
+                    cartItems={cartItems}
+                    onAdd={addToCart}
+                    onRemove={removeFromCart}
+                    shops={shops}
+                    onShopDetail={goToShop}
+                    onOpenComboOffers={goComboOffers}
+                    onOpenProducts={goProducts}
+                    categoryLabel={
+                      selectedNavCategory !== "all"
+                        ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
+                          TOP_NAV_CATEGORIES.find((c) => c.id === selectedNavCategory)?.label ||
+                          selectedNavCategory
+                        : undefined
+                    }
+                    onResetCategory={() => handleNavCategorySelect("all")}
+                    onViewAllDeals={() =>
+                      goProducts({
+                        title: "Top Deals for You",
+                        subtitle: "Grab lowest prices today",
+                        collection: "deals",
+                      })
+                    }
+                  />
+                </>
+              )}
+              {view === "not-found" && (
+                <NotFoundPage
+                  onNavigateHome={goHome}
+                  onNavigateShops={goAllShops}
+                  onOpenSearch={() => goSearch("")}
+                  onNavigate={(v) => navigateTo(v)}
+                />
               )}
               {view === "combo-offers" && (
                 <ComboOffersPage
@@ -4786,6 +5154,7 @@ export default function App() {
                 <ProductListingPage
                   initialCategory={productListingParams.category}
                   initialCollection={productListingParams.collection}
+                  initialShopName={productListingParams.shopName}
                   title={productListingParams.title}
                   subtitle={productListingParams.subtitle}
                   cartItems={cartItems}
@@ -4818,6 +5187,9 @@ export default function App() {
                   onRemove={removeFromCart}
                   onBack={goHome}
                   onSelectShop={goToShop}
+                  onOpenProducts={goProducts}
+                  onViewAllShops={goAllShops}
+                  onOpenCart={goCart}
                   shops={shops}
                 />
               )}
@@ -5144,6 +5516,20 @@ export default function App() {
         }}
         onUseCurrentLocation={() => requestLocation(true)}
         isLocating={isLocating}
+      />
+
+      {/* CATEGORY DETAIL INTERACTIVE POPUP MODAL (Related Shops & Products) */}
+      <CategoryDetailModal
+        isOpen={Boolean(selectedGridCategory)}
+        onClose={() => setSelectedGridCategory(null)}
+        category={selectedGridCategory}
+        shops={shops}
+        onSelectShop={goToShop}
+        cartItems={cartItems}
+        onAddToCart={addToCart}
+        onRemoveFromCart={removeFromCart}
+        onOpenProducts={goProducts}
+        onOpenCart={goCart}
       />
 
       {/* POLICY & LEGAL MODAL */}

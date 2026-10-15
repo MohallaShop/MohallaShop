@@ -2,6 +2,7 @@ import React, { useRef } from "react";
 import type { CartItem } from "@/types";
 import { DEALS_DATA, matchesCategory } from "@/data/mockData";
 import { getProductTheme } from "@/lib/productThemes";
+import { isProductInStock, calculateGenuineDiscount } from "@/lib/productDiscoveryEngine";
 import AddToCartButton from "./AddToCartButton";
 import ShopInfoPill from "./ShopInfoPill";
 
@@ -43,10 +44,10 @@ export default function Deals({
   const isFiltered = Boolean(cleanCat && !cleanCat.toLowerCase().includes("all"));
 
   let deals = shopName
-    ? DEALS_DATA.filter((deal) => deal.shop === shopName)
+    ? DEALS_DATA.filter((deal) => deal.shop === shopName && isProductInStock(deal))
     : isFiltered
-      ? DEALS_DATA
-      : DEALS_DATA.filter((deal) => deal.price <= 99);
+      ? DEALS_DATA.filter((deal) => isProductInStock(deal))
+      : DEALS_DATA.filter((deal) => deal.price <= 99 && isProductInStock(deal));
 
   if (isFiltered) {
     deals = deals.filter((deal) => matchesCategory(cleanCat, deal));
@@ -57,9 +58,9 @@ export default function Deals({
   }
 
   return (
-    <div id="deals" className="animate-slide-up stagger-3">
+    <div id="deals" className="rounded-2xl sm:rounded-3xl bg-[#FFF8E8] border border-[#FDE68A]/75 p-3 sm:p-4.5 my-2 sm:my-3 shadow-2xs animate-slide-up stagger-3">
       {/* SECTION HEADER */}
-      <div className="flex items-center justify-between mb-2 sm:mb-2.5 flex-wrap gap-2">
+      <div className="flex items-center justify-between mb-2 sm:mb-2.5 flex-wrap gap-2 px-0.5">
         <div className="flex flex-col">
           <div className="flex items-center gap-1.5 sm:gap-2">
             <h2 className="font-display font-black text-[#171329] text-base sm:text-lg md:text-xl leading-tight tracking-tight">
@@ -73,7 +74,7 @@ export default function Deals({
               <button
                 type="button"
                 onClick={onResetCategory}
-                className="text-[8.5px] sm:text-[9.5px] bg-[#E9DFFF] hover:bg-[#E8DFFF] text-[#6C2BD9] font-black px-1.5 py-0.2 rounded-full flex items-center gap-0.5 transition-colors"
+                className="text-[8.5px] sm:text-[9.5px] bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#92400E] font-black px-1.5 py-0.2 rounded-full flex items-center gap-0.5 transition-colors border border-[#FDE68A]"
                 title="Reset category filter"
               >
                 <span>{cleanCat} ({deals.length})</span>
@@ -81,7 +82,7 @@ export default function Deals({
               </button>
             )}
           </div>
-          <p className="text-[10px] sm:text-xs text-[#6B6580] leading-none mt-0.5 sm:mt-1">
+          <p className="text-[10px] sm:text-xs text-[#78350F] leading-none mt-0.5 sm:mt-1 font-medium">
             {isFiltered
               ? "Best prices from nearby shops"
               : shopName
@@ -97,7 +98,7 @@ export default function Deals({
               type="button"
               onClick={() => scrollDeals("left")}
               aria-label="Scroll deals left"
-              className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
+              className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-white hover:bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] transition-all shadow-2xs active:scale-95 cursor-pointer"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
                 <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
@@ -107,7 +108,7 @@ export default function Deals({
               type="button"
               onClick={() => scrollDeals("right")}
               aria-label="Scroll deals right"
-              className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
+              className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-white hover:bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] transition-all shadow-2xs active:scale-95 cursor-pointer"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
                 <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
@@ -146,14 +147,14 @@ export default function Deals({
           return (
             <div
               key={`deal-${deal.name}-${idx}`}
-              className="w-[126px] sm:w-[142px] md:w-[155px] lg:w-[165px] flex-shrink-0 snap-start flex flex-col justify-between bg-white rounded-2xl border border-slate-100 hover:border-[#6C2BD9]/40 p-2 sm:p-2.5 hover-lift shadow-2xs transition-all group"
+              className="w-[126px] sm:w-[142px] md:w-[155px] lg:w-[165px] flex-shrink-0 snap-start flex flex-col justify-between bg-white rounded-2xl border border-[#FEF3C7] hover:border-[#F59E0B]/50 p-2 sm:p-2.5 hover-lift shadow-2xs transition-all group"
             >
               <div>
                 {/* Product Photo with Badges & Shop Pill */}
-                <div className="relative rounded-xl overflow-hidden aspect-square bg-[#FAF8FF] mb-1.5 flex items-center justify-center p-1">
-                  {/* Discount Badge */}
+                <div className="relative rounded-xl overflow-hidden aspect-square bg-[#FFFDF7] mb-1.5 flex items-center justify-center p-1 border border-[#FEF3C7]/60">
+                  {/* Discount Badge with Orange/Yellow Accent */}
                   {deal.off && (
-                    <span className="absolute top-1 left-1 z-10 bg-[#6C2BD9] text-white text-[7px] sm:text-[8px] font-black px-1.5 py-0.5 rounded leading-none shadow-xs">
+                    <span className="absolute top-1 left-1 z-10 bg-[#EA580C] text-white text-[7.5px] sm:text-[8.5px] font-black px-1.5 py-0.5 rounded leading-none shadow-xs">
                       {deal.off}
                     </span>
                   )}
