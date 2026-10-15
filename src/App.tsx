@@ -1748,6 +1748,23 @@ function LoginPage({
       setResolvedEmail(targetEmail);
       setResolvedMobile(targetMobile);
 
+      // Check server OTP guard (cooldown and lockout)
+      try {
+        const guardRes = await fetch("/api/auth/otp/guard", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: targetEmail, action: "send" }),
+        });
+        const guardData = await guardRes.json().catch(() => ({}));
+        if (guardRes.status === 429 || !guardData.allowed) {
+          setError(guardData.error || "Too many OTP requests. Please wait a moment.");
+          setLoading(false);
+          return;
+        }
+      } catch (err) {
+        console.warn("OTP guard notice:", err);
+      }
+
       // 2. Send Supabase Email OTP with shouldCreateUser: false
       const { error: supaError } = await supabase.auth.signInWithOtp({
         email: targetEmail,
@@ -1813,6 +1830,23 @@ function LoginPage({
     setLoading(true);
     const cleanEmail = (resolvedEmail || identifier).trim().toLowerCase();
 
+    // 1. Check server OTP guard lockout before verifying
+    try {
+      const guardRes = await fetch("/api/auth/otp/guard", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: cleanEmail, action: "check" }),
+      });
+      const guardData = await guardRes.json().catch(() => ({}));
+      if (guardRes.status === 429 || guardData.locked) {
+        setError(guardData.error || "Too many failed attempts. This OTP challenge has been locked for 15 minutes.");
+        setLoading(false);
+        return;
+      }
+    } catch (err) {
+      console.warn("OTP check guard notice:", err);
+    }
+
     try {
       const { data, error: supaError } = await supabase.auth.verifyOtp({
         email: cleanEmail,
@@ -1821,19 +1855,43 @@ function LoginPage({
       });
 
       if (supaError) {
+        let attemptsMsg = "";
+        try {
+          const failRes = await fetch("/api/auth/otp/guard", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: cleanEmail, action: "fail" }),
+          });
+          const failData = await failRes.json().catch(() => ({}));
+          if (failData.locked) {
+            setError(failData.error || "Maximum 3 attempts exceeded. This OTP challenge has been locked for 15 minutes.");
+            setLoading(false);
+            return;
+          } else if (failData.remaining !== undefined) {
+            attemptsMsg = ` (${failData.remaining} attempt${failData.remaining === 1 ? "" : "s"} remaining)`;
+          }
+        } catch {}
+
         if (supaError.message?.toLowerCase().includes("expired")) {
           setError("OTP code has expired. Please click resend to get a new code.");
         } else if (
           supaError.message?.toLowerCase().includes("invalid") ||
           supaError.message?.toLowerCase().includes("token")
         ) {
-          setError("Invalid OTP code. Please check your email and try again.");
+          setError(`Invalid OTP code. Please check your email and try again.${attemptsMsg}`);
         } else {
-          setError(supaError.message || "Invalid OTP code");
+          setError((supaError.message || "Invalid OTP code") + attemptsMsg);
         }
         setLoading(false);
         return;
       }
+
+      // Successful verification: clear OTP guard record
+      fetch("/api/auth/otp/guard", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: cleanEmail, action: "success" }),
+      }).catch(() => {});
 
       if (!data.user) {
         setError("Verification succeeded but user session could not be established.");
@@ -2326,6 +2384,23 @@ function RegisterPage({
     const cleanName = name.trim();
     const cleanMobile = `+91${mobile.replace(/\D/g, "")}`;
 
+    // Check server OTP guard (cooldown and lockout)
+    try {
+      const guardRes = await fetch("/api/auth/otp/guard", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: cleanEmail, action: "send" }),
+      });
+      const guardData = await guardRes.json().catch(() => ({}));
+      if (guardRes.status === 429 || !guardData.allowed) {
+        setErrors({ email: guardData.error || "Too many OTP requests. Please wait a moment." });
+        setLoading(false);
+        return;
+      }
+    } catch (err) {
+      console.warn("OTP guard notice:", err);
+    }
+
     try {
       const { error: supaError } = await supabase.auth.signInWithOtp({
         email: cleanEmail,
@@ -2381,6 +2456,23 @@ function RegisterPage({
     const cleanName = name.trim();
     const cleanMobile = `+91${mobile.replace(/\D/g, "")}`;
 
+    // 1. Check server OTP guard lockout before verifying
+    try {
+      const guardRes = await fetch("/api/auth/otp/guard", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: cleanEmail, action: "check" }),
+      });
+      const guardData = await guardRes.json().catch(() => ({}));
+      if (guardRes.status === 429 || guardData.locked) {
+        setErrors({ otp: guardData.error || "Too many failed attempts. This OTP challenge has been locked for 15 minutes." });
+        setLoading(false);
+        return;
+      }
+    } catch (err) {
+      console.warn("OTP check guard notice:", err);
+    }
+
     try {
       const { data, error: supaError } = await supabase.auth.verifyOtp({
         email: cleanEmail,
@@ -2389,19 +2481,43 @@ function RegisterPage({
       });
 
       if (supaError) {
+        let attemptsMsg = "";
+        try {
+          const failRes = await fetch("/api/auth/otp/guard", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: cleanEmail, action: "fail" }),
+          });
+          const failData = await failRes.json().catch(() => ({}));
+          if (failData.locked) {
+            setErrors({ otp: failData.error || "Maximum 3 attempts exceeded. This OTP challenge has been locked for 15 minutes." });
+            setLoading(false);
+            return;
+          } else if (failData.remaining !== undefined) {
+            attemptsMsg = ` (${failData.remaining} attempt${failData.remaining === 1 ? "" : "s"} remaining)`;
+          }
+        } catch {}
+
         if (supaError.message?.toLowerCase().includes("expired")) {
           setErrors({ otp: "OTP code has expired. Please request a new code." });
         } else if (
           supaError.message?.toLowerCase().includes("invalid") ||
           supaError.message?.toLowerCase().includes("token")
         ) {
-          setErrors({ otp: "Invalid OTP code. Please check your email." });
+          setErrors({ otp: `Invalid OTP code. Please check your email.${attemptsMsg}` });
         } else {
-          setErrors({ otp: supaError.message || "Invalid OTP code" });
+          setErrors({ otp: (supaError.message || "Invalid OTP code") + attemptsMsg });
         }
         setLoading(false);
         return;
       }
+
+      // Successful verification: clear OTP guard record
+      fetch("/api/auth/otp/guard", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: cleanEmail, action: "success" }),
+      }).catch(() => {});
 
       if (!data.user) {
         setErrors({ otp: "Verification succeeded but user session could not be established." });
@@ -4128,8 +4244,14 @@ export default function App() {
     window.addEventListener("popstate", handlePopState);
 
     const host = (window.location.hostname || "").toLowerCase();
-    const isPartner = host === "partner.mohallashop.in" || host.startsWith("partner.");
-    if (isPartner) {
+    const isDedicated =
+      host === "seller.mohallashop.in" ||
+      host.startsWith("seller.") ||
+      host === "partner.mohallashop.in" ||
+      host.startsWith("partner.") ||
+      host.startsWith("shop.");
+
+    if (isDedicated) {
       handlePopState();
       return () => window.removeEventListener("popstate", handlePopState);
     }

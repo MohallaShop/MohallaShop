@@ -23,6 +23,28 @@ const corsHeaders = {
     "Content-Type, Authorization, X-User-Id, X-Session-Id, apikey",
 };
 
+// In-memory sliding window rate limiter & session store
+const rateLimitStore = new Map<string, number[]>();
+const adminSessions = new Map<string, { id: number; username: string; role: string; expiresAt: number }>();
+
+function checkRateLimit(key: string, maxRequests = 60, windowMs = 60000): { allowed: boolean; remaining: number; retryAfter: number } {
+  const now = Date.now();
+  const windowStart = now - windowMs;
+  let timestamps = rateLimitStore.get(key) || [];
+  timestamps = timestamps.filter(t => t > windowStart);
+
+  if (timestamps.length >= maxRequests) {
+    const oldest = timestamps[0];
+    const retryAfter = Math.max(1, Math.ceil((oldest + windowMs - now) / 1000));
+    rateLimitStore.set(key, timestamps);
+    return { allowed: false, remaining: 0, retryAfter };
+  }
+
+  timestamps.push(now);
+  rateLimitStore.set(key, timestamps);
+  return { allowed: true, remaining: maxRequests - timestamps.length, retryAfter: 0 };
+}
+
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -111,6 +133,39 @@ Deno.serve(async (req: Request) => {
       path = "/api" + (path.startsWith("/") ? path : `/${path}`);
     }
 
+    const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("x-real-ip") || "127.0.0.1";
+
+    // ─── GLOBAL RATE LIMITING ────────────────────────────────────────────────
+    if (path.startsWith("/api/auth/") || path.startsWith("/api/seller/login") || path.startsWith("/api/admin/auth/login")) {
+      const authLimit = checkRateLimit(`auth:${clientIp}`, 10, 60000);
+      if (!authLimit.allowed) {
+        return new Response(JSON.stringify({ success: false, error: "Too many authentication attempts. Please wait.", retryAfter: authLimit.retryAfter }), {
+          status: 429,
+          headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(authLimit.retryAfter) }
+        });
+      }
+    }
+
+    if (req.method === "POST" && (path === "/api/orders" || path === "/orders")) {
+      const orderLimit = checkRateLimit(`order:${clientIp}`, 10, 60000);
+      if (!orderLimit.allowed) {
+        return new Response(JSON.stringify({ success: false, error: "Too many order requests. Please wait.", retryAfter: orderLimit.retryAfter }), {
+          status: 429,
+          headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(orderLimit.retryAfter) }
+        });
+      }
+    }
+
+    if (path.startsWith("/api/search") || path.startsWith("/api/products/search")) {
+      const searchLimit = checkRateLimit(`search:${clientIp}`, 60, 60000);
+      if (!searchLimit.allowed) {
+        return new Response(JSON.stringify({ success: false, error: "Search rate limit exceeded. Please wait.", retryAfter: searchLimit.retryAfter }), {
+          status: 429,
+          headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(searchLimit.retryAfter) }
+        });
+      }
+    }
+
     // ---------------------------------------------------------
     // HEALTH
     // ---------------------------------------------------------
@@ -178,6 +233,102 @@ Deno.serve(async (req: Request) => {
       } else {
         return json({ success: false, error: "Incorrect password. Please try again." }, 401);
       }
+    }
+
+    // ---------------------------------------------------------
+    // AUTH - CUSTOMER OTP ATTEMPT GUARD & RATE LIMITER
+    // ---------------------------------------------------------
+    if (req.method === "POST" && path === "/api/auth/otp/guard") {
+      const data = await body(req);
+      const email = String(data.email || "").trim().toLowerCase();
+      const action = String(data.action || "check").toLowerCase();
+
+      if (!email || !email.includes("@")) {
+        return json({ success: false, error: "Valid email is required." }, 400);
+      }
+
+      if (action === "send") {
+        const { data: record } = await supabase.from("email_otps").select("*").eq("email", email).maybeSingle();
+        if (record && record.last_requested_at) {
+          const lastTime = new Date(record.last_requested_at).getTime();
+          const elapsed = Math.floor((Date.now() - lastTime) / 1000);
+          if (elapsed < 60) {
+            const waitSec = 60 - elapsed;
+            return new Response(JSON.stringify({ success: false, allowed: false, error: `Please wait ${waitSec}s before requesting a new verification code.`, retryAfter: waitSec }), {
+              status: 429,
+              headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(waitSec) }
+            });
+          }
+        }
+        await supabase.from("email_otps").upsert({
+          email,
+          otp: "PENDING",
+          expires_at: Date.now() + 10 * 60 * 1000,
+          attempts: 0,
+          locked_until: 0,
+          last_requested_at: new Date().toISOString()
+        }, { onConflict: "email" });
+        return json({ success: true, allowed: true });
+      }
+
+      if (action === "check") {
+        const { data: record } = await supabase.from("email_otps").select("*").eq("email", email).maybeSingle();
+        if (record) {
+          const now = Date.now();
+          if (Number(record.locked_until || 0) > now) {
+            const retryAfter = Math.ceil((Number(record.locked_until) - now) / 1000);
+            return new Response(JSON.stringify({ success: false, locked: true, error: `Maximum 3 OTP attempts exceeded. This challenge is locked for ${Math.ceil(retryAfter / 60)} minute(s).`, retryAfter }), {
+              status: 429,
+              headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(retryAfter) }
+            });
+          }
+          if (Number(record.attempts || 0) >= 3) {
+            return new Response(JSON.stringify({ success: false, locked: true, error: "Maximum 3 OTP attempts exceeded. This challenge is locked. Please request a new OTP code.", retryAfter: 900 }), {
+              status: 429,
+              headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "900" }
+            });
+          }
+          return json({ success: true, locked: false, remaining: Math.max(0, 3 - Number(record.attempts || 0)) });
+        }
+        return json({ success: true, locked: false, remaining: 3 });
+      }
+
+      if (action === "fail") {
+        const { data: record } = await supabase.from("email_otps").select("*").eq("email", email).maybeSingle();
+        const currentAttempts = (Number(record?.attempts) || 0) + 1;
+        const now = Date.now();
+
+        if (currentAttempts >= 3) {
+          const lockedUntil = now + 15 * 60 * 1000;
+          await supabase.from("email_otps").upsert({
+            email,
+            otp: "LOCKED",
+            expires_at: record?.expires_at || (now + 10 * 60 * 1000),
+            attempts: 3,
+            locked_until: lockedUntil
+          }, { onConflict: "email" });
+          return new Response(JSON.stringify({ success: false, locked: true, attempts: 3, remaining: 0, error: "Maximum 3 verification attempts exceeded. For your security, this OTP challenge has been locked for 15 minutes. Please request a new code.", retryAfter: 900 }), {
+            status: 429,
+            headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "900" }
+          });
+        }
+
+        await supabase.from("email_otps").upsert({
+          email,
+          otp: record?.otp || "PENDING",
+          expires_at: record?.expires_at || (now + 10 * 60 * 1000),
+          attempts: currentAttempts,
+          locked_until: 0
+        }, { onConflict: "email" });
+        return json({ success: true, locked: false, attempts: currentAttempts, remaining: 3 - currentAttempts });
+      }
+
+      if (action === "success") {
+        await supabase.from("email_otps").delete().eq("email", email);
+        return json({ success: true });
+      }
+
+      return json({ success: false, error: "Invalid action." }, 400);
     }
 
     // ---------------------------------------------------------
@@ -1573,6 +1724,30 @@ Deno.serve(async (req: Request) => {
         return json({ success: false, error: "Email or 10-digit mobile number is required." }, 400);
       }
 
+      // Check cooldown & lockout
+      const { data: record } = await supabase.from("seller_otps").select("*").eq("mobile", identifier).maybeSingle();
+      if (record) {
+        const now = Date.now();
+        if (Number(record.locked_until || 0) > now) {
+          const retryAfter = Math.ceil((Number(record.locked_until) - now) / 1000);
+          return new Response(JSON.stringify({ success: false, error: `Maximum 3 OTP attempts exceeded. This challenge is locked for ${Math.ceil(retryAfter / 60)} minute(s).`, retryAfter }), {
+            status: 429,
+            headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(retryAfter) }
+          });
+        }
+        if (record.last_requested_at) {
+          const lastTime = new Date(record.last_requested_at).getTime();
+          const elapsed = Math.floor((now - lastTime) / 1000);
+          if (elapsed < 60) {
+            const waitSec = 60 - elapsed;
+            return new Response(JSON.stringify({ success: false, error: `Please wait ${waitSec}s before requesting a new verification code.`, retryAfter: waitSec }), {
+              status: 429,
+              headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(waitSec) }
+            });
+          }
+        }
+      }
+
       const array = new Uint32Array(1);
       crypto.getRandomValues(array);
       const otp = String(100000 + (array[0] % 900000));
@@ -1587,7 +1762,9 @@ Deno.serve(async (req: Request) => {
           mobile: identifier,
           otp: hashedOtp,
           expires_at: expiresAt,
-          attempts: 0
+          attempts: 0,
+          locked_until: 0,
+          last_requested_at: new Date().toISOString()
         }, { onConflict: "mobile" });
       } catch (err: any) {
         console.warn("Seller OTP store error in Edge Function:", err?.message);
@@ -1617,11 +1794,23 @@ Deno.serve(async (req: Request) => {
         return json({ success: false, error: "No active OTP request found. Please request a new OTP." }, 401);
       }
 
-      if (Number(record.attempts || 0) >= 5) {
-        return json({ success: false, error: "Too many failed OTP verification attempts. Please request a new OTP." }, 429);
+      const now = Date.now();
+      if (Number(record.locked_until || 0) > now) {
+        const retryAfter = Math.ceil((Number(record.locked_until) - now) / 1000);
+        return new Response(JSON.stringify({ success: false, error: `Maximum 3 OTP attempts exceeded. This challenge is locked for ${Math.ceil(retryAfter / 60)} minute(s).`, retryAfter }), {
+          status: 429,
+          headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(retryAfter) }
+        });
       }
 
-      if (Number(record.expires_at) < Date.now()) {
+      if (Number(record.attempts || 0) >= 3) {
+        return new Response(JSON.stringify({ success: false, error: "Maximum 3 OTP verification attempts exceeded. This challenge has been locked for 15 minutes. Please request a new OTP.", retryAfter: 900 }), {
+          status: 429,
+          headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "900" }
+        });
+      }
+
+      if (Number(record.expires_at) < now) {
         await supabase.from("seller_otps").delete().eq("mobile", identifier);
         return json({ success: false, error: "OTP has expired. Please request a new OTP." }, 401);
       }
@@ -1633,8 +1822,17 @@ Deno.serve(async (req: Request) => {
       if (record.otp === inputHash || record.otp === inputOtp) {
         await supabase.from("seller_otps").delete().eq("mobile", identifier);
       } else {
-        await supabase.from("seller_otps").update({ attempts: (Number(record.attempts) || 0) + 1 }).eq("mobile", identifier);
-        const remaining = Math.max(0, 5 - ((Number(record.attempts) || 0) + 1));
+        const newAttempts = (Number(record.attempts) || 0) + 1;
+        if (newAttempts >= 3) {
+          const lockedUntil = now + 15 * 60 * 1000;
+          await supabase.from("seller_otps").update({ attempts: 3, locked_until: lockedUntil, otp: "LOCKED" }).eq("mobile", identifier);
+          return new Response(JSON.stringify({ success: false, error: "Maximum 3 verification attempts exceeded. For your security, this OTP challenge has been locked for 15 minutes. Please request a new code.", retryAfter: 900 }), {
+            status: 429,
+            headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "900" }
+          });
+        }
+        await supabase.from("seller_otps").update({ attempts: newAttempts }).eq("mobile", identifier);
+        const remaining = 3 - newAttempts;
         return json({ success: false, error: `Invalid OTP. ${remaining} attempt(s) remaining.` }, 401);
       }
 
@@ -1898,13 +2096,31 @@ Deno.serve(async (req: Request) => {
     const sellerProductMatch = path.match(/^\/api\/seller\/products\/(\d+)$/) || path.match(/^\/seller\/products\/(\d+)$/);
     if (sellerProductMatch) {
       const pId = Number(sellerProductMatch[1]);
+      const { data: existing } = await supabase.from("products").select("*").eq("id", pId).maybeSingle();
+      if (!existing) return json({ success: false, error: "Product not found" }, 404);
+
       if (req.method === "PUT") {
         const data = await body(req);
+        const sId = data.sellerId || url.searchParams.get("sellerId") || req.headers.get("x-seller-id");
+        if (sId) {
+          const { data: seller } = await supabase.from("sellers").select("shop_id").eq("id", Number(sId)).maybeSingle();
+          if (seller && seller.shop_id && existing.shop_id && Number(seller.shop_id) !== Number(existing.shop_id)) {
+            return json({ success: false, error: "Forbidden: You cannot modify products belonging to another store." }, 403);
+          }
+        }
         const { data: product, error } = await supabase.from("products").update(data).eq("id", pId).select().single();
         if (error) return json({ success: false, error: error.message }, 400);
         return json({ success: true, product });
       }
+
       if (req.method === "DELETE") {
+        const sId = url.searchParams.get("sellerId") || req.headers.get("x-seller-id");
+        if (sId) {
+          const { data: seller } = await supabase.from("sellers").select("shop_id").eq("id", Number(sId)).maybeSingle();
+          if (seller && seller.shop_id && existing.shop_id && Number(seller.shop_id) !== Number(existing.shop_id)) {
+            return json({ success: false, error: "Forbidden: You cannot delete products belonging to another store." }, 403);
+          }
+        }
         await supabase.from("products").delete().eq("id", pId);
         return json({ success: true, message: "Product deleted" });
       }
@@ -1999,7 +2215,14 @@ Deno.serve(async (req: Request) => {
         return json({ success: false, error: "Invalid username or password. Authorized administrator access only." }, 401);
       }
 
-      const token = `adm_token_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;
+      const token = `adm_token_${Date.now()}_${crypto.randomUUID().slice(0, 12)}`;
+      adminSessions.set(token, {
+        id: adminUser.id,
+        username: adminUser.username,
+        role: adminUser.role,
+        expiresAt: Date.now() + 24 * 60 * 60 * 1000,
+      });
+
       return json({
         success: true,
         token,
@@ -2014,17 +2237,32 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    // ─── ADMIN AUTHORIZATION GUARD ───────────────────────────────────────────
+    if (path.startsWith("/api/admin/") || path.startsWith("/admin/")) {
+      const authHeader = req.headers.get("authorization") || "";
+      const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+      const session = token ? adminSessions.get(token) : null;
+      if (!session || session.expiresAt < Date.now()) {
+        return json({ success: false, error: "Unauthorized. Admin credentials or session token required." }, 401);
+      }
+    }
+
     // 11. Admin Get Me
     if (req.method === "GET" && (path === "/api/admin/auth/me" || path === "/admin/auth/me")) {
-      const { data: user } = await supabase.from("admin_users").select("id, username, email, name, role").eq("username", "bhanujonwar").maybeSingle();
+      const authHeader = req.headers.get("authorization") || "";
+      const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+      const session = token ? adminSessions.get(token) : null;
+      if (!session) return json({ success: false, error: "Unauthorized." }, 401);
+
+      const { data: user } = await supabase.from("admin_users").select("id, username, email, name, role").eq("id", session.id).maybeSingle();
       return json({
         success: true,
         user: {
-          id: user?.id || 1,
-          username: user?.username || "bhanujonwar",
-          email: user?.email || "bhanupratapjonwar@gmail.com",
-          name: user?.name || "Bhanu Pratap Jonwar",
-          role: user?.role || "SUPER_ADMIN",
+          id: user?.id || session.id,
+          username: user?.username || session.username,
+          email: user?.email || "admin@mohallashop.in",
+          name: user?.name || "System Admin",
+          role: user?.role || session.role,
           permissions: ["*"],
         },
       });
@@ -2032,6 +2270,9 @@ Deno.serve(async (req: Request) => {
 
     // 11b. Admin Logout
     if (req.method === "POST" && (path === "/api/admin/auth/logout" || path === "/admin/auth/logout")) {
+      const authHeader = req.headers.get("authorization") || "";
+      const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+      if (token) adminSessions.delete(token);
       return json({ success: true, message: "Logged out successfully" });
     }
 

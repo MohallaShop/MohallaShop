@@ -558,7 +558,11 @@ function addColumnIfNotExists(table, columnDef) {
   try {
     database.exec(`ALTER TABLE ${table} ADD COLUMN ${columnDef};`);
   } catch {
-    // Column already exists or table doesn't support alter
+    if (columnDef.includes("CURRENT_TIMESTAMP")) {
+      try {
+        database.exec(`ALTER TABLE ${table} ADD COLUMN ${colName} TEXT DEFAULT '';`);
+      } catch {}
+    }
   }
 }
 
@@ -691,7 +695,33 @@ addColumnIfNotExists("delivery_partners", "rating REAL DEFAULT 4.90");
 addColumnIfNotExists("delivery_partners", "onboarding_step INTEGER DEFAULT 1");
 addColumnIfNotExists("delivery_partners", "terms_accepted_at TEXT");
 addColumnIfNotExists("delivery_partners", "device_info TEXT");
-addColumnIfNotExists("delivery_partners", "updated_at TEXT");
+addColumnIfNotExists("seller_otps", "locked_until INTEGER DEFAULT 0");
+addColumnIfNotExists("seller_otps", "last_requested_at TEXT DEFAULT CURRENT_TIMESTAMP");
+addColumnIfNotExists("email_otps", "locked_until INTEGER DEFAULT 0");
+addColumnIfNotExists("email_otps", "last_requested_at TEXT DEFAULT CURRENT_TIMESTAMP");
+
+try {
+  database.exec(`
+    CREATE TABLE IF NOT EXISTS rider_otps (
+      phone TEXT PRIMARY KEY,
+      otp TEXT NOT NULL,
+      expires_at INTEGER NOT NULL,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      locked_until INTEGER NOT NULL DEFAULT 0,
+      last_requested_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS admin_sessions (
+      token TEXT PRIMARY KEY,
+      admin_id INTEGER,
+      username TEXT,
+      role TEXT,
+      expires_at INTEGER,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
+} catch {}
 
 // Ensure default user exists
 try {

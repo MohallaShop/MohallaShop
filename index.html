@@ -16,20 +16,35 @@
         var h = (window.location.hostname || "").toLowerCase();
         var p = (window.location.pathname || "/").toLowerCase();
         var s = window.location.search || "";
+        var isSeller = h === "seller.mohallashop.in" || h.indexOf("seller.") === 0 || h.indexOf("shop.") === 0;
         var isPartner = h === "partner.mohallashop.in" || h.indexOf("partner.") === 0;
         var canonical = document.querySelector('link[rel="canonical"]');
         var robots = document.querySelector('meta[name="robots"]');
-        var base = isPartner ? "https://partner.mohallashop.in" : "https://mohallashop.in";
 
-        if (isPartner) {
+        if (isSeller) {
+          var base = "https://seller.mohallashop.in";
           if (p === "/register" || p.indexOf("/register") === 0 || p === "/login" || p.indexOf("/login") === 0 || p === "/status" || p.indexOf("/status") === 0 || p === "/dashboard" || p.indexOf("/dashboard") === 0) {
             if (robots) robots.setAttribute("content", "noindex, nofollow");
             if (canonical) canonical.setAttribute("href", base + p);
-            document.title = "Seller Portal - MohallaShop Partner";
+            document.title = "Merchant Portal - MohallaShop";
           } else {
             if (robots) robots.setAttribute("content", "index, follow");
             if (canonical) canonical.setAttribute("href", base + "/");
-            document.title = "Partner with MohallaShop - Sell Locally & Grow Your Store";
+            document.title = "Sell on MohallaShop - Merchant & Seller Portal";
+          }
+          return;
+        }
+
+        if (isPartner) {
+          var base = "https://partner.mohallashop.in";
+          if (p === "/register" || p.indexOf("/register") === 0 || p === "/login" || p.indexOf("/login") === 0 || p === "/status" || p.indexOf("/status") === 0 || p === "/dashboard" || p.indexOf("/dashboard") === 0) {
+            if (robots) robots.setAttribute("content", "noindex, nofollow");
+            if (canonical) canonical.setAttribute("href", base + p);
+            document.title = "Delivery Partner Portal - MohallaShop";
+          } else {
+            if (robots) robots.setAttribute("content", "index, follow");
+            if (canonical) canonical.setAttribute("href", base + "/");
+            document.title = "Delivery Partner with MohallaShop";
           }
           return;
         }

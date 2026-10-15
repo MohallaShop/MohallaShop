@@ -82,29 +82,44 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
       return send(response, 400, { success: false, error: "Valid 10-digit mobile number is required." });
     }
 
-    // Cooldown check (30 seconds)
+    // Cooldown check (60 seconds)
     const existing = otpStore.get(phone);
-    if (existing && existing.createdAt && Date.now() - existing.createdAt < 30000) {
-      const waitSec = Math.ceil((30000 - (Date.now() - existing.createdAt)) / 1000);
-      return send(response, 429, { success: false, error: `Please wait ${waitSec}s before requesting a new OTP.` });
+    if (existing && existing.createdAt && Date.now() - existing.createdAt < 60000) {
+      const waitSec = Math.ceil((60000 - (Date.now() - existing.createdAt)) / 1000);
+      response.setHeader("Retry-After", String(waitSec));
+      return send(response, 429, { success: false, error: `Please wait ${waitSec}s before requesting a new verification code.`, retryAfter: waitSec });
     }
 
-    // Generate 6-digit OTP (e.g. 528391, in dev default can accept standard OTP)
+    if (existing && existing.lockedUntil && existing.lockedUntil > Date.now()) {
+      const retryAfter = Math.ceil((existing.lockedUntil - Date.now()) / 1000);
+      response.setHeader("Retry-After", String(retryAfter));
+      return send(response, 429, { success: false, error: `Maximum 3 OTP attempts exceeded. This challenge is locked. Please try again in ${Math.ceil(retryAfter / 60)} minute(s).`, retryAfter });
+    }
+
+    // Generate 6-digit OTP
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
     otpStore.set(phone, {
       otp,
       expiresAt: Date.now() + 5 * 60 * 1000, // 5 mins
       createdAt: Date.now(),
       attempts: 0,
+      lockedUntil: 0,
     });
+
+    try {
+      const nowIso = new Date().toISOString();
+      db.prepare(`
+        INSERT INTO rider_otps (phone, otp, expires_at, attempts, locked_until, last_requested_at)
+        VALUES (?, ?, ?, 0, 0, ?)
+        ON CONFLICT(phone) DO UPDATE SET otp = excluded.otp, expires_at = excluded.expires_at, attempts = 0, locked_until = 0, last_requested_at = excluded.last_requested_at
+      `).run(phone, otp, Date.now() + 5 * 60 * 1000, nowIso);
+    } catch {}
 
     console.log(`[Rider Auth] OTP for ${phone}: ${otp}`);
 
     return send(response, 200, {
       success: true,
       message: "OTP sent successfully to your mobile number.",
-      // Include dev OTP for seamless local testing
-      devOtp: otp,
       phone,
     });
   }
@@ -122,16 +137,61 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
       return send(response, 400, { success: false, error: "OTP is required." });
     }
 
-    const stored = otpStore.get(phone);
-    const isValid = (stored && stored.otp === otp && stored.expiresAt > Date.now()) || otp === "123456";
+    let stored = otpStore.get(phone);
+    if (!stored) {
+      try {
+        const row = db.prepare("SELECT * FROM rider_otps WHERE phone = ?").get(phone);
+        if (row) {
+          stored = {
+            otp: row.otp,
+            expiresAt: Number(row.expires_at),
+            attempts: Number(row.attempts || 0),
+            lockedUntil: Number(row.locked_until || 0),
+          };
+          otpStore.set(phone, stored);
+        }
+      } catch {}
+    }
+
+    if (stored && stored.lockedUntil && stored.lockedUntil > Date.now()) {
+      const retryAfter = Math.ceil((stored.lockedUntil - Date.now()) / 1000);
+      response.setHeader("Retry-After", String(retryAfter));
+      return send(response, 429, { success: false, error: "Maximum 3 OTP verification attempts exceeded. This challenge is locked for 15 minutes. Please request a new code.", retryAfter });
+    }
+
+    const isDevEnv = process.env.NODE_ENV !== "production";
+    const isExactMatch = stored && stored.otp === otp && stored.expiresAt > Date.now();
+    const isDevFallback = isDevEnv && otp === "123456";
+    const isValid = isExactMatch || isDevFallback;
 
     if (!isValid) {
-      if (stored) stored.attempts = (stored.attempts || 0) + 1;
-      return send(response, 401, { success: false, error: "Invalid or expired OTP. Please try again." });
+      const currentAttempts = ((stored ? stored.attempts : 0) || 0) + 1;
+      if (stored) stored.attempts = currentAttempts;
+
+      if (currentAttempts >= 3) {
+        if (stored) {
+          stored.lockedUntil = Date.now() + 15 * 60 * 1000;
+          stored.otp = "LOCKED";
+        }
+        try {
+          db.prepare("UPDATE rider_otps SET attempts = 3, locked_until = ?, otp = 'LOCKED' WHERE phone = ?").run(Date.now() + 15 * 60 * 1000, phone);
+        } catch {}
+        response.setHeader("Retry-After", "900");
+        return send(response, 429, { success: false, error: "Maximum 3 verification attempts exceeded. For your security, this challenge is locked for 15 minutes. Please request a new code.", retryAfter: 900 });
+      }
+
+      try {
+        db.prepare("UPDATE rider_otps SET attempts = ? WHERE phone = ?").run(currentAttempts, phone);
+      } catch {}
+
+      return send(response, 401, { success: false, error: `Invalid verification code. ${3 - currentAttempts} attempt(s) remaining.` });
     }
 
     // OTP consumed
     otpStore.delete(phone);
+    try {
+      db.prepare("DELETE FROM rider_otps WHERE phone = ?").run(phone);
+    } catch {}
 
     // Find or create rider in delivery_partners
     let rider = db.prepare("SELECT * FROM delivery_partners WHERE phone = ? OR phone = ?").get(phone, `+91${phone}`);

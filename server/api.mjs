@@ -11,6 +11,14 @@ import {
   invalidateDiscoveryCache,
   validateAndSanitizeSellerProduct,
 } from "./discovery-engine.mjs";
+import {
+  getClientIp,
+  checkRateLimit,
+  LIMIT_CONFIGS,
+  checkOtpLockout,
+  recordFailedOtpAttempt,
+  checkOtpResendCooldown,
+} from "./rate-limiter.mjs";
 
 const port = Number(process.env.API_PORT || 8787);
 
@@ -90,6 +98,33 @@ const server = createServer(async (request, response) => {
 
     if (request.method === "OPTIONS") {
       return send(response, 204, {});
+    }
+
+    const clientIp = getClientIp(request);
+
+    // Global Rate Limiting by route group
+    if (url.pathname.startsWith("/api/auth/") || url.pathname.startsWith("/api/seller/login")) {
+      const authLimit = checkRateLimit(`auth:${clientIp}`, LIMIT_CONFIGS.AUTH_LOGIN.max, LIMIT_CONFIGS.AUTH_LOGIN.windowMs);
+      if (!authLimit.allowed) {
+        response.setHeader("Retry-After", String(authLimit.retryAfter));
+        return send(response, 429, { success: false, error: "Too many authentication attempts. Please wait.", retryAfter: authLimit.retryAfter });
+      }
+    }
+
+    if (request.method === "POST" && (url.pathname === "/api/orders" || url.pathname === "/orders")) {
+      const orderLimit = checkRateLimit(`order:${clientIp}`, LIMIT_CONFIGS.ORDER_CREATE.max, LIMIT_CONFIGS.ORDER_CREATE.windowMs);
+      if (!orderLimit.allowed) {
+        response.setHeader("Retry-After", String(orderLimit.retryAfter));
+        return send(response, 429, { success: false, error: "Too many order submissions. Please wait.", retryAfter: orderLimit.retryAfter });
+      }
+    }
+
+    if (url.pathname.startsWith("/api/search") || url.pathname.startsWith("/api/discovery/search")) {
+      const searchLimit = checkRateLimit(`search:${clientIp}`, LIMIT_CONFIGS.SEARCH.max, LIMIT_CONFIGS.SEARCH.windowMs);
+      if (!searchLimit.allowed) {
+        response.setHeader("Retry-After", String(searchLimit.retryAfter));
+        return send(response, 429, { success: false, error: "Search rate limit exceeded. Please wait a moment.", retryAfter: searchLimit.retryAfter });
+      }
     }
 
     // ─── REALTIME EVENT STREAM (Server-Sent Events) ───────────────────────────
@@ -288,8 +323,59 @@ const server = createServer(async (request, response) => {
       }
     }
 
-    // ─── AUTH / EMAIL OTP ENDPOINTS (DEPRECATED) ────────────────────────────────
-    // Customer authentication now directly uses native Supabase Auth Email OTP
+    // ─── AUTH / CUSTOMER OTP ATTEMPT GUARD & RATE LIMITER ──────────────────────
+    if (request.method === "POST" && url.pathname === "/api/auth/otp/guard") {
+      const body = await readBody(request);
+      const email = String(body.email || "").trim().toLowerCase();
+      const action = String(body.action || "check").toLowerCase();
+
+      if (!email || !email.includes("@")) {
+        return send(response, 400, { success: false, error: "Valid email is required." });
+      }
+
+      if (action === "send") {
+        const cooldown = checkOtpResendCooldown(sqliteDb, "email_otps", email, 60);
+        if (!cooldown.allowed) {
+          response.setHeader("Retry-After", String(cooldown.waitSec));
+          return send(response, 429, { success: false, allowed: false, error: cooldown.message, retryAfter: cooldown.waitSec });
+        }
+        const nowIso = new Date().toISOString();
+        sqliteDb.prepare(`
+          INSERT INTO email_otps (email, otp, expires_at, attempts, locked_until, last_requested_at)
+          VALUES (?, 'PENDING', ?, 0, 0, ?)
+          ON CONFLICT(email) DO UPDATE SET attempts = 0, locked_until = 0, last_requested_at = excluded.last_requested_at
+        `).run(email, Date.now() + 10 * 60 * 1000, nowIso);
+        return send(response, 200, { success: true, allowed: true });
+      }
+
+      if (action === "check") {
+        const lockout = checkOtpLockout(sqliteDb, "email_otps", email);
+        if (lockout.locked) {
+          response.setHeader("Retry-After", String(lockout.retryAfter));
+          return send(response, 429, { success: false, locked: true, error: lockout.message, retryAfter: lockout.retryAfter });
+        }
+        return send(response, 200, { success: true, locked: false, remaining: lockout.remaining });
+      }
+
+      if (action === "fail") {
+        const result = recordFailedOtpAttempt(sqliteDb, "email_otps", email);
+        if (result.locked) {
+          response.setHeader("Retry-After", String(result.retryAfter));
+          return send(response, 429, { success: false, locked: true, error: result.message, retryAfter: result.retryAfter });
+        }
+        return send(response, 200, { success: true, locked: false, remaining: result.remaining });
+      }
+
+      if (action === "success") {
+        try {
+          sqliteDb.prepare("DELETE FROM email_otps WHERE email = ?").run(email);
+        } catch {}
+        return send(response, 200, { success: true });
+      }
+
+      return send(response, 400, { success: false, error: "Invalid action." });
+    }
+
     if (request.method === "POST" && (url.pathname === "/api/auth/send-otp" || url.pathname === "/api/auth/verify-otp")) {
       return send(response, 410, {
         error: "Endpoint deprecated. MohallaMart customer authentication is handled directly via Supabase Auth Email OTP.",
@@ -438,11 +524,32 @@ const server = createServer(async (request, response) => {
     if (request.method === "POST" && url.pathname === "/api/seller/otp/send") {
       const body = await readBody(request);
       const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-      const rawMobile = String(body.mobile || "").replace(/\D/g, "").slice(-10);
+      const rawMobile = String(body.mobile || body.phone || "").replace(/\D/g, "").slice(-10);
       const identifier = email || (rawMobile ? `+91${rawMobile}` : "");
 
       if (!identifier) {
         return send(response, 400, { success: false, error: "Please provide a valid email or 10-digit mobile number." });
+      }
+
+      // 1. Check IP rate limit on OTP generation
+      const ipLimit = checkRateLimit(`seller-otp-send:${clientIp}`, LIMIT_CONFIGS.OTP_SEND.max, LIMIT_CONFIGS.OTP_SEND.windowMs);
+      if (!ipLimit.allowed) {
+        response.setHeader("Retry-After", String(ipLimit.retryAfter));
+        return send(response, 429, { success: false, error: "Too many OTP requests. Please wait before trying again.", retryAfter: ipLimit.retryAfter });
+      }
+
+      // 2. Check 60s cooldown per identifier
+      const cooldown = checkOtpResendCooldown(sqliteDb, "seller_otps", identifier, 60);
+      if (!cooldown.allowed) {
+        response.setHeader("Retry-After", String(cooldown.waitSec));
+        return send(response, 429, { success: false, error: cooldown.message, retryAfter: cooldown.waitSec });
+      }
+
+      // 3. Check lockout
+      const lockout = checkOtpLockout(sqliteDb, "seller_otps", identifier);
+      if (lockout.locked) {
+        response.setHeader("Retry-After", String(lockout.retryAfter));
+        return send(response, 429, { success: false, error: lockout.message, retryAfter: lockout.retryAfter });
       }
 
       const otp = generateOtp();
@@ -450,17 +557,18 @@ const server = createServer(async (request, response) => {
       const hashedOtp = crypto.createHash("sha256").update(otp).digest("hex");
 
       try {
+        const nowIso = new Date().toISOString();
         sqliteDb.prepare(`
-          INSERT INTO seller_otps (mobile, otp, expires_at, attempts)
-          VALUES (?, ?, ?, 0)
-          ON CONFLICT(mobile) DO UPDATE SET otp = excluded.otp, expires_at = excluded.expires_at, attempts = 0
-        `).run(identifier, hashedOtp, expiresAt);
+          INSERT INTO seller_otps (mobile, otp, expires_at, attempts, locked_until, last_requested_at)
+          VALUES (?, ?, ?, 0, 0, ?)
+          ON CONFLICT(mobile) DO UPDATE SET otp = excluded.otp, expires_at = excluded.expires_at, attempts = 0, locked_until = 0, last_requested_at = excluded.last_requested_at
+        `).run(identifier, hashedOtp, expiresAt, nowIso);
         if (rawMobile) {
           sqliteDb.prepare(`
-            INSERT INTO seller_otps (mobile, otp, expires_at, attempts)
-            VALUES (?, ?, ?, 0)
-            ON CONFLICT(mobile) DO UPDATE SET otp = excluded.otp, expires_at = excluded.expires_at, attempts = 0
-          `).run(rawMobile, hashedOtp, expiresAt);
+            INSERT INTO seller_otps (mobile, otp, expires_at, attempts, locked_until, last_requested_at)
+            VALUES (?, ?, ?, 0, 0, ?)
+            ON CONFLICT(mobile) DO UPDATE SET otp = excluded.otp, expires_at = excluded.expires_at, attempts = 0, locked_until = 0, last_requested_at = excluded.last_requested_at
+          `).run(rawMobile, hashedOtp, expiresAt, nowIso);
         }
       } catch (err) {
         console.warn("Seller OTP store error:", err.message);
@@ -485,7 +593,7 @@ const server = createServer(async (request, response) => {
     if (request.method === "POST" && url.pathname === "/api/seller/otp/verify") {
       const body = await readBody(request);
       const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-      const rawMobile = String(body.mobile || "").replace(/\D/g, "").slice(-10);
+      const rawMobile = String(body.mobile || body.phone || "").replace(/\D/g, "").slice(-10);
       const identifier = email || (rawMobile ? `+91${rawMobile}` : "");
       const inputOtp = String(body.otp || "").trim();
       const supabaseVerified = Boolean(body.supabaseVerified);
@@ -495,16 +603,19 @@ const server = createServer(async (request, response) => {
         return send(response, 400, { success: false, error: "Identifier and OTP are required." });
       }
 
-      // Check OTP from database record with brute-force defense
+      // Check lockout first (Enforcing strict Max 3 attempts)
+      const lockout = checkOtpLockout(sqliteDb, "seller_otps", identifier);
+      if (lockout.locked) {
+        response.setHeader("Retry-After", String(lockout.retryAfter));
+        return send(response, 429, { success: false, error: lockout.message, retryAfter: lockout.retryAfter });
+      }
+
+      // Check OTP from database record
       const record = sqliteDb.prepare("SELECT * FROM seller_otps WHERE mobile = ?").get(identifier)
         || (rawMobile ? sqliteDb.prepare("SELECT * FROM seller_otps WHERE mobile = ?").get(rawMobile) : null);
 
       if (!record && !supabaseVerified) {
         return send(response, 401, { success: false, error: "No active OTP request found. Please request a new OTP." });
-      }
-
-      if (record && Number(record.attempts || 0) >= 5) {
-        return send(response, 429, { success: false, error: "Too many failed OTP verification attempts. Please request a new OTP." });
       }
 
       if (record && Number(record.expires_at) < Date.now()) {
@@ -523,10 +634,12 @@ const server = createServer(async (request, response) => {
           sqliteDb.prepare("DELETE FROM seller_otps WHERE mobile = ?").run(identifier);
           if (rawMobile) sqliteDb.prepare("DELETE FROM seller_otps WHERE mobile = ?").run(rawMobile);
         } else {
-          sqliteDb.prepare("UPDATE seller_otps SET attempts = attempts + 1 WHERE mobile = ?").run(identifier);
-          if (rawMobile) sqliteDb.prepare("UPDATE seller_otps SET attempts = attempts + 1 WHERE mobile = ?").run(rawMobile);
-          const remaining = Math.max(0, 5 - (Number(record.attempts || 0) + 1));
-          return send(response, 401, { success: false, error: `Invalid OTP. ${remaining} attempt(s) remaining.` });
+          // Record failed attempt - locks at 3 attempts
+          const failResult = recordFailedOtpAttempt(sqliteDb, "seller_otps", identifier);
+          if (rawMobile) recordFailedOtpAttempt(sqliteDb, "seller_otps", rawMobile);
+          const status = failResult.locked ? 429 : 401;
+          if (failResult.locked) response.setHeader("Retry-After", String(failResult.retryAfter));
+          return send(response, status, { success: false, error: failResult.message, remaining: failResult.remaining, retryAfter: failResult.retryAfter });
         }
       } else if (supabaseVerified) {
         otpValid = true;
@@ -891,9 +1004,17 @@ const server = createServer(async (request, response) => {
         return send(response, 404, { success: false, error: "Product not found." });
       }
 
+      const incomingShopId = body.shop_id || body.shopId || url.searchParams.get("shopId") || url.searchParams.get("shop_id") || request.headers["x-shop-id"];
+      if (incomingShopId && existing.shop_id && Number(incomingShopId) !== Number(existing.shop_id)) {
+        return send(response, 403, { success: false, error: "Forbidden: Product does not belong to your shop." });
+      }
+
       let seller = null;
       if (sId) {
         seller = sqliteDb.prepare("SELECT * FROM sellers WHERE id = ?").get(Number(sId));
+        if (seller && seller.shop_id && existing.shop_id && Number(seller.shop_id) !== Number(existing.shop_id)) {
+          return send(response, 403, { success: false, error: "Forbidden: Product does not belong to your shop." });
+        }
       }
 
       const validation = validateAndSanitizeSellerProduct(body, seller, existing);
@@ -947,16 +1068,22 @@ const server = createServer(async (request, response) => {
       if (!Number.isInteger(prodId) || prodId <= 0) {
         return send(response, 400, { success: false, error: "Valid product ID is required." });
       }
-      const sId = url.searchParams.get("sellerId") || request.headers["x-seller-id"];
+      const body = await readBody(request).catch(() => ({}));
+      const sId = body.sellerId || url.searchParams.get("sellerId") || request.headers["x-seller-id"];
+      const incomingShopId = body.shop_id || body.shopId || url.searchParams.get("shopId") || url.searchParams.get("shop_id") || request.headers["x-shop-id"];
       const existing = sqliteDb.prepare("SELECT * FROM products WHERE id = ?").get(prodId);
       if (!existing) {
         return send(response, 404, { success: false, error: "Product not found." });
       }
 
+      if (incomingShopId && existing.shop_id && Number(incomingShopId) !== Number(existing.shop_id)) {
+        return send(response, 403, { success: false, error: "Forbidden: Product does not belong to your shop." });
+      }
+
       if (sId) {
         const seller = sqliteDb.prepare("SELECT shop_id FROM sellers WHERE id = ?").get(Number(sId));
         if (seller && seller.shop_id && existing.shop_id && Number(seller.shop_id) !== Number(existing.shop_id)) {
-          return send(response, 403, { success: false, error: "Unauthorized. Product does not belong to your shop." });
+          return send(response, 403, { success: false, error: "Forbidden: Product does not belong to your shop." });
         }
       }
 
