@@ -26,7 +26,7 @@ import HomeShowcases from "./components/HomeShowcases";
 import HomeHeroCarousel from "./components/HomeHeroCarousel";
 import CategoryProductsCarousel from "@/components/CategoryProductsCarousel";
 import ShopPage from "./components/ShopPage";
-import { applySEO, getShopPageSEO, getBreadcrumbJsonLd, MAIN_BASE_URL, PARTNER_BASE_URL } from "@/lib/seo";
+import { applySEO, getShopPageSEO, getBreadcrumbJsonLd, MAIN_BASE_URL, SELLER_BASE_URL, PARTNER_BASE_URL } from "@/lib/seo";
 
 const CATEGORY_CHIP_META: Record<string, { label: string; emoji: string }> = {
   all: { label: "All", emoji: "✨" },
@@ -2979,11 +2979,13 @@ export default function App() {
     if (typeof window !== "undefined") {
       const p = window.location.pathname.toLowerCase();
       const h = window.location.hostname.toLowerCase();
+      const isSeller = h === "seller.mohallashop.in" || h.startsWith("seller.") || h.startsWith("shop.");
       const isPartner = h === "partner.mohallashop.in" || h.startsWith("partner.");
-      if (p === "/seller/register" || p.startsWith("/seller/register") || (isPartner && (p === "/register" || p.startsWith("/register")))) return "registration";
-      if (p === "/seller/status" || p.startsWith("/seller/status") || (isPartner && (p === "/status" || p.startsWith("/status")))) return "status";
-      if (p === "/seller/dashboard" || p.startsWith("/seller/dashboard") || (isPartner && (p === "/dashboard" || p.startsWith("/dashboard")))) return "dashboard";
-      if (p === "/seller/login" || p.startsWith("/seller/login") || (isPartner && (p === "/login" || p.startsWith("/login")))) return "login";
+      const isDedicated = isSeller || isPartner;
+      if (p === "/seller/register" || p.startsWith("/seller/register") || (isDedicated && (p === "/register" || p.startsWith("/register")))) return "registration";
+      if (p === "/seller/status" || p.startsWith("/seller/status") || (isDedicated && (p === "/status" || p.startsWith("/status")))) return "status";
+      if (p === "/seller/dashboard" || p.startsWith("/seller/dashboard") || (isDedicated && (p === "/dashboard" || p.startsWith("/dashboard")))) return "dashboard";
+      if (p === "/seller/login" || p.startsWith("/seller/login") || (isDedicated && (p === "/login" || p.startsWith("/login")))) return "login";
     }
     return "intro";
   });
@@ -3777,7 +3779,48 @@ export default function App() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const h = (window.location.hostname || "").toLowerCase();
+    const isSeller = h === "seller.mohallashop.in" || h.startsWith("seller.") || h.startsWith("shop.");
     const isPartner = h === "partner.mohallashop.in" || h.startsWith("partner.");
+
+    if (isSeller) {
+      if (sellerInitialMode === "registration") {
+        applySEO({
+          title: "Register as Seller - MohallaShop Merchant Portal",
+          description: "Join MohallaShop as a verified neighborhood merchant. Reach nearby local customers and get online orders delivered in 15-30 mins.",
+          canonical: `${SELLER_BASE_URL}/register`,
+          robots: "noindex, nofollow",
+        });
+      } else if (sellerInitialMode === "login") {
+        applySEO({
+          title: "Seller Login - MohallaShop Merchant Portal",
+          description: "Log in to your MohallaShop seller portal to manage store inventory, orders, and daily payouts.",
+          canonical: `${SELLER_BASE_URL}/login`,
+          robots: "noindex, nofollow",
+        });
+      } else if (sellerInitialMode === "status") {
+        applySEO({
+          title: "Application Status - MohallaShop Merchant Portal",
+          description: "Check the status of your MohallaShop seller registration and store verification.",
+          canonical: `${SELLER_BASE_URL}/status`,
+          robots: "noindex, nofollow",
+        });
+      } else if (sellerInitialMode === "dashboard") {
+        applySEO({
+          title: "Seller Dashboard - MohallaShop Merchant Portal",
+          description: "Manage your local store products, live orders, and business earnings on MohallaShop Merchant Portal.",
+          canonical: `${SELLER_BASE_URL}/dashboard`,
+          robots: "noindex, nofollow",
+        });
+      } else {
+        applySEO({
+          title: "Sell on MohallaShop - Merchant & Seller Portal | Local Quick Commerce",
+          description: "Partner with MohallaShop to bring your kirana, pharmacy, dairy, or local shop online. 0% onboarding fee, doorstep delivery fleet provided.",
+          canonical: `${SELLER_BASE_URL}/`,
+          robots: "index, follow",
+        });
+      }
+      return;
+    }
 
     if (isPartner) {
       if (sellerInitialMode === "registration") {
@@ -3958,9 +4001,9 @@ export default function App() {
       case "seller":
       case "become-a-seller":
         applySEO({
-          title: "Partner with MohallaShop - Sell Locally & Grow Your Store",
+          title: "Sell on MohallaShop - Merchant & Seller Portal | Local Quick Commerce",
           description: "Register your local store on MohallaShop. 0% onboarding fee, instant customer reach, and delivery fleet provided.",
-          canonical: `${PARTNER_BASE_URL}/`,
+          canonical: `${SELLER_BASE_URL}/`,
           robots: "index, follow",
         });
         break;

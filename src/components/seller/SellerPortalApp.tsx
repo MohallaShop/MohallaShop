@@ -7,7 +7,7 @@ import {
   fetchSellerProducts,
   fetchSellerOrders,
 } from "@/lib/sellerApi";
-import { applySEO, PARTNER_BASE_URL } from "@/lib/seo";
+import { applySEO, PARTNER_BASE_URL, SELLER_BASE_URL } from "@/lib/seo";
 import { SellerIntroPage } from "./SellerIntroPage";
 import { SellerAuthModal } from "./SellerAuthModal";
 import { SellerRegistration } from "./SellerRegistration";
@@ -158,15 +158,26 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
   );
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
-  const isPartnerHost = typeof window !== "undefined" && ((window.location.hostname || "").toLowerCase() === "partner.mohallashop.in" || (window.location.hostname || "").toLowerCase().startsWith("partner."));
+  const isSellerHost =
+    typeof window !== "undefined" &&
+    ((window.location.hostname || "").toLowerCase() === "seller.mohallashop.in" ||
+      (window.location.hostname || "").toLowerCase().startsWith("seller.") ||
+      (window.location.hostname || "").toLowerCase().startsWith("shop."));
+
+  const isPartnerHost =
+    typeof window !== "undefined" &&
+    ((window.location.hostname || "").toLowerCase() === "partner.mohallashop.in" ||
+      (window.location.hostname || "").toLowerCase().startsWith("partner."));
+
+  const isDedicatedHost = isSellerHost || isPartnerHost;
 
   // Navigation helper that synchronizes browser URL and history
   const navigateToScreen = (
     screen: "intro" | "registration" | "dashboard" | "status",
     options?: { replace?: boolean }
   ) => {
-    const basePath = isPartnerHost ? "" : "/seller";
-    let targetPath = isPartnerHost ? "/" : "/seller";
+    const basePath = isDedicatedHost ? "" : "/seller";
+    let targetPath = isDedicatedHost ? "/" : "/seller";
     if (screen === "registration") {
       targetPath = `${basePath}/register`;
     } else if (screen === "status") {
@@ -176,7 +187,7 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
       if (!s || s.status !== "approved") {
         setActiveScreen("intro");
         setIsAuthModalOpen(true);
-        const fallback = isPartnerHost ? "/" : "/seller";
+        const fallback = isDedicatedHost ? "/" : "/seller";
         if (window.location.pathname !== fallback) {
           window.history.replaceState({ screen: "intro" }, "", fallback);
         }
@@ -211,7 +222,7 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
         } else {
           setActiveScreen("intro");
           setIsAuthModalOpen(true);
-          const fallback = isPartnerHost ? "/" : "/seller";
+          const fallback = isDedicatedHost ? "/" : "/seller";
           window.history.replaceState({ screen: "intro" }, "", fallback);
         }
       } else if (p === "/" || p.startsWith("/seller") || p.startsWith("/become-a-seller")) {
@@ -221,29 +232,33 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
 
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
-  }, [isPartnerHost]);
+  }, [isDedicatedHost]);
 
   // Ensure unauthenticated direct access to /seller/dashboard redirects to /seller
   useEffect(() => {
     if (initialMode === "dashboard") {
       const s = getStoredSeller();
       if (!s || s.status !== "approved") {
-        const fallback = isPartnerHost ? "/" : "/seller";
+        const fallback = isDedicatedHost ? "/" : "/seller";
         if (window.location.pathname !== fallback) {
           window.history.replaceState({ screen: "intro" }, "", fallback);
         }
       }
     }
-  }, [initialMode, isPartnerHost]);
+  }, [initialMode, isDedicatedHost]);
 
-  // Reactive partner portal SEO synchronization (ensures /register, /login, /status, /dashboard stay noindex)
+  // Reactive merchant portal SEO synchronization (ensures /register, /login, /status, /dashboard stay noindex)
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const base = isPartnerHost ? PARTNER_BASE_URL : "https://mohallashop.in/seller";
+    const base = isSellerHost
+      ? SELLER_BASE_URL
+      : isPartnerHost
+      ? PARTNER_BASE_URL
+      : "https://mohallashop.in/seller";
 
     if (isAuthModalOpen) {
       applySEO({
-        title: "Seller Login - MohallaShop Partner",
+        title: "Seller Login - MohallaShop Merchant Portal",
         description: "Log in to your MohallaShop seller account to manage your store inventory, orders, and daily payouts.",
         canonical: `${base}/login`,
         robots: "noindex, nofollow",
@@ -253,34 +268,34 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
 
     if (activeScreen === "registration") {
       applySEO({
-        title: "Register as Seller - MohallaShop Partner",
+        title: "Register as Seller - MohallaShop Merchant Portal",
         description: "Join MohallaShop as a verified neighborhood merchant. Reach nearby local customers and get online orders delivered in 15-30 mins.",
         canonical: `${base}/register`,
         robots: "noindex, nofollow",
       });
     } else if (activeScreen === "status") {
       applySEO({
-        title: "Application Status - MohallaShop Partner",
+        title: "Application Status - MohallaShop Merchant Portal",
         description: "Check the status of your MohallaShop seller registration and store verification.",
         canonical: `${base}/status`,
         robots: "noindex, nofollow",
       });
     } else if (activeScreen === "dashboard") {
       applySEO({
-        title: "Seller Dashboard - MohallaShop Partner",
-        description: "Manage your local store products, live orders, and business earnings on MohallaShop Partner.",
+        title: "Seller Dashboard - MohallaShop Merchant Portal",
+        description: "Manage your local store products, live orders, and business earnings on MohallaShop Merchant Portal.",
         canonical: `${base}/dashboard`,
         robots: "noindex, nofollow",
       });
     } else {
       applySEO({
-        title: "Partner with MohallaShop - Sell Locally & Grow Your Store",
+        title: "Sell on MohallaShop - Merchant & Seller Portal | Local Quick Commerce",
         description: "Partner with MohallaShop to bring your kirana, pharmacy, dairy, or local shop online. 0% onboarding fee, doorstep delivery fleet provided.",
-        canonical: isPartnerHost ? `${PARTNER_BASE_URL}/` : `${base}`,
-        robots: isPartnerHost ? "index, follow" : "noindex, follow",
+        canonical: isDedicatedHost ? `${base}/` : base,
+        robots: isDedicatedHost ? "index, follow" : "noindex, follow",
       });
     }
-  }, [activeScreen, isAuthModalOpen, isPartnerHost]);
+  }, [activeScreen, isAuthModalOpen, isDedicatedHost, isPartnerHost, isSellerHost]);
 
   // Dashboard Data State
   const [dashboardData, setDashboardData] = useState<SellerDashboardData | null>(null);

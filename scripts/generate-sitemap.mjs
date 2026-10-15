@@ -262,14 +262,41 @@ Disallow: /seller/dashboard
 Disallow: /search?*
 Disallow: /*?*q=*
 
-# XML Sitemap Location
+# XML Sitemap Locations
 Sitemap: ${BASE_URL}/sitemap.xml
+Sitemap: https://seller.mohallashop.in/sitemap-seller.xml
+Sitemap: https://partner.mohallashop.in/sitemap-partner.xml
+`;
+}
+
+function generateSellerSitemapXml() {
+  const SELLER_BASE = "https://seller.mohallashop.in";
+  // Only the public seller onboarding intro page is submitted for indexing.
+  // /register, /login, /status, and /dashboard are excluded from search indexing.
+  const sellerLastmod = getFileLastmod("src/components/seller/SellerIntroPage.tsx");
+  const sellerRoutes = [
+    { path: "/", priority: "1.0", changefreq: "weekly", lastmod: sellerLastmod },
+  ];
+
+  const entries = sellerRoutes.map(
+    (r) => `  <url>
+    <loc>${SELLER_BASE}${r.path === "/" ? "/" : r.path}</loc>
+    <lastmod>${r.lastmod}</lastmod>
+    <changefreq>${r.changefreq}</changefreq>
+    <priority>${r.priority}</priority>
+  </url>`
+  );
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${entries.join("\n")}
+</urlset>
 `;
 }
 
 function generatePartnerSitemapXml() {
   const PARTNER_BASE = "https://partner.mohallashop.in";
-  // Only the public seller onboarding intro page is submitted for indexing.
+  // Only the public rider onboarding intro page is submitted for indexing.
   // /register, /login, and /status are excluded from search results.
   const partnerLastmod = getFileLastmod("src/components/seller/SellerIntroPage.tsx");
   const partnerRoutes = [
@@ -299,18 +326,22 @@ if (!fs.existsSync(publicDir)) {
 
 // Generate files
 const sitemapData = await generateSitemapXml();
+const sellerSitemapContent = generateSellerSitemapXml();
 const partnerSitemapContent = generatePartnerSitemapXml();
 const robotsContent = generateRobotsTxt();
 
 const sitemapPath = path.resolve(publicDir, "sitemap.xml");
+const sellerSitemapPath = path.resolve(publicDir, "sitemap-seller.xml");
 const partnerSitemapPath = path.resolve(publicDir, "sitemap-partner.xml");
 const robotsPath = path.resolve(publicDir, "robots.txt");
 
 fs.writeFileSync(sitemapPath, sitemapData.xml, "utf-8");
+fs.writeFileSync(sellerSitemapPath, sellerSitemapContent, "utf-8");
 fs.writeFileSync(partnerSitemapPath, partnerSitemapContent, "utf-8");
 fs.writeFileSync(robotsPath, robotsContent, "utf-8");
 
 console.log(`\x1b[32m✔ Successfully generated sitemap.xml at:\x1b[0m ${sitemapPath}`);
 console.log(`  Total URLs in sitemap: ${sitemapData.count} (${STATIC_ROUTES.length} core static + ${sitemapData.realShopsCount} verified real shops; 0 dummy shops)`);
+console.log(`\x1b[32m✔ Successfully generated sitemap-seller.xml at:\x1b[0m ${sellerSitemapPath} (Auth/dashboard pages excluded)`);
 console.log(`\x1b[32m✔ Successfully generated sitemap-partner.xml at:\x1b[0m ${partnerSitemapPath} (Auth/status pages excluded)`);
 console.log(`\x1b[32m✔ Successfully generated robots.txt at:\x1b[0m ${robotsPath}`);
