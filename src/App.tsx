@@ -3096,31 +3096,62 @@ export default function App() {
       const p = window.location.pathname.toLowerCase();
       const h = window.location.hostname.toLowerCase();
       const isSeller = h === "seller.mohallashop.in" || h.startsWith("seller.") || h.startsWith("shop.");
-      const isPartner = h === "partner.mohallashop.in" || h.startsWith("partner.");
-      const isDedicated = isSeller || isPartner;
-      if (p === "/seller/register" || p.startsWith("/seller/register") || (isDedicated && (p === "/register" || p.startsWith("/register")))) return "registration";
-      if (p === "/seller/status" || p.startsWith("/seller/status") || (isDedicated && (p === "/status" || p.startsWith("/status")))) return "status";
-      if (p === "/seller/dashboard" || p.startsWith("/seller/dashboard") || (isDedicated && (p === "/dashboard" || p.startsWith("/dashboard")))) return "dashboard";
-      if (p === "/seller/login" || p.startsWith("/seller/login") || (isDedicated && (p === "/login" || p.startsWith("/login")))) return "login";
+      if (p === "/seller/register" || p.startsWith("/seller/register") || (isSeller && (p === "/register" || p.startsWith("/register")))) return "registration";
+      if (p === "/seller/status" || p.startsWith("/seller/status") || (isSeller && (p === "/status" || p.startsWith("/status")))) return "status";
+      if (p === "/seller/dashboard" || p.startsWith("/seller/dashboard") || (isSeller && (p === "/dashboard" || p.startsWith("/dashboard")))) return "dashboard";
+      if (p === "/seller/login" || p.startsWith("/seller/login") || (isSeller && (p === "/login" || p.startsWith("/login")))) return "login";
+      if (isSeller && (p === "/seller" || p === "/" || p === "")) {
+        try {
+          const stored = localStorage.getItem("mohallamart_seller_auth");
+          if (stored) {
+            const parsed = JSON.parse(stored);
+            if (parsed && (parsed.status === "approved" || parsed.verified)) {
+              return "dashboard";
+            }
+          }
+        } catch {}
+      }
     }
     return "intro";
   });
 
-  // Default view: checks direct path (e.g. /seller, /rider) or falls back to 'home'
+  // Default view: checks host first, then direct path
   const [view, setView] = useState<View>(() => {
     if (typeof window !== "undefined") {
       const h = window.location.hostname.toLowerCase();
       const p = window.location.pathname.toLowerCase();
 
-      // If accessing via partner subdomain (e.g. partner.mohallashop.in) or /rider, open Rider Portal
-      const isRider = h === "partner.mohallashop.in" || h.startsWith("rider.") || h.startsWith("delivery.");
-      if (isRider || p === "/rider" || p.startsWith("/rider/") || p === "/partner" || p.startsWith("/partner/") || p === "/delivery-partner" || p.startsWith("/delivery-partner/")) {
+      // 1. Delivery Partner / Rider domain (partner.mohallashop.in, rider.*, delivery.*) or /rider, /partner, /is
+      const isRiderDomain =
+        h === "partner.mohallashop.in" ||
+        h.startsWith("partner.") ||
+        h.startsWith("rider.") ||
+        h.startsWith("delivery.");
+      if (
+        isRiderDomain ||
+        p === "/rider" ||
+        p.startsWith("/rider/") ||
+        p === "/partner" ||
+        p.startsWith("/partner/") ||
+        p === "/delivery-partner" ||
+        p.startsWith("/delivery-partner/") ||
+        p === "/is" ||
+        p.startsWith("/is/")
+      ) {
         return "rider";
       }
 
-      // If accessing seller portal
-      const isSeller = h === "seller.mohallashop.in" || h.startsWith("seller.") || h.startsWith("shop.");
-      if (isSeller || p.startsWith("/become-a-seller") || p.startsWith("/seller-partner") || p.startsWith("/seller")) {
+      // 2. Seller domain (seller.mohallashop.in, seller.*, shop.*) or /seller
+      const isSellerDomain =
+        h === "seller.mohallashop.in" ||
+        h.startsWith("seller.") ||
+        h.startsWith("shop.");
+      if (
+        isSellerDomain ||
+        p.startsWith("/become-a-seller") ||
+        p.startsWith("/seller-partner") ||
+        p.startsWith("/seller")
+      ) {
         return "seller";
       }
 
@@ -3788,18 +3819,28 @@ export default function App() {
             break;
           case "become-a-seller":
           case "seller": {
-            const isPartnerDomain = typeof window !== "undefined" && ((window.location.hostname || "").toLowerCase() === "partner.mohallashop.in" || (window.location.hostname || "").toLowerCase().startsWith("partner."));
-            const base = isPartnerDomain ? "" : "/seller";
+            const isSellerDomain =
+              typeof window !== "undefined" &&
+              ((window.location.hostname || "").toLowerCase() === "seller.mohallashop.in" ||
+                (window.location.hostname || "").toLowerCase().startsWith("seller.") ||
+                (window.location.hostname || "").toLowerCase().startsWith("shop."));
+            const base = isSellerDomain ? "" : "/seller";
             if (options?.sellerMode === "registration") path = `${base}/register`;
             else if (options?.sellerMode === "status") path = `${base}/status`;
             else if (options?.sellerMode === "dashboard") path = `${base}/dashboard`;
             else if (options?.sellerMode === "login") path = `${base}/login`;
-            else path = isPartnerDomain ? "/" : "/seller";
+            else path = isSellerDomain ? "/" : "/seller";
             break;
           }
-          case "rider":
-            path = "/rider";
+          case "rider": {
+            const isRiderDomain =
+              typeof window !== "undefined" &&
+              ((window.location.hostname || "").toLowerCase() === "partner.mohallashop.in" ||
+                (window.location.hostname || "").toLowerCase().startsWith("partner.") ||
+                (window.location.hostname || "").toLowerCase().startsWith("rider."));
+            path = isRiderDomain ? "/" : "/rider";
             break;
+          }
           case "admin":
             path = "/admin";
             break;
@@ -3938,43 +3979,13 @@ export default function App() {
       return;
     }
 
-    if (isPartner) {
-      if (sellerInitialMode === "registration") {
-        applySEO({
-          title: "Register as Seller - MohallaShop Partner",
-          description: "Join MohallaShop as a verified neighborhood merchant. Reach nearby local customers and get online orders delivered in 15-30 mins.",
-          canonical: `${PARTNER_BASE_URL}/register`,
-          robots: "noindex, nofollow",
-        });
-      } else if (sellerInitialMode === "login") {
-        applySEO({
-          title: "Seller Login - MohallaShop Partner",
-          description: "Log in to your MohallaShop seller portal to manage store inventory, orders, and daily payouts.",
-          canonical: `${PARTNER_BASE_URL}/login`,
-          robots: "noindex, nofollow",
-        });
-      } else if (sellerInitialMode === "status") {
-        applySEO({
-          title: "Application Status - MohallaShop Partner",
-          description: "Check the status of your MohallaShop seller registration and store verification.",
-          canonical: `${PARTNER_BASE_URL}/status`,
-          robots: "noindex, nofollow",
-        });
-      } else if (sellerInitialMode === "dashboard") {
-        applySEO({
-          title: "Seller Dashboard - MohallaShop Partner",
-          description: "Manage your local store products, live orders, and business earnings on MohallaShop Partner.",
-          canonical: `${PARTNER_BASE_URL}/dashboard`,
-          robots: "noindex, nofollow",
-        });
-      } else {
-        applySEO({
-          title: "Partner with MohallaShop - Sell Locally & Grow Your Store",
-          description: "Partner with MohallaShop to bring your kirana, pharmacy, dairy, or local shop online. 0% onboarding fee, doorstep delivery fleet provided.",
-          canonical: `${PARTNER_BASE_URL}/`,
-          robots: "index, follow",
-        });
-      }
+    if (isPartner || view === "rider") {
+      applySEO({
+        title: "MohallaShop Delivery Partner - Rider Fleet App",
+        description: "Join MohallaShop Delivery Fleet. Deliver local orders from neighborhood shops and kiranas in 15-30 minutes with flexible earnings.",
+        canonical: `${PARTNER_BASE_URL}/`,
+        robots: "index, follow",
+      });
       return;
     }
 
@@ -4106,6 +4117,14 @@ export default function App() {
           robots: "noindex, nofollow",
         });
         break;
+      case "rider":
+        applySEO({
+          title: "MohallaShop Delivery Partner - Rider Fleet App",
+          description: "Join MohallaShop Delivery Fleet. Deliver local orders from neighborhood shops and kiranas in 15-30 minutes with flexible earnings.",
+          canonical: `${PARTNER_BASE_URL}/`,
+          robots: "index, follow",
+        });
+        break;
       case "admin":
         applySEO({
           title: "Administration Portal - MohallaShop",
@@ -4146,13 +4165,30 @@ export default function App() {
     const handlePopState = () => {
       const path = (window.location.pathname || "").toLowerCase();
       const host = (window.location.hostname || "").toLowerCase();
-      const isRiderSubdomain = host === "partner.mohallashop.in" || host.startsWith("rider.") || host.startsWith("delivery.");
-      if (isRiderSubdomain || path === "/rider" || path.startsWith("/rider/") || path === "/partner" || path.startsWith("/partner/")) {
+      const isRiderSubdomain =
+        host === "partner.mohallashop.in" ||
+        host.startsWith("partner.") ||
+        host.startsWith("rider.") ||
+        host.startsWith("delivery.");
+      if (
+        isRiderSubdomain ||
+        path === "/rider" ||
+        path.startsWith("/rider/") ||
+        path === "/partner" ||
+        path.startsWith("/partner/") ||
+        path === "/delivery-partner" ||
+        path.startsWith("/delivery-partner/") ||
+        path === "/is" ||
+        path.startsWith("/is/")
+      ) {
         setView("rider");
         return;
       }
 
-      const isSellerSubdomain = host === "seller.mohallashop.in" || host.startsWith("seller.") || host.startsWith("shop.");
+      const isSellerSubdomain =
+        host === "seller.mohallashop.in" ||
+        host.startsWith("seller.") ||
+        host.startsWith("shop.");
       if (isSellerSubdomain) {
         if (path === "/register" || path.startsWith("/register") || path === "/seller/register" || path.startsWith("/seller/register")) {
           setSellerInitialMode("registration");
@@ -4163,7 +4199,21 @@ export default function App() {
         } else if (path === "/login" || path.startsWith("/login") || path === "/seller/login" || path.startsWith("/seller/login")) {
           setSellerInitialMode("login");
         } else {
-          setSellerInitialMode("intro");
+          try {
+            const raw = localStorage.getItem("mohallamart_seller_auth");
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (parsed && (parsed.status === "approved" || parsed.verified)) {
+                setSellerInitialMode("dashboard");
+              } else {
+                setSellerInitialMode("intro");
+              }
+            } else {
+              setSellerInitialMode("intro");
+            }
+          } catch {
+            setSellerInitialMode("intro");
+          }
         }
         setView("seller");
         return;
@@ -4249,6 +4299,8 @@ export default function App() {
       host.startsWith("seller.") ||
       host === "partner.mohallashop.in" ||
       host.startsWith("partner.") ||
+      host.startsWith("rider.") ||
+      host.startsWith("delivery.") ||
       host.startsWith("shop.");
 
     if (isDedicated) {
@@ -4266,6 +4318,32 @@ export default function App() {
     } catch { }
 
     const pathname = (window.location.pathname || "").toLowerCase();
+
+    // Direct rider path on root domain
+    if (
+      pathname === "/rider" ||
+      pathname.startsWith("/rider/") ||
+      pathname === "/partner" ||
+      pathname.startsWith("/partner/") ||
+      pathname === "/delivery-partner" ||
+      pathname.startsWith("/delivery-partner/") ||
+      pathname === "/is" ||
+      pathname.startsWith("/is/")
+    ) {
+      setView("rider");
+      return () => window.removeEventListener("popstate", handlePopState);
+    }
+
+    // Direct seller path on root domain
+    if (
+      pathname === "/seller" ||
+      pathname.startsWith("/seller/") ||
+      pathname.startsWith("/become-a-seller") ||
+      pathname.startsWith("/seller-partner")
+    ) {
+      handlePopState();
+      return () => window.removeEventListener("popstate", handlePopState);
+    }
 
     // If user opened root directly in a fresh session, ensure home view. Otherwise, resolve exact route (or 404)
     if (isFreshSession && (pathname === "/" || pathname === "" || pathname === "/home")) {

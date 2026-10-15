@@ -7,7 +7,7 @@ import {
   fetchSellerProducts,
   fetchSellerOrders,
 } from "@/lib/sellerApi";
-import { applySEO, PARTNER_BASE_URL, SELLER_BASE_URL } from "@/lib/seo";
+import { applySEO, SELLER_BASE_URL } from "@/lib/seo";
 import { SellerIntroPage } from "./SellerIntroPage";
 import { SellerAuthModal } from "./SellerAuthModal";
 import { SellerRegistration } from "./SellerRegistration";
@@ -158,18 +158,11 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
   );
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
-  const isSellerHost =
+  const isDedicatedHost =
     typeof window !== "undefined" &&
     ((window.location.hostname || "").toLowerCase() === "seller.mohallashop.in" ||
       (window.location.hostname || "").toLowerCase().startsWith("seller.") ||
       (window.location.hostname || "").toLowerCase().startsWith("shop."));
-
-  const isPartnerHost =
-    typeof window !== "undefined" &&
-    ((window.location.hostname || "").toLowerCase() === "partner.mohallashop.in" ||
-      (window.location.hostname || "").toLowerCase().startsWith("partner."));
-
-  const isDedicatedHost = isSellerHost || isPartnerHost;
 
   // Navigation helper that synchronizes browser URL and history
   const navigateToScreen = (
@@ -250,10 +243,8 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
   // Reactive merchant portal SEO synchronization (ensures /register, /login, /status, /dashboard stay noindex)
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const base = isSellerHost
+    const base = isDedicatedHost
       ? SELLER_BASE_URL
-      : isPartnerHost
-      ? PARTNER_BASE_URL
       : "https://mohallashop.in/seller";
 
     if (isAuthModalOpen) {
@@ -295,7 +286,7 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
         robots: isDedicatedHost ? "index, follow" : "noindex, follow",
       });
     }
-  }, [activeScreen, isAuthModalOpen, isDedicatedHost, isPartnerHost, isSellerHost]);
+  }, [activeScreen, isAuthModalOpen, isDedicatedHost]);
 
   // Dashboard Data State
   const [dashboardData, setDashboardData] = useState<SellerDashboardData | null>(null);

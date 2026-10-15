@@ -143,6 +143,14 @@
       "destination": "/index.html"
     },
     {
+      "source": "/is",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/is/(.*)",
+      "destination": "/index.html"
+    },
+    {
       "source": "/seller",
       "destination": "/index.html"
     },
