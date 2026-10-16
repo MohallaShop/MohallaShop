@@ -23,7 +23,7 @@ async function setup() {
       UPDATE sellers 
       SET full_name = 'Bhanu Pratap Jonwar',
           store_name = 'Bhanu Kirana & Daily Needs',
-          email = ?,
+          email = 'Bhanupratapjonwar@gmail.com',
           password_hash = ?,
           category = 'Grocery',
           address = 'Shop 1, Station Road, Main Market, Morena',

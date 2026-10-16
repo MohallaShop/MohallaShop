@@ -392,3 +392,58 @@ export async function apiVerifySitePassword(password: string): Promise<{ success
   }
 }
 
+// ─── PRODUCTS API ─────────────────────────────────────────────────────────────
+export async function apiFetchProducts(params?: {
+  shopId?: number | string;
+  category?: string;
+  limit?: number;
+}): Promise<any[]> {
+  try {
+    const q = new URLSearchParams();
+    if (params?.shopId) q.append("shopId", String(params.shopId));
+    if (params?.category) q.append("category", params.category);
+    const u = `${API_BASE}/products${q.toString() ? `?${q.toString()}` : ""}`;
+    const res = await fetchWithTimeout(u, {}, 1200);
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data.products) && data.products.length > 0) {
+        return data.products;
+      }
+    }
+  } catch (err) {
+    console.warn("apiFetchProducts fetch fallback:", err);
+  }
+
+  // Direct Supabase fallback if local API is unreachable
+  try {
+    let query = supabase.from("products").select("*").limit(params?.limit || 50);
+    if (params?.shopId) query = query.eq("shop_id", Number(params.shopId));
+    if (params?.category) query = query.ilike("category", `%${params.category}%`);
+    const { data, error } = await query;
+    if (!error && Array.isArray(data)) {
+      return data;
+    }
+  } catch (err) {
+    console.warn("apiFetchProducts Supabase fallback:", err);
+  }
+
+  return [];
+}
+
+// ─── HOMEPAGE DISCOVERY SECTIONS API ──────────────────────────────────────────
+export async function apiFetchDiscoverySections(refresh = false): Promise<any> {
+  try {
+    const u = `${API_BASE}/discovery/sections${refresh ? "?refresh=true" : ""}`;
+    const res = await fetchWithTimeout(u, {}, 1500);
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.success && data.sections) {
+        return data.sections;
+      }
+    }
+  } catch (err) {
+    console.warn("apiFetchDiscoverySections fallback:", err);
+  }
+  return null;
+}
+

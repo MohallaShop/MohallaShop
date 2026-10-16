@@ -557,6 +557,39 @@ export default function OrderTrackingPage({
         )}
       </div>
 
+      {/* DELIVERY OTP SECURITY CARD (Show if OTP is available and order is active) */}
+      {data.delivery_otp && data.status !== "delivered" && data.status !== "cancelled" && (
+        <div className="bg-gradient-to-r from-amber-500/10 via-purple-500/10 to-indigo-500/10 border-2 border-amber-400/40 rounded-3xl p-5 sm:p-6 shadow-sm">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <div className="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-600 flex items-center justify-center text-2xl font-bold flex-shrink-0">
+                🔐
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                    Delivery Verification OTP
+                  </span>
+                  <span className="text-xs text-[#7C6FA0] font-medium">Do not share before arrival</span>
+                </div>
+                <h3 className="text-sm sm:text-base font-black text-[#1A1A2E] mt-0.5">
+                  Share this 4-digit code with your rider
+                </h3>
+                <p className="text-xs text-[#7C6FA0]">
+                  Your delivery partner will ask for this code when handing over your order at your doorstep.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 bg-white px-5 py-3 rounded-2xl border-2 border-[#5B21F5]/30 shadow-sm flex-shrink-0">
+              <span className="text-2xl sm:text-3xl font-black tracking-widest text-[#5B21F5] font-mono">
+                {data.delivery_otp}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* RIDER INFORMATION CARD (Replacing old 6-step pipeline) */}
       <div className="bg-white rounded-3xl border border-[#E4E0F5] p-5 sm:p-6 shadow-sm space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2 border-b border-[#F0EEFF] pb-3">

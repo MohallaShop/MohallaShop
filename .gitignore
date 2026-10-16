@@ -2,7 +2,10 @@ node_modules/
 dist/
 build/
 .cache/
-.env*
+.env
+.env.local
+.env.*.local
+!.env.example
 .vite/
 vite.config.*.timestamp-*
 *.tsbuildinfo
@@ -37,3 +40,16 @@ Thumbs.db
 # Local SQLite database
 data/*.sqlite
 data/*.sqlite.backup
+
+# Google Cloud & Search Console Service Account Credentials
+*service-account*.json
+*service_account*.json
+*gsc*.json
+*gcp*.json
+*google-credentials*.json
+*.serviceaccount.json
+credentials.json
+client_secret*.json
+mohallashop-*.json
+Google search console api/
+*search*console*api*

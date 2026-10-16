@@ -344,10 +344,27 @@ export interface DeliveryPartner {
   phone: string;
   vehicle_type: string;
   vehicle_number?: string;
-  status: "active" | "inactive" | "on_break";
+  status: "active" | "inactive" | "on_break" | "suspended";
+  is_online?: boolean | number;
+  kyc_status?: "pending" | "under_review" | "approved" | "rejected";
+  kyc_rejection_reason?: string;
+  wallet_balance?: number;
+  today_earned?: number;
+  total_earned?: number;
+  rating?: number;
+  h3_index?: string;
   current_lat?: number;
   current_lng?: number;
   active_orders_count: number;
+  completed_orders_count?: number;
+  document_count?: number;
+  driving_license_number?: string;
+  upi_id?: string;
+  bank_account_number?: string;
+  bank_ifsc?: string;
+  aadhaar_number?: string;
+  pan_number?: string;
+  last_location_at?: string;
   created_at: string;
 }
 

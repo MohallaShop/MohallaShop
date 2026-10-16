@@ -138,7 +138,7 @@ export default function PhonePeGatewayModal({
         shopName: primaryShop,
         shopAddress: "Main Bazaar, Civil Lines, Morena",
         shopPhone: "+91 98260 12345",
-        shopImage: cartItems[0]?.img || "/images/1604719312566-8912e9227c6a.jpg",
+        shopImage: cartItems[0]?.img || "/categories/placeholder.svg",
         items: cartItems,
         itemsTotal: itemTotal,
         deliveryFee,

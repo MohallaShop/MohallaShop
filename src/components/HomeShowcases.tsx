@@ -1,7 +1,8 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import type { CartItem, Shop } from "@/types";
 import { matchesCategory } from "@/data/mockData";
 import { getProductTheme } from "@/lib/productThemes";
+import { apiFetchDiscoverySections } from "@/lib/api";
 import AddToCartButton from "./AddToCartButton";
 import ShopInfoPill from "./ShopInfoPill";
 import MixedProductThemeShowcase from "./MixedProductThemeShowcase";
@@ -23,6 +24,7 @@ export type HomeShowcasesProps = {
   shops?: Shop[];
   categoryLabel?: string;
   onResetCategory?: () => void;
+  sectionGroup?: "grocery" | "global-promo" | "bestsellers-nearby" | "snacks" | "beauty" | "household" | "all";
 };
 
 type ShowcaseProduct = {
@@ -1481,8 +1483,20 @@ export default function HomeShowcases({
   shops,
   categoryLabel,
   onResetCategory,
+  sectionGroup,
 }: HomeShowcasesProps) {
   const [favorites, setFavorites] = useState<string[]>([]);
+  const [discovery, setDiscovery] = useState<any>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    apiFetchDiscoverySections().then((sec) => {
+      if (mounted && sec) setDiscovery(sec);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   // Individual scroll references for every horizontal carousel
   const vegScrollRef = useRef<HTMLDivElement>(null);
@@ -1564,16 +1578,30 @@ export default function HomeShowcases({
   const filterItems = (items: ShowcaseProduct[]) =>
     isFiltered ? items.filter((item) => matchesCategory(cleanCat, item)) : items;
 
-  const bestsellers = filterItems(BESTSELLER_ITEMS);
+  // Real-time ranked products from automatic discovery engine with cold-start fallbacks
+  const bestsellersSource =
+    discovery?.bestsellers && discovery.bestsellers.length > 0
+      ? discovery.bestsellers
+      : BESTSELLER_ITEMS;
+
+  const bestsellers = filterItems(bestsellersSource);
   const vegItems = filterItems(FRESH_VEGETABLES);
   const fbDeals = filterItems(FRESH_BAZAAR_DEALS);
   const quickItems = filterItems(QUICK_NEEDS);
   const rkDeals = filterItems(RAMESH_KIRANA_DEALS);
   const seasonalItems = filterItems(SEASONAL_PICKS);
   const dnDeals = filterItems(DAILY_NEEDS_DEALS);
-  const snackItems = filterItems(SNACKS_MUNCHIES);
+  const snackItems = filterItems(
+    discovery?.snacksShowcase && discovery.snacksShowcase.length > 0
+      ? discovery.snacksShowcase
+      : SNACKS_MUNCHIES
+  );
   const dairyItems = filterItems(DAIRY_BREAKFAST);
-  const medDeals = filterItems(MEDPLUS_DEALS);
+  const medDeals = filterItems(
+    discovery?.beautyShowcase && discovery.beautyShowcase.length > 0
+      ? discovery.beautyShowcase
+      : MEDPLUS_DEALS
+  );
 
   const totalVisibleItems =
     bestsellers.length +
@@ -1653,70 +1681,85 @@ export default function HomeShowcases({
     </div>
   );
 
+  const showAll = !sectionGroup || sectionGroup === "all";
+  const showGrocery = showAll || sectionGroup === "grocery";
+  const showPromo = showAll || sectionGroup === "global-promo";
+  const showBestsellersNearby = showAll || sectionGroup === "bestsellers-nearby";
+  const showSnacks = showAll || sectionGroup === "snacks";
+  const showBeauty = showAll || sectionGroup === "beauty";
+  const showHousehold = showAll || sectionGroup === "household";
+
   return (
     <div className="space-y-4 sm:space-y-5 my-2">
       {/* 1. COMBO OFFERS BANNER */}
-      <div
-        onClick={() => {
-          if (onOpenComboOffers) onOpenComboOffers();
-          else onViewAllDeals?.();
-        }}
-        className="rounded-2xl bg-[#FFF4E5] border border-[#FDE68A] hover:border-[#F59E0B] p-3 sm:p-4.5 relative overflow-hidden flex items-center justify-between shadow-xs cursor-pointer transition-all active:scale-[0.99]"
-      >
-        <div className="z-10 max-w-[62%]">
-          <h3 className="font-display font-black text-[#5C1D06] text-sm sm:text-base md:text-lg leading-tight">
-            Combo Offers<br />
-            <span className="text-[#872A08]">Save More Everyday</span>
-          </h3>
-          <p className="text-[9px] sm:text-[10.5px] text-[#9A3412] mt-0.5 mb-2.5 leading-tight">
-            Daily essentials at special combo prices from neighborhood shops
-          </p>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              if (onOpenComboOffers) onOpenComboOffers();
-              else onViewAllDeals?.();
-            }}
-            className="bg-[#9A3412] hover:bg-[#7C2D12] text-white text-[10px] sm:text-[11px] font-extrabold px-3.5 py-1.5 sm:py-2 rounded-xl shadow-xs transition-colors flex items-center gap-1 cursor-pointer active:scale-95"
-          >
-            <span>Shop Combos</span>
-            <span>→</span>
-          </button>
-        </div>
+      {showPromo && (
+        <div
+          onClick={() => {
+            if (onOpenComboOffers) onOpenComboOffers();
+            else onViewAllDeals?.();
+          }}
+          className="rounded-2xl bg-[#FFF4E5] border border-[#FDE68A] hover:border-[#F59E0B] p-3 sm:p-4.5 relative overflow-hidden flex items-center justify-between shadow-xs cursor-pointer transition-all active:scale-[0.99]"
+        >
+          <div className="z-10 max-w-[62%]">
+            <h3 className="font-display font-black text-[#5C1D06] text-sm sm:text-base md:text-lg leading-tight">
+              Combo Offers<br />
+              <span className="text-[#872A08]">Save More Everyday</span>
+            </h3>
+            <p className="text-[9px] sm:text-[10.5px] text-[#9A3412] mt-0.5 mb-2.5 leading-tight">
+              Daily essentials at special combo prices from neighborhood shops
+            </p>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (onOpenComboOffers) onOpenComboOffers();
+                else onViewAllDeals?.();
+              }}
+              className="bg-[#9A3412] hover:bg-[#7C2D12] text-white text-[10px] sm:text-[11px] font-extrabold px-3.5 py-1.5 sm:py-2 rounded-xl shadow-xs transition-colors flex items-center gap-1 cursor-pointer active:scale-95"
+            >
+              <span>Shop Combos</span>
+              <span>→</span>
+            </button>
+          </div>
 
-        {/* Circular Starburst Badge */}
-        <div className="absolute right-[33%] sm:right-[35%] top-2 sm:top-3 z-10 w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-[#EF4444] text-white flex flex-col items-center justify-center text-center font-black shadow-md border-2 border-dashed border-white">
-          <span className="text-[6px] sm:text-[7px] leading-tight">UP TO</span>
-          <span className="text-[10px] sm:text-[12px] leading-none">30%</span>
-          <span className="text-[6px] sm:text-[7px] leading-tight">OFF</span>
-        </div>
+          {/* Circular Starburst Badge */}
+          <div className="absolute right-[33%] sm:right-[35%] top-2 sm:top-3 z-10 w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-[#EF4444] text-white flex flex-col items-center justify-center text-center font-black shadow-md border-2 border-dashed border-white">
+            <span className="text-[6px] sm:text-[7px] leading-tight">UP TO</span>
+            <span className="text-[10px] sm:text-[12px] leading-none">30%</span>
+            <span className="text-[6px] sm:text-[7px] leading-tight">OFF</span>
+          </div>
 
-        {/* Poster Style Basket Graphic */}
-        <div className="w-[36%] max-w-[150px] flex items-center justify-center">
-          <img
-            src="/images/combo-basket.jpg"
-            alt="Combo Offers"
-            className="w-full h-auto object-contain drop-shadow-md rounded-xl"
-          />
+          {/* Poster Style Basket Graphic */}
+          <div className="w-[36%] max-w-[150px] flex items-center justify-center">
+            <img
+              src="/images/combo-basket.jpg"
+              alt="Combo Offers"
+              className="w-full h-auto object-contain drop-shadow-md rounded-xl"
+            />
+          </div>
         </div>
-      </div>
+      )}
 
       {/* 2. MIXED THEME LAYOUT (BIG CARD + SMALL CARDS - SCROLLABLE) */}
-      <MixedProductThemeShowcase
-        cartItems={cartItems}
-        onAdd={onAdd}
-        onRemove={onRemove}
-        onOpenProducts={onOpenProducts}
-        onViewAllDeals={onViewAllDeals}
-        categoryLabel={categoryLabel}
-      />
+      {showPromo && (
+        <MixedProductThemeShowcase
+          cartItems={cartItems}
+          onAdd={onAdd}
+          onRemove={onRemove}
+          onOpenProducts={onOpenProducts}
+          onViewAllDeals={onViewAllDeals}
+          categoryLabel={categoryLabel}
+        />
+      )}
 
       {/* 3. BESTSELLERS NEARBY */}
-      {bestsellers.length > 0 && (
-        <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E8DFFF] p-2.5 sm:p-4 shadow-2xs">
-          {/* Header inside the rounded box */}
-          <div className="flex items-center justify-between mb-2 sm:mb-2.5 pb-2 border-b border-gray-100">
+      {showBestsellersNearby && bestsellers.length > 0 && (
+        <section
+          aria-label="Bestsellers Nearby"
+          className="rounded-2xl sm:rounded-3xl bg-[#F0F7FF] border border-[#D6E6F9] p-3 sm:p-4.5 my-2 sm:my-3 shadow-2xs space-y-2 animate-slide-up"
+        >
+          {/* Header */}
+          <div className="flex items-center justify-between mb-1.5 pb-1.5 border-b border-[#D6E6F9]/80 px-0.5">
             <div className="flex items-center gap-1.5 sm:gap-2">
               <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
                 👑
@@ -1753,32 +1796,37 @@ export default function HomeShowcases({
               renderProductCard(item, false, true, index >= 9, `bestseller-${item.name}-${index}`)
             )}
           </div>
-        </div>
+        </section>
       )}
 
       {/* 4. MONSOON ESSENTIALS BANNER & POPULAR PRODUCTS (SCROLLABLE ROW) */}
-      <PopularProductsSection
-        cartItems={cartItems}
-        onAdd={onAdd}
-        onRemove={onRemove}
-        onOpenProducts={onOpenProducts}
-        onViewAllDeals={onViewAllDeals}
-        categoryLabel={categoryLabel}
-      />
+      {showGrocery && (
+        <PopularProductsSection
+          cartItems={cartItems}
+          onAdd={onAdd}
+          onRemove={onRemove}
+          onOpenProducts={onOpenProducts}
+          onViewAllDeals={onViewAllDeals}
+          categoryLabel={categoryLabel}
+        />
+      )}
 
-      {/* 5. FRESH VEGETABLES SECTION */}
-      {vegItems.length > 0 && (
-        <div className="bg-white border border-[#E8DFFF] rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 shadow-2xs">
-          <div className="flex items-center justify-between mb-2 sm:mb-2.5">
+      {/* 5. FRESH VEGETABLES SECTION (SOFT SAGE GREEN THEME) */}
+      {showGrocery && vegItems.length > 0 && (
+        <section
+          aria-label="Fresh Vegetables"
+          className="rounded-2xl sm:rounded-3xl bg-[#F1F7EF] border border-[#DCFCE7] p-3 sm:p-4.5 my-2 sm:my-3 shadow-2xs space-y-2 animate-slide-up"
+        >
+          <div className="flex items-center justify-between mb-1.5 pb-1.5 border-b border-[#DCFCE7]/80 px-0.5">
             <div className="flex items-center gap-1.5 sm:gap-2">
-              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-[#EDE9FE] text-[#6C2BD9] flex items-center justify-center text-xs sm:text-sm shadow-2xs">
+              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-[#DCFCE7] text-[#166534] flex items-center justify-center text-xs sm:text-sm shadow-2xs">
                 🍃
               </div>
               <div>
                 <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
                   Fresh Vegetables
                 </h3>
-                <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
+                <p className="text-[8.5px] sm:text-[9.5px] text-[#166534]/80 leading-none mt-0.5 font-medium">
                   Direct from Local Farms & Vendors
                 </p>
               </div>
@@ -1836,14 +1884,14 @@ export default function HomeShowcases({
           >
             {vegItems.map((item, idx) => renderProductCard(item, false, false, false, `veg-${item.name}-${idx}`))}
           </div>
-        </div>
+        </section>
       )}
 
       {/* 6. SHOP SHOWCASE 1: FRESH BAZAAR */}
-      {fbDeals.length > 0 && renderShopShowcase(freshBazaarShop, fbDeals, "Top Deals from Fresh Bazaar", freshBazaarScrollRef)}
+      {showGrocery && fbDeals.length > 0 && renderShopShowcase(freshBazaarShop, fbDeals, "Top Deals from Fresh Bazaar", freshBazaarScrollRef)}
 
       {/* 7. QUICK NEEDS */}
-      {quickItems.length > 0 && (
+      {showSnacks && quickItems.length > 0 && (
         <div className="animate-slide-up">
           <div className="flex items-center justify-between mb-2 sm:mb-2.5">
             <div className="flex items-center gap-1.5 sm:gap-2">
@@ -1916,10 +1964,10 @@ export default function HomeShowcases({
       )}
 
       {/* 8. SHOP SHOWCASE 2: RAMESH KIRANA STORE */}
-      {rkDeals.length > 0 && renderShopShowcase(rameshKiranaShop, rkDeals, "Best Deals from Ramesh Kirana", rameshKiranaScrollRef)}
+      {showSnacks && rkDeals.length > 0 && renderShopShowcase(rameshKiranaShop, rkDeals, "Best Deals from Ramesh Kirana", rameshKiranaScrollRef)}
 
       {/* 9. SEASONAL PICKS */}
-      {seasonalItems.length > 0 && (
+      {showSnacks && seasonalItems.length > 0 && (
         <div className="animate-slide-up">
           <div className="flex items-center justify-between mb-2 sm:mb-2.5">
             <div className="flex items-center gap-1.5 sm:gap-2">
@@ -1991,22 +2039,32 @@ export default function HomeShowcases({
         </div>
       )}
 
-      {/* 10. SHOP SHOWCASE 3: DAILY NEEDS STORE */}
-      {dnDeals.length > 0 && renderShopShowcase(dailyNeedsShop, dnDeals, "Everyday Picks from Daily Needs", dailyNeedsScrollRef)}
+      {/* 10. SHOP SHOWCASE 3: DAILY NEEDS STORE (PALE MINT / HOUSEHOLD THEME) */}
+      {showHousehold && dnDeals.length > 0 && (
+        <section
+          aria-label="Household & Daily Essentials"
+          className="rounded-2xl sm:rounded-3xl bg-[#EDF8F2] border border-[#D1FAE5] p-3 sm:p-4.5 my-2 sm:my-3 shadow-2xs animate-slide-up"
+        >
+          {renderShopShowcase(dailyNeedsShop, dnDeals, "Everyday Picks from Daily Needs", dailyNeedsScrollRef)}
+        </section>
+      )}
 
-      {/* 11. SNACKS & MUNCHIES SECTION */}
-      {snackItems.length > 0 && (
-        <div className="animate-slide-up">
-          <div className="flex items-center justify-between mb-2 sm:mb-2.5">
+      {/* 11. SNACKS & MUNCHIES SECTION (VERY LIGHT PEACH THEME) */}
+      {showSnacks && snackItems.length > 0 && (
+        <section
+          aria-label="Snacks & Drinks"
+          className="rounded-2xl sm:rounded-3xl bg-[#FFF4ED] border border-[#FED7AA]/80 p-3 sm:p-4.5 my-2 sm:my-3 shadow-2xs space-y-2 animate-slide-up"
+        >
+          <div className="flex items-center justify-between mb-1.5 pb-1.5 border-b border-[#FED7AA]/80 px-0.5">
             <div className="flex items-center gap-1.5 sm:gap-2">
-              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-orange-500/15 text-orange-600 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
+              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-[#FFEDD5] text-[#C2410C] flex items-center justify-center text-xs sm:text-sm shadow-2xs">
                 🍟
               </div>
               <div>
                 <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
                   Snacks & Munchies
                 </h3>
-                <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
+                <p className="text-[8.5px] sm:text-[9.5px] text-[#C2410C]/80 leading-none mt-0.5 font-medium">
                   Crispy bites, noodles & tea-time favorites
                 </p>
               </div>
@@ -2019,7 +2077,7 @@ export default function HomeShowcases({
                   type="button"
                   onClick={() => scrollCarousel(snacksScrollRef, "left")}
                   aria-label="Scroll left"
-                  className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                  className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-white hover:bg-[#FFEDD5] text-[#C2410C] border border-[#FED7AA] transition-all shadow-2xs active:scale-95 cursor-pointer"
                 >
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
                     <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
@@ -2029,7 +2087,7 @@ export default function HomeShowcases({
                   type="button"
                   onClick={() => scrollCarousel(snacksScrollRef, "right")}
                   aria-label="Scroll right"
-                  className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                  className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-white hover:bg-[#FFEDD5] text-[#C2410C] border border-[#FED7AA] transition-all shadow-2xs active:scale-95 cursor-pointer"
                 >
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
                     <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
@@ -2048,7 +2106,7 @@ export default function HomeShowcases({
                       })
                     : onViewAllDeals?.()
                 }
-                className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
+                className="text-[10.5px] sm:text-xs text-[#C2410C] font-black hover:underline cursor-pointer flex items-center gap-0.5"
               >
                 <span>See all</span>
                 <span>→</span>
@@ -2064,11 +2122,11 @@ export default function HomeShowcases({
           >
             {snackItems.map((item, idx) => renderProductCard(item, false, false, false, `snacks-${item.name}-${idx}`))}
           </div>
-        </div>
+        </section>
       )}
 
       {/* 12. DAIRY & BREAKFAST ESSENTIALS */}
-      {dairyItems.length > 0 && (
+      {showGrocery && dairyItems.length > 0 && (
         <div className="animate-slide-up">
           <div className="flex items-center justify-between mb-2 sm:mb-2.5">
             <div className="flex items-center gap-1.5 sm:gap-2">
@@ -2140,11 +2198,18 @@ export default function HomeShowcases({
         </div>
       )}
 
-      {/* 13. SHOP SHOWCASE 4: MEDPLUS PHARMACY */}
-      {medDeals.length > 0 && renderShopShowcase(medplusShop, medDeals, "Health & Pharmacy Deals from MedPlus", medplusScrollRef)}
+      {/* 13. SHOP SHOWCASE 4: MEDPLUS PHARMACY (VERY LIGHT LAVENDER / BEAUTY THEME) */}
+      {showBeauty && medDeals.length > 0 && (
+        <section
+          aria-label="Personal Care & Health Deals"
+          className="rounded-2xl sm:rounded-3xl bg-[#F5F1FF] border border-[#EDE9FE] p-3 sm:p-4.5 my-2 sm:my-3 shadow-2xs animate-slide-up"
+        >
+          {renderShopShowcase(medplusShop, medDeals, "Health & Pharmacy Deals from MedPlus", medplusScrollRef)}
+        </section>
+      )}
 
       {/* 14. EMPTY STATE (IF NO ITEMS MATCH) */}
-      {isFiltered && totalVisibleItems === 0 && (
+      {(showHousehold || showAll) && isFiltered && totalVisibleItems === 0 && (
         <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E8DFFF] p-6 text-center shadow-2xs my-4 animate-fade-in">
           <div className="text-3xl mb-2">🔍</div>
           <h4 className="font-display font-black text-sm sm:text-base text-[#171329] mb-1">

@@ -248,7 +248,7 @@ export default function PaymentPage({
         shopName: cartItems[0]?.shop || "Mohalla Kirana",
         shopAddress: "Main Market, Civil Lines, Morena",
         shopPhone: "+91 98260 12345",
-        shopImage: cartItems[0]?.img || "/images/1604719312566-8912e9227c6a.jpg",
+        shopImage: cartItems[0]?.img || "/categories/placeholder.svg",
         items: cartItems,
         itemsTotal: subtotal,
         deliveryFee,
@@ -441,9 +441,9 @@ export default function PaymentPage({
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#7C6FA0] block leading-none">
               {isWalletTopUp ? "WALLET RECHARGE" : "STEP 3 OF 3"}
             </span>
-            <h1 className="text-sm font-extrabold text-[#1A1A2E] leading-tight mt-0.5">
+            <h2 className="text-sm font-extrabold text-[#1A1A2E] leading-tight mt-0.5">
               {isWalletTopUp ? "Wallet Payment" : "Payment"}
-            </h1>
+            </h2>
           </div>
           <div className="flex items-center gap-1.5 bg-[#F5F3FF] hover:bg-[#EDE9FE] px-2.5 py-1 rounded-xl border border-[#DDD6FE] transition-colors">
             <span className="font-black text-xs sm:text-sm text-[#5B21F5] font-display">

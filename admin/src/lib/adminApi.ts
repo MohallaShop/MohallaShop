@@ -22,6 +22,7 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
   
   if (token) {
     headers.set("Authorization", `Bearer ${token}`);
+    headers.set("x-admin-token", token);
   }
 
   let response: Response;
@@ -245,7 +246,7 @@ export const adminApi = {
   deleteDeliveryZone: (id: number) =>
     request<any>(`/api/admin/delivery/zones/${id}`, { method: "DELETE" }),
 
-  getDeliveryPartners: () => request<{ partners: any[] }>("/api/admin/delivery/partners"),
+  getDeliveryPartners: () => request<{ partners: any[]; riders: any[] }>("/api/admin/delivery/partners"),
 
   createDeliveryPartner: (data: any) =>
     request<any>("/api/admin/delivery/partners", {
@@ -260,6 +261,47 @@ export const adminApi = {
     }),
 
   getDeliveryAssignments: () => request<{ activeDeliveries: any[] }>("/api/admin/delivery/assignments"),
+
+  // Enhanced Rider Fleet Administration
+  getRiders: (params?: Record<string, any>) => {
+    const qs = params ? "?" + new URLSearchParams(params).toString() : "";
+    return request<{ riders: any[] }>(`/api/admin/riders${qs}`);
+  },
+
+  getRiderDetails: (id: number) =>
+    request<{ rider: any; documents: any[]; recentDeliveries: any[]; auditLogs: any[] }>(`/api/admin/riders/${id}`),
+
+  updateRiderKyc: (id: number, action: "approve" | "reject", reason?: string) =>
+    request<any>(`/api/admin/riders/${id}/kyc`, {
+      method: "POST",
+      body: JSON.stringify({ action, reason }),
+    }),
+
+  updateRiderStatus: (id: number, status: string, reason?: string) =>
+    request<any>(`/api/admin/riders/${id}/status`, {
+      method: "POST",
+      body: JSON.stringify({ status, reason }),
+    }),
+
+  getAvailableRidersForOrder: (orderId: number) =>
+    request<{ order: any; availableRiders: any[] }>(`/api/admin/riders/available-for-order/${orderId}`),
+
+  assignOrderToRider: (orderId: number, riderId: number, reason?: string) =>
+    request<any>(`/api/admin/orders/${orderId}/assign-rider`, {
+      method: "POST",
+      body: JSON.stringify({ rider_id: riderId, reason }),
+    }),
+
+  getRiderPayouts: (status?: string) =>
+    request<{ payouts: any[] }>(`/api/admin/riders/payouts${status ? "?status=" + status : ""}`),
+
+  processRiderPayout: (id: number, action: "complete" | "reject", ref?: string, reason?: string) =>
+    request<any>(`/api/admin/riders/payouts/${id}/process`, {
+      method: "POST",
+      body: JSON.stringify({ action, transaction_reference: ref, reason }),
+    }),
+
+  getDeliveryOverview: () => request<{ metrics: any }>("/api/admin/delivery-overview"),
 
   // Offers
   getOffers: () => request<{ offers: any[] }>("/api/admin/offers"),
@@ -351,10 +393,19 @@ export const adminApi = {
 
   // Roles
   getRoles: () => request<{ roles: any[] }>("/api/admin/roles"),
-  updateRole: (slug: string, data: { permissions?: string[]; description?: string }) =>
+  createRole: (data: { name: string; slug: string; description?: string; permissions?: string[] }) =>
+    request<any>("/api/admin/roles", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  updateRole: (slug: string, data: { name?: string; permissions?: string[]; description?: string }) =>
     request<any>(`/api/admin/roles/${slug}`, {
       method: "PUT",
       body: JSON.stringify(data),
+    }),
+  deleteRole: (slug: string) =>
+    request<any>(`/api/admin/roles/${slug}`, {
+      method: "DELETE",
     }),
 
   // Audit Logs
@@ -375,6 +426,38 @@ export const adminApi = {
       body: JSON.stringify({ key, value }),
     }),
 
+  // Google Search Console & Technical SEO
+  getSeoStatus: () => request<any>("/api/admin/seo/status"),
+  testGscConnection: () =>
+    request<any>("/api/admin/seo/test-connection", { method: "POST" }),
+  verifyGscProperty: (siteUrl?: string) =>
+    request<any>("/api/admin/seo/verify-property", {
+      method: "POST",
+      body: JSON.stringify({ siteUrl }),
+    }),
+  getGscSitemaps: (siteUrl?: string) => {
+    const q = siteUrl ? `?siteUrl=${encodeURIComponent(siteUrl)}` : "";
+    return request<any>(`/api/admin/seo/sitemaps${q}`);
+  },
+  submitGscSitemap: (feedpath: string, siteUrl?: string) =>
+    request<any>("/api/admin/seo/sitemaps/submit", {
+      method: "POST",
+      body: JSON.stringify({ feedpath, siteUrl }),
+    }),
+  querySearchAnalytics: (params: { siteUrl?: string; startDate?: string; endDate?: string; dimensions?: string[]; rowLimit?: number }) =>
+    request<any>("/api/admin/seo/search-analytics", {
+      method: "POST",
+      body: JSON.stringify(params),
+    }),
+  inspectUrl: (inspectionUrl: string, siteUrl?: string) =>
+    request<any>("/api/admin/seo/inspect-url", {
+      method: "POST",
+      body: JSON.stringify({ inspectionUrl, siteUrl }),
+    }),
+  rebuildSitemap: () =>
+    request<any>("/api/admin/seo/rebuild-sitemap", { method: "POST" }),
+
   // Global Search
   globalSearch: (q: string) => request<any>(`/api/admin/search?q=${encodeURIComponent(q)}`),
 };
+

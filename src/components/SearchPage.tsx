@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import type { CartItem, CategoryItem, ProductItem, Shop } from "@/types";
 import ProductCard from "./ProductCard";
+import { matchesProductSearch, matchesShopSearch } from "@/lib/searchUtils";
 
 type SearchPageProps = {
   query: string;
@@ -253,12 +254,13 @@ export default function SearchPage({
 
   const cleanQuery = query.trim().toLowerCase();
 
-  // Filter Categories
+  // Filter Categories (Direct + Intelligent Synonym Matching)
   const matchedCategories = useMemo(() => {
     return categories.filter((c) => {
       const cleanLabel = c.label.toLowerCase().replace(/\n/g, " ");
       if (!cleanQuery) return true;
-      return cleanLabel.includes(cleanQuery) || cleanQuery.includes(cleanLabel);
+      if (cleanLabel.includes(cleanQuery) || cleanQuery.includes(cleanLabel)) return true;
+      return matchesProductSearch(cleanQuery, { name: cleanLabel, category: cleanLabel });
     });
   }, [categories, cleanQuery]);
 
@@ -269,30 +271,22 @@ export default function SearchPage({
         return false;
       }
       if (!cleanQuery) return true;
-      return (
-        s.name.toLowerCase().includes(cleanQuery) ||
-        s.tag.toLowerCase().includes(cleanQuery) ||
-        (s.dist || s.distance || "").toLowerCase().includes(cleanQuery)
-      );
+      return matchesShopSearch(cleanQuery, s);
     });
   }, [shops, cleanQuery, selectedCategory]);
 
-  // Filter Products
+  // Filter Products (Supports English, Hindi, Hinglish e.g. aalu -> potato, tamatar -> tomato)
   const matchedProducts = useMemo(() => {
     return products.filter((p) => {
       if (selectedCategory) {
         const catLower = selectedCategory.toLowerCase();
         const shopObj = shops.find((s) => s.name === p.shop);
         if (shopObj && !isShopMatchingCategory(shopObj, selectedCategory)) {
-          if (!p.name.toLowerCase().includes(catLower)) return false;
+          if (!matchesProductSearch(catLower, p)) return false;
         }
       }
       if (!cleanQuery) return true;
-      return (
-        p.name.toLowerCase().includes(cleanQuery) ||
-        p.shop.toLowerCase().includes(cleanQuery) ||
-        (p.qty && p.qty.toLowerCase().includes(cleanQuery))
-      );
+      return matchesProductSearch(cleanQuery, p);
     });
   }, [products, shops, cleanQuery, selectedCategory]);
 
@@ -304,7 +298,12 @@ export default function SearchPage({
   };
 
   return (
-    <div className="min-h-[85vh] animate-in fade-in duration-200 pb-28 sm:pb-24 max-w-[1000px] mx-auto w-full px-3 sm:px-4 lg:px-6">
+    <div className="animate-in fade-in duration-200 pb-4 sm:pb-6 max-w-[1000px] mx-auto w-full px-3 sm:px-4 lg:px-6">
+      {/* Accessible Page H1 for Crawlers & Screen Readers */}
+      <h1 className="sr-only">
+        {cleanQuery ? `Search Results for "${cleanQuery}" | MohallaShop` : "Search Local Stores & Products | MohallaShop"}
+      </h1>
+
       {/* ─── 1. CATEGORY / FILTER CHIP AREA (Below Search Bar with proper breathing room) ─── */}
       <div className="pt-1.5 pb-2 px-0.5">
         {selectedCategory ? (

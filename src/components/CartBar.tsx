@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import type { CartItem } from "@/types";
 import DesktopCartDrawer from "./DesktopCartDrawer";
-import useScrollDirection from "@/hooks/useScrollDirection";
 
 type Props = {
   cartItems: CartItem[];
@@ -13,6 +12,7 @@ type Props = {
   onRemove?: (name: string) => void;
   onUpdateQty?: (name: string, qty: number) => void;
   isMobile?: boolean;
+  isNavVisible?: boolean;
 };
 
 export default function CartBar({
@@ -25,6 +25,7 @@ export default function CartBar({
   onRemove,
   onUpdateQty: _onUpdateQty,
   isMobile: _isMobileProp,
+  isNavVisible = true,
 }: Props) {
   const [isBumping, setIsBumping] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -35,8 +36,6 @@ export default function CartBar({
     if (typeof window === "undefined") return false;
     return window.matchMedia("(min-width: 1024px)").matches;
   });
-
-  const isNavVisible = useScrollDirection(20, 6);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -130,9 +129,10 @@ export default function CartBar({
         style={{
           bottom: isDesktop
             ? "1.5rem"
-            : isNavVisible
-            ? "calc(64px + env(safe-area-inset-bottom, 0px) + 10px)"
-            : "calc(12px + env(safe-area-inset-bottom, 0px))",
+            : isNavVisible === false
+            ? "calc(env(safe-area-inset-bottom, 0px) + 16px)"
+            : "calc(64px + env(safe-area-inset-bottom, 0px) + 16px)",
+          transition: "bottom 0.42s cubic-bezier(0.33, 1, 0.68, 1), transform 0.42s cubic-bezier(0.33, 1, 0.68, 1), opacity 0.3s ease",
         }}
       >
         {/* Compact Floating Pill (Matching Image 2 Reference & Blinkit Style) */}

@@ -1,51 +1,115 @@
 {
+  "headers": [
+    {
+      "source": "/sitemap.xml",
+      "headers": [
+        { "key": "Content-Type", "value": "application/xml; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600, s-maxage=3600" }
+      ]
+    },
+    {
+      "source": "/sitemap-seller.xml",
+      "headers": [
+        { "key": "Content-Type", "value": "application/xml; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600, s-maxage=3600" }
+      ]
+    },
+    {
+      "source": "/sitemap-partner.xml",
+      "headers": [
+        { "key": "Content-Type", "value": "application/xml; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600, s-maxage=3600" }
+      ]
+    },
+    {
+      "source": "/robots.txt",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600, s-maxage=3600" }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "X-XSS-Protection", "value": "1; mode=block" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(self)" }
+      ]
+    }
+  ],
   "redirects": [
     {
-      "source": "/seller",
+      "source": "/rider",
       "has": [{ "type": "host", "value": "mohallashop.in" }],
       "destination": "https://partner.mohallashop.in",
+      "permanent": true
+    },
+    {
+      "source": "/rider/:path*",
+      "has": [{ "type": "host", "value": "mohallashop.in" }],
+      "destination": "https://partner.mohallashop.in/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/rider",
+      "has": [{ "type": "host", "value": "www.mohallashop.in" }],
+      "destination": "https://partner.mohallashop.in",
+      "permanent": true
+    },
+    {
+      "source": "/rider/:path*",
+      "has": [{ "type": "host", "value": "www.mohallashop.in" }],
+      "destination": "https://partner.mohallashop.in/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/seller",
+      "has": [{ "type": "host", "value": "mohallashop.in" }],
+      "destination": "https://seller.mohallashop.in",
       "permanent": true
     },
     {
       "source": "/seller/:path*",
       "has": [{ "type": "host", "value": "mohallashop.in" }],
-      "destination": "https://partner.mohallashop.in/:path*",
+      "destination": "https://seller.mohallashop.in/:path*",
       "permanent": true
     },
     {
       "source": "/seller",
       "has": [{ "type": "host", "value": "www.mohallashop.in" }],
-      "destination": "https://partner.mohallashop.in",
+      "destination": "https://seller.mohallashop.in",
       "permanent": true
     },
     {
       "source": "/seller/:path*",
       "has": [{ "type": "host", "value": "www.mohallashop.in" }],
-      "destination": "https://partner.mohallashop.in/:path*",
+      "destination": "https://seller.mohallashop.in/:path*",
       "permanent": true
     },
     {
       "source": "/become-a-seller",
       "has": [{ "type": "host", "value": "mohallashop.in" }],
-      "destination": "https://partner.mohallashop.in",
+      "destination": "https://seller.mohallashop.in",
       "permanent": true
     },
     {
       "source": "/become-a-seller/:path*",
       "has": [{ "type": "host", "value": "mohallashop.in" }],
-      "destination": "https://partner.mohallashop.in/:path*",
+      "destination": "https://seller.mohallashop.in/:path*",
       "permanent": true
     },
     {
       "source": "/become-a-seller",
       "has": [{ "type": "host", "value": "www.mohallashop.in" }],
-      "destination": "https://partner.mohallashop.in",
+      "destination": "https://seller.mohallashop.in",
       "permanent": true
     },
     {
       "source": "/become-a-seller/:path*",
       "has": [{ "type": "host", "value": "www.mohallashop.in" }],
-      "destination": "https://partner.mohallashop.in/:path*",
+      "destination": "https://seller.mohallashop.in/:path*",
       "permanent": true
     }
   ],
@@ -61,6 +125,30 @@
     {
       "source": "/functions/(.*)",
       "destination": "https://egljvstltzqjqiwythaz.supabase.co/functions/v1/$1"
+    },
+    {
+      "source": "/rider",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/rider/(.*)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/partner",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/partner/(.*)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/is",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/is/(.*)",
+      "destination": "/index.html"
     },
     {
       "source": "/seller",

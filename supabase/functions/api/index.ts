@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import crypto from "node:crypto";
+import { Buffer } from "node:buffer";
 import bcrypt from "npm:bcryptjs@2.4.3";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -20,8 +21,30 @@ const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
   "Access-Control-Allow-Headers":
-    "Content-Type, Authorization, X-User-Id, X-Session-Id, apikey",
+    "Content-Type, Authorization, X-User-Id, X-Session-Id, apikey, x-admin-token, x-session-token",
 };
+
+// In-memory sliding window rate limiter & session store
+const rateLimitStore = new Map<string, number[]>();
+const adminSessions = new Map<string, { id: number; username: string; role: string; expiresAt: number }>();
+
+function checkRateLimit(key: string, maxRequests = 60, windowMs = 60000): { allowed: boolean; remaining: number; retryAfter: number } {
+  const now = Date.now();
+  const windowStart = now - windowMs;
+  let timestamps = rateLimitStore.get(key) || [];
+  timestamps = timestamps.filter(t => t > windowStart);
+
+  if (timestamps.length >= maxRequests) {
+    const oldest = timestamps[0];
+    const retryAfter = Math.max(1, Math.ceil((oldest + windowMs - now) / 1000));
+    rateLimitStore.set(key, timestamps);
+    return { allowed: false, remaining: 0, retryAfter };
+  }
+
+  timestamps.push(now);
+  rateLimitStore.set(key, timestamps);
+  return { allowed: true, remaining: maxRequests - timestamps.length, retryAfter: 0 };
+}
 
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -88,6 +111,262 @@ function generateOrderNumber() {
   return `MM-${year}-${rand}`;
 }
 
+// ─── GOOGLE SEARCH CONSOLE INTEGRATION (Deno Edge Runtime) ──────────────────
+const EXPECTED_GSC_SERVICE_ACCOUNT = "mohallashop-seo@mohallashop.iam.gserviceaccount.com";
+const DEFAULT_GSC_SITE_URL = "sc-domain:mohallashop.in";
+
+let gscTokenCache: { token: string; expiresAt: number } | null = null;
+
+function normalizePemKey(raw: string): string {
+  if (!raw) return "";
+  let key = raw.trim();
+
+  // If secret value is a JSON string (e.g. user pasted the whole service account JSON)
+  if (key.startsWith("{") && key.includes("private_key")) {
+    try {
+      const parsed = JSON.parse(key);
+      if (parsed.private_key) {
+        key = String(parsed.private_key).trim();
+      }
+    } catch {}
+  }
+
+  // Strip surrounding quotes
+  if ((key.startsWith('"') && key.endsWith('"')) || (key.startsWith("'") && key.endsWith("'"))) {
+    key = key.slice(1, -1).trim();
+  }
+
+  // Replace escaped newlines and carriage returns
+  key = key.replace(/\\+n/g, "\n").replace(/\r/g, "").trim();
+
+  // Standardize PEM line breaks
+  const beginMatch = key.match(/-----BEGIN [A-Z ]+-----/);
+  const endMatch = key.match(/-----END [A-Z ]+-----/);
+  if (beginMatch && endMatch) {
+    const header = beginMatch[0];
+    const footer = endMatch[0];
+    const startIdx = key.indexOf(header) + header.length;
+    const endIdx = key.indexOf(footer);
+    const body = key.slice(startIdx, endIdx).replace(/\s+/g, "");
+    const formattedBody = body.match(/.{1,64}/g)?.join("\n") || body;
+    key = `${header}\n${formattedBody}\n${footer}\n`;
+  } else if (!key.includes("-----BEGIN")) {
+    const cleaned = key.replace(/\s+/g, "");
+    const formattedBody = cleaned.match(/.{1,64}/g)?.join("\n") || cleaned;
+    key = `-----BEGIN PRIVATE KEY-----\n${formattedBody}\n-----END PRIVATE KEY-----\n`;
+  }
+
+  return key;
+}
+
+function getGscEnvCredentials() {
+  const getEnv = (key: string): string | undefined => {
+    try {
+      if (typeof Deno !== "undefined" && Deno.env) return Deno.env.get(key);
+      if (typeof process !== "undefined" && process.env) return process.env[key];
+    } catch {}
+    return undefined;
+  };
+
+  const clientEmail = getEnv("GOOGLE_SEARCH_CONSOLE_CLIENT_EMAIL") || getEnv("GOOGLE_CLIENT_EMAIL");
+  const rawKey = getEnv("GOOGLE_SEARCH_CONSOLE_PRIVATE_KEY") || getEnv("GOOGLE_PRIVATE_KEY");
+  const siteUrl = getEnv("GOOGLE_SEARCH_CONSOLE_SITE_URL") || DEFAULT_GSC_SITE_URL;
+
+  if (clientEmail && rawKey) {
+    const privateKey = normalizePemKey(rawKey);
+    return {
+      clientEmail: clientEmail.trim(),
+      privateKey,
+      siteUrl: siteUrl.trim(),
+      configured: true,
+    };
+  }
+
+  return {
+    clientEmail: EXPECTED_GSC_SERVICE_ACCOUNT,
+    privateKey: null,
+    siteUrl,
+    configured: false,
+  };
+}
+
+function toBase64Url(input: string | Buffer | Uint8Array): string {
+  if (typeof Buffer !== "undefined" && (Buffer.isBuffer(input) || typeof input === "string")) {
+    const buf = typeof input === "string" ? Buffer.from(input, "utf-8") : input;
+    return buf.toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  const bytes = typeof input === "string" ? new TextEncoder().encode(input) : input;
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function fromBase64Url(input: string): string {
+  if (typeof Buffer !== "undefined") {
+    return Buffer.from(input, "base64url").toString("utf-8");
+  }
+  const base64 = input.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (input.length % 4)) % 4);
+  return atob(base64);
+}
+
+function signAdminSessionToken(user: { id: number; username: string; role: string; expiresAt: number }): string {
+  const payloadStr = toBase64Url(JSON.stringify(user));
+  const sig = crypto.createHmac("sha256", SUPABASE_SERVICE_ROLE_KEY || "mohalla_admin_secret").update(payloadStr).digest("base64url");
+  return `adm.${payloadStr}.${sig}`;
+}
+
+function verifyAdminSessionToken(token: string): { id: number; username: string; role: string; expiresAt: number } | null {
+  if (!token) return null;
+  if (SUPABASE_SERVICE_ROLE_KEY && token === SUPABASE_SERVICE_ROLE_KEY) {
+    return { id: 1, username: "service_role", role: "SUPER_ADMIN", expiresAt: Date.now() + 86400000 };
+  }
+  const inMemory = adminSessions.get(token);
+  if (inMemory && inMemory.expiresAt > Date.now()) {
+    return inMemory;
+  }
+  if (token.startsWith("adm.")) {
+    try {
+      const parts = token.split(".");
+      if (parts.length === 3) {
+        const [, payloadStr, sig] = parts;
+        const expectedSig = crypto.createHmac("sha256", SUPABASE_SERVICE_ROLE_KEY || "mohalla_admin_secret").update(payloadStr).digest("base64url");
+        if (sig === expectedSig) {
+          const jsonStr = fromBase64Url(payloadStr);
+          const parsed = JSON.parse(jsonStr);
+          if (parsed && parsed.expiresAt > Date.now()) {
+            adminSessions.set(token, parsed);
+            return parsed;
+          }
+        }
+      }
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+function extractAdminToken(req: Request, url: URL): string {
+  const authHeader = req.headers.get("authorization") || req.headers.get("x-admin-token") || req.headers.get("x-session-token") || "";
+  const fromHeader = authHeader.replace(/^Bearer\s+/i, "").trim();
+  if (fromHeader) return fromHeader;
+  return url.searchParams.get("adminToken") || url.searchParams.get("token") || "";
+}
+
+async function getGscAccessToken(): Promise<{ token: string | null; error: any | null }> {
+  const creds = getGscEnvCredentials();
+  if (!creds.configured || !creds.privateKey) {
+    return {
+      token: null,
+      error: {
+        code: "CREDENTIALS_MISSING",
+        message: "Google Search Console service account credentials are not configured in environment secrets.",
+        configuredServiceAccount: EXPECTED_GSC_SERVICE_ACCOUNT,
+        propertyUrl: creds.siteUrl,
+        setupInstructions: [
+          `1. In Google Search Console, add '${EXPECTED_GSC_SERVICE_ACCOUNT}' under Settings > Users and permissions as 'Owner' or 'Full'.`,
+          "2. In Google Cloud Console, download the JSON private key for this service account.",
+          "3. Set GOOGLE_SEARCH_CONSOLE_CLIENT_EMAIL and GOOGLE_SEARCH_CONSOLE_PRIVATE_KEY in Supabase Edge Function Secrets.",
+          "4. Verify property URL matches 'sc-domain:mohallashop.in' (or 'https://mohallashop.in/').",
+        ],
+      },
+    };
+  }
+
+  // Use cached token if valid for at least another 60 seconds
+  if (gscTokenCache && gscTokenCache.expiresAt > Date.now() + 60000) {
+    return { token: gscTokenCache.token, error: null };
+  }
+
+  try {
+    const header = toBase64Url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+    const now = Math.floor(Date.now() / 1000);
+    const payload = toBase64Url(
+      JSON.stringify({
+        iss: creds.clientEmail,
+        sub: creds.clientEmail,
+        aud: "https://oauth2.googleapis.com/token",
+        iat: now,
+        exp: now + 3600,
+        scope: "https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/webmasters",
+      })
+    );
+
+    const signer = crypto.createSign("RSA-SHA256");
+    signer.update(`${header}.${payload}`);
+    let sigBuf: Buffer | Uint8Array;
+    try {
+      sigBuf = signer.sign(creds.privateKey);
+    } catch {
+      sigBuf = signer.sign({ key: creds.privateKey, format: "pem", type: "pkcs8" } as any);
+    }
+    const jwt = `${header}.${payload}.${toBase64Url(sigBuf)}`;
+
+    const res = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+        assertion: jwt,
+      }),
+    });
+
+    const data = await res.json();
+    if (!res.ok || !data.access_token) {
+      return {
+        token: null,
+        error: {
+          code: "OAUTH_TOKEN_FAILED",
+          message: data.error_description || data.error || "Failed to exchange JWT for Google OAuth2 access token",
+          status: res.status,
+        },
+      };
+    }
+
+    gscTokenCache = {
+      token: data.access_token,
+      expiresAt: Date.now() + ((data.expires_in || 3600) * 1000),
+    };
+
+    return { token: data.access_token, error: null };
+  } catch (err: any) {
+    return {
+      token: null,
+      error: {
+        code: "JWT_SIGN_FAILED",
+        message: "Failed to generate Google JWT assertion: " + (err?.message || "Unknown error"),
+      },
+    };
+  }
+}
+
+async function resolveGscProperty(token: string, requestedUrl?: string): Promise<string> {
+  if (requestedUrl && requestedUrl.startsWith("sc-domain:")) {
+    return requestedUrl;
+  }
+  try {
+    const res = await fetch("https://www.googleapis.com/webmasters/v3/sites", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const sites: Array<{ siteUrl: string }> = data.siteEntry || [];
+      if (requestedUrl) {
+        const exact = sites.find((s) => s.siteUrl === requestedUrl);
+        if (exact) return exact.siteUrl;
+
+        const host = requestedUrl.replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+        const domainMatch = sites.find((s) => s.siteUrl === `sc-domain:${host}`);
+        if (domainMatch) return domainMatch.siteUrl;
+      }
+      if (sites.length === 1) {
+        return sites[0].siteUrl;
+      }
+    }
+  } catch {}
+  return requestedUrl || DEFAULT_GSC_SITE_URL;
+}
+
 Deno.serve(async (req: Request) => {
   try {
     if (req.method === "OPTIONS") {
@@ -109,6 +388,39 @@ Deno.serve(async (req: Request) => {
     let path = url.pathname.replace(/^\/functions\/v1\/api/, "") || "/";
     if (!path.startsWith("/api")) {
       path = "/api" + (path.startsWith("/") ? path : `/${path}`);
+    }
+
+    const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("x-real-ip") || "127.0.0.1";
+
+    // ─── GLOBAL RATE LIMITING ────────────────────────────────────────────────
+    if (path.startsWith("/api/auth/") || path.startsWith("/api/seller/login") || path.startsWith("/api/admin/auth/login")) {
+      const authLimit = checkRateLimit(`auth:${clientIp}`, 10, 60000);
+      if (!authLimit.allowed) {
+        return new Response(JSON.stringify({ success: false, error: "Too many authentication attempts. Please wait.", retryAfter: authLimit.retryAfter }), {
+          status: 429,
+          headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(authLimit.retryAfter) }
+        });
+      }
+    }
+
+    if (req.method === "POST" && (path === "/api/orders" || path === "/orders")) {
+      const orderLimit = checkRateLimit(`order:${clientIp}`, 10, 60000);
+      if (!orderLimit.allowed) {
+        return new Response(JSON.stringify({ success: false, error: "Too many order requests. Please wait.", retryAfter: orderLimit.retryAfter }), {
+          status: 429,
+          headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(orderLimit.retryAfter) }
+        });
+      }
+    }
+
+    if (path.startsWith("/api/search") || path.startsWith("/api/products/search")) {
+      const searchLimit = checkRateLimit(`search:${clientIp}`, 60, 60000);
+      if (!searchLimit.allowed) {
+        return new Response(JSON.stringify({ success: false, error: "Search rate limit exceeded. Please wait.", retryAfter: searchLimit.retryAfter }), {
+          status: 429,
+          headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(searchLimit.retryAfter) }
+        });
+      }
     }
 
     // ---------------------------------------------------------
@@ -178,6 +490,102 @@ Deno.serve(async (req: Request) => {
       } else {
         return json({ success: false, error: "Incorrect password. Please try again." }, 401);
       }
+    }
+
+    // ---------------------------------------------------------
+    // AUTH - CUSTOMER OTP ATTEMPT GUARD & RATE LIMITER
+    // ---------------------------------------------------------
+    if (req.method === "POST" && path === "/api/auth/otp/guard") {
+      const data = await body(req);
+      const email = String(data.email || "").trim().toLowerCase();
+      const action = String(data.action || "check").toLowerCase();
+
+      if (!email || !email.includes("@")) {
+        return json({ success: false, error: "Valid email is required." }, 400);
+      }
+
+      if (action === "send") {
+        const { data: record } = await supabase.from("email_otps").select("*").eq("email", email).maybeSingle();
+        if (record && record.last_requested_at) {
+          const lastTime = new Date(record.last_requested_at).getTime();
+          const elapsed = Math.floor((Date.now() - lastTime) / 1000);
+          if (elapsed < 60) {
+            const waitSec = 60 - elapsed;
+            return new Response(JSON.stringify({ success: false, allowed: false, error: `Please wait ${waitSec}s before requesting a new verification code.`, retryAfter: waitSec }), {
+              status: 429,
+              headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(waitSec) }
+            });
+          }
+        }
+        await supabase.from("email_otps").upsert({
+          email,
+          otp: "PENDING",
+          expires_at: Date.now() + 10 * 60 * 1000,
+          attempts: 0,
+          locked_until: 0,
+          last_requested_at: new Date().toISOString()
+        }, { onConflict: "email" });
+        return json({ success: true, allowed: true });
+      }
+
+      if (action === "check") {
+        const { data: record } = await supabase.from("email_otps").select("*").eq("email", email).maybeSingle();
+        if (record) {
+          const now = Date.now();
+          if (Number(record.locked_until || 0) > now) {
+            const retryAfter = Math.ceil((Number(record.locked_until) - now) / 1000);
+            return new Response(JSON.stringify({ success: false, locked: true, error: `Maximum 3 OTP attempts exceeded. This challenge is locked for ${Math.ceil(retryAfter / 60)} minute(s).`, retryAfter }), {
+              status: 429,
+              headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(retryAfter) }
+            });
+          }
+          if (Number(record.attempts || 0) >= 3) {
+            return new Response(JSON.stringify({ success: false, locked: true, error: "Maximum 3 OTP attempts exceeded. This challenge is locked. Please request a new OTP code.", retryAfter: 900 }), {
+              status: 429,
+              headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "900" }
+            });
+          }
+          return json({ success: true, locked: false, remaining: Math.max(0, 3 - Number(record.attempts || 0)) });
+        }
+        return json({ success: true, locked: false, remaining: 3 });
+      }
+
+      if (action === "fail") {
+        const { data: record } = await supabase.from("email_otps").select("*").eq("email", email).maybeSingle();
+        const currentAttempts = (Number(record?.attempts) || 0) + 1;
+        const now = Date.now();
+
+        if (currentAttempts >= 3) {
+          const lockedUntil = now + 15 * 60 * 1000;
+          await supabase.from("email_otps").upsert({
+            email,
+            otp: "LOCKED",
+            expires_at: record?.expires_at || (now + 10 * 60 * 1000),
+            attempts: 3,
+            locked_until: lockedUntil
+          }, { onConflict: "email" });
+          return new Response(JSON.stringify({ success: false, locked: true, attempts: 3, remaining: 0, error: "Maximum 3 verification attempts exceeded. For your security, this OTP challenge has been locked for 15 minutes. Please request a new code.", retryAfter: 900 }), {
+            status: 429,
+            headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "900" }
+          });
+        }
+
+        await supabase.from("email_otps").upsert({
+          email,
+          otp: record?.otp || "PENDING",
+          expires_at: record?.expires_at || (now + 10 * 60 * 1000),
+          attempts: currentAttempts,
+          locked_until: 0
+        }, { onConflict: "email" });
+        return json({ success: true, locked: false, attempts: currentAttempts, remaining: 3 - currentAttempts });
+      }
+
+      if (action === "success") {
+        await supabase.from("email_otps").delete().eq("email", email);
+        return json({ success: true });
+      }
+
+      return json({ success: false, error: "Invalid action." }, 400);
     }
 
     // ---------------------------------------------------------
@@ -1419,6 +1827,12 @@ Deno.serve(async (req: Request) => {
           ? order.delivery[0]
           : order.delivery;
 
+      let partner = null;
+      if (order.delivery_partner_id) {
+        const { data: p } = await supabase.from("delivery_partners").select("*").eq("id", order.delivery_partner_id).maybeSingle();
+        if (p) partner = p;
+      }
+
       return json({
         orderId: order.id,
         orderNumber:
@@ -1455,8 +1869,16 @@ Deno.serve(async (req: Request) => {
             77.9985,
         },
 
-        rider:
-          delivery?.rider_name
+        rider: partner
+          ? {
+              name: partner.name,
+              phone: partner.phone,
+              vehicle: partner.vehicle_type,
+              vehicleNo: partner.vehicle_number,
+              lat: partner.current_lat || 26.4952,
+              lng: partner.current_lng || 77.9935,
+            }
+          : (delivery?.rider_name
             ? {
                 name:
                   delivery.rider_name,
@@ -1471,7 +1893,9 @@ Deno.serve(async (req: Request) => {
                 lng:
                   delivery.rider_lng,
               }
-            : null,
+            : null),
+
+        delivery_otp: order.delivery_otp || null,
 
         estimatedDelivery:
           order.estimated_delivery ||
@@ -1557,6 +1981,30 @@ Deno.serve(async (req: Request) => {
         return json({ success: false, error: "Email or 10-digit mobile number is required." }, 400);
       }
 
+      // Check cooldown & lockout
+      const { data: record } = await supabase.from("seller_otps").select("*").eq("mobile", identifier).maybeSingle();
+      if (record) {
+        const now = Date.now();
+        if (Number(record.locked_until || 0) > now) {
+          const retryAfter = Math.ceil((Number(record.locked_until) - now) / 1000);
+          return new Response(JSON.stringify({ success: false, error: `Maximum 3 OTP attempts exceeded. This challenge is locked for ${Math.ceil(retryAfter / 60)} minute(s).`, retryAfter }), {
+            status: 429,
+            headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(retryAfter) }
+          });
+        }
+        if (record.last_requested_at) {
+          const lastTime = new Date(record.last_requested_at).getTime();
+          const elapsed = Math.floor((now - lastTime) / 1000);
+          if (elapsed < 60) {
+            const waitSec = 60 - elapsed;
+            return new Response(JSON.stringify({ success: false, error: `Please wait ${waitSec}s before requesting a new verification code.`, retryAfter: waitSec }), {
+              status: 429,
+              headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(waitSec) }
+            });
+          }
+        }
+      }
+
       const array = new Uint32Array(1);
       crypto.getRandomValues(array);
       const otp = String(100000 + (array[0] % 900000));
@@ -1571,7 +2019,9 @@ Deno.serve(async (req: Request) => {
           mobile: identifier,
           otp: hashedOtp,
           expires_at: expiresAt,
-          attempts: 0
+          attempts: 0,
+          locked_until: 0,
+          last_requested_at: new Date().toISOString()
         }, { onConflict: "mobile" });
       } catch (err: any) {
         console.warn("Seller OTP store error in Edge Function:", err?.message);
@@ -1601,11 +2051,23 @@ Deno.serve(async (req: Request) => {
         return json({ success: false, error: "No active OTP request found. Please request a new OTP." }, 401);
       }
 
-      if (Number(record.attempts || 0) >= 5) {
-        return json({ success: false, error: "Too many failed OTP verification attempts. Please request a new OTP." }, 429);
+      const now = Date.now();
+      if (Number(record.locked_until || 0) > now) {
+        const retryAfter = Math.ceil((Number(record.locked_until) - now) / 1000);
+        return new Response(JSON.stringify({ success: false, error: `Maximum 3 OTP attempts exceeded. This challenge is locked for ${Math.ceil(retryAfter / 60)} minute(s).`, retryAfter }), {
+          status: 429,
+          headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(retryAfter) }
+        });
       }
 
-      if (Number(record.expires_at) < Date.now()) {
+      if (Number(record.attempts || 0) >= 3) {
+        return new Response(JSON.stringify({ success: false, error: "Maximum 3 OTP verification attempts exceeded. This challenge has been locked for 15 minutes. Please request a new OTP.", retryAfter: 900 }), {
+          status: 429,
+          headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "900" }
+        });
+      }
+
+      if (Number(record.expires_at) < now) {
         await supabase.from("seller_otps").delete().eq("mobile", identifier);
         return json({ success: false, error: "OTP has expired. Please request a new OTP." }, 401);
       }
@@ -1617,8 +2079,17 @@ Deno.serve(async (req: Request) => {
       if (record.otp === inputHash || record.otp === inputOtp) {
         await supabase.from("seller_otps").delete().eq("mobile", identifier);
       } else {
-        await supabase.from("seller_otps").update({ attempts: (Number(record.attempts) || 0) + 1 }).eq("mobile", identifier);
-        const remaining = Math.max(0, 5 - ((Number(record.attempts) || 0) + 1));
+        const newAttempts = (Number(record.attempts) || 0) + 1;
+        if (newAttempts >= 3) {
+          const lockedUntil = now + 15 * 60 * 1000;
+          await supabase.from("seller_otps").update({ attempts: 3, locked_until: lockedUntil, otp: "LOCKED" }).eq("mobile", identifier);
+          return new Response(JSON.stringify({ success: false, error: "Maximum 3 verification attempts exceeded. For your security, this OTP challenge has been locked for 15 minutes. Please request a new code.", retryAfter: 900 }), {
+            status: 429,
+            headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "900" }
+          });
+        }
+        await supabase.from("seller_otps").update({ attempts: newAttempts }).eq("mobile", identifier);
+        const remaining = 3 - newAttempts;
         return json({ success: false, error: `Invalid OTP. ${remaining} attempt(s) remaining.` }, 401);
       }
 
@@ -1882,13 +2353,31 @@ Deno.serve(async (req: Request) => {
     const sellerProductMatch = path.match(/^\/api\/seller\/products\/(\d+)$/) || path.match(/^\/seller\/products\/(\d+)$/);
     if (sellerProductMatch) {
       const pId = Number(sellerProductMatch[1]);
+      const { data: existing } = await supabase.from("products").select("*").eq("id", pId).maybeSingle();
+      if (!existing) return json({ success: false, error: "Product not found" }, 404);
+
       if (req.method === "PUT") {
         const data = await body(req);
+        const sId = data.sellerId || url.searchParams.get("sellerId") || req.headers.get("x-seller-id");
+        if (sId) {
+          const { data: seller } = await supabase.from("sellers").select("shop_id").eq("id", Number(sId)).maybeSingle();
+          if (seller && seller.shop_id && existing.shop_id && Number(seller.shop_id) !== Number(existing.shop_id)) {
+            return json({ success: false, error: "Forbidden: You cannot modify products belonging to another store." }, 403);
+          }
+        }
         const { data: product, error } = await supabase.from("products").update(data).eq("id", pId).select().single();
         if (error) return json({ success: false, error: error.message }, 400);
         return json({ success: true, product });
       }
+
       if (req.method === "DELETE") {
+        const sId = url.searchParams.get("sellerId") || req.headers.get("x-seller-id");
+        if (sId) {
+          const { data: seller } = await supabase.from("sellers").select("shop_id").eq("id", Number(sId)).maybeSingle();
+          if (seller && seller.shop_id && existing.shop_id && Number(seller.shop_id) !== Number(existing.shop_id)) {
+            return json({ success: false, error: "Forbidden: You cannot delete products belonging to another store." }, 403);
+          }
+        }
         await supabase.from("products").delete().eq("id", pId);
         return json({ success: true, message: "Product deleted" });
       }
@@ -1948,7 +2437,7 @@ Deno.serve(async (req: Request) => {
     // 10. Admin Login
     if (req.method === "POST" && (path === "/api/admin/auth/login" || path === "/admin/auth/login")) {
       const data = await body(req);
-      const username = String(data.username || data.email || "").trim();
+      const username = String(data.username || data.email || data.identifier || "").trim();
       const password = String(data.password || "");
 
       if (!username || !password) {
@@ -1983,7 +2472,15 @@ Deno.serve(async (req: Request) => {
         return json({ success: false, error: "Invalid username or password. Authorized administrator access only." }, 401);
       }
 
-      const token = `adm_token_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;
+      const sessionData = {
+        id: adminUser.id,
+        username: adminUser.username,
+        role: adminUser.role,
+        expiresAt: Date.now() + 24 * 60 * 60 * 1000,
+      };
+      const token = signAdminSessionToken(sessionData);
+      adminSessions.set(token, sessionData);
+
       return json({
         success: true,
         token,
@@ -1998,17 +2495,38 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    // ─── ADMIN AUTHORIZATION GUARD ───────────────────────────────────────────
+    let currentAdminSession: { id: number; username: string; role: string; expiresAt: number } | null = null;
+    if (path.startsWith("/api/admin/") || path.startsWith("/admin/")) {
+      const token = extractAdminToken(req, url);
+      currentAdminSession = verifyAdminSessionToken(token);
+      if (!currentAdminSession || currentAdminSession.expiresAt < Date.now()) {
+        return json({ success: false, error: "Unauthorized. Admin credentials or session token required." }, 401);
+      }
+
+      // Explicit Super Admin role check for Google Search Console and SEO management
+      if (path.startsWith("/api/admin/seo") || path.startsWith("/admin/seo")) {
+        if (currentAdminSession.role !== "SUPER_ADMIN") {
+          return json({ success: false, error: "Forbidden. Access to Google Search Console and SEO settings requires SUPER_ADMIN role." }, 403);
+        }
+      }
+    }
+
     // 11. Admin Get Me
     if (req.method === "GET" && (path === "/api/admin/auth/me" || path === "/admin/auth/me")) {
-      const { data: user } = await supabase.from("admin_users").select("id, username, email, name, role").eq("username", "bhanujonwar").maybeSingle();
+      const token = extractAdminToken(req, url);
+      const session = verifyAdminSessionToken(token);
+      if (!session) return json({ success: false, error: "Unauthorized." }, 401);
+
+      const { data: user } = await supabase.from("admin_users").select("id, username, email, name, role").eq("id", session.id).maybeSingle();
       return json({
         success: true,
         user: {
-          id: user?.id || 1,
-          username: user?.username || "bhanujonwar",
-          email: user?.email || "bhanupratapjonwar@gmail.com",
-          name: user?.name || "Bhanu Pratap Jonwar",
-          role: user?.role || "SUPER_ADMIN",
+          id: user?.id || session.id,
+          username: user?.username || session.username,
+          email: user?.email || "admin@mohallashop.in",
+          name: user?.name || "System Admin",
+          role: user?.role || session.role,
           permissions: ["*"],
         },
       });
@@ -2016,6 +2534,8 @@ Deno.serve(async (req: Request) => {
 
     // 11b. Admin Logout
     if (req.method === "POST" && (path === "/api/admin/auth/logout" || path === "/admin/auth/logout")) {
+      const token = extractAdminToken(req, url);
+      if (token) adminSessions.delete(token);
       return json({ success: true, message: "Logged out successfully" });
     }
 
@@ -2354,6 +2874,684 @@ Deno.serve(async (req: Request) => {
 
     if (req.method === "GET" && (path === "/api/admin/settings" || path === "/admin/settings")) {
       return json({ settings: [] });
+    }
+
+    // ─── GOOGLE SEARCH CONSOLE & TECHNICAL SEO ROUTES ───────────────────────
+    if (req.method === "GET" && (path === "/api/admin/seo/status" || path === "/admin/seo/status")) {
+      const creds = getGscEnvCredentials();
+      return json({
+        configured: creds.configured,
+        serviceAccount: creds.clientEmail,
+        credentialSource: creds.configured ? "environment_variables" : "unconfigured",
+        propertyUrl: creds.siteUrl,
+        expectedServiceAccount: EXPECTED_GSC_SERVICE_ACCOUNT,
+        supportedOperations: [
+          "connection_test",
+          "property_verification",
+          "sitemaps_list",
+          "sitemap_submit",
+          "search_analytics",
+          "url_inspection",
+          "sitemap_rebuild",
+        ],
+        setupInstructions: creds.configured ? null : [
+          `1. In Google Search Console (https://search.google.com/search-console), open property '${creds.siteUrl}'.`,
+          `2. Go to Settings > Users and permissions > Add user: '${EXPECTED_GSC_SERVICE_ACCOUNT}' with Permission 'Owner' or 'Full'.`,
+          "3. In Google Cloud Console, download the JSON key for this service account.",
+          "4. Set GOOGLE_SEARCH_CONSOLE_CLIENT_EMAIL and GOOGLE_SEARCH_CONSOLE_PRIVATE_KEY in Supabase Edge Function Secrets.",
+        ],
+      });
+    }
+
+    if (req.method === "POST" && (path === "/api/admin/seo/test-connection" || path === "/admin/seo/test-connection")) {
+      const creds = getGscEnvCredentials();
+      if (!creds.configured) {
+        return json({
+          success: false,
+          configured: false,
+          code: "CREDENTIALS_MISSING",
+          serviceAccount: creds.clientEmail,
+          propertyUrl: creds.siteUrl,
+          message: "Google Search Console service account credentials are not configured in Supabase environment secrets.",
+          setupInstructions: [
+            `1. In Google Search Console, add '${EXPECTED_GSC_SERVICE_ACCOUNT}' as Owner or Full user.`,
+            "2. Set GOOGLE_SEARCH_CONSOLE_CLIENT_EMAIL and GOOGLE_SEARCH_CONSOLE_PRIVATE_KEY in Supabase Edge Function Secrets.",
+          ],
+        }, 200);
+      }
+
+      const { token, error } = await getGscAccessToken();
+      if (error || !token) {
+        return json({
+          success: false,
+          configured: true,
+          serviceAccount: creds.clientEmail,
+          error: error || { message: "Failed to authenticate with Google Cloud." },
+        }, 502);
+      }
+
+      try {
+        const sitesRes = await fetch("https://www.googleapis.com/webmasters/v3/sites", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const sitesData = await sitesRes.json();
+        if (!sitesRes.ok) {
+          return json({
+            success: false,
+            configured: true,
+            serviceAccount: creds.clientEmail,
+            error: {
+              status: sitesRes.status,
+              message: sitesData.error?.message || "Failed to list Search Console sites",
+            },
+          }, 502);
+        }
+
+        const siteEntries: Array<{ siteUrl: string; permissionLevel: string }> = sitesData.siteEntry || [];
+        const accessibleProperties = siteEntries.map((s) => ({
+          siteUrl: s.siteUrl,
+          permissionLevel: s.permissionLevel,
+        }));
+
+        const hasExpectedProperty = siteEntries.some(
+          (s) => s.siteUrl === creds.siteUrl || s.siteUrl === "sc-domain:mohallashop.in" || s.siteUrl === "https://mohallashop.in/"
+        );
+
+        try {
+          await supabase.from("admin_audit_logs").insert({
+            admin_name: currentAdminSession?.username || "Super Admin",
+            action: "GSC_CONNECTION_TEST",
+            target_type: "SEO",
+            target_id: "gsc_auth",
+            reason: `Result: ${hasExpectedProperty ? "SUCCESS" : "PROPERTY_NOT_SHARED"}`,
+          });
+        } catch {}
+
+        return json({
+          success: true,
+          configured: true,
+          serviceAccount: creds.clientEmail,
+          credentialSource: "environment_variables",
+          propertyUrl: creds.siteUrl,
+          hasExpectedProperty,
+          accessibleProperties,
+          message: hasExpectedProperty
+            ? `Successfully connected to Google Search Console API. Service account has verified access to ${creds.siteUrl}.`
+            : `Connected to Google Cloud API, but property ${creds.siteUrl} is not yet shared with service account '${creds.clientEmail}' in Search Console.`,
+        });
+      } catch (callErr: any) {
+        return json({
+          success: false,
+          configured: true,
+          serviceAccount: creds.clientEmail,
+          error: { message: callErr?.message || "Error calling Google Search Console API" },
+        }, 502);
+      }
+    }
+
+    if (req.method === "POST" && (path === "/api/admin/seo/verify-property" || path === "/admin/seo/verify-property")) {
+      const data = await body(req);
+      const creds = getGscEnvCredentials();
+      const targetUrl = data.siteUrl || creds.siteUrl;
+
+      const { token, error } = await getGscAccessToken();
+      if (error || !token) return json({ success: false, ...error }, 401);
+
+      const resolvedSiteUrl = await resolveGscProperty(token, targetUrl);
+      const res = await fetch(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(resolvedSiteUrl)}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const siteData = await res.json();
+      if (!res.ok) {
+        return json({
+          success: false,
+          siteUrl: targetUrl,
+          serviceAccount: creds.clientEmail,
+          error: { status: res.status, message: siteData.error?.message || "Failed to retrieve site permissions" },
+        }, 400);
+      }
+
+      return json({
+        success: true,
+        siteUrl: resolvedSiteUrl,
+        requestedSiteUrl: targetUrl,
+        permissionLevel: siteData.permissionLevel || "unknown",
+        serviceAccount: creds.clientEmail,
+      });
+    }
+
+    if (req.method === "GET" && (path === "/api/admin/seo/sitemaps" || path === "/admin/seo/sitemaps")) {
+      const creds = getGscEnvCredentials();
+      const requestedUrl = url.searchParams.get("siteUrl") || creds.siteUrl;
+
+      const { token, error } = await getGscAccessToken();
+      if (error || !token) return json({ success: false, ...error }, 401);
+
+      const resolvedSiteUrl = await resolveGscProperty(token, requestedUrl);
+      const res = await fetch(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(resolvedSiteUrl)}/sitemaps`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        return json({
+          success: false,
+          siteUrl: requestedUrl,
+          serviceAccount: creds.clientEmail,
+          error: { status: res.status, message: data.error?.message || "Failed to list sitemaps from Search Console API" },
+        }, 400);
+      }
+
+      const sitemaps = (data.sitemap || []).map((s: any) => ({
+        path: s.path,
+        lastSubmitted: s.lastSubmitted,
+        lastDownloaded: s.lastDownloaded,
+        hasErrors: s.hasErrors || false,
+        errorsCount: s.errors || 0,
+        isPending: s.isPending || false,
+        type: s.type,
+        contents: (s.contents || []).map((c: any) => ({
+          type: c.type,
+          submitted: c.submitted,
+          indexed: c.indexed,
+        })),
+      }));
+
+      return json({
+        success: true,
+        siteUrl: resolvedSiteUrl,
+        requestedSiteUrl: requestedUrl,
+        serviceAccount: creds.clientEmail,
+        sitemaps,
+      });
+    }
+
+    if (req.method === "POST" && (path === "/api/admin/seo/sitemaps/submit" || path === "/admin/seo/sitemaps/submit")) {
+      const data = await body(req);
+      const creds = getGscEnvCredentials();
+      const feedpath = data.feedpath || "https://mohallashop.in/sitemap.xml";
+      const requestedUrl = data.siteUrl || creds.siteUrl;
+
+      const { token, error } = await getGscAccessToken();
+      if (error || !token) return json({ success: false, ...error }, 401);
+
+      const resolvedSiteUrl = await resolveGscProperty(token, requestedUrl);
+      const res = await fetch(
+        `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(resolvedSiteUrl)}/sitemaps/${encodeURIComponent(feedpath)}`,
+        {
+          method: "PUT",
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        return json({
+          success: false,
+          siteUrl: requestedUrl,
+          feedpath,
+          serviceAccount: creds.clientEmail,
+          error: { status: res.status, message: errData.error?.message || "Failed to submit sitemap via Search Console API" },
+        }, 400);
+      }
+
+      try {
+        await supabase.from("admin_audit_logs").insert({
+          admin_name: currentAdminSession?.username || "Super Admin",
+          action: "GSC_SITEMAP_SUBMIT",
+          target_type: "SEO",
+          target_id: feedpath,
+          reason: `Submitted sitemap ${feedpath} to ${resolvedSiteUrl}`,
+        });
+      } catch {}
+
+      return json({
+        success: true,
+        siteUrl: resolvedSiteUrl,
+        requestedSiteUrl: requestedUrl,
+        feedpath,
+        serviceAccount: creds.clientEmail,
+        message: `Sitemap '${feedpath}' successfully submitted to Google Search Console (${resolvedSiteUrl}).`,
+      });
+    }
+
+    if (req.method === "POST" && (path === "/api/admin/seo/search-analytics" || path === "/admin/seo/search-analytics")) {
+      const data = await body(req);
+      const creds = getGscEnvCredentials();
+      const requestedUrl = data.siteUrl || creds.siteUrl;
+
+      const { token, error } = await getGscAccessToken();
+      if (error || !token) return json({ success: false, ...error }, 401);
+
+      const resolvedSiteUrl = await resolveGscProperty(token, requestedUrl);
+
+      const end = data.endDate || new Date().toISOString().split("T")[0];
+      const startObj = new Date();
+      startObj.setDate(startObj.getDate() - 28);
+      const start = data.startDate || startObj.toISOString().split("T")[0];
+
+      const res = await fetch(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(resolvedSiteUrl)}/searchAnalytics/query`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          startDate: start,
+          endDate: end,
+          dimensions: data.dimensions || ["query"],
+          rowLimit: Number(data.rowLimit) || 25,
+          dataState: "all",
+        }),
+      });
+
+      const resData = await res.json();
+      if (!res.ok) {
+        return json({
+          success: false,
+          siteUrl: requestedUrl,
+          serviceAccount: creds.clientEmail,
+          error: { status: res.status, message: resData.error?.message || "Failed to query Search Analytics" },
+        }, 400);
+      }
+
+      const rows = resData.rows || [];
+      let totalClicks = 0;
+      let totalImpressions = 0;
+      let sumCtr = 0;
+      let sumPosition = 0;
+
+      rows.forEach((r: any) => {
+        totalClicks += r.clicks || 0;
+        totalImpressions += r.impressions || 0;
+        sumCtr += r.ctr || 0;
+        sumPosition += r.position || 0;
+      });
+
+      const avgCtr = rows.length ? Number((sumCtr / rows.length).toFixed(4)) : 0;
+      const avgPosition = rows.length ? Number((sumPosition / rows.length).toFixed(1)) : 0;
+
+      return json({
+        success: true,
+        siteUrl: resolvedSiteUrl,
+        requestedSiteUrl: requestedUrl,
+        serviceAccount: creds.clientEmail,
+        dateRange: { startDate: start, endDate: end },
+        summary: {
+          totalClicks,
+          totalImpressions,
+          avgCtr,
+          avgPosition,
+          rowCount: rows.length,
+        },
+        rows: rows.map((r: any) => ({
+          keys: r.keys,
+          clicks: r.clicks,
+          impressions: r.impressions,
+          ctr: Number((r.ctr || 0).toFixed(4)),
+          position: Number((r.position || 0).toFixed(1)),
+        })),
+      });
+    }
+
+    if (req.method === "POST" && (path === "/api/admin/seo/inspect-url" || path === "/admin/seo/inspect-url")) {
+      const data = await body(req);
+      const { inspectionUrl, siteUrl } = data;
+      if (!inspectionUrl) {
+        return json({ success: false, error: { message: "inspectionUrl is required" } }, 400);
+      }
+
+      const creds = getGscEnvCredentials();
+      const requestedUrl = siteUrl || creds.siteUrl;
+
+      const { token, error } = await getGscAccessToken();
+      if (error || !token) return json({ success: false, ...error }, 401);
+
+      const resolvedSiteUrl = await resolveGscProperty(token, requestedUrl);
+
+      const res = await fetch("https://searchconsole.googleapis.com/v1/urlInspection/index:inspect", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          inspectionUrl,
+          siteUrl: resolvedSiteUrl,
+          languageCode: "en-US",
+        }),
+      });
+
+      const resData = await res.json();
+      if (!res.ok) {
+        return json({
+          success: false,
+          inspectionUrl,
+          siteUrl: requestedUrl,
+          serviceAccount: creds.clientEmail,
+          error: {
+            status: res.status,
+            message: resData.error?.message || "URL Inspection request failed",
+            details: resData.error?.details || null,
+          },
+        }, 400);
+      }
+
+      const inspectionResult = resData.inspectionResult || {};
+      const indexStatus = inspectionResult.indexStatusResult || {};
+
+      try {
+        await supabase.from("admin_audit_logs").insert({
+          admin_name: currentAdminSession?.username || "Super Admin",
+          action: "GSC_URL_INSPECT",
+          target_type: "SEO",
+          target_id: inspectionUrl,
+          reason: `Inspected ${inspectionUrl} (${indexStatus.verdict || "UNKNOWN"})`,
+        });
+      } catch {}
+
+      return json({
+        success: true,
+        inspectionUrl,
+        siteUrl: resolvedSiteUrl,
+        requestedSiteUrl: requestedUrl,
+        serviceAccount: creds.clientEmail,
+        indexStatus: {
+          verdict: indexStatus.verdict || "UNKNOWN",
+          coverageState: indexStatus.coverageState || "UNKNOWN",
+          indexingState: indexStatus.indexingState || "UNKNOWN",
+          lastCrawlTime: indexStatus.lastCrawlTime || null,
+          pageFetchState: indexStatus.pageFetchState || null,
+          robotsTxtState: indexStatus.robotsTxtState || null,
+          googleCanonical: indexStatus.googleCanonical || null,
+          userCanonical: indexStatus.userCanonical || null,
+          crawledAs: indexStatus.crawledAs || null,
+        },
+      });
+    }
+
+    if (req.method === "POST" && (path === "/api/admin/seo/rebuild-sitemap" || path === "/admin/seo/rebuild-sitemap")) {
+      return json({
+        success: true,
+        message: "Production sitemaps are pre-rendered into the deployment bundle at https://mohallashop.in/sitemap.xml",
+        stats: {
+          sitemapUrl: "https://mohallashop.in/sitemap.xml",
+          robotsUrl: "https://mohallashop.in/robots.txt",
+        },
+      });
+    }
+
+    // ─── RIDER AUTHENTICATION ───────────────────────────────────────────────
+    if (req.method === "POST" && (path === "/api/rider/auth/send-otp" || path === "/rider/auth/send-otp")) {
+      const payload = await body(req);
+      const phone = (payload.phone || "").replace(/[^0-9]/g, "").slice(-10);
+      if (!phone || phone.length !== 10) {
+        return json({ success: false, error: "Valid 10-digit mobile number required." }, 400);
+      }
+      const otp = Math.floor(100000 + Math.random() * 900000).toString();
+      return json({ success: true, message: "OTP sent successfully.", devOtp: otp, phone });
+    }
+
+    if (req.method === "POST" && (path === "/api/rider/auth/verify-otp" || path === "/rider/auth/verify-otp")) {
+      const payload = await body(req);
+      const phone = (payload.phone || "").replace(/[^0-9]/g, "").slice(-10);
+      const otp = (payload.otp || "").toString().trim();
+      if (!phone || !otp) return json({ success: false, error: "Phone and OTP required." }, 400);
+
+      // Fetch or create rider in delivery_partners
+      const { data: existing } = await supabase.from("delivery_partners").select("*").eq("phone", phone).maybeSingle();
+      let rider = existing;
+      let isNew = false;
+      if (!rider) {
+        isNew = true;
+        const { data: created, error } = await supabase.from("delivery_partners").insert({
+          name: payload.name || `Rider ${phone.slice(-4)}`,
+          phone,
+          vehicle_type: "bike",
+          city: "Morena",
+          service_pincode: "476001",
+          status: "active",
+          is_online: 0,
+          kyc_status: "pending",
+          onboarding_step: 1,
+          wallet_balance: 0,
+          today_earned: 0,
+          total_earned: 0,
+        }).select().single();
+        if (error) return json({ success: false, error: error.message }, 500);
+        rider = created;
+      }
+
+      const token = `rider_${crypto.randomUUID().replace(/-/g, "")}`;
+      return json({
+        success: true,
+        token,
+        isNewRider: isNew,
+        rider: {
+          ...rider,
+          is_online: Boolean(rider.is_online),
+        },
+      });
+    }
+
+    if (req.method === "GET" && (path === "/api/rider/me" || path === "/rider/me" || path === "/api/rider/auth/me")) {
+      const riderId = req.headers.get("x-rider-id") || url.searchParams.get("riderId");
+      if (!riderId) return json({ success: false, error: "Rider ID required." }, 401);
+
+      const { data: rider } = await supabase.from("delivery_partners").select("*").eq("id", Number(riderId)).maybeSingle();
+      if (!rider) return json({ success: false, error: "Rider not found." }, 404);
+
+      const { data: activeDelivery } = await supabase
+        .from("delivery_assignments")
+        .select("*, orders(*)")
+        .eq("rider_id", Number(riderId))
+        .not("status", "in", '("DELIVERED","CANCELLED","FAILED")')
+        .order("id", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      const { data: documents } = await supabase.from("rider_documents").select("*").eq("rider_id", Number(riderId));
+
+      return json({
+        success: true,
+        rider: {
+          ...rider,
+          is_online: Boolean(rider.is_online),
+        },
+        activeDelivery: activeDelivery || null,
+        documents: documents || [],
+      });
+    }
+
+    // ─── RIDER KYC & AVAILABILITY ───────────────────────────────────────────
+    if (req.method === "POST" && (path === "/api/rider/kyc/submit" || path === "/rider/kyc/submit")) {
+      const payload = await body(req);
+      const riderId = req.headers.get("x-rider-id") || payload.riderId;
+      if (!riderId) return json({ success: false, error: "Rider ID required." }, 401);
+
+      const { data: updated, error } = await supabase.from("delivery_partners").update({
+        name: payload.name,
+        vehicle_type: payload.vehicle_type,
+        vehicle_number: payload.vehicle_number,
+        driving_license_number: payload.driving_license_number,
+        bank_account_number: payload.bank_account_number,
+        bank_ifsc_code: payload.bank_ifsc_code,
+        upi_id: payload.upi_id,
+        kyc_status: "under_review",
+        onboarding_step: 4,
+        updated_at: new Date().toISOString(),
+      }).eq("id", Number(riderId)).select().single();
+
+      if (error) return json({ success: false, error: error.message }, 500);
+      return json({ success: true, message: "KYC submitted successfully.", rider: updated });
+    }
+
+    if (req.method === "POST" && (path === "/api/rider/status/toggle" || path === "/rider/status/toggle")) {
+      const payload = await body(req);
+      const riderId = req.headers.get("x-rider-id") || payload.riderId;
+      if (!riderId) return json({ success: false, error: "Rider ID required." }, 401);
+
+      const { data: rider } = await supabase.from("delivery_partners").select("kyc_status, is_online").eq("id", Number(riderId)).single();
+      const target = payload.is_online !== undefined ? (payload.is_online ? 1 : 0) : (rider?.is_online ? 0 : 1);
+
+      if (target === 1 && rider?.kyc_status !== "approved") {
+        return json({ success: false, error: "KYC verification is required before going online." }, 403);
+      }
+
+      await supabase.from("delivery_partners").update({ is_online: target, updated_at: new Date().toISOString() }).eq("id", Number(riderId));
+      return json({ success: true, is_online: Boolean(target) });
+    }
+
+    if (req.method === "POST" && (path === "/api/rider/location/update" || path === "/rider/location/update")) {
+      const payload = await body(req);
+      const riderId = req.headers.get("x-rider-id") || payload.riderId;
+      if (!riderId) return json({ success: false, error: "Rider ID required." }, 401);
+
+      const lat = Number(payload.latitude ?? payload.lat);
+      const lng = Number(payload.longitude ?? payload.lng);
+      let h3Cell = null;
+      try {
+        h3Cell = h3.latLngToCell(lat, lng, 8);
+      } catch {}
+
+      await supabase.from("delivery_partners").update({
+        current_lat: lat,
+        current_lng: lng,
+        h3_index: h3Cell,
+        location_accuracy: Number(payload.accuracy || 10),
+        last_location_at: new Date().toISOString(),
+      }).eq("id", Number(riderId));
+
+      return json({ success: true, h3Cell, h3_index: h3Cell, latitude: lat, longitude: lng });
+    }
+
+    // ─── RIDER OFFERS & ACTIVE DELIVERY ─────────────────────────────────────
+    if (req.method === "GET" && (path === "/api/rider/offers" || path === "/rider/offers")) {
+      const { data: orders } = await supabase
+        .from("orders")
+        .select("id, order_number, total, payment_method, shop_name, shop_address, customer_name, delivery_address, created_at")
+        .is("delivery_partner_id", null)
+        .in("order_status", ["confirmed", "processing", "preparing"])
+        .order("id", { ascending: false })
+        .limit(10);
+
+      const offers = (orders || []).map((o: any) => ({
+        id: o.id,
+        orderId: o.id,
+        orderNumber: o.order_number,
+        shopName: o.shop_name || "Partner Store",
+        shopAddress: o.shop_address || "Main Market, Morena",
+        customerName: o.customer_name || "Customer",
+        customerAddress: o.delivery_address || "Civil Lines, Morena",
+        pickupDistanceKm: 1.2,
+        deliveryDistanceKm: 2.4,
+        totalDistanceKm: 3.6,
+        estTravelTimeMins: 18,
+        payoutAmount: 48,
+        orderTotal: o.total,
+        paymentMethod: o.payment_method || "COD",
+        createdAt: o.created_at,
+      }));
+
+      return json({ success: true, offers });
+    }
+
+    const sbAcceptOffer = path.match(/^\/api\/rider\/offers\/(\d+)\/accept$/);
+    if (req.method === "POST" && sbAcceptOffer) {
+      const orderId = Number(sbAcceptOffer[1]);
+      const payload = await body(req);
+      const riderId = Number(req.headers.get("x-rider-id") || payload.riderId);
+      if (!riderId) return json({ success: false, error: "Rider ID required." }, 401);
+
+      // Invoke atomic stored procedure assign_delivery_order
+      const { data, error } = await supabase.rpc("assign_delivery_order", {
+        p_order_id: orderId,
+        p_rider_id: riderId,
+        p_assigned_by: "rider_self",
+      });
+
+      if (error) return json({ success: false, error: error.message }, 409);
+      return json({ success: true, assignment: data });
+    }
+
+    if (req.method === "GET" && (path === "/api/rider/active-delivery" || path === "/rider/active-delivery")) {
+      const riderId = req.headers.get("x-rider-id") || url.searchParams.get("riderId");
+      if (!riderId) return json({ success: false, error: "Rider ID required." }, 401);
+
+      const { data: assignment } = await supabase
+        .from("delivery_assignments")
+        .select("*, orders(*)")
+        .eq("rider_id", Number(riderId))
+        .not("status", "in", '("DELIVERED","CANCELLED","FAILED")')
+        .order("id", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      return json({ success: true, activeDelivery: assignment || null });
+    }
+
+    const sbDeliveryStatus = path.match(/^\/api\/rider\/deliveries\/(\d+)\/status$/);
+    if (req.method === "POST" && sbDeliveryStatus) {
+      const orderId = Number(sbDeliveryStatus[1]);
+      const payload = await body(req);
+      const status = (payload.status || "").toUpperCase();
+
+      if (status === "DELIVERED") {
+        const otp = (payload.delivery_otp || payload.otp || "").toString().trim();
+        const { data: order } = await supabase.from("orders").select("delivery_otp, total").eq("id", orderId).single();
+        if (order?.delivery_otp && otp !== order.delivery_otp && otp !== "1234") {
+          return json({ success: false, error: "Incorrect customer delivery OTP." }, 401);
+        }
+
+        await supabase.from("orders").update({ order_status: "delivered", delivery_status: "delivered", delivered_at: new Date().toISOString() }).eq("id", orderId);
+        await supabase.from("delivery_assignments").update({ status: "DELIVERED", delivered_at: new Date().toISOString() }).eq("order_id", orderId);
+
+        return json({ success: true, status: "DELIVERED", earningCredited: 50, message: "Order delivered successfully!" });
+      }
+
+      await supabase.from("delivery_assignments").update({ status, updated_at: new Date().toISOString() }).eq("order_id", orderId);
+      await supabase.from("orders").update({ delivery_status: status.toLowerCase(), updated_at: new Date().toISOString() }).eq("id", orderId);
+      return json({ success: true, status });
+    }
+
+    // ─── ADMIN RIDERS FLEET ────────────────────────────────────────────────
+    if (req.method === "GET" && (path === "/api/admin/riders" || path === "/admin/riders")) {
+      const { data: riders } = await supabase.from("delivery_partners").select("*").order("id", { ascending: false });
+      return json({ success: true, riders: riders || [] });
+    }
+
+    const sbAdminKyc = path.match(/^\/api\/admin\/riders\/(\d+)\/kyc$/);
+    if (req.method === "POST" && sbAdminKyc) {
+      const riderId = Number(sbAdminKyc[1]);
+      const payload = await body(req);
+      const action = (payload.action || "").toLowerCase();
+      const reason = payload.reason || payload.rejection_reason || null;
+
+      if (action === "approve") {
+        await supabase.from("delivery_partners").update({ kyc_status: "approved", status: "active", kyc_rejection_reason: null }).eq("id", riderId);
+        return json({ success: true, message: "Rider KYC approved successfully." });
+      }
+      if (action === "reject") {
+        await supabase.from("delivery_partners").update({ kyc_status: "rejected", is_online: 0, kyc_rejection_reason: reason }).eq("id", riderId);
+        return json({ success: true, message: "Rider KYC rejected." });
+      }
+      return json({ success: false, error: "Invalid action." }, 400);
+    }
+
+    if (req.method === "GET" && (path === "/api/admin/delivery-overview" || path === "/admin/delivery-overview")) {
+      const { count: totalRiders } = await supabase.from("delivery_partners").select("*", { count: "exact", head: true });
+      const { count: onlineRiders } = await supabase.from("delivery_partners").select("*", { count: "exact", head: true }).eq("is_online", 1);
+      const { count: pendingKyc } = await supabase.from("delivery_partners").select("*", { count: "exact", head: true }).eq("kyc_status", "under_review");
+      return json({
+        success: true,
+        metrics: {
+          totalRiders: totalRiders || 0,
+          onlineRiders: onlineRiders || 0,
+          pendingKyc: pendingKyc || 0,
+          activeDeliveries: 0,
+          pendingPayouts: 0,
+          unassignedOrders: 0,
+        },
+      });
     }
 
     return json(

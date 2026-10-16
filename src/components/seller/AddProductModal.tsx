@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import type { SellerProduct, ProductStatus } from "@/types/seller";
+import { mapCategoryToHomepageGroup } from "@/lib/productDiscoveryEngine";
 
 interface AddProductModalProps {
   isOpen: boolean;
@@ -357,6 +358,26 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                 <span>🏷️</span> Discount calculated: {discountText} saving for customer!
               </div>
             )}
+          </div>
+
+          {/* Automatic Classification & Discovery Indicator */}
+          <div className="bg-[#EEF2FF] border border-[#C7D2FE] p-3 rounded-2xl flex items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2">
+              <span className="text-base">✨</span>
+              <div>
+                <p className="font-bold text-[#3730A3]">
+                  Automatic Homepage Placement
+                </p>
+                <p className="text-[11px] text-[#4338CA]">
+                  Categorized into <span className="font-semibold underline capitalize">{mapCategoryToHomepageGroup(category, name).replace(/-/g, " & ")}</span> section
+                  {numSelling > 0 && numSelling <= 99 ? " • Auto-eligible for ₹99 Deals" : ""}
+                  {" • Auto-eligible for New Arrivals (30 days)"}
+                </p>
+              </div>
+            </div>
+            <span className="px-2 py-0.5 rounded-full bg-[#4338CA] text-white text-[10px] font-bold shrink-0">
+              Auto-Managed
+            </span>
           </div>
 
           {/* Section 4: Stock & Codes */}

@@ -213,11 +213,11 @@ export default function AllShopsPage({
   const shopCount = filteredShops.length;
 
   return (
-    <div className="w-full min-h-screen bg-[#F8FAFC] flex flex-col animate-in fade-in duration-200">
+    <div className="w-full bg-[#F8FAFC] flex flex-col animate-in fade-in duration-200">
       {/* =========================================================================
           PAGE BODY (Tightly Connected Sections with Zero Extra Whitespace)
           ========================================================================= */}
-      <div className="w-full max-w-2xl mx-auto px-3.5 sm:px-4 pt-3 pb-32 flex flex-col gap-3">
+      <div className="w-full max-w-2xl mx-auto px-3.5 sm:px-4 pt-3 pb-4 sm:pb-6 flex flex-col gap-3">
         {/* =======================================================================
             1. SECTION TITLE (Matching Reference Image media_1790691910206.png)
             ======================================================================= */}

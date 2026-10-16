@@ -159,57 +159,73 @@ export default function Footer({
             </button>
             <div className={`space-y-1.5 sm:space-y-2.5 pt-2 sm:pt-0 ${openSections.quick ? "block" : "hidden sm:block"}`}>
               <div>
-                <button
-                  type="button"
-                  onClick={() => {
+                <a
+                  href="/"
+                  onClick={(e) => {
+                    e.preventDefault();
                     onNavigate("home");
                     window.scrollTo({ top: 0, behavior: "smooth" });
                   }}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
+                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left block"
                 >
                   Home
-                </button>
+                </a>
               </div>
               <div>
-                <button
-                  type="button"
-                  onClick={() => onNavigate("all-shops")}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
+                <a
+                  href="/all-shops"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate("all-shops");
+                  }}
+                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left block"
                 >
                   Nearby Shops & Kiranas
-                </button>
+                </a>
               </div>
               <div>
-                <button
-                  type="button"
-                  onClick={handleCategoriesClick}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
+                <a
+                  href="/categories"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleCategoriesClick();
+                  }}
+                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left block"
                 >
                   Shop by Categories
-                </button>
+                </a>
               </div>
               <div>
-                <button
-                  type="button"
-                  onClick={() => onOpenSearch("")}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
+                <a
+                  href="/products"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate("products");
+                  }}
+                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left block"
                 >
                   Explore All Products
-                </button>
+                </a>
               </div>
               <div>
-                <button
-                  type="button"
-                  onClick={handleDealsClick}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
+                <a
+                  href="/combo-offers"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate("combo-offers");
+                  }}
+                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left block"
                 >
                   Offers & Daily Deals
-                </button>
+                </a>
               </div>
               <div>
-                <button
-                  type="button"
-                  onClick={() => onNavigate("cart")}
+                <a
+                  href="/cart"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate("cart");
+                  }}
                   className="hover:text-white hover:underline transition-colors cursor-pointer text-left flex items-center gap-1.5"
                 >
                   <span>My Cart</span>
@@ -218,7 +234,7 @@ export default function Footer({
                       {cartCount}
                     </span>
                   )}
-                </button>
+                </a>
               </div>
               <div>
                 <button
@@ -334,13 +350,16 @@ export default function Footer({
             </button>
             <div className={`space-y-1.5 sm:space-y-2.5 pt-2 sm:pt-0 ${openSections.merchant ? "block" : "hidden sm:block"}`}>
               <div>
-                <button
-                  type="button"
-                  onClick={() => onNavigate("seller")}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left text-white font-semibold"
+                <a
+                  href="https://seller.mohallashop.in/"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate("seller");
+                  }}
+                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left text-white font-semibold block"
                 >
                   Become a Partner (Register Store)
-                </button>
+                </a>
               </div>
               <div>
                 <button
@@ -395,18 +414,21 @@ export default function Footer({
             </button>
             <div className={`space-y-1.5 sm:space-y-2.5 pt-2 sm:pt-0 ${openSections.delivery ? "block" : "hidden sm:block"}`}>
               <div>
-                <button
-                  type="button"
-                  onClick={() => onOpenPartnerPortal("delivery")}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left text-white font-semibold"
+                <a
+                  href="https://partner.mohallashop.in/"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate("rider");
+                  }}
+                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left text-white font-semibold block"
                 >
-                  Join Mohalla Delivery Fleet
-                </button>
+                  Join Mohalla Delivery Fleet (Rider App)
+                </a>
               </div>
               <div>
                 <button
                   type="button"
-                  onClick={() => onOpenPartnerPortal("delivery")}
+                  onClick={() => onNavigate("rider")}
                   className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
                 >
                   Rider Dashboard & Shifts
@@ -415,7 +437,7 @@ export default function Footer({
               <div>
                 <button
                   type="button"
-                  onClick={() => onOpenPartnerPortal("delivery")}
+                  onClick={() => onNavigate("rider")}
                   className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
                 >
                   Earnings & Per-Order Payouts

@@ -6,7 +6,7 @@ import HeaderSearchBar from "@/components/HeaderSearchBar";
 import HeaderActions from "@/components/HeaderActions";
 import BackButton from "@/components/BackButton";
 import CategoryNavigation from "@/components/CategoryNavigation";
-import useScrollDirection from "@/hooks/useScrollDirection";
+import VoiceSearchModal from "@/components/VoiceSearchModal";
 
 const LOGO_STYLE: React.CSSProperties = {};
 
@@ -37,6 +37,7 @@ type HeaderProps = {
   effectiveSidebarWidth?: number;
   style?: React.CSSProperties;
   className?: string;
+  isNavVisible?: boolean;
 };
 
 export default function Header({
@@ -67,6 +68,7 @@ export default function Header({
   effectiveSidebarWidth = 0,
   style,
   className,
+  isNavVisible = true,
 }: HeaderProps & { addressTag?: string }) {
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -102,29 +104,25 @@ export default function Header({
     }
   };
 
-  const [isScrolled, setIsScrolled] = useState(false);
+  const [showVoiceModal, setShowVoiceModal] = useState(false);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrolled = (window.scrollY || document.documentElement.scrollTop) > 25;
-      setIsScrolled((prev) => (prev !== scrolled ? scrolled : prev));
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  const handleVoiceSubmit = (query: string) => {
+    onSearchChange?.(query);
+    handleSearchActivate(query);
+  };
 
   const isMobileEffective =
     isMobile || (typeof window !== "undefined" && window.innerWidth < 768);
 
-  const isScrollVisible = useScrollDirection(15, 6);
-
   return (
     <header
-      className={`app-header relative overflow-hidden ${
-        isMobileEffective && !isScrollVisible ? "header-hidden" : ""
-      } ${isScrolled ? "is-scrolled" : ""} ${className || ""}`}
-      style={style}
+      className={`app-header overflow-hidden will-change-transform ${
+        isMobileEffective && isNavVisible === false ? "-translate-y-full" : "translate-y-0"
+      } ${className || ""}`}
+      style={{
+        ...style,
+        transition: "transform 0.42s cubic-bezier(0.33, 1, 0.68, 1)",
+      }}
     >
       {/* Rich MohallaShop Brand Purple Gradient Background (#6C2BD9) */}
       <div className="header-wavy-bg-wrap" aria-hidden="true">
@@ -164,94 +162,8 @@ export default function Header({
         </svg>
       </div>
 
-      {/* ── MOBILE SCROLLED COMPACT STICKY BAR: Logo + Location + Search + Cart (Visible on scroll down) ── */}
-      {isMobileEffective && isScrolled && view !== "cart" && view !== "payment" ? (
-        <div className="mobile-scrolled-header flex items-center justify-between gap-1.5 px-2.5 py-1.5 w-full relative z-10 animate-fade-in">
-          {/* 1. Logo or Back button */}
-          {onBack && view !== "home" ? (
-            <BackButton onClick={onBack} className="w-8 h-8 flex-shrink-0" />
-          ) : (
-            <button
-              type="button"
-              onClick={onHomeClick || onBack}
-              className="flex items-center flex-shrink-0 cursor-pointer active:scale-95 transition-transform"
-              title="MohallaShop Home"
-            >
-              <img
-                src={logoImg}
-                alt="MohallaShop"
-                className="w-7 h-7 rounded-lg object-contain shadow-2xs"
-                style={LOGO_STYLE}
-              />
-            </button>
-          )}
-
-          {/* 2. Compact Location Pill */}
-          <button
-            type="button"
-            onClick={onRequestLocation}
-            className="flex items-center gap-1 bg-white/90 hover:bg-white border border-[#E4E0F5] px-1.5 py-1 rounded-xl shadow-2xs transition-all cursor-pointer flex-shrink-0 max-w-[112px] text-left active:scale-95"
-            title="Change delivery location"
-          >
-            <span className="text-[11px] leading-none">📍</span>
-            <div className="min-w-0 flex flex-col justify-center leading-none">
-              <span className="text-[10px] font-black text-[#0F172A] leading-tight">
-                {deliveryTime || "8 min"}
-              </span>
-              <span className="text-[8.5px] font-semibold text-[#475569] truncate max-w-[55px] leading-tight">
-                {deliveryAddress ? deliveryAddress.split(",")[0] : "Location"}
-              </span>
-            </div>
-            <span className="text-[9px] text-[#475569] font-bold leading-none">▾</span>
-          </button>
-
-          {/* 3. Compact Search Bar in middle */}
-          <div
-            onClick={() => handleSearchActivate()}
-            className="flex-1 min-w-0 relative flex items-center cursor-pointer"
-          >
-            <div className="w-full h-8 bg-white border border-[#E2E8F0] hover:border-[#6C2BD9]/50 rounded-xl flex items-center px-2 gap-1.5 shadow-2xs transition-all">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#6C2BD9"
-                strokeWidth={2.2}
-                className="w-3.5 h-3.5 flex-shrink-0"
-              >
-                <circle cx="11" cy="11" r="7" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-              <span className="text-[11px] text-[#7B7395] font-medium truncate select-none">
-                {searchQuery || "Search anything..."}
-              </span>
-            </div>
-          </div>
-
-          {/* 4. Cart basket on the right */}
-          <button
-            type="button"
-            onClick={onCartClick}
-            className="relative p-1 rounded-xl transition-all cursor-pointer flex-shrink-0 active:scale-95 hover:bg-purple-100/50"
-            title="Shopping Cart"
-            aria-label="View Shopping Cart"
-          >
-            <img
-              src="/cart-basket.png"
-              alt="Cart"
-              className="w-6 h-6 object-contain"
-              loading="eager"
-            />
-            {cartCount > 0 && (
-              <span className="header-cart-badge">
-                {cartCount}
-              </span>
-            )}
-          </button>
-        </div>
-      ) : (
-        /* ── EXPANDED / DESKTOP HEADER (Top Row + Desktop Search / Mobile Row 2 Search) ── */
-        <>
-          <div className="header-top-row relative z-10">
+      {/* ── CONSISTENT, STABLE HEADER: Top Row (Logo, Location, Actions) + Mobile Row 2 Search ── */}
+      <div className="header-top-row relative z-10">
             {/* LEFT: Desktop Logo + Delivery Info | Mobile: Delivery Info Only (No Duplicate Logo) */}
             <div className="header-left-col flex items-center gap-2 sm:gap-3 flex-shrink-0">
               {view === "cart" || view === "payment" ? (
@@ -287,33 +199,26 @@ export default function Header({
                     <span className="header-nav-location-arrow">▾</span>
                   </button>
                 </div>
-              ) : (
-                /* ALL CUSTOMER WEBSITE VIEWS: HOME, SEARCH, SHOPS, CATEGORIES, ACCOUNT */
+              ) : view === "home" ? (
+                /* ── HOME VIEW: Hamburger Menu + Logo + Location ── */
                 <>
-                  {/* Detail sub-page back button if navigating deep */}
-                  {onBack && view !== "home" && view !== "search" && view !== "all-shops" && view !== "categories" && (
-                    <BackButton onClick={onBack} className="mr-0.5" />
-                  )}
+                  {/* Tablet & Desktop 3-Line Hamburger Menu Toggle */}
+                  <button
+                    type="button"
+                    onClick={onMenuOpen}
+                    className="hidden md:flex w-8 h-8 rounded-xl items-center justify-center text-[#6C2BD9] hover:text-[#5B21F5] hover:bg-white/60 active:scale-95 transition-all flex-shrink-0 cursor-pointer mr-0.5"
+                    title="Toggle Menu"
+                    aria-label="Toggle Menu"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className="w-5 h-5">
+                      <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
+                    </svg>
+                  </button>
 
-                  {/* Mobile 3-Line Hamburger Menu Toggle (Directly accessible on all pages) */}
-                  {isMobileEffective && (
-                    <button
-                      type="button"
-                      onClick={onMenuOpen}
-                      className="w-8 h-8 rounded-xl flex items-center justify-center text-[#6C2BD9] hover:text-[#5B21F5] hover:bg-white/60 active:scale-95 transition-all flex-shrink-0 cursor-pointer mr-0.5"
-                      title="Open Menu"
-                      aria-label="Open Menu"
-                    >
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className="w-5 h-5">
-                        <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
-                      </svg>
-                    </button>
-                  )}
-
-                  {/* Brand Logo: Always visible with original purple branding & styling */}
+                  {/* Brand Logo: ONLY ON HOME PAGE */}
                   <div
                     className="header-brand-wrap flex items-center gap-2 cursor-pointer"
-                    onClick={onHomeClick || onBack}
+                    onClick={onHomeClick}
                     title="MohallaShop Home"
                   >
                     <img
@@ -339,6 +244,23 @@ export default function Header({
                     showIconOnDesktop={false}
                   />
                 </>
+              ) : (
+                /* ── ALL INTERNAL VIEWS (Shop Profile, Search, Orders, Account, etc.): Back Button + Location (NO LOGO) ── */
+                <>
+                  {/* Exactly one functional Back Button on the header */}
+                  {onBack && (
+                    <BackButton onClick={onBack} className="mr-0.5" />
+                  )}
+
+                  {/* Delivery Location without large brand logo */}
+                  <HeaderLocation
+                    isLocating={isLocating}
+                    deliveryTime={deliveryTime}
+                    deliveryAddress={deliveryAddress}
+                    onRequestLocation={onRequestLocation}
+                    showIconOnDesktop={false}
+                  />
+                </>
               )}
             </div>
 
@@ -350,6 +272,7 @@ export default function Header({
                   searchQuery={searchQuery}
                   onSearchChange={onSearchChange}
                   onActivate={handleSearchActivate}
+                  onOpenVoiceSearch={() => setShowVoiceModal(true)}
                 />
               </div>
             ) : (
@@ -376,11 +299,10 @@ export default function Header({
                 searchQuery={searchQuery}
                 onSearchChange={onSearchChange}
                 onActivate={handleSearchActivate}
+                onOpenVoiceSearch={() => setShowVoiceModal(true)}
               />
             </div>
           )}
-        </>
-      )}
 
       {/* CATEGORY NAVIGATION: Responsive Category Strip (Source of Truth 1:1) */}
       {view === "home" && onSelectCategory && (
@@ -399,6 +321,13 @@ export default function Header({
           />
         </div>
       )}
+
+      {/* BLINKIT-STYLE VOICE ORDERING BOTTOM SHEET DRAWER */}
+      <VoiceSearchModal
+        isOpen={showVoiceModal}
+        onClose={() => setShowVoiceModal(false)}
+        onQuerySubmit={handleVoiceSubmit}
+      />
     </header>
   );
 }

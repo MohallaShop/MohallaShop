@@ -324,6 +324,7 @@ export type CategoryCardData = {
   name: string;
   cleanQuery: string;
   image?: string;
+  emoji?: string;
   badge?: "Fresh" | "Popular";
   bgColor: string;
   borderColor: string;

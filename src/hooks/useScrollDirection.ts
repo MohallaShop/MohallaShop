@@ -8,7 +8,7 @@ import { useState, useEffect, useRef } from "react";
  */
 export default function useScrollDirection(
   downThreshold: number = 20,
-  upThreshold: number = 6
+  upThreshold: number = 8
 ) {
   const [isVisible, setIsVisible] = useState(true);
   const isVisibleRef = useRef(true);
@@ -25,7 +25,7 @@ export default function useScrollDirection(
       const currentScrollY = Math.max(0, window.scrollY || document.documentElement.scrollTop);
 
       // Always show near the top of the page
-      if (currentScrollY < 40) {
+      if (currentScrollY < 50) {
         if (!isVisibleRef.current) {
           isVisibleRef.current = true;
           setIsVisible(true);

@@ -4,10 +4,13 @@ User-agent: *
 Allow: /
 Allow: /all-shops
 Allow: /categories
+Allow: /category/
+Allow: /categories/
 Allow: /products
 Allow: /combo-offers
-Allow: /shop/
+Allow: /search$
 Allow: /search
+Allow: /shop/
 
 # Disallow private transactional routes and administrative portals
 Disallow: /admin
@@ -21,7 +24,22 @@ Disallow: /payment
 Disallow: /order-success/
 Disallow: /track-order/
 Disallow: /orders/
+Disallow: /orders
 Disallow: /account
+Disallow: /login
+Disallow: /register
 
-# XML Sitemap Location
+# Disallow partner portal authentication and status tracking
+Disallow: /seller/register
+Disallow: /seller/login
+Disallow: /seller/status
+Disallow: /seller/dashboard
+
+# Disallow dynamic search query parameter crawling to protect crawl budget
+Disallow: /search?*
+Disallow: /*?*q=*
+
+# XML Sitemap Locations
 Sitemap: https://mohallashop.in/sitemap.xml
+Sitemap: https://seller.mohallashop.in/sitemap-seller.xml
+Sitemap: https://partner.mohallashop.in/sitemap-partner.xml

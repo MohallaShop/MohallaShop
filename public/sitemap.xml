@@ -4,302 +4,110 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://mohallashop.in/</loc>
-    <lastmod>2026-10-03</lastmod>
+    <lastmod>2026-10-16</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://mohallashop.in/all-shops</loc>
-    <lastmod>2026-10-03</lastmod>
+    <lastmod>2026-10-15</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://mohallashop.in/categories</loc>
-    <lastmod>2026-10-03</lastmod>
+    <lastmod>2026-10-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://mohallashop.in/products</loc>
-    <lastmod>2026-10-03</lastmod>
+    <lastmod>2026-10-15</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://mohallashop.in/combo-offers</loc>
-    <lastmod>2026-10-03</lastmod>
+    <lastmod>2026-10-15</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mohallashop.in/search</loc>
-    <lastmod>2026-10-03</lastmod>
+    <lastmod>2026-10-15</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://mohallashop.in/shop/daily-needs-store</loc>
-    <lastmod>2026-10-03</lastmod>
+    <loc>https://mohallashop.in/category/fruits-veg</loc>
+    <lastmod>2026-10-16</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.80</priority>
-    <image:image>
-      <image:loc>https://mohallashop.in/images/1698466632366-09fa1d925de6.jpg</image:loc>
-      <image:title>Daily Needs Store - Civil Lines</image:title>
-      <image:caption>Order online from Daily Needs Store with 15-30 minute doorstep delivery</image:caption>
-    </image:image>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://mohallashop.in/shop/medplus-pharmacy</loc>
-    <lastmod>2026-10-03</lastmod>
+    <loc>https://mohallashop.in/category/dairy-breakfast</loc>
+    <lastmod>2026-10-16</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.80</priority>
-    <image:image>
-      <image:loc>https://mohallashop.in/images/1642055514517-7b52288890ec.jpg</image:loc>
-      <image:title>MedPlus Pharmacy - Civil Lines</image:title>
-      <image:caption>Order online from MedPlus Pharmacy with 15-30 minute doorstep delivery</image:caption>
-    </image:image>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://mohallashop.in/shop/ramesh-kirana-store</loc>
-    <lastmod>2026-10-03</lastmod>
-    <changefreq>daily</changefreq>
+    <loc>https://mohallashop.in/category/cold-drinks-juices</loc>
+    <lastmod>2026-10-16</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.80</priority>
-    <image:image>
-      <image:loc>https://mohallashop.in/images/1655522060985-6769176edff7.jpg</image:loc>
-      <image:title>Ramesh Kirana Store - Civil Lines</image:title>
-      <image:caption>Order online from Ramesh Kirana Store with 15-30 minute doorstep delivery</image:caption>
-    </image:image>
   </url>
   <url>
-    <loc>https://mohallashop.in/shop/gadget-hub</loc>
-    <lastmod>2026-10-03</lastmod>
-    <changefreq>daily</changefreq>
+    <loc>https://mohallashop.in/category/snacks-munchies</loc>
+    <lastmod>2026-10-16</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.80</priority>
-    <image:image>
-      <image:loc>https://mohallashop.in/images/1606824722920-4c652a70f348.jpg</image:loc>
-      <image:title>Gadget Hub – Mobile &amp; Electronics Store - Civil Lines</image:title>
-      <image:caption>Order online from Gadget Hub – Mobile &amp; Electronics Store with 15-30 minute doorstep delivery</image:caption>
-    </image:image>
   </url>
   <url>
-    <loc>https://mohallashop.in/shop/apna-sabzi-bhandar</loc>
-    <lastmod>2026-10-03</lastmod>
+    <loc>https://mohallashop.in/category/grocery-staples</loc>
+    <lastmod>2026-10-16</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.80</priority>
-    <image:image>
-      <image:loc>https://mohallashop.in/images/1542838132-92c53300491e.jpg</image:loc>
-      <image:title>Apna Sabzi Bhandar Fresh &amp; Vegetables - Civil Lines</image:title>
-      <image:caption>Order online from Apna Sabzi Bhandar Fresh &amp; Vegetables with 15-30 minute doorstep delivery</image:caption>
-    </image:image>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://mohallashop.in/shop/krishna-dairy-milk</loc>
-    <lastmod>2026-10-03</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.80</priority>
-    <image:image>
-      <image:loc>https://mohallashop.in/images/1634141510639-d691d86f47be.jpg</image:loc>
-      <image:title>Krishna Dairy &amp; Sweets - Civil Lines</image:title>
-      <image:caption>Order online from Krishna Dairy &amp; Sweets with 15-30 minute doorstep delivery</image:caption>
-    </image:image>
+    <loc>https://mohallashop.in/category/tea-coffee</loc>
+    <lastmod>2026-10-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://mohallashop.in/shop/bake-fresh-bakery</loc>
-    <lastmod>2026-10-03</lastmod>
+    <loc>https://mohallashop.in/category/bakery-biscuits</loc>
+    <lastmod>2026-10-16</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.80</priority>
-    <image:image>
-      <image:loc>https://mohallashop.in/images/1509440159596-0249088772ff.jpg</image:loc>
-      <image:title>Bake Fresh Bakery &amp; Confectionery - Civil Lines</image:title>
-      <image:caption>Order online from Bake Fresh Bakery &amp; Confectionery with 15-30 minute doorstep delivery</image:caption>
-    </image:image>
   </url>
   <url>
-    <loc>https://mohallashop.in/shop/agarwal-sweets-snacks</loc>
-    <lastmod>2026-10-03</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.80</priority>
-    <image:image>
-      <image:loc>https://mohallashop.in/images/1598170845058-32b9d6a5da37.jpg</image:loc>
-      <image:title>Agarwal Sweets &amp; Namkeen Hub - Civil Lines</image:title>
-      <image:caption>Order online from Agarwal Sweets &amp; Namkeen Hub with 15-30 minute doorstep delivery</image:caption>
-    </image:image>
+    <loc>https://mohallashop.in/category/sweet-tooth</loc>
+    <lastmod>2026-10-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://mohallashop.in/shop/kisan-atta-chakkhi</loc>
-    <lastmod>2026-10-03</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.80</priority>
-    <image:image>
-      <image:loc>https://mohallashop.in/images/1610725664285-7c57e6eeac3f.jpg</image:loc>
-      <image:title>Kisan Atta Chakkhi &amp; Foodgrains - Civil Lines</image:title>
-      <image:caption>Order online from Kisan Atta Chakkhi &amp; Foodgrains with 15-30 minute doorstep delivery</image:caption>
-    </image:image>
+    <loc>https://mohallashop.in/category/sauces-instant</loc>
+    <lastmod>2026-10-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://mohallashop.in/shop/cool-sip-beverages</loc>
-    <lastmod>2026-10-03</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.80</priority>
-    <image:image>
-      <image:loc>https://mohallashop.in/images/1550572017-edd951b55104.jpg</image:loc>
-      <image:title>Cool Sip Cold Drinks &amp; Juices - Civil Lines</image:title>
-      <image:caption>Order online from Cool Sip Cold Drinks &amp; Juices with 15-30 minute doorstep delivery</image:caption>
-    </image:image>
+    <loc>https://mohallashop.in/category/personal-care</loc>
+    <lastmod>2026-10-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://mohallashop.in/shop/bhanu-kirana-daily-needs</loc>
-    <lastmod>2026-10-03</lastmod>
+    <loc>https://mohallashop.in/category/pharma-wellness</loc>
+    <lastmod>2026-10-16</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.80</priority>
-    <image:image>
-      <image:loc>https://mohallashop.in/images/1604719312566-8912e9227c6a.jpg</image:loc>
-      <image:title>Bhanu Kirana &amp; Daily Needs - Morena</image:title>
-      <image:caption>Order online from Bhanu Kirana &amp; Daily Needs with 15-30 minute doorstep delivery</image:caption>
-    </image:image>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://mohallashop.in/shop/fresh-bazaar</loc>
-    <lastmod>2026-10-03</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.80</priority>
-    <image:image>
-      <image:loc>https://mohallashop.in/images/1542838132-92c53300491e.jpg</image:loc>
-      <image:title>Fresh Bazaar Supermart - Morena</image:title>
-      <image:caption>Order online from Fresh Bazaar Supermart with 15-30 minute doorstep delivery</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://mohallashop.in/shop/chambal-pure-milk</loc>
-    <lastmod>2026-10-03</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.80</priority>
-    <image:image>
-      <image:loc>https://mohallashop.in/images/1488477181946-6428a0291777.jpg</image:loc>
-      <image:title>Chambal Pure Milk &amp; Ghee Dairy - Morena</image:title>
-      <image:caption>Order online from Chambal Pure Milk &amp; Ghee Dairy with 15-30 minute doorstep delivery</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://mohallashop.in/shop/kisan-fresh-sabzi</loc>
-    <lastmod>2026-10-03</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.80</priority>
-    <image:image>
-      <image:loc>https://mohallashop.in/images/1582284540020-8acbe03f4924.jpg</image:loc>
-      <image:title>Kisan Fresh Sabzi Mandi - Morena</image:title>
-      <image:caption>Order online from Kisan Fresh Sabzi Mandi with 15-30 minute doorstep delivery</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://mohallashop.in/shop/sharma-ji-namkeen</loc>
-    <lastmod>2026-10-03</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.80</priority>
-    <image:image>
-      <image:loc>https://mohallashop.in/images/1550159930-40066082a4fc.jpg</image:loc>
-      <image:title>Sharma Ji Namkeen &amp; Bakery - Morena</image:title>
-      <image:caption>Order online from Sharma Ji Namkeen &amp; Bakery with 15-30 minute doorstep delivery</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://mohallashop.in/shop/gupta-general-store</loc>
-    <lastmod>2026-10-03</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.80</priority>
-    <image:image>
-      <image:loc>https://mohallashop.in/images/1654245201134-49f7e8115817.jpg</image:loc>
-      <image:title>Gupta General Store &amp; Spices - Civil Lines</image:title>
-      <image:caption>Order online from Gupta General Store &amp; Spices with 15-30 minute doorstep delivery</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://mohallashop.in/shop/patanjali-arogya</loc>
-    <lastmod>2026-10-03</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.80</priority>
-    <image:image>
-      <image:loc>https://mohallashop.in/images/1642055514517-7b52288890ec.jpg</image:loc>
-      <image:title>Patanjali Arogya Kendra - Morena</image:title>
-      <image:caption>Order online from Patanjali Arogya Kendra with 15-30 minute doorstep delivery</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://mohallashop.in/shop/morena-agro-dal-rice</loc>
-    <lastmod>2026-10-03</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.80</priority>
-    <image:image>
-      <image:loc>https://mohallashop.in/images/1586201375761-83865001e31c.jpg</image:loc>
-      <image:title>Morena Agro Dal &amp; Rice Depot - Station Road</image:title>
-      <image:caption>Order online from Morena Agro Dal &amp; Rice Depot with 15-30 minute doorstep delivery</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://mohallashop.in/shop/snack-point-chaat</loc>
-    <lastmod>2026-10-03</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.80</priority>
-    <image:image>
-      <image:loc>https://mohallashop.in/images/1568584711075-3d021a7c3ca3.jpg</image:loc>
-      <image:title>Snack Point &amp; Chaat Corner - Tranch Road</image:title>
-      <image:caption>Order online from Snack Point &amp; Chaat Corner with 15-30 minute doorstep delivery</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://mohallashop.in/shop/amul-ice-cream-parlour</loc>
-    <lastmod>2026-10-03</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.80</priority>
-    <image:image>
-      <image:loc>https://mohallashop.in/images/1634141510639-d691d86f47be.jpg</image:loc>
-      <image:title>Amul Ice Cream &amp; Dairy Parlour - Station Road</image:title>
-      <image:caption>Order online from Amul Ice Cream &amp; Dairy Parlour with 15-30 minute doorstep delivery</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://mohallashop.in/shop/shree-ganesh-kirana</loc>
-    <lastmod>2026-10-03</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.80</priority>
-    <image:image>
-      <image:loc>https://mohallashop.in/images/1618512496248-a07fe83aa8cb.jpg</image:loc>
-      <image:title>Shree Ganesh Kirana Bhandar - Tranch Road</image:title>
-      <image:caption>Order online from Shree Ganesh Kirana Bhandar with 15-30 minute doorstep delivery</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://mohallashop.in/shop/royal-bakers-studio</loc>
-    <lastmod>2026-10-03</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.80</priority>
-    <image:image>
-      <image:loc>https://mohallashop.in/images/1517686469429-8bdb88b9f907.jpg</image:loc>
-      <image:title>Royal Bakers &amp; Cake Studio - Station Road</image:title>
-      <image:caption>Order online from Royal Bakers &amp; Cake Studio with 15-30 minute doorstep delivery</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://mohallashop.in/shop/juice-junction-shakes</loc>
-    <lastmod>2026-10-03</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.80</priority>
-    <image:image>
-      <image:loc>https://mohallashop.in/images/1551754655-cd27e38d2076.jpg</image:loc>
-      <image:title>Juice Junction &amp; Shakes - Tranch Road</image:title>
-      <image:caption>Order online from Juice Junction &amp; Shakes with 15-30 minute doorstep delivery</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://mohallashop.in/shop/balaji-mobile-electronics</loc>
-    <lastmod>2026-10-03</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.80</priority>
-    <image:image>
-      <image:loc>https://mohallashop.in/images/1606824722920-4c652a70f348.jpg</image:loc>
-      <image:title>Balaji Mobile &amp; Electronics Care - Morena</image:title>
-      <image:caption>Order online from Balaji Mobile &amp; Electronics Care with 15-30 minute doorstep delivery</image:caption>
-    </image:image>
+    <loc>https://mohallashop.in/category/cleaning-essentials</loc>
+    <lastmod>2026-10-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
   </url>
 </urlset>

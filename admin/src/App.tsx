@@ -22,6 +22,7 @@ import { AdminUsersPage } from "./pages/AdminUsersPage";
 import { RolesPage } from "./pages/RolesPage";
 import { AuditLogsPage } from "./pages/AuditLogsPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { SeoManagementPage } from "./pages/SeoManagementPage";
 import { PermissionGate, PermissionDeniedScreen } from "./components/PermissionGate";
 
 interface AdminModuleErrorBoundaryProps {
@@ -176,6 +177,7 @@ export const App: React.FC = () => {
     "/roles": "Roles & Permission Matrix",
     "/audit": "System Audit Logs",
     "/settings": "Platform Configuration",
+    "/seo": "Google Search Console & SEO",
   };
 
   const renderCurrentPage = () => {
@@ -338,6 +340,7 @@ export const App: React.FC = () => {
           <PermissionGate permission="roles.view" fallback={<PermissionDeniedScreen requiredPermission="roles.view" />}>
             <RolesPage
               initialTab={queryParams.get("tab") || undefined}
+              initialAction={queryParams.get("action") || undefined}
             />
           </PermissionGate>
         );
@@ -356,6 +359,12 @@ export const App: React.FC = () => {
             <SettingsPage
               initialTab={queryParams.get("tab") || queryParams.get("section") || undefined}
             />
+          </PermissionGate>
+        );
+      case "/seo":
+        return (
+          <PermissionGate permission="settings.view" fallback={<PermissionDeniedScreen requiredPermission="settings.view" />}>
+            <SeoManagementPage />
           </PermissionGate>
         );
       default:

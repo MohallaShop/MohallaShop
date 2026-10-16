@@ -166,7 +166,7 @@ export const SHOPS: Shop[] = [
     time: "15–25 min",
     min: "₹99",
     rating: "4.9",
-    img: "/images/1604719312566-8912e9227c6a.jpg",
+    img: "/images/1698466632366-09fa1d925de6.jpg",
     area: "Morena",
     isOpen: true,
     instantDelivery: true,
@@ -1328,16 +1328,16 @@ export const SHOP_PRODUCTS: ProductItem[] = [
   { name: "Power Bank 20000", qty: "1 pc", price: 1999, emoji: "🔋", off: "18% OFF", shop: "Gadget Hub", img: "/images/1609091839311-d5365f9ff1c5.jpg" },
 
   // --- Bhanu Kirana & Daily Needs (Demo Products) ---
-  { name: "Aashirvaad Shudh Chakki Atta 5kg", qty: "5 kg", price: 245, emoji: "🌾", off: "11% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1604719312566-8912e9227c6a.jpg" },
-  { name: "Amul Taaza Homogenised Toned Milk 1L", qty: "1 L", price: 72, emoji: "🥛", off: "4% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1542838132-92c53300491e.jpg" },
-  { name: "Fortune Sunlite Refined Sunflower Oil 1L", qty: "1 L", price: 145, emoji: "🫙", off: "12% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1604719312566-8912e9227c6a.jpg" },
-  { name: "Tata Salt Vacuum Evaporated 1kg", qty: "1 kg", price: 28, emoji: "🧂", off: "7% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1604719312566-8912e9227c6a.jpg" },
-  { name: "Maggi 2-Minute Masala Noodles 4-Pack", qty: "280 g", price: 56, emoji: "🍜", off: "7% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1542838132-92c53300491e.jpg" },
-  { name: "Parle-G Gold Biscuits 1kg", qty: "1 kg", price: 115, emoji: "🍪", off: "12% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1542838132-92c53300491e.jpg" },
-  { name: "Surf Excel Easy Wash Detergent Powder 1kg", qty: "1 kg", price: 135, emoji: "🧺", off: "10% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1604719312566-8912e9227c6a.jpg" },
-  { name: "Dettol Original Bathing Soap Bar (3x125g)", qty: "375 g", price: 148, emoji: "🧼", off: "10% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1542838132-92c53300491e.jpg" },
-  { name: "Taj Mahal Tea 500g", qty: "500 g", price: 310, emoji: "☕", off: "11% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1604719312566-8912e9227c6a.jpg" },
-  { name: "MDH Garam Masala 100g", qty: "100 g", price: 92, emoji: "🌶️", off: "10% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1604719312566-8912e9227c6a.jpg" },
+  { name: "Aashirvaad Shudh Chakki Atta 5kg", qty: "5 kg", price: 245, emoji: "🌾", off: "11% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1610725664285-7c57e6eeac3f.jpg" },
+  { name: "Amul Taaza Homogenised Toned Milk 1L", qty: "1 L", price: 72, emoji: "🥛", off: "4% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1634141510639-d691d86f47be.jpg" },
+  { name: "Fortune Sunlite Refined Sunflower Oil 1L", qty: "1 L", price: 145, emoji: "🫙", off: "12% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1558618666-fcd25c85cd64.jpg" },
+  { name: "Tata Salt Vacuum Evaporated 1kg", qty: "1 kg", price: 28, emoji: "🧂", off: "7% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1518110925495-5fe2fda0442c.jpg" },
+  { name: "Maggi 2-Minute Masala Noodles 4-Pack", qty: "280 g", price: 56, emoji: "🍜", off: "7% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/maggi.jpg" },
+  { name: "Parle-G Gold Biscuits 1kg", qty: "1 kg", price: 115, emoji: "🍪", off: "12% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1558961363-fa8fdf82db35.jpg" },
+  { name: "Surf Excel Easy Wash Detergent Powder 1kg", qty: "1 kg", price: 135, emoji: "🧺", off: "10% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/categories/household.jpg" },
+  { name: "Dettol Original Bathing Soap Bar (3x125g)", qty: "375 g", price: 148, emoji: "🧼", off: "10% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1584464491033-06628f3a6b7b.jpg" },
+  { name: "Taj Mahal Tea 500g", qty: "500 g", price: 310, emoji: "☕", off: "11% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1544787219-7f47ccb76574.jpg" },
+  { name: "MDH Garam Masala 100g", qty: "100 g", price: 92, emoji: "🌶️", off: "10% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/categories/oil-masala.jpg" },
 ];
 
 export const ALL_SEARCH_PRODUCTS: ProductItem[] = [
