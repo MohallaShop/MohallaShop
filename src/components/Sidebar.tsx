@@ -101,8 +101,8 @@ function SidebarComponent({
       <aside
         style={{
           width: expanded ? (isMobile ? 260 : SIDEBAR_EXPANDED) : isMobile ? 0 : SIDEBAR_COLLAPSED,
-          top: topOffset + 2,
-          height: `calc(100vh - ${topOffset + 2}px)`,
+          top: isMobile ? topOffset : 0,
+          height: isMobile ? `calc(100vh - ${topOffset}px)` : "100vh",
           transform: isMobile
             ? expanded
               ? "translate3d(0, 0, 0)"
@@ -113,28 +113,79 @@ function SidebarComponent({
           pointerEvents: isMobile && !expanded ? "none" : "auto",
         }}
         className={`fixed left-0 flex flex-col ${
-          isMobile ? "z-50 shadow-2xl" : "z-35 shadow-xs"
+          isMobile ? "z-50 shadow-2xl" : "z-45 shadow-xs"
         } overflow-hidden bg-gradient-to-b from-[#EDE5FF] via-[#F4EEFF] to-[#FAF8FF] border-r border-[#E2D8F9] select-none`}
       >
-        {/* Top Header / Close Action when Expanded (No duplicate hamburger icon) */}
-        {expanded && (
-          <div className="h-[46px] flex items-center justify-between border-b border-[#E2D8F9]/80 bg-gradient-to-r from-[#EDE5FF] to-[#F2EAFF] flex-shrink-0 px-3">
-            <span className="font-display font-extrabold text-[#1F1635] text-[14px] tracking-tight">
-              Menu
-            </span>
+        {/* Top Header / Hamburger Menu Toggle: Sits directly atop the Left Menu Bar */}
+        {!isMobile ? (
+          /* Desktop Header: 60px height matching top header row */
+          <div className="h-[60px] flex items-center justify-between border-b border-[#E2D8F9]/80 bg-white/40 flex-shrink-0 px-2.5">
+            {!expanded ? (
+              <button
+                type="button"
+                onClick={onToggle}
+                className="w-8 h-8 mx-auto rounded-lg flex items-center justify-center text-[#6C2BD9] hover:text-[#5B21F5] hover:bg-white/90 active:scale-95 transition-all cursor-pointer"
+                title="Expand menu"
+                aria-label="Expand menu"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className="w-5 h-5">
+                  <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            ) : (
+              <>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={onToggle}
+                    className="w-8 h-8 rounded-lg flex items-center justify-center text-[#6C2BD9] hover:bg-white/90 active:scale-95 transition-all cursor-pointer"
+                    title="Collapse menu"
+                    aria-label="Collapse menu"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className="w-5 h-5">
+                      <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </button>
+                  <span className="font-display font-extrabold text-[#1F1635] text-[14px] tracking-tight">
+                    Menu
+                  </span>
+                </div>
 
-            <button
-              type="button"
-              onClick={onToggle}
-              className="p-1 text-[#7C6FA0] hover:text-[#6C2BD9] rounded-lg hover:bg-white/80 transition-colors cursor-pointer"
-              aria-label="Collapse menu"
-              title="Collapse"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className="w-4 h-4">
-                <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
+                <button
+                  type="button"
+                  onClick={onToggle}
+                  className="p-1 text-[#7C6FA0] hover:text-[#6C2BD9] rounded-lg hover:bg-white/80 transition-colors cursor-pointer"
+                  aria-label="Collapse menu"
+                  title="Collapse"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className="w-4 h-4">
+                    <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              </>
+            )}
           </div>
+        ) : (
+          /* Mobile Drawer Header */
+          expanded && (
+            <div className="h-[48px] flex items-center justify-between border-b border-[#E2D8F9]/80 bg-white/40 flex-shrink-0 px-3">
+              <span className="font-display font-extrabold text-[#1F1635] text-[14px] tracking-tight">
+                Menu
+              </span>
+
+              <button
+                type="button"
+                onClick={onToggle}
+                className="p-1 text-[#7C6FA0] hover:text-[#6C2BD9] rounded-lg hover:bg-white/80 transition-colors cursor-pointer"
+                aria-label="Close menu"
+                title="Close"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className="w-4 h-4">
+                  <path d="M6 18L18 6M6 6l12 12" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            </div>
+          )
         )}
 
         {/* Navigation Items (Perfect Fit: Compact Spacing, Zero Bloat) */}
