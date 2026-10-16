@@ -26,7 +26,7 @@ import HomeShowcases from "./components/HomeShowcases";
 import HomeHeroCarousel from "./components/HomeHeroCarousel";
 import CategoryProductsCarousel from "@/components/CategoryProductsCarousel";
 import ShopPage from "./components/ShopPage";
-import { applySEO, getShopPageSEO, getBreadcrumbJsonLd, MAIN_BASE_URL, SELLER_BASE_URL, PARTNER_BASE_URL } from "@/lib/seo";
+import { applySEO, getShopPageSEO, getCategoryPageSEO, getBreadcrumbJsonLd, MAIN_BASE_URL, SELLER_BASE_URL, PARTNER_BASE_URL } from "@/lib/seo";
 
 const CATEGORY_CHIP_META: Record<string, { label: string; emoji: string }> = {
   all: { label: "All", emoji: "✨" },
@@ -4034,18 +4034,25 @@ export default function App() {
           ]),
         });
         break;
-      case "products":
-        applySEO({
-          title: "Daily Grocery Products, Deals & Discounts | MohallaShop",
-          description: "Explore discounted grocery items, daily kitchen essentials, and fresh produce with fast 15-30 min delivery on MohallaShop.",
-          canonical: `${MAIN_BASE_URL}/products`,
-          robots: "index, follow",
-          jsonLd: getBreadcrumbJsonLd([
-            { name: "Home", url: `${MAIN_BASE_URL}/` },
-            { name: "Products & Deals", url: `${MAIN_BASE_URL}/products` },
-          ]),
-        });
+      case "products": {
+        const cat = productListingParams?.category;
+        if (cat && cat.toLowerCase() !== "all") {
+          const slug = cat.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+          applySEO(getCategoryPageSEO(slug, cat));
+        } else {
+          applySEO({
+            title: "Daily Grocery Products, Deals & Discounts | MohallaShop",
+            description: "Explore discounted grocery items, daily kitchen essentials, and fresh produce with fast 15-30 min delivery on MohallaShop.",
+            canonical: `${MAIN_BASE_URL}/products`,
+            robots: "index, follow",
+            jsonLd: getBreadcrumbJsonLd([
+              { name: "Home", url: `${MAIN_BASE_URL}/` },
+              { name: "Products & Deals", url: `${MAIN_BASE_URL}/products` },
+            ]),
+          });
+        }
         break;
+      }
       case "search":
         if (searchQuery && searchQuery.trim()) {
           applySEO({
@@ -4117,15 +4124,8 @@ export default function App() {
           robots: "noindex, nofollow",
         });
         break;
-      case "rider":
-        applySEO({
-          title: "MohallaShop Delivery Partner - Rider Fleet App",
-          description: "Join MohallaShop Delivery Fleet. Deliver local orders from neighborhood shops and kiranas in 15-30 minutes with flexible earnings.",
-          canonical: `${PARTNER_BASE_URL}/`,
-          robots: "index, follow",
-        });
-        break;
       case "admin":
+
         applySEO({
           title: "Administration Portal - MohallaShop",
           description: "Internal operations and system management.",
@@ -4278,6 +4278,29 @@ export default function App() {
         setView("combo-offers");
       } else if (path === "/categories") {
         setView("categories");
+      } else if (path.startsWith("/category/") || path.startsWith("/categories/")) {
+        const catSlug = path.replace(/^\/categor(y|ies)\//i, "");
+        const categoryMap: Record<string, string> = {
+          "fruits-veg": "Fruits & Vegetables",
+          "dairy-breakfast": "Dairy & Milk",
+          "cold-drinks-juices": "Snacks & Drinks",
+          "snacks-munchies": "Snacks & Drinks",
+          "grocery-staples": "Grocery & Staples",
+          "tea-coffee": "Grocery & Staples",
+          "bakery-biscuits": "Bakery & Breads",
+          "sweet-tooth": "Snacks & Drinks",
+          "sauces-instant": "Grocery & Staples",
+          "personal-care": "Personal Care",
+          "pharma-wellness": "Medicines & Pharmacy",
+          "cleaning-essentials": "Household Essentials",
+        };
+        const catName = categoryMap[catSlug] || catSlug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+        setProductListingParams({
+          title: `${catName} Delivery in 15-30 Mins`,
+          subtitle: `Fresh essentials delivered from trusted local shops in Morena`,
+          category: catName,
+        });
+        setView("products");
       } else if (path === "/products" || path === "/deals") {
         setView("products");
       } else if (path === "/login") {

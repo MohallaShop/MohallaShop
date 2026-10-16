@@ -93,8 +93,10 @@ export async function sendRiderOtp(phone: string): Promise<{ success: boolean; m
     });
     return await res.json();
   } catch (err: any) {
-    return { success: false, error: err.message || "Network error. Please try again." };
+    const msg = err.message || "Network error. Please try again.";
+    return { success: false, message: msg, error: msg };
   }
+
 }
 
 export async function verifyRiderOtp(

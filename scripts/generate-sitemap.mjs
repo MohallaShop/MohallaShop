@@ -94,6 +94,25 @@ const STATIC_ROUTES = [
 ];
 
 /**
+ * 1B. PUBLIC HIGH-VALUE CATEGORY LANDING ROUTES
+ * Canonical category routes providing targeted quick-commerce landing pages in Morena.
+ */
+export const PUBLIC_CATEGORY_ROUTES = [
+  { slug: "fruits-veg", name: "Fruits & Vegetables", priority: "0.85", changefreq: "daily" },
+  { slug: "dairy-breakfast", name: "Dairy & Breakfast", priority: "0.85", changefreq: "daily" },
+  { slug: "cold-drinks-juices", name: "Cold Drinks & Juices", priority: "0.80", changefreq: "weekly" },
+  { slug: "snacks-munchies", name: "Snacks & Munchies", priority: "0.80", changefreq: "weekly" },
+  { slug: "grocery-staples", name: "Grocery & Staples", priority: "0.85", changefreq: "daily" },
+  { slug: "tea-coffee", name: "Tea, Coffee & Health Drinks", priority: "0.75", changefreq: "weekly" },
+  { slug: "bakery-biscuits", name: "Bakery & Biscuits", priority: "0.80", changefreq: "daily" },
+  { slug: "sweet-tooth", name: "Sweet Tooth & Chocolates", priority: "0.75", changefreq: "weekly" },
+  { slug: "sauces-instant", name: "Instant Food & Noodles", priority: "0.75", changefreq: "weekly" },
+  { slug: "personal-care", name: "Personal Care & Hygiene", priority: "0.75", changefreq: "weekly" },
+  { slug: "pharma-wellness", name: "Pharmacy & Daily Wellness", priority: "0.85", changefreq: "daily" },
+  { slug: "cleaning-essentials", name: "Household & Cleaning", priority: "0.75", changefreq: "weekly" },
+];
+
+/**
  * Dummy/testing shop slugs that must NEVER be added to the production sitemap.
  */
 const DUMMY_SHOP_SLUGS = new Set([
@@ -176,7 +195,7 @@ async function getEligibleRealShops() {
   return realShops;
 }
 
-async function generateSitemapXml() {
+export async function generateSitemapXml() {
   const urlEntries = [];
 
   // 1. Static Marketplace Core Routes
@@ -191,7 +210,19 @@ async function generateSitemapXml() {
   </url>`);
   }
 
-  // 2. Future Real Shop Pages (Zero dummy shops included)
+  // 2. High-Value Public Category Landing Routes
+  const categoriesFileLastmod = getFileLastmod("src/components/CategoriesPage.tsx");
+  for (const cat of PUBLIC_CATEGORY_ROUTES) {
+    const loc = `${BASE_URL}/category/${cat.slug}`;
+    urlEntries.push(`  <url>
+    <loc>${xmlEscape(loc)}</loc>
+    <lastmod>${categoriesFileLastmod}</lastmod>
+    <changefreq>${cat.changefreq}</changefreq>
+    <priority>${cat.priority}</priority>
+  </url>`);
+  }
+
+  // 3. Future Real Shop Pages (Zero dummy shops included)
   const realShops = await getEligibleRealShops();
   for (const shop of realShops) {
     const loc = `${BASE_URL}/shop/${shop.slug}`;
@@ -217,18 +248,22 @@ async function generateSitemapXml() {
 ${urlEntries.join("\n")}
 </urlset>
 `,
-    count: STATIC_ROUTES.length + realShops.length,
+    count: STATIC_ROUTES.length + PUBLIC_CATEGORY_ROUTES.length + realShops.length,
+    coreRoutesCount: STATIC_ROUTES.length,
+    categoriesCount: PUBLIC_CATEGORY_ROUTES.length,
     realShopsCount: realShops.length,
   };
 }
 
-function generateRobotsTxt() {
+export function generateRobotsTxt() {
   return `# robots.txt for MohallaShop
 # Google Search Console & Webmaster Indexing Rules
 User-agent: *
 Allow: /
 Allow: /all-shops
 Allow: /categories
+Allow: /category/
+Allow: /categories/
 Allow: /products
 Allow: /combo-offers
 Allow: /search$
@@ -319,29 +354,45 @@ ${entries.join("\n")}
 `;
 }
 
-// Ensure public directory exists
-if (!fs.existsSync(publicDir)) {
-  fs.mkdirSync(publicDir, { recursive: true });
+export async function generateAllSitemapsAndRobots() {
+  // Ensure public directory exists
+  if (!fs.existsSync(publicDir)) {
+    fs.mkdirSync(publicDir, { recursive: true });
+  }
+
+  // Generate files
+  const sitemapData = await generateSitemapXml();
+  const sellerSitemapContent = generateSellerSitemapXml();
+  const partnerSitemapContent = generatePartnerSitemapXml();
+  const robotsContent = generateRobotsTxt();
+
+  const sitemapPath = path.resolve(publicDir, "sitemap.xml");
+  const sellerSitemapPath = path.resolve(publicDir, "sitemap-seller.xml");
+  const partnerSitemapPath = path.resolve(publicDir, "sitemap-partner.xml");
+  const robotsPath = path.resolve(publicDir, "robots.txt");
+
+  fs.writeFileSync(sitemapPath, sitemapData.xml, "utf-8");
+  fs.writeFileSync(sellerSitemapPath, sellerSitemapContent, "utf-8");
+  fs.writeFileSync(partnerSitemapPath, partnerSitemapContent, "utf-8");
+  fs.writeFileSync(robotsPath, robotsContent, "utf-8");
+
+  return {
+    sitemapPath,
+    sellerSitemapPath,
+    partnerSitemapPath,
+    robotsPath,
+    sitemapData,
+  };
 }
 
-// Generate files
-const sitemapData = await generateSitemapXml();
-const sellerSitemapContent = generateSellerSitemapXml();
-const partnerSitemapContent = generatePartnerSitemapXml();
-const robotsContent = generateRobotsTxt();
+// Auto-run if executed as CLI entry script
+const isMainScript = !process.argv[1] || process.argv[1].endsWith("generate-sitemap.mjs");
+if (isMainScript) {
+  const result = await generateAllSitemapsAndRobots();
+  console.log(`\x1b[32m✔ Successfully generated sitemap.xml at:\x1b[0m ${result.sitemapPath}`);
+  console.log(`  Total URLs in sitemap: ${result.sitemapData.count} (${result.sitemapData.coreRoutesCount} core static + ${result.sitemapData.categoriesCount} categories + ${result.sitemapData.realShopsCount} verified real shops; 0 dummy shops)`);
+  console.log(`\x1b[32m✔ Successfully generated sitemap-seller.xml at:\x1b[0m ${result.sellerSitemapPath} (Auth/dashboard pages excluded)`);
+  console.log(`\x1b[32m✔ Successfully generated sitemap-partner.xml at:\x1b[0m ${result.partnerSitemapPath} (Auth/status pages excluded)`);
+  console.log(`\x1b[32m✔ Successfully generated robots.txt at:\x1b[0m ${result.robotsPath}`);
+}
 
-const sitemapPath = path.resolve(publicDir, "sitemap.xml");
-const sellerSitemapPath = path.resolve(publicDir, "sitemap-seller.xml");
-const partnerSitemapPath = path.resolve(publicDir, "sitemap-partner.xml");
-const robotsPath = path.resolve(publicDir, "robots.txt");
-
-fs.writeFileSync(sitemapPath, sitemapData.xml, "utf-8");
-fs.writeFileSync(sellerSitemapPath, sellerSitemapContent, "utf-8");
-fs.writeFileSync(partnerSitemapPath, partnerSitemapContent, "utf-8");
-fs.writeFileSync(robotsPath, robotsContent, "utf-8");
-
-console.log(`\x1b[32m✔ Successfully generated sitemap.xml at:\x1b[0m ${sitemapPath}`);
-console.log(`  Total URLs in sitemap: ${sitemapData.count} (${STATIC_ROUTES.length} core static + ${sitemapData.realShopsCount} verified real shops; 0 dummy shops)`);
-console.log(`\x1b[32m✔ Successfully generated sitemap-seller.xml at:\x1b[0m ${sellerSitemapPath} (Auth/dashboard pages excluded)`);
-console.log(`\x1b[32m✔ Successfully generated sitemap-partner.xml at:\x1b[0m ${partnerSitemapPath} (Auth/status pages excluded)`);
-console.log(`\x1b[32m✔ Successfully generated robots.txt at:\x1b[0m ${robotsPath}`);

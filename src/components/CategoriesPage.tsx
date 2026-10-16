@@ -260,10 +260,14 @@ export default function CategoriesPage({
         <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-2.5 min-[380px]:gap-3 sm:gap-4 px-1 sm:px-2">
           {filteredCategories.map((cat) => {
             return (
-              <div
+              <a
                 key={cat.id}
-                onClick={() => onSelectCategory(cat.cleanQuery)}
-                className="flex flex-col items-center group cursor-pointer active:scale-95 transition-transform"
+                href={`/category/${cat.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onSelectCategory(cat.cleanQuery);
+                }}
+                className="flex flex-col items-center group cursor-pointer active:scale-95 transition-transform no-underline"
                 title={cat.name.replace(/\n/g, " ")}
               >
                 {/* Compact Rounded Thumbnail Card matching Reference 1 */}
@@ -288,7 +292,7 @@ export default function CategoriesPage({
                     ))}
                   </span>
                 </div>
-              </div>
+              </a>
             );
           })}
         </div>

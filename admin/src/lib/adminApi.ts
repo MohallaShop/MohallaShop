@@ -22,6 +22,7 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
   
   if (token) {
     headers.set("Authorization", `Bearer ${token}`);
+    headers.set("x-admin-token", token);
   }
 
   let response: Response;
@@ -425,6 +426,38 @@ export const adminApi = {
       body: JSON.stringify({ key, value }),
     }),
 
+  // Google Search Console & Technical SEO
+  getSeoStatus: () => request<any>("/api/admin/seo/status"),
+  testGscConnection: () =>
+    request<any>("/api/admin/seo/test-connection", { method: "POST" }),
+  verifyGscProperty: (siteUrl?: string) =>
+    request<any>("/api/admin/seo/verify-property", {
+      method: "POST",
+      body: JSON.stringify({ siteUrl }),
+    }),
+  getGscSitemaps: (siteUrl?: string) => {
+    const q = siteUrl ? `?siteUrl=${encodeURIComponent(siteUrl)}` : "";
+    return request<any>(`/api/admin/seo/sitemaps${q}`);
+  },
+  submitGscSitemap: (feedpath: string, siteUrl?: string) =>
+    request<any>("/api/admin/seo/sitemaps/submit", {
+      method: "POST",
+      body: JSON.stringify({ feedpath, siteUrl }),
+    }),
+  querySearchAnalytics: (params: { siteUrl?: string; startDate?: string; endDate?: string; dimensions?: string[]; rowLimit?: number }) =>
+    request<any>("/api/admin/seo/search-analytics", {
+      method: "POST",
+      body: JSON.stringify(params),
+    }),
+  inspectUrl: (inspectionUrl: string, siteUrl?: string) =>
+    request<any>("/api/admin/seo/inspect-url", {
+      method: "POST",
+      body: JSON.stringify({ inspectionUrl, siteUrl }),
+    }),
+  rebuildSitemap: () =>
+    request<any>("/api/admin/seo/rebuild-sitemap", { method: "POST" }),
+
   // Global Search
   globalSearch: (q: string) => request<any>(`/api/admin/search?q=${encodeURIComponent(q)}`),
 };
+

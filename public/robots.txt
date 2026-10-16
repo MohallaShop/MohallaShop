@@ -4,6 +4,8 @@ User-agent: *
 Allow: /
 Allow: /all-shops
 Allow: /categories
+Allow: /category/
+Allow: /categories/
 Allow: /products
 Allow: /combo-offers
 Allow: /search$

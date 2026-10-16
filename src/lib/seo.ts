@@ -101,6 +101,47 @@ export function getBreadcrumbJsonLd(items: { name: string; url: string }[]): Rec
 }
 
 /**
+ * Clean Schema.org & SEO generator for canonical category pages (/category/:slug).
+ */
+export function getCategoryPageSEO(slug: string, rawName?: string): PageSEOConfig {
+  const cleanSlug = (slug || "").toLowerCase().trim();
+  const name = rawName || cleanSlug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  const canonicalUrl = `${MAIN_BASE_URL}/category/${cleanSlug}`;
+  const title = `${name} Delivery in 15-30 Mins | MohallaShop Morena`;
+  const description = `Order fresh ${name.toLowerCase()} online from top neighborhood kirana and local stores in Morena. Fast 15-30 min doorstep delivery on MohallaShop.`;
+
+  return {
+    title,
+    description,
+    canonical: canonicalUrl,
+    robots: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+    ogTitle: title,
+    ogDescription: description,
+    ogUrl: canonicalUrl,
+    ogImage: `${MAIN_BASE_URL}/mohallashop.png`,
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@graph": [
+        getBreadcrumbJsonLd([
+          { name: "Home", url: `${MAIN_BASE_URL}/` },
+          { name: "Categories", url: `${MAIN_BASE_URL}/categories` },
+          { name, url: canonicalUrl },
+        ]),
+        {
+          "@type": "CollectionPage",
+          "@id": `${canonicalUrl}#collection`,
+          url: canonicalUrl,
+          name: title,
+          description,
+          inLanguage: "en-IN",
+        },
+      ],
+    },
+  };
+}
+
+
+/**
  * Get accurate SEO configuration for shop profile routes (/shop/:slugOrId).
  */
 export function getShopPageSEO(shop: Shop | null, slugOrId: string): PageSEOConfig {

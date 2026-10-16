@@ -1,7 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
-import { isGenuinePublicShop, getShopPageSEO, DUMMY_SHOP_SLUGS, MAIN_BASE_URL } from "../src/lib/seo.ts";
+import { isGenuinePublicShop, getShopPageSEO, getCategoryPageSEO, DUMMY_SHOP_SLUGS, MAIN_BASE_URL } from "../src/lib/seo.ts";
+import { testGSCConnection, getGSCCredentials } from "../server/google-search-console.mjs";
+import { PUBLIC_CATEGORY_ROUTES } from "./generate-sitemap.mjs";
 
 const rootDir = process.cwd();
 
@@ -320,6 +322,135 @@ assert(
   footerContent.includes('href="https://partner.mohallashop.in/"'),
   "Footer contains crawlable cross-domain link to partner portal"
 );
+
+// --------------------------------------------------------------------------
+// TEST 12: GOOGLE SEARCH CONSOLE API MODULE & SAFE ERROR HANDLING
+// --------------------------------------------------------------------------
+const gscTestResult = await testGSCConnection();
+assert(
+  gscTestResult.configured === false || gscTestResult.configured === true,
+  "GSC testConnection returns valid configured boolean flag"
+);
+if (!gscTestResult.configured) {
+  assert(
+    gscTestResult.code === "CREDENTIALS_MISSING",
+    "GSC testConnection gracefully reports CREDENTIALS_MISSING when unconfigured without throwing"
+  );
+  assert(
+    Array.isArray(gscTestResult.setupInstructions) && gscTestResult.setupInstructions.length > 0,
+    "GSC module returns explicit setup instructions for user"
+  );
+  assert(
+    gscTestResult.configuredServiceAccount === "mohallashop-seo@mohallashop.iam.gserviceaccount.com",
+    "GSC module matches expected service account mohallashop-seo@mohallashop.iam.gserviceaccount.com"
+  );
+}
+
+// --------------------------------------------------------------------------
+// TEST 13: PUBLIC CATEGORIES IN SITEMAP.XML & ROBOTS.TXT
+// --------------------------------------------------------------------------
+for (const cat of PUBLIC_CATEGORY_ROUTES) {
+  assert(
+    sitemapContent.includes(`<loc>https://mohallashop.in/category/${cat.slug}</loc>`),
+    `sitemap.xml includes public category route: /category/${cat.slug}`
+  );
+}
+
+assert(robotsContent.includes("Allow: /category/"), "robots.txt explicitly allows /category/");
+assert(robotsContent.includes("Allow: /categories/"), "robots.txt explicitly allows /categories/");
+
+// --------------------------------------------------------------------------
+// TEST 14: CATEGORY PAGE METADATA GENERATION & SCHEMA.ORG
+// --------------------------------------------------------------------------
+const catSEO = getCategoryPageSEO("fruits-veg", "Fruits & Vegetables");
+assert(
+  catSEO.canonical === "https://mohallashop.in/category/fruits-veg",
+  "getCategoryPageSEO produces exact self-referencing canonical"
+);
+assert(
+  catSEO.robots.includes("index, follow"),
+  "getCategoryPageSEO sets index, follow"
+);
+assert(
+  catSEO.jsonLd && catSEO.jsonLd["@graph"],
+  "getCategoryPageSEO generates valid Schema.org graph"
+);
+
+// --------------------------------------------------------------------------
+// TEST 15: SECRET EXPOSURE & GITIGNORE CREDENTIAL PROTECTION
+// --------------------------------------------------------------------------
+const gitignoreContent = fs.readFileSync(path.resolve(rootDir, ".gitignore"), "utf-8");
+assert(
+  gitignoreContent.includes("*service-account*.json"),
+  ".gitignore excludes *service-account*.json"
+);
+assert(
+  gitignoreContent.includes("*google-credentials*.json"),
+  ".gitignore excludes *google-credentials*.json"
+);
+assert(
+  gitignoreContent.includes("credentials.json"),
+  ".gitignore excludes credentials.json"
+);
+
+// --------------------------------------------------------------------------
+// TEST 16: SUPABASE EDGE FUNCTION GOOGLE SEARCH CONSOLE INTEGRATION
+// --------------------------------------------------------------------------
+const edgeFunctionPath = path.resolve(rootDir, "supabase/functions/api/index.ts");
+const edgeContent = fs.readFileSync(edgeFunctionPath, "utf-8");
+
+assert(
+  !edgeContent.includes('from "googleapis"') && !edgeContent.includes("npm:googleapis"),
+  "Supabase Edge Function does NOT import Node-only googleapis library"
+);
+assert(
+  edgeContent.includes("GOOGLE_SEARCH_CONSOLE_CLIENT_EMAIL") &&
+  edgeContent.includes("GOOGLE_SEARCH_CONSOLE_PRIVATE_KEY") &&
+  edgeContent.includes("GOOGLE_SEARCH_CONSOLE_SITE_URL"),
+  "Supabase Edge Function reads GSC credentials from environment secrets"
+);
+assert(
+  edgeContent.includes("/api/admin/seo/status"),
+  "Supabase Edge Function handles /api/admin/seo/status"
+);
+assert(
+  edgeContent.includes("/api/admin/seo/test-connection"),
+  "Supabase Edge Function handles /api/admin/seo/test-connection"
+);
+assert(
+  edgeContent.includes("/api/admin/seo/verify-property"),
+  "Supabase Edge Function handles /api/admin/seo/verify-property"
+);
+assert(
+  edgeContent.includes("/api/admin/seo/sitemaps"),
+  "Supabase Edge Function handles /api/admin/seo/sitemaps"
+);
+assert(
+  edgeContent.includes("/api/admin/seo/sitemaps/submit"),
+  "Supabase Edge Function handles /api/admin/seo/sitemaps/submit"
+);
+assert(
+  edgeContent.includes("/api/admin/seo/search-analytics"),
+  "Supabase Edge Function handles /api/admin/seo/search-analytics"
+);
+assert(
+  edgeContent.includes("/api/admin/seo/inspect-url"),
+  "Supabase Edge Function handles /api/admin/seo/inspect-url"
+);
+assert(
+  edgeContent.includes("/api/admin/seo/rebuild-sitemap"),
+  "Supabase Edge Function handles /api/admin/seo/rebuild-sitemap"
+);
+assert(
+  edgeContent.includes('currentAdminSession.role !== "SUPER_ADMIN"'),
+  "Supabase Edge Function strictly enforces SUPER_ADMIN role on SEO endpoints"
+);
+assert(
+  edgeContent.includes("https://oauth2.googleapis.com/token") &&
+  edgeContent.includes("https://searchconsole.googleapis.com/v1/urlInspection/index:inspect"),
+  "Supabase Edge Function implements native REST OAuth and URL Inspection API calls"
+);
+
 
 console.log("\n----------------------------------------------------");
 console.log(`TOTAL TESTS: ${passed + failed} | PASSED: ${passed} | FAILED: ${failed}`);

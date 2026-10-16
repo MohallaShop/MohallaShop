@@ -246,10 +246,18 @@ export const ADMIN_NAV_GROUPS: NavSectionGroup[] = [
         route: "/reports",
         permission: "reports.export",
       },
+      {
+        id: "seo_group",
+        name: "Search Console (SEO)",
+        icon: "🌐",
+        route: "/seo",
+        permission: "settings.view",
+      },
     ],
   },
   {
     group: "ADMINISTRATION & GOVERNANCE",
+
     items: [
       {
         id: "admins_group",

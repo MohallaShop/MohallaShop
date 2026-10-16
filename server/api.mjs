@@ -1,5 +1,7 @@
 import { createServer } from "node:http";
 import crypto from "node:crypto";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import bcrypt from "bcryptjs";
 import { generateOtp, sendOtpEmail, sendSellerApplicationSubmittedEmail } from "./email-service.mjs";
 import { supabase, supabaseAdmin } from "./supabase.mjs";
@@ -2785,11 +2787,20 @@ const server = createServer(async (request, response) => {
   }
 });
 
-server.listen(port, "0.0.0.0", () => {
-  console.log(`MohallaMart API running at http://localhost:${port} (Primary: Supabase PostgreSQL)`);
-});
+const isDirectRun = Boolean(
+  process.argv[1] && (
+    process.argv[1].endsWith("api.mjs") ||
+    path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+  )
+);
 
-process.on("SIGINT", () => {
-  sqliteDb.close();
-  server.close();
-});
+if (isDirectRun) {
+  server.listen(port, "0.0.0.0", () => {
+    console.log(`MohallaMart API running at http://localhost:${port} (Primary: Supabase PostgreSQL)`);
+  });
+
+  process.on("SIGINT", () => {
+    sqliteDb.close();
+    server.close();
+  });
+}

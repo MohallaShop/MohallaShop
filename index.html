@@ -47,7 +47,7 @@
         if (p === "/" || p === "") {
           if (robots) robots.setAttribute("content", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
           if (canonical) canonical.setAttribute("href", "https://mohallashop.in/");
-        } else if (p === "/all-shops" || p === "/categories" || p === "/combo-offers" || p === "/products") {
+        } else if (p === "/all-shops" || p === "/categories" || p === "/combo-offers" || p === "/products" || p.indexOf("/category/") === 0 || p.indexOf("/categories/") === 0) {
           if (robots) robots.setAttribute("content", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
           if (canonical) canonical.setAttribute("href", "https://mohallashop.in" + p);
         } else if (p === "/search") {

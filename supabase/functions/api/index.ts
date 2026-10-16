@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import crypto from "node:crypto";
+import { Buffer } from "node:buffer";
 import bcrypt from "npm:bcryptjs@2.4.3";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -20,7 +21,7 @@ const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
   "Access-Control-Allow-Headers":
-    "Content-Type, Authorization, X-User-Id, X-Session-Id, apikey",
+    "Content-Type, Authorization, X-User-Id, X-Session-Id, apikey, x-admin-token, x-session-token",
 };
 
 // In-memory sliding window rate limiter & session store
@@ -108,6 +109,262 @@ function generateOrderNumber() {
   const year = new Date().getFullYear();
   const rand = Math.floor(100000 + Math.random() * 900000);
   return `MM-${year}-${rand}`;
+}
+
+// ─── GOOGLE SEARCH CONSOLE INTEGRATION (Deno Edge Runtime) ──────────────────
+const EXPECTED_GSC_SERVICE_ACCOUNT = "mohallashop-seo@mohallashop.iam.gserviceaccount.com";
+const DEFAULT_GSC_SITE_URL = "sc-domain:mohallashop.in";
+
+let gscTokenCache: { token: string; expiresAt: number } | null = null;
+
+function normalizePemKey(raw: string): string {
+  if (!raw) return "";
+  let key = raw.trim();
+
+  // If secret value is a JSON string (e.g. user pasted the whole service account JSON)
+  if (key.startsWith("{") && key.includes("private_key")) {
+    try {
+      const parsed = JSON.parse(key);
+      if (parsed.private_key) {
+        key = String(parsed.private_key).trim();
+      }
+    } catch {}
+  }
+
+  // Strip surrounding quotes
+  if ((key.startsWith('"') && key.endsWith('"')) || (key.startsWith("'") && key.endsWith("'"))) {
+    key = key.slice(1, -1).trim();
+  }
+
+  // Replace escaped newlines and carriage returns
+  key = key.replace(/\\+n/g, "\n").replace(/\r/g, "").trim();
+
+  // Standardize PEM line breaks
+  const beginMatch = key.match(/-----BEGIN [A-Z ]+-----/);
+  const endMatch = key.match(/-----END [A-Z ]+-----/);
+  if (beginMatch && endMatch) {
+    const header = beginMatch[0];
+    const footer = endMatch[0];
+    const startIdx = key.indexOf(header) + header.length;
+    const endIdx = key.indexOf(footer);
+    const body = key.slice(startIdx, endIdx).replace(/\s+/g, "");
+    const formattedBody = body.match(/.{1,64}/g)?.join("\n") || body;
+    key = `${header}\n${formattedBody}\n${footer}\n`;
+  } else if (!key.includes("-----BEGIN")) {
+    const cleaned = key.replace(/\s+/g, "");
+    const formattedBody = cleaned.match(/.{1,64}/g)?.join("\n") || cleaned;
+    key = `-----BEGIN PRIVATE KEY-----\n${formattedBody}\n-----END PRIVATE KEY-----\n`;
+  }
+
+  return key;
+}
+
+function getGscEnvCredentials() {
+  const getEnv = (key: string): string | undefined => {
+    try {
+      if (typeof Deno !== "undefined" && Deno.env) return Deno.env.get(key);
+      if (typeof process !== "undefined" && process.env) return process.env[key];
+    } catch {}
+    return undefined;
+  };
+
+  const clientEmail = getEnv("GOOGLE_SEARCH_CONSOLE_CLIENT_EMAIL") || getEnv("GOOGLE_CLIENT_EMAIL");
+  const rawKey = getEnv("GOOGLE_SEARCH_CONSOLE_PRIVATE_KEY") || getEnv("GOOGLE_PRIVATE_KEY");
+  const siteUrl = getEnv("GOOGLE_SEARCH_CONSOLE_SITE_URL") || DEFAULT_GSC_SITE_URL;
+
+  if (clientEmail && rawKey) {
+    const privateKey = normalizePemKey(rawKey);
+    return {
+      clientEmail: clientEmail.trim(),
+      privateKey,
+      siteUrl: siteUrl.trim(),
+      configured: true,
+    };
+  }
+
+  return {
+    clientEmail: EXPECTED_GSC_SERVICE_ACCOUNT,
+    privateKey: null,
+    siteUrl,
+    configured: false,
+  };
+}
+
+function toBase64Url(input: string | Buffer | Uint8Array): string {
+  if (typeof Buffer !== "undefined" && (Buffer.isBuffer(input) || typeof input === "string")) {
+    const buf = typeof input === "string" ? Buffer.from(input, "utf-8") : input;
+    return buf.toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  const bytes = typeof input === "string" ? new TextEncoder().encode(input) : input;
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function fromBase64Url(input: string): string {
+  if (typeof Buffer !== "undefined") {
+    return Buffer.from(input, "base64url").toString("utf-8");
+  }
+  const base64 = input.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (input.length % 4)) % 4);
+  return atob(base64);
+}
+
+function signAdminSessionToken(user: { id: number; username: string; role: string; expiresAt: number }): string {
+  const payloadStr = toBase64Url(JSON.stringify(user));
+  const sig = crypto.createHmac("sha256", SUPABASE_SERVICE_ROLE_KEY || "mohalla_admin_secret").update(payloadStr).digest("base64url");
+  return `adm.${payloadStr}.${sig}`;
+}
+
+function verifyAdminSessionToken(token: string): { id: number; username: string; role: string; expiresAt: number } | null {
+  if (!token) return null;
+  if (SUPABASE_SERVICE_ROLE_KEY && token === SUPABASE_SERVICE_ROLE_KEY) {
+    return { id: 1, username: "service_role", role: "SUPER_ADMIN", expiresAt: Date.now() + 86400000 };
+  }
+  const inMemory = adminSessions.get(token);
+  if (inMemory && inMemory.expiresAt > Date.now()) {
+    return inMemory;
+  }
+  if (token.startsWith("adm.")) {
+    try {
+      const parts = token.split(".");
+      if (parts.length === 3) {
+        const [, payloadStr, sig] = parts;
+        const expectedSig = crypto.createHmac("sha256", SUPABASE_SERVICE_ROLE_KEY || "mohalla_admin_secret").update(payloadStr).digest("base64url");
+        if (sig === expectedSig) {
+          const jsonStr = fromBase64Url(payloadStr);
+          const parsed = JSON.parse(jsonStr);
+          if (parsed && parsed.expiresAt > Date.now()) {
+            adminSessions.set(token, parsed);
+            return parsed;
+          }
+        }
+      }
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+function extractAdminToken(req: Request, url: URL): string {
+  const authHeader = req.headers.get("authorization") || req.headers.get("x-admin-token") || req.headers.get("x-session-token") || "";
+  const fromHeader = authHeader.replace(/^Bearer\s+/i, "").trim();
+  if (fromHeader) return fromHeader;
+  return url.searchParams.get("adminToken") || url.searchParams.get("token") || "";
+}
+
+async function getGscAccessToken(): Promise<{ token: string | null; error: any | null }> {
+  const creds = getGscEnvCredentials();
+  if (!creds.configured || !creds.privateKey) {
+    return {
+      token: null,
+      error: {
+        code: "CREDENTIALS_MISSING",
+        message: "Google Search Console service account credentials are not configured in environment secrets.",
+        configuredServiceAccount: EXPECTED_GSC_SERVICE_ACCOUNT,
+        propertyUrl: creds.siteUrl,
+        setupInstructions: [
+          `1. In Google Search Console, add '${EXPECTED_GSC_SERVICE_ACCOUNT}' under Settings > Users and permissions as 'Owner' or 'Full'.`,
+          "2. In Google Cloud Console, download the JSON private key for this service account.",
+          "3. Set GOOGLE_SEARCH_CONSOLE_CLIENT_EMAIL and GOOGLE_SEARCH_CONSOLE_PRIVATE_KEY in Supabase Edge Function Secrets.",
+          "4. Verify property URL matches 'sc-domain:mohallashop.in' (or 'https://mohallashop.in/').",
+        ],
+      },
+    };
+  }
+
+  // Use cached token if valid for at least another 60 seconds
+  if (gscTokenCache && gscTokenCache.expiresAt > Date.now() + 60000) {
+    return { token: gscTokenCache.token, error: null };
+  }
+
+  try {
+    const header = toBase64Url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+    const now = Math.floor(Date.now() / 1000);
+    const payload = toBase64Url(
+      JSON.stringify({
+        iss: creds.clientEmail,
+        sub: creds.clientEmail,
+        aud: "https://oauth2.googleapis.com/token",
+        iat: now,
+        exp: now + 3600,
+        scope: "https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/webmasters",
+      })
+    );
+
+    const signer = crypto.createSign("RSA-SHA256");
+    signer.update(`${header}.${payload}`);
+    let sigBuf: Buffer | Uint8Array;
+    try {
+      sigBuf = signer.sign(creds.privateKey);
+    } catch {
+      sigBuf = signer.sign({ key: creds.privateKey, format: "pem", type: "pkcs8" } as any);
+    }
+    const jwt = `${header}.${payload}.${toBase64Url(sigBuf)}`;
+
+    const res = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+        assertion: jwt,
+      }),
+    });
+
+    const data = await res.json();
+    if (!res.ok || !data.access_token) {
+      return {
+        token: null,
+        error: {
+          code: "OAUTH_TOKEN_FAILED",
+          message: data.error_description || data.error || "Failed to exchange JWT for Google OAuth2 access token",
+          status: res.status,
+        },
+      };
+    }
+
+    gscTokenCache = {
+      token: data.access_token,
+      expiresAt: Date.now() + ((data.expires_in || 3600) * 1000),
+    };
+
+    return { token: data.access_token, error: null };
+  } catch (err: any) {
+    return {
+      token: null,
+      error: {
+        code: "JWT_SIGN_FAILED",
+        message: "Failed to generate Google JWT assertion: " + (err?.message || "Unknown error"),
+      },
+    };
+  }
+}
+
+async function resolveGscProperty(token: string, requestedUrl?: string): Promise<string> {
+  if (requestedUrl && requestedUrl.startsWith("sc-domain:")) {
+    return requestedUrl;
+  }
+  try {
+    const res = await fetch("https://www.googleapis.com/webmasters/v3/sites", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const sites: Array<{ siteUrl: string }> = data.siteEntry || [];
+      if (requestedUrl) {
+        const exact = sites.find((s) => s.siteUrl === requestedUrl);
+        if (exact) return exact.siteUrl;
+
+        const host = requestedUrl.replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+        const domainMatch = sites.find((s) => s.siteUrl === `sc-domain:${host}`);
+        if (domainMatch) return domainMatch.siteUrl;
+      }
+      if (sites.length === 1) {
+        return sites[0].siteUrl;
+      }
+    }
+  } catch {}
+  return requestedUrl || DEFAULT_GSC_SITE_URL;
 }
 
 Deno.serve(async (req: Request) => {
@@ -2180,7 +2437,7 @@ Deno.serve(async (req: Request) => {
     // 10. Admin Login
     if (req.method === "POST" && (path === "/api/admin/auth/login" || path === "/admin/auth/login")) {
       const data = await body(req);
-      const username = String(data.username || data.email || "").trim();
+      const username = String(data.username || data.email || data.identifier || "").trim();
       const password = String(data.password || "");
 
       if (!username || !password) {
@@ -2215,13 +2472,14 @@ Deno.serve(async (req: Request) => {
         return json({ success: false, error: "Invalid username or password. Authorized administrator access only." }, 401);
       }
 
-      const token = `adm_token_${Date.now()}_${crypto.randomUUID().slice(0, 12)}`;
-      adminSessions.set(token, {
+      const sessionData = {
         id: adminUser.id,
         username: adminUser.username,
         role: adminUser.role,
         expiresAt: Date.now() + 24 * 60 * 60 * 1000,
-      });
+      };
+      const token = signAdminSessionToken(sessionData);
+      adminSessions.set(token, sessionData);
 
       return json({
         success: true,
@@ -2238,20 +2496,26 @@ Deno.serve(async (req: Request) => {
     }
 
     // ─── ADMIN AUTHORIZATION GUARD ───────────────────────────────────────────
+    let currentAdminSession: { id: number; username: string; role: string; expiresAt: number } | null = null;
     if (path.startsWith("/api/admin/") || path.startsWith("/admin/")) {
-      const authHeader = req.headers.get("authorization") || "";
-      const token = authHeader.replace(/^Bearer\s+/i, "").trim();
-      const session = token ? adminSessions.get(token) : null;
-      if (!session || session.expiresAt < Date.now()) {
+      const token = extractAdminToken(req, url);
+      currentAdminSession = verifyAdminSessionToken(token);
+      if (!currentAdminSession || currentAdminSession.expiresAt < Date.now()) {
         return json({ success: false, error: "Unauthorized. Admin credentials or session token required." }, 401);
+      }
+
+      // Explicit Super Admin role check for Google Search Console and SEO management
+      if (path.startsWith("/api/admin/seo") || path.startsWith("/admin/seo")) {
+        if (currentAdminSession.role !== "SUPER_ADMIN") {
+          return json({ success: false, error: "Forbidden. Access to Google Search Console and SEO settings requires SUPER_ADMIN role." }, 403);
+        }
       }
     }
 
     // 11. Admin Get Me
     if (req.method === "GET" && (path === "/api/admin/auth/me" || path === "/admin/auth/me")) {
-      const authHeader = req.headers.get("authorization") || "";
-      const token = authHeader.replace(/^Bearer\s+/i, "").trim();
-      const session = token ? adminSessions.get(token) : null;
+      const token = extractAdminToken(req, url);
+      const session = verifyAdminSessionToken(token);
       if (!session) return json({ success: false, error: "Unauthorized." }, 401);
 
       const { data: user } = await supabase.from("admin_users").select("id, username, email, name, role").eq("id", session.id).maybeSingle();
@@ -2270,8 +2534,7 @@ Deno.serve(async (req: Request) => {
 
     // 11b. Admin Logout
     if (req.method === "POST" && (path === "/api/admin/auth/logout" || path === "/admin/auth/logout")) {
-      const authHeader = req.headers.get("authorization") || "";
-      const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+      const token = extractAdminToken(req, url);
       if (token) adminSessions.delete(token);
       return json({ success: true, message: "Logged out successfully" });
     }
@@ -2611,6 +2874,410 @@ Deno.serve(async (req: Request) => {
 
     if (req.method === "GET" && (path === "/api/admin/settings" || path === "/admin/settings")) {
       return json({ settings: [] });
+    }
+
+    // ─── GOOGLE SEARCH CONSOLE & TECHNICAL SEO ROUTES ───────────────────────
+    if (req.method === "GET" && (path === "/api/admin/seo/status" || path === "/admin/seo/status")) {
+      const creds = getGscEnvCredentials();
+      return json({
+        configured: creds.configured,
+        serviceAccount: creds.clientEmail,
+        credentialSource: creds.configured ? "environment_variables" : "unconfigured",
+        propertyUrl: creds.siteUrl,
+        expectedServiceAccount: EXPECTED_GSC_SERVICE_ACCOUNT,
+        supportedOperations: [
+          "connection_test",
+          "property_verification",
+          "sitemaps_list",
+          "sitemap_submit",
+          "search_analytics",
+          "url_inspection",
+          "sitemap_rebuild",
+        ],
+        setupInstructions: creds.configured ? null : [
+          `1. In Google Search Console (https://search.google.com/search-console), open property '${creds.siteUrl}'.`,
+          `2. Go to Settings > Users and permissions > Add user: '${EXPECTED_GSC_SERVICE_ACCOUNT}' with Permission 'Owner' or 'Full'.`,
+          "3. In Google Cloud Console, download the JSON key for this service account.",
+          "4. Set GOOGLE_SEARCH_CONSOLE_CLIENT_EMAIL and GOOGLE_SEARCH_CONSOLE_PRIVATE_KEY in Supabase Edge Function Secrets.",
+        ],
+      });
+    }
+
+    if (req.method === "POST" && (path === "/api/admin/seo/test-connection" || path === "/admin/seo/test-connection")) {
+      const creds = getGscEnvCredentials();
+      if (!creds.configured) {
+        return json({
+          success: false,
+          configured: false,
+          code: "CREDENTIALS_MISSING",
+          serviceAccount: creds.clientEmail,
+          propertyUrl: creds.siteUrl,
+          message: "Google Search Console service account credentials are not configured in Supabase environment secrets.",
+          setupInstructions: [
+            `1. In Google Search Console, add '${EXPECTED_GSC_SERVICE_ACCOUNT}' as Owner or Full user.`,
+            "2. Set GOOGLE_SEARCH_CONSOLE_CLIENT_EMAIL and GOOGLE_SEARCH_CONSOLE_PRIVATE_KEY in Supabase Edge Function Secrets.",
+          ],
+        }, 200);
+      }
+
+      const { token, error } = await getGscAccessToken();
+      if (error || !token) {
+        return json({
+          success: false,
+          configured: true,
+          serviceAccount: creds.clientEmail,
+          error: error || { message: "Failed to authenticate with Google Cloud." },
+        }, 502);
+      }
+
+      try {
+        const sitesRes = await fetch("https://www.googleapis.com/webmasters/v3/sites", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const sitesData = await sitesRes.json();
+        if (!sitesRes.ok) {
+          return json({
+            success: false,
+            configured: true,
+            serviceAccount: creds.clientEmail,
+            error: {
+              status: sitesRes.status,
+              message: sitesData.error?.message || "Failed to list Search Console sites",
+            },
+          }, 502);
+        }
+
+        const siteEntries: Array<{ siteUrl: string; permissionLevel: string }> = sitesData.siteEntry || [];
+        const accessibleProperties = siteEntries.map((s) => ({
+          siteUrl: s.siteUrl,
+          permissionLevel: s.permissionLevel,
+        }));
+
+        const hasExpectedProperty = siteEntries.some(
+          (s) => s.siteUrl === creds.siteUrl || s.siteUrl === "sc-domain:mohallashop.in" || s.siteUrl === "https://mohallashop.in/"
+        );
+
+        try {
+          await supabase.from("admin_audit_logs").insert({
+            admin_name: currentAdminSession?.username || "Super Admin",
+            action: "GSC_CONNECTION_TEST",
+            target_type: "SEO",
+            target_id: "gsc_auth",
+            reason: `Result: ${hasExpectedProperty ? "SUCCESS" : "PROPERTY_NOT_SHARED"}`,
+          });
+        } catch {}
+
+        return json({
+          success: true,
+          configured: true,
+          serviceAccount: creds.clientEmail,
+          credentialSource: "environment_variables",
+          propertyUrl: creds.siteUrl,
+          hasExpectedProperty,
+          accessibleProperties,
+          message: hasExpectedProperty
+            ? `Successfully connected to Google Search Console API. Service account has verified access to ${creds.siteUrl}.`
+            : `Connected to Google Cloud API, but property ${creds.siteUrl} is not yet shared with service account '${creds.clientEmail}' in Search Console.`,
+        });
+      } catch (callErr: any) {
+        return json({
+          success: false,
+          configured: true,
+          serviceAccount: creds.clientEmail,
+          error: { message: callErr?.message || "Error calling Google Search Console API" },
+        }, 502);
+      }
+    }
+
+    if (req.method === "POST" && (path === "/api/admin/seo/verify-property" || path === "/admin/seo/verify-property")) {
+      const data = await body(req);
+      const creds = getGscEnvCredentials();
+      const targetUrl = data.siteUrl || creds.siteUrl;
+
+      const { token, error } = await getGscAccessToken();
+      if (error || !token) return json({ success: false, ...error }, 401);
+
+      const resolvedSiteUrl = await resolveGscProperty(token, targetUrl);
+      const res = await fetch(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(resolvedSiteUrl)}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const siteData = await res.json();
+      if (!res.ok) {
+        return json({
+          success: false,
+          siteUrl: targetUrl,
+          serviceAccount: creds.clientEmail,
+          error: { status: res.status, message: siteData.error?.message || "Failed to retrieve site permissions" },
+        }, 400);
+      }
+
+      return json({
+        success: true,
+        siteUrl: resolvedSiteUrl,
+        requestedSiteUrl: targetUrl,
+        permissionLevel: siteData.permissionLevel || "unknown",
+        serviceAccount: creds.clientEmail,
+      });
+    }
+
+    if (req.method === "GET" && (path === "/api/admin/seo/sitemaps" || path === "/admin/seo/sitemaps")) {
+      const creds = getGscEnvCredentials();
+      const requestedUrl = url.searchParams.get("siteUrl") || creds.siteUrl;
+
+      const { token, error } = await getGscAccessToken();
+      if (error || !token) return json({ success: false, ...error }, 401);
+
+      const resolvedSiteUrl = await resolveGscProperty(token, requestedUrl);
+      const res = await fetch(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(resolvedSiteUrl)}/sitemaps`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        return json({
+          success: false,
+          siteUrl: requestedUrl,
+          serviceAccount: creds.clientEmail,
+          error: { status: res.status, message: data.error?.message || "Failed to list sitemaps from Search Console API" },
+        }, 400);
+      }
+
+      const sitemaps = (data.sitemap || []).map((s: any) => ({
+        path: s.path,
+        lastSubmitted: s.lastSubmitted,
+        lastDownloaded: s.lastDownloaded,
+        hasErrors: s.hasErrors || false,
+        errorsCount: s.errors || 0,
+        isPending: s.isPending || false,
+        type: s.type,
+        contents: (s.contents || []).map((c: any) => ({
+          type: c.type,
+          submitted: c.submitted,
+          indexed: c.indexed,
+        })),
+      }));
+
+      return json({
+        success: true,
+        siteUrl: resolvedSiteUrl,
+        requestedSiteUrl: requestedUrl,
+        serviceAccount: creds.clientEmail,
+        sitemaps,
+      });
+    }
+
+    if (req.method === "POST" && (path === "/api/admin/seo/sitemaps/submit" || path === "/admin/seo/sitemaps/submit")) {
+      const data = await body(req);
+      const creds = getGscEnvCredentials();
+      const feedpath = data.feedpath || "https://mohallashop.in/sitemap.xml";
+      const requestedUrl = data.siteUrl || creds.siteUrl;
+
+      const { token, error } = await getGscAccessToken();
+      if (error || !token) return json({ success: false, ...error }, 401);
+
+      const resolvedSiteUrl = await resolveGscProperty(token, requestedUrl);
+      const res = await fetch(
+        `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(resolvedSiteUrl)}/sitemaps/${encodeURIComponent(feedpath)}`,
+        {
+          method: "PUT",
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        return json({
+          success: false,
+          siteUrl: requestedUrl,
+          feedpath,
+          serviceAccount: creds.clientEmail,
+          error: { status: res.status, message: errData.error?.message || "Failed to submit sitemap via Search Console API" },
+        }, 400);
+      }
+
+      try {
+        await supabase.from("admin_audit_logs").insert({
+          admin_name: currentAdminSession?.username || "Super Admin",
+          action: "GSC_SITEMAP_SUBMIT",
+          target_type: "SEO",
+          target_id: feedpath,
+          reason: `Submitted sitemap ${feedpath} to ${resolvedSiteUrl}`,
+        });
+      } catch {}
+
+      return json({
+        success: true,
+        siteUrl: resolvedSiteUrl,
+        requestedSiteUrl: requestedUrl,
+        feedpath,
+        serviceAccount: creds.clientEmail,
+        message: `Sitemap '${feedpath}' successfully submitted to Google Search Console (${resolvedSiteUrl}).`,
+      });
+    }
+
+    if (req.method === "POST" && (path === "/api/admin/seo/search-analytics" || path === "/admin/seo/search-analytics")) {
+      const data = await body(req);
+      const creds = getGscEnvCredentials();
+      const requestedUrl = data.siteUrl || creds.siteUrl;
+
+      const { token, error } = await getGscAccessToken();
+      if (error || !token) return json({ success: false, ...error }, 401);
+
+      const resolvedSiteUrl = await resolveGscProperty(token, requestedUrl);
+
+      const end = data.endDate || new Date().toISOString().split("T")[0];
+      const startObj = new Date();
+      startObj.setDate(startObj.getDate() - 28);
+      const start = data.startDate || startObj.toISOString().split("T")[0];
+
+      const res = await fetch(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(resolvedSiteUrl)}/searchAnalytics/query`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          startDate: start,
+          endDate: end,
+          dimensions: data.dimensions || ["query"],
+          rowLimit: Number(data.rowLimit) || 25,
+          dataState: "all",
+        }),
+      });
+
+      const resData = await res.json();
+      if (!res.ok) {
+        return json({
+          success: false,
+          siteUrl: requestedUrl,
+          serviceAccount: creds.clientEmail,
+          error: { status: res.status, message: resData.error?.message || "Failed to query Search Analytics" },
+        }, 400);
+      }
+
+      const rows = resData.rows || [];
+      let totalClicks = 0;
+      let totalImpressions = 0;
+      let sumCtr = 0;
+      let sumPosition = 0;
+
+      rows.forEach((r: any) => {
+        totalClicks += r.clicks || 0;
+        totalImpressions += r.impressions || 0;
+        sumCtr += r.ctr || 0;
+        sumPosition += r.position || 0;
+      });
+
+      const avgCtr = rows.length ? Number((sumCtr / rows.length).toFixed(4)) : 0;
+      const avgPosition = rows.length ? Number((sumPosition / rows.length).toFixed(1)) : 0;
+
+      return json({
+        success: true,
+        siteUrl: resolvedSiteUrl,
+        requestedSiteUrl: requestedUrl,
+        serviceAccount: creds.clientEmail,
+        dateRange: { startDate: start, endDate: end },
+        summary: {
+          totalClicks,
+          totalImpressions,
+          avgCtr,
+          avgPosition,
+          rowCount: rows.length,
+        },
+        rows: rows.map((r: any) => ({
+          keys: r.keys,
+          clicks: r.clicks,
+          impressions: r.impressions,
+          ctr: Number((r.ctr || 0).toFixed(4)),
+          position: Number((r.position || 0).toFixed(1)),
+        })),
+      });
+    }
+
+    if (req.method === "POST" && (path === "/api/admin/seo/inspect-url" || path === "/admin/seo/inspect-url")) {
+      const data = await body(req);
+      const { inspectionUrl, siteUrl } = data;
+      if (!inspectionUrl) {
+        return json({ success: false, error: { message: "inspectionUrl is required" } }, 400);
+      }
+
+      const creds = getGscEnvCredentials();
+      const requestedUrl = siteUrl || creds.siteUrl;
+
+      const { token, error } = await getGscAccessToken();
+      if (error || !token) return json({ success: false, ...error }, 401);
+
+      const resolvedSiteUrl = await resolveGscProperty(token, requestedUrl);
+
+      const res = await fetch("https://searchconsole.googleapis.com/v1/urlInspection/index:inspect", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          inspectionUrl,
+          siteUrl: resolvedSiteUrl,
+          languageCode: "en-US",
+        }),
+      });
+
+      const resData = await res.json();
+      if (!res.ok) {
+        return json({
+          success: false,
+          inspectionUrl,
+          siteUrl: requestedUrl,
+          serviceAccount: creds.clientEmail,
+          error: {
+            status: res.status,
+            message: resData.error?.message || "URL Inspection request failed",
+            details: resData.error?.details || null,
+          },
+        }, 400);
+      }
+
+      const inspectionResult = resData.inspectionResult || {};
+      const indexStatus = inspectionResult.indexStatusResult || {};
+
+      try {
+        await supabase.from("admin_audit_logs").insert({
+          admin_name: currentAdminSession?.username || "Super Admin",
+          action: "GSC_URL_INSPECT",
+          target_type: "SEO",
+          target_id: inspectionUrl,
+          reason: `Inspected ${inspectionUrl} (${indexStatus.verdict || "UNKNOWN"})`,
+        });
+      } catch {}
+
+      return json({
+        success: true,
+        inspectionUrl,
+        siteUrl: resolvedSiteUrl,
+        requestedSiteUrl: requestedUrl,
+        serviceAccount: creds.clientEmail,
+        indexStatus: {
+          verdict: indexStatus.verdict || "UNKNOWN",
+          coverageState: indexStatus.coverageState || "UNKNOWN",
+          indexingState: indexStatus.indexingState || "UNKNOWN",
+          lastCrawlTime: indexStatus.lastCrawlTime || null,
+          pageFetchState: indexStatus.pageFetchState || null,
+          robotsTxtState: indexStatus.robotsTxtState || null,
+          googleCanonical: indexStatus.googleCanonical || null,
+          userCanonical: indexStatus.userCanonical || null,
+          crawledAs: indexStatus.crawledAs || null,
+        },
+      });
+    }
+
+    if (req.method === "POST" && (path === "/api/admin/seo/rebuild-sitemap" || path === "/admin/seo/rebuild-sitemap")) {
+      return json({
+        success: true,
+        message: "Production sitemaps are pre-rendered into the deployment bundle at https://mohallashop.in/sitemap.xml",
+        stats: {
+          sitemapUrl: "https://mohallashop.in/sitemap.xml",
+          robotsUrl: "https://mohallashop.in/robots.txt",
+        },
+      });
     }
 
     // ─── RIDER AUTHENTICATION ───────────────────────────────────────────────

@@ -8,6 +8,16 @@ import {
   sendSellerChangesRequestedEmail,
   sendSellerRejectedEmail,
 } from "./email-service.mjs";
+import {
+  testGSCConnection,
+  verifyPropertyAccess,
+  listGscSitemaps,
+  submitGscSitemap,
+  querySearchAnalytics,
+  inspectUrlWithGsc,
+  getGSCCredentials,
+} from "./google-search-console.mjs";
+import { generateAllSitemapsAndRobots } from "../scripts/generate-sitemap.mjs";
 
 // Active in-memory session tokens (token -> admin user object)
 const activeSessions = new Map();
@@ -1810,6 +1820,115 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
 
     logAuditAction(currentAdmin, "SETTING_UPDATE", "SETTING", key, null, { value }, "Platform setting modified", ipAddress);
     return send(response, 200, { success: true, message: "Setting saved" });
+  }
+
+  // 18C. GOOGLE SEARCH CONSOLE & TECHNICAL SEO ROUTES
+  if (path.startsWith("/api/admin/seo")) {
+    if (currentAdmin.role !== "SUPER_ADMIN" && !currentAdmin.permissions?.includes("settings.edit")) {
+      return send(response, 403, {
+        success: false,
+        error: "Forbidden. Access to Google Search Console and SEO management requires SUPER_ADMIN role.",
+      });
+    }
+  }
+
+  if (path === "/api/admin/seo/status" && method === "GET") {
+    const creds = getGSCCredentials();
+    const siteUrl = process.env.GOOGLE_SEARCH_CONSOLE_SITE_URL || "https://mohallashop.in/";
+    const serviceAccount = "mohallashop-seo@mohallashop.iam.gserviceaccount.com";
+    return send(response, 200, {
+      configured: Boolean(creds && creds.clientEmail && creds.privateKey),
+      serviceAccount: creds?.clientEmail || serviceAccount,
+      credentialSource: creds?.source || "unconfigured",
+      propertyUrl: siteUrl,
+      expectedServiceAccount: serviceAccount,
+      supportedOperations: [
+        "connection_test",
+        "property_verification",
+        "sitemaps_list",
+        "sitemap_submit",
+        "search_analytics",
+        "url_inspection",
+        "sitemap_rebuild",
+      ],
+      setupInstructions: creds ? null : [
+        "1. In Google Search Console (https://search.google.com/search-console), open property 'https://mohallashop.in/'.",
+        `2. Go to Settings > Users and permissions > Add user: '${serviceAccount}' with Permission 'Owner' or 'Full'.`,
+        "3. In Google Cloud Console, download the JSON key for this service account.",
+        "4. Set GOOGLE_SEARCH_CONSOLE_CLIENT_EMAIL and GOOGLE_SEARCH_CONSOLE_PRIVATE_KEY in your server environment variables.",
+      ],
+    });
+  }
+
+  if (path === "/api/admin/seo/test-connection" && method === "POST") {
+    const result = await testGSCConnection();
+    logAuditAction(currentAdmin, "GSC_CONNECTION_TEST", "SEO", "gsc_auth", null, null, `Result: ${result.success ? "SUCCESS" : "FAILED"}`, ipAddress);
+    return send(response, result.success ? 200 : (result.code === "CREDENTIALS_MISSING" ? 200 : 502), result);
+  }
+
+  if (path === "/api/admin/seo/verify-property" && method === "POST") {
+    const body = await readBody(request);
+    const siteUrl = body.siteUrl || process.env.GOOGLE_SEARCH_CONSOLE_SITE_URL || "https://mohallashop.in/";
+    const result = await verifyPropertyAccess(siteUrl);
+    return send(response, result.success ? 200 : 400, result);
+  }
+
+  if (path === "/api/admin/seo/sitemaps" && method === "GET") {
+    const siteUrl = url.searchParams.get("siteUrl") || process.env.GOOGLE_SEARCH_CONSOLE_SITE_URL || "https://mohallashop.in/";
+    const result = await listGscSitemaps(siteUrl);
+    return send(response, result.success ? 200 : 400, result);
+  }
+
+  if (path === "/api/admin/seo/sitemaps/submit" && method === "POST") {
+    const body = await readBody(request);
+    const feedpath = body.feedpath || "https://mohallashop.in/sitemap.xml";
+    const siteUrl = body.siteUrl || process.env.GOOGLE_SEARCH_CONSOLE_SITE_URL || "https://mohallashop.in/";
+    const result = await submitGscSitemap(feedpath, siteUrl);
+    logAuditAction(currentAdmin, "GSC_SITEMAP_SUBMIT", "SEO", feedpath, null, { siteUrl }, `Submitted sitemap ${feedpath}`, ipAddress);
+    return send(response, result.success ? 200 : 400, result);
+  }
+
+  if (path === "/api/admin/seo/search-analytics" && method === "POST") {
+    const body = await readBody(request);
+    const result = await querySearchAnalytics({
+      targetSiteUrl: body.siteUrl,
+      startDate: body.startDate,
+      endDate: body.endDate,
+      dimensions: body.dimensions || ["query"],
+      rowLimit: Number(body.rowLimit) || 25,
+    });
+    return send(response, result.success ? 200 : 400, result);
+  }
+
+  if (path === "/api/admin/seo/inspect-url" && method === "POST") {
+    const body = await readBody(request);
+    const { inspectionUrl, siteUrl } = body;
+    if (!inspectionUrl) return send(response, 400, { error: "inspectionUrl is required" });
+    const result = await inspectUrlWithGsc(inspectionUrl, siteUrl);
+    logAuditAction(currentAdmin, "GSC_URL_INSPECT", "SEO", inspectionUrl, null, null, `Inspected URL ${inspectionUrl}`, ipAddress);
+    return send(response, result.success ? 200 : 400, result);
+  }
+
+  if (path === "/api/admin/seo/rebuild-sitemap" && method === "POST") {
+    try {
+      const result = await generateAllSitemapsAndRobots();
+      logAuditAction(currentAdmin, "SITEMAP_REGENERATED", "SEO", "sitemap.xml", null, { count: result.sitemapData.count }, "Regenerated sitemaps and robots.txt", ipAddress);
+      return send(response, 200, {
+        success: true,
+        message: "Sitemaps and robots.txt successfully regenerated.",
+        stats: {
+          totalUrls: result.sitemapData.count,
+          coreRoutes: result.sitemapData.coreRoutesCount,
+          categoryRoutes: result.sitemapData.categoriesCount,
+          realShops: result.sitemapData.realShopsCount,
+        },
+      });
+    } catch (err) {
+      return send(response, 500, {
+        success: false,
+        error: "Failed to regenerate sitemaps: " + (err.message || "Unknown error"),
+      });
+    }
   }
 
   // 18B. DELIVERY, SERVICE AREAS & LOGISTICS

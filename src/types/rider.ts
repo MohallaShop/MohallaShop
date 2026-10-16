@@ -30,7 +30,13 @@ export interface Rider {
   h3_index?: string | null;
   location_accuracy?: number | null;
   last_location_at?: string | null;
+  driving_license_number?: string | null;
+  rc_number?: string | null;
+  id_card_front_url?: string | null;
+  driving_license_url?: string | null;
+  rc_document_url?: string | null;
 }
+
 
 export type RiderDocType =
   | "profile_photo"
