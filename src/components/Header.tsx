@@ -163,14 +163,7 @@ export default function Header({
       </div>
 
       {/* ── CONSISTENT, STABLE HEADER: Top Row (Logo, Location, Actions) + Mobile Row 2 Search ── */}
-      <div
-        className="header-top-row relative z-10 transition-[padding] duration-200"
-        style={
-          !isMobileEffective && effectiveSidebarWidth > 0
-            ? { paddingLeft: `${effectiveSidebarWidth + 16}px` }
-            : undefined
-        }
-      >
+      <div className="header-top-row relative z-10">
             {/* LEFT: Desktop Logo + Delivery Info | Mobile: Delivery Info Only (No Duplicate Logo) */}
             <div className="header-left-col flex items-center gap-2 sm:gap-3 flex-shrink-0">
               {view === "cart" || view === "payment" ? (
@@ -300,14 +293,7 @@ export default function Header({
 
       {/* CATEGORY NAVIGATION: Responsive Category Strip (Source of Truth 1:1) */}
       {view === "home" && onSelectCategory && (
-        <div
-          className="header-category-nav-bar transition-[padding] duration-300"
-          style={
-            !isMobileEffective && effectiveSidebarWidth > 0
-              ? { paddingLeft: `${effectiveSidebarWidth + 16}px` }
-              : undefined
-          }
-        >
+        <div className="header-category-nav-bar">
           <CategoryNavigation
             selectedCategory={selectedCategory || "all"}
             onSelectCategory={onSelectCategory}

@@ -489,7 +489,7 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             {/* Category Icon Container */}
             <div
-              className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl p-1.5 flex items-center justify-center bg-white border border-[#E2E8F0]/80 flex-shrink-0 shadow-2xs"
+              className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center flex-shrink-0"
             >
               <img
                 src={category.img}

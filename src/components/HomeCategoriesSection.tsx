@@ -309,12 +309,12 @@ export const HomeCategoriesSection: React.FC<HomeCategoriesSectionProps> = ({
                 title={`Explore ${cat.name}`}
                 aria-label={cat.name}
               >
-                {/* Clean Pure White Rounded Square Tile */}
-                <div className="w-full aspect-square rounded-2xl p-2 sm:p-2.5 flex items-center justify-center relative overflow-hidden bg-white border border-[#E2E8F0]/80 shadow-2xs group-hover:shadow-sm group-hover:border-[#5B21F5]/30 group-hover:-translate-y-0.5 transition-all duration-200">
+                {/* Clean Floating Category Icon without background box */}
+                <div className="w-full aspect-square flex items-center justify-center relative group-hover:-translate-y-1 transition-transform duration-200 p-0.5 sm:p-1">
                   <img
                     src={cat.img}
                     alt={cat.name}
-                    className="w-full h-full object-contain filter drop-shadow-2xs group-hover:scale-105 transition-transform duration-200"
+                    className="w-full h-full object-contain filter drop-shadow-xs group-hover:scale-105 transition-transform duration-200"
                     loading="lazy"
                     onError={(e) => {
                       const target = e.currentTarget;
