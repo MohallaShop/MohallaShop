@@ -631,8 +631,8 @@ export default function ShopPage({
           </div>
         </div>
 
-        {/* Store Info Container (White Sheet Curving Up Over Hero - 1:1 with Image 1) */}
-        <div className="relative bg-white rounded-t-3xl -mt-6 sm:-mt-8 z-20 px-3.5 sm:px-6 pt-3 pb-3 border-t border-slate-100 shadow-sm max-w-4xl mx-auto">
+        {/* Store Info Container (White Sheet Curving Up Over Hero - Full Width on Desktop) */}
+        <div className="relative bg-white rounded-t-3xl -mt-6 sm:-mt-8 z-20 px-3.5 sm:px-6 md:px-8 pt-3 pb-3 border-t border-slate-100 shadow-sm w-full">
           {/* Top Row: Store Avatar Logo on LEFT, Store Details beside it on RIGHT */}
           <div className="flex items-start gap-3">
             {/* Circular Store Avatar Logo (Overlapping banner slightly on Left) */}
@@ -781,10 +781,10 @@ export default function ShopPage({
         </div>
       </div>
 
-      {/* Main Content Sections Container */}
-      <div className="px-3.5 sm:px-6 md:px-8 max-w-4xl mx-auto space-y-4 sm:space-y-5 mt-2">
+      {/* Main Content Sections Container - Full Width Professional Grid on Desktop */}
+      <div className="px-3.5 sm:px-6 md:px-8 w-full space-y-4 sm:space-y-6 mt-3">
         {/* ==================================================================== */}
-        {/* 2. STORE PROFILE - "ALL PRODUCTS" 2-COLUMN GRID (Images 1 & 2) */}
+        {/* 2. STORE PROFILE - "ALL PRODUCTS" RESPONSIVE GRID */}
         {/* ==================================================================== */}
         <section id="shop-products-grid" aria-label="All Store Products" className="mt-1 scroll-mt-24">
           {/* Header: All Products | See All > */}
@@ -815,8 +815,8 @@ export default function ShopPage({
             </button>
           </div>
 
-          {/* Product Cards Grid: 2-column on mobile matching Index page aesthetics */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-3.5">
+          {/* Product Cards Grid: Full-Width Responsive (2 col mobile, 4-6 col desktop) */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-3.5">
             {filteredProducts.map((p) => {
               const qty = getQty(p.name);
               const isFav = wishlistItems.includes(p.name);
@@ -987,7 +987,7 @@ export default function ShopPage({
             </button>
           </div>
 
-          <div className="grid grid-cols-4 gap-2 sm:gap-3">
+          <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 sm:gap-3">
             {storeCategoriesData.map((cat) => (
               <button
                 key={cat.label}
@@ -1292,7 +1292,7 @@ export default function ShopPage({
             </button>
           </div>
 
-          <div className="space-y-2.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
             {similarStores.map((st) => (
               <div
                 key={st.name}
