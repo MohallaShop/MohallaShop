@@ -20,6 +20,7 @@ type NavItem = {
 };
 
 const NAV_ITEMS: NavItem[] = [
+  { icon: "home", label: "Home" },
   { icon: "search", label: "Search" },
   { icon: "shop", label: "Shops" },
   { icon: "grid", label: "Categories" },
@@ -33,6 +34,7 @@ const NAV_ITEMS: NavItem[] = [
 
 function Icon({ name, className = "w-4 h-4" }: { name: string; className?: string }) {
   const icons: Record<string, string> = {
+    home: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6",
     search: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z",
     shop: "M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z",
     grid: "M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z",
@@ -148,7 +150,7 @@ function SidebarComponent({
 
           {/* Rest of Navigation Items */}
           {NAV_ITEMS.map((item) => {
-            const isActive = activeItem ? item.label === activeItem : false;
+            const isActive = activeItem ? item.label === activeItem : item.label === "Home";
             return (
               <button
                 key={item.label}

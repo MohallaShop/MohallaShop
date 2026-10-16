@@ -278,7 +278,7 @@ export default function AllShopsPage({
             3. SHOP CARDS (Exact Compact Horizontal Structure from Reference Image)
             ======================================================================= */}
         {shopCount > 0 ? (
-          <div className="flex flex-col gap-2.5 sm:gap-3 pt-1">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5 pt-1">
             {filteredShops.map((shop) => {
               // Extract distance neatly
               const rawDist = shop.dist || shop.distance || "0.5 km · Civil Lines";
