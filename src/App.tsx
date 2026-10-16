@@ -3191,7 +3191,7 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [view]);
 
-  const [headerHeight, setHeaderHeight] = useState<number>(view === "home" ? 112 : 60);
+  const [headerHeight, setHeaderHeight] = useState<number>(view === "home" ? 140 : 60);
 
   useEffect(() => {
     const updateHeaderHeight = () => {
