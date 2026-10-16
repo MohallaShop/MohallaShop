@@ -26,7 +26,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
         name: "Vegetables & Fruits",
         img: "/categories/fruits-veg.jpg",
         emoji: "🍎",
-        bg: "#F0F5FA",
+        bg: "#FFFFFF",
         searchQuery: "fruits-veg",
       },
       {
@@ -34,7 +34,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
         name: "Atta, Rice & Dal",
         img: "/categories/home-atta-dal.jpg",
         emoji: "🌾",
-        bg: "#F0F5FA",
+        bg: "#FFFFFF",
         searchQuery: "atta-dal",
       },
       {
@@ -42,7 +42,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
         name: "Oil, Ghee & Masala",
         img: "/categories/oil-masala.jpg",
         emoji: "🫒",
-        bg: "#F0F5FA",
+        bg: "#FFFFFF",
         searchQuery: "oil-masala",
       },
       {
@@ -50,7 +50,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
         name: "Dairy, Bread & Eggs",
         img: "/categories/home-milk.jpg",
         emoji: "🥛",
-        bg: "#F0F5FA",
+        bg: "#FFFFFF",
         searchQuery: "dairy",
       },
       {
@@ -58,7 +58,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
         name: "Snacks & Munchies",
         img: "/categories/home-snacks.jpg",
         emoji: "🍿",
-        bg: "#F0F5FA",
+        bg: "#FFFFFF",
         searchQuery: "snacks",
       },
       {
@@ -66,7 +66,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
         name: "Chicken, Meat & Fish",
         img: "/categories/meat-fish.jpg",
         emoji: "🍗",
-        bg: "#F0F5FA",
+        bg: "#FFFFFF",
         searchQuery: "meat-fish",
       },
       {
@@ -74,7 +74,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
         name: "Kitchenware & Appliances",
         img: "/categories/devices.jpg",
         emoji: "🍳",
-        bg: "#F0F5FA",
+        bg: "#FFFFFF",
         searchQuery: "household",
       },
     ],
@@ -88,7 +88,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
         name: "Chips & Namkeen",
         img: "/categories/snacks.jpg",
         emoji: "🍟",
-        bg: "#F0F5FA",
+        bg: "#FFFFFF",
         searchQuery: "snacks",
       },
       {
@@ -96,7 +96,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
         name: "Sweets & Chocolates",
         img: "/categories/home-bakery.jpg",
         emoji: "🍫",
-        bg: "#F0F5FA",
+        bg: "#FFFFFF",
         searchQuery: "snacks",
       },
       {
@@ -104,7 +104,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
         name: "Drinks & Juices",
         img: "/categories/beverages.jpg",
         emoji: "🧃",
-        bg: "#F0F5FA",
+        bg: "#FFFFFF",
         searchQuery: "beverages",
       },
       {
@@ -112,7 +112,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
         name: "Tea, Coffee & Milk Drinks",
         img: "/categories/snacks-drinks.jpg",
         emoji: "☕",
-        bg: "#F0F5FA",
+        bg: "#FFFFFF",
         searchQuery: "beverages",
       },
       {
@@ -120,7 +120,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
         name: "Instant Food",
         img: "/categories/home-snacks.jpg",
         emoji: "🍜",
-        bg: "#F0F5FA",
+        bg: "#FFFFFF",
         searchQuery: "snacks",
       },
       {
@@ -128,7 +128,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
         name: "Sauces & Spreads",
         img: "/categories/oil-masala.jpg",
         emoji: "🥫",
-        bg: "#F0F5FA",
+        bg: "#FFFFFF",
         searchQuery: "oil-masala",
       },
       {
@@ -136,7 +136,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
         name: "Paan Corner",
         img: "/categories/supplements.jpg",
         emoji: "🍃",
-        bg: "#F0F5FA",
+        bg: "#FFFFFF",
         searchQuery: "snacks",
       },
       {
@@ -144,7 +144,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
         name: "Ice Creams & More",
         img: "/categories/dairy.jpg",
         emoji: "🍦",
-        bg: "#F0F5FA",
+        bg: "#FFFFFF",
         searchQuery: "dairy",
       },
     ],
@@ -158,7 +158,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
         name: "Bath & Body",
         img: "/categories/personal-care.jpg",
         emoji: "🧼",
-        bg: "#F0F5FA",
+        bg: "#FFFFFF",
         searchQuery: "personal-care",
       },
       {
@@ -166,7 +166,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
         name: "Hair",
         img: "/categories/personal-care.jpg",
         emoji: "🧴",
-        bg: "#F0F5FA",
+        bg: "#FFFFFF",
         searchQuery: "personal-care",
       },
       {
@@ -174,7 +174,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
         name: "Skin & Face",
         img: "/categories/wellness.jpg",
         emoji: "✨",
-        bg: "#F0F5FA",
+        bg: "#FFFFFF",
         searchQuery: "personal-care",
       },
       {
@@ -182,7 +182,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
         name: "Beauty & Cosmetics",
         img: "/categories/wellness-3d.jpg",
         emoji: "💄",
-        bg: "#F0F5FA",
+        bg: "#FFFFFF",
         searchQuery: "personal-care",
       },
       {
@@ -190,7 +190,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
         name: "Feminine Hygiene",
         img: "/categories/personal-care.jpg",
         emoji: "🌸",
-        bg: "#F0F5FA",
+        bg: "#FFFFFF",
         searchQuery: "personal-care",
       },
       {
@@ -198,7 +198,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
         name: "Baby Care",
         img: "/categories/baby-care.jpg",
         emoji: "👶",
-        bg: "#F0F5FA",
+        bg: "#FFFFFF",
         searchQuery: "baby-care",
       },
       {
@@ -206,7 +206,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
         name: "Health & Pharma",
         img: "/categories/medicines.jpg",
         emoji: "💊",
-        bg: "#F0F5FA",
+        bg: "#FFFFFF",
         searchQuery: "medicines",
       },
       {
@@ -214,7 +214,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
         name: "Sexual Wellness",
         img: "/categories/wellness-pills.jpg",
         emoji: "🛡️",
-        bg: "#F0F5FA",
+        bg: "#FFFFFF",
         searchQuery: "medicines",
       },
     ],
@@ -228,7 +228,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
         name: "Cleaning & Laundry",
         img: "/categories/household.jpg",
         emoji: "🧹",
-        bg: "#F0F5FA",
+        bg: "#FFFFFF",
         searchQuery: "household",
       },
       {
@@ -236,7 +236,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
         name: "Home Care",
         img: "/categories/household.jpg",
         emoji: "🏠",
-        bg: "#F0F5FA",
+        bg: "#FFFFFF",
         searchQuery: "household",
       },
       {
@@ -244,7 +244,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
         name: "Kitchen Essentials",
         img: "/categories/devices.jpg",
         emoji: "🍳",
-        bg: "#F0F5FA",
+        bg: "#FFFFFF",
         searchQuery: "household",
       },
       {
@@ -252,7 +252,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
         name: "Stationery & Daily Needs",
         img: "/categories/devices.jpg",
         emoji: "📚",
-        bg: "#F0F5FA",
+        bg: "#FFFFFF",
         searchQuery: "household",
       },
     ],
@@ -309,8 +309,8 @@ export const HomeCategoriesSection: React.FC<HomeCategoriesSectionProps> = ({
                 title={`Explore ${cat.name}`}
                 aria-label={cat.name}
               >
-                {/* Soft Pastel Blue/Neutral Rounded Square Tile (1:1 with reference images) */}
-                <div className="w-full aspect-square rounded-2xl p-2 sm:p-2.5 flex items-center justify-center relative overflow-hidden bg-[#F0F5FA] border border-[#E2E8F0]/70 shadow-2xs group-hover:shadow-sm group-hover:border-[#5B21F5]/30 group-hover:-translate-y-0.5 transition-all duration-200">
+                {/* Clean Pure White Rounded Square Tile */}
+                <div className="w-full aspect-square rounded-2xl p-2 sm:p-2.5 flex items-center justify-center relative overflow-hidden bg-white border border-[#E2E8F0]/80 shadow-2xs group-hover:shadow-sm group-hover:border-[#5B21F5]/30 group-hover:-translate-y-0.5 transition-all duration-200">
                   <img
                     src={cat.img}
                     alt={cat.name}

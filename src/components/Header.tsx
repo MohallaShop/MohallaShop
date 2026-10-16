@@ -163,7 +163,14 @@ export default function Header({
       </div>
 
       {/* ── CONSISTENT, STABLE HEADER: Top Row (Logo, Location, Actions) + Mobile Row 2 Search ── */}
-      <div className="header-top-row relative z-10">
+      <div
+        className="header-top-row relative z-10 transition-[padding] duration-200"
+        style={
+          !isMobileEffective && effectiveSidebarWidth > 0
+            ? { paddingLeft: `${effectiveSidebarWidth + 16}px` }
+            : undefined
+        }
+      >
             {/* LEFT: Desktop Logo + Delivery Info | Mobile: Delivery Info Only (No Duplicate Logo) */}
             <div className="header-left-col flex items-center gap-2 sm:gap-3 flex-shrink-0">
               {view === "cart" || view === "payment" ? (
@@ -200,21 +207,8 @@ export default function Header({
                   </button>
                 </div>
               ) : view === "home" ? (
-                /* ── HOME VIEW: Hamburger Menu + Logo + Location ── */
+                /* ── HOME VIEW: Logo + Location (Hamburger is now positioned directly atop the Left Menu Bar) ── */
                 <>
-                  {/* Tablet & Desktop 3-Line Hamburger Menu Toggle */}
-                  <button
-                    type="button"
-                    onClick={onMenuOpen}
-                    className="hidden md:flex w-8 h-8 rounded-xl items-center justify-center text-[#6C2BD9] hover:text-[#5B21F5] hover:bg-white/60 active:scale-95 transition-all flex-shrink-0 cursor-pointer mr-0.5"
-                    title="Toggle Menu"
-                    aria-label="Toggle Menu"
-                  >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className="w-5 h-5">
-                      <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
-                    </svg>
-                  </button>
-
                   {/* Brand Logo: ONLY ON HOME PAGE */}
                   <div
                     className="header-brand-wrap flex items-center gap-2 cursor-pointer"
@@ -310,7 +304,7 @@ export default function Header({
           className="header-category-nav-bar transition-[padding] duration-300"
           style={
             !isMobileEffective && effectiveSidebarWidth > 0
-              ? { paddingLeft: `${effectiveSidebarWidth}px` }
+              ? { paddingLeft: `${effectiveSidebarWidth + 16}px` }
               : undefined
           }
         >
