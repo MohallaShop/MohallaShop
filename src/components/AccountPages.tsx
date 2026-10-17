@@ -1747,7 +1747,7 @@ export default function AccountPages({
         /* ============================================================ */
         <div className="space-y-4 max-w-4xl mx-auto">
           {/* Clean Modern Feature Page Header (No Clunky Outer Box-in-Box) */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#ECE8F8]">
+          <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#ECE8F8]">
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
@@ -1763,7 +1763,7 @@ export default function AccountPages({
             </div>
 
             {/* Header Right Actions */}
-            <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
+            <div className="flex items-center gap-2 shrink-0">
               {activeSection === "addresses" && (
                 <button
                   type="button"
@@ -2305,16 +2305,6 @@ export default function AccountPages({
                   {addresses.length > 0 && (
                     <div className="flex items-center justify-between text-xs text-[#7C6FA0] px-0.5">
                       <span className="font-semibold">Saved Locations ({addresses.length})</span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingAddr(null);
-                          setIsAddModalOpen(true);
-                        }}
-                        className="sm:hidden text-[#5B21F5] font-bold hover:underline cursor-pointer flex items-center gap-1"
-                      >
-                        + Add Address
-                      </button>
                     </div>
                   )}
 

@@ -59,7 +59,7 @@ export default function Header({
   searchQuery = "",
   onSearchChange,
   onOpenSearch,
-  deliveryAddress = "GX5W+8VQ, Mahavirpura, Morena, Madhya Pradesh 4760...",
+  deliveryAddress = "Select Location",
   deliveryTime = "8 minutes",
   addressTag = "Home",
   selectedCategory = "all",

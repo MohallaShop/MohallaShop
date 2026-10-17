@@ -458,9 +458,9 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
               key={pack.id}
               className="flex gap-2 sm:gap-2.5 flex-shrink-0 snap-start items-stretch"
             >
-              {/* ── 1. FEATURED HERO ITEM (Big Card, compact & proportioned) ── */}
+              {/* ── 1. FEATURED HERO ITEM (Unified layout matching small cards) ── */}
               <div
-                className={`w-[124px] sm:w-[140px] md:w-[152px] flex-shrink-0 snap-start rounded-xl sm:rounded-2xl p-1.5 sm:p-2 flex flex-col justify-between relative overflow-hidden shadow-2xs border ${pack.bigCard.bgClass} ${pack.bigCard.borderClass} group hover-lift transition-all`}
+                className={`w-[110px] sm:w-[124px] md:w-[136px] flex-shrink-0 snap-start rounded-xl sm:rounded-2xl p-1.5 sm:p-2 flex flex-col justify-between relative overflow-hidden shadow-2xs border ${pack.bigCard.bgClass} ${pack.bigCard.borderClass} group hover-lift transition-all`}
               >
                 <div>
                   {/* Top Bar: Discount Badge + Wishlist */}
@@ -483,23 +483,30 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                     </button>
                   </div>
 
-                  {/* Title & Subtitle */}
-                  <h4 className="font-display font-extrabold text-[#0F172A] text-[10.5px] sm:text-[11.5px] leading-tight truncate">
-                    {pack.bigCard.name}
-                  </h4>
-                  <p className="text-[7.5px] sm:text-[8px] text-[#64748B] leading-tight truncate mt-0.5">
-                    {pack.bigCard.subtitle}
-                  </p>
-
-                  {/* Product Visual Display - Compact Height */}
-                  <div className="my-1 relative flex items-center justify-center h-[76px] sm:h-[86px] w-full rounded-lg bg-white/70 p-1 border border-black/5 overflow-hidden">
+                  {/* Product Visual Display - Image with Shop Pill (Top) */}
+                  <div className="h-[72px] sm:h-[80px] w-full rounded-lg sm:rounded-xl overflow-hidden bg-white/80 mb-1 flex items-center justify-center p-1 border border-black/5 relative">
                     <img
                       src={pack.bigCard.img}
                       alt={pack.bigCard.name}
                       className="h-full w-full object-contain drop-shadow-xs group-hover:scale-105 transition-transform duration-200"
                       loading="lazy"
                     />
+                    {pack.bigCard.shop && (
+                      <div className="absolute bottom-0.5 left-0.5 right-0.5 z-10 bg-white/90 backdrop-blur-xs rounded px-1 py-0.5 flex items-center gap-0.5 shadow-2xs border border-black/5">
+                        <span className="text-[6.5px] font-extrabold text-[#171329] truncate">
+                          {pack.bigCard.shop}
+                        </span>
+                      </div>
+                    )}
                   </div>
+
+                  {/* Title & Subtitle (Below Image) */}
+                  <h4 className="font-display font-extrabold text-[#0F172A] text-[9.5px] sm:text-[10.5px] leading-tight truncate px-0.5">
+                    {pack.bigCard.name}
+                  </h4>
+                  <p className="text-[7.5px] sm:text-[8px] text-[#64748B] leading-tight truncate mt-0.5 px-0.5">
+                    {pack.bigCard.subtitle}
+                  </p>
                 </div>
 
                 {/* Bottom Row: Price + Add Button */}

@@ -1579,10 +1579,17 @@ export default function HomeShowcases({
     isFiltered ? items.filter((item) => matchesCategory(cleanCat, item)) : items;
 
   // Real-time ranked products from automatic discovery engine with cold-start fallbacks
-  const bestsellersSource =
+  let bestsellersSource =
     discovery?.bestsellers && discovery.bestsellers.length > 0
       ? discovery.bestsellers
       : BESTSELLER_ITEMS;
+
+  // Guarantee at least 9 products so 3x3 grid is completely filled
+  if (bestsellersSource.length < 9) {
+    const existingNames = new Set(bestsellersSource.map((b: any) => (b.name || "").toLowerCase()));
+    const extras = BESTSELLER_ITEMS.filter((item) => !existingNames.has(item.name.toLowerCase())).slice(0, 9 - bestsellersSource.length);
+    bestsellersSource = [...bestsellersSource, ...extras];
+  }
 
   const bestsellers = filterItems(bestsellersSource);
   const vegItems = filterItems(FRESH_VEGETABLES);
@@ -1752,24 +1759,24 @@ export default function HomeShowcases({
         />
       )}
 
-      {/* 3. BESTSELLERS NEARBY */}
+      {/* 3. MOHALLA TOP PICKS (FORMERLY BESTSELLERS NEARBY) */}
       {showBestsellersNearby && bestsellers.length > 0 && (
         <section
-          aria-label="Bestsellers Nearby"
-          className="rounded-2xl sm:rounded-3xl bg-[#F0F7FF] border border-[#D6E6F9] p-3 sm:p-4.5 my-2 sm:my-3 shadow-2xs space-y-2 animate-slide-up"
+          aria-label="Mohalla Top Picks"
+          className="rounded-2xl sm:rounded-3xl p-1 sm:p-2 my-2 sm:my-3 space-y-2 animate-slide-up"
         >
           {/* Header */}
-          <div className="flex items-center justify-between mb-1.5 pb-1.5 border-b border-[#D6E6F9]/80 px-0.5">
+          <div className="flex items-center justify-between mb-1.5 pb-1.5 border-b border-slate-100 px-0.5">
             <div className="flex items-center gap-1.5 sm:gap-2">
               <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
                 👑
               </div>
               <div>
                 <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
-                  {isFiltered ? `${cleanCat.charAt(0).toUpperCase() + cleanCat.slice(1)} Bestsellers` : "Bestsellers Nearby"}
+                  {isFiltered ? `${cleanCat.charAt(0).toUpperCase() + cleanCat.slice(1)} Top Picks` : "Mohalla Top Picks"}
                 </h3>
                 <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
-                  Most loved products in your area
+                  Most loved products in your neighborhood
                 </p>
               </div>
             </div>
@@ -1778,7 +1785,7 @@ export default function HomeShowcases({
               onClick={() =>
                 onOpenProducts
                   ? onOpenProducts({
-                      title: isFiltered ? `${cleanCat.charAt(0).toUpperCase() + cleanCat.slice(1)} Bestsellers` : "Bestsellers Nearby",
+                      title: isFiltered ? `${cleanCat.charAt(0).toUpperCase() + cleanCat.slice(1)} Top Picks` : "Mohalla Top Picks",
                       subtitle: "Most loved products delivered in 15–25 minutes",
                       collection: "bestsellers",
                     })

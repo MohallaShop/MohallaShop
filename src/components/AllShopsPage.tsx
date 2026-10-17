@@ -51,7 +51,7 @@ export default function AllShopsPage({
   onSelectShop,
   searchQuery = "",
   onResetSearch,
-  deliveryAddress = "Tranch Road, Morena",
+  deliveryAddress = "",
   onRequestLocation,
 }: Props) {
   const [activeCategoryId, setActiveCategoryId] = useState("all");
@@ -289,15 +289,15 @@ export default function AllShopsPage({
                 <div
                   key={shop.id || shop.name}
                   onClick={() => onSelectShop(shop)}
-                  className="bg-white rounded-2xl border border-[#E2E8F0] hover:border-[#6C2BD9]/50 p-2.5 sm:p-3 shadow-2xs hover:shadow-xs transition-all cursor-pointer flex items-center justify-between gap-2.5 sm:gap-3 text-left"
+                  className="group bg-white rounded-2xl border border-slate-100 hover:border-[#6C2BD9]/30 p-2.5 sm:p-3 shadow-2xs hover:shadow-xs transition-all cursor-pointer flex items-center justify-between gap-3 text-left"
                 >
-                  {/* LEFT: Shop Image (Square with rounded corners) */}
-                  <div className="relative w-16 h-16 sm:w-18 sm:h-18 rounded-2xl overflow-hidden bg-slate-100 flex-shrink-0 shadow-2xs border border-gray-100">
+                  {/* LEFT: Shop Image (Clean rounded-xl with subtle border) */}
+                  <div className="relative w-16 h-16 sm:w-18 sm:h-18 rounded-2xl overflow-hidden bg-slate-50 shrink-0 border border-slate-100">
                     <img
                       src={shop.img || "/images/1698466632366-09fa1d925de6.jpg"}
                       alt={shop.name}
                       loading="lazy"
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       onError={(e) => {
                         (e.target as HTMLImageElement).src =
                           "/images/1698466632366-09fa1d925de6.jpg";
@@ -306,70 +306,49 @@ export default function AllShopsPage({
                   </div>
 
                   {/* CENTER: Shop Details */}
-                  <div className="flex-1 min-w-0 flex flex-col justify-center py-0.5">
+                  <div className="flex-1 min-w-0 flex flex-col justify-center">
                     {/* Line 1: Shop Name */}
-                    <h2 className="font-bold text-[14px] sm:text-[15px] text-[#0F172A] leading-tight truncate">
+                    <h2 className="font-bold text-sm sm:text-[15px] text-[#0F172A] leading-tight truncate group-hover:text-[#6C2BD9] transition-colors">
                       {shop.name}
                     </h2>
 
-                    {/* Line 2: Category Pill + Distance */}
-                    <div className="flex items-center gap-2 mt-1">
+                    {/* Line 2: Category Pill + Rating + Distance */}
+                    <div className="flex items-center gap-1.5 sm:gap-2 mt-1 flex-wrap">
                       <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${getCategoryPillStyle(
+                        className={`text-[9.5px] sm:text-[10px] font-bold px-2 py-0.5 rounded-full ${getCategoryPillStyle(
                           shop.tag || shop.category
                         )}`}
                       >
                         {shop.tag || "Grocery"}
                       </span>
-                      <span className="text-[11px] text-[#475569] font-medium flex items-center gap-0.5">
+                      <span className="text-[10.5px] sm:text-[11px] font-bold text-[#0F172A] flex items-center gap-0.5">
+                        <span className="text-[#F59E0B]">★</span> {shop.rating || "4.8"}
+                        <span className="text-[#94A3B8] font-normal text-[9.5px]">
+                          ({shop.reviews_count || (shop as any).reviews || 320})
+                        </span>
+                      </span>
+                      <span className="text-slate-300 text-xs">·</span>
+                      <span className="text-[10.5px] sm:text-[11px] text-[#64748B] font-medium flex items-center gap-0.5">
                         📍 {distOnly}
                       </span>
                     </div>
 
-                    {/* Line 3: Rating + Free Delivery */}
-                    <div className="flex items-center gap-1.5 text-[11px] text-[#475569] mt-1.5 flex-wrap">
-                      <span className="font-bold text-[#0F172A] flex items-center gap-0.5">
-                        <span className="text-[#F59E0B]">★</span> {shop.rating || "4.8"}
-                        <span className="text-[#64748B] font-normal text-[10px]">
-                          ({shop.reviews_count || (shop as any).reviews || 320})
-                        </span>
+                    {/* Line 3: Delivery time + Free Delivery */}
+                    <div className="flex items-center gap-2 text-[10.5px] sm:text-[11px] text-[#64748B] mt-1.5 flex-wrap">
+                      <span className="font-bold text-[#0F172A] flex items-center gap-1">
+                        <span className="text-[#8B5CF6]">🕒</span> {shop.time || "15–25 min"}
                       </span>
-                      <span className="text-[#CBD5E1]">·</span>
-                      <span className="text-[10.5px] font-medium text-[#16A34A] flex items-center gap-1">
+                      <span className="text-slate-300 text-xs">·</span>
+                      <span className="text-[10.5px] font-semibold text-[#16A34A] flex items-center gap-1">
                         🚚 Free delivery above ₹{(shop as any).freeDeliveryAbove || 299}
                       </span>
                     </div>
                   </div>
 
-                  {/* RIGHT: Time + Visit Button */}
-                  <div className="flex-shrink-0 flex flex-col items-end justify-between self-stretch py-0.5">
-                    {/* Top: Delivery Time */}
-                    <div className="text-right">
-                      <div className="flex items-center gap-1 text-[11px] font-bold text-[#0F172A]">
-                        <span className="text-[#8B5CF6]">🕒</span>
-                        <span>{shop.time || "15–25 min"}</span>
-                      </div>
-                      <span className="text-[9.5px] text-[#94A3B8] font-medium block">
-                        Delivery
-                      </span>
-                    </div>
-
-                    {/* Bottom: Visit Button + Chevron */}
-                    <div className="flex items-center gap-1 mt-2">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onSelectShop(shop);
-                        }}
-                        className="bg-[#6C2BD9] hover:bg-[#581C87] active:scale-95 text-white text-[11.5px] font-bold px-3 py-1 rounded-full shadow-2xs transition-all cursor-pointer flex items-center gap-1"
-                      >
-                        <span>Visit</span>
-                        <span>→</span>
-                      </button>
-                      <span className="text-[#6C2BD9] font-bold text-sm leading-none select-none">
-                        ›
-                      </span>
+                  {/* RIGHT: Modern clean Chevron in circle */}
+                  <div className="shrink-0 flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-full bg-slate-50 group-hover:bg-[#6C2BD9] text-slate-400 group-hover:text-white flex items-center justify-center transition-all shadow-2xs text-base font-bold">
+                      ›
                     </div>
                   </div>
                 </div>

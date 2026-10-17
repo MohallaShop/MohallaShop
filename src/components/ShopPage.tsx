@@ -117,8 +117,8 @@ const BEVERAGES_PRODUCTS: ShopProduct[] = [
 const GROCERY_PRODUCTS: ShopProduct[] = [
   { name: "Tomato 1 kg", qty: "1 kg", price: 22, old: "₹30", off: "27% OFF", emoji: "🍅", img: "/images/1582284540020-8acbe03f4924.jpg", category: "Fruits & Vegetables", isBestseller: true },
   { name: "Premium Cooking Oil", qty: "500 g", price: 139, old: "₹179", off: "22% OFF", emoji: "🫙", img: "/categories/oil-masala.jpg", category: "Household", isBestseller: false },
-  { name: "Baby Soap", qty: "100 g", price: 52, old: "₹65", off: "20% OFF", emoji: "🧼", img: "/categories/baby-care.jpg", category: "Household", isBestseller: false },
   { name: "Potato 1 kg", qty: "1 kg", price: 18, old: "₹25", off: "28% OFF", emoji: "🥔", img: "/images/1590165482129-1b8b27698780.jpg", category: "Fruits & Vegetables", isBestseller: true },
+  { name: "Fortune Sunlite Oil 1L", qty: "1 L pouch", price: 145, old: "₹180", off: "19% OFF", emoji: "🫒", img: "/categories/oil-masala.jpg", category: "Household", isBestseller: true },
   { name: "Milk", qty: "1 L", price: 52, old: "₹60", off: "13% OFF", emoji: "🥛", img: "/images/1634141510639-d691d86f47be.jpg", category: "Dairy", isBestseller: false },
   { name: "Apple 1 kg", qty: "1 kg", price: 98, old: "₹120", off: "18% OFF", emoji: "🍎", img: "/images/1560806887-1e4cd0b6cbd6.jpg", category: "Fruits & Vegetables", isBestseller: true },
   { name: "Banana 1 kg", qty: "1 kg", price: 32, old: "₹40", off: "20% OFF", emoji: "🍌", img: "/images/1587132137056-bfbf0166836e.jpg", category: "Fruits & Vegetables", isBestseller: true },
@@ -824,63 +824,65 @@ export default function ShopPage({
               return (
                 <div
                   key={p.name}
-                  className="bg-white rounded-2xl border border-slate-100 hover:border-[#6C2BD9]/40 p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs hover:shadow-xs transition-all relative group"
+                  className="bg-white rounded-2xl border border-slate-100/90 hover:border-[#6C2BD9]/30 p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs hover:shadow-xs transition-all relative group hover:-translate-y-0.5"
                 >
-                  {/* Product Image DP with Aspect-Square matching Index Page */}
-                  <div className="relative rounded-xl overflow-hidden aspect-square bg-[#FAF8FF] mb-1.5 border border-black/5 flex items-center justify-center">
-                    {p.off && (
-                      <span className="absolute top-1.5 left-1.5 z-10 bg-[#6C2BD9] text-white text-[7.5px] sm:text-[8.5px] font-black px-1.5 py-0.5 rounded leading-none shadow-xs">
-                        {p.off}
-                      </span>
-                    )}
-
-                    {/* Wishlist Heart */}
-                    <button
-                      type="button"
-                      onClick={(e) => toggleProductFav(p.name, e)}
-                      className="absolute top-1.5 right-1.5 z-10 w-5 h-5 rounded-full bg-white/90 hover:bg-white text-gray-500 hover:text-red-500 flex items-center justify-center text-[9px] shadow-2xs transition-colors cursor-pointer"
-                      title="Add to wishlist"
-                    >
-                      {isFav ? "❤️" : "♡"}
-                    </button>
-
-                    <img
-                      src={p.img}
-                      alt={p.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
-                      loading="lazy"
-                      onError={(e) => {
-                        e.currentTarget.style.display = "none";
-                        const parent = e.currentTarget.parentElement;
-                        if (parent && !parent.querySelector(".fallback-emoji")) {
-                          const span = document.createElement("span");
-                          span.className = "fallback-emoji text-2xl sm:text-3xl select-none";
-                          span.innerText = p.emoji || "🛍️";
-                          parent.appendChild(span);
-                        }
-                      }}
-                    />
-                  </div>
-
-                  {/* Product Title & Qty/Weight */}
                   <div>
-                    <h3 className="font-bold text-[#171329] text-xs sm:text-[13px] leading-tight line-clamp-1">
+                    {/* Product Image DP with Aspect-Square & soft background */}
+                    <div className="relative rounded-xl overflow-hidden aspect-square bg-[#FBFBFF] mb-2 p-2 border border-slate-100/80 flex items-center justify-center">
+                      {p.off && (
+                        <span className="absolute top-1.5 left-1.5 z-10 bg-gradient-to-r from-[#6C2BD9] to-[#8B5CF6] text-white text-[7.5px] sm:text-[8px] font-extrabold px-1.5 py-0.5 rounded-md shadow-2xs leading-none">
+                          {p.off}
+                        </span>
+                      )}
+
+                      {/* Wishlist Heart */}
+                      <button
+                        type="button"
+                        onClick={(e) => toggleProductFav(p.name, e)}
+                        className="absolute top-1.5 right-1.5 z-10 w-5 h-5 rounded-full bg-white/95 hover:bg-white text-gray-400 hover:text-red-500 flex items-center justify-center text-[9px] shadow-2xs transition-colors cursor-pointer border border-black/5"
+                        title="Add to wishlist"
+                      >
+                        {isFav ? "❤️" : "♡"}
+                      </button>
+
+                      <img
+                        src={p.img}
+                        alt={p.name}
+                        className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300 drop-shadow-xs"
+                        loading="lazy"
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                          const parent = e.currentTarget.parentElement;
+                          if (parent && !parent.querySelector(".fallback-emoji")) {
+                            const span = document.createElement("span");
+                            span.className = "fallback-emoji text-2xl sm:text-3xl select-none";
+                            span.innerText = p.emoji || "🛍️";
+                            parent.appendChild(span);
+                          }
+                        }}
+                      />
+                    </div>
+
+                    {/* Weight / Unit Pill */}
+                    <span className="inline-block text-[9px] sm:text-[9.5px] text-slate-500 font-semibold bg-slate-50 border border-slate-100 rounded-md px-1.5 py-0.5 mb-1">
+                      {p.qty || "1 unit"}
+                    </span>
+
+                    {/* Product Title (2-lines clean clamp) */}
+                    <h3 className="font-bold text-[#0F172A] text-xs sm:text-[12.5px] leading-tight line-clamp-2 min-h-[30px]">
                       {p.name}
                     </h3>
-                    <p className="text-[9.5px] sm:text-[10px] text-[#6B6580] mt-0.5 leading-none">
-                      {p.qty || "1 unit"}
-                    </p>
                   </div>
 
                   {/* Price & ADD Button Row */}
-                  <div className="mt-2 pt-1 border-t border-slate-50 flex items-center justify-between gap-1">
+                  <div className="mt-2.5 pt-1.5 border-t border-slate-50 flex items-center justify-between gap-1">
                     <div className="flex flex-col min-w-0">
                       <div className="flex items-baseline gap-1">
-                        <span className="text-xs sm:text-[13.5px] font-black text-[#171329] leading-none">
+                        <span className="text-xs sm:text-[13.5px] font-black text-[#0F172A] leading-none">
                           ₹{p.price}
                         </span>
                         {p.old && (
-                          <span className="text-[9px] text-slate-400 line-through leading-none">
+                          <span className="text-[8.5px] sm:text-[9px] text-slate-400 line-through leading-none font-medium">
                             {p.old}
                           </span>
                         )}
@@ -888,11 +890,11 @@ export default function ShopPage({
                     </div>
 
                     {/* Shared AddToCartButton component matching Index Page */}
-                    <div className="shrink-0 w-20 sm:w-22">
+                    <div className="shrink-0 w-18 sm:w-20">
                       <AddToCartButton
                         cartQty={qty}
                         size="sm"
-                        className="h-7 sm:h-8 text-[11px] font-bold rounded-xl"
+                        className="h-7 sm:h-7.5 text-[10.5px] sm:text-[11px] font-bold rounded-xl"
                         onAdd={(e) =>
                           onAdd(
                             {

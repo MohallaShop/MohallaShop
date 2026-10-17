@@ -58,6 +58,9 @@ export function cleanEnglishAddress(text: string): string {
   // Remove any remaining Devanagari characters (\u0900-\u097F)
   cleaned = cleaned.replace(/[\u0900-\u097F]+/g, "").trim();
 
+  // Remove Google plus codes (e.g., GX5W+8VQ or 7JVW+XX)
+  cleaned = cleaned.replace(/\b[2-9CFGHJMPQRVWX]{4,8}\+[2-9CFGHJMPQRVWX]{2,4}\b/gi, "").trim();
+
   // Clean up punctuation artifacts (e.g., duplicate commas or leading/trailing commas)
   cleaned = cleaned
     .replace(/,\s*,+/g, ",")
@@ -736,22 +739,20 @@ export async function getDetailedLocationFromCoords(
   const cityPart = locality || postalTown || district || "";
 
   let title = "";
-  if (primary && areaPart && cityPart) {
-    title = cleanDuplicateAddressText(`${primary}, ${areaPart}, ${cityPart}`);
-  } else if (primary && areaPart) {
-    title = cleanDuplicateAddressText(`${primary}, ${areaPart}`);
+  if (areaPart && cityPart) {
+    title = cleanDuplicateAddressText(`${areaPart}, ${cityPart}`);
   } else if (primary && cityPart) {
     title = cleanDuplicateAddressText(`${primary}, ${cityPart}`);
-  } else if (areaPart && cityPart) {
-    title = cleanDuplicateAddressText(`${areaPart}, ${cityPart}`);
-  } else if (primary) {
-    title = cleanDuplicateAddressText(primary);
+  } else if (primary && areaPart) {
+    title = cleanDuplicateAddressText(`${primary}, ${areaPart}`);
   } else if (areaPart) {
     title = cleanDuplicateAddressText(areaPart);
   } else if (cityPart) {
     title = state ? `${cityPart}, ${state}` : cityPart;
+  } else if (primary) {
+    title = cleanDuplicateAddressText(primary);
   } else {
-    title = "Selected Delivery Location";
+    title = "Select Location";
   }
 
   const subtitleParts = [cityPart, state, pincode].filter(Boolean);

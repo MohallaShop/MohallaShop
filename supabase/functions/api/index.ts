@@ -3195,7 +3195,8 @@ Deno.serve(async (req: Request) => {
 
     if (req.method === "POST" && (path === "/api/admin/seo/inspect-url" || path === "/admin/seo/inspect-url")) {
       const data = await body(req);
-      const { inspectionUrl, siteUrl } = data;
+      const inspectionUrl = data.inspectionUrl || data.url;
+      const siteUrl = data.siteUrl;
       if (!inspectionUrl) {
         return json({ success: false, error: { message: "inspectionUrl is required" } }, 400);
       }

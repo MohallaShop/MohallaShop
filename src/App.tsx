@@ -58,6 +58,7 @@ import type { PaymentMethod } from "@/lib/payment";
 import type { Coupon } from "./components/CouponSection";
 import OrderConfirmationPage from "./components/OrderConfirmationPage";
 import OrderTrackingPage from "./components/OrderTrackingPage";
+import ActiveOrderFloatingBar from "./components/ActiveOrderFloatingBar";
 import OrderDetailModal from "./components/OrderDetailModal";
 import OrderDetailsPage from "./components/OrderDetailsPage";
 import ComboOffersPage from "./components/ComboOffersPage";
@@ -1414,7 +1415,7 @@ function HeroBanner() {
           </h1>
 
           <p className="hero-subtext-para">
-            Order fresh groceries, dairy & essentials from trusted local shops in 15-30 min.
+            Order fresh groceries, dairy & essentials from trusted local shops.
           </p>
 
           <div className="hero-actions-row">
@@ -1440,7 +1441,7 @@ function HeroBanner() {
             </button>
           </div>
 
-          <div className="hero-features-flow flex items-center gap-1 sm:gap-1.5 pt-0.5 sm:pt-1">
+          <div className="hero-features-flow flex items-center flex-wrap gap-1 sm:gap-1.5 pt-0.5 sm:pt-1">
             <div className="hero-feature-item">
               <span className="hero-feature-icon text-[#15803D]">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5">
@@ -1456,7 +1457,10 @@ function HeroBanner() {
                   <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </span>
-              <span>15-30 Min Delivery</span>
+              <span>
+                <span className="inline min-[370px]:hidden">15-30 Min</span>
+                <span className="hidden min-[370px]:inline">15-30 Min Delivery</span>
+              </span>
             </div>
             <div className="hero-feature-item hidden sm:inline-flex">
               <span className="hero-feature-icon text-[#059669]">
@@ -3609,7 +3613,7 @@ export default function App() {
     [fetchAddressFromCoords],
   );
 
-  // Background check: if location permission is already granted and no manual address locked, detect accurate locality
+  // Background check: Auto-detect location on load like Blinkit / Zepto
   useEffect(() => {
     try {
       const isManual = localStorage.getItem("mohallamart.manual_location_set") === "true";
@@ -3621,20 +3625,39 @@ export default function App() {
         stored === "Morena" ||
         stored === DEFAULT_ENGLISH_ADDRESS;
 
-      if ("permissions" in navigator && navigator.permissions?.query) {
-        navigator.permissions
-          .query({ name: "geolocation" as PermissionName })
-          .then((result) => {
-            if (result.state === "granted") {
-              setLocationStatus("granted");
-              if (!isManual || isDefaultPlaceholder) {
+      if (!isManual || isDefaultPlaceholder) {
+        if ("permissions" in navigator && navigator.permissions?.query) {
+          navigator.permissions
+            .query({ name: "geolocation" as PermissionName })
+            .then((result) => {
+              if (result.state === "granted" || result.state === "prompt") {
+                if (result.state === "granted") setLocationStatus("granted");
                 requestLocation(false);
+              } else if (result.state === "denied") {
+                setLocationStatus("denied");
+                // IP-based quick city detection if GPS is blocked
+                fetch("https://ipapi.co/json/")
+                  .then((res) => res.json())
+                  .then((data) => {
+                    if (data && (data.city || data.region)) {
+                      const detected = data.city ? `${data.city}, ${data.region || ""}`.trim() : (data.region || "");
+                      if (detected && isDefaultPlaceholder) {
+                        setDeliveryAddress(detected);
+                        try {
+                          localStorage.setItem("mohallamart.delivery_address", detected);
+                        } catch {}
+                      }
+                    }
+                  })
+                  .catch(() => {});
               }
-            } else if (result.state === "denied") {
-              setLocationStatus("denied");
-            }
-          })
-          .catch(() => { });
+            })
+            .catch(() => {
+              requestLocation(false);
+            });
+        } else {
+          requestLocation(false);
+        }
       }
     } catch { }
   }, [requestLocation]);
@@ -4447,6 +4470,7 @@ export default function App() {
       };
       const targetIndex = slugIndexMap[catId] ?? 0;
       setSelectedCategoryIndex(targetIndex);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     },
     [goCategories],
   );
@@ -5080,8 +5104,8 @@ export default function App() {
               : view === "search" || view === "all-shops"
                 ? "px-2.5 min-[380px]:px-3 sm:px-6 pt-1 sm:pt-2 space-y-2.5 sm:space-y-4 pb-2 sm:pb-3"
                 : view === "home" && selectedNavCategory !== "all"
-                  ? "px-0 pt-0 pb-3 sm:pb-4"
-                  : "px-2.5 min-[380px]:px-3 sm:px-6 pt-2.5 min-[380px]:pt-3 sm:pt-4 space-y-2.5 sm:space-y-4 pb-3 sm:pb-4"
+                  ? "px-3 min-[380px]:px-3.5 sm:px-6 pt-3 min-[380px]:pt-3.5 sm:pt-4 space-y-3 sm:space-y-4 pb-3 sm:pb-4"
+                  : "px-3 min-[380px]:px-3.5 sm:px-6 pt-2.5 min-[380px]:pt-3 sm:pt-4 space-y-2.5 sm:space-y-4 pb-3 sm:pb-4"
           }`}
         >
           {/* Halfway Fake Layout / Skeleton Screen (Ghost UI) */}
@@ -5138,13 +5162,15 @@ export default function App() {
                       onShopDetail={goToShop}
                     />
                   )}
-                  <HomeHeroCarousel
-                    firstSlide={<HeroBanner />}
-                    shops={shops}
-                    onShopClick={goToShop}
-                    onProductsClick={goProducts}
-                    onSelectCategory={handleCategorySelect}
-                  />
+                  {selectedNavCategory === "all" && (
+                    <HomeHeroCarousel
+                      firstSlide={<HeroBanner />}
+                      shops={shops}
+                      onShopClick={goToShop}
+                      onProductsClick={goProducts}
+                      onSelectCategory={handleCategorySelect}
+                    />
+                  )}
 
                   {/* All Homepage Master View */}
                   <div id="category-results">
@@ -5550,6 +5576,7 @@ export default function App() {
                     setAppliedCoupon(null);
                     try {
                       localStorage.removeItem("mohallamart.cart");
+                      localStorage.setItem("mohallamart.active_order_id", String(orderId));
                     } catch { }
                     apiClearCart(user?.id || null).catch(console.error);
 
@@ -5734,6 +5761,18 @@ export default function App() {
           </button>
         </div>
       )}
+
+      {/* SWIGGY-STYLE LIVE ACTIVE ORDER STATUS PILL FLOATING ABOVE BOTTOM NAVBAR */}
+      <ActiveOrderFloatingBar
+        currentView={view}
+        userId={user?.id || null}
+        completedOrderId={completedOrderId}
+        onTrackOrder={(orderId) => {
+          setTrackingOrderId(orderId);
+          navigateTo("track-order", { orderId });
+          window.scrollTo(0, 0);
+        }}
+      />
 
       {/* ─── BOTTOM NAVIGATION BAR (Home, Search, Shops, Orders, Profile) ─── */}
       <BottomNavBar

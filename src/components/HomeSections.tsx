@@ -148,7 +148,7 @@ export function NearbyShops({
   };
 
   return (
-    <section id="nearby-shops" className="animate-slide-up stagger-1">
+    <section id="nearby-shops" className={`animate-slide-up stagger-1 ${isFiltered ? "pt-1.5 sm:pt-2" : ""}`}>
       {/* SECTION HEADER */}
       <div className="flex items-center justify-between mb-1.5 sm:mb-2 flex-wrap gap-1.5 sm:gap-2">
         <div className="flex items-center gap-1.5 sm:gap-2">
@@ -217,7 +217,7 @@ export function NearbyShops({
       {/* HORIZONTAL SCROLL SHOP CARDS */}
       <div
         ref={shopScrollRef}
-        className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2.5 -mt-2 pb-2.5 -mx-1 px-1"
+        className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2 pb-2.5 px-0.5"
         style={{ scrollbarWidth: "none" }}
       >
         {displayShops.map((shop) => {
