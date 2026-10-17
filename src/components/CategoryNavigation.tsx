@@ -174,7 +174,7 @@ export default function CategoryNavigation({
           className="w-full overflow-x-auto py-2 px-0.5 scroll-smooth flex justify-start md:justify-center select-none"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
-          <div className="flex items-center justify-start md:justify-center gap-2 sm:gap-2.5 min-w-max mx-auto">
+          <div className="flex items-center justify-start md:justify-center gap-3 sm:gap-4 min-w-max mx-auto px-2">
             {TOP_NAV_CATEGORIES.map((cat) => {
               const isActive = selectedCategory === cat.id;
 
@@ -183,12 +183,12 @@ export default function CategoryNavigation({
                   key={cat.id}
                   type="button"
                   onClick={() => handleClick(cat)}
-                  className="w-[54px] sm:w-[60px] flex flex-col items-center justify-start flex-shrink-0 cursor-pointer focus:outline-none transition-transform active:scale-95 group"
+                  className="w-[66px] sm:w-[74px] flex flex-col items-center justify-start flex-shrink-0 cursor-pointer focus:outline-none transition-transform active:scale-95 group"
                   title={`Filter by ${cat.label}`}
                 >
                   {/* Rounded-Square Image Thumbnail matching Approved Image 3 (Compact ~46-52px square) */}
                   <div
-                    className={`w-[46px] h-[46px] sm:w-[52px] sm:h-[52px] rounded-xl flex items-center justify-center p-1 relative overflow-hidden transition-all duration-150 ${
+                    className={`w-[48px] h-[48px] sm:w-[54px] sm:h-[54px] rounded-xl flex items-center justify-center p-1 relative overflow-hidden transition-all duration-150 ${
                       isActive
                         ? "bg-[#F5F0FF] border-[1.8px] border-[#6C2BD9] shadow-xs"
                         : "bg-white border border-[#EDE9F6] hover:border-[#6C2BD9]/40 hover:bg-[#FAF9FF] shadow-2xs"
@@ -222,7 +222,7 @@ export default function CategoryNavigation({
 
                   {/* Category Label directly below thumbnail */}
                   <span
-                    className={`text-[10px] sm:text-[11px] text-center leading-tight whitespace-nowrap mt-1 transition-colors tracking-tight ${
+                    className={`w-full text-[10px] sm:text-[11px] text-center leading-tight truncate px-0.5 mt-1 transition-colors tracking-tight ${
                       isActive
                         ? "font-bold text-[#6C2BD9]"
                         : "font-semibold text-[#171329] group-hover:text-[#6C2BD9]"

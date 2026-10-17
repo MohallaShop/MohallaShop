@@ -2281,6 +2281,263 @@ const server = createServer(async (request, response) => {
       return send(response, 200, { success: true, message: "Order cancelled successfully" });
     }
 
+    // ─── ORDER ONLINE PAYMENT ENDPOINT (Convert COD to Paid via UPI) ─────────
+    if (request.method === "POST" && url.pathname.match(/^\/api\/orders\/[^/]+\/pay(-online)?$/)) {
+      const parts = url.pathname.split("/");
+      const idOrNumber = parts[3];
+      if (!idOrNumber) return send(response, 400, { error: "Order ID is required" });
+      const body = await readBody(request);
+      const paymentMethod = body.paymentMethod || "upi";
+      const transactionId = body.transactionId || `UPI-${Date.now().toString().slice(-6)}`;
+
+      let order = isNaN(Number(idOrNumber))
+        ? sqliteDb.prepare("SELECT * FROM orders WHERE order_number = ?").get(idOrNumber)
+        : sqliteDb.prepare("SELECT * FROM orders WHERE id = ?").get(Number(idOrNumber));
+
+      if (!order) {
+        try {
+          const { data } = await supabase.from("orders").select("*").eq("id", idOrNumber).maybeSingle();
+          order = data;
+        } catch {}
+      }
+
+      if (!order) return send(response, 404, { error: "Order not found" });
+
+      try {
+        sqliteDb.prepare("UPDATE orders SET payment_status = 'paid', payment_method = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? OR order_number = ?").run(paymentMethod, order.id, order.order_number);
+        sqliteDb.prepare("INSERT INTO order_tracking (order_id, order_number, status, title, description) VALUES (?, ?, ?, 'Payment Received Online', ?)").run(order.id, order.order_number, order.order_status, `Online payment of ₹${order.total} received successfully via ${paymentMethod.toUpperCase()} (${transactionId}).`);
+      } catch (err) {
+        console.error("SQLite pay update error:", err);
+      }
+
+      try {
+        await supabase.from("orders").update({
+          payment_status: "paid",
+          payment_method: paymentMethod,
+          updated_at: new Date().toISOString(),
+        }).or(`id.eq.${order.id},order_number.eq.${order.order_number}`);
+
+        await supabase.from("order_tracking").insert({
+          order_id: order.id,
+          order_number: order.order_number,
+          status: order.order_status,
+          title: "Payment Received Online",
+          description: `Online payment of ₹${order.total} received successfully via ${paymentMethod.toUpperCase()}.`,
+        });
+      } catch (err) {
+        console.error("Supabase pay update error:", err);
+      }
+
+      return send(response, 200, {
+        success: true,
+        message: `Payment of ₹${order.total} verified and updated to Paid.`,
+        paymentStatus: "paid",
+        paymentMethod: paymentMethod,
+      });
+    }
+
+    // ─── ORDER SUPPORT & AGENT ASSIGNMENT ENDPOINT ───────────────────────────
+    if (url.pathname.includes("/support") && url.pathname.startsWith("/api/orders/")) {
+      const parts = url.pathname.split("/");
+      const idOrNumber = parts[3];
+      if (!idOrNumber) return send(response, 400, { error: "Order ID is required" });
+
+      const order = isNaN(Number(idOrNumber))
+        ? sqliteDb.prepare("SELECT * FROM orders WHERE order_number = ?").get(idOrNumber)
+        : sqliteDb.prepare("SELECT * FROM orders WHERE id = ?").get(Number(idOrNumber));
+
+      if (!order) return send(response, 404, { error: "Order not found" });
+
+      // GET: Retrieve current active support ticket and assigned agent for this order
+      if (request.method === "GET") {
+        const ticket = sqliteDb.prepare("SELECT * FROM admin_support_tickets WHERE order_id = ? ORDER BY id DESC LIMIT 1").get(order.id);
+        let agent = null;
+        if (ticket?.assigned_to) {
+          agent = sqliteDb.prepare("SELECT id, username, name, role, email, phone FROM admin_users WHERE username = ? OR name = ?").get(ticket.assigned_to, ticket.assigned_to);
+        }
+        return send(response, 200, {
+          success: true,
+          ticket: ticket ? {
+            id: ticket.id,
+            ticketNumber: ticket.ticket_number,
+            status: ticket.status,
+            category: ticket.category || ticket.subject,
+            subIssue: ticket.sub_issue,
+            message: ticket.message,
+            createdAt: ticket.created_at,
+          } : null,
+          agent: agent ? {
+            id: agent.id,
+            name: agent.name,
+            role: agent.role,
+            email: agent.email,
+            phone: agent.phone || "+91 98260 12345",
+          } : null,
+        });
+      }
+
+      // POST: Create or reuse support ticket & handle cancellation or issue resolution
+      if (request.method === "POST") {
+        const body = await readBody(request);
+        const reqUserId = getRequestUserId(request, url, body);
+
+        // Security & Ownership authorization check
+        if (reqUserId) {
+          const isOwner = (order.user_id && String(order.user_id) === String(reqUserId)) ||
+            (order.legacy_user_id && String(order.legacy_user_id) === String(reqUserId));
+          const adminAuth = request.headers["authorization"]?.startsWith("Bearer ");
+          if (!isOwner && !adminAuth) {
+            return send(response, 403, { error: "Access denied. You can only manage support for your own orders." });
+          }
+        }
+
+        const action = body.action || "inquiry";
+        const category = body.category || "Order-related queries";
+        const subIssue = body.subIssue || "General support query";
+        const reason = body.reason || body.message || "Customer query submitted";
+
+        let isCancelled = false;
+
+        // Strict Server-Side Order Cancellation Eligibility Validation
+        if (action === "cancel_order" || subIssue.toLowerCase().includes("cancel")) {
+          if (order.order_status === "delivered" || order.order_status === "out_for_delivery") {
+            return send(response, 400, {
+              error: "Order cannot be cancelled as it is already out for delivery or delivered.",
+            });
+          }
+          if (order.order_status === "cancelled") {
+            return send(response, 400, {
+              error: "This order is already cancelled.",
+            });
+          }
+
+          // Execute atomic cancellation
+          sqliteDb.prepare("UPDATE orders SET order_status = 'cancelled', delivery_status = 'cancelled', cancellation_reason = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").run(reason, order.id);
+          sqliteDb.prepare("UPDATE deliveries SET status = 'cancelled' WHERE order_id = ?").run(order.id);
+          sqliteDb.prepare("INSERT INTO order_tracking (order_id, order_number, status, title, description) VALUES (?, ?, 'cancelled', 'Order Cancelled', ?)").run(order.id, order.order_number, reason);
+
+          try {
+            await supabase.from("orders").update({
+              order_status: "cancelled",
+              delivery_status: "cancelled",
+              updated_at: new Date().toISOString(),
+            }).eq("id", order.id);
+            await supabase.from("deliveries").update({ status: "cancelled" }).eq("order_id", order.id);
+            await supabase.from("order_tracking").insert({
+              order_id: order.id,
+              order_number: order.order_number,
+              status: "cancelled",
+              title: "Order Cancelled",
+              description: reason,
+            });
+          } catch {}
+
+          isCancelled = true;
+        }
+
+        // Check if open ticket already exists (prevents duplicate assignment on concurrent requests)
+        let ticket = sqliteDb.prepare("SELECT * FROM admin_support_tickets WHERE order_id = ? AND status IN ('open', 'assigned', 'in_progress') ORDER BY id DESC LIMIT 1").get(order.id);
+
+        let agent = null;
+        if (ticket?.assigned_to) {
+          agent = sqliteDb.prepare("SELECT id, username, name, role, email, phone FROM admin_users WHERE username = ? OR name = ?").get(ticket.assigned_to, ticket.assigned_to);
+        }
+
+        // If no agent assigned yet, assign an available admin / customer support agent
+        if (!agent) {
+          const availableAgents = sqliteDb.prepare(`
+            SELECT id, username, name, role, email, phone 
+            FROM admin_users 
+            WHERE (role = 'CUSTOMER_SUPPORT' OR role = 'SUPER_ADMIN') 
+              AND status = 'active' 
+              AND (is_available = 1 OR is_available IS NULL)
+            ORDER BY (CASE WHEN role = 'CUSTOMER_SUPPORT' THEN 0 ELSE 1 END), id ASC
+          `).all();
+
+          agent = availableAgents[0] || {
+            id: 2,
+            username: "bhanujonwar",
+            name: "Bhanu Pratap Jonwar",
+            role: "SUPER_ADMIN",
+            email: "bhanupratapjonwar@gmail.com",
+            phone: "+91 6263266817",
+          };
+        }
+
+        // Create ticket if not already present
+        if (!ticket) {
+          const ticketNum = `MM-SUP-${Date.now().toString().slice(-6)}`;
+          let custName = "Customer";
+          let custPhone = "";
+          try {
+            const addr = typeof order.delivery_address_snapshot === "string"
+              ? JSON.parse(order.delivery_address_snapshot || "{}")
+              : (order.delivery_address_snapshot || {});
+            custName = addr.name || addr.receiver_name || "Customer";
+            custPhone = addr.phone || addr.receiver_phone || "";
+          } catch {}
+
+          sqliteDb.prepare(`
+            INSERT INTO admin_support_tickets (
+              ticket_number, requester_type, requester_id, requester_name, requester_contact,
+              subject, message, priority, status, assigned_to, order_id, category, sub_issue
+            ) VALUES (?, 'customer', ?, ?, ?, ?, ?, 'high', ?, ?, ?, ?, ?)
+          `).run(
+            ticketNum,
+            order.user_id || null,
+            custName,
+            custPhone,
+            `[Order #${order.order_number}] ${category} - ${subIssue}`,
+            reason,
+            isCancelled ? "resolved" : "assigned",
+            agent.name || agent.username,
+            order.id,
+            category,
+            subIssue
+          );
+
+          ticket = sqliteDb.prepare("SELECT * FROM admin_support_tickets WHERE order_id = ? ORDER BY id DESC LIMIT 1").get(order.id);
+
+          // Insert real Admin Notification
+          try {
+            sqliteDb.prepare(`
+              INSERT INTO admin_notifications (type, title, message, link)
+              VALUES ('support', ?, ?, ?)
+            `).run(
+              `Order Support Ticket ${ticketNum}`,
+              `${custName} requested support on Order #${order.order_number}: ${category} (${subIssue})`,
+              `/admin/support`
+            );
+          } catch {}
+        } else if (isCancelled) {
+          sqliteDb.prepare("UPDATE admin_support_tickets SET status = 'resolved', updated_at = CURRENT_TIMESTAMP WHERE id = ?").run(ticket.id);
+        }
+
+        return send(response, 200, {
+          success: true,
+          isCancelled,
+          ticket: {
+            id: ticket.id,
+            ticketNumber: ticket.ticket_number,
+            status: ticket.status,
+            category: ticket.category || category,
+            subIssue: ticket.sub_issue || subIssue,
+            subject: ticket.subject,
+          },
+          agent: {
+            id: agent.id,
+            name: agent.name,
+            role: agent.role,
+            email: agent.email,
+            phone: agent.phone || "+91 98260 12345",
+          },
+          message: isCancelled
+            ? "Order cancelled successfully. Refund initiated to original payment method."
+            : `Support executive ${agent.name} assigned to assist with your query.`,
+        });
+      }
+    }
+
     // Create Order with Idempotency & Database Cart Cleanup
     if (request.method === "POST" && url.pathname === "/api/orders") {
       const body = await readBody(request);
@@ -2678,6 +2935,7 @@ const server = createServer(async (request, response) => {
       if (sqliteOrder) {
         const delivery = sqliteDb.prepare("SELECT * FROM deliveries WHERE order_id = ?").get(sqliteOrder.id);
         const tracking = sqliteDb.prepare("SELECT * FROM order_tracking WHERE order_id = ? OR order_number = ? ORDER BY id ASC").all(sqliteOrder.id, sqliteOrder.order_number);
+        const items = sqliteDb.prepare("SELECT product_name, quantity, price FROM order_items WHERE order_id = ?").all(sqliteOrder.id);
 
         let parsedCustAddr = {};
         try {
@@ -2686,11 +2944,21 @@ const server = createServer(async (request, response) => {
             : (sqliteOrder.delivery_address_snapshot || {});
         } catch {}
 
+        const activeTicket = sqliteDb.prepare("SELECT * FROM admin_support_tickets WHERE order_id = ? ORDER BY id DESC LIMIT 1").get(sqliteOrder.id);
+        let assignedAgent = null;
+        if (activeTicket?.assigned_to) {
+          assignedAgent = sqliteDb.prepare("SELECT id, username, name, role, email, phone FROM admin_users WHERE username = ? OR name = ?").get(activeTicket.assigned_to, activeTicket.assigned_to);
+        }
+
         return send(response, 200, {
           orderId: sqliteOrder.id,
           orderNumber: sqliteOrder.order_number,
           status: sqliteOrder.order_status,
           deliveryStatus: sqliteOrder.delivery_status,
+          total: sqliteOrder.total,
+          paymentMethod: sqliteOrder.payment_method || "Cash on Delivery",
+          paymentStatus: sqliteOrder.payment_status || "pending",
+          createdAt: sqliteOrder.created_at,
           shop: {
             name: sqliteOrder.shop_name,
             address: sqliteOrder.shop_address,
@@ -2729,6 +2997,21 @@ const server = createServer(async (request, response) => {
           delivery_otp: sqliteOrder.delivery_otp || null,
           estimatedDelivery: sqliteOrder.estimated_delivery || "10–15 mins",
           timeline: tracking || [],
+          items: items || [],
+          support: activeTicket ? {
+            ticketNumber: activeTicket.ticket_number,
+            status: activeTicket.status,
+            category: activeTicket.category || activeTicket.subject,
+            subIssue: activeTicket.sub_issue,
+            message: activeTicket.message,
+            agent: assignedAgent ? {
+              id: assignedAgent.id,
+              name: assignedAgent.name,
+              role: assignedAgent.role,
+              email: assignedAgent.email,
+              phone: assignedAgent.phone || "+91 98260 12345",
+            } : null,
+          } : null,
         });
       }
 

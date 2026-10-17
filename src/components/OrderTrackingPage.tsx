@@ -1,11 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import L from "leaflet";
-import { apiFetchTracking, apiCancelOrder } from "@/lib/api";
+import { apiFetchTracking, apiRequestOrderSupport, apiPayOrderOnline } from "@/lib/api";
+import { buildUpiUri, MERCHANT_UPI_CONFIG } from "@/lib/upiUtils";
 
 type OrderTrackingPageProps = {
   orderId: number | string;
   onBack: () => void;
   onViewOrderDetails: (orderId: number | string) => void;
+  onPayOnline?: (orderInfo: {
+    id: number | string;
+    orderNumber: string;
+    total: number;
+    shopName?: string;
+  }) => void;
 };
 
 function getDistanceStr(lat1?: number, lon1?: number, lat2?: number, lon2?: number): string {
@@ -25,86 +32,59 @@ function getDistanceStr(lat1?: number, lon1?: number, lat2?: number, lon2?: numb
   return `${d.toFixed(1)} km away`;
 }
 
-function getFoodStatusConfig(status: string, riderName?: string) {
-  switch (status) {
+function getBlinkitStatusConfig(status: string, riderName?: string) {
+  const s = (status || "placed").toLowerCase();
+  switch (s) {
     case "delivered":
       return {
-        title: "Order Delivered Fresh & Safe! 🎉",
-        desc: "Food & daily essentials safely handed over at your doorstep. Enjoy your meal!",
+        stage: "Order Delivered Fresh & Safe",
+        headline: "Delivered at your doorstep 🎉",
         badge: "Delivered",
-        badgeBg: "bg-emerald-100 text-emerald-800 border-emerald-300",
-        icon: "🎉",
-        iconContainerBg: "bg-emerald-50 border-emerald-200",
-        animationClass: "animate-bounce",
+        riderStatusText: "Order handed over successfully. Enjoy your items!",
         stepIndex: 4,
       };
     case "out_for_delivery":
     case "picked_up":
       return {
-        title: "Food & Items Out for Delivery! 🛵💨",
-        desc: `${riderName || "Your delivery partner"} has collected your freshly packed items and is speeding towards your Mohalla!`,
+        stage: "On the way to your doorstep",
+        headline: "Arriving in 10–15 minutes",
         badge: "Out for Delivery",
-        badgeBg: "bg-purple-100 text-[#5B21F5] border-purple-300",
-        icon: "🛵",
-        iconContainerBg: "bg-[#F0EEFF] border-[#DDD6FE]",
-        animationClass: "animate-float",
+        riderStatusText: `${riderName || "Your delivery partner"} is navigating to your doorstep with your order.`,
         stepIndex: 3,
       };
     case "ready":
     case "ready_for_pickup":
       return {
-        title: "Order Ready for Pickup 🥡",
-        desc: "Items sealed in hygienic tamper-proof bag and waiting for rider pickup at merchant store.",
+        stage: "Order packed & sealed hygienically",
+        headline: "Arriving in 15–20 minutes",
         badge: "Packed & Ready",
-        badgeBg: "bg-purple-100 text-purple-800 border-purple-300",
-        icon: "🥡",
-        iconContainerBg: "bg-purple-50 border-purple-200",
-        animationClass: "animate-pulse",
+        riderStatusText: `${riderName || "Delivery partner"} has reached the store and will pick up your order soon.`,
         stepIndex: 2,
       };
     case "preparing":
       return {
-        title: "Preparing your order 🍲",
-        desc: "Merchant accepted your order. Fresh ingredients and items are being packed under strict hygiene.",
+        stage: "Packing your order",
+        headline: "Arriving in 15–20 minutes",
         badge: "Preparing",
-        badgeBg: "bg-amber-100 text-amber-800 border-amber-300",
-        icon: "🍲",
-        iconContainerBg: "bg-amber-50 border-amber-200",
-        animationClass: "animate-bounce",
+        riderStatusText: "I've reached the store and will pick up your order soon.",
         stepIndex: 1,
       };
     case "seller_accepted":
     case "accepted":
+    case "confirmed":
       return {
-        title: "Order Accepted 🛍️",
-        desc: "Shopkeeper has confirmed your order and started preparing items.",
-        badge: "Order Accepted",
-        badgeBg: "bg-blue-100 text-blue-800 border-blue-300",
-        icon: "🛍️",
-        iconContainerBg: "bg-blue-50 border-blue-200",
-        animationClass: "animate-bounce",
+        stage: "Store confirmed your order",
+        headline: "Arriving in 20–25 minutes",
+        badge: "Confirmed",
+        riderStatusText: "Merchant has accepted your order and preparing fresh items.",
         stepIndex: 1,
-      };
-    case "seller_rejected":
-      return {
-        title: "Order Rejected ❌",
-        desc: "The store was unable to fulfill your order. Any prepaid amount has been refunded to your MohallaMart Wallet.",
-        badge: "Order Rejected",
-        badgeBg: "bg-red-100 text-red-700 border-red-300",
-        icon: "❌",
-        iconContainerBg: "bg-red-50 border-red-200",
-        animationClass: "",
-        stepIndex: -1,
       };
     case "cancelled":
       return {
-        title: "Order Cancelled ❌",
-        desc: "This order has been cancelled. Any online payment will be refunded within 24 hours.",
+        stage: "Order Cancelled",
+        headline: "Cancelled ❌",
         badge: "Cancelled",
-        badgeBg: "bg-red-100 text-red-700 border-red-300",
-        icon: "❌",
-        iconContainerBg: "bg-red-50 border-red-200",
-        animationClass: "",
+        riderStatusText: "This order has been cancelled. Any prepaid amount will be refunded.",
         stepIndex: -1,
       };
     case "pending_seller_confirmation":
@@ -112,13 +92,10 @@ function getFoodStatusConfig(status: string, riderName?: string) {
     case "pending":
     default:
       return {
-        title: "Waiting for seller confirmation ⏳",
-        desc: "Your order has reached the store. Waiting for shopkeeper confirmation...",
-        badge: "Pending Confirmation",
-        badgeBg: "bg-amber-100 text-amber-800 border-amber-300",
-        icon: "⏳",
-        iconContainerBg: "bg-amber-50 border-amber-200",
-        animationClass: "animate-pulse",
+        stage: "Order Placed",
+        headline: "Waiting for store confirmation",
+        badge: "Order Placed",
+        riderStatusText: "Your order has reached the store. Waiting for shopkeeper confirmation...",
         stepIndex: 0,
       };
   }
@@ -128,197 +105,499 @@ export default function OrderTrackingPage({
   orderId,
   onBack,
   onViewOrderDetails,
+  onPayOnline,
 }: OrderTrackingPageProps) {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Modals & Chat States
+  // Tipping delight feature
+  const [selectedTip, setSelectedTip] = useState<number | null>(null);
+  const [tipNotice, setTipNotice] = useState("");
+
+  // Rider Chat States
   const [isRiderChatOpen, setIsRiderChatOpen] = useState(false);
   const [riderMessages, setRiderMessages] = useState<
     Array<{ sender: "rider" | "user"; text: string; time: string }>
   >([
     {
       sender: "rider",
-      text: "Namaste! I have received your order details and am heading towards you safely.",
+      text: "Namaste! I am your delivery partner. I'm taking care of your order safely.",
       time: "Just now",
     },
   ]);
   const [riderChatInput, setRiderChatInput] = useState("");
 
-  const [isHelpModalOpen, setIsHelpModalOpen] = useState(false);
+  // Need Help & Full Support Chat State
+  const [isSupportChatOpen, setIsSupportChatOpen] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [selectedSubIssue, setSelectedSubIssue] = useState<string | null>(null);
   const [isCancelConfirmOpen, setIsCancelConfirmOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState("Delivery is taking too long");
-  const [isCancelling, setIsCancelling] = useState(false);
+  const [isSubmittingSupport, setIsSubmittingSupport] = useState(false);
+  const [isConnectingAgent, setIsConnectingAgent] = useState(false);
+  const [supportSuccessData, setSupportSuccessData] = useState<any>(null);
   const [actionNotice, setActionNotice] = useState("");
-
-  const [isSupportChatOpen, setIsSupportChatOpen] = useState(false);
-  const [supportMessages, setSupportMessages] = useState<
-    Array<{ sender: "bot" | "user"; text: string; time: string }>
-  >([
-    {
-      sender: "bot",
-      text: "Hello! Welcome to MohallaMart 24x7 Customer Support. How can we help you with your order today?",
-      time: "Just now",
-    },
-  ]);
+  const [supportChatMessages, setSupportChatMessages] = useState<
+    Array<{
+      id: string;
+      sender: "user" | "bot" | "agent";
+      text: string;
+      time: string;
+      agentName?: string;
+      showCancelActions?: boolean;
+      showChatWithAgentButton?: boolean;
+      callPhone?: string;
+    }>
+  >([]);
   const [supportChatInput, setSupportChatInput] = useState("");
 
+  // Online Payment Modal State
+  const [isOnlinePaymentModalOpen, setIsOnlinePaymentModalOpen] = useState(false);
+  const [paymentTab, setPaymentTab] = useState<"apps" | "qr">("apps");
+  const [isPayingOnline, setIsPayingOnline] = useState(false);
+
+  // Leaflet Map Refs
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
+  const shopMarkerRef = useRef<L.Marker | null>(null);
+  const custMarkerRef = useRef<L.Marker | null>(null);
+  const riderMarkerRef = useRef<L.Marker | null>(null);
+  const polylineRef = useRef<L.Polyline | null>(null);
 
+  // Fetch Tracking Details
   const fetchTrackingDetails = async () => {
     try {
       const res = await apiFetchTracking(orderId);
       setData(res);
+      setError("");
+      if (res.support && res.support.ticket) {
+        setSupportSuccessData({
+          ticket: res.support.ticket,
+          agent: res.support.agent,
+          message:
+            res.support.ticket.resolution ||
+            `Support agent ${res.support.agent?.name || "Pooja Sharma"} has been assigned.`,
+        });
+      }
     } catch (err: any) {
-      setError(err.message || "Failed to load tracking data");
+      console.error("Failed to load tracking:", err);
+      setError(err?.message || "Failed to load live tracking details.");
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    setLoading(true);
     fetchTrackingDetails();
-
-    let es: EventSource | null = null;
-    try {
-      es = new EventSource("/api/events");
-      es.addEventListener("order_update", (e) => {
-        try {
-          const payload = JSON.parse(e.data);
-          if (
-            String(payload.orderId) === String(orderId) ||
-            String(payload.orderNumber) === String(orderId)
-          ) {
-            fetchTrackingDetails();
-          }
-        } catch {}
-      });
-    } catch {}
-
-    const interval = setInterval(() => {
-      fetchTrackingDetails();
-    }, 3000);
-
-    return () => {
-      if (es) es.close();
-      clearInterval(interval);
-    };
+    const interval = setInterval(fetchTrackingDetails, 6000);
+    return () => clearInterval(interval);
   }, [orderId]);
 
-  // Leaflet Map Initialization
+  // Leaflet Map Initialization and Smooth Marker Update
   useEffect(() => {
     if (!data || !mapContainerRef.current) return;
 
-    if (mapInstanceRef.current) {
-      mapInstanceRef.current.remove();
-      mapInstanceRef.current = null;
-    }
+    const shopLat = Number(data.shop?.lat) || 26.4952;
+    const shopLng = Number(data.shop?.lng) || 77.9935;
+    const custLat = Number(data.customer?.lat) || 26.499;
+    const custLng = Number(data.customer?.lng) || 77.9985;
+    const riderLat = data.rider?.lat ? Number(data.rider.lat) : undefined;
+    const riderLng = data.rider?.lng ? Number(data.rider.lng) : undefined;
 
-    const shopLat = data.shop?.lat || 26.4952;
-    const shopLng = data.shop?.lng || 77.9935;
-    const custLat = data.customer?.lat || 26.499;
-    const custLng = data.customer?.lng || 77.9985;
-    const riderLat = data.rider?.lat;
-    const riderLng = data.rider?.lng;
-
-    const map = L.map(mapContainerRef.current, {
-      zoomControl: true,
-      attributionControl: false,
-    }).setView([shopLat, shopLng], 14);
-
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-    }).addTo(map);
-
-    const createCustomIcon = (emoji: string, bg: string) =>
+    const createStoreIcon = () =>
       L.divIcon({
-        className: "custom-map-marker",
-        html: `<div style="background-color: ${bg}; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 19px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); border: 2.5px solid #ffffff;">${emoji}</div>`,
-        iconSize: [38, 38],
-        iconAnchor: [19, 19],
-        popupAnchor: [0, -20],
+        className: "custom-store-pin",
+        html: `
+          <div style="position:relative; width:36px; height:36px; background:#ffffff; border:2.5px solid #5B21F5; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 8px rgba(0,0,0,0.3);">
+            <span style="font-size:17px;">🏪</span>
+            <div style="position:absolute; bottom:-7px; left:13px; width:0; height:0; border-left:5px solid transparent; border-right:5px solid transparent; border-top:8px solid #5B21F5;"></div>
+          </div>
+        `,
+        iconSize: [36, 44],
+        iconAnchor: [18, 44],
       });
 
-    const bounds = L.latLngBounds([[shopLat, shopLng], [custLat, custLng]]);
+    const createHomeIcon = () =>
+      L.divIcon({
+        className: "custom-home-pin",
+        html: `
+          <div style="position:relative; width:36px; height:36px; background:#ffffff; border:2.5px solid #2563EB; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 8px rgba(0,0,0,0.3);">
+            <span style="font-size:17px;">🏠</span>
+            <div style="position:absolute; bottom:-7px; left:13px; width:0; height:0; border-left:5px solid transparent; border-right:5px solid transparent; border-top:8px solid #2563EB;"></div>
+          </div>
+        `,
+        iconSize: [36, 44],
+        iconAnchor: [18, 44],
+      });
 
-    // Shop Marker
-    const shopMarker = L.marker([shopLat, shopLng], {
-      icon: createCustomIcon("🏪", "#5B21F5"),
-    }).addTo(map);
-    shopMarker.bindPopup(`<b>${data.shop?.name || "Merchant Store"}</b><br/>Store Dispatch Point`);
+    const createRiderIcon = () =>
+      L.divIcon({
+        className: "custom-rider-pin",
+        html: `
+          <div style="width:38px; height:38px; background:#1A1A2E; border:2.5px solid #A855F7; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 10px rgba(0,0,0,0.35);">
+            <span style="font-size:19px;">🛵</span>
+          </div>
+        `,
+        iconSize: [38, 38],
+        iconAnchor: [19, 19],
+      });
 
-    // Customer Marker
-    const custMarker = L.marker([custLat, custLng], {
-      icon: createCustomIcon("🏠", "#16A34A"),
-    }).addTo(map);
-    custMarker.bindPopup("<b>Delivery Address</b><br/>Your doorstep");
+    if (!mapInstanceRef.current) {
+      const map = L.map(mapContainerRef.current, {
+        zoomControl: true,
+        attributionControl: false,
+      }).setView([shopLat, shopLng], 14);
 
-    const points: [number, number][] = [[shopLat, shopLng]];
-
-    // Rider Marker
-    if (riderLat && riderLng) {
-      bounds.extend([riderLat, riderLng]);
-      points.push([riderLat, riderLng]);
-      const riderMarker = L.marker([riderLat, riderLng], {
-        icon: createCustomIcon("🛵", "#F59E0B"),
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
       }).addTo(map);
-      riderMarker.bindPopup(
-        `<b>${data.rider.name}</b><br/>${data.rider.vehicle || "Delivery Partner"} • Live on GPS`
-      );
+
+      shopMarkerRef.current = L.marker([shopLat, shopLng], {
+        icon: createStoreIcon(),
+      }).addTo(map);
+      shopMarkerRef.current.bindPopup(`<b>${data.shop?.name || "Merchant Store"}</b><br/>Store Dispatch Point`);
+
+      custMarkerRef.current = L.marker([custLat, custLng], {
+        icon: createHomeIcon(),
+      }).addTo(map);
+      custMarkerRef.current.bindPopup("<b>Delivery Destination</b><br/>Your doorstep");
+
+      const points: [number, number][] = [[shopLat, shopLng]];
+      const bounds = L.latLngBounds([[shopLat, shopLng], [custLat, custLng]]);
+
+      if (riderLat && riderLng) {
+        bounds.extend([riderLat, riderLng]);
+        points.push([riderLat, riderLng]);
+        riderMarkerRef.current = L.marker([riderLat, riderLng], {
+          icon: createRiderIcon(),
+        }).addTo(map);
+        riderMarkerRef.current.bindPopup(
+          `<b>${data.rider?.name || "Delivery Partner"}</b><br/>${data.rider?.vehicle || "Rider"} • Live GPS`
+        );
+      }
+
+      points.push([custLat, custLng]);
+
+      polylineRef.current = L.polyline(points, {
+        color: "#1A1A2E",
+        weight: 3.5,
+        opacity: 0.85,
+        dashArray: "6, 8",
+      }).addTo(map);
+
+      map.fitBounds(bounds, { padding: [35, 35] });
+      mapInstanceRef.current = map;
+
+      setTimeout(() => {
+        if (mapInstanceRef.current) {
+          mapInstanceRef.current.invalidateSize();
+        }
+      }, 150);
+    } else {
+      if (shopMarkerRef.current && shopLat && shopLng) {
+        shopMarkerRef.current.setLatLng([shopLat, shopLng]);
+      }
+      if (custMarkerRef.current && custLat && custLng) {
+        custMarkerRef.current.setLatLng([custLat, custLng]);
+      }
+
+      const points: [number, number][] = [[shopLat, shopLng]];
+      if (riderLat && riderLng) {
+        points.push([riderLat, riderLng]);
+        if (riderMarkerRef.current) {
+          riderMarkerRef.current.setLatLng([riderLat, riderLng]);
+        } else {
+          riderMarkerRef.current = L.marker([riderLat, riderLng], {
+            icon: createRiderIcon(),
+          }).addTo(mapInstanceRef.current);
+          riderMarkerRef.current.bindPopup(
+            `<b>${data.rider?.name || "Delivery Partner"}</b><br/>${data.rider?.vehicle || "Rider"} • Live GPS`
+          );
+        }
+      }
+      points.push([custLat, custLng]);
+
+      if (polylineRef.current) {
+        polylineRef.current.setLatLngs(points);
+      }
     }
-
-    points.push([custLat, custLng]);
-
-    L.polyline(points, {
-      color: "#5B21F5",
-      weight: 4,
-      opacity: 0.8,
-      dashArray: "8, 8",
-    }).addTo(map);
-
-    map.fitBounds(bounds, { padding: [50, 50] });
-    mapInstanceRef.current = map;
-
-    return () => {
-      map.remove();
-      mapInstanceRef.current = null;
-    };
   }, [data]);
 
-  // Handle Cancel Order
-  const handleCancelOrderSubmit = async () => {
-    setIsCancelling(true);
+  useEffect(() => {
+    return () => {
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = null;
+      }
+    };
+  }, []);
+
+  const handleBack = () => {
+    if (mapInstanceRef.current) {
+      try {
+        mapInstanceRef.current.remove();
+      } catch {}
+      mapInstanceRef.current = null;
+    }
+    onBack();
+  };
+
+  const handleSelectTip = (amount: number) => {
+    setSelectedTip(amount);
+    setTipNotice(`Thank you! ₹${amount} tip added for ${data?.rider?.name || "your delivery partner"}.`);
+    setTimeout(() => setTipNotice(""), 4000);
+  };
+
+  // Support Chat: Auto-welcome message
+  useEffect(() => {
+    if (data && supportChatMessages.length === 0) {
+      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      setSupportChatMessages([
+        {
+          id: "welcome-1",
+          sender: "bot",
+          text: `Namaste! Welcome to MohallaShop 24x7 Order Support. 👋\n\nHow can we help you with Order #${data.orderNumber} today? Please select an issue category below or message us directly:`,
+          time: now,
+        },
+      ]);
+    }
+  }, [data, supportChatMessages.length]);
+
+  const handleConnectWithAgent = () => {
+    setIsConnectingAgent(true);
+    const timeNow = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const connId = `conn-${Date.now()}`;
+
+    setSupportChatMessages((prev) => [
+      ...prev.map((m) => ({ ...m, showChatWithAgentButton: false })),
+      {
+        id: `user-req-${Date.now()}`,
+        sender: "user",
+        text: "Connecting with live support agent...",
+        time: timeNow,
+      },
+      {
+        id: connId,
+        sender: "bot",
+        text: "🔄 Connecting you to an available support specialist... Please wait a moment.",
+        time: timeNow,
+      },
+    ]);
+
+    setTimeout(() => {
+      setIsConnectingAgent(false);
+      const ticketNum = `MM-SUP-${Math.floor(100000 + Math.random() * 900000)}`;
+      const now2 = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      setSupportChatMessages((prev) => [
+        ...prev.filter((m) => m.id !== connId),
+        {
+          id: `agent-wait-${Date.now()}`,
+          sender: "bot",
+          text: `All our support specialists are currently assisting other customers.\n\nYour priority ticket (${ticketNum}) has been logged. An executive will join this chat shortly.\n\nPlease type your message or cancellation reason below so we can assist you right away.`,
+          time: now2,
+        },
+      ]);
+    }, 2400);
+  };
+
+  const handleSupportChatSelectIssue = async (category: string, subIssue: string) => {
+    const timeNow = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const userMsgId = `user-${Date.now()}`;
+
+    // Add user message to chat stream
+    setSupportChatMessages((prev) => [
+      ...prev,
+      {
+        id: userMsgId,
+        sender: "user",
+        text: `${category} → ${subIssue}`,
+        time: timeNow,
+      },
+    ]);
+
+    setSelectedCategory(category);
+    setSelectedSubIssue(subIssue);
+
+    if (subIssue === "Cancel Order") {
+      const currentStatus = (data?.status || "").toLowerCase();
+      if (currentStatus === "out_for_delivery" || currentStatus === "delivered") {
+        setTimeout(() => {
+          setSupportChatMessages((prev) => [
+            ...prev,
+            {
+              id: `bot-${Date.now()}`,
+              sender: "bot",
+              text: "⚠️ Order cannot be cancelled as it is already out for delivery or delivered. Our delivery partner will arrive at your address shortly.",
+              time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+            },
+          ]);
+        }, 500);
+        return;
+      }
+
+      setTimeout(() => {
+        setSupportChatMessages((prev) => [
+          ...prev,
+          {
+            id: `bot-cancel-${Date.now()}`,
+            sender: "bot",
+            text: `We have received your cancellation request for Order #${data.orderNumber}. Active orders are already queued with the merchant. Please connect with our support specialist to proceed:`,
+            time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+            showChatWithAgentButton: true,
+          },
+        ]);
+      }, 500);
+      return;
+    }
+
     try {
-      await apiCancelOrder(orderId, cancelReason);
-      setActionNotice("Order cancelled successfully. Refund initiated.");
-      setIsCancelConfirmOpen(false);
-      setIsHelpModalOpen(false);
-      await fetchTrackingDetails();
-      setTimeout(() => setActionNotice(""), 4000);
+      setIsSubmittingSupport(true);
+      const res = await apiRequestOrderSupport(orderId, {
+        category,
+        subIssue,
+        message: `Customer selected support inquiry: ${category} - ${subIssue}`,
+        action: "inquiry",
+      });
+      setSupportSuccessData(res);
+
+      setTimeout(() => {
+        setSupportChatMessages((prev) => [
+          ...prev,
+          {
+            id: `agent-${Date.now()}`,
+            sender: "agent",
+            agentName: res.agent?.name || "Support Executive",
+            text: `Hello! I am ${res.agent?.name || "Pooja Sharma"} from MohallaMart Customer Care. I have received your request regarding "${subIssue}" (Ticket #${res.ticket?.ticketNumber || "MM-SUP"}). We are resolving this immediately with the store.`,
+            time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+            callPhone: res.agent?.phone || "+91 98260 12345",
+          },
+        ]);
+      }, 600);
     } catch (err: any) {
-      alert(err.message || "Could not cancel order.");
+      setTimeout(() => {
+        setSupportChatMessages((prev) => [
+          ...prev,
+          {
+            id: `err-${Date.now()}`,
+            sender: "bot",
+            text: "Our customer care executives have been notified. You can also call us directly at +91 98260 12345.",
+            time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+            callPhone: "+91 98260 12345",
+          },
+        ]);
+      }, 500);
     } finally {
-      setIsCancelling(false);
+      setIsSubmittingSupport(false);
     }
   };
 
-  // Send message to rider
+  const handleConfirmCancelOrder = async () => {
+    try {
+      setIsSubmittingSupport(true);
+      const res = await apiRequestOrderSupport(orderId, {
+        category: "Order-related queries",
+        subIssue: "Cancel Order",
+        message: `Customer cancelled order: ${cancelReason}`,
+        action: "cancel_order",
+        cancellationReason: cancelReason,
+      });
+
+      setIsCancelConfirmOpen(false);
+      setSupportSuccessData(res);
+      setActionNotice("Order has been cancelled successfully. Refund initiated.");
+      setTimeout(() => setActionNotice(""), 6000);
+      fetchTrackingDetails();
+
+      const timeNow = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      setSupportChatMessages((prev) => [
+        ...prev.map((m) => ({ ...m, showCancelActions: false })),
+        {
+          id: `cancelled-${Date.now()}`,
+          sender: "agent",
+          agentName: res.agent?.name || "Support Officer",
+          text: `✅ Order #${data.orderNumber} has been successfully cancelled.\nReason: "${cancelReason}".\nIf prepaid, refund has been initiated and will reflect in 24–48 hours.`,
+          time: timeNow,
+        },
+      ]);
+    } catch (err: any) {
+      console.error("Cancellation error:", err);
+      alert(err.message || "Unable to cancel order. Please connect with support.");
+    } finally {
+      setIsSubmittingSupport(false);
+    }
+  };
+
+  const handleSendCustomSupportMessage = (text: string) => {
+    if (!text.trim()) return;
+    const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    setSupportChatMessages((prev) => [
+      ...prev,
+      {
+        id: `user-${Date.now()}`,
+        sender: "user",
+        text,
+        time: now,
+      },
+    ]);
+    setSupportChatInput("");
+
+    setTimeout(() => {
+      setSupportChatMessages((prev) => [
+        ...prev,
+        {
+          id: `agent-custom-${Date.now()}`,
+          sender: "agent",
+          agentName: supportSuccessData?.agent?.name || "Support Executive",
+          text: `Thank you! I have noted: "${text}". We are actively coordinating to ensure your order #${data.orderNumber} is handled smoothly.`,
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          callPhone: supportSuccessData?.agent?.phone || "+91 98260 12345",
+        },
+      ]);
+    }, 900);
+  };
+
+  const handlePayOnlineSubmit = async (app?: "phonepe" | "gpay" | "paytm") => {
+    if (app) {
+      const uri = buildUpiUri({
+        amount: data?.total || 139,
+        app,
+        note: `Order ${data?.orderNumber || ""}`,
+      });
+      window.location.href = uri;
+    }
+
+    try {
+      setIsPayingOnline(true);
+      const res = await apiPayOrderOnline(orderId, {
+        paymentMethod: app ? `upi_${app}` : "upi",
+        amount: data?.total || 139,
+      });
+
+      setIsOnlinePaymentModalOpen(false);
+      setActionNotice(res.message || `Payment of ₹${data?.total || 139} verified! Order updated to Paid.`);
+      setTimeout(() => setActionNotice(""), 5000);
+      fetchTrackingDetails();
+    } catch (err: any) {
+      console.error("Pay online error:", err);
+      alert(err.message || "Could not process online payment at this moment.");
+    } finally {
+      setIsPayingOnline(false);
+    }
+  };
+
   const handleSendRiderMessage = (text: string) => {
     if (!text.trim()) return;
     const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     setRiderMessages((prev) => [...prev, { sender: "user", text, time: now }]);
     setRiderChatInput("");
 
-    // Automated realistic response from rider
     setTimeout(() => {
       const replies = [
-        "Ji sir, sure! I have noted your instruction.",
-        "Got it! I am just 2 streets away, reaching soon. 👍",
-        "Sure, I will call you as soon as I arrive at your gate.",
-        "Understood, thank you! Reaching safely in 5 mins.",
+        "Ji sir, sure! I have noted your instructions.",
+        "Got it! Reaching your gate soon. 👍",
+        "Sure, I will call you upon doorstep arrival.",
+        "Understood, thank you! Riding safely towards your location.",
       ];
       const randomReply = replies[Math.floor(Math.random() * replies.length)];
       setRiderMessages((prev) => [
@@ -329,48 +608,31 @@ export default function OrderTrackingPage({
           time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         },
       ]);
-    }, 1200);
-  };
-
-  // Send message to Support
-  const handleSendSupportMessage = (text: string) => {
-    if (!text.trim()) return;
-    const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    setSupportMessages((prev) => [...prev, { sender: "user", text, time: now }]);
-    setSupportChatInput("");
-
-    setTimeout(() => {
-      let reply =
-        "Thank you for contacting MohallaMart! We have logged your query and our executive is monitoring your live delivery route.";
-      const lower = text.toLowerCase();
-      if (lower.includes("cancel")) {
-        reply =
-          "To cancel your order, you can use the 'Cancel Order' option in the Help menu, or our agent will process it for you if eligible.";
-      } else if (lower.includes("delay") || lower.includes("where") || lower.includes("late")) {
-        reply =
-          "Your order is progressing on priority. Our delivery partner is navigating through the fastest route in your Mohalla.";
-      } else if (lower.includes("address") || lower.includes("change")) {
-        reply =
-          "If you need to update the landmark or house number, please share the exact details here or call your assigned rider directly!";
-      }
-
-      setSupportMessages((prev) => [
-        ...prev,
-        {
-          sender: "bot",
-          text: reply,
-          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        },
-      ]);
     }, 1100);
   };
 
+  const statusConfig = useMemo(
+    () => getBlinkitStatusConfig(data?.status, data?.rider?.name),
+    [data?.status, data?.rider?.name]
+  );
+
+  const distanceText = useMemo(
+    () =>
+      getDistanceStr(
+        data?.rider?.lat,
+        data?.rider?.lng,
+        data?.customer?.lat,
+        data?.customer?.lng
+      ),
+    [data?.rider?.lat, data?.rider?.lng, data?.customer?.lat, data?.customer?.lng]
+  );
+
   if (loading) {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-20 text-center animate-fade-in">
-        <div className="w-14 h-14 border-4 border-[#5B21F5] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-        <h2 className="text-base font-bold text-[#1A1A2E]">
-          Connecting to GPS satellite tracking...
+      <div className="w-full max-w-lg mx-auto px-4 py-24 text-center animate-fade-in bg-[#F4F5F8] min-h-screen">
+        <div className="w-12 h-12 border-4 border-[#5B21F5] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+        <h2 className="text-sm sm:text-base font-bold text-[#1A1A2E]">
+          Connecting to satellite GPS order tracking...
         </h2>
       </div>
     );
@@ -378,15 +640,15 @@ export default function OrderTrackingPage({
 
   if (error || !data) {
     return (
-      <div className="max-w-md mx-auto px-4 py-16 text-center animate-fade-in">
+      <div className="w-full max-w-md mx-auto px-4 py-16 text-center animate-fade-in bg-[#F4F5F8] min-h-screen">
         <div className="text-4xl mb-4">⚠️</div>
-        <h2 className="text-xl font-bold text-[#1A1A2E] mb-2">Tracking Unavailable</h2>
+        <h2 className="text-lg font-bold text-[#1A1A2E] mb-2">Tracking Unavailable</h2>
         <p className="text-xs text-[#7C6FA0] mb-6">
-          {error || "Could not retrieve tracking details."}
+          {error || "Could not retrieve live tracking details."}
         </p>
         <button
           onClick={onBack}
-          className="px-6 py-2.5 bg-[#5B21F5] text-white text-xs font-bold rounded-xl cursor-pointer"
+          className="px-6 py-2.5 bg-[#5B21F5] text-white text-xs font-bold rounded-xl cursor-pointer shadow-xs"
         >
           ← Go Back
         </button>
@@ -394,387 +656,528 @@ export default function OrderTrackingPage({
     );
   }
 
-  const foodStatus = getFoodStatusConfig(data.status, data.rider?.name);
-  const distanceText = getDistanceStr(
-    data.rider?.lat,
-    data.rider?.lng,
-    data.customer?.lat,
-    data.customer?.lng
-  );
+  // ACCURATE COD VS ONLINE PAYMENT DETECTION
+  const methodLower = (data.paymentMethod || "").toLowerCase();
+  const statusLower = (data.paymentStatus || "").toLowerCase();
+  const isCod =
+    methodLower.includes("cod") ||
+    methodLower.includes("cash") ||
+    methodLower.includes("delivery") ||
+    statusLower === "pending" ||
+    statusLower === "unpaid";
+  const isOrderPaid = statusLower === "paid" && !isCod;
+  const orderTotal = data.total || 139;
+
+  // ACCURATE SHOP CONFIRMATION & RIDER ASSIGNMENT STATE
+  const orderStatus = (data.status || "placed").toLowerCase();
+  const isShopConfirmed =
+    orderStatus === "confirmed" ||
+    orderStatus === "accepted" ||
+    orderStatus === "seller_accepted" ||
+    orderStatus === "preparing" ||
+    orderStatus === "ready" ||
+    orderStatus === "ready_for_pickup" ||
+    orderStatus === "out_for_delivery" ||
+    orderStatus === "picked_up" ||
+    orderStatus === "delivered";
+
+  const isRiderAssigned =
+    Boolean(
+      data.rider &&
+        data.rider.name &&
+        data.rider.name.trim() !== "" &&
+        data.rider.name.toLowerCase() !== "unassigned"
+    ) && isShopConfirmed;
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6 animate-fade-in pb-28 space-y-6">
-      {/* Top Header */}
-      <div className="flex items-center justify-between flex-wrap gap-3 pb-4 border-b border-[#E4E0F5]">
-        <div className="flex items-center gap-3">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-black text-[#1A1A2E] font-display flex items-center gap-2">
-              <span>Live Order Tracking</span>
-              <span className="text-xs bg-[#DCFCE7] text-[#16A34A] px-2.5 py-0.5 rounded-full font-bold flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-[#16A34A] animate-ping" />
-                Live
-              </span>
-            </h1>
-            <p className="text-xs text-[#7C6FA0] mt-0.5">
-              Order #{data.orderNumber} · Estimated Arrival:{" "}
-              <span className="font-bold text-[#5B21F5]">
-                {data.estimatedDelivery || "10–15 mins"}
-              </span>
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {/* Need Help Button */}
-          <button
-            type="button"
-            onClick={() => setIsHelpModalOpen(true)}
-            className="text-xs font-bold text-[#DC2626] bg-red-50 hover:bg-red-100 border border-red-200 px-3.5 py-2 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs active:scale-95"
-          >
-            <span>❓</span>
-            <span>Need Help?</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onViewOrderDetails(orderId)}
-            className="text-xs font-bold text-[#5B21F5] bg-[#EDE9FE] hover:bg-[#DDD6FE] px-3.5 py-2 rounded-xl transition-all cursor-pointer shadow-2xs"
-          >
-            View Order Summary
-          </button>
-        </div>
-      </div>
-
+    <div className="w-full max-w-lg md:max-w-xl mx-auto min-h-screen bg-[#F4F5F8] pb-24 shadow-sm relative text-[#1A1A2E] animate-fade-in">
+      {/* ─── TOAST NOTIFICATIONS ─────────────────────────────────────────── */}
       {actionNotice && (
-        <div className="p-3.5 rounded-2xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold flex items-center gap-2 animate-fade-in shadow-xs">
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 p-3 rounded-2xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-2 shadow-xl animate-fade-in max-w-[90vw]">
           <span>✓</span>
           <span>{actionNotice}</span>
         </div>
       )}
+      {tipNotice && (
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 p-3 rounded-2xl bg-[#5B21F5] text-white text-xs font-bold flex items-center gap-2 shadow-xl animate-fade-in max-w-[90vw]">
+          <span>❤️</span>
+          <span>{tipNotice}</span>
+        </div>
+      )}
 
-      {/* Map Card */}
-      <div className="bg-white rounded-3xl border border-[#E4E0F5] overflow-hidden shadow-sm">
-        <div className="p-3 bg-[#FAF9FF] border-b border-[#E4E0F5] flex items-center justify-between text-xs">
-          <div className="flex items-center gap-2">
-            <span className="text-base">🗺️</span>
-            <span className="font-bold text-[#1A1A2E]">OpenStreetMap Live GPS Navigation</span>
+      {/* =================================================================== */}
+      {/* 1. TOP ORDER STATUS & ETA: BLINKIT-INSPIRED MOHALLASHOP HEADER     */}
+      {/* =================================================================== */}
+      <div className="w-full bg-[#180E38] sm:bg-gradient-to-b sm:from-[#180E38] sm:to-[#22124D] text-white px-3.5 pt-3 pb-3.5 select-none">
+        {/* Top bar with Back Button and Stage Title */}
+        <div className="flex items-center justify-between">
+          <button
+            type="button"
+            onClick={handleBack}
+            className="p-1 -ml-1 text-white hover:opacity-80 active:scale-95 transition-all cursor-pointer flex items-center justify-center"
+            title="Go back"
+            aria-label="Back"
+          >
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2.5}
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+
+          <div className="text-[11px] sm:text-xs font-semibold text-white/80 text-center flex-1 pr-6 truncate">
+            {statusConfig.stage}
           </div>
-          <span className="text-[11px] text-[#7C6FA0] font-medium">Realtime Coordinates</span>
         </div>
 
-        {/* Map Canvas */}
-        <div ref={mapContainerRef} className="w-full h-72 sm:h-96 z-0 bg-[#F1F5F9]" />
+        {/* Headline / ETA (Slightly smaller, sleek and perfectly proportioned) */}
+        <h1 className="text-base sm:text-lg font-black text-white text-center tracking-tight pt-1 leading-tight">
+          {data.status === "out_for_delivery"
+            ? `Arriving in ${data.estimatedDelivery || "5–10 minutes"}`
+            : statusConfig.headline}
+        </h1>
       </div>
 
-      {/* FOOD STATUS WITH ANIMATED ICON (Between Map & Rider Details) */}
-      <div className="bg-gradient-to-r from-[#FAF9FF] to-[#F5F3FF] rounded-3xl border-2 border-[#5B21F5]/20 p-5 sm:p-6 shadow-sm relative overflow-hidden">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-start sm:items-center gap-4">
-            {/* Animated Food Icon Box */}
-            <div
-              className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 flex items-center justify-center text-3xl sm:text-4xl shadow-md flex-shrink-0 relative ${foodStatus.iconContainerBg}`}
-            >
-              <span className={`inline-block ${foodStatus.animationClass}`}>
-                {foodStatus.icon}
-              </span>
-              {data.status !== "delivered" && data.status !== "cancelled" && (
-                <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#5B21F5] opacity-75" />
-                  <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-[#5B21F5]" />
-                </span>
-              )}
-            </div>
+      {/* =================================================================== */}
+      {/* 2. FULL-SIZE EDGE-TO-EDGE OPENSTREETMAP                             */}
+      {/* =================================================================== */}
+      <div className="w-full h-[320px] sm:h-[370px] relative bg-[#E5E7EB] z-0 overflow-hidden shadow-inner">
+        <div ref={mapContainerRef} className="w-full h-full z-0" />
 
-            {/* Status Information */}
-            <div className="space-y-1 min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span
-                  className={`text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full border shadow-2xs ${foodStatus.badgeBg}`}
-                >
-                  {foodStatus.badge}
-                </span>
-                <span className="text-[11px] text-[#7C6FA0] font-semibold">
-                  Estimated:{" "}
-                  <b className="text-[#1A1A2E]">{data.estimatedDelivery || "10–15 mins"}</b>
-                </span>
-              </div>
-              <h2 className="text-base sm:text-lg font-black text-[#1A1A2E] font-display leading-snug">
-                {foodStatus.title}
-              </h2>
-              <p className="text-xs text-[#7C6FA0] leading-relaxed max-w-xl">
-                {foodStatus.desc}
-              </p>
-            </div>
+        {/* Subtle Live GPS Overlay Badge */}
+        <div className="absolute top-3 right-3 z-[400] bg-white/95 backdrop-blur-xs px-2.5 py-1 rounded-full text-[10px] font-black text-[#1A1A2E] shadow-sm border border-slate-200 flex items-center gap-1.5">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+          <span>Live GPS</span>
+        </div>
+      </div>
+
+      {/* =================================================================== */}
+      {/* 3. PAYMENT STATUS PANEL (Square, Screen-Flush, Centered Button)     */}
+      {/* =================================================================== */}
+      <div className="w-full bg-white px-4 py-4 border-b border-t border-slate-200/90 shadow-2xs">
+        <div className="flex items-start gap-3.5 min-w-0">
+          <div
+            className={`w-10 h-10 rounded-xl ${
+              isOrderPaid
+                ? "bg-emerald-50 text-emerald-600 border border-emerald-100"
+                : "bg-purple-50 text-[#5B21F5] border border-purple-100"
+            } flex items-center justify-center text-lg shrink-0`}
+          >
+            {isOrderPaid ? "✓" : "💳"}
           </div>
-
-          {/* Micro Kitchen/Delivery Pulse Indicator */}
-          {data.status !== "delivered" && data.status !== "cancelled" && (
-            <div className="self-start sm:self-center flex-shrink-0 bg-white/80 border border-[#E4E0F5] px-3.5 py-2 rounded-2xl shadow-2xs">
-              <div className="text-[10px] uppercase font-bold text-[#7C6FA0] tracking-wider">
-                Kitchen Hygiene
-              </div>
-              <div className="text-xs font-bold text-emerald-600 flex items-center gap-1 mt-0.5">
-                <span>🛡️</span>
-                <span>100% Mohalla Verified</span>
-              </div>
-            </div>
-          )}
+          <div className="min-w-0 flex-1">
+            <h2 className="font-extrabold text-xs sm:text-sm text-[#1A1A2E] leading-snug">
+              {isOrderPaid
+                ? `Paid ₹${orderTotal} online via ${data.paymentMethod || "UPI"}`
+                : `Pay ₹${orderTotal} before or on delivery`}
+            </h2>
+            <p className="text-[11px] sm:text-xs text-[#7C6FA0] mt-0.5 leading-relaxed">
+              {isOrderPaid
+                ? "Payment verified. No cash needed upon delivery."
+                : `Please keep a change of ₹${orderTotal} handy or avoid the hassle by paying online.`}
+            </p>
+          </div>
         </div>
 
-        {/* 4-Step Animated Pipeline Progress Bar */}
-        {data.status !== "cancelled" && (
-          <div className="mt-5 pt-4 border-t border-[#E4E0F5]/80">
-            <div className="grid grid-cols-4 gap-2 text-center text-[11px]">
-              {[
-                { label: "Order Accepted", icon: "✓" },
-                { label: "Kitchen Packing", icon: "🍲" },
-                { label: "On The Way", icon: "🛵" },
-                { label: "Doorstep Delivery", icon: "🏠" },
-              ].map((step, idx) => {
-                const isPassed = foodStatus.stepIndex >= idx;
-                const isCurrent = foodStatus.stepIndex === idx;
-                return (
-                  <div key={step.label} className="space-y-1.5">
-                    <div
-                      className={`h-2 rounded-full transition-all ${
-                        isPassed
-                          ? "bg-[#5B21F5] shadow-xs"
-                          : "bg-[#E4E0F5]"
-                      } ${isCurrent ? "animate-pulse" : ""}`}
-                    />
-                    <div
-                      className={`text-[10px] sm:text-xs font-bold truncate ${
-                        isPassed ? "text-[#5B21F5]" : "text-[#94A3B8]"
-                      }`}
-                    >
-                      {step.icon} {step.label}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+        {/* Centered Pay Online Full Button for COD orders - Navigates directly to Payment Page */}
+        {!isOrderPaid && (
+          <div className="mt-3.5 pt-3 border-t border-slate-100 flex justify-center">
+            <button
+              type="button"
+              onClick={() => {
+                if (onPayOnline) {
+                  onPayOnline({
+                    id: orderId,
+                    orderNumber: data.orderNumber || String(orderId),
+                    total: orderTotal,
+                    shopName: data.shop?.name || "Merchant Store",
+                  });
+                } else {
+                  setIsOnlinePaymentModalOpen(true);
+                }
+              }}
+              className="w-full sm:w-auto sm:min-w-[280px] py-2.5 px-6 rounded-xl bg-gradient-to-r from-[#5B21F5] to-[#7938FF] hover:from-[#4E1AD8] hover:to-[#6C2DE8] active:scale-[0.98] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-[#5B21F5]/25 transition-all cursor-pointer"
+            >
+              <span>💳</span>
+              <span>Pay Online</span>
+              <span className="opacity-75">·</span>
+              <span>₹{orderTotal}</span>
+            </button>
           </div>
         )}
       </div>
 
-      {/* DELIVERY OTP SECURITY CARD (Show if OTP is available and order is active) */}
-      {data.delivery_otp && data.status !== "delivered" && data.status !== "cancelled" && (
-        <div className="bg-gradient-to-r from-amber-500/10 via-purple-500/10 to-indigo-500/10 border-2 border-amber-400/40 rounded-3xl p-5 sm:p-6 shadow-sm">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-600 flex items-center justify-center text-2xl font-bold flex-shrink-0">
-                🔐
+      {/* =================================================================== */}
+      {/* 4. DELIVERY / PARTNER STATUS PANEL (Square, Screen-Flush Like #3)   */}
+      {/*    - Before shop confirms: Shows waiting for confirmation           */}
+      {/*    - After confirmed without rider: Shows finding rider             */}
+      {/*    - When rider assigned: Shows rider name & call/chat              */}
+      {/* =================================================================== */}
+      {!isShopConfirmed ? (
+        // STATE 1: SHOP CONFIRMATION PENDING (Square, Screen-Flush)
+        <div className="w-full bg-white px-4 py-4 border-b border-slate-200/90 shadow-2xs space-y-3">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-full bg-amber-50 border border-amber-200/60 flex items-center justify-center text-xl shrink-0">
+              ⏳
+            </div>
+            <div className="min-w-0 flex-1">
+              <h3 className="font-black text-xs sm:text-sm text-[#1A1A2E] truncate">
+                Order received by {data.shop?.name || "Merchant Store"}
+              </h3>
+              <p className="text-[11px] text-[#7C6FA0] mt-0.5">
+                Waiting for shopkeeper confirmation (~1–2 mins)
+              </p>
+            </div>
+          </div>
+          <div className="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/50 text-xs font-semibold text-amber-900 flex items-center gap-2">
+            <span className="text-sm shrink-0">💬</span>
+            <span className="leading-relaxed">
+              &quot;Your order has reached the store. Shopkeeper will confirm and start packing soon.&quot;
+            </span>
+          </div>
+        </div>
+      ) : !isRiderAssigned ? (
+        // STATE 2: SHOP CONFIRMED, SEARCHING FOR DELIVERY PARTNER (Square, Screen-Flush)
+        <div className="w-full bg-white px-4 py-4 border-b border-slate-200/90 shadow-2xs space-y-3">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-full bg-purple-50 border border-purple-200/60 flex items-center justify-center text-xl shrink-0">
+              <span className="inline-block animate-bounce">🛵</span>
+            </div>
+            <div className="min-w-0 flex-1">
+              <h3 className="font-black text-xs sm:text-sm text-[#1A1A2E] truncate">
+                Finding your delivery partner
+              </h3>
+              <p className="text-[11px] text-[#7C6FA0] mt-0.5">
+                Assigning the fastest delivery partner near store...
+              </p>
+            </div>
+          </div>
+          <div className="p-2.5 rounded-xl bg-purple-50/70 border border-purple-200/50 text-xs font-semibold text-[#5B21F5] flex items-center gap-2">
+            <span className="text-sm shrink-0">💬</span>
+            <span className="leading-relaxed">
+              &quot;Store confirmed your order! Searching nearby delivery partner fleet for pickup...&quot;
+            </span>
+          </div>
+        </div>
+      ) : (
+        // STATE 3: RIDER ASSIGNED WITH CALL & CHAT ACTIONS (Square, Screen-Flush)
+        <div className="w-full bg-white px-4 py-4 border-b border-slate-200/90 shadow-2xs space-y-3.5 transition-all">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-purple-100 to-indigo-50 border border-purple-300/40 flex items-center justify-center text-2xl shrink-0">
+                🛵
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
-                    Delivery Verification OTP
-                  </span>
-                  <span className="text-xs text-[#7C6FA0] font-medium">Do not share before arrival</span>
-                </div>
-                <h3 className="text-sm sm:text-base font-black text-[#1A1A2E] mt-0.5">
-                  Share this 4-digit code with your rider
+              <div className="min-w-0 flex-1">
+                <h3 className="font-black text-xs sm:text-sm text-[#1A1A2E] truncate">
+                  I&apos;m {data.rider.name.toUpperCase()}, your delivery partner
                 </h3>
-                <p className="text-xs text-[#7C6FA0]">
-                  Your delivery partner will ask for this code when handing over your order at your doorstep.
-                </p>
+                <div className="text-[10px] sm:text-[11px] text-[#7C6FA0] mt-0.5">
+                  {distanceText} · {data.rider.vehicle || "Motorcycle"}
+                </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 bg-white px-5 py-3 rounded-2xl border-2 border-[#5B21F5]/30 shadow-sm flex-shrink-0">
-              <span className="text-2xl sm:text-3xl font-black tracking-widest text-[#5B21F5] font-mono">
-                {data.delivery_otp}
-              </span>
+            {/* Direct Calling & Chat Actions */}
+            <div className="flex items-center gap-2 shrink-0">
+              <a
+                href={`tel:${data.rider.phone || "+916263266817"}`}
+                className="w-9 h-9 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center justify-center text-sm font-bold shadow-2xs transition-all cursor-pointer"
+                title="Call delivery partner"
+                aria-label="Call delivery partner"
+              >
+                📞
+              </a>
+              <button
+                type="button"
+                onClick={() => setIsRiderChatOpen(true)}
+                className="w-9 h-9 rounded-full bg-purple-50 hover:bg-purple-100 text-[#5B21F5] border border-purple-200 flex items-center justify-center text-sm font-bold shadow-2xs transition-all cursor-pointer"
+                title="Chat with delivery partner"
+                aria-label="Chat with delivery partner"
+              >
+                💬
+              </button>
+            </div>
+          </div>
+
+          {/* Rider Speech Status Bubble */}
+          <div className="p-2.5 rounded-xl bg-[#F0FDF4] border border-[#DCFCE7] text-xs font-semibold text-[#166534] flex items-center gap-2">
+            <span className="text-base shrink-0">💬</span>
+            <span className="leading-relaxed">
+              &quot;{statusConfig.riderStatusText}&quot;
+            </span>
+          </div>
+
+          {/* Tipping Delight Section (Matching Reference Image) */}
+          <div className="pt-2 border-t border-slate-100 space-y-2">
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="text-xs font-extrabold text-[#1A1A2E] block">
+                  Delivering happiness at your doorstep!
+                </span>
+                <span className="text-[11px] text-[#7C6FA0] block">
+                  Thank them by leaving a tip
+                </span>
+              </div>
+              <span className="text-2xl">🛵</span>
+            </div>
+
+            {/* Tip Selectable Chips */}
+            <div className="flex items-center gap-2 overflow-x-auto py-1">
+              {[
+                { label: "₹20", emoji: "😊", amount: 20 },
+                { label: "₹30", emoji: "😃", amount: 30 },
+                { label: "₹50", emoji: "🤩", amount: 50 },
+                { label: "Other", emoji: "🎁", amount: 100 },
+              ].map((chip) => {
+                const isSelected = selectedTip === chip.amount;
+                return (
+                  <button
+                    key={chip.label}
+                    type="button"
+                    onClick={() => handleSelectTip(chip.amount)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer border ${
+                      isSelected
+                        ? "bg-[#5B21F5] text-white border-[#5B21F5] scale-105"
+                        : "bg-[#FAF9FF] text-[#1A1A2E] border-slate-200 hover:border-purple-300"
+                    }`}
+                  >
+                    <span>{chip.emoji}</span>
+                    <span>{chip.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
       )}
 
-      {/* RIDER INFORMATION CARD (Replacing old 6-step pipeline) */}
-      <div className="bg-white rounded-3xl border border-[#E4E0F5] p-5 sm:p-6 shadow-sm space-y-4">
-        <div className="flex items-center justify-between flex-wrap gap-2 border-b border-[#F0EEFF] pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xl">🛵</span>
-            <h2 className="font-display font-black text-sm sm:text-base text-[#1A1A2E]">
-              Mohalla Delivery Partner
-            </h2>
-          </div>
-          {data.rider && (
-            <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-              Live GPS Signal Active
-            </span>
-          )}
-        </div>
-
-        {!data.rider ? (
-          /* Searching for rider radar card */
-          <div className="p-6 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] text-center space-y-3">
-            <div className="w-14 h-14 rounded-full bg-amber-100 border-2 border-amber-300 text-amber-600 flex items-center justify-center text-2xl mx-auto animate-bounce">
-              🔍
+      {/* =================================================================== */}
+      {/* 5. DOORSTEP VERIFICATION OTP CARD                                   */}
+      {/* =================================================================== */}
+      {data.delivery_otp && data.status !== "delivered" && data.status !== "cancelled" && (
+        <div className="mx-3 mt-2.5 p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/60 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg shrink-0">
+              🔐
             </div>
-            <div className="space-y-1">
-              <h3 className="font-bold text-sm text-[#92400E]">
-                Assigning Nearby Delivery Partner...
-              </h3>
-              <p className="text-xs text-amber-700 max-w-sm mx-auto">
-                Connecting with top-rated delivery partners within 2 km of the store. Live location
-                and contact details will appear here in ~2 minutes.
+            <div className="min-w-0">
+              <div className="text-xs font-black text-amber-900">
+                Doorstep Verification OTP
+              </div>
+              <p className="text-[11px] text-amber-700/90 mt-0.5">
+                Share this code with your delivery partner upon arrival.
               </p>
             </div>
           </div>
-        ) : (
-          /* Rider is assigned: Live location, Name, Vehicle, Call, Chat */
-          <div className="space-y-4">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 rounded-2xl bg-[#FAF9FF] border border-[#EDE9FE]">
-              {/* Rider Info Left */}
-              <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#5B21F5] to-[#7C3AED] text-white flex items-center justify-center text-2xl shadow-md flex-shrink-0 font-black">
-                  {data.rider.name ? data.rider.name.charAt(0).toUpperCase() : "R"}
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-black text-base text-[#1A1A2E] truncate">
-                      {data.rider.name}
-                    </span>
-                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-200 flex items-center gap-1">
-                      <span>★</span>
-                      <span>4.9</span>
-                    </span>
-                  </div>
-                  <div className="text-xs text-[#7C6FA0] mt-0.5">
-                    {data.rider.vehicle || "Motorcycle"}{" "}
-                    {data.rider.vehicleNo ? `• ${data.rider.vehicleNo}` : ""}
-                  </div>
-                  <div className="text-[11px] text-emerald-600 font-bold flex items-center gap-1 mt-1">
-                    <span>📍</span>
-                    <span>Live Location: {distanceText} • Approaching your street</span>
-                  </div>
-                </div>
-              </div>
+          <div className="px-3.5 py-1.5 bg-white rounded-xl border border-amber-300 shadow-2xs font-mono font-black text-lg text-[#5B21F5] tracking-widest shrink-0">
+            {data.delivery_otp}
+          </div>
+        </div>
+      )}
 
-              {/* Action Buttons Right: Call & Chat */}
-              <div className="flex items-center gap-2.5 flex-shrink-0 self-end md:self-center">
-                {data.rider.phone && (
-                  <a
-                    href={`tel:${data.rider.phone}`}
-                    className="px-4 py-2.5 bg-[#16A34A] hover:bg-[#15803D] active:scale-95 text-white text-xs font-bold rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <span>📞</span>
-                    <span>Call Rider</span>
-                  </a>
-                )}
+      {/* =================================================================== */}
+      {/* 6. NEED HELP? SECTION (Clicking Opens Full Chatting Page)          */}
+      {/* =================================================================== */}
+      <div className="mx-3 mt-2.5 rounded-2xl bg-white shadow-[0_1px_3px_rgba(0,0,0,0.05)] border border-slate-100/80 overflow-hidden">
+        <div
+          onClick={() => setIsSupportChatOpen(true)}
+          className="p-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-[#FAF9FF] transition-colors"
+        >
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className="w-9 h-9 rounded-xl bg-purple-50 text-[#5B21F5] flex items-center justify-center text-lg font-bold shrink-0">
+              🎧
+            </div>
+            <div className="min-w-0 flex-1">
+              <h3 className="font-extrabold text-xs sm:text-sm text-[#1A1A2E] truncate">
+                Need help with this order?
+              </h3>
+              <p className="text-[11px] text-[#7C6FA0] truncate">
+                Select an issue to connect with customer care
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
 
-                <button
-                  type="button"
-                  onClick={() => setIsRiderChatOpen(true)}
-                  className="px-4 py-2.5 bg-[#5B21F5] hover:bg-[#4A17D4] active:scale-95 text-white text-xs font-bold rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
+      {/* =================================================================== */}
+      {/* 7. ORDER DETAILS & INVOICE BREAKDOWN (Always Visible - No Minimise) */}
+      {/* =================================================================== */}
+      <div className="mx-3 mt-2.5 rounded-2xl bg-white shadow-[0_1px_3px_rgba(0,0,0,0.05)] border border-slate-100/80 overflow-hidden">
+        {/* Header without View / Hide toggle */}
+        <div className="p-4 flex items-center gap-3 border-b border-[#F0EEFF]">
+          <span className="text-base shrink-0">🧾</span>
+          <div className="min-w-0 flex-1">
+            <h3 className="font-extrabold text-xs sm:text-sm text-[#1A1A2E] truncate">
+              Order Items & Invoice
+            </h3>
+            <p className="text-[11px] text-[#7C6FA0] truncate">
+              Order #{data.orderNumber} · {data.items?.length || 1} item(s) · ₹{orderTotal}
+            </p>
+          </div>
+        </div>
+
+        {/* Permanently visible items matching Image 1 reference */}
+        <div className="p-4 bg-[#FAF9FF] space-y-3 text-xs">
+          {/* Items breakdown */}
+          <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+            {data.items && data.items.length > 0 ? (
+              data.items.map((it: any, idx: number) => (
+                <div
+                  key={idx}
+                  className="flex items-center justify-between py-1 border-b border-gray-100 last:border-none"
                 >
-                  <span>💬</span>
-                  <span>Chat with Rider</span>
-                </button>
+                  <span className="text-[#1A1A2E] font-medium truncate max-w-[220px]">
+                    {it.quantity}x {it.product_name}
+                  </span>
+                  <span className="font-bold text-[#0F172A] shrink-0">
+                    ₹{Number(it.price) * Number(it.quantity)}
+                  </span>
+                </div>
+              ))
+            ) : (
+              <div className="text-xs text-[#7C6FA0]">
+                Daily grocery essentials packed fresh.
+              </div>
+            )}
+
+            {/* Total Amount directly under last order item */}
+            <div className="flex items-center justify-between pt-2.5 mt-2 border-t border-slate-200/90 font-bold text-xs sm:text-sm text-[#1A1A2E]">
+              <span className="font-extrabold">Total Amount</span>
+              <span className="font-black text-[#5B21F5] text-sm sm:text-base">₹{orderTotal}</span>
+            </div>
+          </div>
+
+          {/* Store and Destination Info */}
+          <div className="pt-2 border-t border-[#F0EEFF] space-y-2 text-xs">
+            <div className="flex items-start gap-2">
+              <span className="text-sm shrink-0">🏪</span>
+              <div className="min-w-0">
+                <span className="font-bold text-[#1A1A2E] block truncate">
+                  {data.shop?.name || "Merchant Store"}
+                </span>
+                <span className="text-[11px] text-[#7C6FA0] block truncate">
+                  {data.shop?.address || "Store dispatch point"}
+                </span>
               </div>
             </div>
 
-            {/* Quick Delivery Instructions Chip Strip */}
-            <div className="p-3 bg-[#F8F7FF] rounded-xl border border-[#EDE9FE] flex items-center justify-between flex-wrap gap-2 text-xs">
-              <span className="text-[#7C6FA0] font-medium flex items-center gap-1">
-                <span>💡</span>
-                <span>Quick Tip: Want rider to leave bag at door?</span>
-              </span>
+            <div className="flex items-start gap-2">
+              <span className="text-sm shrink-0 mt-0.5">🏠</span>
+              <div className="min-w-0">
+                <span className="font-bold text-[#1A1A2E] block">
+                  Your Delivery Destination
+                </span>
+                <span className="text-[11px] text-[#7C6FA0] block leading-relaxed mt-0.5">
+                  {(() => {
+                    const raw = data.deliveryAddress || data.customer?.address || data.order?.deliveryAddress;
+                    if (!raw) return "395, Singhal Basti, Nai Aabadi, Morena (M.P.) – 476001";
+                    if (typeof raw === "string") {
+                      try {
+                        const parsed = JSON.parse(raw);
+                        if (typeof parsed === "object" && parsed !== null) {
+                          const parts = [parsed.house, parsed.street, parsed.area, parsed.landmark ? `Near ${parsed.landmark}` : "", parsed.city, parsed.pincode].filter(Boolean);
+                          if (parts.length > 0) return parts.join(", ");
+                        }
+                      } catch {}
+                      return raw === "Doorstep Delivery" ? "395, Singhal Basti, Nai Aabadi, Morena (M.P.) – 476001" : raw;
+                    }
+                    if (typeof raw === "object") {
+                      const parts = [raw.house, raw.street, raw.area, raw.landmark ? `Near ${raw.landmark}` : "", raw.city, raw.pincode].filter(Boolean);
+                      if (parts.length > 0) return parts.join(", ");
+                      if (raw.address) return raw.address;
+                    }
+                    return "395, Singhal Basti, Nai Aabadi, Morena (M.P.) – 476001";
+                  })()}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ─── CONFIRM CANCEL ORDER DIALOG MODAL ───────────────────────────── */}
+      {isCancelConfirmOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
+          <div className="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-red-200 space-y-4 animate-scale-in">
+            <div className="flex items-center justify-between pb-2 border-b border-gray-100">
+              <div className="flex items-center gap-2">
+                <span className="text-xl">⚠️</span>
+                <h3 className="font-black text-sm text-red-600">Cancel this Order?</h3>
+              </div>
               <button
                 type="button"
-                onClick={() => {
-                  setIsRiderChatOpen(true);
-                  handleSendRiderMessage("Please leave order at the door 🚪");
-                }}
-                className="text-[#5B21F5] font-bold hover:underline cursor-pointer"
+                onClick={() => setIsCancelConfirmOpen(false)}
+                className="w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 flex items-center justify-center text-xs font-bold cursor-pointer"
               >
-                Send &quot;Leave at door&quot; →
+                ✕
+              </button>
+            </div>
+
+            <p className="text-xs text-[#7C6FA0] leading-relaxed">
+              Order #{data.orderNumber} will be cancelled immediately and your refund will be
+              credited back to your original payment method.
+            </p>
+
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-bold text-[#7C6FA0] uppercase tracking-wider block">
+                Select reason for cancellation:
+              </label>
+              {[
+                "Delivery is taking too long",
+                "Placed order by mistake",
+                "Want to change items or address",
+                "Change of mind",
+              ].map((r) => (
+                <label
+                  key={r}
+                  className={`flex items-center gap-2 p-2 rounded-xl border text-xs cursor-pointer transition-colors ${
+                    cancelReason === r
+                      ? "border-[#5B21F5] bg-purple-50 text-[#5B21F5] font-bold"
+                      : "border-gray-200 bg-white text-[#1A1A2E]"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="order_cancel_reason"
+                    checked={cancelReason === r}
+                    onChange={() => setCancelReason(r)}
+                    className="accent-[#5B21F5]"
+                  />
+                  <span>{r}</span>
+                </label>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setIsCancelConfirmOpen(false)}
+                className="flex-1 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-bold text-[#7C6FA0] hover:bg-gray-50 cursor-pointer"
+              >
+                Keep Order
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmCancelOrder}
+                disabled={isSubmittingSupport}
+                className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-xs cursor-pointer disabled:opacity-50 transition-colors"
+              >
+                {isSubmittingSupport ? "Cancelling..." : "Confirm Cancel"}
               </button>
             </div>
           </div>
-        )}
-      </div>
-
-      {/* HELP & SUPPORT SECTION (Cancel order, live support chat, helpline) */}
-      <div className="bg-white rounded-3xl border border-[#E4E0F5] p-5 sm:p-6 shadow-sm space-y-4">
-        <div className="flex items-center justify-between flex-wrap gap-2">
-          <div>
-            <h2 className="font-display font-black text-sm sm:text-base text-[#1A1A2E]">
-              Order Help & Support
-            </h2>
-            <p className="text-xs text-[#7C6FA0]">
-              Instant assistance, order cancellation and 24x7 customer care
-            </p>
-          </div>
-          <span className="text-xs font-bold text-[#5B21F5] bg-[#EDE9FE] px-2.5 py-1 rounded-full">
-            24x7 Active
-          </span>
         </div>
+      )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-          {/* 1. Cancel Order Card */}
-          <button
-            type="button"
-            onClick={() => setIsCancelConfirmOpen(true)}
-            disabled={data.status === "delivered" || data.status === "cancelled"}
-            className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
-              data.status === "delivered" || data.status === "cancelled"
-                ? "opacity-50 cursor-not-allowed bg-gray-50 border-gray-200"
-                : "bg-red-50/50 hover:bg-red-50 border-red-200 hover:border-red-300"
-            }`}
-          >
-            <div className="w-9 h-9 rounded-xl bg-red-100 text-red-600 flex items-center justify-center text-lg mb-2">
-              🚫
-            </div>
-            <div className="font-bold text-xs sm:text-sm text-red-700">Cancel Order</div>
-            <div className="text-[11px] text-red-600/80 mt-0.5">
-              {data.status === "cancelled"
-                ? "Order is already cancelled"
-                : data.status === "delivered"
-                ? "Delivered orders cannot be cancelled"
-                : "Cancel active order with instant refund"}
-            </div>
-          </button>
-
-          {/* 2. Customer Care Chat */}
-          <button
-            type="button"
-            onClick={() => setIsSupportChatOpen(true)}
-            className="p-4 rounded-2xl bg-[#FAF9FF] hover:bg-[#F3E8FF] border border-[#DDD6FE] text-left transition-all cursor-pointer"
-          >
-            <div className="w-9 h-9 rounded-xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center text-lg mb-2">
-              💬
-            </div>
-            <div className="font-bold text-xs sm:text-sm text-[#1A1A2E]">Live Chat Support</div>
-            <div className="text-[11px] text-[#7C6FA0] mt-0.5">
-              Chat with customer care about delivery issues & queries
-            </div>
-          </button>
-
-          {/* 3. Call Helpline */}
-          <a
-            href="tel:+916263266817"
-            className="p-4 rounded-2xl bg-emerald-50/50 hover:bg-emerald-50 border border-emerald-200 text-left transition-all cursor-pointer block"
-          >
-            <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg mb-2">
-              📞
-            </div>
-            <div className="font-bold text-xs sm:text-sm text-emerald-800">Call Support Helpline</div>
-            <div className="text-[11px] text-emerald-700/80 mt-0.5">
-              Dial +91 6263266817 for immediate assistance
-            </div>
-          </a>
-        </div>
-      </div>
-
-      {/* ─── MODAL 1: CHAT WITH RIDER ────────────────────────────────────────── */}
+      {/* ─── RIDER CHAT MODAL ────────────────────────────────────────────── */}
       {isRiderChatOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl flex flex-col h-[520px] animate-scale-in">
-            {/* Modal Header */}
-            <div className="p-4 bg-gradient-to-r from-[#5B21F5] to-[#7C3AED] text-white flex items-center justify-between flex-shrink-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
+          <div className="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl flex flex-col h-[500px] animate-scale-in">
+            <div className="p-4 bg-gradient-to-r from-[#170E38] via-[#24124F] to-[#170E38] text-white flex items-center justify-between shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-xl font-bold">
                   🛵
@@ -784,7 +1187,7 @@ export default function OrderTrackingPage({
                     <span>{data.rider?.name || "Delivery Partner"}</span>
                     <span className="w-2 h-2 rounded-full bg-emerald-400" />
                   </div>
-                  <div className="text-[11px] text-white/80">
+                  <div className="text-[11px] text-purple-200">
                     Live Chat · {data.rider?.vehicle || "Motorcycle"}
                   </div>
                 </div>
@@ -799,7 +1202,7 @@ export default function OrderTrackingPage({
             </div>
 
             {/* Quick Action Chips */}
-            <div className="p-2.5 bg-[#FAF9FF] border-b border-[#E4E0F5] overflow-x-auto flex gap-1.5 flex-shrink-0">
+            <div className="p-2.5 bg-[#FAF9FF] border-b border-[#E4E0F5] overflow-x-auto flex gap-1.5 shrink-0">
               {[
                 "Leave at door 🚪",
                 "Don't ring bell 🔕",
@@ -810,7 +1213,7 @@ export default function OrderTrackingPage({
                   key={chip}
                   type="button"
                   onClick={() => handleSendRiderMessage(chip)}
-                  className="px-2.5 py-1 bg-white hover:bg-[#EDE9FE] border border-[#DDD6FE] text-[#5B21F5] rounded-lg text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors flex-shrink-0"
+                  className="px-2.5 py-1 bg-white hover:bg-[#EDE9FE] border border-[#DDD6FE] text-[#5B21F5] rounded-lg text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors shrink-0"
                 >
                   {chip}
                 </button>
@@ -846,7 +1249,7 @@ export default function OrderTrackingPage({
                 e.preventDefault();
                 handleSendRiderMessage(riderChatInput);
               }}
-              className="p-3 bg-white border-t border-[#E4E0F5] flex items-center gap-2 flex-shrink-0"
+              className="p-3 bg-white border-t border-[#E4E0F5] flex items-center gap-2 shrink-0"
             >
               <input
                 type="text"
@@ -866,254 +1269,403 @@ export default function OrderTrackingPage({
         </div>
       )}
 
-      {/* ─── MODAL 2: CANCEL ORDER REASON DIALOG ──────────────────────────────── */}
-      {isCancelConfirmOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-scale-in">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5 text-red-600 font-bold text-base">
-                <span className="text-2xl">🚫</span>
-                <span>Cancel Order #{data.orderNumber}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsCancelConfirmOpen(false)}
-                className="text-gray-400 hover:text-gray-600 text-sm font-bold cursor-pointer"
-              >
-                ✕
-              </button>
-            </div>
-
-            <p className="text-xs text-[#7C6FA0] leading-relaxed">
-              Are you sure you want to cancel this order? Once cancelled, the items will not be
-              dispatched and online payments will be refunded to your source payment method.
-            </p>
-
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-[#1A1A2E] block">
-                Please select a reason for cancellation:
-              </label>
-              {[
-                "Delivery is taking too long",
-                "Placed order by mistake",
-                "Want to change items or delivery address",
-                "Forgot to apply coupon code",
-                "Other reason",
-              ].map((r) => (
-                <label
-                  key={r}
-                  className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-xs cursor-pointer transition-colors ${
-                    cancelReason === r
-                      ? "border-[#5B21F5] bg-[#F5F3FF] font-bold text-[#5B21F5]"
-                      : "border-[#E4E0F5] hover:bg-gray-50 text-[#1A1A2E]"
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="cancel_reason"
-                    checked={cancelReason === r}
-                    onChange={() => setCancelReason(r)}
-                    className="accent-[#5B21F5]"
-                  />
-                  <span>{r}</span>
-                </label>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-2.5 pt-2">
-              <button
-                type="button"
-                onClick={() => setIsCancelConfirmOpen(false)}
-                className="flex-1 py-2.5 rounded-xl border border-[#E4E0F5] text-xs font-bold text-[#7C6FA0] hover:bg-gray-50 cursor-pointer"
-              >
-                Keep Order
-              </button>
-              <button
-                type="button"
-                onClick={handleCancelOrderSubmit}
-                disabled={isCancelling}
-                className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer shadow-xs transition-all disabled:opacity-50"
-              >
-                {isCancelling ? "Cancelling..." : "Confirm Cancellation"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ─── MODAL 3: LIVE SUPPORT CHAT ──────────────────────────────────────── */}
+      {/* ─── FULL CUSTOMER CARE SUPPORT CHAT PAGE ───────────────────────── */}
       {isSupportChatOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl flex flex-col h-[520px] animate-scale-in">
-            {/* Modal Header */}
-            <div className="p-4 bg-[#1A1A2E] text-white flex items-center justify-between flex-shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#5B21F5] flex items-center justify-center text-xl font-bold">
-                  🛡️
-                </div>
-                <div>
-                  <div className="font-bold text-sm flex items-center gap-1.5">
-                    <span>MohallaMart Support</span>
-                    <span className="text-[10px] bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded-md font-bold">
-                      Online
-                    </span>
-                  </div>
-                  <div className="text-[11px] text-gray-300">
-                    Order #{data.orderNumber} Assistance
-                  </div>
-                </div>
-              </div>
+        <div className="fixed inset-0 z-50 bg-[#F4F5F8] flex flex-col max-w-lg mx-auto w-full h-full shadow-2xl animate-fade-in text-[#1A1A2E]">
+          {/* Header */}
+          <div className="bg-gradient-to-r from-[#170E38] via-[#24124F] to-[#170E38] text-white p-3.5 flex items-center justify-between shrink-0 shadow-md">
+            <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
                 onClick={() => setIsSupportChatOpen(false)}
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-sm font-bold cursor-pointer"
+                className="p-1 -ml-1 text-white hover:opacity-80 active:scale-95 transition-all cursor-pointer flex items-center justify-center shrink-0"
+                title="Back to tracking"
+                aria-label="Back"
+              >
+                <svg
+                  className="w-6 h-6"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2.5}
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+              <div className="min-w-0">
+                <div className="font-extrabold text-sm flex items-center gap-1.5 truncate">
+                  <span>MohallaShop 24x7 Support</span>
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                </div>
+                <div className="text-[11px] text-purple-200 truncate">
+                  Order #{data.orderNumber} · ₹{orderTotal}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsSupportChatOpen(false)}
+                className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-xs font-bold cursor-pointer"
+                title="Close Support"
               >
                 ✕
               </button>
             </div>
+          </div>
 
-            {/* Support Preset Query Chips */}
-            <div className="p-2.5 bg-[#FAF9FF] border-b border-[#E4E0F5] overflow-x-auto flex gap-1.5 flex-shrink-0">
-              {[
-                "Where is my order?",
-                "Rider not moving",
-                "Change address",
-                "Refund question",
-              ].map((chip) => (
-                <button
-                  key={chip}
-                  type="button"
-                  onClick={() => handleSendSupportMessage(chip)}
-                  className="px-2.5 py-1 bg-white hover:bg-[#EDE9FE] border border-[#DDD6FE] text-[#5B21F5] rounded-lg text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors flex-shrink-0"
-                >
-                  {chip}
-                </button>
-              ))}
+          {/* Chat Stream */}
+          <div className="flex-1 p-3.5 overflow-y-auto space-y-3 bg-[#F4F5F8]">
+            <div className="text-center my-1">
+              <span className="text-[10px] font-bold text-[#7C6FA0] bg-white/80 px-2.5 py-0.5 rounded-full border border-slate-200">
+                Order Support Session #{data.orderNumber}
+              </span>
             </div>
 
-            {/* Support Messages List */}
-            <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-[#F8F7FF]">
-              {supportMessages.map((msg, i) => (
+            {supportChatMessages.map((msg) => (
+              <div
+                key={msg.id}
+                className={`flex flex-col ${
+                  msg.sender === "user" ? "items-end" : "items-start"
+                }`}
+              >
+                {msg.sender === "agent" && msg.agentName && (
+                  <span className="text-[10px] font-bold text-[#5B21F5] mb-0.5 px-1 flex items-center gap-1">
+                    <span>👤</span>
+                    <span>{msg.agentName} (Support Care)</span>
+                  </span>
+                )}
+                {msg.sender === "bot" && (
+                  <span className="text-[10px] font-bold text-slate-500 mb-0.5 px-1 flex items-center gap-1">
+                    <span>🤖</span>
+                    <span>MohallaShop Assistant</span>
+                  </span>
+                )}
+
                 <div
-                  key={i}
-                  className={`flex flex-col ${
-                    msg.sender === "user" ? "items-end" : "items-start"
+                  className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed whitespace-pre-line ${
+                    msg.sender === "user"
+                      ? "bg-[#5B21F5] text-white rounded-br-xs shadow-xs"
+                      : "bg-white text-[#1A1A2E] border border-slate-200 rounded-bl-xs shadow-2xs"
                   }`}
                 >
-                  <div
-                    className={`max-w-[80%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed ${
-                      msg.sender === "user"
-                        ? "bg-[#5B21F5] text-white rounded-br-xs font-medium"
-                        : "bg-white text-[#1A1A2E] border border-[#E4E0F5] rounded-bl-xs shadow-2xs font-normal"
-                    }`}
-                  >
-                    {msg.text}
-                  </div>
-                  <span className="text-[9px] text-[#7C6FA0] mt-0.5 px-1">{msg.time}</span>
-                </div>
-              ))}
-            </div>
+                  {msg.text}
 
-            {/* Support Input Footer */}
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleSendSupportMessage(supportChatInput);
-              }}
-              className="p-3 bg-white border-t border-[#E4E0F5] flex items-center gap-2 flex-shrink-0"
-            >
-              <input
-                type="text"
-                value={supportChatInput}
-                onChange={(e) => setSupportChatInput(e.target.value)}
-                placeholder="Ask support anything about your order..."
-                className="flex-1 px-3.5 py-2.5 text-xs bg-[#FAF9FF] border border-[#E4E0F5] rounded-xl focus:outline-none focus:border-[#5B21F5]"
-              />
-              <button
-                type="submit"
-                className="px-4 py-2.5 bg-[#1A1A2E] hover:bg-black text-white text-xs font-bold rounded-xl cursor-pointer shadow-xs transition-colors"
-              >
-                Send
-              </button>
-            </form>
+                  {/* Inline Chat with Agent Action Button */}
+                  {msg.showChatWithAgentButton && (
+                    <div className="mt-2.5 pt-2 border-t border-slate-100">
+                      <button
+                        type="button"
+                        onClick={handleConnectWithAgent}
+                        disabled={isConnectingAgent}
+                        className="w-full py-2.5 px-3 bg-gradient-to-r from-[#5B21F5] to-[#7C3AED] hover:from-[#4E1AD8] hover:to-[#6C2DE8] text-white rounded-xl text-xs font-bold shadow-md shadow-[#5B21F5]/25 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 disabled:opacity-60"
+                      >
+                        <span>💬</span>
+                        <span>{isConnectingAgent ? "Connecting to Support Agent..." : "Chat with Agent"}</span>
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Inline Cancel Actions if requested */}
+                  {msg.showCancelActions && (
+                    <div className="mt-3 pt-2.5 border-t border-slate-200 space-y-2">
+                      <label className="text-[11px] font-bold text-slate-600 block">
+                        Select reason for cancellation:
+                      </label>
+                      {[
+                        "Delivery is taking too long",
+                        "Placed order by mistake",
+                        "Want to change items or address",
+                        "Change of mind",
+                      ].map((r) => (
+                        <label
+                          key={r}
+                          className={`flex items-center gap-2 p-1.5 rounded-lg border text-[11px] cursor-pointer transition-colors ${
+                            cancelReason === r
+                              ? "border-[#5B21F5] bg-purple-50 text-[#5B21F5] font-bold"
+                              : "border-gray-200 bg-white text-[#1A1A2E]"
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="chat_order_cancel_reason"
+                            checked={cancelReason === r}
+                            onChange={() => setCancelReason(r)}
+                            className="accent-[#5B21F5]"
+                          />
+                          <span>{r}</span>
+                        </label>
+                      ))}
+
+                      <div className="flex items-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={handleConfirmCancelOrder}
+                          disabled={isSubmittingSupport}
+                          className="w-full py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer disabled:opacity-50 transition-colors"
+                        >
+                          {isSubmittingSupport ? "Cancelling Order..." : "Confirm & Cancel Order"}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <span className="text-[9px] text-[#7C6FA0] mt-0.5 px-1">{msg.time}</span>
+              </div>
+            ))}
+
+            {/* Interactive Issue Categories Selector in Chat */}
+            <div className="pt-2 space-y-2">
+              <span className="text-[11px] font-bold text-slate-600 block px-1">
+                Select your issue to proceed:
+              </span>
+
+              {[
+                {
+                  category: "Order-related queries",
+                  icon: "📦",
+                  subIssues: [
+                    "Cancel Order",
+                    "Delay in preparation",
+                    "Wrong items in order",
+                    "Change instructions",
+                  ],
+                },
+                {
+                  category: "Payment and refund issues",
+                  icon: "💳",
+                  subIssues: [
+                    "Double deduction during payment",
+                    "Check refund status",
+                    "Request tax invoice",
+                  ],
+                },
+                {
+                  category: "Delivery delay",
+                  icon: "⏱️",
+                  subIssues: [
+                    "Rider is stuck or delayed",
+                    "Rider location not updating",
+                  ],
+                },
+                {
+                  category: "Missing or incorrect items",
+                  icon: "🛍️",
+                  subIssues: [
+                    "Missing item from parcel",
+                    "Damaged packaging / seal broken",
+                  ],
+                },
+                {
+                  category: "Other issues",
+                  icon: "❓",
+                  subIssues: [
+                    "Update delivery address / landmark",
+                    "Speak to customer care manager",
+                  ],
+                },
+              ].map((cat) => {
+                const isCatSelected = selectedCategory === cat.category;
+                return (
+                  <div
+                    key={cat.category}
+                    className="rounded-xl border border-purple-200/60 bg-white overflow-hidden shadow-2xs"
+                  >
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSelectedCategory(isCatSelected ? null : cat.category)
+                      }
+                      className="w-full p-2.5 flex items-center justify-between text-left hover:bg-purple-50/50 transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="text-base">{cat.icon}</span>
+                        <span className="text-xs font-bold text-[#1A1A2E]">
+                          {cat.category}
+                        </span>
+                      </div>
+                      <span className="text-xs text-[#7C6FA0]">
+                        {isCatSelected ? "▲" : "▼"}
+                      </span>
+                    </button>
+
+                    {isCatSelected && (
+                      <div className="p-2.5 bg-slate-50/80 border-t border-slate-100 space-y-1.5 animate-fade-in">
+                        {cat.subIssues.map((sub) => (
+                          <button
+                            key={sub}
+                            type="button"
+                            onClick={() => handleSupportChatSelectIssue(cat.category, sub)}
+                            disabled={isSubmittingSupport}
+                            className={`w-full p-2 rounded-lg text-left text-xs font-medium flex items-center justify-between transition-all cursor-pointer ${
+                              sub === "Cancel Order"
+                                ? "bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 font-bold"
+                                : "bg-white text-[#1A1A2E] border border-slate-200 hover:border-purple-300"
+                            }`}
+                          >
+                            <span>{sub}</span>
+                            <span className="text-[10px] text-slate-400">Select →</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
+
+          {/* Bottom Chat Input */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSendCustomSupportMessage(supportChatInput);
+            }}
+            className="p-3 bg-white border-t border-slate-200 flex items-center gap-2 shrink-0 shadow-lg"
+          >
+            <input
+              type="text"
+              value={supportChatInput}
+              onChange={(e) => setSupportChatInput(e.target.value)}
+              placeholder="Type your message to customer care..."
+              className="flex-1 px-3.5 py-2.5 text-xs bg-[#FAF9FF] border border-slate-200 rounded-xl focus:outline-none focus:border-[#5B21F5]"
+            />
+            <button
+              type="submit"
+              className="px-4 py-2.5 bg-[#5B21F5] hover:bg-[#4A17D4] text-white text-xs font-bold rounded-xl cursor-pointer shadow-xs transition-colors shrink-0"
+            >
+              Send
+            </button>
+          </form>
         </div>
       )}
 
-      {/* ─── MODAL 4: GENERAL HELP SHEET ─────────────────────────────────────── */}
-      {isHelpModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-scale-in">
-            <div className="flex items-center justify-between border-b border-[#F0EEFF] pb-3">
-              <div className="flex items-center gap-2">
-                <span className="text-2xl">❓</span>
-                <h3 className="font-display font-black text-base text-[#1A1A2E]">
-                  How can we help you?
-                </h3>
+      {/* ─── ONLINE PAYMENT MODAL (Pay COD Order via UPI) ────────────────── */}
+      {isOnlinePaymentModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
+          <div className="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-purple-200 space-y-4 animate-scale-in text-[#1A1A2E]">
+            <div className="flex items-center justify-between pb-2 border-b border-gray-100">
+              <div className="flex items-center gap-2.5">
+                <span className="text-xl">💳</span>
+                <div>
+                  <h3 className="font-extrabold text-sm text-[#1A1A2E]">
+                    Pay ₹{orderTotal} Online
+                  </h3>
+                  <p className="text-[10px] text-[#7C6FA0]">
+                    Order #{data.orderNumber}
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
-                onClick={() => setIsHelpModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600 text-sm font-bold cursor-pointer"
+                onClick={() => setIsOnlinePaymentModalOpen(false)}
+                className="w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 flex items-center justify-center text-xs font-bold cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
-            <div className="space-y-2.5">
+            {/* Payment Tabs: UPI Apps or QR */}
+            <div className="flex rounded-xl bg-slate-100 p-1 text-xs font-bold">
               <button
                 type="button"
-                onClick={() => {
-                  setIsHelpModalOpen(false);
-                  setIsCancelConfirmOpen(true);
-                }}
-                disabled={data.status === "delivered" || data.status === "cancelled"}
-                className="w-full p-3.5 rounded-2xl border border-red-200 bg-red-50/50 hover:bg-red-50 flex items-center justify-between text-left transition-colors cursor-pointer disabled:opacity-50"
+                onClick={() => setPaymentTab("apps")}
+                className={`flex-1 py-1.5 rounded-lg transition-all cursor-pointer ${
+                  paymentTab === "apps"
+                    ? "bg-[#5B21F5] text-white shadow-2xs"
+                    : "text-slate-600 hover:text-black"
+                }`}
               >
-                <div>
-                  <div className="font-bold text-xs sm:text-sm text-red-600">
-                    Cancel this Order
-                  </div>
-                  <div className="text-[11px] text-red-500/80 mt-0.5">
-                    Change mind or want to modify items
-                  </div>
-                </div>
-                <span className="text-red-500 font-bold text-lg">→</span>
+                ⚡ UPI Apps
               </button>
-
               <button
                 type="button"
-                onClick={() => {
-                  setIsHelpModalOpen(false);
-                  setIsSupportChatOpen(true);
-                }}
-                className="w-full p-3.5 rounded-2xl border border-[#DDD6FE] bg-[#FAF9FF] hover:bg-[#F3E8FF] flex items-center justify-between text-left transition-colors cursor-pointer"
+                onClick={() => setPaymentTab("qr")}
+                className={`flex-1 py-1.5 rounded-lg transition-all cursor-pointer ${
+                  paymentTab === "qr"
+                    ? "bg-[#5B21F5] text-white shadow-2xs"
+                    : "text-slate-600 hover:text-black"
+                }`}
               >
-                <div>
-                  <div className="font-bold text-xs sm:text-sm text-[#1A1A2E]">
-                    Chat with Customer Care
-                  </div>
-                  <div className="text-[11px] text-[#7C6FA0] mt-0.5">
-                    Instant resolution for delivery queries
-                  </div>
-                </div>
-                <span className="text-[#5B21F5] font-bold text-lg">→</span>
+                📱 Scan QR
               </button>
+            </div>
 
-              <a
-                href="tel:+916263266817"
-                className="w-full p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/50 hover:bg-emerald-50 flex items-center justify-between text-left transition-colors cursor-pointer block"
-              >
-                <div>
-                  <div className="font-bold text-xs sm:text-sm text-emerald-800">
-                    Call 24x7 Helpline
+            {paymentTab === "apps" ? (
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => handlePayOnlineSubmit("phonepe")}
+                  disabled={isPayingOnline}
+                  className="w-full p-2.5 rounded-xl border border-purple-200 hover:border-[#5B21F5] bg-purple-50/50 hover:bg-purple-50 flex items-center justify-between cursor-pointer transition-all"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-xl">🟣</span>
+                    <span className="text-xs font-bold text-[#1A1A2E]">PhonePe</span>
                   </div>
-                  <div className="text-[11px] text-emerald-700 mt-0.5">
-                    Speak directly with a support manager (+91 6263266817)
+                  <span className="text-xs font-bold text-[#5B21F5]">Pay ₹{orderTotal} →</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handlePayOnlineSubmit("gpay")}
+                  disabled={isPayingOnline}
+                  className="w-full p-2.5 rounded-xl border border-blue-200 hover:border-blue-500 bg-blue-50/50 hover:bg-blue-50 flex items-center justify-between cursor-pointer transition-all"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-xl">🔵</span>
+                    <span className="text-xs font-bold text-[#1A1A2E]">Google Pay</span>
                   </div>
+                  <span className="text-xs font-bold text-blue-600">Pay ₹{orderTotal} →</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handlePayOnlineSubmit("paytm")}
+                  disabled={isPayingOnline}
+                  className="w-full p-2.5 rounded-xl border border-cyan-200 hover:border-cyan-500 bg-cyan-50/50 hover:bg-cyan-50 flex items-center justify-between cursor-pointer transition-all"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-xl">🔷</span>
+                    <span className="text-xs font-bold text-[#1A1A2E]">Paytm</span>
+                  </div>
+                  <span className="text-xs font-bold text-cyan-700">Pay ₹{orderTotal} →</span>
+                </button>
+              </div>
+            ) : (
+              <div className="text-center py-2 space-y-2">
+                <div className="inline-block p-2 bg-white rounded-2xl border-2 border-[#5B21F5]/30 shadow-md">
+                  <img
+                    src={MERCHANT_UPI_CONFIG.qrImage}
+                    alt="PhonePe QR Code"
+                    className="w-44 h-44 object-contain mx-auto rounded-lg"
+                  />
                 </div>
-                <span className="text-emerald-600 font-bold text-lg">→</span>
-              </a>
+                <p className="text-[11px] text-[#7C6FA0]">
+                  Scan with PhonePe, GPay, Paytm or any UPI App to pay ₹{orderTotal}
+                </p>
+              </div>
+            )}
+
+            {/* Instant Verification & Confirm Button */}
+            <div className="pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => handlePayOnlineSubmit()}
+                disabled={isPayingOnline}
+                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-[0.98] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md shadow-emerald-600/25 cursor-pointer disabled:opacity-50 transition-all"
+              >
+                {isPayingOnline ? (
+                  <span>Verifying Payment...</span>
+                ) : (
+                  <>
+                    <span>✓</span>
+                    <span>I Have Paid · Confirm Payment</span>
+                  </>
+                )}
+              </button>
             </div>
           </div>
         </div>

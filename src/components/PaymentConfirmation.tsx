@@ -92,29 +92,29 @@ export default function PaymentConfirmation({
   return (
     <div className="fixed inset-0 z-50 bg-[#FAF9FF]/95 backdrop-blur-md flex flex-col items-center justify-start overflow-y-auto px-3 py-5 sm:py-8 antialiased animate-fade-in select-none">
       {/* Top Bar with Status & Skip button */}
-      <div className="w-full max-w-[360px] flex items-center justify-between mb-3 px-2">
+      <div className="w-full max-w-[360px] flex items-center justify-between gap-2 mb-3 px-1">
         <div
-          className={`flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border shadow-2xs ${
+          className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full border shadow-2xs shrink-0 ${
             isPaid
               ? "text-emerald-700 bg-emerald-50 border-emerald-200"
               : "text-amber-800 bg-amber-50 border-amber-200"
           }`}
         >
-          <span className={`w-2 h-2 rounded-full ${isPaid ? "bg-emerald-500 animate-pulse" : "bg-amber-500"}`} />
-          <span>{isPaid ? "Payment Verified" : "Order Placed (Cash on Delivery)"}</span>
+          <span className={`w-2 h-2 rounded-full shrink-0 ${isPaid ? "bg-emerald-500 animate-pulse" : "bg-amber-500"}`} />
+          <span className="whitespace-nowrap">{isPaid ? "Payment Verified" : "Order Placed (COD)"}</span>
         </div>
 
         {phase !== "completed" ? (
           <button
             type="button"
             onClick={handleSkip}
-            className="text-[11px] font-semibold text-[#5B21F5] hover:text-[#4A17D4] bg-white border border-[#E4E0F5] px-2.5 py-1 rounded-full shadow-2xs cursor-pointer transition-all active:scale-95"
+            className="text-[11px] font-semibold text-[#5B21F5] hover:text-[#4A17D4] bg-white border border-[#E4E0F5] px-2.5 py-1 rounded-full shadow-2xs cursor-pointer transition-all active:scale-95 shrink-0"
           >
             Skip Animation →
           </button>
         ) : (
-          <span className="text-[11px] font-bold text-[#7C6FA0] tracking-wide uppercase">
-            Receipt Ready
+          <span className="text-[10.5px] font-bold text-[#7C6FA0] tracking-wide uppercase shrink-0 bg-[#F3EEFF] border border-[#E9DFFF] px-2.5 py-0.5 rounded-full">
+            Receipt Ready ✓
           </span>
         )}
       </div>
@@ -127,10 +127,10 @@ export default function PaymentConfirmation({
             {/* Left: Printer brand pill */}
             <div className="flex items-center gap-1.5">
               <div className="w-5 h-5 rounded-md bg-[#5B21F5] flex items-center justify-center text-[10px] text-white font-black shadow-inner">
-                MM
+                MS
               </div>
               <span className="text-[11px] font-bold text-white tracking-wide">
-                MohallaPrint<span className="text-[#A78BFA] text-[9px] font-normal">™</span>
+                MohallaShop<span className="text-[#A78BFA] text-[9px] font-normal">™</span>
               </span>
             </div>
 
@@ -328,7 +328,7 @@ export default function PaymentConfirmation({
                 {orderNumber}
               </div>
               <div className="text-[10px] font-bold text-[#5B21F5] mt-1 tracking-tight">
-                Your Neighborhood Store · MohallaMart
+                Your Neighborhood Store · MohallaShop
               </div>
             </div>
 
@@ -347,18 +347,22 @@ export default function PaymentConfirmation({
         {/* ─── 3. FINAL CONFIRMATION STATE & ACTIONS ─── */}
         {phase === "completed" && (
           <div className="w-full mt-4 space-y-3 animate-slide-up">
-            {/* Payment Successful Badge & Amount */}
-            <div className="bg-white rounded-2xl p-3.5 border border-emerald-200 shadow-sm text-center flex items-center justify-between px-4">
+            {/* Payment / Order Confirmation Badge & Amount */}
+            <div className={`bg-white rounded-2xl p-3.5 border shadow-sm text-center flex items-center justify-between px-4 ${
+              isPaid ? "border-emerald-200" : "border-purple-200"
+            }`}>
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 text-sm font-bold">
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
+                  isPaid ? "bg-emerald-100 text-emerald-600" : "bg-purple-100 text-[#5B21F5]"
+                }`}>
                   ✓
                 </div>
                 <div className="text-left">
-                  <div className="text-xs font-bold text-emerald-800">
-                    Payment Successful
+                  <div className={`text-xs font-bold ${isPaid ? "text-emerald-800" : "text-[#1A1A2E]"}`}>
+                    {isPaid ? "Payment Successful" : "Order Placed (COD)"}
                   </div>
-                  <div className="text-[10.5px] text-emerald-600 font-medium">
-                    Order confirmed with local shop
+                  <div className={`text-[10.5px] font-medium ${isPaid ? "text-emerald-600" : "text-[#7C6FA0]"}`}>
+                    {isPaid ? "Order confirmed with local shop" : "Pay at doorstep on delivery"}
                   </div>
                 </div>
               </div>
@@ -366,8 +370,8 @@ export default function PaymentConfirmation({
                 <div className="text-sm sm:text-base font-extrabold text-[#1A1A2E]">
                   ₹{totalAmount.toLocaleString("en-IN")}
                 </div>
-                <div className="text-[10px] font-bold text-emerald-600 uppercase">
-                  Verified
+                <div className={`text-[10px] font-bold uppercase ${isPaid ? "text-emerald-600" : "text-[#5B21F5]"}`}>
+                  {isPaid ? "Verified" : "Collect on Delivery"}
                 </div>
               </div>
             </div>

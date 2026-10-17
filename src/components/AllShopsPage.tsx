@@ -275,10 +275,10 @@ export default function AllShopsPage({
         </div>
 
         {/* =======================================================================
-            3. SHOP CARDS (Exact Compact Horizontal Structure from Reference Image)
+            3. SHOP CARDS (Square Screen-Flush on Mobile, Full Name & Highlighted Distance)
             ======================================================================= */}
         {shopCount > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5 pt-1">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-0 sm:gap-3.5 pt-1 -mx-3.5 sm:mx-0">
             {filteredShops.map((shop) => {
               // Extract distance neatly
               const rawDist = shop.dist || shop.distance || "0.5 km · Civil Lines";
@@ -289,10 +289,10 @@ export default function AllShopsPage({
                 <div
                   key={shop.id || shop.name}
                   onClick={() => onSelectShop(shop)}
-                  className="group bg-white rounded-2xl border border-slate-100 hover:border-[#6C2BD9]/30 p-2.5 sm:p-3 shadow-2xs hover:shadow-xs transition-all cursor-pointer flex items-center justify-between gap-3 text-left"
+                  className="group bg-white sm:rounded-2xl border-b sm:border border-slate-200/80 hover:border-[#6C2BD9]/30 p-3 sm:p-3.5 shadow-none sm:shadow-2xs hover:shadow-xs transition-all cursor-pointer flex items-center justify-between gap-3 text-left w-full"
                 >
                   {/* LEFT: Shop Image (Clean rounded-xl with subtle border) */}
-                  <div className="relative w-16 h-16 sm:w-18 sm:h-18 rounded-2xl overflow-hidden bg-slate-50 shrink-0 border border-slate-100">
+                  <div className="relative w-16 h-16 sm:w-18 sm:h-18 rounded-xl overflow-hidden bg-slate-50 shrink-0 border border-slate-200/80">
                     <img
                       src={shop.img || "/images/1698466632366-09fa1d925de6.jpg"}
                       alt={shop.name}
@@ -307,13 +307,24 @@ export default function AllShopsPage({
 
                   {/* CENTER: Shop Details */}
                   <div className="flex-1 min-w-0 flex flex-col justify-center">
-                    {/* Line 1: Shop Name */}
-                    <h2 className="font-bold text-sm sm:text-[15px] text-[#0F172A] leading-tight truncate group-hover:text-[#6C2BD9] transition-colors">
+                    {/* Line 1: Shop Name (Full visible, 2 lines clamp if long) */}
+                    <h2 className="font-bold text-[13.5px] sm:text-[15px] text-[#0F172A] leading-tight line-clamp-2 group-hover:text-[#6C2BD9] transition-colors">
                       {shop.name}
                     </h2>
 
-                    {/* Line 2: Category Pill + Rating + Distance */}
-                    <div className="flex items-center gap-1.5 sm:gap-2 mt-1 flex-wrap">
+                    {/* Line 2: Delivery Time & Highlighted Distance */}
+                    <div className="flex items-center gap-1.5 sm:gap-2 mt-1.5 flex-wrap">
+                      <span className="text-[10px] sm:text-[10.5px] font-bold text-[#6C2BD9] bg-purple-50 px-2 py-0.5 rounded-md flex items-center gap-1 border border-purple-100">
+                        <span>🕒</span>
+                        <span>{shop.time || "15–25 min"}</span>
+                      </span>
+
+                      {/* Highlighted Distance Badge */}
+                      <span className="text-[10px] sm:text-[10.5px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md flex items-center gap-0.5 border border-amber-200/60">
+                        <span>📍</span>
+                        <span>{distOnly}</span>
+                      </span>
+
                       <span
                         className={`text-[9.5px] sm:text-[10px] font-bold px-2 py-0.5 rounded-full ${getCategoryPillStyle(
                           shop.tag || shop.category
@@ -321,35 +332,29 @@ export default function AllShopsPage({
                       >
                         {shop.tag || "Grocery"}
                       </span>
-                      <span className="text-[10.5px] sm:text-[11px] font-bold text-[#0F172A] flex items-center gap-0.5">
+                    </div>
+
+                    {/* Line 3: Rating + Free Delivery */}
+                    <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[10.5px] text-[#64748B] mt-1 flex-wrap">
+                      <span className="font-bold text-[#0F172A] flex items-center gap-0.5">
                         <span className="text-[#F59E0B]">★</span> {shop.rating || "4.8"}
-                        <span className="text-[#94A3B8] font-normal text-[9.5px]">
+                        <span className="text-[#94A3B8] font-normal text-[9px]">
                           ({shop.reviews_count || (shop as any).reviews || 320})
                         </span>
                       </span>
                       <span className="text-slate-300 text-xs">·</span>
-                      <span className="text-[10.5px] sm:text-[11px] text-[#64748B] font-medium flex items-center gap-0.5">
-                        📍 {distOnly}
-                      </span>
-                    </div>
-
-                    {/* Line 3: Delivery time + Free Delivery */}
-                    <div className="flex items-center gap-2 text-[10.5px] sm:text-[11px] text-[#64748B] mt-1.5 flex-wrap">
-                      <span className="font-bold text-[#0F172A] flex items-center gap-1">
-                        <span className="text-[#8B5CF6]">🕒</span> {shop.time || "15–25 min"}
-                      </span>
-                      <span className="text-slate-300 text-xs">·</span>
-                      <span className="text-[10.5px] font-semibold text-[#16A34A] flex items-center gap-1">
-                        🚚 Free delivery above ₹{(shop as any).freeDeliveryAbove || 299}
+                      <span className="text-[10px] sm:text-[10.5px] font-semibold text-[#16A34A] flex items-center gap-0.5 truncate">
+                        🚚 Free delivery
                       </span>
                     </div>
                   </div>
 
-                  {/* RIGHT: Modern clean Chevron in circle */}
-                  <div className="shrink-0 flex items-center justify-center">
-                    <div className="w-8 h-8 rounded-full bg-slate-50 group-hover:bg-[#6C2BD9] text-slate-400 group-hover:text-white flex items-center justify-center transition-all shadow-2xs text-base font-bold">
-                      ›
-                    </div>
+                  {/* RIGHT: Purple Visit Button */}
+                  <div className="shrink-0 flex items-center self-center pl-1">
+                    <span className="px-3 py-1.5 bg-[#6C2BD9] group-hover:bg-[#5B21F5] text-white rounded-xl text-xs font-bold flex items-center gap-1 shadow-2xs transition-colors">
+                      <span>Visit</span>
+                      <span>→</span>
+                    </span>
                   </div>
                 </div>
               );

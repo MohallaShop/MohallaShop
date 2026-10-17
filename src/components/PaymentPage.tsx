@@ -1,6 +1,6 @@
 import React, { useState, useRef } from "react";
 import type { Address, CartItem, OrderRecord, User } from "@/types";
-import { apiCreateOrder } from "@/lib/api";
+import { apiCreateOrder, apiPayOrderOnline } from "@/lib/api";
 import { paymentService, type PaymentMethod } from "@/lib/payment";
 import type { DeliverySelection } from "./DeliveryOptionsSelector";
 import PaymentConfirmation from "./PaymentConfirmation";
@@ -25,6 +25,12 @@ type Props = {
   walletTopUpAmount?: number | null;
   onWalletTopUpSuccess?: (amount: number, method: string) => void;
   onBackToWallet?: () => void;
+  existingOrder?: {
+    id: number | string;
+    orderNumber: string;
+    total: number;
+    shopName?: string;
+  } | null;
 };
 
 type Section = "upi" | "card" | "wallet" | "netbanking" | "cod" | null;
@@ -43,10 +49,16 @@ export default function PaymentPage({
   walletTopUpAmount,
   onWalletTopUpSuccess,
   onBackToWallet,
+  existingOrder,
 }: Props) {
+  const isExistingOrderPay = Boolean(existingOrder && existingOrder.total > 0);
   const isWalletTopUp = Boolean(walletTopUpAmount && walletTopUpAmount > 0);
-  const [openSection, setOpenSection] = useState<Section>(isWalletTopUp ? "upi" : "cod");
-  const [method, setMethod] = useState<PaymentMethod>(isWalletTopUp ? "upi" : selectedPaymentMethod);
+  const [openSection, setOpenSection] = useState<Section>(
+    isWalletTopUp || isExistingOrderPay ? "upi" : "cod"
+  );
+  const [method, setMethod] = useState<PaymentMethod>(
+    isWalletTopUp || isExistingOrderPay ? "upi" : selectedPaymentMethod
+  );
   const [walletTopUpConfirmed, setWalletTopUpConfirmed] = useState(false);
   const [walletConfirmedAmount, setWalletConfirmedAmount] = useState(0);
   const [upiSubOption, setUpiSubOption] = useState<"qr" | "phonepe" | "gpay" | "paytm" | "id" | "any">("phonepe");
@@ -93,20 +105,24 @@ export default function PaymentPage({
   // Financial Calculations
   const subtotal = isWalletTopUp
     ? Number(walletTopUpAmount) || 0
+    : existingOrder
+    ? existingOrder.total
     : cartItems.reduce(
         (sum, item) => sum + Math.max(0, Number(item.price) || 0) * Math.max(1, Number(item.qty) || 1),
         0
       );
-  const rawDeliveryFee = isWalletTopUp ? 0 : (delivery.type === "pickup" || subtotal >= 199 || !subtotal ? 0 : 40);
-  const isFreeDeliveryCoupon = !isWalletTopUp && appliedCoupon?.discountType === "free_delivery";
+  const rawDeliveryFee = isWalletTopUp || existingOrder ? 0 : (delivery.type === "pickup" || subtotal >= 199 || !subtotal ? 0 : 40);
+  const isFreeDeliveryCoupon = !isWalletTopUp && !existingOrder && appliedCoupon?.discountType === "free_delivery";
   const deliveryFee = isFreeDeliveryCoupon ? 0 : rawDeliveryFee;
   const packagingFee = 0; // Excluded per requirements
-  const platformFee = isWalletTopUp ? 0 : (subtotal > 0 ? 6 : 0);
-  const couponDiscount = !isWalletTopUp && appliedCoupon
+  const platformFee = isWalletTopUp || existingOrder ? 0 : (subtotal > 0 ? 6 : 0);
+  const couponDiscount = !isWalletTopUp && !existingOrder && appliedCoupon
     ? calculateCouponDiscount(appliedCoupon, subtotal, rawDeliveryFee)
     : 0;
   const total = isWalletTopUp
     ? Number(walletTopUpAmount) || 0
+    : existingOrder
+    ? existingOrder.total
     : Math.max(
         0,
         subtotal +
@@ -115,7 +131,7 @@ export default function PaymentPage({
           platformFee -
           (isFreeDeliveryCoupon ? 0 : couponDiscount)
       );
-  const totalItemCount = isWalletTopUp ? 1 : cartItems.reduce((acc, i) => acc + Math.max(1, Number(i.qty) || 1), 0);
+  const totalItemCount = isWalletTopUp || existingOrder ? 1 : cartItems.reduce((acc, i) => acc + Math.max(1, Number(i.qty) || 1), 0);
   const walletData = getWalletData(user?.id);
   const walletBalance = walletData.balance;
 
@@ -191,7 +207,9 @@ export default function PaymentPage({
     }
 
     setLoading(true);
-    setProcessingStatus("processing");
+    if (method !== "cod") {
+      setProcessingStatus("processing");
+    }
     setProcessingError("");
 
     try {
@@ -207,8 +225,10 @@ export default function PaymentPage({
         customerPhone,
       });
 
-      // 2. Transition processing modal to verifying state
-      setProcessingStatus("verifying");
+      // 2. Transition processing modal to verifying state (online only)
+      if (method !== "cod") {
+        setProcessingStatus("verifying");
+      }
 
       // 3. Open Payment Gateway / Dispatch
       const result = await paymentService.openPaymentGateway({
@@ -238,6 +258,31 @@ export default function PaymentPage({
         if (onWalletTopUpSuccess) {
           onWalletTopUpSuccess(topUpAmt, method.toUpperCase());
         }
+        return;
+      }
+
+      // 4c. Existing Order Online Payment Handling (Directly pays order without creating duplicate)
+      if (existingOrder) {
+        orderCreatedRef.current = true;
+        setProcessingStatus("idle");
+        await apiPayOrderOnline(existingOrder.id, {
+          paymentMethod: method === "upi" ? (upiSubOption === "qr" ? "upi_qr" : `upi_${upiSubOption}`) : method,
+          amount: total,
+        });
+        const updatedRecord: any = {
+          id: Number(existingOrder.id),
+          orderNumber: existingOrder.orderNumber,
+          total,
+          status: "confirmed",
+          paymentStatus: "paid",
+          paymentMethod: method === "upi" ? "UPI" : method.toUpperCase(),
+          shopName: existingOrder.shopName || "Merchant Store",
+          items: [],
+        };
+        setConfirmedOrder(updatedRecord);
+        setConfirmedOrderId(existingOrder.id);
+        setConfirmedOrderNumber(existingOrder.orderNumber);
+        onPaymentSuccess(updatedRecord, Number(existingOrder.id), existingOrder.orderNumber);
         return;
       }
 

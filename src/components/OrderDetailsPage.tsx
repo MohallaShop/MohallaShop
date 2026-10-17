@@ -362,12 +362,29 @@ export default function OrderDetailsPage({
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-2.5 sm:px-4 py-3 sm:py-5 animate-fade-in space-y-3 sm:space-y-4 pb-20 select-none">
+    <div className="w-full max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-3 sm:py-5 animate-fade-in space-y-3 sm:space-y-4 pb-20 select-none">
       {/* ====================================================================
           1. COMPACT PAGE HEADER
           ==================================================================== */}
-      <header className="flex items-center justify-between bg-white border border-[#EDE9FE] rounded-2xl px-3 py-2.5 shadow-2xs">
-        <div className="flex items-center gap-2">
+      <header className="flex items-center justify-between bg-white border border-[#EDE9FE] rounded-2xl px-3 sm:px-5 py-2.5 sm:py-3 shadow-2xs">
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onBack}
+            className="sm:hidden w-8 h-8 rounded-full bg-[#F8FAFC] hover:bg-[#F3EEFF] text-[#171717] hover:text-[#6C2BD9] border border-gray-200 hover:border-[#E9DFFF] flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-95 shrink-0"
+            title="Go back"
+            aria-label="Back"
+          >
+            <svg
+              className="w-4 h-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2.5}
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
           <div>
             <h1 className="text-base sm:text-lg font-black text-[#171717] tracking-tight leading-tight">
               Order Details
@@ -376,29 +393,6 @@ export default function OrderDetailsPage({
               Verified Store Receipt &amp; Status
             </p>
           </div>
-        </div>
-
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <button
-            type="button"
-            onClick={() => setShowInvoiceModal(true)}
-            className="px-2.5 py-1.5 sm:px-3 sm:py-1.5 bg-[#F8FAFC] hover:bg-[#F3EEFF] text-[#171717] hover:text-[#6C2BD9] border border-gray-200 hover:border-[#E9DFFF] rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1 shadow-2xs"
-            title="View or print tax invoice"
-          >
-            <span>🖨️</span>
-            <span className="hidden min-[380px]:inline">Invoice</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setRefundStep("issue");
-              setShowSupportModal(true);
-            }}
-            className="px-2.5 py-1.5 sm:px-3 sm:py-1.5 bg-[#F3EEFF] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E9DFFF] rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
-          >
-            <span>💬</span>
-            <span>Help</span>
-          </button>
         </div>
       </header>
 
@@ -736,27 +730,29 @@ export default function OrderDetailsPage({
       </section>
 
       {/* ====================================================================
-          7. DELIVERY DETAILS CARD
+          7. DELIVERY DETAILS CARD (Hidden once Delivered)
           ==================================================================== */}
-      <section className="bg-white rounded-2xl border border-[#EDE9FE] p-3 sm:p-4 shadow-2xs space-y-1.5">
-        <h2 className="text-[11px] sm:text-xs font-black text-[#6C2BD9] uppercase tracking-wider">
-          Delivery Details
-        </h2>
-        <div className="p-2.5 rounded-xl bg-[#F8FAFC] border border-gray-100 flex items-center justify-between text-xs">
-          <div className="flex items-center gap-2">
-            <span className="text-base text-[#6C2BD9]">⚡</span>
-            <div>
-              <div className="font-bold text-[#171717]">Doorstep Home Delivery</div>
-              <div className="text-[11px] text-[#666666]">
-                Target promise: {order.estimated_delivery || "10–15 mins"}
+      {!isDelivered && (
+        <section className="bg-white rounded-2xl border border-[#EDE9FE] p-3 sm:p-4 shadow-2xs space-y-1.5">
+          <h2 className="text-[11px] sm:text-xs font-black text-[#6C2BD9] uppercase tracking-wider">
+            Delivery Details
+          </h2>
+          <div className="p-2.5 rounded-xl bg-[#F8FAFC] border border-gray-100 flex items-center justify-between text-xs">
+            <div className="flex items-center gap-2">
+              <span className="text-base text-[#6C2BD9]">⚡</span>
+              <div>
+                <div className="font-bold text-[#171717]">Doorstep Home Delivery</div>
+                <div className="text-[11px] text-[#666666]">
+                  Target promise: {order.estimated_delivery || "10–15 mins"}
+                </div>
               </div>
             </div>
+            <span className="text-[11px] font-bold text-[#16A34A] bg-[#DCFCE7] px-2 py-0.5 rounded-full">
+              Active
+            </span>
           </div>
-          <span className="text-[11px] font-bold text-[#16A34A] bg-[#DCFCE7] px-2 py-0.5 rounded-full">
-            Active
-          </span>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ====================================================================
           8. DELIVERY ADDRESS SNAPSHOT (1:1 with Reference Image)
@@ -873,21 +869,21 @@ export default function OrderDetailsPage({
           </div>
         </div>
 
-        {/* Payment Method Container (1:1 with reference) */}
-        <div className="p-3 bg-[#F8FAFC] rounded-xl border border-[#EDE9FE] text-xs space-y-1.5">
-          <div className="flex justify-between items-center">
-            <span className="text-[#666666]">Payment Method:</span>
-            <span className="font-black text-[#171717] uppercase">
-              {isCod ? "CASH ON DELIVERY (COD)" : order.payment_method?.toUpperCase() || "ONLINE UPI"}
+        {/* Payment Method Container (Fixed: flex-wrap with clear gap so labels never collide) */}
+        <div className="p-3.5 bg-[#F8FAFC] rounded-xl border border-[#EDE9FE] text-xs space-y-2">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <span className="text-[#666666] shrink-0 font-medium">Payment Method:</span>
+            <span className="font-extrabold text-[#171717] uppercase text-right">
+              {isCod ? "Cash on Delivery (COD)" : order.payment_method?.toUpperCase() || "Online UPI"}
             </span>
           </div>
-          <div className="flex justify-between items-center">
-            <span className="text-[#666666]">Payment Status:</span>
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <span className="text-[#666666] shrink-0 font-medium">Payment Status:</span>
             <span
-              className={`font-black px-2 py-0.5 rounded-md text-[10px] tracking-wide ${
+              className={`font-black px-2.5 py-0.5 rounded-full text-[10.5px] tracking-wide shrink-0 ${
                 order.payment_status === "paid"
-                  ? "bg-[#DCFCE7] text-[#16A34A]"
-                  : "bg-[#FEF3C7] text-[#D97706]"
+                  ? "bg-[#DCFCE7] text-[#16A34A] border border-[#BBF7D0]"
+                  : "bg-[#FEF3C7] text-[#D97706] border border-[#FDE68A]"
               }`}
             >
               {order.payment_status === "paid" ? "PAID ONLINE" : "COLLECT ON DELIVERY"}
@@ -895,7 +891,7 @@ export default function OrderDetailsPage({
           </div>
         </div>
 
-        {/* Support Hotline Text (1:1 with reference) */}
+        {/* Support Hotline Text */}
         <div className="pt-1 text-center">
           <p className="text-[11px] text-[#666666]">
             Need help with this order? Call MohallaCare at{" "}
@@ -907,7 +903,7 @@ export default function OrderDetailsPage({
       </section>
 
       {/* ====================================================================
-          10. RATE YOUR EXPERIENCE (Only after Delivered - Requirement 20)
+          10. RATE YOUR EXPERIENCE (Only after Delivered)
           ==================================================================== */}
       {isDelivered && (
         <section className="bg-white rounded-2xl border border-[#EDE9FE] p-3.5 sm:p-4 shadow-2xs space-y-3">
@@ -980,7 +976,7 @@ export default function OrderDetailsPage({
       )}
 
       {/* ====================================================================
-          11. ORDER INFORMATION SECTION (Requirement 21)
+          11. ORDER INFORMATION SECTION
           ==================================================================== */}
       <section className="bg-white rounded-2xl border border-[#EDE9FE] p-3 sm:p-4 shadow-2xs space-y-2 text-xs">
         <h2 className="text-[11px] sm:text-xs font-black text-[#6C2BD9] uppercase tracking-wider border-b border-gray-100 pb-1.5">
@@ -1010,57 +1006,62 @@ export default function OrderDetailsPage({
       </section>
 
       {/* ====================================================================
-          12. NEED HELP & SUPPORT (Requirement 18)
+          11b. DOWNLOAD INVOICE (Positioned directly above Need Help)
           ==================================================================== */}
-      <section className="bg-white rounded-2xl border border-[#EDE9FE] p-3 sm:p-4 shadow-2xs space-y-2.5">
-        <h2 className="text-[11px] sm:text-xs font-black text-[#6C2BD9] uppercase tracking-wider">
-          Need Help With This Order?
-        </h2>
+      <section className="bg-white rounded-2xl border border-[#EDE9FE] p-3.5 sm:p-4 shadow-2xs flex items-center justify-between gap-3 flex-wrap">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-[#F3EEFF] text-[#6C2BD9] flex items-center justify-center text-xl shrink-0 border border-[#E9DFFF]">
+            🧾
+          </div>
+          <div className="min-w-0">
+            <h3 className="text-xs sm:text-sm font-black text-[#171717] truncate">
+              Download Tax Invoice
+            </h3>
+            <p className="text-[10.5px] sm:text-[11px] text-[#666666] truncate mt-0.5">
+              Official store receipt with GST &amp; bill breakdown
+            </p>
+          </div>
+        </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {/* WhatsApp Support */}
-          <a
-            href={`https://wa.me/916263266817?text=${encodeURIComponent(
-              `Hi MohallaShop, I need assistance with Order #${orderNumber} from ${order.shop_name}.`
-            )}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-2.5 rounded-xl bg-[#F0FDF4] hover:bg-[#DCFCE7] border border-[#BBF7D0] text-[#16A34A] text-xs font-bold transition-all flex items-center justify-between"
-          >
-            <div className="flex items-center gap-2">
-              <span className="text-base">💬</span>
-              <span>Chat with Support</span>
-            </div>
-            <span>→</span>
-          </a>
+        <button
+          type="button"
+          onClick={() => setShowInvoiceModal(true)}
+          className="px-3.5 py-2 bg-[#6C2BD9] hover:bg-[#5B21B6] active:scale-95 text-white text-xs font-bold rounded-xl transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer shrink-0"
+        >
+          <span>📥</span>
+          <span>Download Invoice</span>
+        </button>
+      </section>
 
-          {/* Customer Care Hotline */}
-          <a
-            href="tel:+919876543210"
-            className="p-2.5 rounded-xl bg-[#F8FAFC] hover:bg-[#F3EEFF] border border-gray-200 text-[#171717] text-xs font-bold transition-all flex items-center justify-between"
-          >
-            <div className="flex items-center gap-2">
-              <span className="text-base">📞</span>
-              <span>Call Customer Care</span>
+      {/* ====================================================================
+          12. NEED HELP & SUPPORT (Unified card matching Order Tracking Page)
+          ==================================================================== */}
+      <section className="bg-white rounded-2xl border border-[#EDE9FE] shadow-2xs overflow-hidden">
+        <div
+          onClick={() => {
+            setRefundStep("issue");
+            setShowSupportModal(true);
+          }}
+          className="p-3.5 sm:p-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-[#FAF9FF] transition-colors"
+        >
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className="w-9 h-9 rounded-xl bg-purple-50 text-[#5B21F5] flex items-center justify-center text-lg font-bold shrink-0 border border-purple-100">
+              🎧
             </div>
-            <span>→</span>
-          </a>
-
-          {/* Report an Issue / Request Refund */}
-          <button
-            type="button"
-            onClick={() => {
-              setRefundStep("issue");
-              setShowSupportModal(true);
-            }}
-            className="p-2.5 rounded-xl bg-[#FFF7ED] hover:bg-[#FFEDD5] border border-[#FED7AA] text-[#C2410C] text-xs font-bold transition-all flex items-center justify-between sm:col-span-2 cursor-pointer"
-          >
-            <div className="flex items-center gap-2">
-              <span className="text-base">⚠️</span>
-              <span>Report an Issue / Request Refund</span>
+            <div className="min-w-0 flex-1">
+              <h3 className="font-extrabold text-xs sm:text-sm text-[#1A1A2E] truncate">
+                Need help with this order?
+              </h3>
+              <p className="text-[11px] text-[#7C6FA0] truncate mt-0.5">
+                {isDelivered
+                  ? "Report missing items, refund or product issues"
+                  : "Chat with customer support or resolve issues"}
+              </p>
             </div>
-            <span>→</span>
-          </button>
+          </div>
+          <span className="text-xs font-bold text-[#6C2BD9] bg-[#F3EEFF] border border-[#E9DFFF] px-2.5 py-1 rounded-lg shrink-0">
+            Get Help →
+          </span>
         </div>
       </section>
 
@@ -1100,8 +1101,12 @@ export default function OrderDetailsPage({
                   onChange={(e) => setSupportCategory(e.target.value)}
                   className="w-full bg-[#F8FAFC] border border-gray-200 rounded-xl px-3 py-2.5 text-xs text-[#171717] outline-none focus:border-[#6C2BD9]"
                 >
-                  <option value="Need cancellation">Need cancellation / Ordered by mistake</option>
-                  <option value="Order not received">Order not received</option>
+                  {!isDelivered && (
+                    <>
+                      <option value="Need cancellation">Need cancellation / Ordered by mistake</option>
+                      <option value="Order not received">Order not received / Delay in delivery</option>
+                    </>
+                  )}
                   <option value="Wrong item delivered">Wrong item delivered</option>
                   <option value="Missing item">Missing item from order</option>
                   <option value="Damaged item">Damaged or spoiled item</option>

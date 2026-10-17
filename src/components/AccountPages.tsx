@@ -1745,7 +1745,7 @@ export default function AccountPages({
         /* ============================================================ */
         /* 2. DEDICATED SEPARATE FEATURE PAGE WITH BACK BUTTON          */
         /* ============================================================ */
-        <div className="space-y-4 max-w-4xl mx-auto">
+        <div className="space-y-4 w-full max-w-7xl mx-auto px-2 sm:px-4 lg:px-6">
           {/* Clean Modern Feature Page Header (No Clunky Outer Box-in-Box) */}
           <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#ECE8F8]">
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">

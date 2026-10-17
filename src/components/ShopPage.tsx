@@ -596,7 +596,7 @@ export default function ShopPage({
   };
 
   return (
-    <div className="w-full bg-[#F8FAFC] pb-6 sm:pb-8 text-[#0F172A] select-none font-sans">
+    <div className="w-full bg-[#F1F5F9] min-h-screen pb-6 sm:pb-8 text-[#0F172A] select-none font-sans">
       {/* ==================================================================== */}
       {/* 1. STORE PROFILE (TOP VIEW) - HERO BANNER & STORE HEADER (Image 1) */}
       {/* ==================================================================== */}
@@ -824,11 +824,11 @@ export default function ShopPage({
               return (
                 <div
                   key={p.name}
-                  className="bg-white rounded-2xl border border-slate-100/90 hover:border-[#6C2BD9]/30 p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs hover:shadow-xs transition-all relative group hover:-translate-y-0.5"
+                  className="bg-white rounded-2xl border border-slate-200/90 hover:border-[#6C2BD9]/40 p-2.5 sm:p-3 flex flex-col shadow-xs hover:shadow-md transition-all relative group hover:-translate-y-0.5"
                 >
-                  <div>
+                  <div className="flex-1">
                     {/* Product Image DP with Aspect-Square & soft background */}
-                    <div className="relative rounded-xl overflow-hidden aspect-square bg-[#FBFBFF] mb-2 p-2 border border-slate-100/80 flex items-center justify-center">
+                    <div className="relative rounded-xl overflow-hidden aspect-square bg-[#F8FAFC] mb-1.5 p-2 border border-slate-100 flex items-center justify-center">
                       {p.off && (
                         <span className="absolute top-1.5 left-1.5 z-10 bg-gradient-to-r from-[#6C2BD9] to-[#8B5CF6] text-white text-[7.5px] sm:text-[8px] font-extrabold px-1.5 py-0.5 rounded-md shadow-2xs leading-none">
                           {p.off}
@@ -868,14 +868,14 @@ export default function ShopPage({
                       {p.qty || "1 unit"}
                     </span>
 
-                    {/* Product Title (2-lines clean clamp) */}
-                    <h3 className="font-bold text-[#0F172A] text-xs sm:text-[12.5px] leading-tight line-clamp-2 min-h-[30px]">
+                    {/* Product Title (snug clean clamp without dead space) */}
+                    <h3 className="font-bold text-[#0F172A] text-xs sm:text-[12.5px] leading-tight line-clamp-2">
                       {p.name}
                     </h3>
                   </div>
 
-                  {/* Price & ADD Button Row */}
-                  <div className="mt-2.5 pt-1.5 border-t border-slate-50 flex items-center justify-between gap-1">
+                  {/* Price & ADD Button Row directly attached */}
+                  <div className="mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-between gap-1">
                     <div className="flex flex-col min-w-0">
                       <div className="flex items-baseline gap-1">
                         <span className="text-xs sm:text-[13.5px] font-black text-[#0F172A] leading-none">

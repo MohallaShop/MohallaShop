@@ -6,8 +6,7 @@ type ActiveOrderData = {
   orderNumber: string;
   status: string;
   shopName: string;
-  estimatedDelivery?: string;
-  itemCount?: number;
+  productName?: string;
 };
 
 type ActiveOrderFloatingBarProps = {
@@ -15,6 +14,9 @@ type ActiveOrderFloatingBarProps = {
   onTrackOrder: (orderId: number | string) => void;
   userId?: number | string | null;
   completedOrderId?: number | string | null;
+  isNavVisible?: boolean;
+  hasCartItems?: boolean;
+  onActiveOrderChange?: (hasActiveOrder: boolean) => void;
 };
 
 const ACTIVE_STATUSES = new Set([
@@ -29,6 +31,7 @@ const ACTIVE_STATUSES = new Set([
   "rider_assigned",
   "picked_up",
   "out_for_delivery",
+  "delivered",
 ]);
 
 export default function ActiveOrderFloatingBar({
@@ -36,20 +39,33 @@ export default function ActiveOrderFloatingBar({
   onTrackOrder,
   userId,
   completedOrderId,
+  isNavVisible = true,
+  hasCartItems = false,
+  onActiveOrderChange,
 }: ActiveOrderFloatingBarProps) {
   const [activeOrder, setActiveOrder] = useState<ActiveOrderData | null>(null);
   const [dismissed, setDismissed] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.matchMedia("(min-width: 640px)").matches;
+  });
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mql = window.matchMedia("(min-width: 640px)");
+    setIsDesktop(mql.matches);
+    const handler = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    mql.addEventListener("change", handler);
+    return () => mql.removeEventListener("change", handler);
+  }, []);
   const pollingTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  // Don't show inside checkout/payment, tracking page itself, or login/seller portals
-  const isHiddenView =
-    currentView === "track-order" ||
-    currentView === "payment" ||
-    currentView === "order-confirmation" ||
-    currentView === "login" ||
-    currentView === "register" ||
-    currentView === "seller" ||
-    currentView === "admin";
+  // User Requirement: Live tracking status pill ONLY shows on the index/home page ("home")
+  const isVisible = currentView === "home" && !!activeOrder && !dismissed;
+
+  useEffect(() => {
+    onActiveOrderChange?.(isVisible);
+  }, [isVisible, onActiveOrderChange]);
 
   useEffect(() => {
     let isMounted = true;
@@ -97,18 +113,30 @@ export default function ActiveOrderFloatingBar({
 
         const rawStatus = (tracking.status || tracking.order_status || "").toLowerCase();
         if (ACTIVE_STATUSES.has(rawStatus)) {
+          // Extract product names if available
+          let productSummary = "";
+          if (Array.isArray(tracking.items) && tracking.items.length > 0) {
+            const firstItem = tracking.items[0];
+            const firstName = firstItem.product_name || firstItem.name || "";
+            if (tracking.items.length > 1) {
+              productSummary = `${firstName} + ${tracking.items.length - 1} more`;
+            } else {
+              productSummary = firstName;
+            }
+          }
+
           setActiveOrder({
             orderId: tracking.orderId || candidateId,
             orderNumber: tracking.orderNumber || String(candidateId),
             status: rawStatus,
             shopName: tracking.shop?.name || tracking.shopName || "Mohalla Store",
-            estimatedDelivery: tracking.estimatedDelivery || "10–15 mins",
+            productName: productSummary,
           });
+
           try {
             localStorage.setItem("mohallamart.active_order_id", String(candidateId));
           } catch {}
         } else {
-          // Order is delivered or cancelled
           setActiveOrder(null);
           try {
             localStorage.removeItem("mohallamart.active_order_id");
@@ -120,9 +148,7 @@ export default function ActiveOrderFloatingBar({
     }
 
     checkActiveOrder();
-
-    // Poll status every 8 seconds like Swiggy live updates
-    pollingTimerRef.current = setInterval(checkActiveOrder, 8000);
+    pollingTimerRef.current = setInterval(checkActiveOrder, 7000);
 
     return () => {
       isMounted = false;
@@ -130,56 +156,71 @@ export default function ActiveOrderFloatingBar({
     };
   }, [completedOrderId, userId, dismissed]);
 
-  if (isHiddenView || !activeOrder || dismissed) {
+  // Auto-dismiss 8 seconds after order is delivered
+  useEffect(() => {
+    if (activeOrder?.status === "delivered") {
+      const timer = setTimeout(() => {
+        setDismissed(true);
+        setActiveOrder(null);
+        try {
+          localStorage.removeItem("mohallamart.active_order_id");
+        } catch {}
+      }, 8000);
+      return () => clearTimeout(timer);
+    }
+  }, [activeOrder?.status]);
+
+  if (!isVisible || !activeOrder) {
     return null;
   }
 
-  // Format Swiggy-like status badge & icon
+  // Animation & icon configuration for statuses
   const getStatusDisplay = (status: string) => {
     switch (status) {
+      case "delivered":
+        return {
+          icon: "🎉",
+          title: "Order Delivered",
+          pulseColor: "bg-emerald-400",
+          iconAnim: "animate-bounce",
+          statusColor: "text-emerald-400",
+        };
       case "out_for_delivery":
       case "picked_up":
         return {
           icon: "🛵",
           title: "Out for Delivery",
-          sub: "Delivery partner is on the way to you",
           pulseColor: "bg-emerald-400",
-          badgeColor: "bg-emerald-500/20 text-emerald-300 border-emerald-400/40",
+          iconAnim: "animate-pulse",
+          statusColor: "text-emerald-300",
         };
       case "ready":
       case "ready_for_pickup":
         return {
           icon: "🥡",
-          title: "Order Ready",
-          sub: "Packed & waiting for rider pickup",
+          title: "Order Prepared",
           pulseColor: "bg-blue-400",
-          badgeColor: "bg-blue-500/20 text-blue-300 border-blue-400/40",
+          iconAnim: "animate-pulse",
+          statusColor: "text-blue-300",
         };
       case "preparing":
       case "processing":
-        return {
-          icon: "👨‍🍳",
-          title: "Preparing Order",
-          sub: "Store is hygienically packing items",
-          pulseColor: "bg-amber-400",
-          badgeColor: "bg-amber-500/20 text-amber-300 border-amber-400/40",
-        };
       case "accepted":
       case "confirmed":
         return {
-          icon: "✅",
-          title: "Order Accepted",
-          sub: "Store confirmed • Preparing soon",
-          pulseColor: "bg-purple-400",
-          badgeColor: "bg-purple-500/20 text-purple-300 border-purple-400/40",
+          icon: "🍲",
+          title: "Order Prepared",
+          pulseColor: "bg-amber-400",
+          iconAnim: "animate-bounce",
+          statusColor: "text-amber-300",
         };
       default:
         return {
           icon: "⏳",
           title: "Order Placed",
-          sub: "Waiting for store confirmation",
-          pulseColor: "bg-indigo-400",
-          badgeColor: "bg-indigo-500/20 text-indigo-300 border-indigo-400/40",
+          pulseColor: "bg-purple-400",
+          iconAnim: "animate-pulse",
+          statusColor: "text-purple-300",
         };
     }
   };
@@ -188,71 +229,68 @@ export default function ActiveOrderFloatingBar({
 
   return (
     <div
-      className="fixed bottom-[64px] sm:bottom-[70px] md:bottom-5 left-3 right-3 sm:left-auto sm:right-6 sm:w-[410px] z-40 transition-all duration-300 transform translate-y-0"
+      className="fixed left-3 right-3 sm:left-auto sm:right-6 sm:w-[390px] z-40 transition-all duration-300"
       style={{
-        boxShadow: "0 10px 30px -5px rgba(27, 10, 66, 0.45), 0 0 15px rgba(108, 43, 217, 0.25)",
+        bottom: isDesktop
+          ? "1.5rem"
+          : isNavVisible === false
+          ? "calc(env(safe-area-inset-bottom, 0px) + 10px)"
+          : "calc(64px + env(safe-area-inset-bottom, 0px) + 10px)",
+        transition:
+          "bottom 0.42s cubic-bezier(0.33, 1, 0.68, 1), transform 0.42s cubic-bezier(0.33, 1, 0.68, 1), opacity 0.3s ease",
+        boxShadow:
+          "0 10px 25px -4px rgba(23, 14, 56, 0.5), 0 0 12px rgba(108, 43, 217, 0.28)",
       }}
     >
       <div
         onClick={() => onTrackOrder(activeOrder.orderId)}
-        className="group relative flex items-center justify-between gap-3 p-3.5 bg-gradient-to-r from-[#170E38]/95 via-[#23124E]/95 to-[#170E38]/95 backdrop-blur-md border border-purple-400/35 rounded-2xl cursor-pointer hover:border-purple-300/60 transition-all duration-200 overflow-hidden"
+        className="group relative flex items-center justify-between gap-2.5 py-2 px-3 sm:py-2.5 sm:px-3.5 bg-gradient-to-r from-[#170E38]/95 via-[#23124E]/95 to-[#170E38]/95 backdrop-blur-md border border-purple-400/35 rounded-2xl cursor-pointer hover:border-purple-300/60 transition-all duration-200 overflow-hidden"
       >
         {/* Subtle animated light gleam across top */}
         <div className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-purple-300/50 to-transparent" />
 
-        {/* Left: Animated Status Icon with Pulsing Halo */}
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="relative flex-shrink-0 w-10 h-10 rounded-xl bg-purple-900/60 border border-purple-400/40 flex items-center justify-center text-xl shadow-inner">
-            <span>{statusConfig.icon}</span>
+        {/* Left: Animated Status Icon */}
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="relative flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-purple-900/70 border border-purple-400/40 flex items-center justify-center text-base sm:text-lg shadow-inner">
+            <span className={`inline-block ${statusConfig.iconAnim}`}>
+              {statusConfig.icon}
+            </span>
             <span
-              className={`absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full ${statusConfig.pulseColor} animate-ping`}
+              className={`absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full ${statusConfig.pulseColor} animate-ping`}
             />
             <span
-              className={`absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full ${statusConfig.pulseColor}`}
+              className={`absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full ${statusConfig.pulseColor}`}
             />
           </div>
 
-          {/* Middle: Order info */}
+          {/* Middle: Order Status & Product + Shop Name (No Self Pickup, compact 2 lines) */}
           <div className="min-w-0 flex flex-col justify-center">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="font-bold text-white text-[13px] sm:text-[14px] leading-tight">
+            <div className="flex items-center gap-1.5">
+              <span className="font-extrabold text-white text-xs sm:text-[13px] leading-tight">
                 {statusConfig.title}
               </span>
-              <span
-                className={`text-[9px] font-semibold px-1.5 py-0.5 rounded-md border ${statusConfig.badgeColor}`}
-              >
-                {activeOrder.estimatedDelivery || "10–15m"}
-              </span>
+              <span className="text-[10px] text-purple-300/80 font-bold">›</span>
             </div>
-            <p className="text-[11px] text-purple-200/90 truncate mt-0.5 font-medium leading-tight">
-              {activeOrder.shopName} • {statusConfig.sub}
+            <p className="text-[10.5px] sm:text-[11px] text-purple-200/90 truncate font-medium leading-tight mt-0.5">
+              {activeOrder.productName ? `${activeOrder.productName} • ` : ""}
+              <span className="text-white/80">{activeOrder.shopName}</span>
             </p>
           </div>
         </div>
 
-        {/* Right: Swiggy-style Track Order CTA + Dismiss */}
-        <div className="flex items-center gap-2 flex-shrink-0">
-          <button
-            type="button"
-            className="flex items-center gap-1 px-3 py-1.5 bg-[#6C2BD9] hover:bg-[#5B21B6] active:scale-95 text-white font-bold text-xs rounded-xl shadow-md transition-all whitespace-nowrap cursor-pointer"
-          >
-            <span>Track</span>
-            <span className="text-[14px] leading-none transition-transform group-hover:translate-x-0.5">›</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setDismissed(true);
-            }}
-            className="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-white/70 hover:text-white flex items-center justify-center text-[10px] cursor-pointer transition-colors"
-            title="Dismiss tracker"
-            aria-label="Dismiss tracker"
-          >
-            ✕
-          </button>
-        </div>
+        {/* Right: Square Close Button (Larger, Square) */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setDismissed(true);
+          }}
+          className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 active:scale-95 text-white/80 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-white/15 cursor-pointer flex-shrink-0"
+          title="Dismiss tracker"
+          aria-label="Dismiss tracker"
+        >
+          ✕
+        </button>
       </div>
     </div>
   );

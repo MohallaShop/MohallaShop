@@ -248,8 +248,8 @@
   border-radius: 0.5rem;
   transition: all 150ms ease-in-out;
   min-width: 0;
-  max-width: 100%;
-  flex: 1;
+  max-width: max-content;
+  flex: 0 1 auto;
   text-align: left;
 }
 
@@ -265,7 +265,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   min-width: 0;
-  flex: 1;
+  max-width: fit-content;
+  flex: 0 1 auto;
   letter-spacing: -0.01em;
 }
 

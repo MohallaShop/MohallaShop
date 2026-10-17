@@ -4,6 +4,7 @@ import CartIcon from "./CartIcon";
 type CategoriesPageProps = {
   onBack: () => void;
   onSelectCategory: (categoryName: string) => void;
+  onSelectCategoryTile?: (item: CategoryGridItem) => void;
   onCartClick: () => void;
   cartCount: number;
 };
@@ -150,6 +151,7 @@ const REFERENCE_CATEGORIES: CategoryGridItem[] = [
 export default function CategoriesPage({
   onBack,
   onSelectCategory,
+  onSelectCategoryTile,
   onCartClick,
   cartCount,
 }: CategoriesPageProps) {
@@ -171,20 +173,6 @@ export default function CategoriesPage({
       {/* ─── 1. TOP HEADER BAR ─── */}
       <div className="flex items-center justify-between gap-3 mb-3 px-1 sm:px-2">
         <div className="flex items-center gap-2.5">
-          {onBack && (
-            <button
-              type="button"
-              onClick={onBack}
-              className="w-8 h-8 rounded-full bg-white border border-[#E8DFFF] flex items-center justify-center text-[#171329] hover:bg-[#F5F3FF] transition-colors cursor-pointer shadow-2xs active:scale-95 flex-shrink-0"
-              title="Back"
-              aria-label="Back"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-4 h-4">
-                <path d="M19 12H5M12 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-          )}
-
           {/* Heading matching Image 1: shop by category */}
           <div>
             <h1 className="font-sans font-black text-lg sm:text-2xl text-[#111827] tracking-tight lowercase leading-tight">
@@ -265,14 +253,18 @@ export default function CategoriesPage({
                 href={`/category/${cat.id}`}
                 onClick={(e) => {
                   e.preventDefault();
-                  onSelectCategory(cat.cleanQuery);
+                  if (onSelectCategoryTile) {
+                    onSelectCategoryTile(cat);
+                  } else {
+                    onSelectCategory(cat.cleanQuery);
+                  }
                 }}
                 className="flex flex-col items-center group cursor-pointer active:scale-95 transition-transform no-underline"
                 title={cat.name.replace(/\n/g, " ")}
               >
-                {/* Compact Rounded Thumbnail Card matching Reference 1 */}
-                <div className="w-full aspect-square bg-[#FAF8F5] hover:bg-[#F3EFE6] border border-[#EBE7DF] hover:border-[#6C2BD9]/40 rounded-2xl p-1.5 min-[380px]:p-2 flex items-center justify-center shadow-2xs group-hover:shadow-xs transition-all duration-200">
-                  <div className="w-full h-full rounded-xl overflow-hidden flex items-center justify-center bg-white/70">
+                {/* Compact Square Thumbnail Card */}
+                <div className="w-full aspect-square bg-[#FAF8F5] hover:bg-[#F3EFE6] border border-[#EBE7DF] hover:border-[#6C2BD9]/40 rounded-xl p-1.5 min-[380px]:p-2 flex items-center justify-center shadow-2xs group-hover:shadow-xs transition-all duration-200">
+                  <div className="w-full h-full rounded-lg overflow-hidden flex items-center justify-center bg-white/70">
                     <img
                       src={cat.image}
                       alt={cat.name.replace(/\n/g, " ")}

@@ -13,6 +13,7 @@ type Props = {
   onUpdateQty?: (name: string, qty: number) => void;
   isMobile?: boolean;
   isNavVisible?: boolean;
+  hasActiveOrder?: boolean;
 };
 
 export default function CartBar({
@@ -26,12 +27,18 @@ export default function CartBar({
   onUpdateQty: _onUpdateQty,
   isMobile: _isMobileProp,
   isNavVisible = true,
+  hasActiveOrder = false,
 }: Props) {
   const [isBumping, setIsBumping] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const prevTotalItemsRef = useRef(totalItems);
 
-  // Desktop is viewport width >= 1024px (lg); Mobile & Tablet are < 1024px
+  // Desktop and Tablet screens >= 640px do NOT have BottomNavBar (which is sm:hidden)
+  const [hasNoBottomNav, setHasNoBottomNav] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.matchMedia("(min-width: 640px)").matches;
+  });
+
   const [isDesktop, setIsDesktop] = useState(() => {
     if (typeof window === "undefined") return false;
     return window.matchMedia("(min-width: 1024px)").matches;
@@ -39,15 +46,20 @@ export default function CartBar({
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const mql = window.matchMedia("(min-width: 1024px)");
-    setIsDesktop(mql.matches);
+    const mqlSm = window.matchMedia("(min-width: 640px)");
+    const mqlLg = window.matchMedia("(min-width: 1024px)");
+    setHasNoBottomNav(mqlSm.matches);
+    setIsDesktop(mqlLg.matches);
 
-    const handleChange = (e: MediaQueryListEvent) => {
-      setIsDesktop(e.matches);
+    const handleSm = (e: MediaQueryListEvent) => setHasNoBottomNav(e.matches);
+    const handleLg = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+
+    mqlSm.addEventListener("change", handleSm);
+    mqlLg.addEventListener("change", handleLg);
+    return () => {
+      mqlSm.removeEventListener("change", handleSm);
+      mqlLg.removeEventListener("change", handleLg);
     };
-
-    mql.addEventListener("change", handleChange);
-    return () => mql.removeEventListener("change", handleChange);
   }, []);
 
   // Smooth slide-in (0 -> 1) and slide-out (-> 0) state
@@ -101,6 +113,9 @@ export default function CartBar({
     }
   };
 
+  // Only offset when active order bar is actually rendered and visible on screen
+  const hasKnownActiveOrder = Boolean(hasActiveOrder);
+
   return (
     <>
       {/* ─── DESKTOP CART PREVIEW PANEL (Anchored directly above bottom-right floating bar) ─── */}
@@ -127,12 +142,18 @@ export default function CartBar({
             : "opacity-0 translate-y-8 pointer-events-none"
         }`}
         style={{
-          bottom: isDesktop
-            ? "1.5rem"
+          bottom: hasNoBottomNav
+            ? hasKnownActiveOrder
+              ? "calc(1.5rem + 58px + 12px)"
+              : "1.5rem"
             : isNavVisible === false
-            ? "calc(env(safe-area-inset-bottom, 0px) + 16px)"
-            : "calc(64px + env(safe-area-inset-bottom, 0px) + 16px)",
-          transition: "bottom 0.42s cubic-bezier(0.33, 1, 0.68, 1), transform 0.42s cubic-bezier(0.33, 1, 0.68, 1), opacity 0.3s ease",
+            ? hasKnownActiveOrder
+              ? "calc(env(safe-area-inset-bottom, 0px) + 68px)"
+              : "calc(env(safe-area-inset-bottom, 0px) + 14px)"
+            : hasKnownActiveOrder
+            ? "calc(64px + env(safe-area-inset-bottom, 0px) + 68px)"
+            : "calc(64px + env(safe-area-inset-bottom, 0px) + 14px)",
+          transition: "bottom 0.3s cubic-bezier(0.33, 1, 0.68, 1), transform 0.3s cubic-bezier(0.33, 1, 0.68, 1), opacity 0.25s ease",
         }}
       >
         {/* Compact Floating Pill (Matching Image 2 Reference & Blinkit Style) */}

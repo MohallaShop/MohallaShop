@@ -92,6 +92,10 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
     let isCancelled = false;
     setIsLoading(true);
 
+    const safetyTimer = setTimeout(() => {
+      if (!isCancelled) setIsLoading(false);
+    }, 450);
+
     apiFetchProducts({ category: category.searchQuery || category.name })
       .then((data) => {
         if (!isCancelled) {
@@ -109,6 +113,7 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
 
     return () => {
       isCancelled = true;
+      clearTimeout(safetyTimer);
     };
   }, [isOpen, category]);
 
@@ -385,6 +390,58 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
         );
       }
       if (
+        catName.includes("bakery") ||
+        catName.includes("biscuit") ||
+        catName.includes("bread")
+      ) {
+        return (
+          pName.includes("bread") ||
+          pName.includes("biscuit") ||
+          pName.includes("parle") ||
+          pName.includes("rusk") ||
+          pName.includes("toast") ||
+          pName.includes("cake") ||
+          pName.includes("bun") ||
+          pName.includes("cookie") ||
+          pName.includes("butter")
+        );
+      }
+      if (
+        catName.includes("snack") ||
+        catName.includes("munchies") ||
+        catName.includes("namkeen")
+      ) {
+        return (
+          pName.includes("chips") ||
+          pName.includes("lays") ||
+          pName.includes("kurkure") ||
+          pName.includes("bhujia") ||
+          pName.includes("namkeen") ||
+          pName.includes("maggi") ||
+          pName.includes("noodle") ||
+          pName.includes("biscuit")
+        );
+      }
+      if (
+        catName.includes("grocery") ||
+        catName.includes("kitchen") ||
+        catName.includes("staples") ||
+        catName.includes("kirana") ||
+        catName.includes("daily")
+      ) {
+        return (
+          pName.includes("atta") ||
+          pName.includes("dal") ||
+          pName.includes("rice") ||
+          pName.includes("oil") ||
+          pName.includes("salt") ||
+          pName.includes("sugar") ||
+          pName.includes("masala") ||
+          pName.includes("flour") ||
+          pName.includes("ghee")
+        );
+      }
+      if (
         catName.includes("household") ||
         catName.includes("cleaning") ||
         catName.includes("home")
@@ -634,7 +691,7 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
               </button>
             </div>
 
-            {isLoading ? (
+            {isLoading && displayProducts.length === 0 ? (
               /* Loading Skeleton */
               <div className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-4 gap-2 sm:gap-3">
                 {[...Array(6)].map((_, i) => (
@@ -674,7 +731,8 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
                   const cartMatch = cartItems.find(
                     (c) => c.name.toLowerCase() === p.name.toLowerCase()
                   );
-                  const cartQty = cartMatch ? car                    return (
+                  const cartQty = cartMatch ? cartMatch.qty : 0;
+                  return (
                     <div
                       key={p.id}
                       className="bg-white rounded-2xl border border-[#E2E8F0] hover:border-[#CBD5E1] p-2 flex flex-col justify-between shadow-2xs hover:shadow-xs transition-all relative group"

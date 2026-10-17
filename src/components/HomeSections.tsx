@@ -55,21 +55,23 @@ export function NearbyShops({
 
   const filteredShops = isFiltered
     ? shops.filter((shop) => {
-        const tagLower = shop.tag.toLowerCase();
-        const nameLower = shop.name.toLowerCase();
-        if (cleanCat.includes("fruit") || cleanCat.includes("vegetable")) {
+        const tagLower = (shop.tag || "").toLowerCase();
+        const nameLower = (shop.name || "").toLowerCase();
+
+        if (cleanCat.includes("fruit") || cleanCat.includes("veg")) {
           return (
             tagLower.includes("produce") ||
             tagLower.includes("fruit") ||
+            tagLower.includes("veg") ||
+            nameLower.includes("sabzi") ||
             nameLower.includes("fresh bazaar")
           );
         }
         if (cleanCat.includes("dairy") || cleanCat.includes("milk")) {
           return (
-            tagLower.includes("grocery") ||
-            nameLower.includes("kirana") ||
-            nameLower.includes("daily") ||
-            nameLower.includes("fresh bazaar")
+            tagLower.includes("dairy") ||
+            nameLower.includes("dairy") ||
+            nameLower.includes("milk")
           );
         }
         if (
@@ -79,24 +81,28 @@ export function NearbyShops({
           cleanCat.includes("rice") ||
           cleanCat.includes("dal")
         ) {
+          if (tagLower.includes("pharmacy") || tagLower.includes("electronics")) return false;
           return (
             tagLower.includes("grocery") ||
             nameLower.includes("kirana") ||
-            nameLower.includes("daily")
+            nameLower.includes("daily") ||
+            nameLower.includes("super store")
           );
         }
         if (cleanCat.includes("snack") || cleanCat.includes("drink")) {
           return (
+            tagLower.includes("snack") ||
             tagLower.includes("grocery") ||
             nameLower.includes("kirana") ||
             nameLower.includes("daily")
           );
         }
-        if (cleanCat.includes("personal") || cleanCat.includes("care")) {
+        if (cleanCat.includes("personal") || cleanCat.includes("beauty") || cleanCat.includes("care")) {
           return (
-            tagLower.includes("grocery") ||
             tagLower.includes("pharmacy") ||
-            nameLower.includes("daily")
+            tagLower.includes("personal") ||
+            tagLower.includes("beauty") ||
+            nameLower.includes("medplus")
           );
         }
         if (cleanCat.includes("pharmacy") || cleanCat.includes("medicine")) {
@@ -108,16 +114,16 @@ export function NearbyShops({
         }
         if (cleanCat.includes("bakery") || cleanCat.includes("bread")) {
           return (
+            tagLower.includes("bakery") ||
             nameLower.includes("bakery") ||
-            tagLower.includes("grocery") ||
-            nameLower.includes("kirana")
+            nameLower.includes("bake")
           );
         }
         if (cleanCat.includes("meat") || cleanCat.includes("chicken") || cleanCat.includes("fish")) {
           return (
-            nameLower.includes("bazaar") ||
-            tagLower.includes("produce") ||
-            tagLower.includes("grocery")
+            tagLower.includes("meat") ||
+            nameLower.includes("meat") ||
+            nameLower.includes("bazaar")
           );
         }
         if (cleanCat.includes("oil") || cleanCat.includes("ghee") || cleanCat.includes("masala")) {
@@ -127,11 +133,19 @@ export function NearbyShops({
             nameLower.includes("daily")
           );
         }
-        return true;
+        if (cleanCat.includes("pooja") || cleanCat.includes("clean") || cleanCat.includes("household")) {
+          return (
+            tagLower.includes("household") ||
+            tagLower.includes("grocery") ||
+            nameLower.includes("kirana") ||
+            nameLower.includes("daily")
+          );
+        }
+        return tagLower.includes(cleanCat) || nameLower.includes(cleanCat);
       })
     : shops;
 
-  const displayShops = filteredShops.length > 0 ? filteredShops : shops;
+  const displayShops = isFiltered ? filteredShops : shops;
 
   const getReviewCount = (name: string) => {
     if (name.includes("Ramesh")) return 320;
@@ -220,9 +234,14 @@ export function NearbyShops({
         className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2 pb-2.5 px-0.5"
         style={{ scrollbarWidth: "none" }}
       >
-        {displayShops.map((shop) => {
-          const isSelected = selectedShopName === shop.name;
-          const isFav = favorites.includes(shop.name);
+        {displayShops.length === 0 ? (
+          <div className="py-4 px-3 w-full text-center">
+            <p className="text-xs text-slate-500 font-medium">No shops found matching &quot;{activeCategoryLabel?.replace(/\n/g, " ")}&quot; in this area.</p>
+          </div>
+        ) : (
+          displayShops.map((shop) => {
+            const isSelected = selectedShopName === shop.name;
+            const isFav = favorites.includes(shop.name);
 
           return (
             <div
@@ -310,7 +329,7 @@ export function NearbyShops({
               </button>
             </div>
           );
-        })}
+        }))}
       </div>
     </section>
   );

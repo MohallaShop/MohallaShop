@@ -1604,11 +1604,17 @@ export default function HomeShowcases({
       : SNACKS_MUNCHIES
   );
   const dairyItems = filterItems(DAIRY_BREAKFAST);
-  const medDeals = filterItems(
+  let rawMedDeals =
     discovery?.beautyShowcase && discovery.beautyShowcase.length > 0
       ? discovery.beautyShowcase
-      : MEDPLUS_DEALS
-  );
+      : MEDPLUS_DEALS;
+
+  if (rawMedDeals.length < 8) {
+    const existing = new Set(rawMedDeals.map((m: any) => (m.name || "").toLowerCase()));
+    const extras = MEDPLUS_DEALS.filter((d) => !existing.has(d.name.toLowerCase()));
+    rawMedDeals = [...rawMedDeals, ...extras];
+  }
+  const medDeals = filterItems(rawMedDeals);
 
   const totalVisibleItems =
     bestsellers.length +
@@ -1745,18 +1751,6 @@ export default function HomeShowcases({
             />
           </div>
         </div>
-      )}
-
-      {/* 2. MIXED THEME LAYOUT (BIG CARD + SMALL CARDS - SCROLLABLE) */}
-      {showPromo && (
-        <MixedProductThemeShowcase
-          cartItems={cartItems}
-          onAdd={onAdd}
-          onRemove={onRemove}
-          onOpenProducts={onOpenProducts}
-          onViewAllDeals={onViewAllDeals}
-          categoryLabel={categoryLabel}
-        />
       )}
 
       {/* 3. MOHALLA TOP PICKS (FORMERLY BESTSELLERS NEARBY) */}
@@ -2209,9 +2203,9 @@ export default function HomeShowcases({
       {showBeauty && medDeals.length > 0 && (
         <section
           aria-label="Personal Care & Health Deals"
-          className="rounded-2xl sm:rounded-3xl bg-[#F5F1FF] border border-[#EDE9FE] p-3 sm:p-4.5 my-2 sm:my-3 shadow-2xs animate-slide-up"
+          className="-mx-3 sm:-mx-6 lg:-mx-8 px-3 sm:px-6 lg:px-8 py-3.5 bg-[#F5F1FF] border-y border-[#EDE9FE] rounded-none border-x-0 my-3 animate-slide-up"
         >
-          {renderShopShowcase(medplusShop, medDeals, "Health & Pharmacy Deals from MedPlus", medplusScrollRef)}
+          {renderShopShowcase(medplusShop, medDeals, "Pharmacy Deals • MedPlus", medplusScrollRef)}
         </section>
       )}
 

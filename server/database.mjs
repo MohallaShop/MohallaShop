@@ -599,7 +599,15 @@ try {
 addColumnIfNotExists("orders", "seller_id INTEGER");
 addColumnIfNotExists("orders", "shop_id INTEGER");
 addColumnIfNotExists("orders", "wallet_amount INTEGER DEFAULT 0");
+addColumnIfNotExists("orders", "cancellation_reason TEXT");
 addColumnIfNotExists("order_tracking", "actor_role TEXT DEFAULT 'system'");
+
+addColumnIfNotExists("admin_support_tickets", "order_id INTEGER");
+addColumnIfNotExists("admin_support_tickets", "category TEXT");
+addColumnIfNotExists("admin_support_tickets", "sub_issue TEXT");
+addColumnIfNotExists("admin_support_tickets", "resolution TEXT");
+addColumnIfNotExists("admin_users", "is_available INTEGER DEFAULT 1");
+addColumnIfNotExists("admin_users", "phone TEXT");
 
 addColumnIfNotExists("addresses", "name TEXT");
 addColumnIfNotExists("addresses", "phone TEXT");
@@ -929,6 +937,23 @@ if (!bhanuAdmin) {
   `).run("bhanujonwar", "bhanupratapjonwar@gmail.com", adminHash, "Bhanu Pratap Jonwar", "SUPER_ADMIN", "active");
 } else {
   database.prepare("UPDATE admin_users SET email = 'bhanupratapjonwar@gmail.com', password_hash = ?, role = 'SUPER_ADMIN', status = 'active' WHERE username = ?").run(adminHash, "bhanujonwar");
+}
+
+// Seed Eligible Customer Support Agents for Order Assistance
+const poojaSupport = database.prepare("SELECT * FROM admin_users WHERE username = ?").get("pooja_support");
+if (!poojaSupport) {
+  database.prepare(`
+    INSERT INTO admin_users (username, email, password_hash, name, role, status, is_available, phone)
+    VALUES (?, ?, ?, ?, 'CUSTOMER_SUPPORT', 'active', 1, ?)
+  `).run("pooja_support", "pooja.support@mohallashop.in", adminHash, "Pooja Sharma", "+91 98260 12345");
+}
+
+const rohanSupport = database.prepare("SELECT * FROM admin_users WHERE username = ?").get("rohan_support");
+if (!rohanSupport) {
+  database.prepare(`
+    INSERT INTO admin_users (username, email, password_hash, name, role, status, is_available, phone)
+    VALUES (?, ?, ?, ?, 'CUSTOMER_SUPPORT', 'active', 1, ?)
+  `).run("rohan_support", "rohan.support@mohallashop.in", adminHash, "Rohan Verma", "+91 98260 54321");
 }
 
 // Seed Admin Categories if empty

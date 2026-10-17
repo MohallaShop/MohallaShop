@@ -197,7 +197,7 @@ export const HomeHeroCarousel: React.FC<HomeHeroCarouselProps> = ({
                     </div>
 
                     {/* Feature Micro-Pills */}
-                    <div className="hero-features-flow flex items-center gap-1 sm:gap-1.5 pt-0.5 sm:pt-1">
+                    <div className="hero-features-flow flex items-center flex-wrap gap-1 sm:gap-1.5 pt-0.5 sm:pt-1">
                       {banner.tags.map((tag, i) => (
                         <div key={i} className={`hero-feature-item ${i >= 2 ? "hidden sm:inline-flex" : ""}`}>
                           <span className="hero-feature-icon">{tag.icon}</span>
@@ -207,86 +207,89 @@ export const HomeHeroCarousel: React.FC<HomeHeroCarouselProps> = ({
                     </div>
                   </div>
 
-                  {/* Right Column: High-Res Themed Visuals & Floating Badges */}
+                  {/* Right Column: Modern Quick-Commerce 3D Visuals & Glass Badges */}
                   <div className="hero-visual-col relative flex items-center justify-center overflow-hidden p-2 sm:p-4">
-                    {/* Visual 1: Fresh Produce Basket for Slide 2 */}
+                    {/* Visual 1: Mandi Fresh Harvest for Slide 2 */}
                     {banner.type === "fresh" && (
                       <div className="relative w-full h-full flex items-center justify-center">
+                        <div className="absolute w-28 h-28 sm:w-44 sm:h-44 rounded-full bg-emerald-400/20 blur-xl pointer-events-none" />
                         <img
                           src={banner.image}
                           alt={banner.imageAlt}
-                          className="max-h-[120px] sm:max-h-[220px] md:max-h-[240px] w-auto object-contain drop-shadow-md rounded-xl sm:rounded-2xl transition-transform duration-300 hover:scale-105"
+                          className="max-h-[125px] min-[400px]:max-h-[145px] sm:max-h-[210px] md:max-h-[230px] w-auto object-contain drop-shadow-xl transition-transform duration-300 hover:scale-105 select-none"
                           loading="lazy"
                           onError={(e) => {
                             (e.currentTarget as HTMLImageElement).src = "/images/combo-basket.jpg";
                           }}
                         />
-                        {/* Floating Farm Fresh Pill */}
-                        <div className="absolute top-1 sm:top-3 right-1 sm:right-4 bg-white/95 backdrop-blur-xs rounded-lg sm:rounded-xl px-2 sm:px-2.5 py-0.5 sm:py-1 shadow-2xs border border-emerald-100 flex items-center gap-1">
-                          <span className="text-xs sm:text-sm">🥕</span>
+                        {/* Floating Mandi Direct Pill */}
+                        <div className="absolute top-1 sm:top-2.5 right-1 sm:right-3 bg-white/95 backdrop-blur-md rounded-lg sm:rounded-xl px-2 sm:px-2.5 py-0.5 sm:py-1 shadow-md border border-emerald-100 flex items-center gap-1 sm:gap-1.5">
+                          <span className="text-xs sm:text-sm">🌱</span>
                           <div>
-                            <div className="text-[7.5px] sm:text-[9px] font-black text-emerald-800 leading-tight">Mandi Direct</div>
-                            <div className="text-[6.5px] sm:text-[7.5px] text-emerald-600 leading-tight">Daily Morning Stock</div>
+                            <div className="text-[7.5px] sm:text-[9.5px] font-black text-emerald-800 leading-tight">Mandi Direct</div>
+                            <div className="text-[6px] sm:text-[7.5px] text-emerald-600 font-semibold leading-tight">Daily Morning Harvest</div>
                           </div>
+                        </div>
+                        {/* Floating Discount Pill */}
+                        <div className="absolute bottom-1 sm:bottom-2.5 left-1 sm:left-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-lg sm:rounded-xl px-2 sm:px-2.5 py-0.5 sm:py-1 shadow-md border border-white/40 flex items-center gap-1">
+                          <span className="text-[7.5px] sm:text-[9.5px] font-black tracking-wide">UP TO 40% OFF</span>
                         </div>
                       </div>
                     )}
 
-                    {/* Visual 2: Local Shop Storefront & Offer for Slide 3 */}
+                    {/* Visual 2: Super Kirana Savings for Slide 3 */}
                     {banner.type === "shop" && (
                       <div className="relative w-full h-full flex items-center justify-center">
-                        <div className="w-[125px] sm:w-[200px] md:w-[230px] rounded-xl sm:rounded-2xl overflow-hidden shadow-md border border-amber-200 bg-white">
-                          <img
-                            src={banner.image}
-                            alt={banner.imageAlt}
-                            className="w-full h-16 sm:h-28 md:h-32 object-cover"
-                            loading="lazy"
-                            onError={(e) => {
-                              (e.currentTarget as HTMLImageElement).src = "/images/1655522060985-6769176edff7.jpg";
-                            }}
-                          />
-                          <div className="p-1 sm:p-2 bg-white flex items-center justify-between">
-                            <div>
-                              <div className="text-[8px] sm:text-[10px] font-black text-[#171329] truncate">Ramesh Kirana Store</div>
-                              <div className="text-[6.5px] sm:text-[8px] text-[#16A34A] font-bold">★ 4.8 · Civil Lines</div>
-                            </div>
-                            <span className="text-[6.5px] sm:text-[8px] font-black bg-amber-100 text-amber-800 px-1 sm:px-1.5 py-0.5 rounded">Verified</span>
-                          </div>
-                        </div>
-                        {/* Floating ₹50 OFF Stamp */}
-                        <div className="absolute -top-1 sm:top-2 -left-1 sm:left-2 bg-gradient-to-r from-[#6C2BD9] to-[#8B5CF6] text-white rounded-lg sm:rounded-xl px-2 sm:px-2.5 py-0.5 sm:py-1 shadow-md border border-white/40 flex items-center gap-1">
+                        <div className="absolute w-28 h-28 sm:w-44 sm:h-44 rounded-full bg-amber-400/25 blur-xl pointer-events-none" />
+                        <img
+                          src={banner.image}
+                          alt={banner.imageAlt}
+                          className="max-h-[125px] min-[400px]:max-h-[145px] sm:max-h-[210px] md:max-h-[230px] w-auto object-contain drop-shadow-xl transition-transform duration-300 hover:scale-105 select-none"
+                          loading="lazy"
+                          onError={(e) => {
+                            (e.currentTarget as HTMLImageElement).src = "/categories/home-atta-dal.jpg";
+                          }}
+                        />
+                        {/* Floating FLAT ₹50 OFF Pill */}
+                        <div className="absolute top-1 sm:top-2.5 right-1 sm:right-3 bg-gradient-to-r from-[#6C2BD9] to-[#8B5CF6] text-white rounded-lg sm:rounded-xl px-2 sm:px-2.5 py-0.5 sm:py-1 shadow-md border border-white/40 flex items-center gap-1 sm:gap-1.5">
                           <span className="text-xs sm:text-sm">🏷️</span>
                           <div>
                             <div className="text-[7.5px] sm:text-[9.5px] font-black leading-tight">FLAT ₹50 OFF</div>
-                            <div className="text-[6px] sm:text-[7px] text-purple-200 leading-tight">Min. Order ₹499</div>
+                            <div className="text-[6px] sm:text-[7.5px] text-purple-200 font-medium leading-tight">Min Order ₹499</div>
                           </div>
+                        </div>
+                        {/* Floating Verified Kirana Pill */}
+                        <div className="absolute bottom-1 sm:bottom-2.5 left-1 sm:left-3 bg-white/95 backdrop-blur-md rounded-lg sm:rounded-xl px-2 sm:px-2.5 py-0.5 sm:py-1 shadow-md border border-amber-200/80 flex items-center gap-1">
+                          <span className="text-xs">⭐</span>
+                          <span className="text-[7.5px] sm:text-[9px] font-black text-amber-900 leading-tight">Ramesh Kirana Store</span>
                         </div>
                       </div>
                     )}
 
-                    {/* Visual 3: Weekend Grocery Deals for Slide 4 */}
+                    {/* Visual 3: Snacks & Munchies Festival for Slide 4 */}
                     {banner.type === "deal" && (
                       <div className="relative w-full h-full flex items-center justify-center">
-                        <div className="w-[120px] sm:w-[195px] md:w-[225px] rounded-xl sm:rounded-2xl overflow-hidden shadow-md border border-rose-200 bg-white">
-                          <img
-                            src={banner.image}
-                            alt={banner.imageAlt}
-                            className="w-full h-16 sm:h-28 md:h-32 object-cover"
-                            loading="lazy"
-                            onError={(e) => {
-                              (e.currentTarget as HTMLImageElement).src = "/images/1542838132-92c53300491e.jpg";
-                            }}
-                          />
-                          <div className="p-1 sm:p-1.5 bg-gradient-to-r from-[#FFF5F5] to-white flex items-center justify-between">
-                            <span className="text-[7px] sm:text-[8.5px] font-black text-[#6C2BD9]">Weekly Steals</span>
-                            <span className="text-[6.5px] sm:text-[8px] text-[#DC2626] font-extrabold">Ends Sunday</span>
+                        <div className="absolute w-28 h-28 sm:w-44 sm:h-44 rounded-full bg-rose-400/25 blur-xl pointer-events-none" />
+                        <img
+                          src={banner.image}
+                          alt={banner.imageAlt}
+                          className="max-h-[125px] min-[400px]:max-h-[145px] sm:max-h-[210px] md:max-h-[230px] w-auto object-contain drop-shadow-xl transition-transform duration-300 hover:scale-105 select-none"
+                          loading="lazy"
+                          onError={(e) => {
+                            (e.currentTarget as HTMLImageElement).src = "/categories/home-snacks.jpg";
+                          }}
+                        />
+                        {/* Floating 15-Min Delivery Badge */}
+                        <div className="absolute top-1 sm:top-2.5 right-1 sm:right-3 bg-white/95 backdrop-blur-md rounded-lg sm:rounded-xl px-2 sm:px-2.5 py-0.5 sm:py-1 shadow-md border border-pink-200 flex items-center gap-1">
+                          <span className="text-xs sm:text-sm">⚡</span>
+                          <div>
+                            <div className="text-[7.5px] sm:text-[9.5px] font-black text-[#9D174D] leading-tight">15-Min Munchies</div>
+                            <div className="text-[6px] sm:text-[7.5px] text-pink-600 font-semibold leading-tight">Chai Time Specials</div>
                           </div>
                         </div>
-                        {/* Circular Starburst 20% OFF Badge */}
-                        <div className="absolute -top-1 sm:top-1 -right-1 sm:right-2 w-9 h-9 sm:w-13 sm:h-13 rounded-full bg-[#EF4444] text-white flex flex-col items-center justify-center text-center font-black shadow-md border-2 border-dashed border-white">
-                          <span className="text-[5px] sm:text-[7px] leading-tight">UP TO</span>
-                          <span className="text-[9px] sm:text-[12px] leading-none">20%</span>
-                          <span className="text-[5px] sm:text-[7px] leading-tight">OFF</span>
+                        {/* Floating 30% OFF Pill */}
+                        <div className="absolute bottom-1 sm:bottom-2.5 left-1 sm:left-3 bg-gradient-to-r from-pink-600 to-rose-600 text-white rounded-lg sm:rounded-xl px-2 sm:px-2.5 py-0.5 sm:py-1 shadow-md border border-white/40 flex items-center gap-1">
+                          <span className="text-[7.5px] sm:text-[9.5px] font-black tracking-wide">UP TO 30% OFF</span>
                         </div>
                       </div>
                     )}
