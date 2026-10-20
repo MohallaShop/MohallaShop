@@ -137,14 +137,14 @@ export default function CartBar({
       <div
         id="floating-cart-anchor"
         className={`floating-cart-bar fixed z-50 transition-all duration-300 ease-out right-3.5 sm:right-6 left-auto w-auto max-w-fit ${
-          isVisible
-            ? "opacity-100 translate-y-0 pointer-events-auto"
-            : "opacity-0 translate-y-8 pointer-events-none"
+          isVisible && !isEffectiveDrawerOpen
+            ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
+            : "opacity-0 translate-y-8 scale-90 pointer-events-none invisible"
         }`}
         style={{
           bottom: hasNoBottomNav
             ? hasKnownActiveOrder
-              ? "calc(1.5rem + 58px + 12px)"
+              ? "5.25rem"
               : "1.5rem"
             : isNavVisible === false
             ? hasKnownActiveOrder

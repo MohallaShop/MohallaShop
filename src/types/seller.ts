@@ -138,6 +138,7 @@ export interface SellerOrder {
   payment_status: string;
   order_status: string; // "placed" | "accepted" | "preparing" | "ready" | "delivered" | "cancelled" | "returned"
   status?: string;
+  notes?: string;
   delivery_status: string;
   delivery_address_snapshot?: string;
   estimated_delivery?: string;

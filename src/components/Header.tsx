@@ -121,6 +121,7 @@ export default function Header({
       } ${className || ""}`}
       style={{
         ...style,
+        width: "100%",
         transition: "transform 0.42s cubic-bezier(0.33, 1, 0.68, 1)",
       }}
     >
@@ -200,8 +201,9 @@ export default function Header({
                   </button>
                 </div>
               ) : view === "home" ? (
-                /* ── HOME VIEW: Logo + Location (Hamburger is now positioned directly atop the Left Menu Bar) ── */
+                /* ── HOME VIEW: Logo + Location ── */
                 <>
+
                   {/* Brand Logo: ONLY ON HOME PAGE */}
                   <div
                     className="header-brand-wrap flex items-center gap-2 cursor-pointer"

@@ -169,7 +169,7 @@ export default function CategoriesPage({
   }, [searchQuery]);
 
   return (
-    <div className="w-full animate-fade-in pb-4 sm:pb-6 pt-1">
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 animate-fade-in pb-4 sm:pb-6 pt-1">
       {/* ─── 1. TOP HEADER BAR ─── */}
       <div className="flex items-center justify-between gap-3 mb-3 px-1 sm:px-2">
         <div className="flex items-center gap-2.5">

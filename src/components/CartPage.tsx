@@ -594,7 +594,7 @@ export default function CartPage({
 
   // ─── DEDICATED CART PAGE ───────────────────────────────────────────────────────
   return (
-    <div className="w-full max-w-6xl mx-auto px-3 sm:px-4 lg:px-6 pt-2 sm:pt-4 pb-36 lg:pb-12 animate-fade-in">
+    <div className="w-full max-w-[1560px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 pt-2 sm:pt-4 pb-36 lg:pb-12 animate-fade-in">
       {/* Page Title & Compact Back Action */}
       <div className="flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-4 px-0.5 sm:px-0">
 
@@ -785,8 +785,8 @@ export default function CartPage({
           ))}
         </div>
 
-        {/* RIGHT: Bill Summary (lg:col-span-5) */}
-        <aside className="lg:col-span-5 space-y-4">
+        {/* RIGHT: Bill Summary (lg:col-span-5) - STABLE / STICKY ON DESKTOP */}
+        <aside className="lg:col-span-5 space-y-4 lg:sticky lg:top-20 self-start">
           {/* 🎟️ APPLY COUPONS (Above Payment Summary, Below Products on Mobile) */}
           <CouponSection
             appliedCoupon={activeCoupon}

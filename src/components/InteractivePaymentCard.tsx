@@ -41,7 +41,7 @@ export default function InteractivePaymentCard({
 
   return (
     <div
-      className="w-full max-w-[320px] sm:max-w-[350px] h-[195px] sm:h-[210px] mx-auto select-none"
+      className="w-full max-w-[380px] sm:max-w-[450px] h-[215px] sm:h-[230px] mx-auto select-none"
       style={{ perspective: "1200px" }}
     >
       <div
@@ -51,9 +51,9 @@ export default function InteractivePaymentCard({
           transform: isFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
         }}
       >
-        {/* ════════════════════════════════════════════════════════════
+        {/* 
             FRONT FACE OF CARD (Ice-Blue Metallic from Reference)
-           ════════════════════════════════════════════════════════════ */}
+           */}
         <div
           className="absolute inset-0 w-full h-full rounded-2xl p-5 flex flex-col justify-between overflow-hidden border border-white/80"
           style={{

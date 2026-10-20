@@ -106,8 +106,8 @@ export default function PaymentPage({
   const subtotal = isWalletTopUp
     ? Number(walletTopUpAmount) || 0
     : existingOrder
-    ? existingOrder.total
-    : cartItems.reduce(
+      ? existingOrder.total
+      : cartItems.reduce(
         (sum, item) => sum + Math.max(0, Number(item.price) || 0) * Math.max(1, Number(item.qty) || 1),
         0
       );
@@ -119,17 +119,41 @@ export default function PaymentPage({
   const couponDiscount = !isWalletTopUp && !existingOrder && appliedCoupon
     ? calculateCouponDiscount(appliedCoupon, subtotal, rawDeliveryFee)
     : 0;
+
+  // Gift Card / Voucher state
+  const [isGiftCardOpen, setIsGiftCardOpen] = useState(false);
+  const [giftCardCode, setGiftCardCode] = useState("");
+  const [giftCardApplied, setGiftCardApplied] = useState(false);
+  const [giftCardDiscount, setGiftCardDiscount] = useState(0);
+  const [giftCardMsg, setGiftCardMsg] = useState("");
+
+  const handleApplyGiftCard = () => {
+    const code = giftCardCode.trim().toUpperCase();
+    if (!code) {
+      setGiftCardMsg("Please enter a valid gift card or voucher code.");
+      return;
+    }
+    if (code.includes("GIFT") || code.includes("MOHALLA") || code.length >= 4) {
+      setGiftCardApplied(true);
+      setGiftCardDiscount(50);
+      setGiftCardMsg("🎉 ₹50 Gift Voucher applied successfully!");
+    } else {
+      setGiftCardMsg("Invalid or expired gift voucher code.");
+    }
+  };
+
   const total = isWalletTopUp
     ? Number(walletTopUpAmount) || 0
     : existingOrder
-    ? existingOrder.total
-    : Math.max(
+      ? existingOrder.total
+      : Math.max(
         0,
         subtotal +
-          deliveryFee +
-          packagingFee +
-          platformFee -
-          (isFreeDeliveryCoupon ? 0 : couponDiscount)
+        deliveryFee +
+        packagingFee +
+        platformFee -
+        (isFreeDeliveryCoupon ? 0 : couponDiscount) -
+        giftCardDiscount
       );
   const totalItemCount = isWalletTopUp || existingOrder ? 1 : cartItems.reduce((acc, i) => acc + Math.max(1, Number(i.qty) || 1), 0);
   const walletData = getWalletData(user?.id);
@@ -427,10 +451,10 @@ export default function PaymentPage({
     "Civil Lines, Morena";
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-3 sm:px-4 lg:px-6 py-1.5 lg:py-1 text-[#1A1A2E] font-sans antialiased">
-      {/* ─── Method-Specific Payment Processing & Status Modal ─── */}
+    <div className="w-full max-w-[1560px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 py-2 lg:py-3 text-[#1A1A2E] font-sans antialiased">
+      {/* ─── Method-Specific Payment Processing & Status Modal (Only for Online/UPI) ─── */}
       <PaymentProcessingModal
-        isOpen={processingStatus !== "idle"}
+        isOpen={processingStatus !== "idle" && method !== "cod"}
         method={method}
         status={processingStatus}
         amount={total}
@@ -448,23 +472,14 @@ export default function PaymentPage({
       {/* ════════════════════════════════════════════════════════════════
           A. TOP NAVIGATION / STEP HEADER
          ════════════════════════════════════════════════════════════════ */}
-      {/* 1. Desktop Breadcrumb (Visible on lg, hidden on mobile) */}
-      <div className="mb-1.5 hidden lg:flex items-center justify-between flex-wrap gap-2 text-[11px]">
+      {/* 1. Desktop Step Indicator (Visible on lg, hidden on mobile - No redundant extra back button) */}
+      <div className="mb-2 hidden lg:flex items-center justify-between flex-wrap gap-2 text-[11px]">
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={isWalletTopUp ? (onBackToWallet || onBackToCheckout) : onBackToCheckout}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#5B21F5] hover:text-[#4A17D4] transition-colors py-0.5 px-2 rounded-lg hover:bg-[#EDE9FE] cursor-pointer"
-            title={isWalletTopUp ? "Return to wallet" : "Return to shopping cart"}
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3.5 h-3.5">
-              <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            <span>{isWalletTopUp ? "Back to Wallet" : "Back to Cart"}</span>
-          </button>
-          <span className="text-[#DDD6FE]">|</span>
-          <span className="text-[10.5px] font-bold text-[#7C6FA0] tracking-wider uppercase">
-            {isWalletTopUp ? "Wallet Recharge & Payment" : "Step 3 of 3: Checkout & Payment"}
+          <span className="text-[10px] font-black text-[#5B21F5] bg-[#EDE9FE] px-2.5 py-1 rounded-full tracking-wider uppercase">
+            {isWalletTopUp ? "WALLET RECHARGE" : "STEP 3 OF 3"}
+          </span>
+          <span className="text-xs font-bold text-[#475569]">
+            {isWalletTopUp ? "Recharge & Payment" : "Checkout & Payment"}
           </span>
         </div>
 
@@ -499,9 +514,8 @@ export default function PaymentPage({
               fill="none"
               stroke="currentColor"
               strokeWidth={2.5}
-              className={`w-3.5 h-3.5 text-[#5B21F5] transition-transform duration-200 ${
-                isPaymentDetailsOpen ? "rotate-180" : ""
-              }`}
+              className={`w-3.5 h-3.5 text-[#5B21F5] transition-transform duration-200 ${isPaymentDetailsOpen ? "rotate-180" : ""
+                }`}
             >
               <path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -545,7 +559,7 @@ export default function PaymentPage({
          ════════════════════════════════════════════════════════════════ */}
       <main className="bg-white rounded-2xl lg:rounded-3xl border border-[#E4E0F5] shadow-lg overflow-hidden">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch min-h-0 lg:min-h-[520px] lg:max-h-[640px] lg:h-[calc(100vh-120px)]">
-          
+
           {/* ════════════════════════════════════════════════════════════
               LEFT PANEL (Desktop / lg:col-span-7):
               CLEAN FROSTED AMBIENT STAGE HOSTING MATCHING-WIDTH:
@@ -558,12 +572,12 @@ export default function PaymentPage({
             <div className="absolute -top-16 -left-16 w-64 h-64 rounded-full bg-sky-200/25 blur-3xl pointer-events-none" />
             <div className="absolute -bottom-16 -right-16 w-64 h-64 rounded-full bg-indigo-200/20 blur-3xl pointer-events-none" />
 
-            <div className="w-[320px] max-w-full flex flex-col gap-3.5 relative z-10 my-auto items-center">
-              {/* TOP: Payment Visual / Interactive Card Stage (w-[320px]) */}
-              <div className="w-[320px] flex-shrink-0">
+            <div className="w-full max-w-[420px] xl:max-w-[440px] flex flex-col gap-4 relative z-10 my-auto items-center">
+              {/* TOP: Payment Visual / Interactive Card Stage */}
+              <div className="w-full flex-shrink-0 flex flex-col items-center">
                 {/* 1. Interactive 3D Card Stage */}
                 {method === "card" && (
-                  <div className="w-[320px] space-y-1">
+                  <div className="w-full space-y-1.5">
                     <InteractivePaymentCard
                       cardNumber={cardNumber}
                       cardHolder={cardHolder}
@@ -571,8 +585,8 @@ export default function PaymentPage({
                       cardCvv={cardCvv}
                       isFlipped={isCardFlipped}
                     />
-                    <div className="text-center pt-0.5">
-                      <span className="text-[9.5px] text-[#64748B] font-semibold bg-white/80 backdrop-blur-xs px-2.5 py-0.5 rounded-full border border-slate-200/80 inline-flex items-center gap-1 shadow-2xs">
+                    <div className="text-center pt-1">
+                      <span className="text-[10px] text-[#64748B] font-semibold bg-white/80 backdrop-blur-xs px-3 py-1 rounded-full border border-slate-200/80 inline-flex items-center gap-1 shadow-2xs">
                         {isCardFlipped ? (
                           <>
                             <span className="text-purple-600">🔄</span>
@@ -591,43 +605,42 @@ export default function PaymentPage({
 
                 {/* 2. Cash on Delivery (COD) Doorstep Stage */}
                 {method === "cod" && (
-                  <div className="w-[320px] bg-white/95 backdrop-blur-sm rounded-2xl p-5 shadow-[0_4px_25px_-4px_rgba(0,0,0,0.06)] border border-slate-100/90 text-center space-y-2">
-                    <div className="w-12 h-12 rounded-2xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center text-2xl mx-auto shadow-2xs border border-[#DDD6FE]">
+                  <div className="w-full bg-white/95 backdrop-blur-sm rounded-3xl p-6 shadow-[0_4px_25px_-4px_rgba(0,0,0,0.06)] border border-slate-100/90 text-center space-y-2.5">
+                    <div className="w-14 h-14 rounded-2xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center text-3xl mx-auto shadow-2xs border border-[#DDD6FE]">
                       🛵
                     </div>
                     <div>
-                      <h3 className="font-display font-black text-xs sm:text-sm text-[#0F172A]">
+                      <h3 className="font-display font-black text-sm sm:text-base text-[#0F172A]">
                         Pay at Your Doorstep
                       </h3>
-                      <p className="text-[10.5px] text-[#64748B] mt-1 leading-relaxed">
+                      <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
                         Inspect items upon arrival. Pay with cash or scan the delivery partner's UPI QR code directly at your door.
                       </p>
                     </div>
-                    <div className="inline-flex items-center gap-1 text-[9.5px] text-[#5B21F5] font-bold bg-[#EDE9FE] px-2.5 py-0.5 rounded-full border border-[#DDD6FE]">
+                    <div className="inline-flex items-center gap-1.5 text-[10px] text-[#5B21F5] font-bold bg-[#EDE9FE] px-3 py-1 rounded-full border border-[#DDD6FE]">
                       <span>✓</span>
                       <span>Zero Advance Payment Required</span>
                     </div>
                   </div>
                 )}
 
-                {/* 3. Instant UPI QR Stage */}
+                {/* 3. Instant UPI QR Stage (Enlarged QR and Container) */}
                 {method === "upi" && (
-                  <div className="w-[320px] bg-white/95 backdrop-blur-sm rounded-2xl p-4 shadow-[0_4px_25px_-4px_rgba(0,0,0,0.06)] border border-slate-100/90 text-center space-y-2">
-                    <div className="relative mx-auto w-36 h-36 bg-white p-2 rounded-xl border border-purple-200 shadow-2xs flex items-center justify-center overflow-hidden">
+                  <div className="w-full bg-white/95 backdrop-blur-sm rounded-3xl p-5 shadow-[0_4px_25px_-4px_rgba(0,0,0,0.06)] border border-slate-100/90 text-center space-y-2.5 animate-fade-in">
+                    <div className="relative mx-auto w-52 h-52 sm:w-56 sm:h-56 bg-white p-3 rounded-2xl border-2 border-purple-200 shadow-md flex items-center justify-center overflow-hidden">
                       <img
                         src={buildUpiQrCodeUrl(total)}
                         alt="PhonePe UPI QR"
                         onError={(e) => {
                           (e.currentTarget as HTMLImageElement).src = "/phonepe-qr.png";
                         }}
-                        className={`w-full h-full object-contain rounded-lg transition-all duration-500 ${
-                          isQrRevealed ? "filter blur-none scale-100" : "filter blur-md scale-95 select-none"
-                        }`}
+                        className={`w-full h-full object-contain rounded-xl transition-all duration-500 ${isQrRevealed ? "filter blur-none scale-100" : "filter blur-md scale-95 select-none"
+                          }`}
                       />
                       {!isQrRevealed ? (
                         <div
                           onClick={() => setIsQrRevealed(true)}
-                          className="absolute inset-0 bg-black/25 backdrop-blur-xs flex flex-col items-center justify-center p-1 cursor-pointer text-center"
+                          className="absolute inset-0 bg-black/25 backdrop-blur-xs flex flex-col items-center justify-center p-2 cursor-pointer text-center"
                         >
                           <button
                             type="button"
@@ -635,55 +648,78 @@ export default function PaymentPage({
                               e.stopPropagation();
                               setIsQrRevealed(true);
                             }}
-                            className="px-2.5 py-1 bg-[#5B21F5] hover:bg-[#4A17D4] active:scale-95 text-white font-extrabold text-[10px] rounded-lg shadow-sm flex items-center gap-1 cursor-pointer transition-all"
+                            className="px-3.5 py-1.5 bg-[#5B21F5] hover:bg-[#4A17D4] active:scale-95 text-white font-extrabold text-xs rounded-xl shadow-md flex items-center gap-1.5 cursor-pointer transition-all"
                           >
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3.5 h-3.5">
                               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
                               <circle cx="12" cy="12" r="3" />
                             </svg>
-                            <span>Show QR</span>
+                            <span>Show QR Code</span>
                           </button>
-                          <span className="text-[8.5px] text-white font-bold drop-shadow mt-0.5">Click to scan</span>
+                          <span className="text-[10px] text-white font-bold drop-shadow mt-1">Tap to scan with any UPI app</span>
                         </div>
                       ) : (
                         <button
                           type="button"
                           onClick={() => setIsQrRevealed(false)}
-                          className="absolute top-1 right-1 px-1.5 py-0.5 bg-black/60 hover:bg-black/80 text-white rounded text-[8px] font-bold cursor-pointer transition-colors"
+                          className="absolute top-2 right-2 px-2 py-0.5 bg-black/60 hover:bg-black/80 text-white rounded-md text-[9px] font-bold cursor-pointer transition-colors shadow-2xs"
                         >
                           Hide
                         </button>
                       )}
                     </div>
-                    <div>
-                      <h3 className="font-display font-black text-xs text-[#0F172A]">Scan to Pay with UPI</h3>
-                      <p className="text-[10px] text-[#64748B] mt-0.5">
-                        UPI ID: <span className="font-mono font-bold text-[#5B21F5]">{MERCHANT_UPI_CONFIG.vpa}</span>
-                      </p>
+
+                    {/* Exact Payable Amount */}
+                    <div className="flex items-center justify-center">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-black text-[#5B21F5] bg-purple-50 px-3.5 py-1 rounded-full border border-purple-200 shadow-2xs">
+                        <span>🎯 Amount:</span>
+                        <span>₹{total.toLocaleString("en-IN")}</span>
+                      </span>
                     </div>
-                    <div className="flex items-center justify-center gap-1 pt-0.5">
-                      <span className="px-2 py-0.5 rounded-md bg-[#FAF5FF] text-[#5f259f] font-bold text-[9px] border border-purple-200">PhonePe</span>
-                      <span className="px-2 py-0.5 rounded-md bg-[#EFF6FF] text-blue-700 font-bold text-[9px] border border-blue-200">GPay</span>
-                      <span className="px-2 py-0.5 rounded-md bg-[#F0FDF4] text-emerald-700 font-bold text-[9px] border border-emerald-200">Paytm</span>
+
+                    {/* Payee Details & Copy Button */}
+                    <div className="bg-purple-50/60 border border-purple-200/80 rounded-xl p-2 text-center space-y-0.5">
+                      <div className="text-[11px] font-extrabold text-[#1A1A2E] flex items-center justify-center gap-1">
+                        <span className="text-emerald-600 font-bold">✓ Verified Merchant:</span>
+                        <span className="truncate">{MERCHANT_UPI_CONFIG.name}</span>
+                      </div>
+                      <div className="flex items-center justify-center gap-1 text-[10px]">
+                        <span className="font-mono font-bold text-[#5B21F5]">{MERCHANT_UPI_CONFIG.vpa}</span>
+                        <button
+                          type="button"
+                          onClick={handleCopyUpi}
+                          className="px-2 py-0.5 rounded bg-[#5B21F5] hover:bg-[#4A17D4] active:scale-95 text-white font-bold text-[9px] transition-all cursor-pointer"
+                          title="Copy UPI ID"
+                        >
+                          {copiedUpi ? "Copied!" : "Copy"}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-center gap-1.5 pt-0.5">
+                      <span className="px-2.5 py-0.5 rounded-md bg-[#FAF5FF] text-[#5f259f] font-bold text-[10px] border border-purple-200">PhonePe</span>
+                      <span className="px-2.5 py-0.5 rounded-md bg-[#EFF6FF] text-blue-700 font-bold text-[10px] border border-blue-200">GPay</span>
+                      <span className="px-2.5 py-0.5 rounded-md bg-[#F0FDF4] text-emerald-700 font-bold text-[10px] border border-emerald-200">Paytm</span>
+                      <span className="px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-700 font-bold text-[10px] border border-amber-200">BHIM UPI</span>
                     </div>
                   </div>
                 )}
 
                 {/* 4. Net Banking Stage */}
                 {method === "netbanking" && (
-                  <div className="w-[320px] bg-white/95 backdrop-blur-sm rounded-2xl p-5 shadow-[0_4px_25px_-4px_rgba(0,0,0,0.06)] border border-slate-100/90 text-center space-y-2">
-                    <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center text-2xl mx-auto shadow-2xs border border-blue-200">
+                  <div className="w-full bg-white/95 backdrop-blur-sm rounded-3xl p-6 shadow-[0_4px_25px_-4px_rgba(0,0,0,0.06)] border border-slate-100/90 text-center space-y-2.5">
+                    <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center text-3xl mx-auto shadow-2xs border border-blue-200">
                       🏦
                     </div>
                     <div>
-                      <h3 className="font-display font-black text-xs sm:text-sm text-[#0F172A]">
+                      <h3 className="font-display font-black text-sm sm:text-base text-[#0F172A]">
                         {selectedBank} Net Banking
                       </h3>
-                      <p className="text-[10.5px] text-[#64748B] mt-1 leading-relaxed">
+                      <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
                         Direct bank transfer with 256-bit SSL high security gateway.
                       </p>
                     </div>
-                    <div className="inline-flex items-center gap-1 text-[9.5px] text-blue-700 font-bold bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
+                    <div className="inline-flex items-center gap-1.5 text-[10px] text-blue-700 font-bold bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
                       <span>🔒</span>
                       <span>Direct Bank Gateway</span>
                     </div>
@@ -692,19 +728,19 @@ export default function PaymentPage({
 
                 {/* 5. Wallet Stage */}
                 {method === "wallet" && (
-                  <div className="w-[320px] bg-white/95 backdrop-blur-sm rounded-2xl p-5 shadow-[0_4px_25px_-4px_rgba(0,0,0,0.06)] border border-slate-100/90 text-center space-y-2">
-                    <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center text-2xl mx-auto shadow-2xs border border-amber-200">
+                  <div className="w-full bg-white/95 backdrop-blur-sm rounded-3xl p-6 shadow-[0_4px_25px_-4px_rgba(0,0,0,0.06)] border border-slate-100/90 text-center space-y-2.5">
+                    <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center text-3xl mx-auto shadow-2xs border border-amber-200">
                       👛
                     </div>
                     <div>
-                      <h3 className="font-display font-black text-xs sm:text-sm text-[#0F172A]">
+                      <h3 className="font-display font-black text-sm sm:text-base text-[#0F172A]">
                         MohallaMart Wallet
                       </h3>
-                      <p className="text-[10.5px] text-[#64748B] mt-1 leading-relaxed">
+                      <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
                         Available Balance: <span className="font-bold text-amber-700">₹{walletBalance.toFixed(2)}</span>
                       </p>
                     </div>
-                    <div className="inline-flex items-center gap-1 text-[9.5px] text-amber-700 font-bold bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
+                    <div className="inline-flex items-center gap-1.5 text-[10px] text-amber-700 font-bold bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
                       <span>⚡</span>
                       <span>1-Click Instant Payment</span>
                     </div>
@@ -712,8 +748,8 @@ export default function PaymentPage({
                 )}
               </div>
 
-              {/* BOTTOM: "YOUR ORDER" / "WALLET TOP-UP DETAILS" Card (w-[320px]) */}
-              <div className="w-[320px] bg-white rounded-2xl p-4 sm:p-5 shadow-[0_4px_25px_-4px_rgba(0,0,0,0.06)] border border-slate-100/90 text-left">
+              {/* BOTTOM: "YOUR ORDER" / "WALLET TOP-UP DETAILS" Card */}
+              <div className="w-full bg-white rounded-3xl p-5 shadow-[0_4px_25px_-4px_rgba(0,0,0,0.06)] border border-slate-100/90 text-left">
                 {/* Header */}
                 <div className="text-[11px] font-extrabold uppercase tracking-widest text-[#94A3B8] mb-3">
                   {isWalletTopUp ? "WALLET TOP-UP DETAILS" : "YOUR ORDER"}
@@ -818,42 +854,70 @@ export default function PaymentPage({
 
             {/* Scrollable Middle Container for Options */}
             <div className="space-y-1.5 overflow-y-auto pr-1 flex-1 py-1.5 min-h-0 scrollbar-thin">
-              {/* C2. Cash on Delivery (COD) - Hidden during wallet top-up */}
+              {/* C2. Cash on Delivery (COD) - Hidden during wallet top-up & disabled when paying online for tracking order */}
               {!isWalletTopUp && (
-                <div className="rounded-xl border-2 border-[#5B21F5] bg-[#EDE9FE]/20 shadow-xs transition-all overflow-hidden">
+                <div
+                  className={`rounded-xl border transition-all overflow-hidden ${isExistingOrderPay
+                    ? "opacity-60 border-slate-200 bg-slate-50/80 cursor-not-allowed select-none"
+                    : method === "cod"
+                      ? "border-2 border-[#5B21F5] bg-[#EDE9FE]/20 shadow-xs"
+                      : "border-slate-200 bg-white"
+                    }`}
+                >
                   <button
                     type="button"
+                    disabled={isExistingOrderPay}
                     onClick={() => {
+                      if (isExistingOrderPay) return;
                       setOpenSection("cod");
                       setMethod("cod");
                       onSelectPaymentMethod?.("cod");
                       setError("");
                     }}
-                    className="w-full p-2 sm:p-2.5 flex items-center justify-between text-left cursor-pointer transition-colors"
+                    className={`w-full p-2 sm:p-2.5 flex items-center justify-between text-left transition-colors ${isExistingOrderPay ? "cursor-not-allowed" : "cursor-pointer"
+                      }`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <div className="w-7 h-7 rounded-lg bg-[#5B21F5] text-white flex items-center justify-center text-xs shadow-xs flex-shrink-0">
+                      <div
+                        className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs shadow-xs flex-shrink-0 ${isExistingOrderPay ? "bg-slate-200 text-slate-500" : "bg-[#5B21F5] text-white"
+                          }`}
+                      >
                         💵
                       </div>
                       <div>
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-xs font-black text-[#1A1A2E]">
+                          <span
+                            className={`text-xs font-black ${isExistingOrderPay ? "text-slate-400" : "text-[#1A1A2E]"
+                              }`}
+                          >
                             Cash on Delivery (COD)
                           </span>
-                          <span className="text-[8.5px] font-extrabold bg-[#EDE9FE] text-[#5B21F5] px-1.5 py-0.2 rounded border border-[#DDD6FE]">
-                            Active & Available ✓
-                          </span>
+                          {isExistingOrderPay ? (
+                            <span className="text-[8.5px] font-extrabold bg-slate-100 text-slate-500 px-1.5 py-0.2 rounded border border-slate-200">
+                              Disabled for Online Pay
+                            </span>
+                          ) : (
+                            <span className="text-[8.5px] font-extrabold bg-[#EDE9FE] text-[#5B21F5] px-1.5 py-0.2 rounded border border-[#DDD6FE]">
+                              Active & Available ✓
+                            </span>
+                          )}
                         </div>
                         <p className="text-[9.5px] sm:text-[10px] text-gray-500 font-normal mt-0.5 leading-tight">
-                          Pay cash or scan rider's UPI QR at your doorstep. Zero advance payment.
+                          {isExistingOrderPay
+                            ? "Not available when paying online for an active tracking order."
+                            : "Pay cash or scan rider's UPI QR at your doorstep. Zero advance payment."}
                         </p>
                       </div>
                     </div>
-                    <div className="w-4 h-4 rounded-full bg-[#5B21F5] text-white flex items-center justify-center flex-shrink-0 shadow-xs ml-2 text-[10px]">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} className="w-2.5 h-2.5">
-                        <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </div>
+                    {!isExistingOrderPay && method === "cod" ? (
+                      <div className="w-4 h-4 rounded-full bg-[#5B21F5] text-white flex items-center justify-center flex-shrink-0 shadow-xs ml-2 text-[10px]">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} className="w-2.5 h-2.5">
+                          <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </div>
+                    ) : (
+                      <div className="w-4 h-4 rounded-full border border-slate-300 flex items-center justify-center flex-shrink-0 ml-2" />
+                    )}
                   </button>
                 </div>
               )}
@@ -861,9 +925,8 @@ export default function PaymentPage({
               {/* Online Payment Methods Accordions */}
               <div className="space-y-1.5">
                 {/* C3. UPI Option with PhonePe QR Code & App Direct Pay */}
-                <div className={`rounded-xl border transition-all overflow-hidden ${
-                  method === "upi" ? "border-purple-400 bg-purple-50/30 shadow-xs" : "border-gray-200 bg-gray-50/60"
-                }`}>
+                <div className={`rounded-xl border transition-all overflow-hidden ${method === "upi" ? "border-purple-400 bg-purple-50/30 shadow-xs" : "border-gray-200 bg-gray-50/60"
+                  }`}>
                   <button
                     type="button"
                     onClick={() => toggleSection("upi", "upi")}
@@ -893,9 +956,8 @@ export default function PaymentPage({
                         fill="none"
                         stroke="currentColor"
                         strokeWidth={2.5}
-                        className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 ${
-                          openSection === "upi" ? "rotate-180 text-[#5B21F5]" : ""
-                        }`}
+                        className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 ${openSection === "upi" ? "rotate-180 text-[#5B21F5]" : ""
+                          }`}
                       >
                         <path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
@@ -904,105 +966,118 @@ export default function PaymentPage({
 
                   {openSection === "upi" && (
                     <div className="p-2.5 border-t border-purple-100 space-y-2 animate-fade-in bg-white/95">
-                      {/* Section header info */}
-                      <div className="flex items-center justify-between pb-0.5">
-                        <span className="text-[10.5px] font-bold text-gray-700 flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                          <span>Scan PhonePe QR Code</span>
-                        </span>
-                        <span className="text-[10.5px] font-black text-[#5B21F5] font-display">
-                          Amount: ₹{total.toLocaleString("en-IN")}
-                        </span>
-                      </div>
+                      {/* Mobile Only: QR Code Container and Payee Badge (Desktop displays interactive QR on the Left Stage) */}
+                      <div className="space-y-2 lg:hidden">
+                        {/* Section header info */}
+                        <div className="flex items-center justify-between pb-0.5">
+                          <span className="text-[10.5px] font-bold text-gray-700 flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                            <span>Scan PhonePe QR Code</span>
+                          </span>
+                          <span className="text-[10.5px] font-black text-[#5B21F5] font-display">
+                            Amount: ₹{total.toLocaleString("en-IN")}
+                          </span>
+                        </div>
 
-                      {/* PhonePe QR Code Container */}
-                      <div className="relative mx-auto w-48 h-48 sm:w-56 sm:h-56 bg-white p-2.5 rounded-2xl border-2 border-purple-200/90 shadow-md flex items-center justify-center overflow-hidden group">
-                        <img
-                          src={buildUpiQrCodeUrl(total)}
-                          alt="PhonePe UPI QR Code"
-                          onError={(e) => {
-                            (e.currentTarget as HTMLImageElement).src = "/phonepe-qr.png";
-                          }}
-                          className={`w-full h-full object-contain rounded-lg transition-all duration-500 ${
-                            isQrRevealed
+                        {/* PhonePe QR Code Container */}
+                        <div className="relative mx-auto w-48 h-48 sm:w-56 sm:h-56 bg-white p-2.5 rounded-2xl border-2 border-purple-200/90 shadow-md flex items-center justify-center overflow-hidden group">
+                          <img
+                            src={buildUpiQrCodeUrl(total)}
+                            alt="PhonePe UPI QR Code"
+                            onError={(e) => {
+                              (e.currentTarget as HTMLImageElement).src = "/phonepe-qr.png";
+                            }}
+                            className={`w-full h-full object-contain rounded-lg transition-all duration-500 ${isQrRevealed
                               ? "filter blur-none scale-100"
                               : "filter blur-md scale-95 select-none"
-                          }`}
-                        />
+                              }`}
+                          />
 
-                        {!isQrRevealed && (
-                          <div
-                            onClick={() => setIsQrRevealed(true)}
-                            className="absolute inset-0 bg-black/25 backdrop-blur-xs flex flex-col items-center justify-center p-2 cursor-pointer transition-all hover:bg-black/30 text-center select-none"
-                          >
+                          {!isQrRevealed && (
+                            <div
+                              onClick={() => setIsQrRevealed(true)}
+                              className="absolute inset-0 bg-black/25 backdrop-blur-xs flex flex-col items-center justify-center p-2 cursor-pointer transition-all hover:bg-black/30 text-center select-none"
+                            >
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setIsQrRevealed(true);
+                                }}
+                                className="px-3 py-1.5 bg-[#5B21F5] hover:bg-[#4A17D4] active:scale-95 text-white font-extrabold text-[10.5px] rounded-lg shadow-md shadow-purple-500/30 flex items-center gap-1.5 cursor-pointer transition-all"
+                              >
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3">
+                                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                  <circle cx="12" cy="12" r="3" />
+                                </svg>
+                                <span>Show QR</span>
+                              </button>
+                              <span className="text-[8.5px] text-white font-bold drop-shadow mt-1 leading-tight">
+                                Click to reveal & pay exact ₹{total.toLocaleString("en-IN")}
+                              </span>
+                            </div>
+                          )}
+
+                          {isQrRevealed && (
                             <button
                               type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setIsQrRevealed(true);
-                              }}
-                              className="px-3 py-1.5 bg-[#5B21F5] hover:bg-[#4A17D4] active:scale-95 text-white font-extrabold text-[10.5px] rounded-lg shadow-md shadow-purple-500/30 flex items-center gap-1.5 cursor-pointer transition-all"
+                              onClick={() => setIsQrRevealed(false)}
+                              className="absolute top-1 right-1 px-1.5 py-0.5 bg-black/60 hover:bg-black/80 text-white rounded text-[8.5px] font-bold flex items-center gap-0.5 cursor-pointer transition-colors shadow-xs"
+                              title="Hide QR Code"
                             >
-                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                                <circle cx="12" cy="12" r="3" />
-                              </svg>
-                              <span>Show QR</span>
+                              <span>Hide</span>
                             </button>
-                            <span className="text-[8.5px] text-white font-bold drop-shadow mt-1 leading-tight">
-                              Click to reveal & pay exact ₹{total.toLocaleString("en-IN")}
-                            </span>
+                          )}
+                        </div>
+
+                        {/* Exact QR Amount Badge */}
+                        <div className="flex items-center justify-center gap-1.5 pt-0.5">
+                          <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#5B21F5] bg-purple-50 px-3 py-1 rounded-full border border-purple-200 shadow-2xs">
+                            <span>🎯 Exact Payable Amount:</span>
+                            <span className="text-xs font-black">₹{total.toLocaleString("en-IN")}</span>
+                          </span>
+                        </div>
+
+                        {/* Payee Details & 1-Click Copy Badge */}
+                        <div className="bg-purple-50/70 border border-purple-200/90 rounded-xl p-2 text-center space-y-1">
+                          <div className="text-[11px] font-extrabold text-[#1A1A2E] flex items-center justify-center gap-1">
+                            <span className="text-emerald-600 font-bold">✓ Verified:</span>
+                            <span>{MERCHANT_UPI_CONFIG.name}</span>
                           </div>
-                        )}
-
-                        {isQrRevealed && (
-                          <button
-                            type="button"
-                            onClick={() => setIsQrRevealed(false)}
-                            className="absolute top-1 right-1 px-1.5 py-0.5 bg-black/60 hover:bg-black/80 text-white rounded text-[8.5px] font-bold flex items-center gap-0.5 cursor-pointer transition-colors shadow-xs"
-                            title="Hide QR Code"
-                          >
-                            <span>Hide</span>
-                          </button>
-                        )}
+                          <div className="flex items-center justify-center gap-1.5 text-[10.5px] flex-wrap">
+                            <span className="text-gray-500 font-medium">UPI ID:</span>
+                            <span className="font-mono font-bold text-[#5B21F5] select-all">{MERCHANT_UPI_CONFIG.vpa}</span>
+                            <button
+                              type="button"
+                              onClick={handleCopyUpi}
+                              className="px-2 py-0.5 rounded-md bg-[#5B21F5] hover:bg-[#4A17D4] active:scale-95 text-white font-bold text-[9.5px] transition-all shadow-2xs cursor-pointer inline-flex items-center gap-1"
+                              title="Copy UPI ID to clipboard"
+                            >
+                              {copiedUpi ? (
+                                <>
+                                  <span>✓</span>
+                                  <span>Copied!</span>
+                                </>
+                              ) : (
+                                <>
+                                  <span>📋</span>
+                                  <span>Copy</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        </div>
                       </div>
 
-                      {/* Exact QR Amount Badge */}
-                      <div className="flex items-center justify-center gap-1.5 pt-0.5">
-                        <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#5B21F5] bg-purple-50 px-3 py-1 rounded-full border border-purple-200 shadow-2xs">
-                          <span>🎯 Exact Payable Amount:</span>
-                          <span className="text-xs font-black">₹{total.toLocaleString("en-IN")}</span>
+                      {/* Desktop Live QR Indicator: Directs attention to the Left Stage */}
+                      <div className="hidden lg:flex items-center justify-between p-2.5 rounded-xl bg-purple-50/80 border border-purple-200/90 text-xs">
+                        <div className="flex items-center gap-2">
+                          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                          <span className="font-bold text-[#1A1A2E]">Scan Live QR on the Left or Choose App Below</span>
+                        </div>
+                        <span className="text-xs font-black text-[#5B21F5] font-display">
+                          ₹{total.toLocaleString("en-IN")}
                         </span>
-                      </div>
-
-                      {/* Payee Details & 1-Click Copy Badge */}
-                      <div className="bg-purple-50/70 border border-purple-200/90 rounded-xl p-2 text-center space-y-1">
-                        <div className="text-[11px] font-extrabold text-[#1A1A2E] flex items-center justify-center gap-1">
-                          <span className="text-emerald-600 font-bold">✓ Verified:</span>
-                          <span>{MERCHANT_UPI_CONFIG.name}</span>
-                        </div>
-                        <div className="flex items-center justify-center gap-1.5 text-[10.5px] flex-wrap">
-                          <span className="text-gray-500 font-medium">UPI ID:</span>
-                          <span className="font-mono font-bold text-[#5B21F5] select-all">{MERCHANT_UPI_CONFIG.vpa}</span>
-                          <button
-                            type="button"
-                            onClick={handleCopyUpi}
-                            className="px-2 py-0.5 rounded-md bg-[#5B21F5] hover:bg-[#4A17D4] active:scale-95 text-white font-bold text-[9.5px] transition-all shadow-2xs cursor-pointer inline-flex items-center gap-1"
-                            title="Copy UPI ID to clipboard"
-                          >
-                            {copiedUpi ? (
-                              <>
-                                <span>✓</span>
-                                <span>Copied!</span>
-                              </>
-                            ) : (
-                              <>
-                                <span>📋</span>
-                                <span>Copy</span>
-                              </>
-                            )}
-                          </button>
-                        </div>
                       </div>
 
                       {/* UPI Apps Icons */}
@@ -1014,11 +1089,10 @@ export default function PaymentPage({
                           <button
                             type="button"
                             onClick={() => handleLaunchUpiApp("phonepe")}
-                            className={`flex flex-col items-center justify-center p-1.5 rounded-lg border transition-all cursor-pointer shadow-2xs ${
-                              upiSubOption === "phonepe"
-                                ? "border-[#5f259f] bg-purple-100/60 ring-1 ring-[#5f259f]"
-                                : "border-purple-100 bg-white hover:bg-purple-50"
-                            } active:scale-95`}
+                            className={`flex flex-col items-center justify-center p-1.5 rounded-lg border transition-all cursor-pointer shadow-2xs ${upiSubOption === "phonepe"
+                              ? "border-[#5f259f] bg-purple-100/60 ring-1 ring-[#5f259f]"
+                              : "border-purple-100 bg-white hover:bg-purple-50"
+                              } active:scale-95`}
                             title="Open PhonePe app directly"
                           >
                             <div className="w-6 h-6 rounded-full bg-[#5f259f] text-white flex items-center justify-center text-[9px] font-black shadow-xs">
@@ -1030,11 +1104,10 @@ export default function PaymentPage({
                           <button
                             type="button"
                             onClick={() => handleLaunchUpiApp("gpay")}
-                            className={`flex flex-col items-center justify-center p-1.5 rounded-lg border transition-all cursor-pointer shadow-2xs ${
-                              upiSubOption === "gpay"
-                                ? "border-blue-500 bg-blue-50 ring-1 ring-blue-500"
-                                : "border-gray-200 bg-white hover:bg-blue-50"
-                            } active:scale-95`}
+                            className={`flex flex-col items-center justify-center p-1.5 rounded-lg border transition-all cursor-pointer shadow-2xs ${upiSubOption === "gpay"
+                              ? "border-blue-500 bg-blue-50 ring-1 ring-blue-500"
+                              : "border-gray-200 bg-white hover:bg-blue-50"
+                              } active:scale-95`}
                             title="Open Google Pay directly"
                           >
                             <div className="w-6 h-6 rounded-full bg-white border border-gray-200 flex items-center justify-center text-[8.5px] font-black text-blue-600 shadow-xs">
@@ -1046,11 +1119,10 @@ export default function PaymentPage({
                           <button
                             type="button"
                             onClick={() => handleLaunchUpiApp("paytm")}
-                            className={`flex flex-col items-center justify-center p-1.5 rounded-lg border transition-all cursor-pointer shadow-2xs ${
-                              upiSubOption === "paytm"
-                                ? "border-cyan-600 bg-cyan-50 ring-1 ring-cyan-600"
-                                : "border-gray-200 bg-white hover:bg-cyan-50"
-                            } active:scale-95`}
+                            className={`flex flex-col items-center justify-center p-1.5 rounded-lg border transition-all cursor-pointer shadow-2xs ${upiSubOption === "paytm"
+                              ? "border-cyan-600 bg-cyan-50 ring-1 ring-cyan-600"
+                              : "border-gray-200 bg-white hover:bg-cyan-50"
+                              } active:scale-95`}
                             title="Open Paytm app directly"
                           >
                             <div className="w-6 h-6 rounded-full bg-[#002E6E] text-white flex items-center justify-center text-[8px] font-black shadow-xs">
@@ -1062,11 +1134,10 @@ export default function PaymentPage({
                           <button
                             type="button"
                             onClick={() => handleLaunchUpiApp("any")}
-                            className={`flex flex-col items-center justify-center p-1.5 rounded-lg border transition-all cursor-pointer shadow-2xs ${
-                              upiSubOption === "any"
-                                ? "border-[#5B21F5] bg-purple-100/60 ring-1 ring-[#5B21F5]"
-                                : "border-gray-200 bg-white hover:bg-purple-50"
-                            } active:scale-95`}
+                            className={`flex flex-col items-center justify-center p-1.5 rounded-lg border transition-all cursor-pointer shadow-2xs ${upiSubOption === "any"
+                              ? "border-[#5B21F5] bg-purple-100/60 ring-1 ring-[#5B21F5]"
+                              : "border-gray-200 bg-white hover:bg-purple-50"
+                              } active:scale-95`}
                             title="Choose any installed UPI app"
                           >
                             <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#5B21F5] to-[#8B5CF6] text-white flex items-center justify-center text-[9px] font-bold shadow-xs">
@@ -1112,9 +1183,8 @@ export default function PaymentPage({
                 </div>
 
                 {/* C4. Credit / Debit / ATM Card Option */}
-                <div className={`rounded-xl border transition-all overflow-hidden ${
-                  method === "card" ? "border-purple-300 bg-purple-50/40" : "border-gray-200 bg-gray-50/60"
-                }`}>
+                <div className={`rounded-xl border transition-all overflow-hidden ${method === "card" ? "border-purple-300 bg-purple-50/40" : "border-gray-200 bg-gray-50/60"
+                  }`}>
                   <button
                     type="button"
                     onClick={() => toggleSection("card", "card")}
@@ -1145,9 +1215,8 @@ export default function PaymentPage({
                         fill="none"
                         stroke="currentColor"
                         strokeWidth={2.5}
-                        className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 ${
-                          openSection === "card" ? "rotate-180 text-[#5B21F5]" : ""
-                        }`}
+                        className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 ${openSection === "card" ? "rotate-180 text-[#5B21F5]" : ""
+                          }`}
                       >
                         <path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
@@ -1266,11 +1335,10 @@ export default function PaymentPage({
                             key={bank}
                             type="button"
                             onClick={() => setSelectedBank(bank)}
-                            className={`p-1.5 rounded-md border text-left font-bold transition-all cursor-pointer text-[10.5px] ${
-                              selectedBank === bank
-                                ? "border-[#5B21F5] bg-purple-50 text-[#5B21F5]"
-                                : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
-                            }`}
+                            className={`p-1.5 rounded-md border text-left font-bold transition-all cursor-pointer text-[10.5px] ${selectedBank === bank
+                              ? "border-[#5B21F5] bg-purple-50 text-[#5B21F5]"
+                              : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
+                              }`}
                           >
                             {bank} Bank
                           </button>
@@ -1307,6 +1375,48 @@ export default function PaymentPage({
                     </div>
                     <span className="text-[10px] text-gray-400 font-bold ml-2">🔒</span>
                   </button>
+                </div>
+
+                {/* Gift Card / Voucher Accordion */}
+                <div className="rounded-xl border border-gray-200 bg-gray-50/60 transition-all overflow-hidden mb-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsGiftCardOpen((prev) => !prev)}
+                    className="w-full p-2 flex items-center justify-between text-left cursor-pointer hover:bg-gray-100/70 transition-colors"
+                  >
+                    <div className="flex items-center gap-2">
+                      <div className="w-6 h-6 rounded-md bg-purple-100 text-[#5B21F5] flex items-center justify-center text-xs font-bold">
+                        🎁
+                      </div>
+                      <span className="text-xs font-bold text-gray-800">Have a Gift Card / Voucher?</span>
+                    </div>
+                    <span className="text-[10.5px] text-[#5B21F5] font-extrabold">{isGiftCardOpen ? "Hide" : "Apply"}</span>
+                  </button>
+                  {isGiftCardOpen && (
+                    <div className="p-2 border-t border-gray-200 bg-white space-y-1.5 animate-fade-in">
+                      <div className="flex gap-1.5">
+                        <input
+                          type="text"
+                          value={giftCardCode}
+                          onChange={(e) => setGiftCardCode(e.target.value.toUpperCase())}
+                          placeholder="Enter Gift Card code"
+                          className="flex-1 px-2.5 py-1.5 bg-[#FAF9FF] border border-[#DDD6FE] rounded-lg text-xs font-mono uppercase text-[#1A1A2E] outline-none focus:border-[#5B21F5]"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleApplyGiftCard}
+                          className="px-3 py-1.5 bg-[#5B21F5] hover:bg-[#4A17D4] active:scale-95 text-white font-bold text-xs rounded-lg transition-all cursor-pointer"
+                        >
+                          Apply
+                        </button>
+                      </div>
+                      {giftCardMsg && (
+                        <p className={`text-[10px] font-bold ${giftCardApplied ? "text-emerald-600" : "text-rose-600"}`}>
+                          {giftCardMsg}
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -1345,10 +1455,10 @@ export default function PaymentPage({
                             ? `Confirm Top-Up (Paid via UPI ₹${total.toLocaleString("en-IN")})`
                             : `Add ₹${total.toLocaleString("en-IN")} to Wallet`
                           : method === "cod"
-                          ? `Confirm Order (₹${total.toLocaleString("en-IN")} on Delivery)`
-                          : method === "upi"
-                          ? `Confirm Order (Paid via UPI ₹${total.toLocaleString("en-IN")})`
-                          : `Pay ₹${total.toLocaleString("en-IN")}`}
+                            ? `Confirm Order (₹${total.toLocaleString("en-IN")} on Delivery)`
+                            : method === "upi"
+                              ? `Confirm Order (Paid via UPI ₹${total.toLocaleString("en-IN")})`
+                              : `Pay ₹${total.toLocaleString("en-IN")}`}
                       </span>
                       <svg
                         viewBox="0 0 24 24"

@@ -2544,48 +2544,6 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [view]);
 
-  const [headerHeight, setHeaderHeight] = useState<number>(view === "home" ? 140 : 60);
-
-  useEffect(() => {
-    const updateHeaderHeight = () => {
-      const el = document.querySelector(".app-header");
-      if (el) {
-        const h = Math.round(el.getBoundingClientRect().height);
-        if (h > 0) {
-          setHeaderHeight((prev) => (Math.abs(prev - h) > 3 ? h : prev));
-          document.documentElement.style.setProperty("--app-header-height", `${h}px`);
-        }
-      } else {
-        setHeaderHeight(0);
-        document.documentElement.style.setProperty("--app-header-height", "0px");
-      }
-    };
-    updateHeaderHeight();
-    const timer = setTimeout(updateHeaderHeight, 60);
-    window.addEventListener("resize", updateHeaderHeight);
-
-    const el = document.querySelector(".app-header");
-    let observer: ResizeObserver | null = null;
-    if (el && typeof ResizeObserver !== "undefined") {
-      observer = new ResizeObserver(() => {
-        updateHeaderHeight();
-      });
-      observer.observe(el);
-    }
-
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener("resize", updateHeaderHeight);
-      if (observer) observer.disconnect();
-    };
-  }, [view]);
-  const [user, setUser] = useState<User | null>(
-    () => getInitialSupabaseUser(),
-  );
-  const [authInitializing, setAuthInitializing] = useState<boolean>(
-    () => hasPotentialAuthSession(),
-  );
-
   // Initial page load smooth skeleton state: Prevents blank white screen while assets/state initialize
   const [isInitialLoading, setIsInitialLoading] = useState<boolean>(() => {
     return typeof window !== "undefined" && (!window.location.pathname || window.location.pathname === "/" || window.location.pathname === "/home");
@@ -2598,6 +2556,61 @@ export default function App() {
     }, 280);
     return () => clearTimeout(timer);
   }, [isInitialLoading]);
+
+  const [headerHeight, setHeaderHeight] = useState<number>(view === "home" ? 140 : 60);
+
+  useEffect(() => {
+    const updateHeaderHeight = () => {
+      const el = document.querySelector(".app-header");
+      if (el) {
+        const h = Math.round(el.getBoundingClientRect().height);
+        if (h > 0) {
+          setHeaderHeight((prev) => (Math.abs(prev - h) > 2 ? h : prev));
+          document.documentElement.style.setProperty("--app-header-height", `${h}px`);
+          return;
+        }
+      }
+      // If header element is not yet found or track-order view
+      if ((view as string) === "track-order") {
+        setHeaderHeight(0);
+        document.documentElement.style.setProperty("--app-header-height", "0px");
+      } else {
+        const fallback = view === "home" ? 140 : 60;
+        setHeaderHeight((prev) => (prev > 0 ? prev : fallback));
+        document.documentElement.style.setProperty("--app-header-height", `${fallback}px`);
+      }
+    };
+
+    updateHeaderHeight();
+    const timer1 = setTimeout(updateHeaderHeight, 60);
+    const timer2 = setTimeout(updateHeaderHeight, 250);
+    const timer3 = setTimeout(updateHeaderHeight, 600);
+    window.addEventListener("resize", updateHeaderHeight);
+
+    const el = document.querySelector(".app-header");
+    let observer: ResizeObserver | null = null;
+    if (el && typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(() => {
+        updateHeaderHeight();
+      });
+      observer.observe(el);
+    }
+
+    return () => {
+      clearTimeout(timer1);
+      clearTimeout(timer2);
+      clearTimeout(timer3);
+      window.removeEventListener("resize", updateHeaderHeight);
+      if (observer) observer.disconnect();
+    };
+  }, [view, isInitialLoading]);
+
+  const [user, setUser] = useState<User | null>(
+    () => getInitialSupabaseUser(),
+  );
+  const [authInitializing, setAuthInitializing] = useState<boolean>(
+    () => hasPotentialAuthSession(),
+  );
 
   const currentUserIdRef = useRef<string | number | null>(user?.id || null);
 
@@ -2898,11 +2911,18 @@ export default function App() {
 
   const requestLocation = useCallback(
     (interactive = false) => {
-      // If running in background (non-interactive), respect user's manual address selection
+      // If running in background (non-interactive), respect user's manual address selection unless it's generic placeholder
       if (!interactive) {
         try {
           const isManual = localStorage.getItem("mohallamart.manual_location_set") === "true";
-          if (isManual) return;
+          const stored = localStorage.getItem("mohallamart.delivery_address") || "";
+          const isDefaultPlaceholder =
+            !stored ||
+            stored === "Select Location" ||
+            stored === "Morena, Madhya Pradesh" ||
+            stored === "Morena" ||
+            stored === DEFAULT_ENGLISH_ADDRESS;
+          if (isManual && !isDefaultPlaceholder) return;
         } catch { }
       }
 
@@ -3186,7 +3206,7 @@ export default function App() {
             path = "/payment";
             break;
           case "order-confirmation":
-            path = `/order-success/${options?.orderId || completedOrderId || ""}`;
+            path = `/track-order/${options?.orderId || completedOrderId || ""}`;
             break;
           case "track-order":
             path = `/track-order/${options?.orderId || trackingOrderId || ""}`;
@@ -3658,7 +3678,8 @@ export default function App() {
       } else if (path.startsWith("/order-success/")) {
         const id = window.location.pathname.replace(/^\/order-success\//i, "");
         setCompletedOrderId(id);
-        setView("order-confirmation");
+        setTrackingOrderId(id);
+        setView("track-order");
       } else if (path.startsWith("/track-order/")) {
         const id = window.location.pathname.replace(/^\/track-order\//i, "");
         setTrackingOrderId(id);
@@ -4380,7 +4401,6 @@ export default function App() {
   if (isInitialLoading && (view === "home" || !view)) {
     return (
       <div className="w-full min-h-screen bg-transparent flex flex-col flex-1">
-        <TopProgressBar />
         <FullPageSkeleton includeHeader={true} />
       </div>
     );
@@ -4388,9 +4408,6 @@ export default function App() {
 
   return (
     <div className="w-full min-h-screen bg-transparent flex flex-col flex-1">
-      {/* Chrome-Style Glowing Top Progress Bar */}
-      <TopProgressBar />
-
       <AppSidebar
         expanded={sidebarExpanded}
         onToggle={() => setSidebarExpanded((v) => !v)}
@@ -4416,7 +4433,11 @@ export default function App() {
           } else if (label === "Wallet") {
             goAccountPage("wallet");
           } else if (label === "Become a Seller") {
-            navigateTo("seller");
+            if (typeof window !== "undefined" && window.innerWidth >= 768) {
+              window.open("/seller", "_blank");
+            } else {
+              navigateTo("seller");
+            }
           } else if (label === "Support") {
             goAccountPage("help");
           } else {
@@ -4516,11 +4537,13 @@ export default function App() {
       >
         <div
           className={`w-full flex-1 ${
-            view === "cart" || view === "payment" || view === "track-order"
+            view === "cart" || view === "payment" || view === "track-order" || view === "all-shops"
               ? "px-0 pt-0 pb-0"
               : view === "shop"
                 ? "px-0 pt-0 pb-2"
-              : view === "search" || view === "all-shops"
+              : view === "account"
+                ? "px-1.5 sm:px-3 pt-1 sm:pt-2 space-y-2 sm:space-y-3 pb-2 sm:pb-3"
+              : view === "search"
                 ? "px-2.5 min-[380px]:px-3 sm:px-6 pt-1 sm:pt-2 space-y-2.5 sm:space-y-4 pb-2 sm:pb-3"
                 : view === "home" && selectedNavCategory !== "all"
                   ? "px-3 min-[380px]:px-3.5 sm:px-6 pt-3 min-[380px]:pt-3.5 sm:pt-4 space-y-3 sm:space-y-4 pb-3 sm:pb-4"
@@ -5049,16 +5072,17 @@ export default function App() {
                 />
               )}
 
-              {view === "order-confirmation" && completedOrderId && (
-                <OrderConfirmationPage
-                  orderId={completedOrderId}
-                  initialOrder={completedOrderRecord}
-                  onBackHome={() => navigateTo("home")}
-                  onViewOrders={() => navigateTo("account", { section: "orders" })}
-                  onTrackOrder={(id) => navigateTo("track-order", { orderId: id })}
+              {view === "order-confirmation" && (
+                <OrderTrackingPage
+                  orderId={trackingOrderId || completedOrderId || 1}
+                  onBack={() => goHome()}
                   onViewOrderDetails={(id) => {
-                    setOrderDetailSource("confirmation");
+                    setOrderDetailSource("tracking");
                     navigateTo("order-details", { orderId: id });
+                  }}
+                  onPayOnline={(orderInfo) => {
+                    setOnlinePayOrder(orderInfo);
+                    navigateTo("payment");
                   }}
                 />
               )}

@@ -92,7 +92,7 @@ export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavi
   });
 
   return (
-    <div className="space-y-5 max-w-3xl">
+    <div className="space-y-5 w-full max-w-[1560px]">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>

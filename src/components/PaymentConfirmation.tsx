@@ -92,29 +92,25 @@ export default function PaymentConfirmation({
   return (
     <div className="fixed inset-0 z-50 bg-[#FAF9FF]/95 backdrop-blur-md flex flex-col items-center justify-start overflow-y-auto px-3 py-5 sm:py-8 antialiased animate-fade-in select-none">
       {/* Top Bar with Status & Skip button */}
-      <div className="w-full max-w-[360px] flex items-center justify-between gap-2 mb-3 px-1">
-        <div
-          className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full border shadow-2xs shrink-0 ${
-            isPaid
-              ? "text-emerald-700 bg-emerald-50 border-emerald-200"
-              : "text-amber-800 bg-amber-50 border-amber-200"
-          }`}
-        >
+      <div className="w-full max-w-[380px] bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/90 rounded-2xl px-3 py-2 flex items-center justify-between gap-2 mb-3 shadow-xs">
+        <div className="flex items-center gap-1.5 min-w-0 flex-1">
           <span className={`w-2 h-2 rounded-full shrink-0 ${isPaid ? "bg-emerald-500 animate-pulse" : "bg-amber-500"}`} />
-          <span className="whitespace-nowrap">{isPaid ? "Payment Verified" : "Order Placed (COD)"}</span>
+          <span className="text-[11.5px] font-bold text-amber-950 truncate">
+            {isPaid ? "Payment Verified (Online)" : "Order Placed (Cash on Delivery)"}
+          </span>
         </div>
 
         {phase !== "completed" ? (
           <button
             type="button"
             onClick={handleSkip}
-            className="text-[11px] font-semibold text-[#5B21F5] hover:text-[#4A17D4] bg-white border border-[#E4E0F5] px-2.5 py-1 rounded-full shadow-2xs cursor-pointer transition-all active:scale-95 shrink-0"
+            className="text-[10.5px] font-bold text-[#5B21F5] hover:text-[#4A17D4] bg-white border border-[#E4E0F5] px-2.5 py-1 rounded-full shadow-2xs cursor-pointer transition-all active:scale-95 shrink-0"
           >
-            Skip Animation →
+            Skip →
           </button>
         ) : (
-          <span className="text-[10.5px] font-bold text-[#7C6FA0] tracking-wide uppercase shrink-0 bg-[#F3EEFF] border border-[#E9DFFF] px-2.5 py-0.5 rounded-full">
-            Receipt Ready ✓
+          <span className="text-[10px] font-black text-amber-900 tracking-wider uppercase shrink-0 bg-amber-200/70 border border-amber-300/80 px-2 py-0.5 rounded-md whitespace-nowrap">
+            RECEIPT READY ✓
           </span>
         )}
       </div>

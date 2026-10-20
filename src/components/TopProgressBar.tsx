@@ -151,19 +151,19 @@ export default function TopProgressBar({
       aria-hidden="true"
     >
       {/* Background track (transparent) */}
-      <div className="w-full h-[3.5px] bg-transparent overflow-hidden">
-        {/* Animated glowing progress line matching cart button theme */}
+      <div className="w-full h-[3px] bg-transparent overflow-hidden">
+        {/* Animated glowing progress line matching Chrome Blue */}
         <div
-          className="h-full bg-gradient-to-r from-[#5B21F5] via-[#4338CA] via-[#3B82F6] to-[#2563EB] transition-all duration-200 ease-out relative"
+          className="h-full bg-[#1a73e8] transition-all duration-150 ease-out relative"
           style={{
             width: `${Math.min(100, Math.max(0, activeProgress))}%`,
             boxShadow:
-              "0 0 12px rgba(91, 33, 245, 0.9), 0 0 6px rgba(59, 130, 246, 0.85), 0 0 3px rgba(37, 99, 235, 0.9)",
+              "0 0 10px rgba(26, 115, 232, 0.85), 0 0 5px rgba(66, 133, 244, 0.9)",
           }}
         >
           {/* Leading edge bright glowing head */}
           <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-r from-transparent to-white/95 blur-[0.5px]" />
-          <div className="absolute -right-1 -top-0.5 -bottom-0.5 w-3 rounded-full bg-white shadow-[0_0_8px_#ffffff]" />
+          <div className="absolute -right-1 -top-0.5 -bottom-0.5 w-2.5 rounded-full bg-white shadow-[0_0_8px_#ffffff]" />
         </div>
       </div>
     </div>

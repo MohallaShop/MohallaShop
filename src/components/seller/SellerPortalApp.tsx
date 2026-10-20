@@ -6,6 +6,7 @@ import {
   fetchSellerDashboard,
   fetchSellerProducts,
   fetchSellerOrders,
+  updateSellerStore,
 } from "@/lib/sellerApi";
 import { applySEO, SELLER_BASE_URL } from "@/lib/seo";
 import { SellerIntroPage } from "./SellerIntroPage";
@@ -26,6 +27,8 @@ import { SellerDocuments } from "./SellerDocuments";
 import { SellerNotifications } from "./SellerNotifications";
 import { SellerSettings } from "./SellerSettings";
 import { SellerHelp } from "./SellerHelp";
+import { OrderAlertManager } from "./OrderAlertManager";
+import { SellerPortalSkeleton } from "../PageSkeletons";
 import {
   IconDashboard,
   IconPackage,
@@ -45,6 +48,7 @@ import {
   IconArrowLeft,
   IconClose,
   IconMenu,
+  IconSearch,
 } from "./SellerIcons";
 
 export type SellerTab =
@@ -157,6 +161,39 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
     initialMode === "login" || (initialMode === "dashboard" && (!getStoredSeller() || getStoredSeller()?.status !== "approved"))
   );
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const [isStoreOnline, setIsStoreOnline] = useState<boolean>(() => {
+    const s = getStoredSeller();
+    return s?.is_open !== 0;
+  });
+
+  useEffect(() => {
+    if (currentSeller) {
+      setIsStoreOnline(currentSeller.is_open !== 0);
+    }
+  }, [currentSeller?.is_open]);
+
+  // Scroll to top whenever any option or screen is clicked
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      document.documentElement.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      document.body.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }
+  }, [activeTab, activeScreen]);
+
+  const handleToggleStoreStatus = async () => {
+    if (!currentSeller) return;
+    const nextStatus = isStoreOnline ? 0 : 1;
+    setIsStoreOnline(nextStatus === 1);
+    try {
+      const updated = await updateSellerStore(currentSeller.id, { is_open: nextStatus });
+      if (updated) {
+        setCurrentSeller(updated);
+      }
+    } catch (err) {
+      console.warn("Failed to toggle store online status:", err);
+    }
+  };
 
   const isDedicatedHost =
     typeof window !== "undefined" &&
@@ -342,12 +379,17 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
     setOrders([]);
   };
 
+  const [regPrefillIdentifier, setRegPrefillIdentifier] = useState("");
+
   // 1. INTRO / WELCOME PAGE (Canonical /seller)
   if (activeScreen === "intro" || (!currentSeller && activeScreen !== "registration" && activeScreen !== "status")) {
     return (
       <>
         <SellerIntroPage
-          onStartRegistration={() => navigateToScreen("registration")}
+          onStartRegistration={(ident) => {
+            if (ident) setRegPrefillIdentifier(ident);
+            navigateToScreen("registration");
+          }}
           onLogin={() => setIsAuthModalOpen(true)}
           onCheckStatus={() => {
             if (currentSeller) {
@@ -370,11 +412,12 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
     );
   }
 
-  // 2. REGISTRATION WIZARD (9 STEPS)
+  // 2. REGISTRATION WIZARD (4 STEPS)
   if (activeScreen === "registration") {
     return (
       <SellerRegistration
         initialSeller={currentSeller}
+        initialIdentifier={regPrefillIdentifier}
         onSuccess={(seller) => {
           setCurrentSeller(seller);
           if (seller.status === "approved") {
@@ -433,61 +476,21 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
   const lowStockCount = products.filter((p) => p.stock <= (p.low_stock_threshold || 5)).length;
   const unreadNotifCount = 2;
 
-  // Structured Sidebar Sections with SVG Icons
-  const SIDEBAR_SECTIONS = [
-    {
-      title: "MAIN",
-      items: [
-        { id: "dashboard", label: "Dashboard", Icon: IconDashboard },
-      ],
-    },
-    {
-      title: "CATALOG",
-      items: [
-        { id: "products", label: "Products Catalog", Icon: IconPackage },
-        { id: "categories", label: "Categories", Icon: IconCategories },
-        { id: "inventory", label: "Inventory", Icon: IconInventory, badge: lowStockCount > 0 ? lowStockCount : undefined },
-      ],
-    },
-    {
-      title: "ORDERS",
-      items: [
-        { id: "orders", label: "Orders", Icon: IconOrders, badge: pendingOrdersCount > 0 ? pendingOrdersCount : undefined },
-      ],
-    },
-    {
-      title: "CUSTOMER & GROWTH",
-      items: [
-        { id: "customers", label: "Customers", Icon: IconUsers },
-        { id: "offers", label: "Offers", Icon: IconOffers },
-      ],
-    },
-    {
-      title: "FINANCE",
-      items: [
-        { id: "earnings", label: "Earnings", Icon: IconEarnings },
-      ],
-    },
-    {
-      title: "BUSINESS",
-      items: [
-        { id: "store", label: "My Store", Icon: IconStore },
-        { id: "analytics", label: "Analytics", Icon: IconAnalytics },
-      ],
-    },
-    {
-      title: "ACCOUNT",
-      items: [
-        { id: "documents", label: "Documents", Icon: IconDocuments },
-        { id: "notifications", label: "Notifications", Icon: IconBell, badge: unreadNotifCount > 0 ? unreadNotifCount : undefined },
-        { id: "settings", label: "Settings", Icon: IconSettings },
-        { id: "help", label: "Help & Support", Icon: IconHelp },
-      ],
-    },
+  // Clean continuous navigation items (My Store moved to Settings, Notifications in top bell)
+  const SIDEBAR_ITEMS: Array<{ id: SellerTab; label: string; Icon: React.FC<any>; badge?: number }> = [
+    { id: "dashboard", label: "Dashboard", Icon: IconDashboard },
+    { id: "orders", label: "Orders", Icon: IconOrders, badge: pendingOrdersCount > 0 ? pendingOrdersCount : undefined },
+    { id: "products", label: "Products", Icon: IconPackage },
+    { id: "inventory", label: "Inventory", Icon: IconInventory, badge: lowStockCount > 0 ? lowStockCount : undefined },
+    { id: "customers", label: "Customers", Icon: IconUsers },
+    { id: "offers", label: "Offers & Coupons", Icon: IconOffers },
+    { id: "earnings", label: "Earnings & Payouts", Icon: IconEarnings },
+    { id: "analytics", label: "Analytics", Icon: IconAnalytics },
+    { id: "settings", label: "Settings", Icon: IconSettings },
   ];
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] font-sans flex flex-col lg:flex-row antialiased">
+    <div className="min-h-screen bg-[#F1F5F9] text-[#0F172A] font-sans flex flex-col lg:flex-row antialiased">
       {/* Mobile Top Navigation Bar */}
       <div className="lg:hidden sticky top-0 z-40 bg-[#0B0F19] text-white border-b border-white/10 px-3 sm:px-4 h-14 flex items-center justify-between">
         <div className="flex items-center gap-2 min-w-0">
@@ -499,24 +502,43 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
           >
             <IconMenu className="w-5 h-5 text-white" size={20} />
           </button>
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-7 h-7 rounded-lg bg-white text-[#4A148C] flex items-center justify-center font-black text-xs shrink-0 shadow-xs">
-              M
+
+          {/* Mobile Top Left: Shop Name, DP & Shop ID in Compact Rounded Radius Box */}
+          <div className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-white/10 border border-white/15 backdrop-blur-xs min-w-0">
+            <div className="w-6 h-6 rounded-lg bg-white text-[#4A148C] flex items-center justify-center font-black text-[11px] shrink-0 shadow-xs overflow-hidden">
+              {seller.logo_url ? (
+                <img src={seller.logo_url} alt="" className="w-full h-full object-cover" />
+              ) : (
+                (seller.store_name?.[0]?.toUpperCase() || "B")
+              )}
             </div>
-            <span className="font-bold text-xs sm:text-sm text-white truncate max-w-[140px] sm:max-w-[200px]">
-              {seller.display_name || seller.store_name || "Seller Hub"}
-            </span>
+            <div className="truncate">
+              <div className="font-extrabold text-[11px] sm:text-xs text-white truncate max-w-[110px] sm:max-w-[150px] leading-tight">
+                {seller.display_name || seller.store_name || "Seller Hub"}
+              </div>
+              <div className="text-[9px] font-semibold text-purple-200 leading-none mt-0.5">
+                MS00{seller.shop_id || seller.id || "124"}
+              </div>
+            </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
+          {/* Mobile Online / Offline Toggle Button */}
           <button
             type="button"
-            onClick={onBackToStore}
-            className="text-xs font-semibold text-white bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+            onClick={handleToggleStoreStatus}
+            className={`px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer ${
+              isStoreOnline
+                ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                : "bg-rose-500/20 text-rose-300 border border-rose-500/40"
+            }`}
+            title="Toggle Shop Online / Offline"
           >
-            Store →
+            <span className={`w-2 h-2 rounded-full ${isStoreOnline ? "bg-emerald-400 animate-pulse" : "bg-rose-400"}`} />
+            <span>{isStoreOnline ? "Online" : "Offline"}</span>
           </button>
+
           <button
             type="button"
             onClick={handleLogout}
@@ -536,9 +558,9 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
         />
       )}
 
-      {/* DESKTOP & MOBILE SIDEBAR (ADMIN PURPLE THEME) */}
+      {/* DESKTOP & MOBILE SIDEBAR (FIXED ON DESKTOP, NEVER SCROLLS OUT OF VIEW) */}
       <aside
-        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-[275px] bg-gradient-to-b from-[#4A148C] via-[#351070] to-[#240A50] text-white border-r border-purple-900/40 shadow-2xl p-4 flex flex-col justify-between transition-transform duration-200 overflow-y-auto select-none ${
+        className={`fixed top-0 left-0 z-40 h-screen w-[275px] bg-gradient-to-b from-[#4A148C] via-[#351070] to-[#240A50] text-white border-r border-purple-900/40 shadow-2xl p-4 flex flex-col justify-between transition-transform duration-200 overflow-y-auto select-none ${
           isMobileSidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
@@ -568,69 +590,80 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
             </button>
           </div>
 
-          {/* Store Info & Live Status Bar (Below Merchant Portal & Above Dashboard) */}
+          {/* Store Info & Live Status Bar with Online/Offline Toggle */}
           <div className="mb-3 p-3 rounded-2xl bg-white/10 border border-white/10 text-white backdrop-blur-xs shadow-xs">
-            <div className="text-xs font-extrabold text-white truncate tracking-tight">
-              {seller.display_name || seller.store_name || "My Store"}
-            </div>
-            <div className="text-[10px] text-emerald-300 font-semibold mt-1 flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-              <span>Store Active & Online</span>
+            <div className="flex items-center justify-between gap-2">
+              <div className="truncate">
+                <div className="text-xs font-extrabold text-white truncate tracking-tight">
+                  {seller.display_name || seller.store_name || "My Store"}
+                </div>
+                <div className={`text-[10px] font-semibold mt-0.5 flex items-center gap-1.5 ${isStoreOnline ? "text-emerald-300" : "text-rose-300"}`}>
+                  <span className={`w-2 h-2 rounded-full shrink-0 ${isStoreOnline ? "bg-emerald-400 animate-pulse" : "bg-rose-400"}`} />
+                  <span>{isStoreOnline ? "Online & Open" : "Offline / Closed"}</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleToggleStoreStatus}
+                title={isStoreOnline ? "Switch Store to Offline" : "Switch Store to Online"}
+                aria-label="Toggle store online status"
+                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ${
+                  isStoreOnline ? "bg-emerald-500" : "bg-white/20"
+                }`}
+              >
+                <span
+                  className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-md transform ring-0 transition duration-200 ease-in-out ${
+                    isStoreOnline ? "translate-x-5" : "translate-x-0"
+                  }`}
+                />
+              </button>
             </div>
           </div>
 
-          {/* Structured Navigation Groups */}
-          <nav className="space-y-3 pt-1">
-            {SIDEBAR_SECTIONS.map((section) => (
-              <div key={section.title} className="space-y-0.5">
-                <div className="text-[11px] font-extrabold text-purple-200/80 tracking-wider uppercase px-2.5 pt-2 pb-0.5">
-                  {section.title}
-                </div>
+          {/* Continuous Navigation List (Without Category Headings) */}
+          <nav className="space-y-1 pt-1">
+            {SIDEBAR_ITEMS.map((item) => {
+              const isActive = activeTab === item.id;
+              const ItemIcon = item.Icon;
 
-                {section.items.map((item) => {
-                  const isActive = activeTab === item.id;
-                  const ItemIcon = item.Icon;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveTab(item.id as SellerTab);
+                    setIsMobileSidebarOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13.5px] font-semibold transition-all duration-150 cursor-pointer group ${
+                    isActive
+                      ? "bg-white text-[#4A148C] font-extrabold shadow-md shadow-purple-950/20"
+                      : "text-purple-100/90 hover:text-white hover:bg-white/10"
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <ItemIcon
+                      className={`w-[18px] h-[18px] shrink-0 transition-transform group-hover:scale-110 ${
+                        isActive ? "text-[#4A148C]" : "text-purple-200 group-hover:text-white"
+                      }`}
+                      size={18}
+                    />
+                    <span className="truncate leading-snug">{item.label}</span>
+                  </div>
 
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        setActiveTab(item.id as SellerTab);
-                        setIsMobileSidebarOpen(false);
-                      }}
-                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer group ${
+                  {item.badge !== undefined && item.badge > 0 && (
+                    <span
+                      className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
                         isActive
-                          ? "bg-white text-[#4A148C] font-extrabold shadow-md shadow-purple-950/20"
-                          : "text-purple-100/90 hover:text-white hover:bg-white/10"
+                          ? "bg-[#5B21F5] text-white"
+                          : "bg-white/20 text-white"
                       }`}
                     >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <ItemIcon
-                          className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-110 ${
-                            isActive ? "text-[#4A148C]" : "text-purple-200 group-hover:text-white"
-                          }`}
-                          size={16}
-                        />
-                        <span className="truncate leading-snug">{item.label}</span>
-                      </div>
-
-                      {item.badge !== undefined && item.badge > 0 && (
-                        <span
-                          className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
-                            isActive
-                              ? "bg-[#5B21F5] text-white"
-                              : "bg-white/20 text-white"
-                          }`}
-                        >
-                          {item.badge}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            ))}
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </nav>
         </div>
 
@@ -666,15 +699,6 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
 
           <button
             type="button"
-            onClick={onBackToStore}
-            className="w-full py-2.5 px-3 rounded-xl border border-white/20 hover:bg-white/10 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <IconArrowLeft className="w-3.5 h-3.5" size={14} />
-            <span>Back to MohallaShop</span>
-          </button>
-
-          <button
-            type="button"
             onClick={handleLogout}
             className="w-full py-2.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/30 text-rose-200 hover:text-white text-xs font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer"
           >
@@ -685,105 +709,169 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
       </aside>
 
       {/* MAIN CONTENT AREA */}
-      <main className="flex-1 min-w-0 p-3 sm:p-6 lg:p-8">
-        <ModuleErrorBoundary moduleName={activeTab} onRetry={() => loadData()}>
-          {/* Dynamic Screen/Tab Routing */}
-          {activeTab === "dashboard" && (
-            <SellerDashboard
-              data={dashboardData}
-              seller={seller}
-              onNavigate={(tab) => setActiveTab(tab as SellerTab)}
-              onNavigateTab={(tab) => setActiveTab(tab as SellerTab)}
-              isLoading={isLoading}
-              onRefresh={() => loadData()}
+      <main className="flex-1 min-w-0 lg:ml-[275px] p-3 sm:p-4 lg:p-5 lg:pt-3.5 lg:pl-4">
+        {/* Desktop Top Header Bar (Matching Image 3: Standalone Search, Standalone Bell, Standalone Shop Profile — No enclosing white container behind them) */}
+        <header className="hidden lg:flex items-center justify-between gap-4 mb-4 select-none">
+          {/* 1. Standalone Search Bar */}
+          <div className="relative flex items-center w-80 xl:w-96 bg-white rounded-xl border border-slate-200/90 shadow-2xs px-3.5 py-2 text-slate-700 focus-within:border-[#5B21F5] focus-within:ring-2 focus-within:ring-[#5B21F5]/10 transition-all">
+            <IconSearch className="w-4 h-4 text-slate-400 shrink-0 mr-2.5" size={16} />
+            <input
+              type="text"
+              placeholder="Search orders, products, customers..."
+              className="w-full bg-transparent text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-hidden"
             />
-          )}
+          </div>
 
-          {activeTab === "products" && (
-            <SellerProducts
-              shopId={seller.shop_id || seller.id || 1}
-              products={products}
-              onRefresh={() => loadData()}
-            />
-          )}
+          {/* Right Group: Standalone Notification Bell & Standalone Shop Profile */}
+          <div className="flex items-center gap-3">
+            {/* 2. Standalone Notification Bell */}
+            <button
+              type="button"
+              onClick={() => setActiveTab("notifications")}
+              className="relative p-2.5 rounded-xl bg-white border border-slate-200/90 shadow-2xs text-slate-600 hover:text-[#5B21F5] hover:border-purple-200 hover:shadow-xs transition-all cursor-pointer"
+              title="Notifications"
+            >
+              <IconBell className="w-4 h-4" size={16} />
+              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center shadow-xs">
+                4
+              </span>
+            </button>
 
-          {activeTab === "categories" && (
-            <SellerCategories
-              products={products}
-              onNavigateTab={(tab) => setActiveTab(tab as SellerTab)}
-            />
-          )}
+            {/* 3. Standalone Shop Profile Card */}
+            <div
+              onClick={() => setActiveTab("settings")}
+              className="bg-white rounded-xl border border-slate-200/90 shadow-2xs px-3 py-1.5 flex items-center gap-2.5 cursor-pointer hover:border-purple-200 hover:shadow-xs transition-all"
+              title="Shop Settings"
+            >
+              <div className="w-8 h-8 rounded-full bg-[#5B21F5]/10 text-[#5B21F5] flex items-center justify-center font-black text-xs shrink-0 overflow-hidden border border-purple-200">
+                {seller.logo_url ? (
+                  <img src={seller.logo_url} alt="" className="w-full h-full object-cover" />
+                ) : (
+                  (seller.store_name?.[0]?.toUpperCase() || "B")
+                )}
+              </div>
+              <div className="text-left">
+                <div className="text-xs font-bold text-slate-900 leading-tight truncate max-w-[150px]">
+                  {seller.display_name || seller.store_name || "Bhanu Kirana & Daily Needs"}
+                </div>
+                <div className="text-[10px] font-semibold text-slate-400">
+                  Store ID: MS00{seller.shop_id || seller.id || "124"}
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
 
-          {activeTab === "inventory" && (
-            <SellerInventory
-              products={products}
-              onRefresh={() => loadData()}
-            />
-          )}
+        {isLoading && !dashboardData && products.length === 0 ? (
+          <SellerPortalSkeleton />
+        ) : (
+          <ModuleErrorBoundary moduleName={activeTab} onRetry={() => loadData()}>
+            {/* Dynamic Screen/Tab Routing */}
+            {activeTab === "dashboard" && (
+              <SellerDashboard
+                data={dashboardData}
+                seller={seller}
+                onNavigate={(tab) => setActiveTab(tab as SellerTab)}
+                onNavigateTab={(tab) => setActiveTab(tab as SellerTab)}
+                isLoading={isLoading}
+                onRefresh={() => loadData()}
+              />
+            )}
 
-          {activeTab === "orders" && (
-            <SellerOrders
-              orders={orders}
-              onRefresh={() => loadData()}
-            />
-          )}
+            {activeTab === "products" && (
+              <SellerProducts
+                shopId={seller.shop_id || seller.id || 1}
+                products={products}
+                onRefresh={() => loadData()}
+              />
+            )}
 
-          {activeTab === "customers" && (
-            <SellerCustomers
-              orders={orders}
-            />
-          )}
+            {activeTab === "categories" && (
+              <SellerCategories
+                products={products}
+                onNavigateTab={(tab) => setActiveTab(tab as SellerTab)}
+              />
+            )}
 
-          {activeTab === "offers" && (
-            <SellerOffers />
-          )}
+            {activeTab === "inventory" && (
+              <SellerInventory
+                products={products}
+                onRefresh={() => loadData()}
+              />
+            )}
 
-          {activeTab === "earnings" && (
-            <SellerEarnings
-              orders={orders}
-            />
-          )}
+            {activeTab === "orders" && (
+              <SellerOrders
+                orders={orders}
+                seller={seller}
+                onRefresh={() => loadData()}
+                onNavigateTab={(tab) => setActiveTab(tab as SellerTab)}
+              />
+            )}
 
-          {activeTab === "store" && (
-            <SellerStoreSettings
-              seller={seller}
-              onRefresh={() => loadData()}
-            />
-          )}
+            {activeTab === "customers" && (
+              <SellerCustomers
+                orders={orders}
+              />
+            )}
 
-          {activeTab === "analytics" && (
-            <SellerAnalytics
-              orders={orders}
-              products={products}
-            />
-          )}
+            {activeTab === "offers" && (
+              <SellerOffers />
+            )}
 
-          {activeTab === "documents" && (
-            <SellerDocuments
-              sellerId={seller.id || seller.shop_id || 1}
-            />
-          )}
+            {activeTab === "earnings" && (
+              <SellerEarnings
+                orders={orders}
+                seller={seller}
+                shopId={seller.shop_id || seller.id || 1}
+                onNavigateTab={(tab) => setActiveTab(tab as SellerTab)}
+              />
+            )}
 
-          {activeTab === "notifications" && (
-            <SellerNotifications
-              onNavigateTab={(tab) => setActiveTab(tab as SellerTab)}
-            />
-          )}
+            {(activeTab === "store" || activeTab === "settings") && (
+              <SellerSettings
+                seller={seller}
+                initialSubTab="store"
+                onRefresh={() => loadData()}
+                onLogout={handleLogout}
+                onNavigateTab={(tab) => setActiveTab(tab as SellerTab)}
+                onUpdated={(updated) => setCurrentSeller(updated)}
+              />
+            )}
 
-          {activeTab === "settings" && (
-            <SellerSettings
-              seller={seller}
-              onRefresh={() => loadData()}
-              onLogout={handleLogout}
-              onNavigateTab={(tab) => setActiveTab(tab as SellerTab)}
-            />
-          )}
+            {activeTab === "analytics" && (
+              <SellerAnalytics
+                orders={orders}
+                products={products}
+              />
+            )}
 
-          {activeTab === "help" && (
-            <SellerHelp />
-          )}
-        </ModuleErrorBoundary>
+            {activeTab === "documents" && (
+              <SellerDocuments
+                sellerId={seller.id || seller.shop_id || 1}
+              />
+            )}
+
+            {activeTab === "notifications" && (
+              <SellerNotifications
+                onNavigateTab={(tab) => setActiveTab(tab as SellerTab)}
+              />
+            )}
+
+            {activeTab === "help" && (
+              <SellerHelp />
+            )}
+          </ModuleErrorBoundary>
+        )}
       </main>
+
+      {/* Realtime Order Alerts: Screen 13 (Bottom Sheet) & Screen 14 (Incoming Ring) */}
+      <OrderAlertManager
+        orders={orders}
+        onViewOrder={() => setActiveTab("orders")}
+        shopName={seller.display_name || seller.store_name}
+        shopLogo={seller.logo_url}
+      />
     </div>
   );
 };

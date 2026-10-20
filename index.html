@@ -3,6 +3,7 @@
 
 <head>
   <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>MohallaShop - Apne Mohalle Ki Dukan</title>
   <meta name="description"
@@ -174,8 +175,8 @@
 
 <body>
   <!-- Chrome-Style Glowing Top Loading Line (Immediate on HTML Load) -->
-  <div id="initial-page-loader" style="position: fixed; top: 0; left: 0; right: 0; height: 3.5px; z-index: 99999; pointer-events: none;">
-    <div id="initial-page-bar" style="height: 100%; width: 0%; background: linear-gradient(90deg, #6C2BD9 0%, #8B5CF6 45%, #EC4899 80%, #06B6D4 100%); box-shadow: 0 0 12px rgba(108, 43, 217, 0.85), 0 0 6px rgba(236, 72, 153, 0.8); transition: width 0.2s cubic-bezier(0.1, 0.05, 0.25, 1); position: relative;">
+  <div id="initial-page-loader" style="position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 99999; pointer-events: none;">
+    <div id="initial-page-bar" style="height: 100%; width: 0%; background: #1a73e8; box-shadow: 0 0 10px rgba(26, 115, 232, 0.85), 0 0 5px rgba(66, 133, 244, 0.9); transition: width 0.18s cubic-bezier(0.1, 0.05, 0.25, 1); position: relative;">
       <div style="position: absolute; right: 0; top: 0; bottom: 0; width: 32px; background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.9)); filter: blur(0.5px);"></div>
       <div style="position: absolute; right: -2px; top: -1px; bottom: -1px; width: 6px; border-radius: 9999px; background: #ffffff; box-shadow: 0 0 8px #ffffff;"></div>
     </div>
@@ -184,29 +185,35 @@
     (function() {
       var bar = document.getElementById('initial-page-bar');
       if (!bar) return;
-      var p = 22;
+      var p = 25;
       bar.style.width = p + '%';
       var timer = setInterval(function() {
-        if (p < 88) {
-          p += Math.floor(Math.random() * 8) + 4;
-          if (p > 88) p = 88;
+        if (p < 90) {
+          p += Math.floor(Math.random() * 8) + 5;
+          if (p > 90) p = 90;
           bar.style.width = p + '%';
         }
-      }, 120);
+      }, 100);
       window.__finishInitialPageLoader = function() {
+        if (!bar) return;
         clearInterval(timer);
         bar.style.width = '100%';
         setTimeout(function() {
           var el = document.getElementById('initial-page-loader');
           if (el) {
-            el.style.transition = 'opacity 0.25s ease-out';
+            el.style.transition = 'opacity 0.22s ease-out';
             el.style.opacity = '0';
             setTimeout(function() {
               if (el && el.parentNode) el.parentNode.removeChild(el);
-            }, 300);
+            }, 250);
           }
-        }, 150);
+        }, 160);
       };
+      window.addEventListener('load', function() {
+        setTimeout(function() {
+          if (window.__finishInitialPageLoader) window.__finishInitialPageLoader();
+        }, 80);
+      });
     })();
   </script>
 

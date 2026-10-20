@@ -92,12 +92,12 @@ function SidebarComponent({
         />
       )}
 
-      {/* Main Sidebar Rail / Drawer - Starts cleanly below the top navbar theme */}
+      {/* Main Sidebar Rail / Drawer - Positioned directly underneath header / categories */}
       <aside
         style={{
           width: expanded ? (isMobile ? 260 : SIDEBAR_EXPANDED) : isMobile ? 0 : SIDEBAR_COLLAPSED,
-          top: `var(--app-header-height, ${topOffset}px)`,
-          height: `calc(100vh - var(--app-header-height, ${topOffset}px))`,
+          top: isMobile ? 0 : `var(--app-header-height, ${topOffset || 140}px)`,
+          height: isMobile ? "100vh" : `calc(100vh - var(--app-header-height, ${topOffset || 140}px))`,
           transform: isMobile
             ? expanded
               ? "translate3d(0, 0, 0)"
@@ -111,46 +111,31 @@ function SidebarComponent({
           isMobile ? "z-50 shadow-2xl" : "z-35 shadow-xs"
         } overflow-hidden bg-gradient-to-b from-[#EDE5FF] via-[#F4EEFF] to-[#FAF8FF] border-r border-[#E2D8F9] select-none`}
       >
-        {/* Navigation Items (3-Lines Button in place of Home button as top item) */}
+        {/* Navigation Items (3-Line Menu at top, followed by Home and other features) */}
         <nav className="flex-1 pt-2 pb-1.5 overflow-y-auto overflow-x-hidden flex flex-col gap-1 px-1.5">
-          {/* Top 3-Lines Hamburger Menu Button */}
+          {/* Top 3-line Hamburger Menu Button (replaces position of Home button, sliding Home and other features downwards) */}
           <button
             type="button"
             onClick={onToggle}
-            title={!expanded ? "Menu" : "Collapse"}
-            aria-label={!expanded ? "Menu" : "Collapse"}
-            className={`w-full flex items-center transition-all duration-150 relative group cursor-pointer text-left ${
-              !expanded ? "justify-center py-0.5" : "px-1 py-0.5"
-            }`}
+            className={`w-full flex items-center ${
+              expanded ? "justify-start px-3 py-2.5" : "justify-center p-2"
+            } mb-1 rounded-xl text-[#5A4B81] hover:text-[#6C2BD9] hover:bg-white/80 transition-colors cursor-pointer shrink-0`}
+            title={expanded ? "Collapse menu" : "Menu"}
+            aria-label="Toggle navigation menu"
           >
-            {!expanded ? (
-              <div className="w-9 h-9 rounded-lg flex items-center justify-center text-[#5A4B81] hover:text-[#6C2BD9] hover:bg-white/90 hover:shadow-2xs group-hover:scale-105 transition-all">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className="w-5 h-5">
-                  <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
-                </svg>
-              </div>
-            ) : (
-              <div className="w-full px-2 py-1.5 rounded-lg flex items-center justify-between text-[#483B6F] hover:text-[#6C2BD9] hover:bg-white/80 transition-colors">
-                <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-md flex items-center justify-center text-[#6C2BD9] bg-white/80 border border-[#E2D8F9]/80 group-hover:bg-white">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className="w-4 h-4">
-                      <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
-                    </svg>
-                  </div>
-                  <span className="font-display font-bold text-[13px] text-[#2D2252] group-hover:text-[#6C2BD9] tracking-tight whitespace-nowrap">
-                    Menu
-                  </span>
-                </div>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className="w-4 h-4 text-[#7C6FA0] group-hover:text-[#6C2BD9]">
-                  <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className="w-5 h-5 shrink-0">
+              <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
+            </svg>
+            {expanded && (
+              <span className="ml-3 font-bold text-xs text-[#2D2252] tracking-tight truncate">
+                Menu
+              </span>
             )}
           </button>
 
-          {/* Rest of Navigation Items */}
+          {/* Navigation Items (Search, Shops, Categories, Orders, etc.) */}
           {NAV_ITEMS.map((item) => {
-            const isActive = activeItem ? item.label === activeItem : item.label === "Home";
+            const isActive = activeItem ? item.label === activeItem : false;
             return (
               <button
                 key={item.label}

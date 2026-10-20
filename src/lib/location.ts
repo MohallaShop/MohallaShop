@@ -739,18 +739,18 @@ export async function getDetailedLocationFromCoords(
   const cityPart = locality || postalTown || district || "";
 
   let title = "";
-  if (areaPart && cityPart) {
-    title = cleanDuplicateAddressText(`${areaPart}, ${cityPart}`);
+  if (primary && areaPart) {
+    title = cleanDuplicateAddressText(`${primary}, ${areaPart}`);
   } else if (primary && cityPart) {
     title = cleanDuplicateAddressText(`${primary}, ${cityPart}`);
-  } else if (primary && areaPart) {
-    title = cleanDuplicateAddressText(`${primary}, ${areaPart}`);
+  } else if (areaPart && cityPart) {
+    title = cleanDuplicateAddressText(`${areaPart}, ${cityPart}`);
+  } else if (primary) {
+    title = cleanDuplicateAddressText(primary);
   } else if (areaPart) {
     title = cleanDuplicateAddressText(areaPart);
   } else if (cityPart) {
     title = state ? `${cityPart}, ${state}` : cityPart;
-  } else if (primary) {
-    title = cleanDuplicateAddressText(primary);
   } else {
     title = "Select Location";
   }

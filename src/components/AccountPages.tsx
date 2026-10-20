@@ -202,6 +202,10 @@ export default function AccountPages({
       return;
     }
     if (sec === "seller") {
+      if (typeof window !== "undefined" && window.innerWidth >= 768) {
+        window.open("/seller", "_blank");
+        return;
+      }
       if (onNavigateToSeller) {
         onNavigateToSeller();
         return;
@@ -851,12 +855,12 @@ export default function AccountPages({
   ];
 
   return (
-    <div className="w-full max-w-[1100px] mx-auto pb-2 sm:pb-3 animate-in fade-in duration-200">
+    <div className="w-full max-w-[1560px] mx-auto px-1 sm:px-2.5 pb-2 sm:pb-3 animate-in fade-in duration-200">
       {/* ============================================================ */}
       {/* 1. ROOT PROFILE VIEW: SHOWS CUSTOMER CARD + SETTINGS LIST   */}
       {/* ============================================================ */}
       {activeSection === "menu" ? (
-        <div className="space-y-3.5 sm:space-y-4 max-w-[1100px] mx-auto pb-4 sm:pb-6">
+        <div className="space-y-3.5 sm:space-y-4 max-w-[1560px] mx-auto pb-4 sm:pb-6">
           {/* 1. PROFILE & QUICK STATS CARD */}
           {user ? (
             <div className="bg-white rounded-2xl border border-[#ECE8F8] p-3.5 sm:p-5 shadow-2xs">
@@ -1436,7 +1440,7 @@ export default function AccountPages({
         /* ============================================================ */
         /* COMPACT MOHALLAMART WALLET VIEW (1:1 Reference Match)        */
         /* ============================================================ */
-        <div className="w-full max-w-[440px] mx-auto space-y-2.5 pb-6">
+        <div className="w-full max-w-4xl mx-auto space-y-3 pb-6">
           {!user ? (
             <div className="bg-white rounded-2xl border border-[#ECE8F8] p-6 text-center shadow-xs my-6">
               <div className="w-12 h-12 rounded-xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center text-2xl mx-auto mb-3">
@@ -1745,13 +1749,12 @@ export default function AccountPages({
         /* ============================================================ */
         /* 2. DEDICATED SEPARATE FEATURE PAGE WITH BACK BUTTON          */
         /* ============================================================ */
-        <div className="space-y-4 w-full max-w-7xl mx-auto px-2 sm:px-4 lg:px-6">
+        <div className="space-y-4 w-full max-w-[1560px] mx-auto px-0 sm:px-1">
           {/* Clean Modern Feature Page Header (No Clunky Outer Box-in-Box) */}
           <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#ECE8F8]">
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="text-lg sm:text-xl">{info.icon}</span>
                   <h1 className="font-display font-black text-base sm:text-xl text-[#0F172A] tracking-tight leading-tight">
                     {info.title}
                   </h1>
@@ -1798,7 +1801,6 @@ export default function AccountPages({
                       }}
                       className="flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-xl bg-white hover:bg-[#FAF9FF] text-[#5B21F5] font-bold text-xs sm:text-sm border border-[#DDD6FE] shadow-2xs hover:shadow-xs transition-all cursor-pointer"
                     >
-                      <span>✏️</span>
                       <span>Edit Profile</span>
                     </button>
                   ) : (
@@ -1921,8 +1923,7 @@ export default function AccountPages({
                           <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider">
                             Full Name
                           </div>
-                          <div className="text-sm font-bold text-[#1A1A2E] mt-1 flex items-center gap-1.5">
-                            <span>👤</span>
+                          <div className="text-sm font-bold text-[#1A1A2E] mt-1 truncate">
                             <span>{user?.name || (user?.email ? user.email.split("@")[0] : "Not added")}</span>
                           </div>
                         </div>
@@ -1937,8 +1938,7 @@ export default function AccountPages({
                               ✓ Verified
                             </span>
                           </div>
-                          <div className="text-sm font-bold text-[#1A1A2E] mt-1 flex items-center gap-1.5">
-                            <span>📱</span>
+                          <div className="text-sm font-bold text-[#1A1A2E] mt-1">
                             {user?.mobile ? (
                               <span>{user.mobile.startsWith("+91") ? user.mobile : `+91 ${user.mobile}`}</span>
                             ) : (
@@ -1955,8 +1955,7 @@ export default function AccountPages({
                           <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider">
                             Email Address
                           </div>
-                          <div className="text-sm font-bold text-[#1A1A2E] mt-1 flex items-center gap-1.5 truncate">
-                            <span>✉️</span>
+                          <div className="text-sm font-bold text-[#1A1A2E] mt-1 truncate">
                             <span className="truncate">{user?.email || "No email added"}</span>
                           </div>
                         </div>
@@ -1966,8 +1965,7 @@ export default function AccountPages({
                           <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider">
                             WhatsApp / Alternate Mobile
                           </div>
-                          <div className="text-sm font-bold text-[#1A1A2E] mt-1 flex items-center gap-1.5">
-                            <span>💬</span>
+                          <div className="text-sm font-bold text-[#1A1A2E] mt-1">
                             {user?.altPhone ? (
                               <span>{user.altPhone.startsWith("+91") ? user.altPhone : `+91 ${user.altPhone}`}</span>
                             ) : (
@@ -1984,8 +1982,7 @@ export default function AccountPages({
                           <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider">
                             Gender
                           </div>
-                          <div className="text-sm font-bold text-[#1A1A2E] mt-1 flex items-center gap-1.5">
-                            <span>⚧</span>
+                          <div className="text-sm font-bold text-[#1A1A2E] mt-1">
                             <span>{user?.gender || "Not specified"}</span>
                           </div>
                         </div>
@@ -1995,8 +1992,7 @@ export default function AccountPages({
                           <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider">
                             Date of Birth
                           </div>
-                          <div className="text-sm font-bold text-[#1A1A2E] mt-1 flex items-center gap-1.5">
-                            <span>🎂</span>
+                          <div className="text-sm font-bold text-[#1A1A2E] mt-1">
                             <span>{user?.dob ? new Date(user.dob).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Not specified"}</span>
                           </div>
                         </div>
@@ -2009,8 +2005,7 @@ export default function AccountPages({
                           <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider">
                             Preferred Language
                           </div>
-                          <div className="text-sm font-bold text-[#1A1A2E] mt-1 flex items-center gap-1.5">
-                            <span>🌐</span>
+                          <div className="text-sm font-bold text-[#1A1A2E] mt-1">
                             <span>{user?.language || "English"}</span>
                           </div>
                         </div>
@@ -2020,8 +2015,7 @@ export default function AccountPages({
                           <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider">
                             Current City / Locality
                           </div>
-                          <div className="text-sm font-bold text-[#1A1A2E] mt-1 flex items-center gap-1.5 truncate">
-                            <span>📍</span>
+                          <div className="text-sm font-bold text-[#1A1A2E] mt-1 truncate">
                             <span className="truncate">{user?.city || (deliveryAddress ? deliveryAddress.split(",")[0] : "Bhopal, MP")}</span>
                           </div>
                         </div>
@@ -2029,17 +2023,12 @@ export default function AccountPages({
 
                       {/* Membership / Account Status Card */}
                       <div className="p-3.5 rounded-2xl border border-[#EDE9FE] bg-gradient-to-r from-[#FAF9FF] to-[#F5F3FF] flex items-center justify-between shadow-2xs">
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-xl bg-[#5B21F5]/10 text-[#5B21F5] flex items-center justify-center text-base">
-                            ⭐
+                        <div>
+                          <div className="text-xs font-bold text-[#1A1A2E]">
+                            Verified MohallaMart Shopper
                           </div>
-                          <div>
-                            <div className="text-xs font-bold text-[#1A1A2E]">
-                              Verified MohallaMart Shopper
-                            </div>
-                            <div className="text-[11px] text-[#7C6FA0]">
-                              Standard Member • Account active & verified
-                            </div>
+                          <div className="text-[11px] text-[#7C6FA0]">
+                            Standard Member • Account active & verified
                           </div>
                         </div>
                         <span className="text-[10px] font-bold text-[#5B21F5] bg-white px-2.5 py-1 rounded-full border border-[#DDD6FE]">
@@ -2796,6 +2785,10 @@ export default function AccountPages({
                       <button
                         type="button"
                         onClick={() => {
+                          if (typeof window !== "undefined" && window.innerWidth >= 768) {
+                            window.open("/seller", "_blank");
+                            return;
+                          }
                           if (onNavigateToSeller) {
                             onNavigateToSeller();
                           } else {

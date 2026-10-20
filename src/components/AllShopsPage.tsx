@@ -215,9 +215,9 @@ export default function AllShopsPage({
   return (
     <div className="w-full bg-[#F8FAFC] flex flex-col animate-in fade-in duration-200">
       {/* =========================================================================
-          PAGE BODY (Tightly Connected Sections with Zero Extra Whitespace)
+          PAGE BODY (Full Page Width on Desktop with Zero Redundant Empty Margins)
           ========================================================================= */}
-      <div className="w-full max-w-2xl mx-auto px-3.5 sm:px-4 pt-3 pb-4 sm:pb-6 flex flex-col gap-3">
+      <div className="w-full px-3.5 sm:px-6 lg:px-8 xl:px-10 pt-3 pb-6 flex flex-col gap-3.5">
         {/* =======================================================================
             1. SECTION TITLE (Matching Reference Image media_1790691910206.png)
             ======================================================================= */}
@@ -275,10 +275,10 @@ export default function AllShopsPage({
         </div>
 
         {/* =======================================================================
-            3. SHOP CARDS (Square Screen-Flush on Mobile, Full Name & Highlighted Distance)
+            3. SHOP CARDS (Full Width Responsive Grid on Desktop)
             ======================================================================= */}
         {shopCount > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-0 sm:gap-3.5 pt-1 -mx-3.5 sm:mx-0">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4 gap-3 sm:gap-3.5 pt-1">
             {filteredShops.map((shop) => {
               // Extract distance neatly
               const rawDist = shop.dist || shop.distance || "0.5 km · Civil Lines";

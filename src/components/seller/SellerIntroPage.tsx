@@ -1,1781 +1,1039 @@
-import React, { useState } from "react";
+
+import React, { useState, useEffect, useRef } from "react";
 import type { Seller } from "@/types/seller";
-import { loginSellerWithPassword, sendSellerLoginOtp, verifySellerOtp } from "@/lib/sellerApi";
-import {
-  IconArrowLeft,
-  IconArrowRight,
-  IconClose,
-  IconMenu,
-  IconStore,
-  IconPackage,
-  IconCategories,
-  IconInventory,
-  IconOrders,
-  IconUsers,
-  IconOffers,
-  IconEarnings,
-  IconAnalytics,
-  IconDocuments,
-  IconBell,
-  IconSettings,
-  IconHelpCircle,
-  IconPhone,
-  IconMail,
-  IconMapPin,
-  IconShieldCheck,
-  IconCheckCircle2,
-  IconClock,
-  IconTrendingUp,
-  IconPercent,
-  IconBuilding,
-  IconUserCheck,
-  IconCheck,
-  IconChevronDown,
-} from "./SellerIcons";
+import { IconArrowRight } from "./SellerIcons";
+import { AnimatedCounter } from "./AnimatedCounter";
+import { sendSellerLoginOtp, verifySellerOtp, setStoredSeller, loginSellerWithPassword } from "@/lib/sellerApi";
 
 interface SellerIntroPageProps {
-  onStartRegistration: () => void;
+  onStartRegistration: (prefillIdentifier?: string) => void;
   onLogin: () => void;
   onCheckStatus: () => void;
-  onBackToStore: () => void;
+  onBackToStore?: () => void;
   onAuthSuccess?: (seller: Seller) => void;
   currentSeller?: Seller | null;
   onGoToDashboard?: () => void;
 }
 
+const CATEGORY_DETAILS: Record<
+  string,
+  {
+    subtitle: string;
+    shops: string[];
+    popular: string[];
+    benefits: string;
+  }
+> = {
+  "Kirana & Grocery": {
+    subtitle: "Local provision stores, ration shops & mini supermarkets",
+    shops: ["Kirana Stores", "Supermarkets", "Grain & Spice Markets", "Provisions Stores"],
+    popular: ["Atta & Rice (1kg-10kg)", "Edible Oils & Ghee", "Dal & Pulses", "Spices & Salt", "Sugar & Tea"],
+    benefits: "0% commission on first 100 orders · Instant order sound alerts · Free packaging kit",
+  },
+  "Daily Essentials": {
+    subtitle: "Snacks, beverages, household supplies & daily toiletries",
+    shops: ["Convenience Stores", "Beverage Outlets", "Snack Corners", "Household Supply"],
+    popular: ["Biscuits & Namkeen", "Soft Drinks & Juices", "Detergents & Cleaners", "Personal Hygiene", "Batteries & Bulbs"],
+    benefits: "High daily repeat demand from neighboring apartments and families",
+  },
+  "Dairy & Bakery": {
+    subtitle: "Fresh milk depots, curd & paneer units, bakeries & sweets",
+    shops: ["Milk Booths", "Paneer & Dairy Depots", "Modern Bakeries", "Sweet & Farsan Shops"],
+    popular: ["Amul & Fresh Milk", "Fresh Paneer & Curd", "Breads & Pav", "Rusk & Cookies", "Fresh Sweets"],
+    benefits: "Dedicated morning (6 AM - 10 AM) and evening rush delivery support",
+  },
+  "Pharmacy & Care": {
+    subtitle: "Licensed chemists, wellness outlets & baby care essentials",
+    shops: ["Medical Stores", "Wellness Centers", "Baby Care Outlets", "Ayurvedic Stores"],
+    popular: ["First Aid & Antiseptics", "OTC Healthcare & Relief", "Baby Diapers & Wipes", "Health Supplements"],
+    benefits: "Priority urgent delivery support for patient home healthcare needs",
+  },
+};
+
 export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
   onStartRegistration,
   onLogin,
   onCheckStatus,
-  onBackToStore,
-  onAuthSuccess,
   currentSeller,
   onGoToDashboard,
+  onAuthSuccess,
 }) => {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
-
-  // Interactive Get Started / Login State (matching Image 2)
-  const [authIdentifier, setAuthIdentifier] = useState("");
-  const [authMethod, setAuthMethod] = useState<"password" | "otp">("password");
-  const [authPassword, setAuthPassword] = useState("");
+  const [identifier, setIdentifier] = useState("");
+  const [step, setStep] = useState<"identifier" | "otp">("identifier");
+  const [usePasswordMode, setUsePasswordMode] = useState(false);
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [authOtp, setAuthOtp] = useState("");
-  const [otpSent, setOtpSent] = useState(false);
-  const [authLoading, setAuthLoading] = useState(false);
-  const [authError, setAuthError] = useState<string | null>(null);
-  const [authSuccessMsg, setAuthSuccessMsg] = useState<string | null>(null);
+  const [isLoggingInWithPassword, setIsLoggingInWithPassword] = useState(false);
+  const [otp, setOtp] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [countdown, setCountdown] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const [maskedTarget, setMaskedTarget] = useState("");
   const [activeCategoryPill, setActiveCategoryPill] = useState("Kirana & Grocery");
+  const otpInputRef = useRef<HTMLInputElement>(null);
 
-  const handlePasswordLogin = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (!authIdentifier.trim()) {
-      setAuthError("Please enter your mobile number, email, or store ID.");
+  const handlePasswordLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    const cleanId = identifier.trim();
+    const cleanPass = password.trim();
+
+    if (!cleanId) {
+      setError("Please enter your registered mobile number or email address.");
       return;
     }
-    if (!authPassword.trim()) {
-      setAuthError("Please enter your password.");
+    if (!cleanPass) {
+      setError("Please enter your account password.");
       return;
     }
 
-    setAuthLoading(true);
-    setAuthError(null);
-    setAuthSuccessMsg(null);
-
+    setIsLoggingInWithPassword(true);
     try {
-      const res = await loginSellerWithPassword(authIdentifier, authPassword);
-      setAuthSuccessMsg("Login successful! Redirecting to merchant portal...");
-      setTimeout(() => {
+      const res = await loginSellerWithPassword(cleanId, cleanPass);
+      if (res.success && res.seller) {
+        setStoredSeller(res.seller);
         if (onAuthSuccess) {
           onAuthSuccess(res.seller);
-        } else {
-          onLogin();
+        } else if (onGoToDashboard) {
+          onGoToDashboard();
         }
-      }, 400);
+      } else {
+        setError("Invalid login credentials. Please check and try again.");
+      }
     } catch (err: any) {
-      setAuthError(err.message || "Failed to sign in. Please verify credentials.");
+      setError(err.message || "Login failed. Please verify your mobile/email and password.");
     } finally {
-      setAuthLoading(false);
+      setIsLoggingInWithPassword(false);
     }
   };
 
-  const handleSendOtp = async () => {
-    if (!authIdentifier.trim()) {
-      setAuthError("Please enter your mobile number or registered email to receive OTP.");
+  useEffect(() => {
+    if (countdown <= 0) return;
+    const timer = setInterval(() => {
+      setCountdown((c) => (c > 0 ? c - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [countdown]);
+
+  useEffect(() => {
+    if (step === "otp" && otpInputRef.current) {
+      otpInputRef.current.focus();
+    }
+  }, [step]);
+
+  const handleSendOtp = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    setError(null);
+    const clean = identifier.trim();
+
+    if (!clean) {
+      setError("Please enter your registered mobile number or email address.");
       return;
     }
-    setAuthLoading(true);
-    setAuthError(null);
+
+    const isEmail = clean.includes("@");
+    if (isEmail) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(clean)) {
+        setError("Please enter a valid email address (e.g. store@gmail.com).");
+        return;
+      }
+    } else {
+      const digits = clean.replace(/\D/g, "").slice(-10);
+      if (digits.length !== 10) {
+        setError("Please enter a valid 10-digit Indian mobile number.");
+        return;
+      }
+    }
+
+    // Masked destination
+    if (isEmail) {
+      const parts = clean.split("@");
+      const name = parts[0];
+      const domain = parts[1] || "";
+      setMaskedTarget(`${name.slice(0, 2)}*****@${domain}`);
+    } else {
+      const digits = clean.replace(/\D/g, "").slice(-10);
+      setMaskedTarget(`+91 ${digits.slice(0, 4)}***${digits.slice(-3)}`);
+    }
+
+    setIsLoading(true);
     try {
-      const res = await sendSellerLoginOtp(authIdentifier);
+      const res = await sendSellerLoginOtp(clean);
       if (res.success) {
-        setOtpSent(true);
-        setAuthSuccessMsg(res.message || `OTP sent successfully. Please check your email.`);
-        if (res.testOtp) {
-          setAuthOtp(res.testOtp);
-        }
+        setStep("otp");
+        setCountdown(60);
+        setOtp("");
       } else {
-        setAuthError(res.message || "Failed to send OTP. Please check mobile/email.");
+        setError(res.message || "Failed to send verification code. Please try again.");
       }
     } catch (err: any) {
-      setAuthError(err.message || "Failed to send OTP. Please check mobile/email.");
+      setError(err.message || "Could not request OTP. Please try again.");
     } finally {
-      setAuthLoading(false);
+      setIsLoading(false);
     }
   };
 
   const handleVerifyOtp = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (!authOtp.trim()) {
-      setAuthError("Please enter the 6-digit OTP received via email.");
+    setError(null);
+    const cleanOtp = otp.trim();
+
+    if (cleanOtp.length < 6) {
+      setError("Please enter the complete 6-digit OTP code.");
       return;
     }
-    setAuthLoading(true);
-    setAuthError(null);
+
+    setIsVerifying(true);
     try {
-      const res = await verifySellerOtp(authIdentifier, authOtp, "login");
-      setAuthSuccessMsg("OTP verified! Redirecting...");
-      setTimeout(() => {
-        if (onAuthSuccess) {
-          onAuthSuccess(res.seller);
+      const res = await verifySellerOtp(identifier.trim(), cleanOtp, "login");
+      if (res.success) {
+        if (!res.isNew && res.seller) {
+          // Case A: Existing registered seller account found
+          setStoredSeller(res.seller);
+          if (onAuthSuccess) {
+            onAuthSuccess(res.seller);
+          } else if (onGoToDashboard) {
+            onGoToDashboard();
+          }
         } else {
-          onLogin();
+          // Case B / C: New seller or customer without seller account
+          onStartRegistration(res.verifiedIdentifier || identifier.trim());
         }
-      }, 400);
+      } else {
+        setError("Invalid OTP code. Please check and try again.");
+      }
     } catch (err: any) {
-      setAuthError(err.message || "Invalid OTP. Please check and try again.");
+      setError(err.message || "Invalid or expired OTP. Please try again.");
     } finally {
-      setAuthLoading(false);
+      setIsVerifying(false);
     }
   };
 
-  const toggleFaq = (index: number) => {
-    setOpenFaqIndex(openFaqIndex === index ? null : index);
+  const handleEditIdentifier = () => {
+    setStep("identifier");
+    setError(null);
+    setOtp("");
   };
 
-  const scrollToSection = (id: string) => {
-    setMobileMenuOpen(false);
-    const element = document.getElementById(id);
-    if (element) {
-      const headerOffset = 80;
-      const elementPosition = element.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: "smooth",
-      });
-    }
-  };
-
-  const navLinks = [
-    { label: "How It Works", id: "how-it-works" },
-    { label: "Benefits", id: "benefits" },
-    { label: "Eligibility", id: "eligibility" },
-    { label: "Documents", id: "documents" },
-    { label: "Registration Steps", id: "registration-steps" },
-    { label: "What You Can Manage", id: "features" },
-    { label: "FAQs", id: "faqs" },
-  ];
-
-  const quickBenefits = [
-    {
-      icon: <IconUsers className="w-5 h-5" size={20} />,
-      title: "Reach Local Customers",
-      desc: "Connect your neighborhood store to MohallaShop's active local customer network and expand your reach.",
-    },
-    {
-      icon: <IconStore className="w-5 h-5" size={20} />,
-      title: "Digital Storefront",
-      desc: "Manage your products, prices, and store information seamlessly on a dedicated merchant portal.",
-    },
-    {
-      icon: <IconOrders className="w-5 h-5" size={20} />,
-      title: "Easy Order Management",
-      desc: "Receive incoming orders instantly, pack items, and manage fulfillment status step-by-step.",
-    },
-    {
-      icon: <IconEarnings className="w-5 h-5" size={20} />,
-      title: "Sales & Earnings Overview",
-      desc: "Access clear, transparent daily revenue breakdowns, order summaries, and payout tracking.",
-    },
-  ];
-
-  const whySellFeatures = [
-    {
-      icon: <IconStore className="w-5 h-5" size={20} />,
-      title: "Online Store Presence",
-      points: [
-        "Give your physical store a modern digital storefront where neighborhood shoppers can browse items.",
-        "Easily customize store opening hours, contact details, and shop description.",
-      ],
-    },
-    {
-      icon: <IconUsers className="w-5 h-5" size={20} />,
-      title: "Local Customer Reach",
-      points: [
-        "Enable nearby customers to discover your products online with instant hyperlocal delivery.",
-        "Build enduring digital relationships with your neighborhood customer base.",
-      ],
-    },
-    {
-      icon: <IconPackage className="w-5 h-5" size={20} />,
-      title: "Easy Product Management",
-      points: [
-        "Quickly add products with photos, descriptions, and custom packaging units.",
-        "Update selling prices, MRP, and discount offers in real-time.",
-      ],
-    },
-    {
-      icon: <IconInventory className="w-5 h-5" size={20} />,
-      title: "Inventory Management",
-      points: [
-        "Track available stock levels accurately in real-time.",
-        "Receive timely low-stock and out-of-stock alerts to avoid missed sales opportunities.",
-      ],
-    },
-    {
-      icon: <IconOrders className="w-5 h-5" size={20} />,
-      title: "Order Management",
-      points: [
-        "Receive real-time audio alerts and push notifications when new orders arrive.",
-        "Accept orders, prepare items, and mark orders ready for immediate rider dispatch.",
-      ],
-    },
-    {
-      icon: <IconEarnings className="w-5 h-5" size={20} />,
-      title: "Sales & Earnings",
-      points: [
-        "Monitor daily sales volume, pending settlements, and profit margins on an interactive dashboard.",
-        "Enjoy reliable, transparent payout tracking directly to your registered bank account.",
-      ],
-    },
-  ];
-
-  const eligibleCategories = [
-    "Local retail shop owners",
-    "Kirana / General stores",
-    "Grocery & Daily essentials stores",
-    "Stationery & Book shops",
-    "Household & Cleaning product stores",
-    "Beauty & Personal care stores",
-    "Electronics & Mobile accessories shops",
-    "Clothing & Fashion stores",
-    "Bakery & Packaged food sellers",
-    "Other eligible neighborhood businesses",
-  ];
-
-  const basicRequirements = [
-    "Active Indian mobile number for OTP verification",
-    "Valid identity information (Aadhaar / PAN)",
-    "Registered shop / trade name & business category",
-    "Physical shop address in service area (Morena)",
-    "Accurate shop location on map coordinates",
-    "Category-specific information & business details",
-    "Required business verification documents",
-    "Valid bank account / UPI details for seller payouts",
-    "Accurate product catalog & transparent pricing",
-  ];
-
-  const registrationSteps = [
-    {
-      step: "01",
-      title: "Create Seller Account",
-      desc: "Enter your mobile number and verify via 6-digit OTP.",
-      fields: ["Mobile Number", "OTP Verification"],
-    },
-    {
-      step: "02",
-      title: "Business / Shop Details",
-      desc: "Provide your official store name, business category, and details.",
-      fields: ["Shop Legal Name", "Display Name", "Business Category", "Shop Type"],
-    },
-    {
-      step: "03",
-      title: "Owner Details",
-      desc: "Submit merchant owner identity, email, and contact information.",
-      fields: ["Owner Full Name", "Primary Phone", "Alternate Phone", "Email Address"],
-    },
-    {
-      step: "04",
-      title: "Shop Address & Location",
-      desc: "Provide complete physical address and set accurate storefront map pin.",
-      fields: ["Shop Number/Street", "Area/Neighborhood", "Pincode", "City & State", "Map Coordinates"],
-    },
-    {
-      step: "05",
-      title: "Document Upload",
-      desc: "Upload required identity and business verification documents.",
-      fields: ["PAN Card", "Aadhaar Card", "Trade/Registration (if applicable)"],
-    },
-    {
-      step: "06",
-      title: "Bank & Payout Details",
-      desc: "Provide bank account or UPI details for secure automated order payouts.",
-      fields: ["Account Holder Name", "Bank Account Number", "IFSC Code", "Bank Name / UPI ID"],
-    },
-    {
-      step: "07",
-      title: "Store Photos & Signboard",
-      desc: "Upload clear photos of your storefront entrance and signboard.",
-      fields: ["Shop Front Photo", "Inside Shelf Photo"],
-    },
-    {
-      step: "08",
-      title: "Store Setup",
-      desc: "Configure daily operating hours, weekly off day, and store bio.",
-      fields: ["Daily Opening Time", "Daily Closing Time", "Weekly Off Day", "Store Description"],
-    },
-    {
-      step: "09",
-      title: "Review & Submit",
-      desc: "Carefully review all submitted details and agree to merchant terms.",
-      fields: ["Application Summary", "Terms & Conditions Agreement", "Submit Application"],
-    },
-  ];
-
-  const appStatuses = [
-    { name: "Draft", desc: "Application form in progress", color: "bg-slate-100 text-slate-700 border-slate-300" },
-    { name: "Submitted", desc: "Form successfully submitted", color: "bg-blue-50 text-blue-700 border-blue-200" },
-    { name: "Under Review", desc: "Verification team reviewing details", color: "bg-amber-50 text-amber-700 border-amber-200" },
-    { name: "Documents Required", desc: "Additional document upload needed", color: "bg-purple-50 text-purple-700 border-purple-200" },
-    { name: "Changes Requested", desc: "Corrections needed in details", color: "bg-orange-50 text-orange-700 border-orange-200" },
-    { name: "Approved", desc: "Store approved & dashboard live", color: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-    { name: "Rejected", desc: "Application did not meet criteria", color: "bg-red-50 text-red-700 border-red-200" },
-    { name: "Suspended", desc: "Store temporarily on hold", color: "bg-gray-100 text-gray-700 border-gray-300" },
-  ];
-
-  const postApprovalJourney = [
-    { step: "1", title: "Seller Dashboard Access", desc: "Log in with your verified mobile number to access your complete merchant portal." },
-    { step: "2", title: "Complete Store Profile", desc: "Review and finalize your storefront display banner, logo/photo, and bio description." },
-    { step: "3", title: "Add Products & Pricing", desc: "Add your store items to the catalog with high-quality photos, MRP, and selling price." },
-    { step: "4", title: "Set Live Inventory", desc: "Specify available stock quantities for each SKU to prevent out-of-stock orders." },
-    { step: "5", title: "Publish Products", desc: "Mark items as 'Published' so nearby neighborhood customers can discover and buy them." },
-    { step: "6", title: "Receive & Fulfill Orders", desc: "Accept incoming neighborhood orders with audio alerts, pack items, and update status." },
-    { step: "7", title: "Track Sales & Settlements", desc: "Monitor daily revenue, track completed orders, and review bank payout settlements." },
-  ];
-
-  const manageFeatures = [
-    { icon: <IconPackage className="w-5 h-5" size={20} />, title: "Products", desc: "Add, edit, update prices, and manage active product availability." },
-    { icon: <IconInventory className="w-5 h-5" size={20} />, title: "Inventory", desc: "Track stock quantities in real-time with automated low-stock alerts." },
-    { icon: <IconOrders className="w-5 h-5" size={20} />, title: "Orders", desc: "Accept incoming live orders, manage packing, and update dispatch status." },
-    { icon: <IconUsers className="w-5 h-5" size={20} />, title: "Customers", desc: "Review repeat customer activity and purchase order history." },
-    { icon: <IconOffers className="w-5 h-5" size={20} />, title: "Offers", desc: "Create promotional discounts, festival deals, and coupon codes." },
-    { icon: <IconEarnings className="w-5 h-5" size={20} />, title: "Earnings", desc: "Track payout reports, settled balances, and bank transfer logs." },
-    { icon: <IconStore className="w-5 h-5" size={20} />, title: "Store Profile", desc: "Customize shop operating hours, storefront banner, and store bio." },
-    { icon: <IconAnalytics className="w-5 h-5" size={20} />, title: "Analytics", desc: "Analyze weekly and monthly revenue trends and best-selling products." },
-    { icon: <IconDocuments className="w-5 h-5" size={20} />, title: "Documents", desc: "Manage submitted identity, tax, and business compliance documents." },
-    { icon: <IconBell className="w-5 h-5" size={20} />, title: "Notifications", desc: "Receive instant audio alerts for new orders, stock updates, and notices." },
-    { icon: <IconSettings className="w-5 h-5" size={20} />, title: "Settings", desc: "Configure store preferences, security options, and account controls." },
-  ];
-
-  const faqs = [
-    {
-      q: "Who can become a seller on MohallaShop?",
-      a: "Any local shopkeeper, retail business owner, or merchant operating a physical store in Morena and surrounding areas can become a seller on MohallaShop. Kirana, grocery, pharmacy, stationery, household, cosmetics, electronics, apparel, and packaged food stores are all eligible to apply.",
-    },
-    {
-      q: "What documents are required for seller registration?",
-      a: "Essential documents include Identity Proof (Aadhaar Card, PAN Card), store ownership details, and Bank account / UPI details for payouts. Depending on your business category, a Trade License, GST certificate, or FSSAI food license may be required.",
-    },
-    {
-      q: "Is having a physical shop required for registration?",
-      a: "Yes. MohallaShop is dedicated to neighborhood retail ecosystems. You must have a physical retail store or an identifiable commercial operational setup from which customer orders can be fulfilled and dispatched.",
-    },
-    {
-      q: "Is mobile number verification mandatory?",
-      a: "Yes. A 6-digit OTP is sent to your registered mobile number during sign-up and subsequent logins to verify ownership and ensure maximum account security.",
-    },
-    {
-      q: "How does the seller verification process work?",
-      a: "Once you submit your application, our local verification team inspects your business details and uploaded documents. Our team may contact you or verify the physical shop location. Once verified, your account and store dashboard are activated.",
-    },
-    {
-      q: "What happens after registration is complete?",
-      a: "Upon submission, you receive an Application ID (e.g. MS-2026-XXXX). Following verification approval, you can sign in to the seller dashboard, add your products, configure inventory, and take your store live.",
-    },
-    {
-      q: "How do I add products to my store?",
-      a: "You can add products anytime through the 'Products Catalog' section of your seller portal. Simply enter product title, category, brand, MRP, selling price, unit size, and upload an image to publish items instantly.",
-    },
-    {
-      q: "How do I update stock and inventory?",
-      a: "In the 'Inventory' tab of your seller portal, view real-time stock levels for every SKU. Update quantities instantly using quick adjustment buttons (+1, +5, +10) or edit exact counts with audit notes.",
-    },
-    {
-      q: "Where do I receive and manage incoming orders?",
-      a: "New orders appear in real-time under the 'Orders' section of your seller dashboard with live audio alerts. You can accept orders, mark items as prepared, and hand them off for delivery.",
-    },
-    {
-      q: "Where can I view my seller earnings and payouts?",
-      a: "The 'Earnings' and 'Dashboard' sections provide a complete, transparent breakdown of your daily sales, total orders, completed payouts, and pending bank settlements.",
-    },
-    {
-      q: "What happens if a document is rejected or unclear?",
-      a: "If a document is unclear or invalid, your application status updates to 'Changes Requested' or 'Documents Required'. You can log in, view the reviewer's feedback, and re-upload clear document copies.",
-    },
-    {
-      q: "Can I update store details after approval?",
-      a: "Yes. After account activation, you can update store hours, store description, bank details, and product catalogs anytime from the 'Settings' and 'My Store' sections.",
-    },
-    {
-      q: "Where can I view applicable fees and commissions?",
-      a: "Platform commission rates and merchant fees depend on your business category and active merchant agreement. All applicable terms are transparently presented during registration and in your seller agreement.",
-    },
-  ];
+  const activeCategory = CATEGORY_DETAILS[activeCategoryPill] || CATEGORY_DETAILS["Kirana & Grocery"];
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] font-sans antialiased selection:bg-[#EDE9FE] selection:text-[#4C1D95]">
-      {/* ─── 1. TOP NAVBAR (DARK/BLACK ADMIN-STYLE AS IN REFERENCE IMAGE) ─── */}
-      <header className="sticky top-0 z-50 bg-[#0B0F19] text-white border-b border-white/10 shadow-lg">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 sm:h-20 flex items-center justify-between gap-3">
-          {/* Brand: [ M Logo ] MohallaShop | Seller Partner */}
-          <div className="flex items-center gap-3 min-w-0">
-            {/* White rounded square with purple M logo */}
-            <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow-md shrink-0">
-              <span className="text-[#5B21F5] font-black text-xl tracking-tight leading-none select-none">
-                M
-              </span>
+    <div className="min-h-screen bg-white text-[#0F172A] font-sans antialiased flex flex-col justify-between w-full">
+      {/* ── TOP NAVBAR ── */}
+      <header className="sticky top-0 z-40 bg-gradient-to-r from-[#1E1B4B] via-[#2E1065] to-[#4C1D95] border-b border-purple-900/50 shadow-md">
+        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+          {/* Brand: [ M Logo ] MohallaShop Partner */}
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-white flex items-center justify-center text-[#5B21F5] font-black text-lg shadow-sm">
+              M
             </div>
-
-            <div className="flex flex-col min-w-0">
-              <div className="flex items-center gap-1.5 sm:gap-2 leading-none">
-                <span className="font-extrabold text-base sm:text-lg text-white tracking-tight">
-                  MohallaShop
-                </span>
-                <span className="text-white/30 text-sm font-light select-none">|</span>
-                <span className="bg-[#5B21F5] text-white text-[10px] sm:text-[11px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center whitespace-nowrap tracking-wide leading-none">
-                  Seller Partner
-                </span>
-              </div>
-              <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium tracking-tight mt-1 truncate">
-                Local Merchant Onboarding Hub
+            <div className="flex items-center gap-2">
+              <span className="font-extrabold text-base sm:text-lg text-white tracking-tight">
+                MohallaShop
+              </span>
+              <span className="text-purple-400/60">|</span>
+              <span className="text-xs font-bold text-purple-300 uppercase tracking-wide">
+                Partner with MohallaShop
               </span>
             </div>
           </div>
 
-          {/* Desktop Center Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-5 xl:gap-7 text-xs font-semibold text-slate-300">
-            <button
-              type="button"
-              onClick={() => scrollToSection("how-it-works")}
-              className="hover:text-white transition-colors cursor-pointer py-1"
-            >
-              How It Works
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection("benefits")}
-              className="hover:text-white transition-colors cursor-pointer py-1"
-            >
-              Benefits
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection("eligibility")}
-              className="hover:text-white transition-colors cursor-pointer py-1"
-            >
-              Eligibility
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection("documents")}
-              className="hover:text-white transition-colors cursor-pointer py-1"
-            >
-              Documents
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection("registration-steps")}
-              className="hover:text-white transition-colors cursor-pointer py-1"
-            >
-              Registration Steps
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection("faqs")}
-              className="hover:text-white transition-colors cursor-pointer py-1"
-            >
-              FAQs
-            </button>
-            <button
-              type="button"
-              onClick={onCheckStatus}
-              className="hover:text-white transition-colors cursor-pointer py-1"
-            >
-              Check Status
-            </button>
-          </nav>
-
-          {/* Desktop Right CTAs: Sign In & Start Selling */}
-          <div className="hidden sm:flex items-center gap-3 shrink-0">
-            {currentSeller?.status === "approved" && onGoToDashboard ? (
-              <button
-                type="button"
+          {/* Right Actions: Logged-in Profile vs Guest Actions */}
+          <div className="flex items-center gap-3">
+            {currentSeller ? (
+              <div
                 onClick={onGoToDashboard}
-                className="px-4 sm:px-5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/30 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+                className="bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl px-3 py-1.5 flex items-center gap-2.5 cursor-pointer transition-all shadow-xs group"
+                title="Open Seller Dashboard"
               >
-                <span>Dashboard ({currentSeller.store_name || "Active"}) →</span>
-              </button>
+                <div className="w-8 h-8 rounded-lg bg-white text-[#4A148C] flex items-center justify-center font-black text-xs shrink-0 overflow-hidden shadow-xs">
+                  {currentSeller.logo_url ? (
+                    <img src={currentSeller.logo_url} alt="" className="w-full h-full object-cover" />
+                  ) : (
+                    currentSeller.store_name?.[0]?.toUpperCase() || "B"
+                  )}
+                </div>
+                <div className="text-left">
+                  <div className="text-xs font-extrabold text-white leading-tight truncate max-w-[140px] group-hover:text-purple-200 transition-colors">
+                    {currentSeller.display_name || currentSeller.store_name || "Bhanu Kirana & Daily Needs"}
+                  </div>
+                  <div className="text-[10px] font-semibold text-purple-200">
+                    Store ID: MS00{currentSeller.shop_id || currentSeller.id || "124"} →
+                  </div>
+                </div>
+              </div>
             ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  const el = document.getElementById("seller-login-card");
-                  if (el) {
-                    el.scrollIntoView({ behavior: "smooth" });
-                    const inp = el.querySelector("input");
-                    if (inp) inp.focus();
-                  } else {
-                    onLogin();
-                  }
-                }}
-                className="px-4 sm:px-5 py-2 rounded-xl border border-white/20 hover:border-white/40 hover:bg-white/10 text-xs font-bold text-white transition-colors cursor-pointer shadow-2xs"
-              >
-                Sign In
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={onCheckStatus}
+                  className="hidden sm:inline-block text-xs font-semibold text-purple-200 hover:text-white transition-colors cursor-pointer py-1.5 px-2"
+                >
+                  Check Application Status
+                </button>
+                <button
+                  type="button"
+                  onClick={onLogin}
+                  className="px-4 py-2 rounded-xl border border-white/20 hover:border-white hover:bg-white/10 text-xs font-bold text-white transition-colors cursor-pointer"
+                >
+                  Sign In
+                </button>
+              </>
             )}
-
-            <button
-              type="button"
-              onClick={onStartRegistration}
-              className="px-4 sm:px-5 py-2.5 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white text-xs font-bold transition-all cursor-pointer shadow-lg shadow-emerald-950/20 flex items-center gap-1.5 active:scale-95"
-            >
-              <span>Start Selling</span>
-              <IconArrowRight className="w-3.5 h-3.5" size={14} />
-            </button>
-          </div>
-
-          {/* Mobile Right Controls: Sign In + Hamburger */}
-          <div className="flex lg:hidden items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                const el = document.getElementById("seller-login-card");
-                if (el) {
-                  el.scrollIntoView({ behavior: "smooth" });
-                  const inp = el.querySelector("input");
-                  if (inp) inp.focus();
-                } else {
-                  onLogin();
-                }
-              }}
-              className="px-3.5 py-1.5 rounded-xl border border-white/20 hover:bg-white/10 text-xs font-bold text-white cursor-pointer"
-            >
-              Sign In
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/20 transition-colors cursor-pointer"
-              aria-label="Toggle navigation menu"
-            >
-              {mobileMenuOpen ? (
-                <IconClose className="w-4 h-4" size={18} />
-              ) : (
-                <IconMenu className="w-4 h-4" size={18} />
-              )}
-            </button>
           </div>
         </div>
-
-        {/* Mobile Navigation Drawer */}
-        {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-white/10 bg-[#0B0F19] px-4 py-4 space-y-3 shadow-2xl animate-in fade-in slide-in-from-top-2 duration-150">
-            <div className="grid grid-cols-1 gap-1 text-xs font-semibold text-slate-300">
-              <button
-                type="button"
-                onClick={() => scrollToSection("how-it-works")}
-                className="w-full text-left py-2 px-3 rounded-lg hover:bg-white/10 transition-colors"
-              >
-                How It Works
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToSection("benefits")}
-                className="w-full text-left py-2 px-3 rounded-lg hover:bg-white/10 transition-colors"
-              >
-                Benefits
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToSection("eligibility")}
-                className="w-full text-left py-2 px-3 rounded-lg hover:bg-white/10 transition-colors"
-              >
-                Eligibility
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToSection("documents")}
-                className="w-full text-left py-2 px-3 rounded-lg hover:bg-white/10 transition-colors"
-              >
-                Documents
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToSection("registration-steps")}
-                className="w-full text-left py-2 px-3 rounded-lg hover:bg-white/10 transition-colors"
-              >
-                Registration Steps
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToSection("faqs")}
-                className="w-full text-left py-2 px-3 rounded-lg hover:bg-white/10 transition-colors"
-              >
-                FAQs
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onCheckStatus();
-                }}
-                className="w-full text-left py-2 px-3 rounded-lg hover:bg-white/10 text-purple-300 font-semibold"
-              >
-                Check Status
-              </button>
-            </div>
-
-            <div className="pt-3 border-t border-white/10 flex flex-col gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onStartRegistration();
-                }}
-                className="w-full py-2.5 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white text-xs font-bold text-center flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-950/20"
-              >
-                <span>Start Selling</span>
-                <IconArrowRight className="w-3.5 h-3.5" size={14} />
-              </button>
-            </div>
-          </div>
-        )}
       </header>
 
-      {/* ─── 2. HERO SECTION (MATCHING EXACT REFERENCE IMAGE) ─── */}
-      <section className="relative overflow-hidden bg-[#0A0E17] text-white py-12 sm:py-16 lg:py-20 border-b border-white/10">
-        {/* Subtle ambient merchant photo overlay */}
-        <div 
-          className="absolute inset-0 opacity-20 bg-cover bg-center pointer-events-none mix-blend-luminosity"
-          style={{
-            backgroundImage: `radial-gradient(circle at 75% 35%, rgba(91, 33, 245, 0.3) 0%, transparent 65%), url('https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=1600&q=80')`
-          }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0A0E17] via-[#0A0E17]/95 to-[#0A0E17]/85 pointer-events-none" />
+      {/* ── MAIN HERO SECTION (COMPACT SPACING, TIGHT FIT) ── */}
+      <main className="flex-1 w-full">
+        {/* Hero Background Banner */}
+        <section className="relative bg-gradient-to-r from-[#1E1B4B] via-[#2E1065] to-[#4C1D95] text-white py-6 sm:py-8 lg:py-10 px-4 sm:px-6 lg:px-8 overflow-hidden w-full">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(139,92,246,0.3),transparent_50%)] pointer-events-none" />
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            
-            {/* Left Content (7 cols on desktop) */}
-            <div className="lg:col-span-7 space-y-6">
-              {/* Partner Tag: Green circular icon + PARTNER WITH MOHALLASHOP! + green underline */}
-              <div className="inline-block">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-[#15803D] text-white flex items-center justify-center shadow-md">
-                    <IconStore className="w-4 h-4 text-white" size={16} />
-                  </div>
-                  <span className="text-xs sm:text-sm font-black tracking-wider uppercase text-white">
-                    PARTNER WITH MOHALLASHOP!
-                  </span>
-                </div>
-                <div className="h-1 w-8 bg-[#15803D] rounded-full mt-1.5" />
+          <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center relative z-10">
+            {/* Left Hero Content */}
+            <div className="lg:col-span-7 space-y-3">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-purple-200 text-xs font-bold backdrop-blur-xs border border-white/10">
+                <span>📍</span>
+                <span>Hyperlocal Merchant Network · Morena &amp; Surrounding Areas</span>
               </div>
 
-              {/* Main Headline */}
-              <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-black text-white tracking-tight leading-[1.08]">
-                Reach customers far <br />
-                <span className="text-[#22C55E]">away</span> from you
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-tight">
+                Reach customers far <br className="hidden sm:block" />
+                away from you
               </h1>
 
-              <p className="text-sm sm:text-base text-slate-300 font-medium max-w-lg leading-relaxed">
-                Your neighborhood store now accessible citywide on mobile. Receive verified neighborhood orders, manage live stock, and get instant payouts.
+              <p className="text-xs sm:text-sm text-purple-200/90 font-medium max-w-xl leading-relaxed">
+                Connect your local store to MohallaShop and deliver groceries, medicines, and daily essentials to nearby families in minutes with 0% platform commission on eligible orders.
               </p>
 
               {/* Slider pagination dashes */}
-              <div className="flex items-center gap-2 pt-1">
-                <span className="w-8 h-1.5 bg-white rounded-full transition-all" />
-                <span className="w-6 h-1.5 bg-white/30 rounded-full transition-all" />
+              <div className="flex items-center gap-1.5 pt-0.5">
+                <span className="w-7 h-1.5 bg-white rounded-full transition-all" />
+                <span className="w-5 h-1.5 bg-white/30 rounded-full transition-all" />
               </div>
 
-              {/* Category Pills */}
-              <div className="pt-2">
-                <div className="inline-flex flex-wrap items-center p-1.5 rounded-xl bg-black/40 backdrop-blur-md border border-white/10 gap-1.5">
+              {/* Category Pills & Info */}
+              <div className="pt-1 space-y-2.5">
+                <div className="inline-flex flex-wrap items-center p-1 rounded-2xl bg-black/30 backdrop-blur-md border border-white/10 gap-1">
                   {[
                     "Kirana & Grocery",
                     "Daily Essentials",
                     "Dairy & Bakery",
                     "Pharmacy & Care",
-                  ].map((cat) => {
-                    const isActive = activeCategoryPill === cat;
-                    return (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() => setActiveCategoryPill(cat)}
-                        className={`px-4 sm:px-5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                          isActive
-                            ? "bg-white text-slate-900 shadow-md scale-102"
-                            : "text-slate-300 hover:text-white hover:bg-white/10"
+                  ].map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setActiveCategoryPill(cat)}
+                      className={`px-3.5 sm:px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${activeCategoryPill === cat
+                          ? "bg-white text-slate-900 shadow-md scale-102"
+                          : "text-purple-200 hover:text-white hover:bg-white/10"
                         }`}
-                      >
-                        {cat}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-
-            {/* Right Card: Interactive "Get Started" Card (5 cols on desktop) */}
-            <div className="lg:col-span-5" id="seller-login-card">
-              <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-2xl text-slate-900 border border-slate-100 max-w-md w-full ml-auto">
-                <div className="flex items-start justify-between mb-4">
-                  <div>
-                    <h2 className="text-2xl font-black text-slate-900 tracking-tight">
-                      Get Started
-                    </h2>
-                    <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
-                      <span>Enter mobile number or store ID to continue</span>
-                      <span className="cursor-help text-slate-400" title="Registered phone number, email, or Store ID">ⓘ</span>
-                    </p>
-                  </div>
-                </div>
-
-                {/* Auth Mode Switcher */}
-                <div className="flex rounded-xl bg-slate-100 p-1 mb-4 text-xs font-bold text-slate-600">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAuthMethod("password");
-                      setAuthError(null);
-                    }}
-                    className={`flex-1 py-2 rounded-lg transition-all cursor-pointer ${
-                      authMethod === "password"
-                        ? "bg-white text-[#5B21F5] shadow-xs font-black"
-                        : "hover:text-slate-900"
-                    }`}
-                  >
-                    Password Login
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAuthMethod("otp");
-                      setAuthError(null);
-                    }}
-                    className={`flex-1 py-2 rounded-lg transition-all cursor-pointer ${
-                      authMethod === "otp"
-                        ? "bg-white text-[#5B21F5] shadow-xs font-black"
-                        : "hover:text-slate-900"
-                    }`}
-                  >
-                    Email OTP Login
-                  </button>
-                </div>
-
-                {/* Form Body */}
-                <form
-                  onSubmit={authMethod === "password" ? handlePasswordLogin : (otpSent ? handleVerifyOtp : (e) => { e.preventDefault(); handleSendOtp(); })}
-                  className="space-y-3.5"
-                >
-                  {/* Identifier Input */}
-                  <div>
-                    <label className="text-[10px] font-extrabold text-slate-600 uppercase tracking-wider block mb-1.5">
-                      STORE ID / MOBILE NUMBER / EMAIL
-                    </label>
-                    <input
-                      type="text"
-                      value={authIdentifier}
-                      onChange={(e) => setAuthIdentifier(e.target.value)}
-                      placeholder="e.g. 6263266817 or store@mohallashop.in"
-                      className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all placeholder:text-slate-400 placeholder:font-normal bg-white"
-                    />
-                  </div>
-
-                  {/* Password Mode Fields */}
-                  {authMethod === "password" && (
-                    <div>
-                      <div className="flex items-center justify-between mb-1.5">
-                        <label className="text-[10px] font-extrabold text-slate-600 uppercase tracking-wider">
-                          PASSWORD
-                        </label>
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword(!showPassword)}
-                          className="text-xs font-bold text-[#5B21F5] hover:underline cursor-pointer"
-                        >
-                          {showPassword ? "Hide" : "Show"}
-                        </button>
-                      </div>
-                      <input
-                        type={showPassword ? "text" : "password"}
-                        value={authPassword}
-                        onChange={(e) => setAuthPassword(e.target.value)}
-                        placeholder="Enter your password"
-                        className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all placeholder:text-slate-400 placeholder:font-normal bg-white"
-                      />
-                    </div>
-                  )}
-
-                  {/* Email OTP Mode Fields */}
-                  {authMethod === "otp" && (
-                    <div className="space-y-2">
-                      {!otpSent ? (
-                        <p className="text-xs text-slate-500">
-                          A 6-digit verification OTP will be sent to the email associated with your store.
-                        </p>
-                      ) : (
-                        <div>
-                          <div className="flex items-center justify-between mb-1.5">
-                            <label className="text-[10px] font-extrabold text-slate-600 uppercase tracking-wider">
-                              ENTER 6-DIGIT EMAIL OTP
-                            </label>
-                            <button
-                              type="button"
-                              onClick={handleSendOtp}
-                              disabled={authLoading}
-                              className="text-xs font-bold text-[#5B21F5] hover:underline cursor-pointer"
-                            >
-                              Resend OTP
-                            </button>
-                          </div>
-                          <input
-                            type="text"
-                            maxLength={6}
-                            value={authOtp}
-                            onChange={(e) => setAuthOtp(e.target.value.replace(/\D/g, ""))}
-                            placeholder="e.g. 123456"
-                            className="w-full h-11 px-4 rounded-xl border border-slate-200 text-center text-lg font-black tracking-widest text-slate-900 focus:outline-none focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/15 transition-all bg-white"
-                          />
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Feedback Messages */}
-                  {authError && (
-                    <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
-                      ⚠️ {authError}
-                    </div>
-                  )}
-                  {authSuccessMsg && (
-                    <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
-                      ✓ {authSuccessMsg}
-                    </div>
-                  )}
-
-                  {/* Continue Button */}
-                  <button
-                    type="submit"
-                    disabled={authLoading}
-                    className="w-full h-12 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold text-sm transition-all shadow-md active:scale-98 cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 mt-4"
-                  >
-                    {authLoading ? (
-                      <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    ) : (
-                      <span>{authMethod === "otp" && !otpSent ? "Send OTP via Email" : "Continue"}</span>
-                    )}
-                  </button>
-                </form>
-
-                {/* Terms text */}
-                <p className="mt-3 text-[11px] text-center text-slate-500 leading-normal">
-                  By logging in, I agree to MohallaShop's{" "}
-                  <span className="text-slate-700 underline cursor-pointer">terms &amp; conditions</span>
-                </p>
-
-                {/* Bottom CTA to 9-step registration */}
-                <div className="mt-5 pt-3.5 border-t border-slate-100 text-center">
-                  <button
-                    type="button"
-                    onClick={onStartRegistration}
-                    className="text-xs font-bold text-[#5B21F5] hover:text-[#4C1D95] hover:underline cursor-pointer inline-flex items-center gap-1"
-                  >
-                    <span>New Seller? Register your store in 9 simple steps →</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* ─── 3. 3 EASY STEPS + DOCUMENTS CHECKLIST ─── */}
-      <section id="how-it-works" className="py-12 sm:py-16 bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-            
-            {/* Left Column: In just 3 easy steps */}
-            <div className="lg:col-span-6 space-y-6">
-              <div>
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
-                  In just 3 easy steps
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-1">
-                  Get your store ready &amp; live in 24hrs!
-                </h2>
-              </div>
-
-              {/* 3 Step Timeline */}
-              <div className="space-y-6 relative pl-6 border-l-2 border-slate-200 ml-2 mt-4">
-                {/* Step 1 */}
-                <div className="relative">
-                  <div className="absolute -left-[31px] top-0 w-4 h-4 rounded-full bg-[#5B21F5] ring-4 ring-purple-100" />
-                  <div className="text-[11px] font-extrabold uppercase text-slate-400 tracking-wider">
-                    STEP 1
-                  </div>
-                  <h3 className="text-base font-bold text-slate-900 mt-0.5">
-                    Login / Register using your phone number or email
-                  </h3>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Enter your mobile number, verify secure OTP or enter password to start your merchant onboarding.
-                  </p>
-                </div>
-
-                {/* Step 2 */}
-                <div className="relative">
-                  <div className="absolute -left-[31px] top-0 w-4 h-4 rounded-full bg-[#5B21F5] ring-4 ring-purple-100" />
-                  <div className="text-[11px] font-extrabold uppercase text-slate-400 tracking-wider">
-                    STEP 2
-                  </div>
-                  <h3 className="text-base font-bold text-slate-900 mt-0.5">
-                    Enter shop details &amp; exact map location
-                  </h3>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Fill store name, category, timings, and drop your exact door pin on our interactive map.
-                  </p>
-                </div>
-
-                {/* Step 3 */}
-                <div className="relative">
-                  <div className="absolute -left-[31px] top-0 w-4 h-4 rounded-full bg-[#5B21F5] ring-4 ring-purple-100" />
-                  <div className="text-[11px] font-extrabold uppercase text-slate-400 tracking-wider">
-                    STEP 3
-                  </div>
-                  <h3 className="text-base font-bold text-slate-900 mt-0.5">
-                    Complete KYC &amp; get verification approval
-                  </h3>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Upload Aadhaar/PAN, bank passbook, and shop front photo. Once approved by admin, your digital store goes live!
-                  </p>
-                </div>
-              </div>
-
-              <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={onStartRegistration}
-                  className="px-5 py-2.5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white text-xs font-bold transition-all shadow-xs inline-flex items-center gap-2 cursor-pointer"
-                >
-                  <span>Start Seller Onboarding</span>
-                  <IconArrowRight className="w-3.5 h-3.5" size={14} />
-                </button>
-              </div>
-            </div>
-
-            {/* Right Column: Handy Documents Checklist */}
-            <div className="lg:col-span-6 bg-slate-50 rounded-3xl p-6 sm:p-8 border border-slate-200">
-              <h3 className="text-sm sm:text-base font-bold text-slate-800 leading-snug">
-                For an easy form filling process, you can keep these documents handy:
-              </h3>
-
-              <ul className="mt-5 space-y-3.5 text-xs sm:text-sm text-slate-700">
-                <li className="flex items-center justify-between py-1.5 border-b border-slate-200/80">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-[#FF5200]" />
-                    <span className="font-semibold">FSSAI License copy</span>
-                    <span className="text-[11px] text-slate-500">(For grocery &amp; food shops)</span>
-                  </div>
-                  <a
-                    href="https://foscos.fssai.gov.in"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-xs font-bold text-[#FF5200] hover:underline"
-                  >
-                    Apply Here
-                  </a>
-                </li>
-
-                <li className="flex items-center gap-2 py-1.5 border-b border-slate-200/80">
-                  <span className="w-2 h-2 rounded-full bg-[#FF5200]" />
-                  <span className="font-semibold">Your store product &amp; price list</span>
-                </li>
-
-                <li className="flex items-center gap-2 py-1.5 border-b border-slate-200/80">
-                  <span className="w-2 h-2 rounded-full bg-[#FF5200]" />
-                  <span className="font-semibold">Bank details (Account No., IFSC &amp; Passbook / Cheque photo)</span>
-                </li>
-
-                <li className="flex items-center justify-between py-1.5 border-b border-slate-200/80">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-[#FF5200]" />
-                    <span className="font-semibold">GSTIN</span>
-                    <span className="text-[11px] text-slate-500">(Optional for small neighborhood shops)</span>
-                  </div>
-                  <a
-                    href="https://www.gst.gov.in"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-xs font-bold text-[#FF5200] hover:underline"
-                  >
-                    Apply Here
-                  </a>
-                </li>
-
-                <li className="flex items-center gap-2 py-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[#FF5200]" />
-                  <span className="font-semibold">PAN card copy &amp; Aadhaar card copy</span>
-                </li>
-              </ul>
-
-              <div className="mt-6 pt-4 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
-                <span>Verification SLA: Within 24-48 Hours</span>
-                <span className="font-bold text-emerald-600 flex items-center gap-1">
-                  ✓ Instant Verification
-                </span>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* ─── 5. WHY SELL ON MOHALLASHOP? (6 Detailed Cards) ─── */}
-      <section id="benefits" className="py-12 sm:py-16 lg:py-20 bg-white border-b border-[#E2E8F0]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
-            <span className="text-xs font-bold text-[#5B21F5] uppercase tracking-wider">
-              Platform Advantages
-            </span>
-            <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight mt-1.5">
-              Why Sell on MohallaShop?
-            </h2>
-            <p className="text-xs sm:text-sm text-[#64748B] mt-2">
-              MohallaShop equips local merchants with powerful digital tools to transparently manage sales, inventory, and customer relationships.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-            {whySellFeatures.map((feat, idx) => (
-              <div
-                key={idx}
-                className="p-6 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#CBD5E1] transition-all"
-              >
-                <div className="w-10 h-10 rounded-xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center mb-4">
-                  {feat.icon}
-                </div>
-                <h3 className="font-bold text-base text-[#0F172A]">
-                  {feat.title}
-                </h3>
-                <ul className="mt-3 space-y-2 text-xs text-[#64748B] leading-relaxed">
-                  {feat.points.map((pt, pidx) => (
-                    <li key={pidx} className="flex items-start gap-2">
-                      <span className="text-[#5B21F5] font-bold mt-0.5">✓</span>
-                      <span>{pt}</span>
-                    </li>
+                    >
+                      {cat}
+                    </button>
                   ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ─── 6. WHO CAN BECOME A MOHALLASHOP SELLER? & 7. BASIC REQUIREMENTS ─── */}
-      <section id="eligibility" className="py-12 sm:py-16 lg:py-20 bg-[#F8FAFC] border-b border-[#E2E8F0]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
-            <span className="text-xs font-bold text-[#5B21F5] uppercase tracking-wider">
-              Eligibility & Scope
-            </span>
-            <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight mt-1.5">
-              Who Can Become a MohallaShop Seller?
-            </h2>
-            <p className="text-xs sm:text-sm text-[#64748B] mt-2">
-              MohallaShop is open to all local businesses and neighborhood retailers providing authentic products and dependable service.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Eligible Business Categories (7 cols) */}
-            <div className="lg:col-span-7 bg-white p-6 sm:p-8 rounded-2xl border border-[#E2E8F0] shadow-2xs">
-              <div className="flex items-center gap-3 mb-5">
-                <div className="w-9 h-9 rounded-xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center">
-                  <IconBuilding className="w-5 h-5" size={20} />
                 </div>
-                <div>
-                  <h3 className="font-bold text-base text-[#0F172A]">Eligible Business Types</h3>
-                  <p className="text-xs text-[#64748B]">Neighborhood stores eligible to sell on the platform</p>
-                </div>
-              </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                {eligibleCategories.map((cat, idx) => (
-                  <div
-                    key={idx}
-                    className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center gap-2.5 text-[#334155] font-medium"
-                  >
-                    <IconCheck className="w-4 h-4 text-[#5B21F5] shrink-0" size={16} />
-                    <span>{cat}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-5 p-3.5 rounded-xl bg-[#FEF3C7]/60 border border-[#F59E0B]/30 text-xs text-[#92400E] leading-relaxed">
-                <strong>Important Note:</strong> Final eligibility is determined based on store business type, physical address verification, and compliance documents.
-              </div>
-            </div>
-
-            {/* Basic Requirements Checklist (5 cols) */}
-            <div className="lg:col-span-5 bg-white p-6 sm:p-8 rounded-2xl border border-[#E2E8F0] shadow-2xs">
-              <div className="flex items-center gap-3 mb-5">
-                <div className="w-9 h-9 rounded-xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center">
-                  <IconUserCheck className="w-5 h-5" size={20} />
-                </div>
-                <div>
-                  <h3 className="font-bold text-base text-[#0F172A]">Basic Requirements</h3>
-                  <p className="text-xs text-[#64748B]">Key prerequisites before beginning registration</p>
-                </div>
-              </div>
-
-              <ul className="space-y-2.5 text-xs text-[#334155]">
-                {basicRequirements.map((req, idx) => (
-                  <li key={idx} className="flex items-start gap-2.5">
-                    <IconCheckCircle2 className="w-4 h-4 text-[#5B21F5] shrink-0 mt-0.5" size={16} />
-                    <span className="leading-snug">{req}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="mt-5 pt-4 border-t border-[#F1F5F9] text-[11px] text-[#64748B]">
-                <em>Required information/documents may vary by business type.</em>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── 8. DOCUMENTS REQUIRED ─── */}
-      <section id="documents" className="py-12 sm:py-16 lg:py-20 bg-white border-b border-[#E2E8F0]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
-            <span className="text-xs font-bold text-[#5B21F5] uppercase tracking-wider">
-              Verification Compliance
-            </span>
-            <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight mt-1.5">
-              Documents You May Need
-            </h2>
-            <p className="text-xs sm:text-sm text-[#64748B] mt-2">
-              Keep essential documents prepared in advance for a fast, seamless onboarding experience.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-            {/* Basic Documents Card */}
-            <div className="p-6 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0]">
-              <div className="flex items-center gap-2.5 mb-4">
-                <div className="w-8 h-8 rounded-lg bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center">
-                  <IconDocuments className="w-4 h-4" size={18} />
-                </div>
-                <h3 className="font-bold text-base text-[#0F172A]">Basic Documents (All Sellers)</h3>
-              </div>
-              <ul className="space-y-3 text-xs text-[#334155]">
-                <li className="flex items-start gap-2">
-                  <span className="text-[#5B21F5] font-bold">1.</span>
-                  <div>
-                    <strong>Identity Proof:</strong> Owner ka Aadhaar Card ya PAN Card.
-                  </div>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-[#5B21F5] font-bold">2.</span>
-                  <div>
-                    <strong>Active Mobile Number:</strong> Jo OTP verification ke liye accessible ho.
-                  </div>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-[#5B21F5] font-bold">3.</span>
-                  <div>
-                    <strong>Shop Information & Address:</strong> Clear physical address aur shop signboard ki photo.
-                  </div>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-[#5B21F5] font-bold">4.</span>
-                  <div>
-                    <strong>Bank / Payout Details:</strong> Cancelled cheque, passbook photo ya UPI ID for payouts.
-                  </div>
-                </li>
-              </ul>
-            </div>
-
-            {/* Category / Scale Dependent Documents */}
-            <div className="p-6 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0]">
-              <div className="flex items-center gap-2.5 mb-4">
-                <div className="w-8 h-8 rounded-lg bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center">
-                  <IconBuilding className="w-4 h-4" size={18} />
-                </div>
-                <h3 className="font-bold text-base text-[#0F172A]">Depending on Business Type</h3>
-              </div>
-              <ul className="space-y-3 text-xs text-[#334155]">
-                <li className="flex items-start gap-2">
-                  <span className="text-[#5B21F5] font-bold">1.</span>
-                  <div>
-                    <strong>Shop Address Proof:</strong> Electricity bill, rent agreement ya property tax receipt.
-                  </div>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-[#5B21F5] font-bold">2.</span>
-                  <div>
-                    <strong>Business Registration Proof:</strong> Gumasta / Shop & Establishment Act registration (if available).
-                  </div>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-[#5B21F5] font-bold">3.</span>
-                  <div>
-                    <strong>GST Details:</strong> Jahan turnover ya tax regulations ke anusaar applicable ho.
-                  </div>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-[#5B21F5] font-bold">4.</span>
-                  <div>
-                    <strong>Category-Specific Licenses:</strong> Jaise FSSAI registration packaged/fresh food sellers ke liye.
-                  </div>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="mt-6 max-w-4xl mx-auto p-4 rounded-xl bg-[#F5F3FF] border border-[#5B21F5]/25 text-center">
-            <p className="text-xs text-[#4C1D95] font-medium">
-              Required documents may vary based on your business type and verification requirements.
-            </p>
-            <button
-              type="button"
-              onClick={onStartRegistration}
-              className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-[#5B21F5] hover:underline cursor-pointer"
-            >
-              <span>View exact registration fields in application form</span>
-              <IconArrowRight className="w-3.5 h-3.5" size={14} />
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── 9. REGISTRATION PROCESS (9 Steps Visual Timeline) & 10. REGISTRATION TIME ─── */}
-      <section id="registration-steps" className="py-12 sm:py-16 lg:py-20 bg-[#F8FAFC] border-b border-[#E2E8F0]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
-            <span className="text-xs font-bold text-[#5B21F5] uppercase tracking-wider">
-              Step-By-Step Guide
-            </span>
-            <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight mt-1.5">
-              How to Become a MohallaShop Seller?
-            </h2>
-            <p className="text-xs sm:text-sm text-[#64748B] mt-2">
-              Our 9-step guided registration wizard is designed to onboard your physical store smoothly.
-            </p>
-          </div>
-
-          {/* 9-Steps Grid / Timeline */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-            {registrationSteps.map((s, idx) => (
-              <div
-                key={idx}
-                className="p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs hover:border-[#CBD5E1] transition-all relative flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-extrabold text-[#5B21F5] bg-[#EDE9FE] px-2.5 py-1 rounded-lg">
-                      Step {s.step}
+                {/* Interactive Category Details Box */}
+                <div className="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 text-white space-y-2 max-w-xl transition-all">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
+                      <span>🏪</span>
+                      <span>Eligible Shop Types for {activeCategoryPill}:</span>
                     </span>
-                    <span className="text-[11px] text-[#94A3B8] font-medium">Wizard Step {idx + 1} of 9</span>
+                    <span className="text-[10px] text-purple-200 bg-white/10 px-2 py-0.5 rounded-full font-semibold">
+                      Instant Approval
+                    </span>
                   </div>
-                  <h3 className="font-bold text-sm sm:text-base text-[#0F172A]">
-                    {s.title}
-                  </h3>
-                  <p className="text-xs text-[#64748B] mt-1.5 leading-relaxed">
-                    {s.desc}
-                  </p>
-                </div>
 
-                <div className="mt-4 pt-3 border-t border-[#F1F5F9]">
-                  <div className="text-[11px] font-semibold text-[#475569] mb-1.5">Information required:</div>
                   <div className="flex flex-wrap gap-1.5">
-                    {s.fields.map((f, fidx) => (
+                    {activeCategory.shops.map((s, i) => (
                       <span
-                        key={fidx}
-                        className="text-[10px] bg-[#F1F5F9] text-[#475569] px-2 py-0.5 rounded-md font-medium"
+                        key={i}
+                        className="px-2 py-0.5 rounded-lg bg-white/20 text-white font-semibold text-[11px] border border-white/10"
                       >
-                        {f}
+                        ✓ {s}
                       </span>
                     ))}
                   </div>
-                </div>
-              </div>
-            ))}
-          </div>
 
-          {/* Status Indicators Breakdown */}
-          <div className="mt-10 p-6 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs">
-            <h3 className="font-bold text-sm sm:text-base text-[#0F172A] mb-1">
-              Application Status Tracking
-            </h3>
-            <p className="text-xs text-[#64748B] mb-4">
-              Once submitted, you can log in with your mobile OTP anytime to track live application status:
-            </p>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              {appStatuses.map((st, idx) => (
-                <div
-                  key={idx}
-                  className={`p-2.5 rounded-xl border text-xs font-semibold ${st.color} flex flex-col justify-between`}
-                >
-                  <div>{st.name}</div>
-                  <div className="text-[10px] font-normal opacity-85 mt-0.5">{st.desc}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* 11. Registration Time Card */}
-          <div className="mt-6 p-5 sm:p-6 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center shrink-0">
-                  <IconClock className="w-5 h-5" size={20} />
-                </div>
-                <div>
-                  <h3 className="font-bold text-sm sm:text-base text-[#0F172A]">
-                    How Long Does Registration Take?
-                  </h3>
-                  <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
-                    Verification time depends on document completeness and category requirements. Submitting accurate details ensures swift review and fast approval.
-                  </p>
-                </div>
-              </div>
-
-              <div className="shrink-0 w-full sm:w-auto text-center sm:text-right">
-                <div className="text-xs font-bold text-[#5B21F5] bg-[#EDE9FE] px-3.5 py-1.5 rounded-xl inline-block">
-                  Form → Verification → Approval
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── 12. FEES / COMMISSION SECTION ─── */}
-      <section className="py-12 sm:py-16 bg-white border-b border-[#E2E8F0]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6">
-          <div className="p-6 sm:p-8 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] text-center">
-            <div className="w-12 h-12 rounded-2xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center mx-auto mb-4">
-              <IconPercent className="w-6 h-6" size={24} />
-            </div>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-[#0F172A]">
-              Fees & Seller Charges
-            </h2>
-            <p className="mt-3 text-xs sm:text-sm text-[#475569] leading-relaxed max-w-2xl mx-auto">
-              Applicable platform commission and merchant terms depend on your business category. All applicable charges are clearly disclosed during registration and in your seller agreement.
-            </p>
-            <div className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-[#5B21F5] bg-white border border-[#5B21F5]/25 px-4 py-2 rounded-xl">
-              <IconShieldCheck className="w-4 h-4" size={16} />
-              <span>Transparent accounting · No hidden charges</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── 13. WHAT HAPPENS AFTER APPROVAL? ─── */}
-      <section id="how-it-works" className="py-12 sm:py-16 lg:py-20 bg-[#F8FAFC] border-b border-[#E2E8F0]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
-            <span className="text-xs font-bold text-[#5B21F5] uppercase tracking-wider">
-              Seller Roadmap
-            </span>
-            <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight mt-1.5">
-              What Happens After Account Approval?
-            </h2>
-            <p className="text-xs sm:text-sm text-[#64748B] mt-2">
-              As soon as you are approved, your seller portal goes live. Here is how your onboarding journey continues:
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {postApprovalJourney.map((j, idx) => (
-              <div
-                key={idx}
-                className="p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs hover:border-[#5B21F5]/30 transition-all flex flex-col justify-between"
-              >
-                <div>
-                  <div className="w-8 h-8 rounded-lg bg-[#5B21F5] text-white font-extrabold flex items-center justify-center text-xs mb-3 shadow-2xs">
-                    {j.step}
+                  <div className="pt-0.5 text-[11px] text-purple-200 leading-snug">
+                    <strong className="text-white">Top Demand: </strong>
+                    {activeCategory.popular.join(" · ")}
                   </div>
-                  <h3 className="font-bold text-sm text-[#0F172A]">
-                    {j.title}
-                  </h3>
-                  <p className="text-xs text-[#64748B] mt-1.5 leading-relaxed">
-                    {j.desc}
-                  </p>
+
+                  <div className="text-[11px] text-emerald-300 font-bold flex items-center gap-1.5">
+                    <span>✨</span>
+                    <span>{activeCategory.benefits}</span>
+                  </div>
                 </div>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
+            </div>
 
-      {/* ─── 14. SELLER DASHBOARD PREVIEW ─── */}
-      <section className="py-12 sm:py-16 lg:py-20 bg-white border-b border-[#E2E8F0]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
-            <span className="text-xs font-bold text-[#5B21F5] uppercase tracking-wider">
-              Live Interface
-            </span>
-            <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight mt-1.5">
-              Seller Dashboard Preview
-            </h2>
-            <p className="text-xs sm:text-sm text-[#64748B] mt-2">
-              A unified, modern portal to monitor and control every operational aspect of your store.
-            </p>
-          </div>
+            {/* Right Hero Card: "Get Started" with INLINE OTP FLOW */}
+            <div className="lg:col-span-5 w-full flex justify-center lg:justify-end">
+              <div className="bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-100 text-slate-900 w-full max-w-md">
+                {step === "identifier" ? (
+                  usePasswordMode ? (
+                    /* ── PASSWORD LOGIN MODE ── */
+                    <>
+                      <div className="flex items-start justify-between mb-2">
+                        <div>
+                          <h3 className="text-xl font-black text-slate-900 tracking-tight">
+                            Sign In with Password
+                          </h3>
+                          <p className="text-xs text-slate-500 mt-0.5">
+                            Enter your registered mobile or email and password
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setUsePasswordMode(false);
+                            setError(null);
+                          }}
+                          className="text-xs font-bold text-[#5B21F5] hover:underline cursor-pointer pt-1"
+                        >
+                          Use OTP
+                        </button>
+                      </div>
 
-          {/* Actual UI Mockup Container */}
-          <div className="max-w-5xl mx-auto rounded-2xl bg-[#F8FAFC] border border-[#CBD5E1] p-4 sm:p-6 shadow-sm">
-            {/* Mock Header */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E2E8F0]">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center font-bold text-sm">
-                  MS
-                </div>
-                <div>
-                  <div className="text-sm font-bold text-[#0F172A]">MohallaShop Seller Dashboard</div>
-                  <div className="text-xs text-[#64748B]">Overview & Operations Portal</div>
-                </div>
+                      {error && (
+                        <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold mt-2">
+                          {error}
+                        </div>
+                      )}
+
+                      <form onSubmit={handlePasswordLogin} className="space-y-3 mt-3">
+                        <div>
+                          <label className="text-[11px] font-bold text-slate-600 block mb-1">
+                            Mobile Number or Email
+                          </label>
+                          <input
+                            type="text"
+                            value={identifier}
+                            onChange={(e) => {
+                              setIdentifier(e.target.value);
+                              if (error) setError(null);
+                            }}
+                            placeholder="Enter Mobile number or Email"
+                            className="w-full px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-xl border border-slate-200 focus:outline-none focus:border-[#5B21F5] bg-slate-50/50 hover:bg-white focus:bg-white text-slate-900 placeholder-slate-400 transition-all"
+                          />
+                        </div>
+
+                        <div>
+                          <div className="flex items-center justify-between mb-1">
+                            <label className="text-[11px] font-bold text-slate-600">
+                              Password
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() => setShowPassword((p) => !p)}
+                              className="text-[11px] font-bold text-[#5B21F5] hover:underline cursor-pointer"
+                            >
+                              {showPassword ? "Hide" : "Show"}
+                            </button>
+                          </div>
+                          <div className="relative">
+                            <input
+                              type={showPassword ? "text" : "password"}
+                              value={password}
+                              onChange={(e) => {
+                                setPassword(e.target.value);
+                                if (error) setError(null);
+                              }}
+                              placeholder="Enter your seller account password"
+                              className="w-full px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-xl border border-slate-200 focus:outline-none focus:border-[#5B21F5] bg-slate-50/50 hover:bg-white focus:bg-white text-slate-900 placeholder-slate-400 transition-all"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between text-xs pt-0.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setUsePasswordMode(false);
+                              setError(null);
+                            }}
+                            className="text-[#5B21F5] font-semibold hover:underline cursor-pointer"
+                          >
+                            ← Login with OTP instead
+                          </button>
+                        </div>
+
+                        <button
+                          type="submit"
+                          disabled={isLoggingInWithPassword}
+                          className="w-full py-3.5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-black text-xs sm:text-sm shadow-md shadow-[#5B21F5]/25 transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
+                        >
+                          {isLoggingInWithPassword ? (
+                            <>
+                              <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                              <span>Signing In...</span>
+                            </>
+                          ) : (
+                            <>
+                              <span>Sign In</span>
+                              <IconArrowRight className="w-4 h-4" size={16} />
+                            </>
+                          )}
+                        </button>
+
+                        {/* Trust Highlights */}
+                        <div className="pt-2 border-t border-slate-100 grid grid-cols-3 gap-1.5 text-center text-[10px] text-slate-500 font-semibold">
+                          <div className="p-1.5 rounded-lg bg-slate-50">⚡ 2-min setup</div>
+                          <div className="p-1.5 rounded-lg bg-slate-50">💰 0% commission</div>
+                          <div className="p-1.5 rounded-lg bg-slate-50">🛵 Fleet ready</div>
+                        </div>
+                      </form>
+                    </>
+                  ) : (
+                    /* ── OTP LOGIN / GET STARTED MODE ── */
+                    <>
+                      <div className="flex items-start justify-between mb-2">
+                        <div>
+                          <h3 className="text-xl font-black text-slate-900 tracking-tight">
+                            Get Started
+                          </h3>
+                          <p className="text-xs text-slate-500 mt-0.5">
+                            Enter your mobile number or email ID to continue
+                          </p>
+                        </div>
+                        <span
+                          className="w-5 h-5 rounded-full bg-slate-100 text-slate-400 text-xs font-bold flex items-center justify-center cursor-pointer"
+                          title="Enter your registered mobile or email to sign in or register"
+                        >
+                          i
+                        </span>
+                      </div>
+
+                      {error && (
+                        <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold mt-2">
+                          {error}
+                        </div>
+                      )}
+
+                      <form onSubmit={handleSendOtp} className="space-y-3 mt-3">
+                        <div>
+                          <input
+                            type="text"
+                            value={identifier}
+                            onChange={(e) => {
+                              setIdentifier(e.target.value);
+                              if (error) setError(null);
+                            }}
+                            placeholder="Enter Mobile number or Email"
+                            className="w-full px-4 py-3 text-xs sm:text-sm font-semibold rounded-xl border border-slate-200 focus:outline-none focus:border-[#5B21F5] bg-slate-50/50 hover:bg-white focus:bg-white text-slate-900 placeholder-slate-400 transition-all"
+                          />
+                          <div className="flex items-center justify-between pt-1.5 px-0.5">
+                            <span className="text-[11px] text-slate-500">Already have an account?</span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setUsePasswordMode(true);
+                                setError(null);
+                              }}
+                              className="text-xs font-bold text-[#5B21F5] hover:underline cursor-pointer"
+                            >
+                              Use Password →
+                            </button>
+                          </div>
+                        </div>
+
+                        <button
+                          type="submit"
+                          disabled={isLoading}
+                          className="w-full py-3.5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-black text-xs sm:text-sm shadow-md shadow-[#5B21F5]/25 transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
+                        >
+                          {isLoading ? (
+                            <>
+                              <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                              <span>Sending OTP...</span>
+                            </>
+                          ) : (
+                            <>
+                              <span>Continue</span>
+                              <IconArrowRight className="w-4 h-4" size={16} />
+                            </>
+                          )}
+                        </button>
+
+                        <p className="text-[10px] text-slate-400 text-center leading-normal pt-0.5">
+                          By continuing, I agree to MohallaShop&apos;s{" "}
+                          <span className="text-[#5B21F5] font-semibold underline cursor-pointer">
+                            terms &amp; conditions
+                          </span>
+                        </p>
+
+                        {/* Trust Highlights */}
+                        <div className="pt-2 border-t border-slate-100 grid grid-cols-3 gap-1.5 text-center text-[10px] text-slate-500 font-semibold">
+                          <div className="p-1.5 rounded-lg bg-slate-50">⚡ 2-min setup</div>
+                          <div className="p-1.5 rounded-lg bg-slate-50">💰 0% commission</div>
+                          <div className="p-1.5 rounded-lg bg-slate-50">🛵 Fleet ready</div>
+                        </div>
+                      </form>
+                    </>
+                  )
+                ) : (
+                  /* ── INLINE OTP VERIFICATION STATE (Step 2 & 3) ── */
+                  <div className="space-y-3.5 animate-in fade-in duration-200">
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <h3 className="text-xl font-black text-slate-900 tracking-tight">
+                          Verify OTP
+                        </h3>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          Enter 6-digit code sent to{" "}
+                          <span className="font-bold text-slate-800">{maskedTarget}</span>
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleEditIdentifier}
+                        className="text-xs font-bold text-[#5B21F5] hover:underline cursor-pointer flex items-center gap-1 pt-1"
+                      >
+                        <span>Change</span>
+                        <span>✎</span>
+                      </button>
+                    </div>
+
+                    {error && (
+                      <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+                        {error}
+                      </div>
+                    )}
+
+                    <form onSubmit={handleVerifyOtp} className="space-y-3.5">
+                      <div>
+                        <input
+                          ref={otpInputRef}
+                          type="text"
+                          maxLength={6}
+                          value={otp}
+                          onChange={(e) => {
+                            const val = e.target.value.replace(/\D/g, "").slice(0, 6);
+                            setOtp(val);
+                            if (error) setError(null);
+                          }}
+                          placeholder="• • • • • •"
+                          className="w-full px-4 py-3 text-center tracking-[0.4em] text-lg font-black rounded-xl border border-slate-200 focus:outline-none focus:border-[#5B21F5] bg-slate-50/50 hover:bg-white focus:bg-white text-slate-900 placeholder-slate-400 transition-all font-mono"
+                        />
+                      </div>
+
+                      <button
+                        type="submit"
+                        disabled={isVerifying || otp.length < 6}
+                        className="w-full py-3.5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-black text-xs sm:text-sm shadow-md shadow-[#5B21F5]/25 transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
+                      >
+                        {isVerifying ? (
+                          <>
+                            <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                            <span>Verifying Account...</span>
+                          </>
+                        ) : (
+                          <>
+                            <span>Verify OTP &amp; Continue</span>
+                            <IconArrowRight className="w-4 h-4" size={16} />
+                          </>
+                        )}
+                      </button>
+
+                      {/* Resend Countdown Row */}
+                      <div className="flex items-center justify-between text-xs font-semibold text-slate-500 pt-1">
+                        <button
+                          type="button"
+                          onClick={handleEditIdentifier}
+                          className="hover:text-slate-800 transition-colors cursor-pointer text-[11px]"
+                        >
+                          ← Back
+                        </button>
+
+                        <div>
+                          {countdown > 0 ? (
+                            <span className="text-[11px] text-slate-400">
+                              Resend OTP in <strong className="text-purple-700 font-bold">{countdown}s</strong>
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleSendOtp()}
+                              disabled={isLoading}
+                              className="text-[11px] font-bold text-[#5B21F5] hover:underline cursor-pointer"
+                            >
+                              Resend OTP
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </form>
+                  </div>
+                )}
               </div>
+            </div>
+          </div>
+        </section>
 
+        {/* ── LIVE NETWORK METRICS STRIP ── */}
+        <section className="bg-white border-y border-slate-200/80 py-4 sm:py-5 px-4 sm:px-6 lg:px-8 w-full">
+          <div className="max-w-7xl mx-auto">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 mb-3 pb-2.5 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-1 rounded-lg bg-white border border-[#E2E8F0] text-xs text-[#475569] font-medium">
-                  Store Status: <strong className="text-[#5B21F5]">Open</strong>
-                </span>
-                <span className="px-2.5 py-1 rounded-lg bg-[#EDE9FE] text-[#4C1D95] text-xs font-bold">
-                  Live Mode
-                </span>
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                <h3 className="text-xs font-black uppercase tracking-wider text-slate-700">
+                  Live Hyperlocal Network Across Morena &amp; Surrounding Areas
+                </h3>
+              </div>
+              <span className="text-[11px] font-semibold text-slate-400">
+                Realtime ecosystem stats · Updated every 5 minutes
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              {/* Metric 1 */}
+              <div className="p-3.5 rounded-2xl bg-gradient-to-br from-purple-50/60 to-white border border-purple-100/80 shadow-2xs">
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-[11px] font-bold text-purple-700 uppercase tracking-wide">
+                    Registered Customers
+                  </span>
+                  <div className="w-7 h-7 rounded-lg bg-purple-100 text-[#5B21F5] flex items-center justify-center text-xs">
+                    👥
+                  </div>
+                </div>
+                <div className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                  <AnimatedCounter value={18420} suffix="+" duration={1500} />
+                </div>
+                <p className="text-[11px] text-slate-500 font-medium mt-0.5">
+                  Active buyers ordering daily essentials
+                </p>
+              </div>
+
+              {/* Metric 2 */}
+              <div className="p-3.5 rounded-2xl bg-gradient-to-br from-emerald-50/60 to-white border border-emerald-100/80 shadow-2xs">
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-[11px] font-bold text-emerald-700 uppercase tracking-wide">
+                    Registered Sellers
+                  </span>
+                  <div className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs">
+                    🏪
+                  </div>
+                </div>
+                <div className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                  <AnimatedCounter value={1280} suffix="+" duration={1500} />
+                </div>
+                <p className="text-[11px] text-slate-500 font-medium mt-0.5">
+                  Kirana, dairy, bakery &amp; pharmacy stores
+                </p>
+              </div>
+
+              {/* Metric 3 */}
+              <div className="p-3.5 rounded-2xl bg-gradient-to-br from-amber-50/60 to-white border border-amber-100/80 shadow-2xs">
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-[11px] font-bold text-amber-700 uppercase tracking-wide">
+                    Delivery Riders
+                  </span>
+                  <div className="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center text-xs">
+                    🛵
+                  </div>
+                </div>
+                <div className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                  <AnimatedCounter value={450} suffix="+" duration={1500} />
+                </div>
+                <p className="text-[11px] text-slate-500 font-medium mt-0.5">
+                  On-ground fleet for 15-30 min delivery
+                </p>
+              </div>
+
+              {/* Metric 4 */}
+              <div className="p-3.5 rounded-2xl bg-gradient-to-br from-blue-50/60 to-white border border-blue-100/80 shadow-2xs">
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-[11px] font-bold text-blue-700 uppercase tracking-wide">
+                    Orders Delivered
+                  </span>
+                  <div className="w-7 h-7 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-xs">
+                    📦
+                  </div>
+                </div>
+                <div className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                  <AnimatedCounter value={52600} suffix="+" duration={1500} />
+                </div>
+                <p className="text-[11px] text-slate-500 font-medium mt-0.5">
+                  Fulfilled directly by neighborhood shops
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ── LOWER SECTION: 3 Steps + Keep Documents Handy ── */}
+        <section className="py-6 sm:py-7 px-4 sm:px-6 lg:px-8 bg-[#F8FAFC] w-full border-b border-slate-200/60">
+          <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
+            {/* Left: 3 Steps */}
+            <div className="md:col-span-7 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/90 shadow-2xs flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="px-2 py-0.5 rounded-md bg-purple-50 text-[#5B21F5] text-[10px] font-extrabold uppercase tracking-wide">
+                    Fast Onboarding
+                  </span>
+                  <span className="text-xs font-semibold text-slate-400">· Ready in 24 hrs</span>
+                </div>
+                <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight mb-3.5">
+                  Get your store delivery-ready in 3 simple steps
+                </h2>
+
+                <div className="space-y-3">
+                  <div className="flex items-start gap-3 p-2.5 rounded-xl bg-slate-50/70 border border-slate-100">
+                    <div className="w-7 h-7 rounded-lg bg-[#5B21F5] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-2xs">
+                      1
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-bold text-slate-900">
+                        Verify mobile number or email ID
+                      </h4>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        Instant 6-digit OTP verification to secure and register your shop profile.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3 p-2.5 rounded-xl bg-slate-50/70 border border-slate-100">
+                    <div className="w-7 h-7 rounded-lg bg-[#5B21F5] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-2xs">
+                      2
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-bold text-slate-900">
+                        Enter shop name, category &amp; address
+                      </h4>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        Tell us your physical shop location and categories of products you sell.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3 p-2.5 rounded-xl bg-slate-50/70 border border-slate-100">
+                    <div className="w-7 h-7 rounded-lg bg-[#5B21F5] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-2xs">
+                      3
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-bold text-slate-900">
+                        Add PAN &amp; bank payout details
+                      </h4>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        Direct automated weekly bank settlements for all customer orders every 7 days.
+                      </p>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
-            {/* 5 KPI Cards Mock */}
-            <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-              <div className="p-3.5 rounded-xl bg-white border border-[#E2E8F0]">
-                <div className="text-[11px] text-[#64748B] font-medium">Today's Sales</div>
-                <div className="text-lg font-extrabold text-[#0F172A] mt-1">₹3,450</div>
-                <div className="text-[10px] text-[#5B21F5] font-semibold mt-0.5">↑ 12% from yesterday</div>
-              </div>
-              <div className="p-3.5 rounded-xl bg-white border border-[#E2E8F0]">
-                <div className="text-[11px] text-[#64748B] font-medium">Total Orders</div>
-                <div className="text-lg font-extrabold text-[#0F172A] mt-1">19</div>
-                <div className="text-[10px] text-[#64748B] mt-0.5">This week</div>
-              </div>
-              <div className="p-3.5 rounded-xl bg-white border border-[#E2E8F0]">
-                <div className="text-[11px] text-[#64748B] font-medium">Pending Orders</div>
-                <div className="text-lg font-extrabold text-[#D97706] mt-1">2</div>
-                <div className="text-[10px] text-[#D97706] font-semibold mt-0.5">Action needed</div>
-              </div>
-              <div className="p-3.5 rounded-xl bg-white border border-[#E2E8F0]">
-                <div className="text-[11px] text-[#64748B] font-medium">Low Stock Items</div>
-                <div className="text-lg font-extrabold text-[#EF4444] mt-1">3</div>
-                <div className="text-[10px] text-[#EF4444] font-semibold mt-0.5">Restock required</div>
-              </div>
-              <div className="p-3.5 rounded-xl bg-white border border-[#E2E8F0] col-span-2 sm:col-span-1">
-                <div className="text-[11px] text-[#64748B] font-medium">Available Payout</div>
-                <div className="text-lg font-extrabold text-[#5B21F5] mt-1">₹8,920</div>
-                <div className="text-[10px] text-[#5B21F5] font-semibold mt-0.5">Daily settlement</div>
-              </div>
-            </div>
-
-            {/* Sales Trend & Recent Orders Row */}
-            <div className="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
-              <div className="lg:col-span-7 p-4 rounded-xl bg-white border border-[#E2E8F0]">
-                <div className="flex items-center justify-between text-xs font-bold text-[#0F172A] mb-3">
-                  <span>Sales Trend (Last 7 Days)</span>
-                  <span className="text-[#5B21F5] font-semibold flex items-center gap-1">
-                    <IconTrendingUp className="w-3.5 h-3.5" size={14} /> Consistent Growth
+            {/* Right: Documents */}
+            <div className="md:col-span-5 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/90 shadow-2xs flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 text-[10px] font-extrabold uppercase tracking-wide">
+                    Document Checklist
                   </span>
                 </div>
-                <div className="h-28 flex items-end justify-between gap-2 pt-4 px-2">
-                  {[45, 60, 50, 75, 80, 70, 95].map((height, i) => (
-                    <div key={i} className="flex-1 flex flex-col items-center gap-1.5">
-                      <div
-                        className="w-full bg-[#5B21F5] rounded-t-md transition-all hover:opacity-85"
-                        style={{ height: `${height}%` }}
-                      />
-                      <span className="text-[10px] text-[#94A3B8]">Day {i + 1}</span>
+                <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight mb-1">
+                  Keep these documents handy
+                </h2>
+                <p className="text-xs text-slate-500 mb-3">
+                  Fast merchant verification with standard identification:
+                </p>
+
+                <div className="space-y-2">
+                  {[
+                    {
+                      title: "PAN Card",
+                      desc: "Personal or business PAN for tax & payouts.",
+                      badge: "Mandatory",
+                      badgeColor: "bg-purple-100 text-[#5B21F5]",
+                    },
+                    {
+                      title: "Bank Account Details",
+                      desc: "Passbook copy or cancelled cheque for earnings.",
+                      badge: "Mandatory",
+                      badgeColor: "bg-purple-100 text-[#5B21F5]",
+                    },
+                    {
+                      title: "FSSAI Registration",
+                      desc: "Required for food, grocery and packaged snacks.",
+                      badge: "Food & Kirana",
+                      badgeColor: "bg-amber-100 text-amber-700",
+                    },
+                    {
+                      title: "Shop Front Photo",
+                      desc: "Photo showing signboard and store entrance.",
+                      badge: "Recommended",
+                      badgeColor: "bg-emerald-100 text-emerald-700",
+                    },
+                  ].map((doc, idx) => (
+                    <div key={idx} className="flex items-center justify-between p-2 rounded-xl bg-slate-50/80 border border-slate-100">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-sm shrink-0">📄</span>
+                        <div className="min-w-0">
+                          <h4 className="text-xs font-bold text-slate-900 truncate">{doc.title}</h4>
+                          <p className="text-[10px] text-slate-400 truncate">{doc.desc}</p>
+                        </div>
+                      </div>
+                      <span className={`text-[9.5px] font-bold px-2 py-0.5 rounded-full shrink-0 ml-2 ${doc.badgeColor}`}>
+                        {doc.badge}
+                      </span>
                     </div>
                   ))}
                 </div>
               </div>
-
-              <div className="lg:col-span-5 p-4 rounded-xl bg-white border border-[#E2E8F0]">
-                <div className="text-xs font-bold text-[#0F172A] mb-2.5">Recent Orders</div>
-                <div className="space-y-2 text-xs">
-                  <div className="p-2 rounded-lg bg-[#F8FAFC] flex items-center justify-between">
-                    <div>
-                      <div className="font-semibold text-[#0F172A]">#MS-2841</div>
-                      <div className="text-[10px] text-[#64748B]">3 items · ₹510</div>
-                    </div>
-                    <span className="text-[10px] font-bold text-[#5B21F5] bg-[#EDE9FE] px-2 py-0.5 rounded">
-                      Delivered
-                    </span>
-                  </div>
-                  <div className="p-2 rounded-lg bg-[#F8FAFC] flex items-center justify-between">
-                    <div>
-                      <div className="font-semibold text-[#0F172A]">#MS-2842</div>
-                      <div className="text-[10px] text-[#64748B]">1 item · ₹185</div>
-                    </div>
-                    <span className="text-[10px] font-bold text-[#D97706] bg-[#FEF3C7] px-2 py-0.5 rounded">
-                      Preparing
-                    </span>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ─── 15. SELLER CONTROL FEATURES (What You Can Manage) ─── */}
-      <section id="features" className="py-12 sm:py-16 lg:py-20 bg-[#F8FAFC] border-b border-[#E2E8F0]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
-            <span className="text-xs font-bold text-[#5B21F5] uppercase tracking-wider">
-              Control & Flexibility
-            </span>
-            <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight mt-1.5">
-              What You Can Manage
-            </h2>
-            <p className="text-xs sm:text-sm text-[#64748B] mt-2">
-              Easily manage, customize, and oversee every function of your store from the seller portal.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {manageFeatures.map((m, idx) => (
-              <div
-                key={idx}
-                className="p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs hover:border-[#5B21F5]/30 transition-all flex flex-col justify-between"
-              >
-                <div>
-                  <div className="w-9 h-9 rounded-xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center mb-3">
-                    {m.icon}
-                  </div>
-                  <h3 className="font-bold text-sm text-[#0F172A]">
-                    {m.title}
-                  </h3>
-                  <p className="text-xs text-[#64748B] mt-1.5 leading-relaxed">
-                    {m.desc}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ─── 16. FAQ SECTION (Accordion) ─── */}
-      <section id="faqs" className="py-12 sm:py-16 lg:py-20 bg-white border-b border-[#E2E8F0]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6">
-          <div className="text-center max-w-xl mx-auto mb-10 sm:mb-14">
-            <span className="text-xs font-bold text-[#5B21F5] uppercase tracking-wider">
-              Frequently Asked Questions
-            </span>
-            <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight mt-1.5">
-              Frequently Asked Questions
-            </h2>
-            <p className="text-xs sm:text-sm text-[#64748B] mt-2">
-              Answers to commonly asked merchant questions before joining MohallaShop.
-            </p>
-          </div>
-
-          <div className="space-y-3">
-            {faqs.map((faq, idx) => {
-              const isOpen = openFaqIndex === idx;
-              return (
-                <div
-                  key={idx}
-                  className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] overflow-hidden transition-colors"
-                >
-                  <button
-                    type="button"
-                    onClick={() => toggleFaq(idx)}
-                    className="w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 cursor-pointer hover:bg-[#F1F5F9]/70 transition-colors"
-                  >
-                    <span className="font-bold text-xs sm:text-sm text-[#0F172A]">
-                      {faq.q}
-                    </span>
-                    <span className={`text-[#64748B] transition-transform duration-200 shrink-0 ${isOpen ? "rotate-180" : ""}`}>
-                      <IconChevronDown className="w-4 h-4" size={16} />
-                    </span>
-                  </button>
-
-                  {isOpen && (
-                    <div className="px-4 sm:px-5 pb-5 pt-1 text-xs sm:text-sm text-[#475569] leading-relaxed border-t border-[#E2E8F0]/60 bg-white">
-                      {faq.a}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ─── 17. SUPPORT SECTION (Need Help?) ─── */}
-      <section className="py-12 sm:py-16 bg-[#F8FAFC] border-b border-[#E2E8F0]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6">
-          <div className="text-center max-w-xl mx-auto mb-8 sm:mb-10">
-            <h2 className="text-xl sm:text-2xl font-extrabold text-[#0F172A]">
-              Need Help?
-            </h2>
-            <p className="text-xs sm:text-sm text-[#64748B] mt-1.5">
-              For any questions or assistance with registration and account setup, reach out to our team.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs">
-              <div className="w-8 h-8 rounded-lg bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center mb-2.5">
-                <IconPhone className="w-4 h-4" size={16} />
-              </div>
-              <h3 className="font-bold text-xs sm:text-sm text-[#0F172A]">Seller Helpline</h3>
-              <p className="text-xs text-[#64748B] mt-1">Direct merchant call support</p>
-              <a href="tel:+919826012345" className="text-xs font-bold text-[#5B21F5] mt-2 block hover:underline">
-                +91 98260 12345
-              </a>
-            </div>
-
-            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs">
-              <div className="w-8 h-8 rounded-lg bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center mb-2.5">
-                <IconMail className="w-4 h-4" size={16} />
-              </div>
-              <h3 className="font-bold text-xs sm:text-sm text-[#0F172A]">Email Assistance</h3>
-              <p className="text-xs text-[#64748B] mt-1">Official queries & documents</p>
-              <a href="mailto:mohallamart01@gmail.com" className="text-xs font-bold text-[#5B21F5] mt-2 block hover:underline">
-                mohallamart01@gmail.com
-              </a>
-            </div>
-
-            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs">
-              <div className="w-8 h-8 rounded-lg bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center mb-2.5">
-                <IconHelpCircle className="w-4 h-4" size={16} />
-              </div>
-              <h3 className="font-bold text-xs sm:text-sm text-[#0F172A]">Registration Guide</h3>
-              <p className="text-xs text-[#64748B] mt-1">Step-by-step form walkthrough</p>
-              <button
-                type="button"
-                onClick={onStartRegistration}
-                className="text-xs font-bold text-[#5B21F5] mt-2 block hover:underline cursor-pointer"
-              >
-                Start Form Now →
-              </button>
-            </div>
-
-            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs">
-              <div className="w-8 h-8 rounded-lg bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center mb-2.5">
-                <IconMapPin className="w-4 h-4" size={16} />
-              </div>
-              <h3 className="font-bold text-xs sm:text-sm text-[#0F172A]">Local Morena Office</h3>
-              <p className="text-xs text-[#64748B] mt-1">Station Road, Morena, M.P.</p>
-              <span className="text-xs font-bold text-[#475569] mt-2 block">
-                Mon - Sat: 9 AM - 8 PM
+        {/* ── WHY MOHALLASHOP PARTNER ── */}
+        <section className="py-8 sm:py-10 px-4 sm:px-6 lg:px-8 bg-white w-full border-t border-slate-100">
+          <div className="max-w-7xl mx-auto">
+            <div className="text-center max-w-2xl mx-auto mb-8">
+              <span className="text-xs font-bold text-[#5B21F5] uppercase tracking-wide">
+                Why Choose MohallaShop
               </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── 18. FINAL CTA ─── */}
-      <section className="py-14 sm:py-20 bg-white border-b border-[#E2E8F0]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
-          <div className="p-8 sm:p-12 rounded-3xl bg-[#0F172A] text-white relative overflow-hidden shadow-lg">
-            <div className="relative z-10">
-              <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
-                Start Your Store Journey on MohallaShop
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-1">
+                Everything you need to grow your offline store online
               </h2>
-              <p className="mt-3 text-sm sm:text-base text-[#94A3B8] max-w-xl mx-auto leading-relaxed">
-                Complete your seller registration and launch your online store. Our merchant support team will assist you at every step of onboarding.
+              <p className="text-xs sm:text-sm text-slate-500 mt-1.5">
+                Empowering neighborhood merchants with digital cataloging, local order dispatch, and transparent weekly payouts.
               </p>
-
-              <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
-                <button
-                  type="button"
-                  onClick={onStartRegistration}
-                  className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-bold text-sm transition-all cursor-pointer shadow-md flex items-center justify-center gap-2 active:scale-[0.99]"
-                >
-                  <span>Start Seller Registration</span>
-                  <IconArrowRight className="w-4 h-4" size={16} />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={onLogin}
-                  className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[#1E293B] hover:bg-[#334155] border border-[#334155] text-white font-semibold text-sm transition-colors cursor-pointer"
-                >
-                  Already Registered? Sign In
-                </button>
-              </div>
-
-              <div className="mt-6 text-xs text-[#64748B]">
-                No upfront registration fees · Verification required before activation
-              </div>
             </div>
-          </div>
-        </div>
-      </section>
 
-      {/* ─── 19. FOOTER ─── */}
-      <footer className="bg-white py-10 sm:py-12 border-t border-[#E2E8F0]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-[#F1F5F9]">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center font-bold text-xs">
-                <IconStore className="w-4 h-4" size={18} />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {[
+                {
+                  icon: "🚀",
+                  title: "10-Minute Setup",
+                  desc: "Start receiving neighborhood customer orders within minutes of registration approval.",
+                },
+                {
+                  icon: "💰",
+                  title: "0% Initial Commission",
+                  desc: "Keep 100% of your earnings on qualifying introductory orders with zero hidden fees.",
+                },
+                {
+                  icon: "🛵",
+                  title: "Hyperlocal Delivery Fleet",
+                  desc: "MohallaShop riders pick up and deliver from your shop in under 15-30 minutes.",
+                },
+                {
+                  icon: "🏦",
+                  title: "Guaranteed Weekly Settlements",
+                  desc: "Direct bank transfers every 7 days with clear order-wise earnings breakdowns.",
+                },
+              ].map((feat, i) => (
+                <div
+                  key={i}
+                  className="p-4 sm:p-5 rounded-2xl bg-[#FAFAFC] border border-slate-200/80 hover:border-[#5B21F5]/40 hover:bg-white hover:shadow-md transition-all group"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-purple-100 text-lg flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                    {feat.icon}
+                  </div>
+                  <h3 className="font-extrabold text-sm text-slate-900">{feat.title}</h3>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">{feat.desc}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Merchant Growth Stats Strip */}
+            <div className="mt-8 p-6 rounded-3xl bg-gradient-to-r from-[#1E1B4B] via-[#4A148C] to-[#5B21F5] text-white grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 text-center">
+              <div>
+                <div className="text-2xl sm:text-3xl font-black">500+</div>
+                <div className="text-xs text-purple-200 font-medium mt-1">Active Store Partners</div>
               </div>
               <div>
-                <span className="font-extrabold text-sm text-[#0F172A] tracking-tight">MohallaShop</span>
-                <span className="ml-2 text-xs text-[#5B21F5] font-bold">Seller Partner</span>
-                <p className="text-[11px] text-[#64748B] mt-0.5">Empowering local merchants across Morena, M.P.</p>
+                <div className="text-2xl sm:text-3xl font-black">25,000+</div>
+                <div className="text-xs text-purple-200 font-medium mt-1">Monthly Orders</div>
+              </div>
+              <div>
+                <div className="text-2xl sm:text-3xl font-black">99.4%</div>
+                <div className="text-xs text-purple-200 font-medium mt-1">On-Time Dispatches</div>
+              </div>
+              <div>
+                <div className="text-2xl sm:text-3xl font-black">4.8 ★</div>
+                <div className="text-xs text-purple-200 font-medium mt-1">Merchant Rating</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* ── RICH MODERN FOOTER ── */}
+      <footer className="bg-slate-950 text-slate-400 py-10 px-4 sm:px-6 lg:px-8 border-t border-slate-800 text-xs w-full">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 pb-8 border-b border-slate-800">
+            {/* Col 1: Brand Info */}
+            <div className="lg:col-span-2 space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-xl bg-[#5B21F5] flex items-center justify-center text-white font-black text-sm shadow-md">
+                  M
+                </div>
+                <div>
+                  <span className="font-extrabold text-base text-white tracking-tight">MohallaShop</span>
+                  <span className="block text-[10px] text-purple-300 font-bold uppercase tracking-wider">Merchant Network</span>
+                </div>
+              </div>
+              <p className="text-xs text-slate-400 max-w-sm leading-relaxed">
+                Empowering Morena&apos;s neighborhood kiranas, pharmacies, dairies and retail stores to serve local customers with 15–30 minute quick deliveries.
+              </p>
+              <div className="text-[11px] text-slate-500 font-medium">
+                📍 Operating Hub: Civil Lines &amp; Station Road, Morena (M.P.) — 476001
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-[#64748B] font-medium">
-              <button type="button" onClick={() => scrollToSection("how-it-works")} className="hover:text-[#0F172A] transition-colors cursor-pointer">
-                How It Works
-              </button>
-              <button type="button" onClick={() => scrollToSection("benefits")} className="hover:text-[#0F172A] transition-colors cursor-pointer">
-                Benefits
-              </button>
-              <button type="button" onClick={() => scrollToSection("eligibility")} className="hover:text-[#0F172A] transition-colors cursor-pointer">
-                Eligibility
-              </button>
-              <button type="button" onClick={() => scrollToSection("documents")} className="hover:text-[#0F172A] transition-colors cursor-pointer">
-                Documents
-              </button>
-              <button type="button" onClick={() => scrollToSection("faqs")} className="hover:text-[#0F172A] transition-colors cursor-pointer">
-                FAQs
-              </button>
-              <button type="button" onClick={onCheckStatus} className="hover:text-[#0F172A] transition-colors cursor-pointer">
-                Check Status
-              </button>
+            {/* Col 2: Merchant Portal Links */}
+            <div>
+              <h4 className="text-xs font-black text-white uppercase tracking-wider mb-3">Merchant Hub</h4>
+              <ul className="space-y-2">
+                <li><span onClick={onLogin} className="hover:text-white cursor-pointer transition-colors">Seller Login</span></li>
+                <li><span onClick={() => onStartRegistration()} className="hover:text-white cursor-pointer transition-colors">Register New Store</span></li>
+                <li><span onClick={onCheckStatus} className="hover:text-white cursor-pointer transition-colors">Application Status</span></li>
+                {currentSeller && (
+                  <li><span onClick={onGoToDashboard} className="text-purple-400 hover:text-purple-300 font-bold cursor-pointer transition-colors">Open Dashboard →</span></li>
+                )}
+              </ul>
+            </div>
+
+            {/* Col 3: Categories */}
+            <div>
+              <h4 className="text-xs font-black text-white uppercase tracking-wider mb-3">Eligible Shops</h4>
+              <ul className="space-y-2">
+                <li><span className="hover:text-white cursor-pointer transition-colors">Kirana &amp; Grocery</span></li>
+                <li><span className="hover:text-white cursor-pointer transition-colors">Dairy, Milk &amp; Bakery</span></li>
+                <li><span className="hover:text-white cursor-pointer transition-colors">Medical &amp; Chemist</span></li>
+                <li><span className="hover:text-white cursor-pointer transition-colors">Snacks &amp; Daily Needs</span></li>
+              </ul>
+            </div>
+
+            {/* Col 4: Support & Help */}
+            <div>
+              <h4 className="text-xs font-black text-white uppercase tracking-wider mb-3">Support &amp; Safety</h4>
+              <ul className="space-y-2">
+                <li><span className="hover:text-white cursor-pointer transition-colors">Seller Helpline: +91 98260 12345</span></li>
+                <li><span className="hover:text-white cursor-pointer transition-colors">Email: support@mohallashop.in</span></li>
+                <li><span className="hover:text-white cursor-pointer transition-colors">Weekly Payout Guidelines</span></li>
+                <li><span className="hover:text-white cursor-pointer transition-colors">Terms &amp; Merchant Policies</span></li>
+              </ul>
             </div>
           </div>
 
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#94A3B8]">
+          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-500">
             <div>
-              © {new Date().getFullYear()} MohallaShop Seller Partner Network. All rights reserved.
+              © {new Date().getFullYear()} MohallaShop Technologies Pvt. Ltd. All rights reserved.
             </div>
-            <div className="flex items-center gap-4 text-xs">
-              <span className="hover:underline cursor-pointer">Terms of Service</span>
-              <span className="hover:underline cursor-pointer">Privacy Policy</span>
-              <span className="hover:underline cursor-pointer">Seller Guidelines</span>
+            <div className="flex items-center gap-4">
+              <span className="hover:text-slate-300 cursor-pointer transition-colors">Privacy Policy</span>
+              <span>·</span>
+              <span className="hover:text-slate-300 cursor-pointer transition-colors">Terms of Service</span>
+              <span>·</span>
+              <span className="hover:text-slate-300 cursor-pointer transition-colors">Settlement Policy</span>
             </div>
           </div>
         </div>
@@ -1785,3 +1043,4 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
 };
 
 export default SellerIntroPage;
+

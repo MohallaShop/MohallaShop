@@ -490,4 +490,71 @@ export function HomePageSkeleton({ includeHeader = true }: { includeHeader?: boo
 
 export const FullPageSkeleton = HomePageSkeleton;
 
+export function SellerPortalSkeleton() {
+  return (
+    <div className="w-full space-y-4 animate-fade-in pointer-events-none select-none">
+      {/* Top Header Shimmer */}
+      <div className="flex items-center justify-between gap-3 bg-white px-4 py-3 rounded-2xl border border-slate-200/80 shadow-2xs">
+        <div className="h-8 w-72 rounded-xl skeleton-shimmer" />
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-full skeleton-shimmer" />
+          <div className="w-36 h-8 rounded-full skeleton-shimmer" />
+        </div>
+      </div>
+
+      {/* 5 Summary Metric Cards Shimmer */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+        {[1, 2, 3, 4, 5].map((i) => (
+          <div
+            key={i}
+            className="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-3"
+          >
+            <div className="flex items-center justify-between">
+              <div className="w-8 h-8 rounded-xl skeleton-shimmer" />
+              <div className="w-16 h-4 rounded-md skeleton-shimmer" />
+            </div>
+            <div className="space-y-1.5">
+              <div className="h-3 w-20 rounded skeleton-shimmer" />
+              <div className="h-6 w-24 rounded-lg skeleton-shimmer" />
+            </div>
+            <div className="h-3 w-full rounded skeleton-shimmer" />
+          </div>
+        ))}
+      </div>
+
+      {/* Tab Filter Pills Shimmer */}
+      <div className="flex items-center gap-2 overflow-hidden pb-1">
+        {[90, 80, 85, 95, 100].map((w, i) => (
+          <div
+            key={i}
+            className="h-8 rounded-xl skeleton-shimmer"
+            style={{ width: `${w}px` }}
+          />
+        ))}
+      </div>
+
+      {/* Main Table / Grid Content Shimmer */}
+      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-4 space-y-3">
+        <div className="h-9 w-full rounded-xl skeleton-shimmer mb-4" />
+        {[1, 2, 3, 4, 5, 6].map((i) => (
+          <div key={i} className="flex items-center justify-between py-2.5 border-b border-slate-100 gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg skeleton-shimmer shrink-0" />
+              <div className="space-y-1">
+                <div className="h-3.5 w-32 rounded skeleton-shimmer" />
+                <div className="h-2.5 w-20 rounded skeleton-shimmer" />
+              </div>
+            </div>
+            <div className="h-4 w-16 rounded skeleton-shimmer" />
+            <div className="h-5 w-20 rounded-full skeleton-shimmer" />
+            <div className="h-4 w-12 rounded skeleton-shimmer" />
+            <div className="h-6 w-16 rounded-lg skeleton-shimmer" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+
 

@@ -674,73 +674,106 @@ export default function ShopPage({
             </div>
           </div>
 
-          {/* 3 Quick Action Buttons: Call, Directions, Share in Full Width Row */}
-          <div className="grid grid-cols-3 gap-2 sm:gap-3 w-full mt-3">
+          {/* 3 Quick Action Buttons: Call, Directions, Share in Full Width Row with high contrast & professional icons */}
+          <div className="grid grid-cols-3 gap-2 sm:gap-3 w-full mt-3.5">
             <button
               type="button"
               onClick={handleCall}
-              className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-[#F1F5F9] hover:bg-slate-200 active:scale-95 text-xs font-semibold text-slate-700 transition-all cursor-pointer"
+              className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl bg-white border border-slate-200/90 hover:border-emerald-400 hover:bg-emerald-50/50 shadow-2xs active:scale-95 text-xs font-bold text-slate-800 transition-all cursor-pointer group"
             >
-              <span>📞</span>
-              <span>Call</span>
+              <div className="w-6 h-6 rounded-lg bg-emerald-100/80 text-emerald-700 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                </svg>
+              </div>
+              <span className="truncate">Call Store</span>
             </button>
+
             <button
               type="button"
               onClick={handleDirections}
-              className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-[#F1F5F9] hover:bg-slate-200 active:scale-95 text-xs font-semibold text-slate-700 transition-all cursor-pointer"
+              className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl bg-white border border-slate-200/90 hover:border-blue-400 hover:bg-blue-50/50 shadow-2xs active:scale-95 text-xs font-bold text-slate-800 transition-all cursor-pointer group"
             >
-              <span>↗</span>
-              <span>Directions</span>
+              <div className="w-6 h-6 rounded-lg bg-blue-100/80 text-blue-700 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
+                  <polygon points="3 11 22 2 13 21 11 13 3 11" />
+                </svg>
+              </div>
+              <span className="truncate">Directions</span>
             </button>
+
             <button
               type="button"
               onClick={handleShare}
-              className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-[#F1F5F9] hover:bg-slate-200 active:scale-95 text-xs font-semibold text-slate-700 transition-all cursor-pointer"
+              className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl bg-white border border-slate-200/90 hover:border-purple-400 hover:bg-purple-50/50 shadow-2xs active:scale-95 text-xs font-bold text-slate-800 transition-all cursor-pointer group"
             >
-              <span>🔗</span>
-              <span>Share</span>
+              <div className="w-6 h-6 rounded-lg bg-purple-100/80 text-purple-700 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
+                  <circle cx="18" cy="5" r="3" />
+                  <circle cx="6" cy="12" r="3" />
+                  <circle cx="18" cy="19" r="3" />
+                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+                </svg>
+              </div>
+              <span className="truncate">Share</span>
             </button>
           </div>
 
-          {/* Delivery Time & Free Delivery Offer Bar (2 Columns Matching Image 1) */}
-          <div className="bg-[#F0FDF4]/70 border border-[#DCFCE7] rounded-2xl p-2.5 sm:p-3 mt-3 flex items-center justify-between shadow-2xs">
+          {/* Delivery Time & Free Delivery Offer Bar with Crisp Icons */}
+          <div className="bg-gradient-to-r from-emerald-50/90 via-teal-50/70 to-emerald-50/90 border border-emerald-200/80 rounded-2xl p-2.5 sm:p-3 mt-3 flex items-center justify-between shadow-xs">
             <div className="flex items-center gap-2.5">
-              <span className="text-xl sm:text-2xl">🛵</span>
+              <div className="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+              </div>
               <div>
                 <span className="font-extrabold text-[#0F172A] text-xs sm:text-[13px] leading-tight block">
                   {shop.time || "15–30 min"}
                 </span>
-                <span className="text-[10px] text-slate-500 font-medium leading-none block mt-0.5">
-                  Delivery time
+                <span className="text-[10px] text-emerald-800 font-semibold leading-none block mt-0.5">
+                  Express Delivery
                 </span>
               </div>
             </div>
-            <div className="h-6 w-px bg-slate-200/80" />
+            <div className="h-6 w-px bg-emerald-200/80" />
             <div className="flex items-center gap-2">
-              <span className="text-lg sm:text-xl">🚚</span>
-              <span className="font-bold text-emerald-700 text-xs sm:text-[13px] leading-tight">
+              <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0 border border-emerald-300/60">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                  <rect x="1" y="3" width="15" height="13" />
+                  <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+                  <circle cx="5.5" cy="18.5" r="2.5" />
+                  <circle cx="18.5" cy="18.5" r="2.5" />
+                </svg>
+              </div>
+              <span className="font-extrabold text-emerald-800 text-xs sm:text-[13px] leading-tight">
                 Free delivery above {shop.min || "₹99"}
               </span>
             </div>
           </div>
 
-          {/* In-Store Search Bar with Mic Button */}
+          {/* In-Store Search Bar with Clean SVG Search & Mic Icons */}
           <div className="relative w-full mt-3">
-            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs">
-              🔍
+            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
             </span>
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={`Search products in ${shop.name}`}
-              className="w-full bg-[#F8FAFC] border border-slate-200 focus:border-[#6C2BD9] rounded-full pl-9 pr-10 py-2 text-xs text-[#0F172A] placeholder-slate-400 outline-none transition-colors"
+              placeholder={`Search products in ${shop.name}...`}
+              className="w-full bg-[#F8FAFC] border border-slate-200/90 focus:border-[#6C2BD9] focus:bg-white rounded-full pl-9 pr-10 py-2.5 text-xs text-[#0F172A] placeholder-slate-400 outline-none transition-all shadow-2xs font-medium"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-9 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs p-1"
+                className="absolute right-9 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs p-1 cursor-pointer"
               >
                 ✕
               </button>
@@ -748,10 +781,15 @@ export default function ShopPage({
             <button
               type="button"
               onClick={() => setShowVoiceModal(true)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-purple-600 cursor-pointer text-sm"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-purple-600 cursor-pointer p-1"
               title="Voice search products"
             >
-              🎙️
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" y1="19" x2="12" y2="23" />
+                <line x1="8" y1="23" x2="16" y2="23" />
+              </svg>
             </button>
           </div>
 

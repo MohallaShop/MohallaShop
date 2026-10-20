@@ -1579,19 +1579,24 @@ export default function HomeShowcases({
     isFiltered ? items.filter((item) => matchesCategory(cleanCat, item)) : items;
 
   // Real-time ranked products from automatic discovery engine with cold-start fallbacks
-  let bestsellersSource =
+  let bestsellersSource = (
     discovery?.bestsellers && discovery.bestsellers.length > 0
       ? discovery.bestsellers
-      : BESTSELLER_ITEMS;
+      : BESTSELLER_ITEMS
+  ).filter((item: any) => !(item.name || "").toLowerCase().includes("surf excel"));
 
-  // Guarantee at least 9 products so 3x3 grid is completely filled
-  if (bestsellersSource.length < 9) {
+  // Guarantee clean multiple of 3 or 6 without orphan detergent items
+  if (bestsellersSource.length < 6) {
     const existingNames = new Set(bestsellersSource.map((b: any) => (b.name || "").toLowerCase()));
-    const extras = BESTSELLER_ITEMS.filter((item) => !existingNames.has(item.name.toLowerCase())).slice(0, 9 - bestsellersSource.length);
+    const extras = BESTSELLER_ITEMS.filter(
+      (item) => !existingNames.has(item.name.toLowerCase()) && !item.name.toLowerCase().includes("surf excel")
+    ).slice(0, 6 - bestsellersSource.length);
     bestsellersSource = [...bestsellersSource, ...extras];
   }
 
-  const bestsellers = filterItems(bestsellersSource);
+  const bestsellers = filterItems(bestsellersSource).filter(
+    (item) => !item.name.toLowerCase().includes("surf excel")
+  );
   const vegItems = filterItems(FRESH_VEGETABLES);
   const fbDeals = filterItems(FRESH_BAZAAR_DEALS);
   const quickItems = filterItems(QUICK_NEEDS);

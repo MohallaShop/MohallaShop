@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useMemo } from "react";
 import L from "leaflet";
 import { apiFetchTracking, apiRequestOrderSupport, apiPayOrderOnline } from "@/lib/api";
 import { buildUpiUri, MERCHANT_UPI_CONFIG } from "@/lib/upiUtils";
+import OrderInvoiceGenerator from "./OrderInvoiceGenerator";
 
 type OrderTrackingPageProps = {
   orderId: number | string;
@@ -110,6 +111,7 @@ export default function OrderTrackingPage({
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [showInvoiceModal, setShowInvoiceModal] = useState(false);
 
   // Tipping delight feature
   const [selectedTip, setSelectedTip] = useState<number | null>(null);
@@ -690,7 +692,7 @@ export default function OrderTrackingPage({
     ) && isShopConfirmed;
 
   return (
-    <div className="w-full max-w-lg md:max-w-xl mx-auto min-h-screen bg-[#F4F5F8] pb-24 shadow-sm relative text-[#1A1A2E] animate-fade-in">
+    <div className="w-full max-w-[1560px] mx-auto min-h-screen bg-[#F4F5F8] pb-24 px-3 sm:px-6 lg:px-8 py-3 sm:py-6 shadow-sm relative text-[#1A1A2E] animate-fade-in">
       {/* ─── TOAST NOTIFICATIONS ─────────────────────────────────────────── */}
       {actionNotice && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 p-3 rounded-2xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-2 shadow-xl animate-fade-in max-w-[90vw]">
@@ -708,7 +710,7 @@ export default function OrderTrackingPage({
       {/* =================================================================== */}
       {/* 1. TOP ORDER STATUS & ETA: BLINKIT-INSPIRED MOHALLASHOP HEADER     */}
       {/* =================================================================== */}
-      <div className="w-full bg-[#180E38] sm:bg-gradient-to-b sm:from-[#180E38] sm:to-[#22124D] text-white px-3.5 pt-3 pb-3.5 select-none">
+      <div className="w-full bg-[#180E38] sm:bg-gradient-to-r sm:from-[#180E38] sm:via-[#22124D] sm:to-[#180E38] text-white px-4 sm:px-6 py-3.5 rounded-2xl shadow-sm mb-4 select-none">
         {/* Top bar with Back Button and Stage Title */}
         <div className="flex items-center justify-between">
           <button
@@ -729,13 +731,13 @@ export default function OrderTrackingPage({
             </svg>
           </button>
 
-          <div className="text-[11px] sm:text-xs font-semibold text-white/80 text-center flex-1 pr-6 truncate">
+          <div className="text-xs sm:text-sm font-semibold text-white/80 text-center flex-1 pr-6 truncate">
             {statusConfig.stage}
           </div>
         </div>
 
-        {/* Headline / ETA (Slightly smaller, sleek and perfectly proportioned) */}
-        <h1 className="text-base sm:text-lg font-black text-white text-center tracking-tight pt-1 leading-tight">
+        {/* Headline / ETA */}
+        <h1 className="text-lg sm:text-2xl font-black text-white text-center tracking-tight pt-1 leading-tight">
           {data.status === "out_for_delivery"
             ? `Arriving in ${data.estimatedDelivery || "5–10 minutes"}`
             : statusConfig.headline}
@@ -743,23 +745,25 @@ export default function OrderTrackingPage({
       </div>
 
       {/* =================================================================== */}
-      {/* 2. FULL-SIZE EDGE-TO-EDGE OPENSTREETMAP                             */}
+      {/* RESPONSIVE DESKTOP TWO-COLUMN / MOBILE SINGLE-COLUMN GRID          */}
       {/* =================================================================== */}
-      <div className="w-full h-[320px] sm:h-[370px] relative bg-[#E5E7EB] z-0 overflow-hidden shadow-inner">
-        <div ref={mapContainerRef} className="w-full h-full z-0" />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+        {/* ─── LEFT COLUMN: Map & Live Tracking Status (lg:col-span-7 xl:col-span-8) ─── */}
+        <div className="lg:col-span-7 xl:col-span-8 space-y-4">
+          {/* 2. FULL-SIZE OPENSTREETMAP */}
+          <div className="w-full h-[320px] sm:h-[400px] lg:h-[460px] relative bg-[#E5E7EB] z-0 overflow-hidden rounded-2xl border border-slate-200/90 shadow-xs">
+            <div ref={mapContainerRef} className="w-full h-full z-0" />
 
-        {/* Subtle Live GPS Overlay Badge */}
-        <div className="absolute top-3 right-3 z-[400] bg-white/95 backdrop-blur-xs px-2.5 py-1 rounded-full text-[10px] font-black text-[#1A1A2E] shadow-sm border border-slate-200 flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-          <span>Live GPS</span>
-        </div>
-      </div>
+            {/* Subtle Live GPS Overlay Badge */}
+            <div className="absolute top-3 right-3 z-[400] bg-white/95 backdrop-blur-xs px-2.5 py-1 rounded-full text-[10px] font-black text-[#1A1A2E] shadow-sm border border-slate-200 flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+              <span>Live GPS</span>
+            </div>
+          </div>
 
-      {/* =================================================================== */}
-      {/* 3. PAYMENT STATUS PANEL (Square, Screen-Flush, Centered Button)     */}
-      {/* =================================================================== */}
-      <div className="w-full bg-white px-4 py-4 border-b border-t border-slate-200/90 shadow-2xs">
-        <div className="flex items-start gap-3.5 min-w-0">
+          {/* 3. PAYMENT STATUS PANEL */}
+          <div className="w-full bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs">
+            <div className="flex items-start gap-3.5 min-w-0">
           <div
             className={`w-10 h-10 rounded-xl ${
               isOrderPaid
@@ -979,120 +983,152 @@ export default function OrderTrackingPage({
         </div>
       )}
 
-      {/* =================================================================== */}
-      {/* 6. NEED HELP? SECTION (Clicking Opens Full Chatting Page)          */}
-      {/* =================================================================== */}
-      <div className="mx-3 mt-2.5 rounded-2xl bg-white shadow-[0_1px_3px_rgba(0,0,0,0.05)] border border-slate-100/80 overflow-hidden">
-        <div
-          onClick={() => setIsSupportChatOpen(true)}
-          className="p-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-[#FAF9FF] transition-colors"
-        >
-          <div className="flex items-center gap-3 min-w-0 flex-1">
-            <div className="w-9 h-9 rounded-xl bg-purple-50 text-[#5B21F5] flex items-center justify-center text-lg font-bold shrink-0">
-              🎧
-            </div>
-            <div className="min-w-0 flex-1">
-              <h3 className="font-extrabold text-xs sm:text-sm text-[#1A1A2E] truncate">
-                Need help with this order?
-              </h3>
-              <p className="text-[11px] text-[#7C6FA0] truncate">
-                Select an issue to connect with customer care
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* =================================================================== */}
-      {/* 7. ORDER DETAILS & INVOICE BREAKDOWN (Always Visible - No Minimise) */}
-      {/* =================================================================== */}
-      <div className="mx-3 mt-2.5 rounded-2xl bg-white shadow-[0_1px_3px_rgba(0,0,0,0.05)] border border-slate-100/80 overflow-hidden">
-        {/* Header without View / Hide toggle */}
-        <div className="p-4 flex items-center gap-3 border-b border-[#F0EEFF]">
-          <span className="text-base shrink-0">🧾</span>
-          <div className="min-w-0 flex-1">
-            <h3 className="font-extrabold text-xs sm:text-sm text-[#1A1A2E] truncate">
-              Order Items & Invoice
-            </h3>
-            <p className="text-[11px] text-[#7C6FA0] truncate">
-              Order #{data.orderNumber} · {data.items?.length || 1} item(s) · ₹{orderTotal}
-            </p>
-          </div>
         </div>
 
-        {/* Permanently visible items matching Image 1 reference */}
-        <div className="p-4 bg-[#FAF9FF] space-y-3 text-xs">
-          {/* Items breakdown */}
-          <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-            {data.items && data.items.length > 0 ? (
-              data.items.map((it: any, idx: number) => (
-                <div
-                  key={idx}
-                  className="flex items-center justify-between py-1 border-b border-gray-100 last:border-none"
-                >
-                  <span className="text-[#1A1A2E] font-medium truncate max-w-[220px]">
-                    {it.quantity}x {it.product_name}
-                  </span>
-                  <span className="font-bold text-[#0F172A] shrink-0">
-                    ₹{Number(it.price) * Number(it.quantity)}
-                  </span>
+        {/* ─── RIGHT COLUMN: Download Invoice, Need Help, Order Items & Bill (lg:col-span-5 xl:col-span-4) ─── */}
+        <div className="lg:col-span-5 xl:col-span-4 space-y-4">
+          {/* 6a. DOWNLOAD TAX INVOICE (Positioned directly above Need Help) */}
+          <div className="rounded-2xl bg-white shadow-2xs border border-slate-200/90 p-4 flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-purple-50 text-[#5B21F5] flex items-center justify-center text-xl font-bold shrink-0 border border-purple-100">
+                🧾
+              </div>
+              <div className="min-w-0">
+                <h3 className="font-extrabold text-xs sm:text-sm text-[#1A1A2E] truncate">
+                  Download Tax Invoice
+                </h3>
+                <p className="text-[11px] text-[#7C6FA0] truncate mt-0.5">
+                  Official store receipt with GST &amp; bill breakdown
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowInvoiceModal(true)}
+              className="px-3.5 py-2 bg-[#5B21F5] hover:bg-[#4A17D4] active:scale-95 text-white text-xs font-bold rounded-xl transition-all shadow-xs flex items-center gap-1.5 cursor-pointer shrink-0"
+            >
+              <span>📥</span>
+              <span>Download Invoice</span>
+            </button>
+          </div>
+
+          {/* 6b. NEED HELP? SECTION (Clicking Opens Full Chatting Page) */}
+          <div className="rounded-2xl bg-white shadow-2xs border border-slate-200/90 overflow-hidden">
+            <div
+              onClick={() => setIsSupportChatOpen(true)}
+              className="p-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-[#FAF9FF] transition-colors"
+            >
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <div className="w-9 h-9 rounded-xl bg-purple-50 text-[#5B21F5] flex items-center justify-center text-lg font-bold shrink-0">
+                  🎧
                 </div>
-              ))
-            ) : (
-              <div className="text-xs text-[#7C6FA0]">
-                Daily grocery essentials packed fresh.
+                <div className="min-w-0 flex-1">
+                  <h3 className="font-extrabold text-xs sm:text-sm text-[#1A1A2E] truncate">
+                    Need help with this order?
+                  </h3>
+                  <p className="text-[11px] text-[#7C6FA0] truncate">
+                    Connect with customer care, report issues or call support
+                  </p>
+                </div>
               </div>
-            )}
-
-            {/* Total Amount directly under last order item */}
-            <div className="flex items-center justify-between pt-2.5 mt-2 border-t border-slate-200/90 font-bold text-xs sm:text-sm text-[#1A1A2E]">
-              <span className="font-extrabold">Total Amount</span>
-              <span className="font-black text-[#5B21F5] text-sm sm:text-base">₹{orderTotal}</span>
+              <span className="text-xs font-bold text-[#5B21F5] bg-purple-50 border border-purple-100 px-2.5 py-1 rounded-lg shrink-0">
+                Get Help →
+              </span>
             </div>
           </div>
 
-          {/* Store and Destination Info */}
-          <div className="pt-2 border-t border-[#F0EEFF] space-y-2 text-xs">
-            <div className="flex items-start gap-2">
-              <span className="text-sm shrink-0">🏪</span>
-              <div className="min-w-0">
-                <span className="font-bold text-[#1A1A2E] block truncate">
-                  {data.shop?.name || "Merchant Store"}
-                </span>
-                <span className="text-[11px] text-[#7C6FA0] block truncate">
-                  {data.shop?.address || "Store dispatch point"}
-                </span>
+          {/* 7. ORDER DETAILS & INVOICE BREAKDOWN (Always Visible) */}
+          <div className="rounded-2xl bg-white shadow-2xs border border-slate-200/90 overflow-hidden">
+            <div className="p-4 flex items-center gap-3 border-b border-[#F0EEFF]">
+              <span className="text-base shrink-0">📦</span>
+              <div className="min-w-0 flex-1">
+                <h3 className="font-extrabold text-xs sm:text-sm text-[#1A1A2E] truncate">
+                  Order Items &amp; Details
+                </h3>
+                <p className="text-[11px] text-[#7C6FA0] truncate">
+                  Order #{data.orderNumber} · {data.items?.length || 1} item(s) · ₹{orderTotal}
+                </p>
               </div>
             </div>
 
-            <div className="flex items-start gap-2">
-              <span className="text-sm shrink-0 mt-0.5">🏠</span>
-              <div className="min-w-0">
-                <span className="font-bold text-[#1A1A2E] block">
-                  Your Delivery Destination
-                </span>
-                <span className="text-[11px] text-[#7C6FA0] block leading-relaxed mt-0.5">
-                  {(() => {
-                    const raw = data.deliveryAddress || data.customer?.address || data.order?.deliveryAddress;
-                    if (!raw) return "395, Singhal Basti, Nai Aabadi, Morena (M.P.) – 476001";
-                    if (typeof raw === "string") {
-                      try {
-                        const parsed = JSON.parse(raw);
-                        if (typeof parsed === "object" && parsed !== null) {
-                          const parts = [parsed.house, parsed.street, parsed.area, parsed.landmark ? `Near ${parsed.landmark}` : "", parsed.city, parsed.pincode].filter(Boolean);
-                          if (parts.length > 0) return parts.join(", ");
+            <div className="p-4 bg-[#FAF9FF] space-y-3 text-xs">
+              {/* Items breakdown */}
+              <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                {data.items && data.items.length > 0 ? (
+                  data.items.map((it: any, idx: number) => (
+                    <div
+                      key={idx}
+                      className="flex items-center justify-between py-1 border-b border-gray-100 last:border-none"
+                    >
+                      <span className="text-[#1A1A2E] font-medium truncate max-w-[220px]">
+                        {it.quantity}x {it.product_name}
+                      </span>
+                      <span className="font-bold text-[#0F172A] shrink-0">
+                        ₹{Number(it.price) * Number(it.quantity)}
+                      </span>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-xs text-[#7C6FA0]">
+                    Daily grocery essentials packed fresh.
+                  </div>
+                )}
+
+                {/* Total Amount directly under last order item */}
+                <div className="flex items-center justify-between pt-2.5 mt-2 border-t border-slate-200/90 font-bold text-xs sm:text-sm text-[#1A1A2E]">
+                  <span className="font-extrabold">Total Amount</span>
+                  <span className="font-black text-[#5B21F5] text-sm sm:text-base">₹{orderTotal}</span>
+                </div>
+              </div>
+
+              {/* Store and Destination Info (Clean Address WITHOUT map location link) */}
+              <div className="pt-2 border-t border-[#F0EEFF] space-y-2.5 text-xs">
+                <div className="flex items-start gap-2">
+                  <span className="text-sm shrink-0">🏪</span>
+                  <div className="min-w-0">
+                    <span className="font-bold text-[#1A1A2E] block truncate">
+                      {data.shop?.name || "Merchant Store"}
+                    </span>
+                    <span className="text-[11px] text-[#7C6FA0] block truncate">
+                      {data.shop?.address || "Store dispatch point"}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-2">
+                  <span className="text-sm shrink-0 mt-0.5">🏠</span>
+                  <div className="min-w-0">
+                    <span className="font-bold text-[#1A1A2E] block">
+                      Your Delivery Address
+                    </span>
+                    <span className="text-[11px] text-[#7C6FA0] block leading-relaxed mt-0.5">
+                      {(() => {
+                        const raw = data.deliveryAddress || data.customer?.address || data.order?.deliveryAddress;
+                        let addrStr = "395, Singhal Basti, Nai Aabadi, Morena (M.P.) – 476001";
+                        if (typeof raw === "string") {
+                          try {
+                            const parsed = JSON.parse(raw);
+                            if (typeof parsed === "object" && parsed !== null) {
+                              const cleanLandmark = (parsed.landmark || "").replace(/\[Map:[^\]]*\]/gi, "").replace(/https?:\/\/[^\s]+/gi, "").trim();
+                              const parts = [parsed.house, parsed.street, parsed.area, cleanLandmark ? `Near ${cleanLandmark}` : "", parsed.city, parsed.pincode].filter(Boolean);
+                              if (parts.length > 0) addrStr = parts.join(", ");
+                            }
+                          } catch {
+                            addrStr = raw === "Doorstep Delivery" ? "395, Singhal Basti, Nai Aabadi, Morena (M.P.) – 476001" : raw;
+                          }
+                        } else if (typeof raw === "object" && raw !== null) {
+                          const cleanLandmark = (raw.landmark || "").replace(/\[Map:[^\]]*\]/gi, "").replace(/https?:\/\/[^\s]+/gi, "").trim();
+                          const parts = [raw.house, raw.street, raw.area, cleanLandmark ? `Near ${cleanLandmark}` : "", raw.city, raw.pincode].filter(Boolean);
+                          if (parts.length > 0) addrStr = parts.join(", ");
+                          else if (raw.address) addrStr = raw.address;
                         }
-                      } catch {}
-                      return raw === "Doorstep Delivery" ? "395, Singhal Basti, Nai Aabadi, Morena (M.P.) – 476001" : raw;
-                    }
-                    if (typeof raw === "object") {
-                      const parts = [raw.house, raw.street, raw.area, raw.landmark ? `Near ${raw.landmark}` : "", raw.city, raw.pincode].filter(Boolean);
-                      if (parts.length > 0) return parts.join(", ");
-                      if (raw.address) return raw.address;
-                    }
-                    return "395, Singhal Basti, Nai Aabadi, Morena (M.P.) – 476001";
-                  })()}
-                </span>
+                        // Strip any remaining map links/labels from display
+                        return addrStr.replace(/\[Map:[^\]]*\]/gi, "").replace(/https?:\/\/[^\s]+/gi, "").trim();
+                      })()}
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -1669,6 +1705,32 @@ export default function OrderTrackingPage({
             </div>
           </div>
         </div>
+      )}
+
+      {/* ─── DOWNLOAD / PRINT TAX INVOICE MODAL ─── */}
+      {showInvoiceModal && data && (
+        <OrderInvoiceGenerator
+          order={{
+            id: Number(orderId) || 1,
+            order_number: data.orderNumber || String(orderId),
+            created_at: data.createdAt || new Date().toISOString(),
+            shop_name: data.shop?.name || "Merchant Store",
+            shop_address: data.shop?.address || "Civil Lines, Morena",
+            shop_phone: data.shop?.phone || "+91 98260 12345",
+            items: data.items || [],
+            items_total: data.itemsTotal || data.total || 0,
+            delivery_fee: data.deliveryFee || 0,
+            packaging_fee: 0,
+            platform_fee: data.platformFee || 6,
+            discount: data.discount || 0,
+            total: orderTotal,
+            payment_method: data.paymentMethod || "cod",
+            payment_status: data.paymentStatus || (isOrderPaid ? "paid" : "pending"),
+            order_status: data.status || "placed",
+            deliveryAddress: data.deliveryAddress,
+          } as any}
+          onClose={() => setShowInvoiceModal(false)}
+        />
       )}
     </div>
   );

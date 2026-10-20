@@ -869,18 +869,18 @@ export default function OrderDetailsPage({
           </div>
         </div>
 
-        {/* Payment Method Container (Fixed: flex-wrap with clear gap so labels never collide) */}
-        <div className="p-3.5 bg-[#F8FAFC] rounded-xl border border-[#EDE9FE] text-xs space-y-2">
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <span className="text-[#666666] shrink-0 font-medium">Payment Method:</span>
-            <span className="font-extrabold text-[#171717] uppercase text-right">
+        {/* Payment Method Container (Clean non-overlapping flex rows with adequate spacing) */}
+        <div className="p-3 bg-[#F8FAFC] rounded-xl border border-[#EDE9FE] text-xs space-y-2">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[#666666] shrink-0 font-medium">Payment Method</span>
+            <span className="font-extrabold text-[#171717] uppercase text-right truncate">
               {isCod ? "Cash on Delivery (COD)" : order.payment_method?.toUpperCase() || "Online UPI"}
             </span>
           </div>
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <span className="text-[#666666] shrink-0 font-medium">Payment Status:</span>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[#666666] shrink-0 font-medium">Payment Status</span>
             <span
-              className={`font-black px-2.5 py-0.5 rounded-full text-[10.5px] tracking-wide shrink-0 ${
+              className={`font-black px-2.5 py-0.5 rounded-full text-[10px] sm:text-[10.5px] tracking-wide shrink-0 ${
                 order.payment_status === "paid"
                   ? "bg-[#DCFCE7] text-[#16A34A] border border-[#BBF7D0]"
                   : "bg-[#FEF3C7] text-[#D97706] border border-[#FDE68A]"
@@ -889,16 +889,6 @@ export default function OrderDetailsPage({
               {order.payment_status === "paid" ? "PAID ONLINE" : "COLLECT ON DELIVERY"}
             </span>
           </div>
-        </div>
-
-        {/* Support Hotline Text */}
-        <div className="pt-1 text-center">
-          <p className="text-[11px] text-[#666666]">
-            Need help with this order? Call MohallaCare at{" "}
-            <a href="tel:+919876543210" className="text-[#6C2BD9] font-extrabold underline">
-              +91 98765 43210
-            </a>
-          </p>
         </div>
       </section>
 
@@ -983,22 +973,22 @@ export default function OrderDetailsPage({
           Order Information
         </h2>
 
-        <div className="grid grid-cols-2 gap-2 text-xs pt-1">
-          <div>
-            <div className="text-[10.5px] text-[#888888]">Order ID</div>
-            <div className="font-bold text-[#171717]">{orderNumber}</div>
+        <div className="grid grid-cols-2 gap-2.5 text-xs pt-1">
+          <div className="p-2 bg-[#F8FAFC] rounded-xl border border-gray-100/80">
+            <div className="text-[10px] text-[#888888] font-bold uppercase tracking-wider">Order ID</div>
+            <div className="font-bold text-[#171717] truncate mt-0.5">{orderNumber}</div>
           </div>
-          <div>
-            <div className="text-[10.5px] text-[#888888]">Order Placed</div>
-            <div className="font-semibold text-[#171717]">{formattedDate}</div>
+          <div className="p-2 bg-[#F8FAFC] rounded-xl border border-gray-100/80">
+            <div className="text-[10px] text-[#888888] font-bold uppercase tracking-wider">Order Placed</div>
+            <div className="font-semibold text-[#171717] truncate mt-0.5">{formattedDate}</div>
           </div>
-          <div>
-            <div className="text-[10.5px] text-[#888888]">Store Name</div>
-            <div className="font-semibold text-[#171717]">{order.shop_name}</div>
+          <div className="p-2 bg-[#F8FAFC] rounded-xl border border-gray-100/80">
+            <div className="text-[10px] text-[#888888] font-bold uppercase tracking-wider">Store Name</div>
+            <div className="font-semibold text-[#171717] truncate mt-0.5">{order.shop_name}</div>
           </div>
-          <div>
-            <div className="text-[10.5px] text-[#888888]">Payment Status</div>
-            <div className="font-bold text-[#16A34A]">
+          <div className="p-2 bg-[#F8FAFC] rounded-xl border border-gray-100/80">
+            <div className="text-[10px] text-[#888888] font-bold uppercase tracking-wider">Payment Status</div>
+            <div className="font-bold text-[#16A34A] truncate mt-0.5">
               {order.payment_status === "paid" ? "Paid Online" : "Collect on Delivery"}
             </div>
           </div>
