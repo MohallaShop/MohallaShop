@@ -9,7 +9,6 @@ import {
   slugifyShop,
 } from "@/data/mockData";
 import logoImg from "@/imports/mohallashop.jpg";
-import heroGraphicImg from "@/imports/hero-banner.jpg";
 import mohallaBgImg from "@/imports/mohalla_bg.jpg";
 import mohallaRiderImg from "@/imports/mohalla_rider.png";
 import mohallaPhoneImg from "@/imports/mohalla_phone.png";
@@ -58,6 +57,7 @@ import type { PaymentMethod } from "@/lib/payment";
 import type { Coupon } from "./components/CouponSection";
 import OrderConfirmationPage from "./components/OrderConfirmationPage";
 import OrderTrackingPage from "./components/OrderTrackingPage";
+import ActiveOrderFloatingBar from "./components/ActiveOrderFloatingBar";
 import OrderDetailModal from "./components/OrderDetailModal";
 import OrderDetailsPage from "./components/OrderDetailsPage";
 import ComboOffersPage from "./components/ComboOffersPage";
@@ -737,656 +737,6 @@ function Header({
 }
 
 // ─── Home Page Components ─────────────────────────────────────────────────────
-function LegacyHeroBanner() {
-  return (
-    <div className="relative bg-white rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-sm animate-slide-up">
-      <div className="flex flex-row items-stretch min-h-[220px] md:min-h-[220px]">
-        {/* Left: text */}
-        <div className="flex-1 min-w-0 px-3 sm:px-7 py-4 sm:py-7 z-10 flex flex-col justify-center">
-          <h2 className="font-sans text-[1.05rem] sm:text-2xl md:text-[1.85rem] font-black text-[#1A1A2E] leading-tight mb-2.5">
-            Your Neighborhood Store.
-            <br />
-            Now On Your <span className="text-[#6C2BD9]">Mobile.</span>
-          </h2>
-          <p className="text-[10px] sm:text-sm leading-relaxed mb-3 sm:mb-5 max-w-[280px] text-slate-600">
-            Order fresh groceries, dairy, and daily essentials from your trusted neighborhood kirana shops in 15-30 minutes.
-          </p>
-          <div className="flex items-center gap-1.5 sm:gap-3 flex-wrap">
-            <button className="bg-[#6C2BD9] text-white font-bold text-[10px] sm:text-sm px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl hover:bg-[#5B21F5] transition-all shadow-md">
-              Shop Near Me
-            </button>
-          </div>
-          <div className="mt-3 sm:mt-4 flex items-center gap-1.5 text-[9px] sm:text-xs text-slate-500">
-            <CartIcon className="w-4 h-4 flex-shrink-0 text-[#6C2BD9]" />
-            Direct from verified local stores
-          </div>
-        </div>
-
-        {/* Right: delivery illustration */}
-        <div className="relative z-10 flex min-w-0 flex-shrink-0 w-[48%] md:w-[420px] h-[220px] md:h-auto self-stretch items-end overflow-hidden">
-          {/* Background layer: static */}
-          <div className="absolute inset-0 z-0 bg-slate-50 rounded-r-2xl" />
-          {/* Clouds */}
-          <div
-            className="absolute top-5 right-10 w-14 h-4 bg-white/75 rounded-full"
-            style={{ animation: "floatPhone 5.5s ease-in-out infinite" }}
-          />
-          <div
-            className="absolute top-8 right-24 w-9 h-3 bg-white/55 rounded-full"
-            style={{ animation: "floatPhone 4.2s ease-in-out 1.2s infinite" }}
-          />
-          <div
-            className="absolute top-3 left-6 w-11 h-3 bg-white/45 rounded-full"
-            style={{ animation: "floatPhone 6.5s ease-in-out 0.4s infinite" }}
-          />
-          {/* Ground */}
-          <div
-            className="absolute bottom-0 left-0 right-0 h-10 rounded-br-2xl"
-            style={{
-              background: "linear-gradient(to right, #C4B5FD22, #A78BFA33)",
-            }}
-          />
-          {/* Trees */}
-          <svg
-            className="absolute bottom-9 left-3"
-            viewBox="0 0 34 56"
-            width="34"
-            height="56"
-          >
-            <ellipse cx="17" cy="26" rx="13" ry="17" fill="#86EFAC" />
-            <rect x="14" y="40" width="6" height="14" rx="2" fill="#A3A3A3" />
-          </svg>
-          <svg
-            className="absolute bottom-9 left-11"
-            viewBox="0 0 26 46"
-            width="26"
-            height="46"
-          >
-            <ellipse cx="13" cy="20" rx="10" ry="13" fill="#4ADE80" />
-            <rect x="11" y="31" width="5" height="13" rx="2" fill="#A3A3A3" />
-          </svg>
-          {/* Background buildings */}
-          <div className="absolute bottom-9 right-3 w-9 h-14 rounded-t bg-slate-200" />
-          <div className="absolute bottom-9 right-14 w-6 h-11 rounded-t bg-slate-300" />
-
-          {/* LAYER 1: Phone - floats independently, always looping */}
-          <div
-            className="absolute right-[4px] top-[18px] w-[60px] h-[112px] md:right-[18px] md:top-[10px] md:w-[110px] md:h-[178px]"
-            style={{
-              borderRadius: 22,
-              border: "4px solid rgba(91,33,245,0.25)",
-              background: "white",
-              boxShadow: "6px 14px 36px rgba(91,33,245,0.25)",
-              transform: "perspective(520px) rotateY(-10deg) rotateX(2deg)",
-              zIndex: 2,
-              overflow: "hidden",
-            }}
-          >
-            <div
-              style={{
-                height: 19,
-                background: "#5B21F5",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <div
-                style={{
-                  width: 34,
-                  height: 5,
-                  background: "rgba(255,255,255,0.3)",
-                  borderRadius: 4,
-                }}
-              />
-            </div>
-            <div
-              style={{
-                position: "relative",
-                background: "#EEF2FF",
-                height: "calc(100% - 19px)",
-                overflow: "hidden",
-              }}
-            >
-              <svg
-                style={{
-                  position: "absolute",
-                  inset: 0,
-                  width: "100%",
-                  height: "100%",
-                  opacity: 0.25,
-                }}
-                viewBox="0 0 110 159"
-                preserveAspectRatio="none"
-              >
-                <line
-                  x1="37"
-                  y1="0"
-                  x2="37"
-                  y2="159"
-                  stroke="#818CF8"
-                  strokeWidth="1"
-                />
-                <line
-                  x1="74"
-                  y1="0"
-                  x2="74"
-                  y2="159"
-                  stroke="#818CF8"
-                  strokeWidth="1"
-                />
-                <line
-                  x1="0"
-                  y1="53"
-                  x2="110"
-                  y2="53"
-                  stroke="#818CF8"
-                  strokeWidth="1"
-                />
-                <line
-                  x1="0"
-                  y1="106"
-                  x2="110"
-                  y2="106"
-                  stroke="#818CF8"
-                  strokeWidth="1"
-                />
-              </svg>
-              <div
-                style={{
-                  position: "absolute",
-                  top: 6,
-                  left: 4,
-                  width: 26,
-                  height: 18,
-                  background: "#BBF7D0",
-                  borderRadius: 4,
-                }}
-              />
-              <div
-                style={{
-                  position: "absolute",
-                  top: 8,
-                  left: 40,
-                  width: 20,
-                  height: 34,
-                  background: "#C4B5FD",
-                  borderRadius: "4px 4px 0 0",
-                }}
-              />
-              <div
-                style={{
-                  position: "absolute",
-                  top: 12,
-                  right: 4,
-                  width: 24,
-                  height: 42,
-                  background: "#A78BFA",
-                  borderRadius: "4px 4px 0 0",
-                }}
-              />
-              <div
-                style={{
-                  position: "absolute",
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  height: 22,
-                  background: "#C7D2FE",
-                  opacity: 0.65,
-                }}
-              />
-              <svg
-                style={{
-                  position: "absolute",
-                  inset: 0,
-                  width: "100%",
-                  height: "100%",
-                }}
-                viewBox="0 0 110 159"
-                preserveAspectRatio="none"
-              >
-                <path
-                  d="M55 152 Q59 118 70 93 Q78 73 70 38"
-                  stroke="#5B21F5"
-                  strokeWidth="2.5"
-                  fill="none"
-                  strokeDasharray="5 3"
-                  strokeLinecap="round"
-                  style={{ animation: "roadDash 0.7s linear infinite" }}
-                />
-                <circle cx="70" cy="34" r="7" fill="#5B21F5" />
-                <circle cx="70" cy="34" r="3.5" fill="white" />
-              </svg>
-              <div
-                style={{
-                  position: "absolute",
-                  top: 3,
-                  left: "50%",
-                  transform: "translateX(-50%)",
-                  background: "#5B21F5",
-                  color: "white",
-                  fontSize: 6,
-                  fontWeight: 900,
-                  padding: "2px 6px",
-                  borderRadius: 4,
-                  whiteSpace: "nowrap",
-                }}
-              >
-                MohallaMart
-              </div>
-            </div>
-          </div>
-
-          {/* 15-30 min badge - floats independently */}
-          <div
-            className="absolute top-4 left-1 md:top-6 bg-white rounded-2xl shadow-xl border border-[#E2E8F0] px-1.5 py-1 md:px-3 md:py-2 flex items-center gap-1.5 md:gap-2"
-            style={{ animationDelay: "0.9s", zIndex: 5 }}
-          >
-            <div className="w-7 h-7 rounded-xl bg-[#F3E8FF] flex items-center justify-center text-[#6C2BD9]">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-4 h-4">
-                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </div>
-            <div>
-              <div className="font-display font-black text-[#6C2BD9] text-sm md:text-base leading-none">
-                15-30
-              </div>
-              <div className="text-[9px] text-slate-500 font-semibold tracking-wide">
-                min delivery
-              </div>
-            </div>
-          </div>
-
-          <div className="absolute inset-0 z-[3] pointer-events-none">
-            <div className="absolute right-[18%] top-3 w-14 h-28 md:w-20 md:h-40 rounded-[16px] md:rounded-[22px] border-[2px] border-[#6C2BD9]/30 bg-white shadow-xl rotate-[-5deg] overflow-hidden">
-              <div className="h-3 md:h-4 bg-[#6C2BD9]" />
-              <div className="relative h-full bg-slate-50">
-                <div className="absolute top-[38%] left-[42%] text-[#6C2BD9]">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-5 h-5">
-                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                    <circle cx="12" cy="10" r="3" />
-                  </svg>
-                </div>
-                <div className="absolute bottom-2 left-2 right-2 h-1 rounded-full bg-slate-200" />
-              </div>
-            </div>
-          </div>
-
-          {/* LAYER 2: Rider entrance wrapper - translates from right, runs once */}
-          <div
-            className="hidden absolute bottom-4 left-0 right-0 flex justify-center items-end"
-            style={{ zIndex: 4 }}
-          >
-            {/* LAYER 3: Idle bounce - loops continuously after arrival */}
-            <div className="animate-bike-idle select-none">
-              <svg
-                viewBox="0 0 220 162"
-                className="w-[150px] md:w-[228px] h-auto"
-                style={{
-                  filter: "drop-shadow(0 10px 22px rgba(91,33,245,0.38))",
-                }}
-              >
-                <defs>
-                  <radialGradient id="hBodyG" cx="38%" cy="32%" r="62%">
-                    <stop offset="0%" stopColor="#7C3AED" />
-                    <stop offset="100%" stopColor="#4C1D95" />
-                  </radialGradient>
-                  <radialGradient id="hWheelG" cx="38%" cy="32%" r="62%">
-                    <stop offset="0%" stopColor="#374151" />
-                    <stop offset="100%" stopColor="#111827" />
-                  </radialGradient>
-                  <radialGradient id="hSkinG" cx="38%" cy="28%" r="62%">
-                    <stop offset="0%" stopColor="#FBBF24" />
-                    <stop offset="100%" stopColor="#D97706" />
-                  </radialGradient>
-                  <linearGradient
-                    id="hBoxG"
-                    x1="0%"
-                    y1="0%"
-                    x2="100%"
-                    y2="100%"
-                  >
-                    <stop offset="0%" stopColor="#F3F0FF" />
-                    <stop offset="100%" stopColor="#DDD6FE" />
-                  </linearGradient>
-                  <linearGradient id="hSeatG" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor="#3B1F8C" />
-                    <stop offset="100%" stopColor="#2D1B69" />
-                  </linearGradient>
-                </defs>
-
-                {/* ── Scooter body ── */}
-                <path
-                  d="M56 98 Q54 76 68 70 Q92 62 118 66 Q143 68 157 80 Q164 88 158 104 Q153 112 138 114 Q98 118 68 112 Q56 110 56 98Z"
-                  fill="url(#hBodyG)"
-                />
-                <path
-                  d="M78 70 Q88 58 113 56 Q134 55 147 66 Q143 68 118 66 Q92 62 68 70Z"
-                  fill="#6D28D9"
-                />
-                <ellipse
-                  cx="106"
-                  cy="66"
-                  rx="29"
-                  ry="7.5"
-                  fill="url(#hSeatG)"
-                />
-                <ellipse cx="106" cy="64" rx="27" ry="5.5" fill="#4C1D95" />
-                {/* Front apron */}
-                <path
-                  d="M56 98 Q54 86 62 76 Q69 68 78 70 Q70 78 66 93 Q64 101 66 110 Q61 107 56 98Z"
-                  fill="#6D28D9"
-                />
-                {/* Headlight */}
-                <ellipse
-                  cx="60"
-                  cy="87"
-                  rx="7"
-                  ry="5"
-                  fill="#FDE68A"
-                  opacity="0.9"
-                />
-                <ellipse
-                  cx="60"
-                  cy="87"
-                  rx="4"
-                  ry="3"
-                  fill="white"
-                  opacity="0.85"
-                />
-                <path
-                  d="M59 81 Q63 75 70 73"
-                  stroke="rgba(255,255,255,0.35)"
-                  strokeWidth="1.8"
-                  fill="none"
-                  strokeLinecap="round"
-                />
-                {/* Handlebar */}
-                <rect
-                  x="43"
-                  y="59"
-                  width="16"
-                  height="5"
-                  rx="2.5"
-                  fill="#6D28D9"
-                />
-                <circle cx="43" cy="61" r="4" fill="#374151" />
-
-                {/* ── Delivery box ── */}
-                <path d="M146 56 L146 93 L188 93 L188 56Z" fill="#C4B5FD" />
-                <path d="M146 56 L158 46 L198 46 L188 56Z" fill="url(#hBoxG)" />
-                <path d="M188 56 L198 46 L198 83 L188 93Z" fill="#A78BFA" />
-                <rect
-                  x="146"
-                  y="56"
-                  width="42"
-                  height="37"
-                  rx="2"
-                  fill="url(#hBoxG)"
-                  stroke="#B8A9F5"
-                  strokeWidth="1.5"
-                />
-                <line
-                  x1="146"
-                  y1="74"
-                  x2="188"
-                  y2="74"
-                  stroke="#B8A9F5"
-                  strokeWidth="1.5"
-                />
-                <line
-                  x1="167"
-                  y1="56"
-                  x2="167"
-                  y2="93"
-                  stroke="#B8A9F5"
-                  strokeWidth="1.5"
-                />
-                <rect
-                  x="155"
-                  y="62"
-                  width="24"
-                  height="8"
-                  rx="2"
-                  fill="#5B21F5"
-                  opacity="0.55"
-                />
-                <path
-                  d="M146 73 Q167 78 188 73"
-                  stroke="#8B5CF6"
-                  strokeWidth="2.5"
-                  fill="none"
-                  strokeLinecap="round"
-                />
-
-                {/* ── Rider ── */}
-                {/* Body/jacket */}
-                <path
-                  d="M86 98 Q84 70 92 62 Q98 56 108 58 Q118 60 120 68 Q123 78 118 98Z"
-                  fill="url(#hBodyG)"
-                />
-                {/* Arms */}
-                <path
-                  d="M92 80 Q78 76 62 68"
-                  stroke="#5B21F5"
-                  strokeWidth="9"
-                  strokeLinecap="round"
-                  fill="none"
-                />
-                <path
-                  d="M92 80 Q78 76 62 68"
-                  stroke="#4C1D95"
-                  strokeWidth="6"
-                  strokeLinecap="round"
-                  fill="none"
-                />
-                <circle cx="61" cy="68" r="5" fill="url(#hSkinG)" />
-                <path
-                  d="M96 66 Q98 60 106 60"
-                  stroke="rgba(255,255,255,0.28)"
-                  strokeWidth="1.8"
-                  fill="none"
-                  strokeLinecap="round"
-                />
-                {/* Neck */}
-                <rect
-                  x="100"
-                  y="50"
-                  width="12"
-                  height="12"
-                  rx="4"
-                  fill="url(#hSkinG)"
-                />
-                {/* Head */}
-                <circle cx="106" cy="40" r="18" fill="url(#hSkinG)" />
-                {/* Helmet */}
-                <path
-                  d="M88 40 Q88 18 106 16 Q124 16 124 40 Q124 45 121 47 L91 47 Q88 45 88 40Z"
-                  fill="#5B21F5"
-                />
-                <path d="M88 40 Q88 18 106 16 Q124 16 124 40" fill="#7C3AED" />
-                <path
-                  d="M86 45 Q106 51 126 45"
-                  stroke="#4C1D95"
-                  strokeWidth="4.5"
-                  strokeLinecap="round"
-                  fill="none"
-                />
-                <path
-                  d="M86 45 Q106 49 126 45"
-                  stroke="#6D28D9"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  fill="none"
-                />
-                <path
-                  d="M94 24 Q99 20 107 19"
-                  stroke="rgba(255,255,255,0.4)"
-                  strokeWidth="2.5"
-                  fill="none"
-                  strokeLinecap="round"
-                />
-                {/* Face */}
-                <circle cx="99" cy="43" r="2.5" fill="#1A1A2E" />
-                <circle cx="113" cy="43" r="2.5" fill="#1A1A2E" />
-                <path
-                  d="M99 50 Q106 55 113 50"
-                  stroke="#92400E"
-                  strokeWidth="1.8"
-                  fill="none"
-                  strokeLinecap="round"
-                />
-                <ellipse cx="88" cy="43" rx="4" ry="5" fill="#D97706" />
-                <circle cx="87" cy="43" r="3" fill="#374151" />
-
-                {/* ── Rear wheel ── */}
-                <circle cx="148" cy="128" r="26" fill="url(#hWheelG)" />
-                <circle cx="148" cy="128" r="17" fill="#1F2937" />
-                <circle cx="148" cy="128" r="7" fill="#4B5563" />
-                <circle cx="148" cy="128" r="3.5" fill="#9CA3AF" />
-                <g
-                  style={{
-                    transformOrigin: "148px 128px",
-                    animation: "wheelSpin 0.5s linear infinite",
-                  }}
-                >
-                  <line
-                    x1="148"
-                    y1="111"
-                    x2="148"
-                    y2="145"
-                    stroke="#6B7280"
-                    strokeWidth="2"
-                  />
-                  <line
-                    x1="131"
-                    y1="128"
-                    x2="165"
-                    y2="128"
-                    stroke="#6B7280"
-                    strokeWidth="2"
-                  />
-                  <line
-                    x1="136"
-                    y1="116"
-                    x2="160"
-                    y2="140"
-                    stroke="#6B7280"
-                    strokeWidth="2"
-                  />
-                  <line
-                    x1="160"
-                    y1="116"
-                    x2="136"
-                    y2="140"
-                    stroke="#6B7280"
-                    strokeWidth="2"
-                  />
-                </g>
-                <path
-                  d="M129 112 Q137 107 148 106"
-                  stroke="rgba(255,255,255,0.13)"
-                  strokeWidth="3"
-                  fill="none"
-                  strokeLinecap="round"
-                />
-
-                {/* ── Front wheel ── */}
-                <circle cx="60" cy="128" r="22" fill="url(#hWheelG)" />
-                <circle cx="60" cy="128" r="14" fill="#1F2937" />
-                <circle cx="60" cy="128" r="6" fill="#4B5563" />
-                <circle cx="60" cy="128" r="3" fill="#9CA3AF" />
-                <g
-                  style={{
-                    transformOrigin: "60px 128px",
-                    animation: "wheelSpin 0.5s linear infinite",
-                  }}
-                >
-                  <line
-                    x1="60"
-                    y1="114"
-                    x2="60"
-                    y2="142"
-                    stroke="#6B7280"
-                    strokeWidth="1.8"
-                  />
-                  <line
-                    x1="46"
-                    y1="128"
-                    x2="74"
-                    y2="128"
-                    stroke="#6B7280"
-                    strokeWidth="1.8"
-                  />
-                  <line
-                    x1="50"
-                    y1="118"
-                    x2="70"
-                    y2="138"
-                    stroke="#6B7280"
-                    strokeWidth="1.8"
-                  />
-                  <line
-                    x1="70"
-                    y1="118"
-                    x2="50"
-                    y2="138"
-                    stroke="#6B7280"
-                    strokeWidth="1.8"
-                  />
-                </g>
-
-                {/* Ground shadow */}
-                <ellipse
-                  cx="106"
-                  cy="155"
-                  rx="78"
-                  ry="5.5"
-                  fill="#4C1D95"
-                  opacity="0.13"
-                />
-
-                {/* Exhaust puffs */}
-                <circle
-                  cx="173"
-                  cy="116"
-                  r="3.5"
-                  fill="#E5E7EB"
-                  opacity="0.55"
-                  style={{
-                    animation: "fadeIn 1s ease-in-out infinite alternate",
-                  }}
-                />
-                <circle
-                  cx="181"
-                  cy="111"
-                  r="2.5"
-                  fill="#E5E7EB"
-                  opacity="0.38"
-                  style={{
-                    animation: "fadeIn 1s ease-in-out 0.35s infinite alternate",
-                  }}
-                />
-                <circle
-                  cx="188"
-                  cy="106"
-                  r="1.8"
-                  fill="#E5E7EB"
-                  opacity="0.22"
-                  style={{
-                    animation: "fadeIn 1s ease-in-out 0.7s infinite alternate",
-                  }}
-                />
-              </svg>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function HeroBanner() {
   const [riderEntered, setRiderEntered] = useState(false);
 
@@ -1414,7 +764,7 @@ function HeroBanner() {
           </h1>
 
           <p className="hero-subtext-para">
-            Order fresh groceries, dairy & essentials from trusted local shops in 15-30 min.
+            Order fresh groceries, dairy & essentials from trusted local shops.
           </p>
 
           <div className="hero-actions-row">
@@ -1440,7 +790,7 @@ function HeroBanner() {
             </button>
           </div>
 
-          <div className="hero-features-flow flex items-center gap-1 sm:gap-1.5 pt-0.5 sm:pt-1">
+          <div className="hero-features-flow flex items-center flex-wrap gap-1 sm:gap-1.5 pt-0.5 sm:pt-1">
             <div className="hero-feature-item">
               <span className="hero-feature-icon text-[#15803D]">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5">
@@ -1456,7 +806,10 @@ function HeroBanner() {
                   <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </span>
-              <span>15-30 Min Delivery</span>
+              <span>
+                <span className="inline min-[370px]:hidden">15-30 Min</span>
+                <span className="hidden min-[370px]:inline">15-30 Min Delivery</span>
+              </span>
             </div>
             <div className="hero-feature-item hidden sm:inline-flex">
               <span className="hero-feature-icon text-[#059669]">
@@ -3191,45 +2544,6 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [view]);
 
-  const [headerHeight, setHeaderHeight] = useState<number>(view === "home" ? 140 : 60);
-
-  useEffect(() => {
-    const updateHeaderHeight = () => {
-      const el = document.querySelector(".app-header");
-      if (el) {
-        const h = Math.round(el.getBoundingClientRect().height);
-        if (h > 0) {
-          setHeaderHeight((prev) => (Math.abs(prev - h) > 3 ? h : prev));
-          document.documentElement.style.setProperty("--app-header-height", `${h}px`);
-        }
-      }
-    };
-    updateHeaderHeight();
-    const timer = setTimeout(updateHeaderHeight, 60);
-    window.addEventListener("resize", updateHeaderHeight);
-
-    const el = document.querySelector(".app-header");
-    let observer: ResizeObserver | null = null;
-    if (el && typeof ResizeObserver !== "undefined") {
-      observer = new ResizeObserver(() => {
-        updateHeaderHeight();
-      });
-      observer.observe(el);
-    }
-
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener("resize", updateHeaderHeight);
-      if (observer) observer.disconnect();
-    };
-  }, [view]);
-  const [user, setUser] = useState<User | null>(
-    () => getInitialSupabaseUser(),
-  );
-  const [authInitializing, setAuthInitializing] = useState<boolean>(
-    () => hasPotentialAuthSession(),
-  );
-
   // Initial page load smooth skeleton state: Prevents blank white screen while assets/state initialize
   const [isInitialLoading, setIsInitialLoading] = useState<boolean>(() => {
     return typeof window !== "undefined" && (!window.location.pathname || window.location.pathname === "/" || window.location.pathname === "/home");
@@ -3242,6 +2556,61 @@ export default function App() {
     }, 280);
     return () => clearTimeout(timer);
   }, [isInitialLoading]);
+
+  const [headerHeight, setHeaderHeight] = useState<number>(view === "home" ? 140 : 60);
+
+  useEffect(() => {
+    const updateHeaderHeight = () => {
+      const el = document.querySelector(".app-header");
+      if (el) {
+        const h = Math.round(el.getBoundingClientRect().height);
+        if (h > 0) {
+          setHeaderHeight((prev) => (Math.abs(prev - h) > 2 ? h : prev));
+          document.documentElement.style.setProperty("--app-header-height", `${h}px`);
+          return;
+        }
+      }
+      // If header element is not yet found or track-order view
+      if ((view as string) === "track-order") {
+        setHeaderHeight(0);
+        document.documentElement.style.setProperty("--app-header-height", "0px");
+      } else {
+        const fallback = view === "home" ? 140 : 60;
+        setHeaderHeight((prev) => (prev > 0 ? prev : fallback));
+        document.documentElement.style.setProperty("--app-header-height", `${fallback}px`);
+      }
+    };
+
+    updateHeaderHeight();
+    const timer1 = setTimeout(updateHeaderHeight, 60);
+    const timer2 = setTimeout(updateHeaderHeight, 250);
+    const timer3 = setTimeout(updateHeaderHeight, 600);
+    window.addEventListener("resize", updateHeaderHeight);
+
+    const el = document.querySelector(".app-header");
+    let observer: ResizeObserver | null = null;
+    if (el && typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(() => {
+        updateHeaderHeight();
+      });
+      observer.observe(el);
+    }
+
+    return () => {
+      clearTimeout(timer1);
+      clearTimeout(timer2);
+      clearTimeout(timer3);
+      window.removeEventListener("resize", updateHeaderHeight);
+      if (observer) observer.disconnect();
+    };
+  }, [view, isInitialLoading]);
+
+  const [user, setUser] = useState<User | null>(
+    () => getInitialSupabaseUser(),
+  );
+  const [authInitializing, setAuthInitializing] = useState<boolean>(
+    () => hasPotentialAuthSession(),
+  );
 
   const currentUserIdRef = useRef<string | number | null>(user?.id || null);
 
@@ -3415,16 +2784,27 @@ export default function App() {
   }, [view, user?.id]);
 
   const [walletTopUpAmount, setWalletTopUpAmount] = useState<number | null>(null);
+  const [onlinePayOrder, setOnlinePayOrder] = useState<{
+    id: number | string;
+    orderNumber: string;
+    total: number;
+    shopName?: string;
+  } | null>(null);
 
-  // Guard: if navigating to payment with empty cart (and not for wallet top-up), redirect to cart
+  // Guard: if navigating to payment with empty cart (and not for wallet top-up and not online pay for existing order), redirect cleanly without looping
   useEffect(() => {
-    if (view === "payment" && !walletTopUpAmount && cartItems.length === 0) {
-      setView("cart");
+    if (view === "payment" && !walletTopUpAmount && !onlinePayOrder && cartItems.length === 0) {
+      let activeId: string | null = null;
       try {
-        window.history.replaceState({ view: "cart" }, "", "/cart");
+        activeId = localStorage.getItem("mohallamart.active_order_id");
       } catch { }
+      if (activeId) {
+        navigateTo("track-order", { orderId: activeId, replace: true });
+      } else {
+        navigateTo("home", { replace: true });
+      }
     }
-  }, [view, cartItems.length, walletTopUpAmount]);
+  }, [view, cartItems.length, walletTopUpAmount, onlinePayOrder]);
   const [postLoginView, setPostLoginView] = useState<View>("home");
   const [registerEmailPrefill, setRegisterEmailPrefill] = useState("");
   const [registerMobilePrefill, setRegisterMobilePrefill] = useState("");
@@ -3434,6 +2814,14 @@ export default function App() {
     useState<AccountSection>("menu");
   const isMobile = useIsMobile();
   const isNavVisible = useScrollDirection(20, 8);
+  const [hasActiveOrder, setHasActiveOrder] = useState(() => {
+    try {
+      return Boolean(typeof window !== "undefined" && localStorage.getItem("mohallamart.active_order_id"));
+    } catch {
+      return false;
+    }
+  });
+  const [trackOrderSource, setTrackOrderSource] = useState<View | "orders">("home");
   const [productListingParams, setProductListingParams] = useState<{
     title?: string;
     subtitle?: string;
@@ -3523,11 +2911,18 @@ export default function App() {
 
   const requestLocation = useCallback(
     (interactive = false) => {
-      // If running in background (non-interactive), respect user's manual address selection
+      // If running in background (non-interactive), respect user's manual address selection unless it's generic placeholder
       if (!interactive) {
         try {
           const isManual = localStorage.getItem("mohallamart.manual_location_set") === "true";
-          if (isManual) return;
+          const stored = localStorage.getItem("mohallamart.delivery_address") || "";
+          const isDefaultPlaceholder =
+            !stored ||
+            stored === "Select Location" ||
+            stored === "Morena, Madhya Pradesh" ||
+            stored === "Morena" ||
+            stored === DEFAULT_ENGLISH_ADDRESS;
+          if (isManual && !isDefaultPlaceholder) return;
         } catch { }
       }
 
@@ -3609,7 +3004,7 @@ export default function App() {
     [fetchAddressFromCoords],
   );
 
-  // Background check: if location permission is already granted and no manual address locked, detect accurate locality
+  // Background check: Auto-detect location on load like Blinkit / Zepto
   useEffect(() => {
     try {
       const isManual = localStorage.getItem("mohallamart.manual_location_set") === "true";
@@ -3621,20 +3016,39 @@ export default function App() {
         stored === "Morena" ||
         stored === DEFAULT_ENGLISH_ADDRESS;
 
-      if ("permissions" in navigator && navigator.permissions?.query) {
-        navigator.permissions
-          .query({ name: "geolocation" as PermissionName })
-          .then((result) => {
-            if (result.state === "granted") {
-              setLocationStatus("granted");
-              if (!isManual || isDefaultPlaceholder) {
+      if (!isManual || isDefaultPlaceholder) {
+        if ("permissions" in navigator && navigator.permissions?.query) {
+          navigator.permissions
+            .query({ name: "geolocation" as PermissionName })
+            .then((result) => {
+              if (result.state === "granted" || result.state === "prompt") {
+                if (result.state === "granted") setLocationStatus("granted");
                 requestLocation(false);
+              } else if (result.state === "denied") {
+                setLocationStatus("denied");
+                // IP-based quick city detection if GPS is blocked
+                fetch("https://ipapi.co/json/")
+                  .then((res) => res.json())
+                  .then((data) => {
+                    if (data && (data.city || data.region)) {
+                      const detected = data.city ? `${data.city}, ${data.region || ""}`.trim() : (data.region || "");
+                      if (detected && isDefaultPlaceholder) {
+                        setDeliveryAddress(detected);
+                        try {
+                          localStorage.setItem("mohallamart.delivery_address", detected);
+                        } catch {}
+                      }
+                    }
+                  })
+                  .catch(() => {});
               }
-            } else if (result.state === "denied") {
-              setLocationStatus("denied");
-            }
-          })
-          .catch(() => { });
+            })
+            .catch(() => {
+              requestLocation(false);
+            });
+        } else {
+          requestLocation(false);
+        }
       }
     } catch { }
   }, [requestLocation]);
@@ -3747,6 +3161,7 @@ export default function App() {
         shopId?: number | string;
         shop?: Shop;
         walletTopUpAmount?: number | null;
+        replace?: boolean;
       },
     ) => {
       // Cross-domain redirection: mohallashop.in -> partner.mohallashop.in (rider) or seller.mohallashop.in (seller)
@@ -3791,7 +3206,7 @@ export default function App() {
             path = "/payment";
             break;
           case "order-confirmation":
-            path = `/order-success/${options?.orderId || completedOrderId || ""}`;
+            path = `/track-order/${options?.orderId || completedOrderId || ""}`;
             break;
           case "track-order":
             path = `/track-order/${options?.orderId || trackingOrderId || ""}`;
@@ -3863,6 +3278,13 @@ export default function App() {
         setTrackingOrderId(options.orderId);
         setDetailOrderId(options.orderId);
       }
+      if (newView === "track-order") {
+        const src: View | "orders" =
+          (view === "account" && accountSection === "orders") || (view as string) === "orders"
+            ? "orders"
+            : (view || "home");
+        setTrackOrderSource(src);
+      }
       if (options?.order) {
         setCompletedOrderRecord(options.order);
       }
@@ -3893,9 +3315,15 @@ export default function App() {
         });
       }
 
-      try {
-        window.history.pushState({ view: newView, ...options }, "", path);
-      } catch { }
+      if (options?.replace) {
+        try {
+          window.history.replaceState({ view: newView, ...options }, "", path);
+        } catch { }
+      } else {
+        try {
+          window.history.pushState({ view: newView, ...options }, "", path);
+        } catch { }
+      }
 
       // Trigger Chrome-style Top Progress Bar
       startTopProgress();
@@ -4164,6 +3592,9 @@ export default function App() {
   useEffect(() => {
     const handlePopState = () => {
       const path = (window.location.pathname || "").toLowerCase();
+      if (path !== "/payment" && onlinePayOrder) {
+        setOnlinePayOrder(null);
+      }
       const host = (window.location.hostname || "").toLowerCase();
       const isRiderSubdomain =
         host === "partner.mohallashop.in" ||
@@ -4247,7 +3678,8 @@ export default function App() {
       } else if (path.startsWith("/order-success/")) {
         const id = window.location.pathname.replace(/^\/order-success\//i, "");
         setCompletedOrderId(id);
-        setView("order-confirmation");
+        setTrackingOrderId(id);
+        setView("track-order");
       } else if (path.startsWith("/track-order/")) {
         const id = window.location.pathname.replace(/^\/track-order\//i, "");
         setTrackingOrderId(id);
@@ -4267,7 +3699,26 @@ export default function App() {
           } catch { }
         }
       } else if (path === "/payment") {
-        setView("payment");
+        if (!onlinePayOrder && !walletTopUpAmount && cartItems.length === 0) {
+          let activeId: string | null = null;
+          try {
+            activeId = localStorage.getItem("mohallamart.active_order_id");
+          } catch { }
+          if (activeId) {
+            try {
+              window.history.replaceState({ view: "track-order", orderId: activeId }, "", `/track-order/${activeId}`);
+            } catch { }
+            setTrackingOrderId(activeId);
+            setView("track-order");
+          } else {
+            try {
+              window.history.replaceState({ view: "home" }, "", "/");
+            } catch { }
+            setView("home");
+          }
+        } else {
+          setView("payment");
+        }
       } else if (path === "/all-shops") {
         setView("all-shops");
       } else if (path === "/search") {
@@ -4447,6 +3898,7 @@ export default function App() {
       };
       const targetIndex = slugIndexMap[catId] ?? 0;
       setSelectedCategoryIndex(targetIndex);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     },
     [goCategories],
   );
@@ -4949,7 +4401,6 @@ export default function App() {
   if (isInitialLoading && (view === "home" || !view)) {
     return (
       <div className="w-full min-h-screen bg-transparent flex flex-col flex-1">
-        <TopProgressBar />
         <FullPageSkeleton includeHeader={true} />
       </div>
     );
@@ -4957,9 +4408,6 @@ export default function App() {
 
   return (
     <div className="w-full min-h-screen bg-transparent flex flex-col flex-1">
-      {/* Chrome-Style Glowing Top Progress Bar */}
-      <TopProgressBar />
-
       <AppSidebar
         expanded={sidebarExpanded}
         onToggle={() => setSidebarExpanded((v) => !v)}
@@ -4985,7 +4433,11 @@ export default function App() {
           } else if (label === "Wallet") {
             goAccountPage("wallet");
           } else if (label === "Become a Seller") {
-            navigateTo("seller");
+            if (typeof window !== "undefined" && window.innerWidth >= 768) {
+              window.open("/seller", "_blank");
+            } else {
+              navigateTo("seller");
+            }
           } else if (label === "Support") {
             goAccountPage("help");
           } else {
@@ -4994,73 +4446,85 @@ export default function App() {
           if (isMobile) setSidebarExpanded(false);
         }}
       />
-      <AppHeader
-        view={view}
-        onBack={() => {
-          if (view === "cart") {
-            if (activeShop) setView("shop");
-            else goHome();
-          } else if (view === "payment") {
-            if (walletTopUpAmount) {
-              setWalletTopUpAmount(null);
-              navigateTo("account", { section: "wallet" });
-            } else {
-              navigateTo("cart");
-            }
-          } else if (view === "order-details") {
-            if (orderDetailSource === "confirmation" && completedOrderId) {
-              navigateTo("order-confirmation", { orderId: completedOrderId });
-            } else {
-              navigateTo("account", { section: "orders" });
-            }
-          } else if (view === "track-order") {
-            if (orderDetailSource === "confirmation" && completedOrderId) {
-              navigateTo("order-confirmation", { orderId: completedOrderId });
-            } else {
-              navigateTo("account", { section: "orders" });
-            }
-          } else if (view === "account" || (view as string) === "orders") {
-            if (accountSection !== "menu") {
-              setAccountSection("menu");
-              if ((view as string) === "orders") setView("account");
+      {view !== "track-order" && (
+        <AppHeader
+          view={view}
+          onBack={() => {
+            if (view === "cart") {
+              if (activeShop) setView("shop");
+              else goHome();
+            } else if (view === "payment") {
+              if (onlinePayOrder) {
+                const oId = onlinePayOrder.id;
+                setOnlinePayOrder(null);
+                navigateTo("track-order", { orderId: oId, replace: true });
+              } else if (walletTopUpAmount) {
+                setWalletTopUpAmount(null);
+                navigateTo("account", { section: "wallet", replace: true });
+              } else {
+                navigateTo("cart", { replace: true });
+              }
+            } else if (view === "order-details") {
+              if (orderDetailSource === "confirmation" && completedOrderId) {
+                navigateTo("order-confirmation", { orderId: completedOrderId });
+              } else {
+                navigateTo("account", { section: "orders" });
+              }
+            } else if ((view as string) === "track-order") {
+              if (trackOrderSource === "orders") {
+                navigateTo("account", { section: "orders" });
+              } else if (trackOrderSource === "order-confirmation" && completedOrderId) {
+                navigateTo("order-confirmation", { orderId: completedOrderId });
+              } else if (trackOrderSource === "order-details" && (detailOrderId || completedOrderId)) {
+                navigateTo("order-details", { orderId: detailOrderId || completedOrderId || undefined });
+              } else if (trackOrderSource && trackOrderSource !== "track-order") {
+                navigateTo(trackOrderSource as View);
+              } else {
+                goHome();
+              }
+            } else if (view === "account" || (view as string) === "orders") {
+              if (accountSection !== "menu") {
+                setAccountSection("menu");
+                if ((view as string) === "orders") setView("account");
+              } else {
+                goHome();
+              }
+            } else if (view === "shop") {
+              if (window.history.length > 1) {
+                window.history.back();
+              } else {
+                goHome();
+              }
             } else {
               goHome();
             }
-          } else if (view === "shop") {
-            if (window.history.length > 1) {
-              window.history.back();
-            } else {
-              goHome();
-            }
-          } else {
-            goHome();
-          }
-        }}
-        onHomeClick={goHome}
-        onCartClick={goCart}
-        cartCount={totalItems}
-        user={user}
-        authInitializing={authInitializing}
-        onSignIn={() => goLogin()}
-        onSignOut={handleSignOut}
-        isMobile={isMobile}
-        onMenuOpen={() => setSidebarExpanded((v) => !v)}
-        onRequestLocation={() => setShowLocationModal(true)}
-        isLocating={isLocating}
-        locationStatus={locationStatus}
-        onAccountPage={goAccountPage}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        onOpenSearch={goSearch}
-        deliveryAddress={deliveryAddress}
-        deliveryTime={deliveryTime}
-        addressTag={selectedDeliveryAddress?.tag || "Home"}
-        selectedCategory={selectedNavCategory}
-        onSelectCategory={handleNavCategorySelect}
-        onOpenMoreCategories={goCategories}
-        effectiveSidebarWidth={effectiveSidebarWidth}
-        isNavVisible={isNavVisible}
-      />
+          }}
+          onHomeClick={goHome}
+          onCartClick={goCart}
+          cartCount={totalItems}
+          user={user}
+          authInitializing={authInitializing}
+          onSignIn={() => goLogin()}
+          onSignOut={handleSignOut}
+          isMobile={isMobile}
+          onMenuOpen={() => setSidebarExpanded((v) => !v)}
+          onRequestLocation={() => setShowLocationModal(true)}
+          isLocating={isLocating}
+          locationStatus={locationStatus}
+          onAccountPage={goAccountPage}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          onOpenSearch={goSearch}
+          deliveryAddress={deliveryAddress}
+          deliveryTime={deliveryTime}
+          addressTag={selectedDeliveryAddress?.tag || "Home"}
+          selectedCategory={selectedNavCategory}
+          onSelectCategory={handleNavCategorySelect}
+          onOpenMoreCategories={goCategories}
+          effectiveSidebarWidth={effectiveSidebarWidth}
+          isNavVisible={isNavVisible}
+        />
+      )}
 
       <main
         id="main-content"
@@ -5073,15 +4537,17 @@ export default function App() {
       >
         <div
           className={`w-full flex-1 ${
-            view === "cart" || view === "payment"
+            view === "cart" || view === "payment" || view === "track-order" || view === "all-shops"
               ? "px-0 pt-0 pb-0"
               : view === "shop"
                 ? "px-0 pt-0 pb-2"
-              : view === "search" || view === "all-shops"
+              : view === "account"
+                ? "px-1.5 sm:px-3 pt-1 sm:pt-2 space-y-2 sm:space-y-3 pb-2 sm:pb-3"
+              : view === "search"
                 ? "px-2.5 min-[380px]:px-3 sm:px-6 pt-1 sm:pt-2 space-y-2.5 sm:space-y-4 pb-2 sm:pb-3"
                 : view === "home" && selectedNavCategory !== "all"
-                  ? "px-0 pt-0 pb-3 sm:pb-4"
-                  : "px-2.5 min-[380px]:px-3 sm:px-6 pt-2.5 min-[380px]:pt-3 sm:pt-4 space-y-2.5 sm:space-y-4 pb-3 sm:pb-4"
+                  ? "px-3 min-[380px]:px-3.5 sm:px-6 pt-3 min-[380px]:pt-3.5 sm:pt-4 space-y-3 sm:space-y-4 pb-3 sm:pb-4"
+                  : "px-3 min-[380px]:px-3.5 sm:px-6 pt-2.5 min-[380px]:pt-3 sm:pt-4 space-y-2.5 sm:space-y-4 pb-3 sm:pb-4"
           }`}
         >
           {/* Halfway Fake Layout / Skeleton Screen (Ghost UI) */}
@@ -5138,13 +4604,15 @@ export default function App() {
                       onShopDetail={goToShop}
                     />
                   )}
-                  <HomeHeroCarousel
-                    firstSlide={<HeroBanner />}
-                    shops={shops}
-                    onShopClick={goToShop}
-                    onProductsClick={goProducts}
-                    onSelectCategory={handleCategorySelect}
-                  />
+                  {selectedNavCategory === "all" && (
+                    <HomeHeroCarousel
+                      firstSlide={<HeroBanner />}
+                      shops={shops}
+                      onShopClick={goToShop}
+                      onProductsClick={goProducts}
+                      onSelectCategory={handleCategorySelect}
+                    />
+                  )}
 
                   {/* All Homepage Master View */}
                   <div id="category-results">
@@ -5188,201 +4656,209 @@ export default function App() {
                     }
                   />
 
-                  {/* 1. GROCERY & KITCHEN: Category Discovery Grid -> Followed by Fresh Vegetables, Popular Groceries, Fresh Bazaar, Dairy */}
-                  <HomeCategoriesSection
-                    groupId="grocery-kitchen"
-                    onSelectCategory={(cat) => setSelectedGridCategory(cat)}
-                  />
-                  <HomeShowcases
-                    sectionGroup="grocery"
-                    cartItems={cartItems}
-                    onAdd={addToCart}
-                    onRemove={removeFromCart}
-                    shops={shops}
-                    onShopDetail={goToShop}
-                    onOpenComboOffers={goComboOffers}
-                    onOpenProducts={goProducts}
-                    categoryLabel={
-                      selectedNavCategory !== "all"
-                        ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
-                          TOP_NAV_CATEGORIES.find((c) => c.id === selectedNavCategory)?.label ||
-                          selectedNavCategory
-                        : undefined
-                    }
-                    onResetCategory={() => handleNavCategorySelect("all")}
-                    onViewAllDeals={() =>
-                      goProducts({
-                        title: "Top Deals for You",
-                        subtitle: "Grab lowest prices today",
-                        collection: "deals",
-                      })
-                    }
-                  />
+                  {/* 1. GROCERY & KITCHEN: Show when "all" OR grocery/produce/dairy/bakery/atta/oil is selected */}
+                  {(selectedNavCategory === "all" ||
+                    ["grocery", "fruits-veg", "dairy", "atta-dal", "bakery", "oil-masala"].includes(selectedNavCategory)) && (
+                    <>
+                      <HomeCategoriesSection
+                        groupId="grocery-kitchen"
+                        onSelectCategory={(cat) => setSelectedGridCategory(cat)}
+                      />
+                      <HomeShowcases
+                        sectionGroup="grocery"
+                        cartItems={cartItems}
+                        onAdd={addToCart}
+                        onRemove={removeFromCart}
+                        shops={shops}
+                        onShopDetail={goToShop}
+                        onOpenComboOffers={goComboOffers}
+                        onOpenProducts={goProducts}
+                        categoryLabel={
+                          selectedNavCategory !== "all"
+                            ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
+                              TOP_NAV_CATEGORIES.find((c) => c.id === selectedNavCategory)?.label ||
+                              selectedNavCategory
+                            : undefined
+                        }
+                        onResetCategory={() => handleNavCategorySelect("all")}
+                        onViewAllDeals={() =>
+                          goProducts({
+                            title: "Top Deals for You",
+                            subtitle: "Grab lowest prices today",
+                            collection: "deals",
+                          })
+                        }
+                      />
+                    </>
+                  )}
 
-                  {/* 2. GLOBAL SAVINGS: Combo Offers & Featured Deals */}
-                  <HomeShowcases
-                    sectionGroup="global-promo"
-                    cartItems={cartItems}
-                    onAdd={addToCart}
-                    onRemove={removeFromCart}
-                    shops={shops}
-                    onShopDetail={goToShop}
-                    onOpenComboOffers={goComboOffers}
-                    onOpenProducts={goProducts}
-                    categoryLabel={
-                      selectedNavCategory !== "all"
-                        ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
-                          TOP_NAV_CATEGORIES.find((c) => c.id === selectedNavCategory)?.label ||
-                          selectedNavCategory
-                        : undefined
-                    }
-                    onResetCategory={() => handleNavCategorySelect("all")}
-                    onViewAllDeals={() =>
-                      goProducts({
-                        title: "Top Deals for You",
-                        subtitle: "Grab lowest prices today",
-                        collection: "deals",
-                      })
-                    }
-                  />
+                  {/* 2. GLOBAL SAVINGS & BESTSELLERS: Only on All Categories homepage */}
+                  {selectedNavCategory === "all" && (
+                    <>
+                      <HomeShowcases
+                        sectionGroup="global-promo"
+                        cartItems={cartItems}
+                        onAdd={addToCart}
+                        onRemove={removeFromCart}
+                        shops={shops}
+                        onShopDetail={goToShop}
+                        onOpenComboOffers={goComboOffers}
+                        onOpenProducts={goProducts}
+                        categoryLabel={undefined}
+                        onResetCategory={() => handleNavCategorySelect("all")}
+                        onViewAllDeals={() =>
+                          goProducts({
+                            title: "Top Deals for You",
+                            subtitle: "Grab lowest prices today",
+                            collection: "deals",
+                          })
+                        }
+                      />
 
-                  {/* BESTSELLERS: Category Card Grid (Swapped into position of Bestsellers Nearby) */}
-                  <BestsellersGrid
-                    onSelectCategory={(categoryQuery, label) => {
-                      goProducts({
-                        title: label,
-                        subtitle: "Top bestselling products in your neighborhood",
-                        category: categoryQuery,
-                      });
-                    }}
-                    onViewAllProducts={() => {
-                      goProducts({
-                        title: "Bestseller Products",
-                        subtitle: "Most loved products from local shops",
-                        collection: "bestsellers",
-                      });
-                    }}
-                  />
+                      <BestsellersGrid
+                        onSelectCategory={(categoryQuery, label) => {
+                          goProducts({
+                            title: label,
+                            subtitle: "Top bestselling products in your neighborhood",
+                            category: categoryQuery,
+                          });
+                        }}
+                        onViewAllProducts={() => {
+                          goProducts({
+                            title: "Bestseller Products",
+                            subtitle: "Most loved products from local shops",
+                            collection: "bestsellers",
+                          });
+                        }}
+                      />
 
-                  {/* BESTSELLERS NEARBY: Product Cards (Swapped into position of BestsellersGrid) */}
-                  <HomeShowcases
-                    sectionGroup="bestsellers-nearby"
-                    cartItems={cartItems}
-                    onAdd={addToCart}
-                    onRemove={removeFromCart}
-                    shops={shops}
-                    onShopDetail={goToShop}
-                    onOpenComboOffers={goComboOffers}
-                    onOpenProducts={goProducts}
-                    categoryLabel={
-                      selectedNavCategory !== "all"
-                        ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
-                          TOP_NAV_CATEGORIES.find((c) => c.id === selectedNavCategory)?.label ||
-                          selectedNavCategory
-                        : undefined
-                    }
-                    onResetCategory={() => handleNavCategorySelect("all")}
-                    onViewAllDeals={() =>
-                      goProducts({
-                        title: "Top Deals for You",
-                        subtitle: "Grab lowest prices today",
-                        collection: "deals",
-                      })
-                    }
-                  />
+                      <HomeShowcases
+                        sectionGroup="bestsellers-nearby"
+                        cartItems={cartItems}
+                        onAdd={addToCart}
+                        onRemove={removeFromCart}
+                        shops={shops}
+                        onShopDetail={goToShop}
+                        onOpenComboOffers={goComboOffers}
+                        onOpenProducts={goProducts}
+                        categoryLabel={undefined}
+                        onResetCategory={() => handleNavCategorySelect("all")}
+                        onViewAllDeals={() =>
+                          goProducts({
+                            title: "Top Deals for You",
+                            subtitle: "Grab lowest prices today",
+                            collection: "deals",
+                          })
+                        }
+                      />
+                    </>
+                  )}
 
-                  {/* 3. SNACKS & DRINKS: Category Discovery Grid -> Followed by Quick Needs, Munchies, Ramesh Kirana, Seasonal */}
-                  <HomeCategoriesSection
-                    groupId="snacks-drinks"
-                    onSelectCategory={(cat) => setSelectedGridCategory(cat)}
-                  />
-                  <HomeShowcases
-                    sectionGroup="snacks"
-                    cartItems={cartItems}
-                    onAdd={addToCart}
-                    onRemove={removeFromCart}
-                    shops={shops}
-                    onShopDetail={goToShop}
-                    onOpenComboOffers={goComboOffers}
-                    onOpenProducts={goProducts}
-                    categoryLabel={
-                      selectedNavCategory !== "all"
-                        ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
-                          TOP_NAV_CATEGORIES.find((c) => c.id === selectedNavCategory)?.label ||
-                          selectedNavCategory
-                        : undefined
-                    }
-                    onResetCategory={() => handleNavCategorySelect("all")}
-                    onViewAllDeals={() =>
-                      goProducts({
-                        title: "Top Deals for You",
-                        subtitle: "Grab lowest prices today",
-                        collection: "deals",
-                      })
-                    }
-                  />
+                  {/* 3. SNACKS & DRINKS: Show when "all" OR "snacks" is selected */}
+                  {(selectedNavCategory === "all" || selectedNavCategory === "snacks") && (
+                    <>
+                      <HomeCategoriesSection
+                        groupId="snacks-drinks"
+                        onSelectCategory={(cat) => setSelectedGridCategory(cat)}
+                      />
+                      <HomeShowcases
+                        sectionGroup="snacks"
+                        cartItems={cartItems}
+                        onAdd={addToCart}
+                        onRemove={removeFromCart}
+                        shops={shops}
+                        onShopDetail={goToShop}
+                        onOpenComboOffers={goComboOffers}
+                        onOpenProducts={goProducts}
+                        categoryLabel={
+                          selectedNavCategory !== "all"
+                            ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
+                              TOP_NAV_CATEGORIES.find((c) => c.id === selectedNavCategory)?.label ||
+                              selectedNavCategory
+                            : undefined
+                        }
+                        onResetCategory={() => handleNavCategorySelect("all")}
+                        onViewAllDeals={() =>
+                          goProducts({
+                            title: "Top Deals for You",
+                            subtitle: "Grab lowest prices today",
+                            collection: "deals",
+                          })
+                        }
+                      />
+                    </>
+                  )}
 
-                  {/* 4. BEAUTY & PERSONAL CARE: Category Discovery Grid -> Followed by Health & Pharmacy */}
-                  <HomeCategoriesSection
-                    groupId="beauty-personal-care"
-                    onSelectCategory={(cat) => setSelectedGridCategory(cat)}
-                  />
-                  <HomeShowcases
-                    sectionGroup="beauty"
-                    cartItems={cartItems}
-                    onAdd={addToCart}
-                    onRemove={removeFromCart}
-                    shops={shops}
-                    onShopDetail={goToShop}
-                    onOpenComboOffers={goComboOffers}
-                    onOpenProducts={goProducts}
-                    categoryLabel={
-                      selectedNavCategory !== "all"
-                        ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
-                          TOP_NAV_CATEGORIES.find((c) => c.id === selectedNavCategory)?.label ||
-                          selectedNavCategory
-                        : undefined
-                    }
-                    onResetCategory={() => handleNavCategorySelect("all")}
-                    onViewAllDeals={() =>
-                      goProducts({
-                        title: "Top Deals for You",
-                        subtitle: "Grab lowest prices today",
-                        collection: "deals",
-                      })
-                    }
-                  />
+                  {/* 4. BEAUTY & PERSONAL CARE: Show when "all" OR personal-care/medicines is selected */}
+                  {(selectedNavCategory === "all" ||
+                    ["personal-care", "medicines"].includes(selectedNavCategory)) && (
+                    <>
+                      <HomeCategoriesSection
+                        groupId="beauty-personal-care"
+                        onSelectCategory={(cat) => setSelectedGridCategory(cat)}
+                      />
+                      <HomeShowcases
+                        sectionGroup="beauty"
+                        cartItems={cartItems}
+                        onAdd={addToCart}
+                        onRemove={removeFromCart}
+                        shops={shops}
+                        onShopDetail={goToShop}
+                        onOpenComboOffers={goComboOffers}
+                        onOpenProducts={goProducts}
+                        categoryLabel={
+                          selectedNavCategory !== "all"
+                            ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
+                              TOP_NAV_CATEGORIES.find((c) => c.id === selectedNavCategory)?.label ||
+                              selectedNavCategory
+                            : undefined
+                        }
+                        onResetCategory={() => handleNavCategorySelect("all")}
+                        onViewAllDeals={() =>
+                          goProducts({
+                            title: "Top Deals for You",
+                            subtitle: "Grab lowest prices today",
+                            collection: "deals",
+                          })
+                        }
+                      />
+                    </>
+                  )}
 
-                  {/* 5. HOUSEHOLD ESSENTIALS: Category Discovery Grid -> Followed by Daily Needs Store & Home Care */}
-                  <HomeCategoriesSection
-                    groupId="household-essentials"
-                    onSelectCategory={(cat) => setSelectedGridCategory(cat)}
-                  />
-                  <HomeShowcases
-                    sectionGroup="household"
-                    cartItems={cartItems}
-                    onAdd={addToCart}
-                    onRemove={removeFromCart}
-                    shops={shops}
-                    onShopDetail={goToShop}
-                    onOpenComboOffers={goComboOffers}
-                    onOpenProducts={goProducts}
-                    categoryLabel={
-                      selectedNavCategory !== "all"
-                        ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
-                          TOP_NAV_CATEGORIES.find((c) => c.id === selectedNavCategory)?.label ||
-                          selectedNavCategory
-                        : undefined
-                    }
-                    onResetCategory={() => handleNavCategorySelect("all")}
-                    onViewAllDeals={() =>
-                      goProducts({
-                        title: "Top Deals for You",
-                        subtitle: "Grab lowest prices today",
-                        collection: "deals",
-                      })
-                    }
-                  />
+                  {/* 5. HOUSEHOLD ESSENTIALS: Show when "all" OR household is selected */}
+                  {(selectedNavCategory === "all" || selectedNavCategory === "household") && (
+                    <>
+                      <HomeCategoriesSection
+                        groupId="household-essentials"
+                        onSelectCategory={(cat) => setSelectedGridCategory(cat)}
+                      />
+                      <HomeShowcases
+                        sectionGroup="household"
+                        cartItems={cartItems}
+                        onAdd={addToCart}
+                        onRemove={removeFromCart}
+                        shops={shops}
+                        onShopDetail={goToShop}
+                        onOpenComboOffers={goComboOffers}
+                        onOpenProducts={goProducts}
+                        categoryLabel={
+                          selectedNavCategory !== "all"
+                            ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
+                              TOP_NAV_CATEGORIES.find((c) => c.id === selectedNavCategory)?.label ||
+                              selectedNavCategory
+                            : undefined
+                        }
+                        onResetCategory={() => handleNavCategorySelect("all")}
+                        onViewAllDeals={() =>
+                          goProducts({
+                            title: "Top Deals for You",
+                            subtitle: "Grab lowest prices today",
+                            collection: "deals",
+                          })
+                        }
+                      />
+                    </>
+                  )}
                 </>
               )}
               {view === "not-found" && (
@@ -5406,10 +4882,23 @@ export default function App() {
                 <CategoriesPage
                   onBack={goHome}
                   onSelectCategory={(catLabel) => {
-                    goProducts({
-                      category: catLabel,
-                      title: catLabel.replace(/\n/g, " "),
-                      subtitle: `Browse best products in ${catLabel.replace(/\n/g, " ")}`,
+                    setSelectedGridCategory({
+                      id: catLabel.toLowerCase().replace(/\s+/g, "-"),
+                      name: catLabel.replace(/\n/g, " "),
+                      searchQuery: catLabel,
+                      emoji: "🛒",
+                      img: "/categories/basket-all.jpg",
+                      bg: "#FFFFFF",
+                    });
+                  }}
+                  onSelectCategoryTile={(catItem) => {
+                    setSelectedGridCategory({
+                      id: catItem.id,
+                      name: catItem.name.replace(/\n/g, " "),
+                      searchQuery: catItem.cleanQuery,
+                      emoji: "🛒",
+                      img: catItem.image,
+                      bg: "#FFFFFF",
                     });
                   }}
                   onCartClick={goCart}
@@ -5509,6 +4998,7 @@ export default function App() {
 
               {view === "payment" && (
                 <PaymentPage
+                  existingOrder={onlinePayOrder}
                   cartItems={cartItems}
                   user={user}
                   selectedAddress={
@@ -5523,7 +5013,11 @@ export default function App() {
                   selectedPaymentMethod={selectedPaymentMethod}
                   onSelectPaymentMethod={setSelectedPaymentMethod}
                   onBackToCheckout={() => {
-                    if (walletTopUpAmount) {
+                    if (onlinePayOrder) {
+                      const oId = onlinePayOrder.id;
+                      setOnlinePayOrder(null);
+                      navigateTo("track-order", { orderId: oId });
+                    } else if (walletTopUpAmount) {
                       setWalletTopUpAmount(null);
                       setAccountSection("wallet");
                       navigateTo("account", { section: "wallet" });
@@ -5545,17 +5039,27 @@ export default function App() {
                   }}
                   appliedCoupon={appliedCoupon}
                   onPaymentSuccess={(order, orderId, orderNumber) => {
+                    if (onlinePayOrder) {
+                      const oId = onlinePayOrder.id;
+                      setOnlinePayOrder(null);
+                      navigateTo("track-order", { orderId: oId, replace: true });
+                      return;
+                    }
+
                     // Permanently clear cart in database & frontend
                     setCartItems([]);
                     setAppliedCoupon(null);
                     try {
                       localStorage.removeItem("mohallamart.cart");
+                      localStorage.setItem("mohallamart.active_order_id", String(orderId));
                     } catch { }
                     apiClearCart(user?.id || null).catch(console.error);
 
                     setCompletedOrderId(orderId);
                     setCompletedOrderRecord(order);
-                    navigateTo("order-confirmation", { orderId, order });
+                    setTrackingOrderId(orderId);
+                    setTrackOrderSource("home");
+                    navigateTo("track-order", { orderId, order, replace: true });
                   }}
                   onContinueShopping={() => {
                     setCartItems([]);
@@ -5568,16 +5072,17 @@ export default function App() {
                 />
               )}
 
-              {view === "order-confirmation" && completedOrderId && (
-                <OrderConfirmationPage
-                  orderId={completedOrderId}
-                  initialOrder={completedOrderRecord}
-                  onBackHome={() => navigateTo("home")}
-                  onViewOrders={() => navigateTo("account", { section: "orders" })}
-                  onTrackOrder={(id) => navigateTo("track-order", { orderId: id })}
+              {view === "order-confirmation" && (
+                <OrderTrackingPage
+                  orderId={trackingOrderId || completedOrderId || 1}
+                  onBack={() => goHome()}
                   onViewOrderDetails={(id) => {
-                    setOrderDetailSource("confirmation");
+                    setOrderDetailSource("tracking");
                     navigateTo("order-details", { orderId: id });
+                  }}
+                  onPayOnline={(orderInfo) => {
+                    setOnlinePayOrder(orderInfo);
+                    navigateTo("payment");
                   }}
                 />
               )}
@@ -5586,15 +5091,23 @@ export default function App() {
                 <OrderTrackingPage
                   orderId={trackingOrderId || completedOrderId || 1}
                   onBack={() => {
-                    if (completedOrderId) {
-                      navigateTo("order-confirmation", { orderId: completedOrderId });
-                    } else {
+                    if (trackOrderSource === "orders") {
                       navigateTo("account", { section: "orders" });
+                    } else if (trackOrderSource === "order-details" && (detailOrderId || completedOrderId)) {
+                      navigateTo("order-details", { orderId: detailOrderId || completedOrderId || undefined });
+                    } else if (trackOrderSource && trackOrderSource !== "track-order" && trackOrderSource !== "order-confirmation") {
+                      navigateTo(trackOrderSource as View);
+                    } else {
+                      goHome();
                     }
                   }}
                   onViewOrderDetails={(id) => {
                     setOrderDetailSource("tracking");
                     navigateTo("order-details", { orderId: id });
+                  }}
+                  onPayOnline={(orderInfo) => {
+                    setOnlinePayOrder(orderInfo);
+                    navigateTo("payment");
                   }}
                 />
               )}
@@ -5697,8 +5210,7 @@ export default function App() {
         view !== "payment" &&
         view !== "order-confirmation" &&
         view !== "track-order" &&
-        view !== "order-details" &&
-        view !== "account" && (
+        view !== "order-details" && (
           <AppCartBar
             cartItems={cartItems}
             totalItems={totalItems}
@@ -5713,6 +5225,7 @@ export default function App() {
             onUpdateQty={updateCartQty}
             isMobile={isMobile}
             isNavVisible={isNavVisible}
+            hasActiveOrder={view === "home" && hasActiveOrder}
           />
         )}
 
@@ -5733,6 +5246,24 @@ export default function App() {
             ✕
           </button>
         </div>
+      )}
+
+      {/* SWIGGY-STYLE LIVE ACTIVE ORDER STATUS PILL (ONLY ON INDEX/HOME PAGE) */}
+      {view === "home" && (
+        <ActiveOrderFloatingBar
+          currentView={view}
+          userId={user?.id || null}
+          completedOrderId={completedOrderId}
+          isNavVisible={isNavVisible}
+          hasCartItems={totalItems > 0}
+          onActiveOrderChange={setHasActiveOrder}
+          onTrackOrder={(orderId) => {
+            setTrackOrderSource(view);
+            setTrackingOrderId(orderId);
+            navigateTo("track-order", { orderId });
+            window.scrollTo(0, 0);
+          }}
+        />
       )}
 
       {/* ─── BOTTOM NAVIGATION BAR (Home, Search, Shops, Orders, Profile) ─── */}

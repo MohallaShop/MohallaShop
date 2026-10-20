@@ -58,7 +58,7 @@ export default function Deals({
   }
 
   return (
-    <div id="deals" className="rounded-2xl sm:rounded-3xl bg-[#FFF8E8] border border-[#FDE68A]/75 p-3 sm:p-4.5 my-2 sm:my-3 shadow-2xs animate-slide-up stagger-3">
+    <div id="deals" className="-mx-3 sm:-mx-6 lg:-mx-8 px-3 sm:px-6 lg:px-8 py-3.5 sm:py-4 bg-[#FFF8E8] border-y border-[#FDE68A]/80 rounded-none border-x-0 my-3 animate-slide-up stagger-3">
       {/* SECTION HEADER */}
       <div className="flex items-center justify-between mb-2 sm:mb-2.5 flex-wrap gap-2 px-0.5">
         <div className="flex flex-col">

@@ -273,11 +273,20 @@ export function getDiscoverySections(sqliteDb, forceRefresh = false) {
     let bestsellers = classified
       .filter((p) => p.isBestseller)
       .sort((a, b) => b.metric.totalUnits - a.metric.totalUnits || b.totalScore - a.totalScore);
-    if (bestsellers.length < 4) {
+    if (bestsellers.length < 9) {
       const remaining = classified
-        .filter((p) => !bestsellers.some((b) => b.id === p.id))
+        .filter((p) => {
+          const pLower = (p.name || "").toLowerCase();
+          return !bestsellers.some(
+            (b) =>
+              b.id === p.id ||
+              (b.name && p.name && b.name.toLowerCase() === pLower) ||
+              (pLower.includes("parle") && (b.name || "").toLowerCase().includes("parle")) ||
+              (pLower.includes("milk") && (b.name || "").toLowerCase().includes("milk"))
+          );
+        })
         .sort((a, b) => b.totalScore - a.totalScore)
-        .slice(0, 8 - bestsellers.length);
+        .slice(0, 9 - bestsellers.length);
       bestsellers = [...bestsellers, ...remaining];
     }
 

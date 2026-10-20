@@ -85,12 +85,30 @@ export default function TopProgressBar({
 
   // Listen for global custom events
   useEffect(() => {
+    const handleDone = () => {
+      if (trickleTimerRef.current) clearInterval(trickleTimerRef.current);
+      if (finishTimeoutRef.current) clearTimeout(finishTimeoutRef.current);
+      setInternalProgress(100);
+
+      finishTimeoutRef.current = setTimeout(() => {
+        setInternalVisible(false);
+        finishTimeoutRef.current = setTimeout(() => {
+          setInternalProgress(0);
+        }, 200);
+      }, 150);
+    };
+
     const handleStart = () => {
       if (finishTimeoutRef.current) clearTimeout(finishTimeoutRef.current);
       if (trickleTimerRef.current) clearInterval(trickleTimerRef.current);
 
       setInternalVisible(true);
       setInternalProgress(22);
+
+      // Safety auto-complete timeout so progress bar never stays stuck running
+      finishTimeoutRef.current = setTimeout(() => {
+        handleDone();
+      }, 450);
 
       // Trickle up smoothly like Chrome / YouTube / NProgress
       trickleTimerRef.current = setInterval(() => {
@@ -102,7 +120,7 @@ export default function TopProgressBar({
           if (old >= 40) return old + 7;
           return old + 14;
         });
-      }, 160);
+      }, 140);
     };
 
     const handleSet = (e: Event) => {
@@ -111,18 +129,6 @@ export default function TopProgressBar({
         setInternalVisible(true);
         setInternalProgress(Math.min(100, Math.max(0, customEvent.detail)));
       }
-    };
-
-    const handleDone = () => {
-      if (trickleTimerRef.current) clearInterval(trickleTimerRef.current);
-      setInternalProgress(100);
-
-      finishTimeoutRef.current = setTimeout(() => {
-        setInternalVisible(false);
-        finishTimeoutRef.current = setTimeout(() => {
-          setInternalProgress(0);
-        }, 300);
-      }, 200);
     };
 
     window.addEventListener("top-progress-start", handleStart);
@@ -145,19 +151,19 @@ export default function TopProgressBar({
       aria-hidden="true"
     >
       {/* Background track (transparent) */}
-      <div className="w-full h-[3.5px] bg-transparent overflow-hidden">
-        {/* Animated glowing progress line */}
+      <div className="w-full h-[3px] bg-transparent overflow-hidden">
+        {/* Animated glowing progress line matching Chrome Blue */}
         <div
-          className="h-full bg-gradient-to-r from-[#6C2BD9] via-[#8B5CF6] via-[#EC4899] to-[#06B6D4] transition-all duration-200 ease-out relative"
+          className="h-full bg-[#1a73e8] transition-all duration-150 ease-out relative"
           style={{
             width: `${Math.min(100, Math.max(0, activeProgress))}%`,
             boxShadow:
-              "0 0 12px rgba(108, 43, 217, 0.85), 0 0 6px rgba(236, 72, 153, 0.8), 0 0 3px rgba(6, 182, 212, 0.9)",
+              "0 0 10px rgba(26, 115, 232, 0.85), 0 0 5px rgba(66, 133, 244, 0.9)",
           }}
         >
           {/* Leading edge bright glowing head */}
           <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-r from-transparent to-white/95 blur-[0.5px]" />
-          <div className="absolute -right-1 -top-0.5 -bottom-0.5 w-3 rounded-full bg-white shadow-[0_0_8px_#ffffff]" />
+          <div className="absolute -right-1 -top-0.5 -bottom-0.5 w-2.5 rounded-full bg-white shadow-[0_0_8px_#ffffff]" />
         </div>
       </div>
     </div>

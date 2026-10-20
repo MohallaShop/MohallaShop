@@ -371,22 +371,6 @@ export default function ProductListingPage({
             </p>
           </div>
         </div>
-
-        {/* Right Cart Pill */}
-        <button
-          type="button"
-          onClick={onCartClick}
-          className="relative flex items-center gap-1.5 bg-[#6C2BD9] hover:bg-[#5B21B6] text-white px-3 py-1.5 rounded-xl font-bold text-xs shadow-xs transition-transform active:scale-95 cursor-pointer flex-shrink-0"
-          title="View cart"
-        >
-          <CartIcon className="w-4 h-4 text-white" />
-          <span className="hidden sm:inline">Cart</span>
-          {totalCartCount > 0 && (
-            <span className="bg-white text-[#6C2BD9] text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center leading-none">
-              {totalCartCount}
-            </span>
-          )}
-        </button>
       </div>
 
       {/* ─── 2. SEARCH & SORT BAR ─── */}

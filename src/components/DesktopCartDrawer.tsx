@@ -46,6 +46,16 @@ export default function DesktopCartDrawer({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isOpen, handleClose]);
 
+  // Lock background scroll when drawer is open
+  useEffect(() => {
+    if (!isOpen) return;
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = originalOverflow;
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const freeDeliveryThreshold = 199;
@@ -57,16 +67,16 @@ export default function DesktopCartDrawer({
 
   return (
     <>
-      {/* Subtle backdrop overlay */}
+      {/* Backdrop overlay window */}
       <div
-        className="fixed inset-0 z-40 bg-black/25 backdrop-blur-[2px] transition-opacity duration-200"
+        className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[3px] transition-opacity duration-200"
         onClick={handleClose}
         aria-hidden="true"
       />
 
-      {/* Floating Preview Card anchored at bottom-right directly above floating bar */}
+      {/* Cart Window anchored comfortably at bottom-right with rich shadow */}
       <div
-        className={`fixed right-4 sm:right-6 bottom-[78px] sm:bottom-[86px] z-50 w-[380px] sm:w-[420px] max-w-[calc(100vw-32px)] max-h-[82vh] bg-white rounded-3xl shadow-2xl shadow-purple-950/30 border border-[#E4E0F5] flex flex-col overflow-hidden select-none ${
+        className={`fixed right-4 sm:right-6 bottom-4 sm:bottom-6 z-55 w-[390px] sm:w-[430px] max-w-[calc(100vw-32px)] max-h-[88vh] bg-white rounded-3xl shadow-2xl shadow-purple-950/40 border border-[#E4E0F5] flex flex-col overflow-hidden select-none ${
           isClosing ? "animate-drawer-collapse" : "animate-drawer-expand"
         }`}
         role="dialog"

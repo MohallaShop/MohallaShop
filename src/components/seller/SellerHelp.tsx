@@ -37,7 +37,7 @@ export const SellerHelp: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-3xl">
+    <div className="space-y-6 w-full max-w-[1560px]">
       {/* Header */}
       <div>
         <h2 className="text-xl font-bold font-display text-[#1E1B4B]">

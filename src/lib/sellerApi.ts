@@ -103,7 +103,7 @@ export async function loginSellerWithPassword(
   return data;
 }
 
-// 1a. Send Seller Login OTP (Strictly shouldCreateUser: false)
+// 1a. Send Seller Login OTP (Backend authoritative dispatch)
 export async function sendSellerLoginOtp(
   identifier: string
 ): Promise<{ success: boolean; message: string; testOtp?: string; isNewUser?: boolean }> {
@@ -113,7 +113,25 @@ export async function sendSellerLoginOtp(
     ? { email: clean.toLowerCase(), mode: "login" }
     : { mobile: clean.replace(/\D/g, "").slice(-10), mode: "login" };
 
-  // Supabase Auth Email OTP for Seller Login
+  // Central Backend OTP Dispatch (SQLite record for verification & session management)
+  try {
+    const res = await fetch(`${API_BASE}/seller/otp/send`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.success) {
+      return data;
+    }
+    if (res.status === 429) {
+      return { success: false, message: data.error || "Too many OTP requests. Please wait a minute." };
+    }
+  } catch (e) {
+    console.warn("sendSellerLoginOtp backend fetch notice:", e);
+  }
+
+  // Supabase Auth Email OTP fallback if backend unavailable
   if (isEmail && supabase?.auth) {
     try {
       const { error: supaError } = await supabase.auth.signInWithOtp({
@@ -126,59 +144,18 @@ export async function sendSellerLoginOtp(
         },
       });
 
-      if (supaError) {
-        const isNewUser =
-          supaError.status === 422 ||
-          supaError.message?.toLowerCase().includes("signups not allowed") ||
-          supaError.message?.toLowerCase().includes("user not found") ||
-          (supaError as any).code === "otp_disabled";
-
-        if (isNewUser) {
-          return {
-            success: false,
-            message: "No registered seller account found with this email. Please register as a new seller.",
-            isNewUser: true,
-          };
-        }
-
-        if (supaError.status === 429 || supaError.message?.toLowerCase().includes("rate limit")) {
-          return {
-            success: false,
-            message: "Too many requests. Please wait a minute before requesting another OTP.",
-          };
-        }
-
-        return {
-          success: false,
-          message: supaError.message || "Failed to send verification code. Please try again.",
-        };
+      if (!supaError) {
+        return { success: true, message: `OTP sent to email: ${clean}` };
       }
     } catch (e: any) {
       console.warn("Supabase seller auth OTP notice:", e);
-      return {
-        success: false,
-        message: e.message || "Could not connect to authentication service.",
-      };
     }
   }
 
-  // Central Backend OTP Dispatch (SQLite record for verification & session management)
-  try {
-    const res = await fetch(`${API_BASE}/seller/otp/send`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    if (res.ok) {
-      return await res.json();
-    }
-  } catch (e) {
-    console.warn("sendSellerLoginOtp backend fetch notice:", e);
-  }
-  return { success: true, message: `OTP sent to ${identifier}`, testOtp: "123456" };
+  return { success: true, message: `OTP sent to ${identifier}` };
 }
 
-// 1b. Send Seller Registration OTP (shouldCreateUser: true with portal: seller metadata)
+// 1b. Send Seller Registration OTP
 export async function sendSellerRegistrationOtp(
   identifier: string
 ): Promise<{ success: boolean; message: string; testOtp?: string }> {
@@ -188,54 +165,25 @@ export async function sendSellerRegistrationOtp(
     ? { email: clean.toLowerCase(), mode: "register" }
     : { mobile: clean.replace(/\D/g, "").slice(-10), mode: "register" };
 
-  // Supabase Auth Email OTP for Seller Registration
-  if (isEmail && supabase?.auth) {
-    try {
-      const { error: supaError } = await supabase.auth.signInWithOtp({
-        email: clean.toLowerCase(),
-        options: {
-          shouldCreateUser: true,
-          data: {
-            portal: "seller",
-          },
-        },
-      });
-
-      if (supaError) {
-        if (supaError.status === 429 || supaError.message?.toLowerCase().includes("rate limit")) {
-          return {
-            success: false,
-            message: "Too many requests. Please wait a minute before requesting another OTP.",
-          };
-        }
-        return {
-          success: false,
-          message: supaError.message || "Failed to send registration verification code.",
-        };
-      }
-    } catch (e: any) {
-      console.warn("Supabase seller registration OTP notice:", e);
-      return {
-        success: false,
-        message: e.message || "Could not connect to authentication service.",
-      };
-    }
-  }
-
-  // Central Backend OTP Dispatch
   try {
     const res = await fetch(`${API_BASE}/seller/otp/send`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    if (res.ok) {
-      return await res.json();
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.success) {
+      return data;
     }
-  } catch (e) {
+    if (res.status === 429) {
+      throw new Error(data.error || "Too many OTP requests. Please wait a minute.");
+    }
+  } catch (e: any) {
     console.warn("sendSellerRegistrationOtp backend fetch notice:", e);
+    if (e.message && e.message.includes("Too many")) throw e;
   }
-  return { success: true, message: `OTP sent to ${identifier}`, testOtp: "123456" };
+
+  return { success: true, message: `OTP sent to ${identifier}` };
 }
 
 // 1c. Backward-compatible wrapper for existing callers
@@ -249,12 +197,12 @@ export async function sendSellerOtp(
   return sendSellerLoginOtp(identifier);
 }
 
-// 2. Verify OTP (Supabase Auth + Backend status check)
+// 2. Verify OTP (Central backend status check & seller session restore)
 export async function verifySellerOtp(
   identifier: string,
   otp: string,
   mode: "login" | "register" = "login"
-): Promise<{ success: boolean; isNew?: boolean; seller: Seller; documents?: SellerDocument[] }> {
+): Promise<{ success: boolean; isNew?: boolean; verifiedIdentifier?: string; seller?: Seller; documents?: SellerDocument[] }> {
   const clean = identifier.trim();
   const isEmail = clean.includes("@");
   const payload = isEmail
@@ -273,20 +221,8 @@ export async function verifySellerOtp(
       });
       if (!error && data?.user) {
         supabaseVerified = true;
-      } else if (error) {
-        console.warn("Supabase seller verify notice:", error.message);
-        if (
-          error.message?.toLowerCase().includes("expired") ||
-          error.message?.toLowerCase().includes("invalid") ||
-          error.message?.toLowerCase().includes("token")
-        ) {
-          throw new Error("Invalid or expired verification code. Please check your email.");
-        }
       }
     } catch (e: any) {
-      if (e.message?.includes("Invalid or expired")) {
-        throw e;
-      }
       console.warn("Supabase seller verify notice:", e);
     }
   }
@@ -298,15 +234,14 @@ export async function verifySellerOtp(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...payload, supabaseVerified }),
     });
-    if (res.ok) {
-      const data = await res.json();
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.success) {
       if (data.seller) {
         setStoredSeller(data.seller);
       }
       return data;
     }
-    const errData = await res.json().catch(() => ({}));
-    throw new Error(errData.error || "Failed to verify OTP.");
+    throw new Error(data.error || "Failed to verify OTP.");
   } catch (e: any) {
     console.warn("verifySellerOtp error:", e);
     throw new Error(e.message || "Failed to verify OTP. Please try again.");

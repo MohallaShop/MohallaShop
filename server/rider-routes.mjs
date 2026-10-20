@@ -121,6 +121,7 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
       success: true,
       message: "OTP sent successfully to your mobile number.",
       phone,
+      ...(process.env.NODE_ENV !== "production" ? { devOtp: otp } : {}),
     });
   }
 

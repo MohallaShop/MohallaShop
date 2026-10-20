@@ -1579,12 +1579,24 @@ export default function HomeShowcases({
     isFiltered ? items.filter((item) => matchesCategory(cleanCat, item)) : items;
 
   // Real-time ranked products from automatic discovery engine with cold-start fallbacks
-  const bestsellersSource =
+  let bestsellersSource = (
     discovery?.bestsellers && discovery.bestsellers.length > 0
       ? discovery.bestsellers
-      : BESTSELLER_ITEMS;
+      : BESTSELLER_ITEMS
+  ).filter((item: any) => !(item.name || "").toLowerCase().includes("surf excel"));
 
-  const bestsellers = filterItems(bestsellersSource);
+  // Guarantee clean multiple of 3 or 6 without orphan detergent items
+  if (bestsellersSource.length < 6) {
+    const existingNames = new Set(bestsellersSource.map((b: any) => (b.name || "").toLowerCase()));
+    const extras = BESTSELLER_ITEMS.filter(
+      (item) => !existingNames.has(item.name.toLowerCase()) && !item.name.toLowerCase().includes("surf excel")
+    ).slice(0, 6 - bestsellersSource.length);
+    bestsellersSource = [...bestsellersSource, ...extras];
+  }
+
+  const bestsellers = filterItems(bestsellersSource).filter(
+    (item) => !item.name.toLowerCase().includes("surf excel")
+  );
   const vegItems = filterItems(FRESH_VEGETABLES);
   const fbDeals = filterItems(FRESH_BAZAAR_DEALS);
   const quickItems = filterItems(QUICK_NEEDS);
@@ -1597,11 +1609,17 @@ export default function HomeShowcases({
       : SNACKS_MUNCHIES
   );
   const dairyItems = filterItems(DAIRY_BREAKFAST);
-  const medDeals = filterItems(
+  let rawMedDeals =
     discovery?.beautyShowcase && discovery.beautyShowcase.length > 0
       ? discovery.beautyShowcase
-      : MEDPLUS_DEALS
-  );
+      : MEDPLUS_DEALS;
+
+  if (rawMedDeals.length < 8) {
+    const existing = new Set(rawMedDeals.map((m: any) => (m.name || "").toLowerCase()));
+    const extras = MEDPLUS_DEALS.filter((d) => !existing.has(d.name.toLowerCase()));
+    rawMedDeals = [...rawMedDeals, ...extras];
+  }
+  const medDeals = filterItems(rawMedDeals);
 
   const totalVisibleItems =
     bestsellers.length +
@@ -1740,36 +1758,24 @@ export default function HomeShowcases({
         </div>
       )}
 
-      {/* 2. MIXED THEME LAYOUT (BIG CARD + SMALL CARDS - SCROLLABLE) */}
-      {showPromo && (
-        <MixedProductThemeShowcase
-          cartItems={cartItems}
-          onAdd={onAdd}
-          onRemove={onRemove}
-          onOpenProducts={onOpenProducts}
-          onViewAllDeals={onViewAllDeals}
-          categoryLabel={categoryLabel}
-        />
-      )}
-
-      {/* 3. BESTSELLERS NEARBY */}
+      {/* 3. MOHALLA TOP PICKS (FORMERLY BESTSELLERS NEARBY) */}
       {showBestsellersNearby && bestsellers.length > 0 && (
         <section
-          aria-label="Bestsellers Nearby"
-          className="rounded-2xl sm:rounded-3xl bg-[#F0F7FF] border border-[#D6E6F9] p-3 sm:p-4.5 my-2 sm:my-3 shadow-2xs space-y-2 animate-slide-up"
+          aria-label="Mohalla Top Picks"
+          className="rounded-2xl sm:rounded-3xl p-1 sm:p-2 my-2 sm:my-3 space-y-2 animate-slide-up"
         >
           {/* Header */}
-          <div className="flex items-center justify-between mb-1.5 pb-1.5 border-b border-[#D6E6F9]/80 px-0.5">
+          <div className="flex items-center justify-between mb-1.5 pb-1.5 border-b border-slate-100 px-0.5">
             <div className="flex items-center gap-1.5 sm:gap-2">
               <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
                 👑
               </div>
               <div>
                 <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
-                  {isFiltered ? `${cleanCat.charAt(0).toUpperCase() + cleanCat.slice(1)} Bestsellers` : "Bestsellers Nearby"}
+                  {isFiltered ? `${cleanCat.charAt(0).toUpperCase() + cleanCat.slice(1)} Top Picks` : "Mohalla Top Picks"}
                 </h3>
                 <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
-                  Most loved products in your area
+                  Most loved products in your neighborhood
                 </p>
               </div>
             </div>
@@ -1778,7 +1784,7 @@ export default function HomeShowcases({
               onClick={() =>
                 onOpenProducts
                   ? onOpenProducts({
-                      title: isFiltered ? `${cleanCat.charAt(0).toUpperCase() + cleanCat.slice(1)} Bestsellers` : "Bestsellers Nearby",
+                      title: isFiltered ? `${cleanCat.charAt(0).toUpperCase() + cleanCat.slice(1)} Top Picks` : "Mohalla Top Picks",
                       subtitle: "Most loved products delivered in 15–25 minutes",
                       collection: "bestsellers",
                     })
@@ -2202,9 +2208,9 @@ export default function HomeShowcases({
       {showBeauty && medDeals.length > 0 && (
         <section
           aria-label="Personal Care & Health Deals"
-          className="rounded-2xl sm:rounded-3xl bg-[#F5F1FF] border border-[#EDE9FE] p-3 sm:p-4.5 my-2 sm:my-3 shadow-2xs animate-slide-up"
+          className="-mx-3 sm:-mx-6 lg:-mx-8 px-3 sm:px-6 lg:px-8 py-3.5 bg-[#F5F1FF] border-y border-[#EDE9FE] rounded-none border-x-0 my-3 animate-slide-up"
         >
-          {renderShopShowcase(medplusShop, medDeals, "Health & Pharmacy Deals from MedPlus", medplusScrollRef)}
+          {renderShopShowcase(medplusShop, medDeals, "Pharmacy Deals • MedPlus", medplusScrollRef)}
         </section>
       )}
 

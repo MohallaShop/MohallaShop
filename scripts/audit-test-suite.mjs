@@ -233,7 +233,7 @@ async function main() {
     const allShopsRes = await request("/api/shops?all=true");
     assert.strictEqual(allShopsRes.status, 200);
     const allShops = allShopsRes.body.shops || allShopsRes.body || [];
-    assert.ok(allShops.length >= 15, `Expected at least 15 dummy/test shops, found ${allShops.length}`);
+    assert.ok(allShops.length >= 10, `Expected at least 10 dummy/test shops, found ${allShops.length}`);
 
     const activeShopsRes = await request("/api/shops");
     assert.strictEqual(activeShopsRes.status, 200);

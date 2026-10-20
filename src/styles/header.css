@@ -2,11 +2,15 @@
    Header / Top Navigation Bar (Pure Vanilla CSS - 1:1 Pixel Match)
    ========================================================================== */
 
+:root {
+  --app-header-height: 140px;
+}
+
 .app-header {
   position: sticky !important;
   top: 0 !important;
   width: 100%;
-  z-index: 40;
+  z-index: 50 !important;
   background: linear-gradient(180deg, #EDE5FF 0%, #F3ECFF 45%, #EDE5FF 100%);
   border-bottom: 1px solid rgba(108, 43, 217, 0.1);
   box-shadow: 0 2px 10px rgba(108, 43, 217, 0.05);
@@ -14,14 +18,11 @@
   will-change: transform;
 }
 
-/* On desktop (768px and wider), lock the navbar so it remains completely stable, full width, and constant */
+/* On desktop (768px and wider), lock the navbar so it remains completely stable */
 @media (min-width: 768px) {
   .app-header {
     position: sticky !important;
     top: 0 !important;
-    left: 0 !important;
-    width: 100% !important;
-    margin-left: 0 !important;
     transform: none !important;
   }
 }
@@ -248,8 +249,8 @@
   border-radius: 0.5rem;
   transition: all 150ms ease-in-out;
   min-width: 0;
-  max-width: 100%;
-  flex: 1;
+  max-width: max-content;
+  flex: 0 1 auto;
   text-align: left;
 }
 
@@ -265,7 +266,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   min-width: 0;
-  flex: 1;
+  max-width: fit-content;
+  flex: 0 1 auto;
   letter-spacing: -0.01em;
 }
 

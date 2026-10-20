@@ -359,6 +359,75 @@ export async function apiFetchTracking(idOrNumber: string | number): Promise<any
   return res.json();
 }
 
+export async function apiRequestOrderSupport(
+  idOrNumber: string | number,
+  payload: {
+    action?: "cancel_order" | "inquiry";
+    category: string;
+    subIssue: string;
+    reason?: string;
+    message?: string;
+    cancellationReason?: string;
+  }
+): Promise<{
+  success: boolean;
+  isCancelled: boolean;
+  ticket: {
+    id: number;
+    ticketNumber: string;
+    status: string;
+    category: string;
+    subIssue: string;
+    subject?: string;
+  };
+  agent: {
+    id: number;
+    name: string;
+    role: string;
+    email: string;
+    phone: string;
+  };
+  message: string;
+}> {
+  const headers = await getAuthHeaders();
+  const res = await fetch(`${API_BASE}/orders/${idOrNumber}/support`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || "Failed to process support request");
+  }
+  return res.json();
+}
+
+export async function apiPayOrderOnline(
+  idOrNumber: string | number,
+  payload: {
+    paymentMethod?: string;
+    transactionId?: string;
+    amount?: number;
+  } = {}
+): Promise<{
+  success: boolean;
+  message: string;
+  paymentStatus: string;
+  paymentMethod: string;
+}> {
+  const headers = await getAuthHeaders();
+  const res = await fetch(`${API_BASE}/orders/${idOrNumber}/pay-online`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || "Failed to process online payment");
+  }
+  return res.json();
+}
+
 // ─── SITE ACCESS PASSWORD VERIFICATION ──────────────────────────────────────
 export async function apiVerifySitePassword(password: string): Promise<{ success: boolean; error?: string }> {
   try {

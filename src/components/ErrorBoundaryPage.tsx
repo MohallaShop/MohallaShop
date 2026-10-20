@@ -50,8 +50,8 @@ export default class ErrorBoundaryPage extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#FAF9FF] flex items-center justify-center p-4 select-none font-sans">
-          <div className="max-w-lg w-full bg-white rounded-3xl border border-[#E4E0F5] shadow-2xl p-6 sm:p-10 text-center space-y-6 animate-scale-up">
+        <div className="min-h-screen w-full bg-white flex flex-col items-center justify-center p-4 sm:p-6 select-none font-sans">
+          <div className="max-w-md w-full text-center space-y-6 animate-fade-in">
             {/* Error Illustration Image */}
             <div className="relative w-28 h-28 sm:w-36 sm:h-36 mx-auto flex items-center justify-center">
               <img

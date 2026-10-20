@@ -48,15 +48,29 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
   const [remoteProducts, setRemoteProducts] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
-  // 1. Lock background scrolling while modal is open & preserve scroll position
+  // 1. Lock background scrolling completely while modal is open
   useEffect(() => {
     if (!isOpen) return;
     const scrollY = window.pageYOffset || document.documentElement.scrollTop;
-    const originalOverflow = document.body.style.overflow;
+    const originalBodyOverflow = document.body.style.overflow;
+    const originalHtmlOverflow = document.documentElement.style.overflow;
+    const originalBodyPosition = document.body.style.position;
+    const originalBodyTop = document.body.style.top;
+    const originalBodyWidth = document.body.style.width;
+
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.position = "fixed";
+    document.body.style.top = `-${scrollY}px`;
+    document.body.style.width = "100%";
+
     return () => {
-      document.body.style.overflow = originalOverflow;
-      window.scrollTo({ top: scrollY, behavior: "instant" });
+      document.body.style.overflow = originalBodyOverflow;
+      document.documentElement.style.overflow = originalHtmlOverflow;
+      document.body.style.position = originalBodyPosition;
+      document.body.style.top = originalBodyTop;
+      document.body.style.width = originalBodyWidth;
+      window.scrollTo(0, scrollY);
     };
   }, [isOpen]);
 
@@ -78,6 +92,10 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
     let isCancelled = false;
     setIsLoading(true);
 
+    const safetyTimer = setTimeout(() => {
+      if (!isCancelled) setIsLoading(false);
+    }, 450);
+
     apiFetchProducts({ category: category.searchQuery || category.name })
       .then((data) => {
         if (!isCancelled) {
@@ -95,6 +113,7 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
 
     return () => {
       isCancelled = true;
+      clearTimeout(safetyTimer);
     };
   }, [isOpen, category]);
 
@@ -371,6 +390,58 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
         );
       }
       if (
+        catName.includes("bakery") ||
+        catName.includes("biscuit") ||
+        catName.includes("bread")
+      ) {
+        return (
+          pName.includes("bread") ||
+          pName.includes("biscuit") ||
+          pName.includes("parle") ||
+          pName.includes("rusk") ||
+          pName.includes("toast") ||
+          pName.includes("cake") ||
+          pName.includes("bun") ||
+          pName.includes("cookie") ||
+          pName.includes("butter")
+        );
+      }
+      if (
+        catName.includes("snack") ||
+        catName.includes("munchies") ||
+        catName.includes("namkeen")
+      ) {
+        return (
+          pName.includes("chips") ||
+          pName.includes("lays") ||
+          pName.includes("kurkure") ||
+          pName.includes("bhujia") ||
+          pName.includes("namkeen") ||
+          pName.includes("maggi") ||
+          pName.includes("noodle") ||
+          pName.includes("biscuit")
+        );
+      }
+      if (
+        catName.includes("grocery") ||
+        catName.includes("kitchen") ||
+        catName.includes("staples") ||
+        catName.includes("kirana") ||
+        catName.includes("daily")
+      ) {
+        return (
+          pName.includes("atta") ||
+          pName.includes("dal") ||
+          pName.includes("rice") ||
+          pName.includes("oil") ||
+          pName.includes("salt") ||
+          pName.includes("sugar") ||
+          pName.includes("masala") ||
+          pName.includes("flour") ||
+          pName.includes("ghee")
+        );
+      }
+      if (
         catName.includes("household") ||
         catName.includes("cleaning") ||
         catName.includes("home")
@@ -620,7 +691,7 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
               </button>
             </div>
 
-            {isLoading ? (
+            {isLoading && displayProducts.length === 0 ? (
               /* Loading Skeleton */
               <div className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-4 gap-2 sm:gap-3">
                 {[...Array(6)].map((_, i) => (
@@ -660,17 +731,16 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
                   const cartMatch = cartItems.find(
                     (c) => c.name.toLowerCase() === p.name.toLowerCase()
                   );
-                  const cartQty = cartMatch ? cartMatch.qty || 1 : 0;
-
+                  const cartQty = cartMatch ? cartMatch.qty : 0;
                   return (
                     <div
                       key={p.id}
                       className="bg-white rounded-2xl border border-[#E2E8F0] hover:border-[#CBD5E1] p-2 flex flex-col justify-between shadow-2xs hover:shadow-xs transition-all relative group"
                     >
                       {/* Product Thumbnail */}
-                      <div className="relative w-full aspect-square rounded-xl overflow-hidden bg-[#F8FAFC] mb-1.5 flex items-center justify-center p-1.5">
+                      <div className="relative w-full aspect-square rounded-xl overflow-hidden bg-[#FBFBFF] mb-1.5 flex items-center justify-center p-1.5 border border-purple-50">
                         {p.off && (
-                          <div className="absolute top-1 left-1 z-10 px-1 py-0.5 rounded-md bg-[#ECFDF5] text-emerald-700 text-[8.5px] font-black border border-emerald-200 leading-none">
+                          <div className="absolute top-1 left-1 z-10 px-1.5 py-0.5 rounded-md bg-[#EA580C] text-white text-[8px] font-black leading-none shadow-xs">
                             {p.off}
                           </div>
                         )}
@@ -691,12 +761,28 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
                             }
                           }}
                         />
+                        {/* Shop Pill overlay */}
+                        {p.shop && (
+                          <span className="absolute bottom-1 left-1 right-1 bg-white/90 backdrop-blur-xs text-[7.5px] font-bold text-[#475569] px-1 py-0.2 rounded truncate text-center border border-slate-200/50">
+                            {p.shop}
+                          </span>
+                        )}
                       </div>
 
+                      {/* Weight / Pack Size */}
+                      <div className="text-[9.5px] text-[#64748B] font-semibold mb-0.5">
+                        {p.qty || "1 unit"}
+                      </div>
+
+                      {/* Product Name */}
+                      <h4 className="font-bold text-[11px] sm:text-xs text-[#0F172A] line-clamp-2 leading-[1.25] min-h-[28px] mb-2">
+                        {p.name}
+                      </h4>
+
                       {/* Pricing + Add Button Row */}
-                      <div className="flex items-center justify-between gap-1 mb-1">
-                        <div>
-                          <div className="font-black text-xs text-[#0F172A] leading-none">
+                      <div className="flex items-center justify-between gap-1 pt-1.5 border-t border-[#F1F5F9] mt-auto">
+                        <div className="min-w-0">
+                          <div className="font-black text-xs text-[#0F172A] leading-tight">
                             ₹{p.price}
                           </div>
                           {p.mrp > p.price && (
@@ -707,7 +793,7 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
                         </div>
 
                         {/* Working ADD / Stepper Button */}
-                        <div className="w-[58px] sm:w-[68px]">
+                        <div className="w-[56px] sm:w-[64px] flex-shrink-0">
                           <AddToCartButton
                             cartQty={cartQty}
                             size="sm"
@@ -730,21 +816,6 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
                           />
                         </div>
                       </div>
-
-                      {/* Product Name */}
-                      <h4 className="font-bold text-[11px] sm:text-xs text-[#1E293B] line-clamp-2 leading-[1.2] min-h-[28px] mb-1">
-                        {p.name}
-                      </h4>
-
-                      {/* Meta: Rating + Delivery */}
-                      <div className="flex items-center justify-between text-[9.5px] text-[#64748B] pt-1 border-t border-[#F1F5F9] mt-auto">
-                        <span className="text-amber-500 font-bold flex items-center gap-0.5">
-                          ★ {p.rating}
-                        </span>
-                        <span className="truncate text-[9px] text-[#94A3B8]">
-                          {p.time}
-                        </span>
-                      </div>
                     </div>
                   );
                 })}
@@ -756,14 +827,14 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
         {/* ============================================================ */}
         {/* MODAL FOOTER: Sticky Bottom Bar with Cart or See All         */}
         {/* ============================================================ */}
-        <div className="bg-white border-t border-[#F1F5F9] px-4 py-3 sm:px-6 sm:py-3.5 flex items-center justify-between gap-3 relative z-10 shadow-sm">
+        <div className="bg-white border-t border-[#F1F5F9] px-4 py-2.5 sm:px-6 sm:py-3 flex items-center justify-between gap-3 relative z-10 shadow-sm">
           <button
             type="button"
             onClick={handleSeeAllClick}
-            className="text-xs font-bold text-[#5B21F5] hover:text-[#4A17D4] transition-colors cursor-pointer flex items-center gap-1"
+            className="px-3.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#6C2BD9] text-xs font-bold transition-all border border-purple-200/60 flex items-center gap-1 cursor-pointer active:scale-95 whitespace-nowrap"
           >
-            <span>See all {category.name} products</span>
-            <span>›</span>
+            <span>See All</span>
+            <span className="text-sm font-black leading-none">›</span>
           </button>
 
           {totalCartCount > 0 ? (
@@ -773,7 +844,7 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
                 onClose();
                 onOpenCart?.();
               }}
-              className="bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold px-4 py-2 rounded-xl transition-all shadow-md shadow-emerald-600/20 flex items-center gap-2 cursor-pointer active:scale-95"
+              className="bg-gradient-to-r from-[#6C2BD9] to-[#7C3AED] hover:from-[#5B21B6] hover:to-[#6D28D9] text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all shadow-md shadow-purple-950/20 flex items-center gap-2 cursor-pointer active:scale-95 whitespace-nowrap leading-none"
             >
               <span>🛒 View Cart ({totalCartCount})</span>
               <span>•</span>
@@ -783,7 +854,7 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-1.5 rounded-xl border border-[#CBD5E1] text-xs font-bold text-[#475569] hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-[#CBD5E1] text-xs font-bold text-[#475569] hover:bg-[#F8FAFC] transition-colors cursor-pointer"
             >
               Done
             </button>

@@ -2045,40 +2045,46 @@ Deno.serve(async (req: Request) => {
         return json({ success: false, error: "Identifier and OTP code are required." }, 400);
       }
 
+      const supabaseVerified = Boolean(data.supabaseVerified);
+
       // Check OTP against seller_otps table
       const { data: record } = await supabase.from("seller_otps").select("*").eq("mobile", identifier).maybeSingle();
-      if (!record) {
-        return json({ success: false, error: "No active OTP request found. Please request a new OTP." }, 401);
-      }
-
-      const now = Date.now();
-      if (Number(record.locked_until || 0) > now) {
-        const retryAfter = Math.ceil((Number(record.locked_until) - now) / 1000);
-        return new Response(JSON.stringify({ success: false, error: `Maximum 3 OTP attempts exceeded. This challenge is locked for ${Math.ceil(retryAfter / 60)} minute(s).`, retryAfter }), {
-          status: 429,
-          headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(retryAfter) }
-        });
-      }
-
-      if (Number(record.attempts || 0) >= 3) {
-        return new Response(JSON.stringify({ success: false, error: "Maximum 3 OTP verification attempts exceeded. This challenge has been locked for 15 minutes. Please request a new OTP.", retryAfter: 900 }), {
-          status: 429,
-          headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "900" }
-        });
-      }
-
-      if (Number(record.expires_at) < now) {
-        await supabase.from("seller_otps").delete().eq("mobile", identifier);
-        return json({ success: false, error: "OTP has expired. Please request a new OTP." }, 401);
-      }
-
-      const encoder = new TextEncoder();
-      const hashBuffer = await crypto.subtle.digest("SHA-256", encoder.encode(inputOtp));
-      const inputHash = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
-
-      if (record.otp === inputHash || record.otp === inputOtp) {
-        await supabase.from("seller_otps").delete().eq("mobile", identifier);
+      
+      if (supabaseVerified) {
+        if (record) await supabase.from("seller_otps").delete().eq("mobile", identifier);
       } else {
+        if (!record) {
+          return json({ success: false, error: "No active OTP request found. Please request a new OTP." }, 401);
+        }
+
+        const now = Date.now();
+        if (Number(record.locked_until || 0) > now) {
+          const retryAfter = Math.ceil((Number(record.locked_until) - now) / 1000);
+          return new Response(JSON.stringify({ success: false, error: `Maximum 3 OTP attempts exceeded. This challenge is locked for ${Math.ceil(retryAfter / 60)} minute(s).`, retryAfter }), {
+            status: 429,
+            headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(retryAfter) }
+          });
+        }
+
+        if (Number(record.attempts || 0) >= 3) {
+          return new Response(JSON.stringify({ success: false, error: "Maximum 3 OTP verification attempts exceeded. This challenge has been locked for 15 minutes. Please request a new OTP.", retryAfter: 900 }), {
+            status: 429,
+            headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "900" }
+          });
+        }
+
+        if (Number(record.expires_at) < now) {
+          await supabase.from("seller_otps").delete().eq("mobile", identifier);
+          return json({ success: false, error: "OTP has expired. Please request a new OTP." }, 401);
+        }
+
+        const encoder = new TextEncoder();
+        const hashBuffer = await crypto.subtle.digest("SHA-256", encoder.encode(inputOtp));
+        const inputHash = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+
+        if (record.otp === inputHash || record.otp === inputOtp) {
+          await supabase.from("seller_otps").delete().eq("mobile", identifier);
+        } else {
         const newAttempts = (Number(record.attempts) || 0) + 1;
         if (newAttempts >= 3) {
           const lockedUntil = now + 15 * 60 * 1000;
@@ -3195,7 +3201,8 @@ Deno.serve(async (req: Request) => {
 
     if (req.method === "POST" && (path === "/api/admin/seo/inspect-url" || path === "/admin/seo/inspect-url")) {
       const data = await body(req);
-      const { inspectionUrl, siteUrl } = data;
+      const inspectionUrl = data.inspectionUrl || data.url;
+      const siteUrl = data.siteUrl;
       if (!inspectionUrl) {
         return json({ success: false, error: { message: "inspectionUrl is required" } }, 400);
       }

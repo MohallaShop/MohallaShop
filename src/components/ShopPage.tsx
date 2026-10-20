@@ -117,8 +117,8 @@ const BEVERAGES_PRODUCTS: ShopProduct[] = [
 const GROCERY_PRODUCTS: ShopProduct[] = [
   { name: "Tomato 1 kg", qty: "1 kg", price: 22, old: "₹30", off: "27% OFF", emoji: "🍅", img: "/images/1582284540020-8acbe03f4924.jpg", category: "Fruits & Vegetables", isBestseller: true },
   { name: "Premium Cooking Oil", qty: "500 g", price: 139, old: "₹179", off: "22% OFF", emoji: "🫙", img: "/categories/oil-masala.jpg", category: "Household", isBestseller: false },
-  { name: "Baby Soap", qty: "100 g", price: 52, old: "₹65", off: "20% OFF", emoji: "🧼", img: "/categories/baby-care.jpg", category: "Household", isBestseller: false },
   { name: "Potato 1 kg", qty: "1 kg", price: 18, old: "₹25", off: "28% OFF", emoji: "🥔", img: "/images/1590165482129-1b8b27698780.jpg", category: "Fruits & Vegetables", isBestseller: true },
+  { name: "Fortune Sunlite Oil 1L", qty: "1 L pouch", price: 145, old: "₹180", off: "19% OFF", emoji: "🫒", img: "/categories/oil-masala.jpg", category: "Household", isBestseller: true },
   { name: "Milk", qty: "1 L", price: 52, old: "₹60", off: "13% OFF", emoji: "🥛", img: "/images/1634141510639-d691d86f47be.jpg", category: "Dairy", isBestseller: false },
   { name: "Apple 1 kg", qty: "1 kg", price: 98, old: "₹120", off: "18% OFF", emoji: "🍎", img: "/images/1560806887-1e4cd0b6cbd6.jpg", category: "Fruits & Vegetables", isBestseller: true },
   { name: "Banana 1 kg", qty: "1 kg", price: 32, old: "₹40", off: "20% OFF", emoji: "🍌", img: "/images/1587132137056-bfbf0166836e.jpg", category: "Fruits & Vegetables", isBestseller: true },
@@ -596,7 +596,7 @@ export default function ShopPage({
   };
 
   return (
-    <div className="w-full bg-[#F8FAFC] pb-6 sm:pb-8 text-[#0F172A] select-none font-sans">
+    <div className="w-full bg-[#F1F5F9] min-h-screen pb-6 sm:pb-8 text-[#0F172A] select-none font-sans">
       {/* ==================================================================== */}
       {/* 1. STORE PROFILE (TOP VIEW) - HERO BANNER & STORE HEADER (Image 1) */}
       {/* ==================================================================== */}
@@ -674,73 +674,106 @@ export default function ShopPage({
             </div>
           </div>
 
-          {/* 3 Quick Action Buttons: Call, Directions, Share in Full Width Row */}
-          <div className="grid grid-cols-3 gap-2 sm:gap-3 w-full mt-3">
+          {/* 3 Quick Action Buttons: Call, Directions, Share in Full Width Row with high contrast & professional icons */}
+          <div className="grid grid-cols-3 gap-2 sm:gap-3 w-full mt-3.5">
             <button
               type="button"
               onClick={handleCall}
-              className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-[#F1F5F9] hover:bg-slate-200 active:scale-95 text-xs font-semibold text-slate-700 transition-all cursor-pointer"
+              className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl bg-white border border-slate-200/90 hover:border-emerald-400 hover:bg-emerald-50/50 shadow-2xs active:scale-95 text-xs font-bold text-slate-800 transition-all cursor-pointer group"
             >
-              <span>📞</span>
-              <span>Call</span>
+              <div className="w-6 h-6 rounded-lg bg-emerald-100/80 text-emerald-700 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                </svg>
+              </div>
+              <span className="truncate">Call Store</span>
             </button>
+
             <button
               type="button"
               onClick={handleDirections}
-              className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-[#F1F5F9] hover:bg-slate-200 active:scale-95 text-xs font-semibold text-slate-700 transition-all cursor-pointer"
+              className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl bg-white border border-slate-200/90 hover:border-blue-400 hover:bg-blue-50/50 shadow-2xs active:scale-95 text-xs font-bold text-slate-800 transition-all cursor-pointer group"
             >
-              <span>↗</span>
-              <span>Directions</span>
+              <div className="w-6 h-6 rounded-lg bg-blue-100/80 text-blue-700 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
+                  <polygon points="3 11 22 2 13 21 11 13 3 11" />
+                </svg>
+              </div>
+              <span className="truncate">Directions</span>
             </button>
+
             <button
               type="button"
               onClick={handleShare}
-              className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-[#F1F5F9] hover:bg-slate-200 active:scale-95 text-xs font-semibold text-slate-700 transition-all cursor-pointer"
+              className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl bg-white border border-slate-200/90 hover:border-purple-400 hover:bg-purple-50/50 shadow-2xs active:scale-95 text-xs font-bold text-slate-800 transition-all cursor-pointer group"
             >
-              <span>🔗</span>
-              <span>Share</span>
+              <div className="w-6 h-6 rounded-lg bg-purple-100/80 text-purple-700 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
+                  <circle cx="18" cy="5" r="3" />
+                  <circle cx="6" cy="12" r="3" />
+                  <circle cx="18" cy="19" r="3" />
+                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+                </svg>
+              </div>
+              <span className="truncate">Share</span>
             </button>
           </div>
 
-          {/* Delivery Time & Free Delivery Offer Bar (2 Columns Matching Image 1) */}
-          <div className="bg-[#F0FDF4]/70 border border-[#DCFCE7] rounded-2xl p-2.5 sm:p-3 mt-3 flex items-center justify-between shadow-2xs">
+          {/* Delivery Time & Free Delivery Offer Bar with Crisp Icons */}
+          <div className="bg-gradient-to-r from-emerald-50/90 via-teal-50/70 to-emerald-50/90 border border-emerald-200/80 rounded-2xl p-2.5 sm:p-3 mt-3 flex items-center justify-between shadow-xs">
             <div className="flex items-center gap-2.5">
-              <span className="text-xl sm:text-2xl">🛵</span>
+              <div className="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+              </div>
               <div>
                 <span className="font-extrabold text-[#0F172A] text-xs sm:text-[13px] leading-tight block">
                   {shop.time || "15–30 min"}
                 </span>
-                <span className="text-[10px] text-slate-500 font-medium leading-none block mt-0.5">
-                  Delivery time
+                <span className="text-[10px] text-emerald-800 font-semibold leading-none block mt-0.5">
+                  Express Delivery
                 </span>
               </div>
             </div>
-            <div className="h-6 w-px bg-slate-200/80" />
+            <div className="h-6 w-px bg-emerald-200/80" />
             <div className="flex items-center gap-2">
-              <span className="text-lg sm:text-xl">🚚</span>
-              <span className="font-bold text-emerald-700 text-xs sm:text-[13px] leading-tight">
+              <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0 border border-emerald-300/60">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                  <rect x="1" y="3" width="15" height="13" />
+                  <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+                  <circle cx="5.5" cy="18.5" r="2.5" />
+                  <circle cx="18.5" cy="18.5" r="2.5" />
+                </svg>
+              </div>
+              <span className="font-extrabold text-emerald-800 text-xs sm:text-[13px] leading-tight">
                 Free delivery above {shop.min || "₹99"}
               </span>
             </div>
           </div>
 
-          {/* In-Store Search Bar with Mic Button */}
+          {/* In-Store Search Bar with Clean SVG Search & Mic Icons */}
           <div className="relative w-full mt-3">
-            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs">
-              🔍
+            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
             </span>
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={`Search products in ${shop.name}`}
-              className="w-full bg-[#F8FAFC] border border-slate-200 focus:border-[#6C2BD9] rounded-full pl-9 pr-10 py-2 text-xs text-[#0F172A] placeholder-slate-400 outline-none transition-colors"
+              placeholder={`Search products in ${shop.name}...`}
+              className="w-full bg-[#F8FAFC] border border-slate-200/90 focus:border-[#6C2BD9] focus:bg-white rounded-full pl-9 pr-10 py-2.5 text-xs text-[#0F172A] placeholder-slate-400 outline-none transition-all shadow-2xs font-medium"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-9 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs p-1"
+                className="absolute right-9 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs p-1 cursor-pointer"
               >
                 ✕
               </button>
@@ -748,10 +781,15 @@ export default function ShopPage({
             <button
               type="button"
               onClick={() => setShowVoiceModal(true)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-purple-600 cursor-pointer text-sm"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-purple-600 cursor-pointer p-1"
               title="Voice search products"
             >
-              🎙️
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" y1="19" x2="12" y2="23" />
+                <line x1="8" y1="23" x2="16" y2="23" />
+              </svg>
             </button>
           </div>
 
@@ -824,63 +862,65 @@ export default function ShopPage({
               return (
                 <div
                   key={p.name}
-                  className="bg-white rounded-2xl border border-slate-100 hover:border-[#6C2BD9]/40 p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs hover:shadow-xs transition-all relative group"
+                  className="bg-white rounded-2xl border border-slate-200/90 hover:border-[#6C2BD9]/40 p-2.5 sm:p-3 flex flex-col shadow-xs hover:shadow-md transition-all relative group hover:-translate-y-0.5"
                 >
-                  {/* Product Image DP with Aspect-Square matching Index Page */}
-                  <div className="relative rounded-xl overflow-hidden aspect-square bg-[#FAF8FF] mb-1.5 border border-black/5 flex items-center justify-center">
-                    {p.off && (
-                      <span className="absolute top-1.5 left-1.5 z-10 bg-[#6C2BD9] text-white text-[7.5px] sm:text-[8.5px] font-black px-1.5 py-0.5 rounded leading-none shadow-xs">
-                        {p.off}
-                      </span>
-                    )}
+                  <div className="flex-1">
+                    {/* Product Image DP with Aspect-Square & soft background */}
+                    <div className="relative rounded-xl overflow-hidden aspect-square bg-[#F8FAFC] mb-1.5 p-2 border border-slate-100 flex items-center justify-center">
+                      {p.off && (
+                        <span className="absolute top-1.5 left-1.5 z-10 bg-gradient-to-r from-[#6C2BD9] to-[#8B5CF6] text-white text-[7.5px] sm:text-[8px] font-extrabold px-1.5 py-0.5 rounded-md shadow-2xs leading-none">
+                          {p.off}
+                        </span>
+                      )}
 
-                    {/* Wishlist Heart */}
-                    <button
-                      type="button"
-                      onClick={(e) => toggleProductFav(p.name, e)}
-                      className="absolute top-1.5 right-1.5 z-10 w-5 h-5 rounded-full bg-white/90 hover:bg-white text-gray-500 hover:text-red-500 flex items-center justify-center text-[9px] shadow-2xs transition-colors cursor-pointer"
-                      title="Add to wishlist"
-                    >
-                      {isFav ? "❤️" : "♡"}
-                    </button>
+                      {/* Wishlist Heart */}
+                      <button
+                        type="button"
+                        onClick={(e) => toggleProductFav(p.name, e)}
+                        className="absolute top-1.5 right-1.5 z-10 w-5 h-5 rounded-full bg-white/95 hover:bg-white text-gray-400 hover:text-red-500 flex items-center justify-center text-[9px] shadow-2xs transition-colors cursor-pointer border border-black/5"
+                        title="Add to wishlist"
+                      >
+                        {isFav ? "❤️" : "♡"}
+                      </button>
 
-                    <img
-                      src={p.img}
-                      alt={p.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
-                      loading="lazy"
-                      onError={(e) => {
-                        e.currentTarget.style.display = "none";
-                        const parent = e.currentTarget.parentElement;
-                        if (parent && !parent.querySelector(".fallback-emoji")) {
-                          const span = document.createElement("span");
-                          span.className = "fallback-emoji text-2xl sm:text-3xl select-none";
-                          span.innerText = p.emoji || "🛍️";
-                          parent.appendChild(span);
-                        }
-                      }}
-                    />
-                  </div>
+                      <img
+                        src={p.img}
+                        alt={p.name}
+                        className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300 drop-shadow-xs"
+                        loading="lazy"
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                          const parent = e.currentTarget.parentElement;
+                          if (parent && !parent.querySelector(".fallback-emoji")) {
+                            const span = document.createElement("span");
+                            span.className = "fallback-emoji text-2xl sm:text-3xl select-none";
+                            span.innerText = p.emoji || "🛍️";
+                            parent.appendChild(span);
+                          }
+                        }}
+                      />
+                    </div>
 
-                  {/* Product Title & Qty/Weight */}
-                  <div>
-                    <h3 className="font-bold text-[#171329] text-xs sm:text-[13px] leading-tight line-clamp-1">
+                    {/* Weight / Unit Pill */}
+                    <span className="inline-block text-[9px] sm:text-[9.5px] text-slate-500 font-semibold bg-slate-50 border border-slate-100 rounded-md px-1.5 py-0.5 mb-1">
+                      {p.qty || "1 unit"}
+                    </span>
+
+                    {/* Product Title (snug clean clamp without dead space) */}
+                    <h3 className="font-bold text-[#0F172A] text-xs sm:text-[12.5px] leading-tight line-clamp-2">
                       {p.name}
                     </h3>
-                    <p className="text-[9.5px] sm:text-[10px] text-[#6B6580] mt-0.5 leading-none">
-                      {p.qty || "1 unit"}
-                    </p>
                   </div>
 
-                  {/* Price & ADD Button Row */}
-                  <div className="mt-2 pt-1 border-t border-slate-50 flex items-center justify-between gap-1">
+                  {/* Price & ADD Button Row directly attached */}
+                  <div className="mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-between gap-1">
                     <div className="flex flex-col min-w-0">
                       <div className="flex items-baseline gap-1">
-                        <span className="text-xs sm:text-[13.5px] font-black text-[#171329] leading-none">
+                        <span className="text-xs sm:text-[13.5px] font-black text-[#0F172A] leading-none">
                           ₹{p.price}
                         </span>
                         {p.old && (
-                          <span className="text-[9px] text-slate-400 line-through leading-none">
+                          <span className="text-[8.5px] sm:text-[9px] text-slate-400 line-through leading-none font-medium">
                             {p.old}
                           </span>
                         )}
@@ -888,11 +928,11 @@ export default function ShopPage({
                     </div>
 
                     {/* Shared AddToCartButton component matching Index Page */}
-                    <div className="shrink-0 w-20 sm:w-22">
+                    <div className="shrink-0 w-18 sm:w-20">
                       <AddToCartButton
                         cartQty={qty}
                         size="sm"
-                        className="h-7 sm:h-8 text-[11px] font-bold rounded-xl"
+                        className="h-7 sm:h-7.5 text-[10.5px] sm:text-[11px] font-bold rounded-xl"
                         onAdd={(e) =>
                           onAdd(
                             {
