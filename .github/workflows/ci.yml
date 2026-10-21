@@ -1,0 +1,34 @@
+name: "Continuous Integration & Quality Gate"
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  validate:
+    name: Build, Typecheck & Test Gate
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js 22
+      uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: 'npm'
+
+    - name: Install Dependencies
+      run: npm ci
+
+    - name: TypeScript Static Typecheck
+      run: npx tsc --noEmit
+
+    - name: Production Bundle & Sitemap Build
+      run: npm run build
+
+    - name: Run Core Automated Test Suite
+      run: node scripts/test_seller_admin_fixes.mjs

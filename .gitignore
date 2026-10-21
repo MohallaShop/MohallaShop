@@ -53,3 +53,4 @@ client_secret*.json
 mohallashop-*.json
 Google search console api/
 *search*console*api*
+graphify-out/cache/

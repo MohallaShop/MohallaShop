@@ -15,7 +15,9 @@
     "preview": "vite preview",
     "deploy:functions": "npx supabase functions deploy api --no-verify-jwt",
     "format": "oxfmt",
-    "doctor": "npx react-doctor@latest"
+    "doctor": "npx react-doctor@latest",
+    "verify": "node scripts/verify-all.mjs",
+    "graphify": "graphify extract . --code-only"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.116.0",
