@@ -28,7 +28,7 @@ export default function ComboOffersPage({
   const [searchQuery, setSearchQuery] = useState("");
   const [wishlist, setWishlist] = useState<string[]>(() => {
     try {
-      return JSON.parse(localStorage.getItem("mohallamart_combo_wishlist") || "[]");
+      return JSON.parse(localStorage.getItem("MohallShop_combo_wishlist") || "[]");
     } catch {
       return [];
     }
@@ -44,8 +44,8 @@ export default function ComboOffersPage({
         ? prev.filter((id) => id !== comboId)
         : [...prev, comboId];
       try {
-        localStorage.setItem("mohallamart_combo_wishlist", JSON.stringify(next));
-      } catch {}
+        localStorage.setItem("MohallShop_combo_wishlist", JSON.stringify(next));
+      } catch { }
       return next;
     });
   };
@@ -130,11 +130,10 @@ export default function ComboOffersPage({
                 key={cat.label}
                 type="button"
                 onClick={() => setSelectedCategory(cat.label)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-extrabold text-[11px] sm:text-xs whitespace-nowrap transition-all cursor-pointer flex-shrink-0 active:scale-95 shadow-2xs ${
-                  isActive
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-extrabold text-[11px] sm:text-xs whitespace-nowrap transition-all cursor-pointer flex-shrink-0 active:scale-95 shadow-2xs ${isActive
                     ? "bg-gradient-to-r from-[#5B21F5] to-[#7C3AED] text-white shadow-xs"
                     : "bg-white hover:bg-[#F3EDFF] text-[#6B6580] hover:text-[#6C2BD9] border border-[#E8DFFF]"
-                }`}
+                  }`}
               >
                 <span>{cat.icon}</span>
                 <span>{cat.label}</span>
@@ -238,11 +237,10 @@ export default function ComboOffersPage({
                     <button
                       type="button"
                       onClick={() => toggleWishlist(combo.id)}
-                      className={`absolute top-2 right-2 w-7 h-7 rounded-full flex items-center justify-center shadow-2xs transition-transform active:scale-90 cursor-pointer z-10 ${
-                        isFav
+                      className={`absolute top-2 right-2 w-7 h-7 rounded-full flex items-center justify-center shadow-2xs transition-transform active:scale-90 cursor-pointer z-10 ${isFav
                           ? "bg-rose-50 text-rose-600 border border-rose-200"
                           : "bg-white/90 hover:bg-white text-gray-400 hover:text-rose-500"
-                      }`}
+                        }`}
                       title={isFav ? "Remove from wishlist" : "Add to wishlist"}
                       aria-label="Toggle wishlist"
                     >

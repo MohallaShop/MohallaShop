@@ -94,6 +94,7 @@ export default function CartPage({
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingAddr, setEditingAddr] = useState<Address | null>(null);
   const [isPhonePeGatewayOpen, setIsPhonePeGatewayOpen] = useState(false);
+  const [showBillInfo, setShowBillInfo] = useState(false);
 
   // Location Permission State: "prompt" | "granted" | "denied" | "unavailable"
   const [locationPermissionState, setLocationPermissionState] = useState<
@@ -599,11 +600,11 @@ export default function CartPage({
       <div className="flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-4 px-0.5 sm:px-0">
 
         <div className="flex items-center gap-2 min-w-0">
-          <h1 className="text-xl sm:text-2xl font-black text-[#1A1A2E] font-display tracking-tight truncate">
+          <h1 className="text-lg sm:text-xl font-black text-[#1A1A2E] font-display tracking-tight truncate">
             Shopping Cart
           </h1>
           {totalQty > 0 && (
-            <span className="text-xs sm:text-sm font-bold bg-[#EDE9FE] text-[#5B21F5] px-2.5 py-0.5 rounded-full flex-shrink-0">
+            <span className="text-[10.5px] sm:text-xs font-bold bg-[#EDE9FE] text-[#5B21F5] px-2 py-0.5 rounded-full flex-shrink-0">
               {totalQty} {totalQty === 1 ? "item" : "items"}
             </span>
           )}
@@ -621,32 +622,32 @@ export default function CartPage({
             shopName={Object.keys(byShop)[0] || "Ramesh Kirana Store"}
           />
 
-          {/* Free Delivery Banner with Progress Bar */}
-          <div className="w-full bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl sm:rounded-2xl px-3.5 py-3 sm:px-5 sm:py-3.5 shadow-2xs">
+          {/* Free Delivery Banner with Progress Bar (Rounded box, perfectly justified & padded) */}
+          <div className="w-full bg-[#FAF9FF] border border-[#D4CEF2] rounded-2xl p-3 sm:p-3.5 shadow-2xs">
             <div className="flex items-center justify-between gap-2.5">
               <div className="flex items-center gap-2 min-w-0 flex-1">
-                <span className="text-base sm:text-lg flex-shrink-0 leading-none">
+                <span className="text-sm sm:text-base flex-shrink-0 leading-none">
                   {amountForFreeDelivery > 0 ? "🛵" : "🎉"}
                 </span>
                 <div className="min-w-0 flex-1">
                   {amountForFreeDelivery > 0 ? (
-                    <span className="text-[11px] sm:text-xs font-bold text-[#1A1A2E] leading-tight block">
+                    <span className="text-[10px] sm:text-[11px] font-bold text-[#1A1A2E] leading-tight block">
                       Add <span className="text-[#5B21F5]">₹{amountForFreeDelivery}</span> for <span className="text-[#16A34A]">FREE Delivery</span>
                     </span>
                   ) : (
-                    <span className="text-[11px] sm:text-xs font-bold text-[#16A34A] leading-tight block">
+                    <span className="text-[10px] sm:text-[11px] font-bold text-[#16A34A] leading-tight block">
                       FREE Delivery Unlocked!
                     </span>
                   )}
                 </div>
               </div>
-              <span className="text-[10.5px] sm:text-xs font-black text-[#5B21F5] flex-shrink-0 bg-[#EDE9FE] px-2.5 py-1 rounded-full leading-normal">
+              <span className="text-[9px] sm:text-[9.5px] font-extrabold text-[#5B21F5] flex-shrink-0 bg-[#EDE9FE] px-2 py-0.5 rounded-full leading-normal">
                 ₹{itemTotal}/₹199
               </span>
             </div>
 
             {/* Progress track */}
-            <div className="w-full bg-[#E8E4F8] h-2 rounded-full overflow-hidden mt-2.5">
+            <div className="w-full bg-[#E8E4F8] h-1 rounded-full overflow-hidden mt-2">
               <div
                 className="h-full bg-gradient-to-r from-[#7C3AED] to-[#5B21F5] rounded-full transition-all duration-300"
                 style={{ width: `${freeDeliveryProgress}%` }}
@@ -654,30 +655,31 @@ export default function CartPage({
             </div>
           </div>
 
-          {/* Shop Sections */}
-          {Object.entries(byShop).map(([shopName, items]) => (
-            <section
-              key={shopName}
-              className="bg-white rounded-2xl sm:rounded-3xl border border-[#E4E0F5] overflow-hidden shadow-xs"
-            >
+          {/* Unified Product Section for All Shops (Square, Edge-to-Edge) */}
+          <div className="bg-white rounded-none border-y border-x-0 sm:border sm:rounded-none border-[#E4E0F5] -mx-3 sm:mx-0 overflow-hidden shadow-none sm:shadow-2xs divide-y divide-[#E4E0F5]">
+            {Object.entries(byShop).map(([shopName, items]) => (
+              <div
+                key={shopName}
+                className="divide-y divide-[#F0EEFF]"
+              >
               {/* Shop Header */}
-              <div className="bg-[#FAF9FF] px-3.5 sm:px-5 py-2.5 sm:py-3.5 border-b border-[#E4E0F5] flex items-center justify-between gap-2.5">
-                <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <div className="w-8 h-8 rounded-xl bg-white border border-[#E4E0F5] flex items-center justify-center text-base flex-shrink-0 shadow-2xs">
+              <div className="bg-[#FAF9FF] px-3 sm:px-4 py-2 sm:py-2.5 border-b border-[#E4E0F5] flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0 flex-1">
+                  <div className="w-7 h-7 rounded-lg bg-white border border-[#E4E0F5] flex items-center justify-center text-sm flex-shrink-0 shadow-2xs">
                     🏪
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h2 className="text-xs sm:text-base font-bold text-[#1A1A2E] leading-snug">
+                    <h2 className="text-[11.5px] sm:text-sm font-bold text-[#1A1A2E] leading-tight truncate">
                       {shopName}
                     </h2>
-                    <p className="text-[10px] text-[#7C6FA0] flex items-center gap-1.5 mt-0.5 leading-none">
+                    <p className="text-[9px] sm:text-[9.5px] text-[#7C6FA0] flex items-center gap-1 mt-0.5 leading-none">
                       <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#16A34A] flex-shrink-0" />
                       <span>Instant Delivery · 10–15 mins</span>
                     </p>
                   </div>
                 </div>
 
-                <span className="text-[9.5px] sm:text-xs font-bold bg-[#DCFCE7] text-[#15803D] px-2 py-0.5 rounded-full flex-shrink-0 whitespace-nowrap">
+                <span className="text-[8.5px] sm:text-[9.5px] font-bold bg-[#DCFCE7] text-[#15803D] px-2 py-0.5 rounded-full flex-shrink-0 whitespace-nowrap">
                   ✓ Verified
                 </span>
               </div>
@@ -698,12 +700,12 @@ export default function CartPage({
                   return (
                     <article
                       key={`${item.shop || "shop"}-${item.name}`}
-                      className="p-3 sm:p-4 hover:bg-[#FAF9FF]/60 transition-colors"
+                      className="p-2.5 sm:p-3.5 hover:bg-[#FAF9FF]/60 transition-colors"
                     >
-                      <div className="flex items-center justify-between gap-2.5 sm:gap-4">
+                      <div className="flex items-center justify-between gap-2 sm:gap-3.5">
                         {/* Image & Product Info */}
-                        <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
-                          <div className="w-13 h-13 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-[#F8F7FF] overflow-hidden flex-shrink-0 relative border border-[#E4E0F5] p-1 flex items-center justify-center">
+                        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+                          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-[#F8F7FF] overflow-hidden flex-shrink-0 relative border border-[#E4E0F5] p-1 flex items-center justify-center">
                             {item.img ? (
                               <img
                                 src={item.img}
@@ -712,13 +714,13 @@ export default function CartPage({
                                 loading="lazy"
                               />
                             ) : (
-                              <span className="text-2xl sm:text-3xl">{item.emoji || "🛍️"}</span>
+                              <span className="text-xl sm:text-2xl">{item.emoji || "🛍️"}</span>
                             )}
                           </div>
 
                           <div className="min-w-0 flex-1">
                             <h3
-                              className="text-xs sm:text-sm font-bold text-[#1A1A2E] leading-snug break-words"
+                              className="text-[11px] sm:text-[12.5px] font-bold text-[#1A1A2E] leading-snug break-words line-clamp-2"
                               title={item.name}
                             >
                               {displayName}
@@ -726,18 +728,18 @@ export default function CartPage({
 
                             {displayUnit ? (
                               <div className="mt-0.5">
-                                <span className="inline-flex items-center text-[10px] sm:text-xs font-semibold text-[#5B21F5] bg-[#EDE9FE] px-1.5 py-0.2 rounded">
+                                <span className="inline-flex items-center text-[9px] sm:text-[10px] font-semibold text-[#5B21F5] bg-[#EDE9FE] px-1.5 py-0.2 rounded">
                                   {displayUnit}
                                 </span>
                               </div>
                             ) : null}
 
-                            <div className="flex items-baseline gap-1.5 mt-1">
-                              <span className="text-xs sm:text-sm font-extrabold text-[#1A1A2E]">
+                            <div className="flex items-baseline gap-1.5 mt-0.5">
+                              <span className="text-[11px] sm:text-[12.5px] font-extrabold text-[#1A1A2E]">
                                 ₹{validPrice}
                               </span>
                               {hasSavings && (
-                                <span className="text-[10px] sm:text-xs text-[#9E93BE] line-through">
+                                <span className="text-[9px] sm:text-[10px] text-[#9E93BE] line-through">
                                   ₹{mrp}
                                 </span>
                               )}
@@ -745,34 +747,34 @@ export default function CartPage({
                           </div>
                         </div>
 
-                        {/* Quantity Stepper & Subtotal */}
+                        {/* Quantity Stepper & Subtotal (Compact Pill) */}
                         <div className="flex flex-col items-end gap-1 flex-shrink-0">
-                          <div className="flex items-center border border-[#D4CEF2] rounded-xl bg-white shadow-2xs overflow-hidden">
+                          <div className="flex items-center border border-[#D4CEF2] rounded-full bg-white shadow-2xs overflow-hidden">
                             <button
                               type="button"
                               onClick={() => {
                                 if (validQty === 1) onRemove(item.name);
                                 else onUpdateQty(item.name, validQty - 1);
                               }}
-                              className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center text-[#5B21F5] hover:bg-[#F0EEFF] font-bold text-sm transition-colors cursor-pointer"
+                              className="w-5.5 h-5.5 sm:w-6.5 sm:h-6.5 flex items-center justify-center text-[#5B21F5] hover:bg-[#F0EEFF] font-bold text-xs transition-colors cursor-pointer"
                               aria-label="Decrease quantity"
                             >
                               −
                             </button>
-                            <span className="w-6 sm:w-8 text-center text-xs sm:text-sm font-extrabold text-[#1A1A2E]">
+                            <span className="w-5 sm:w-6 text-center text-[10.5px] sm:text-xs font-black text-[#1A1A2E]">
                               {validQty}
                             </span>
                             <button
                               type="button"
                               onClick={() => onUpdateQty(item.name, validQty + 1)}
-                              className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center text-[#5B21F5] hover:bg-[#F0EEFF] font-bold text-sm transition-colors cursor-pointer"
+                              className="w-5.5 h-5.5 sm:w-6.5 sm:h-6.5 flex items-center justify-center text-[#5B21F5] hover:bg-[#F0EEFF] font-bold text-xs transition-colors cursor-pointer"
                               aria-label="Increase quantity"
                             >
                               +
                             </button>
                           </div>
 
-                          <span className="text-xs font-extrabold text-[#1A1A2E]">
+                          <span className="text-[10.5px] sm:text-[11.5px] font-extrabold text-[#1A1A2E]">
                             ₹{validPrice * validQty}
                           </span>
                         </div>
@@ -781,8 +783,9 @@ export default function CartPage({
                   );
                 })}
               </div>
-            </section>
+            </div>
           ))}
+        </div>
         </div>
 
         {/* RIGHT: Bill Summary (lg:col-span-5) - STABLE / STICKY ON DESKTOP */}
@@ -849,14 +852,39 @@ export default function CartPage({
 
                 {/* Grand total row (matching user's image) */}
                 <div className="flex justify-between items-center text-base sm:text-lg font-black text-[#1A1A2E] font-display">
-                  <div className="flex items-center gap-1.5">
+                  <div className="relative flex items-center gap-1.5">
                     <span>Grand total</span>
-                    <span
-                      className="inline-flex items-center justify-center w-4 h-4 rounded-full border border-gray-400 text-gray-500 text-[10px] font-bold cursor-help"
+                    <button
+                      type="button"
+                      onClick={() => setShowBillInfo(!showBillInfo)}
+                      className="inline-flex items-center justify-center w-4 h-4 rounded-full text-[#6C2BD9] hover:bg-[#EDE9FE] transition-colors cursor-pointer"
+                      aria-label="Bill information"
                       title="Inclusive of all taxes & fees"
                     >
-                      ⓘ
-                    </span>
+                      <svg viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5">
+                        <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                      </svg>
+                    </button>
+                    {showBillInfo && (
+                      <div className="absolute left-0 bottom-full mb-1.5 z-30 w-60 bg-[#1A1A2E] text-white text-[11px] leading-snug rounded-xl p-3 shadow-xl border border-white/10 animate-in fade-in zoom-in-95">
+                        <div className="flex items-start justify-between gap-1 mb-1 font-bold">
+                          <span>Final Payable Amount</span>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setShowBillInfo(false);
+                            }}
+                            className="text-gray-400 hover:text-white text-xs leading-none p-0.5"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                        <p className="text-gray-300 font-normal">
+                          Inclusive of all item totals, delivery partner fee, platform support fee, and applicable taxes after applied discounts.
+                        </p>
+                      </div>
+                    )}
                   </div>
                   <span className="text-base sm:text-lg font-black text-[#1A1A2E]">
                     ₹{totalPayable}

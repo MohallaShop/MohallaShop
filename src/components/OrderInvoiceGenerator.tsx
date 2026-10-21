@@ -219,9 +219,8 @@ export default function OrderInvoiceGenerator({ order, onClose }: OrderInvoiceGe
 
             <div className="text-right">
               {/* Payment Stamp Badge */}
-              <div className={`inline-block px-3 py-1 rounded-md text-[10px] font-black uppercase tracking-wider mb-1.5 ${
-                isPaid ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-amber-100 text-amber-800 border border-amber-300"
-              }`}>
+              <div className={`inline-block px-3 py-1 rounded-md text-[10px] font-black uppercase tracking-wider mb-1.5 ${isPaid ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-amber-100 text-amber-800 border border-amber-300"
+                }`}>
                 {isPaid ? "✓ PAID ONLINE" : "COLLECT AT DELIVERY (COD)"}
               </div>
               <div className="font-mono text-[10px] font-bold text-[#0F172A]">
@@ -482,7 +481,7 @@ export default function OrderInvoiceGenerator({ order, onClose }: OrderInvoiceGe
                 1. We declare that this invoice shows the actual price of the goods described and all particulars are true and correct.
               </p>
               <p>
-                2. Grocery & daily essentials are covered under MohallaMart 24-hour instant doorstep replacement or refund guarantee.
+                2. Grocery & daily essentials are covered under MohallShop 24-hour instant doorstep replacement or refund guarantee.
               </p>
               <p className="font-bold text-black">
                 * This is a computer generated invoice and does not require a physical signature.
@@ -491,7 +490,7 @@ export default function OrderInvoiceGenerator({ order, onClose }: OrderInvoiceGe
 
             <div className="text-right flex flex-col items-end">
               <div className="border border-[#D5D9D9] p-3 rounded-lg bg-[#FAF9FF] text-center w-52">
-                <div className="text-[10px] text-[#565959]">For MohallaMart Technologies Pvt. Ltd.</div>
+                <div className="text-[10px] text-[#565959]">For MohallShop Technologies Pvt. Ltd.</div>
                 {/* Stamp graphic representation */}
                 <div className="my-1.5 py-1 px-2 border border-dashed border-[#5B21F5] rounded text-[10px] font-bold text-[#5B21F5] uppercase tracking-wider bg-white">
                   ✓ Digitally Signed & Verified

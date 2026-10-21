@@ -3,7 +3,7 @@
 This document details the database schemas, table relationships, foreign key constraints, and REST API endpoints serving the MohallaShop Super Admin Control Center.
 
 ## Database Architecture
-- **Primary Runtime (Local / Node.js)**: SQLite 3 via `node:sqlite` DatabaseSync at `data/mohallamart.sqlite`.
+- **Primary Runtime (Local / Node.js)**: SQLite 3 via `node:sqlite` DatabaseSync at `data/MohallShop.sqlite`.
 - **Primary Cloud Backend**: Supabase PostgreSQL (`https://egljvstltzqjqiwythaz.supabase.co`).
 - **Synchronized Writes**: Core order and catalog operations are executed synchronously on SQLite and mirrored to Supabase when service-role credentials or client tokens are present.
 

@@ -14,7 +14,7 @@ $g = [System.Drawing.Graphics]::FromImage($cropped)
 $g.DrawImage($bmp, 0, 0, $cropRect, [System.Drawing.GraphicsUnit]::Pixel)
 $g.Dispose()
 
-$outPath = 'c:\Users\Bhanu Pratap Jonwar\Desktop\MohallaMart-Website\src\imports\mohallamart_bag_logo.png'
+$outPath = 'c:\Users\Bhanu Pratap Jonwar\Desktop\MohallShop-Website\src\imports\MohallShop_bag_logo.png'
 $cropped.Save($outPath, [System.Drawing.Imaging.ImageFormat]::Png)
 Write-Host "Saved cropped to $outPath ($($cropped.Width) x $($cropped.Height))"
 $cropped.Dispose()

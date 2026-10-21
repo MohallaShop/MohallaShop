@@ -1,4 +1,4 @@
-// ─── MohallaMart Wallet Service ──────────────────────────────────────────
+// ─── MohallShop Wallet Service ──────────────────────────────────────────
 
 export type WalletTransaction = {
   id: string;
@@ -17,7 +17,7 @@ export type WalletData = {
 
 export function getWalletStorageKey(userId?: string | number | null): string {
   const sanitizedId = userId ? String(userId).trim() : "guest";
-  return `mohallamart.wallet_${sanitizedId}`;
+  return `MohallShop.wallet_${sanitizedId}`;
 }
 
 /**
@@ -58,7 +58,7 @@ export async function syncWalletWithServer(userId?: string | number | null): Pro
           type: t.type,
           amount: Number(t.amount) || 0,
           title: t.type === "credit" ? "Added via Online Top-up" : t.type === "refund" ? "Order Refund Credited" : "Order Payment",
-          description: t.description || "MohallaMart Wallet",
+          description: t.description || "MohallShop Wallet",
           date: t.created_at ? new Date(t.created_at).toLocaleDateString("en-IN", {
             day: "numeric",
             month: "short",
@@ -75,7 +75,7 @@ export async function syncWalletWithServer(userId?: string | number | null): Pro
         const key = getWalletStorageKey(userId);
         localStorage.setItem(key, JSON.stringify(synced));
         if (typeof window !== "undefined") {
-          window.dispatchEvent(new Event("mohallamart:wallet_updated"));
+          window.dispatchEvent(new Event("MohallShop:wallet_updated"));
         }
         return synced;
       }
@@ -126,7 +126,7 @@ export function addWalletFunds(
     const key = getWalletStorageKey(userId);
     localStorage.setItem(key, JSON.stringify(updated));
     if (typeof window !== "undefined") {
-      window.dispatchEvent(new Event("mohallamart:wallet_updated"));
+      window.dispatchEvent(new Event("MohallShop:wallet_updated"));
     }
   } catch {}
 
@@ -154,7 +154,7 @@ export function addWalletFunds(
           const key = getWalletStorageKey(userId);
           localStorage.setItem(key, JSON.stringify(synced));
           if (typeof window !== "undefined") {
-            window.dispatchEvent(new Event("mohallamart:wallet_updated"));
+            window.dispatchEvent(new Event("MohallShop:wallet_updated"));
           }
         }
       })
@@ -192,7 +192,7 @@ export function deductWalletFunds(
     type: "debit",
     amount: cleanAmt,
     title: `Payment for Order #${orderNumber}`,
-    description: "MohallaMart Checkout",
+    description: "MohallShop Checkout",
     date: dateStr,
     status: "success",
   };
@@ -206,7 +206,7 @@ export function deductWalletFunds(
     const key = getWalletStorageKey(userId);
     localStorage.setItem(key, JSON.stringify(updated));
     if (typeof window !== "undefined") {
-      window.dispatchEvent(new Event("mohallamart:wallet_updated"));
+      window.dispatchEvent(new Event("MohallShop:wallet_updated"));
     }
   } catch {}
 
@@ -253,7 +253,7 @@ export function refundToWallet(
     const key = getWalletStorageKey(userId);
     localStorage.setItem(key, JSON.stringify(updated));
     if (typeof window !== "undefined") {
-      window.dispatchEvent(new Event("mohallamart:wallet_updated"));
+      window.dispatchEvent(new Event("MohallShop:wallet_updated"));
     }
   } catch {}
 

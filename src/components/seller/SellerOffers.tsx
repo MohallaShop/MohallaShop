@@ -43,7 +43,7 @@ const INITIAL_OFFERS: SellerOffer[] = [
 export const SellerOffers: React.FC = () => {
   const [offers, setOffers] = useState<SellerOffer[]>(() => {
     try {
-      const stored = localStorage.getItem("mohallamart_seller_offers");
+      const stored = localStorage.getItem("MohallShop_seller_offers");
       return stored ? JSON.parse(stored) : INITIAL_OFFERS;
     } catch {
       return INITIAL_OFFERS;
@@ -68,8 +68,8 @@ export const SellerOffers: React.FC = () => {
   const saveOffers = (updated: SellerOffer[]) => {
     setOffers(updated);
     try {
-      localStorage.setItem("mohallamart_seller_offers", JSON.stringify(updated));
-    } catch {}
+      localStorage.setItem("MohallShop_seller_offers", JSON.stringify(updated));
+    } catch { }
   };
 
   const handleToggleStatus = (id: string) => {
@@ -149,11 +149,10 @@ export const SellerOffers: React.FC = () => {
             key={tab}
             type="button"
             onClick={() => setActiveFilter(tab)}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-              activeFilter === tab
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${activeFilter === tab
                 ? "bg-[#5B21F5] text-white shadow-2xs font-bold"
                 : "bg-white text-[#475569] border border-[#E2E8F0] hover:bg-[#F8FAFC]"
-            }`}
+              }`}
           >
             {tab === "all" ? "All Offers" : tab.charAt(0).toUpperCase() + tab.slice(1)}
           </button>
@@ -167,9 +166,8 @@ export const SellerOffers: React.FC = () => {
           return (
             <div
               key={offer.id}
-              className={`bg-white rounded-2xl border p-4 sm:p-5 shadow-xs flex flex-col justify-between transition-all ${
-                isActive ? "border-[#E2E8F0] hover:border-[#5B21F5]/50" : "border-gray-200 opacity-70"
-              }`}
+              className={`bg-white rounded-2xl border p-4 sm:p-5 shadow-xs flex flex-col justify-between transition-all ${isActive ? "border-[#E2E8F0] hover:border-[#5B21F5]/50" : "border-gray-200 opacity-70"
+                }`}
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
@@ -177,13 +175,12 @@ export const SellerOffers: React.FC = () => {
                     🎉
                   </div>
                   <span
-                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                      offer.status === "active"
+                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${offer.status === "active"
                         ? "bg-emerald-50 text-emerald-700"
                         : offer.status === "disabled"
-                        ? "bg-gray-100 text-gray-600"
-                        : "bg-amber-50 text-amber-700"
-                    }`}
+                          ? "bg-gray-100 text-gray-600"
+                          : "bg-amber-50 text-amber-700"
+                      }`}
                   >
                     {offer.status.toUpperCase()}
                   </span>
@@ -226,11 +223,10 @@ export const SellerOffers: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleToggleStatus(offer.id)}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                    isActive
+                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${isActive
                       ? "bg-gray-100 hover:bg-gray-200 text-gray-700"
                       : "bg-[#EDE9FE] hover:bg-[#BBF7D0] text-[#4C1D95]"
-                  }`}
+                    }`}
                 >
                   {isActive ? "Pause" : "Activate"}
                 </button>

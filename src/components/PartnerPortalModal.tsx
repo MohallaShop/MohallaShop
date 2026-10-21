@@ -49,14 +49,14 @@ export default function PartnerPortalModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto animate-fade-in">
       <div className="bg-white rounded-2xl sm:rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-hidden shadow-2xl border border-[#E4E0F5] flex flex-col relative">
-        
+
         {/* Header */}
         <div className="px-5 py-4 border-b border-[#E4E0F5] flex items-center justify-between bg-[#FAF9FF] flex-shrink-0">
           <div className="flex items-center gap-2.5">
             <span className="text-2xl">{isMerchant ? "🏪" : "🛵"}</span>
             <div>
               <h2 className="text-base font-black text-[#1A1A2E] font-display">
-                {isMerchant ? "MohallaMart Merchant Partner Portal" : "MohallaMart Delivery Partner Hub"}
+                {isMerchant ? "MohallShop Merchant Partner Portal" : "MohallShop Delivery Partner Hub"}
               </h2>
               <p className="text-[11px] text-[#7C6FA0]">
                 {isMerchant
@@ -80,11 +80,10 @@ export default function PartnerPortalModal({
           <button
             type="button"
             onClick={() => setActiveTab("dashboard")}
-            className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
-              activeTab === "dashboard"
+            className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${activeTab === "dashboard"
                 ? "bg-[#5B21F5] text-white shadow-xs"
                 : "text-[#524B66] hover:bg-[#F0EEFF]"
-            }`}
+              }`}
           >
             {isMerchant ? "Shop Dashboard" : "Rider Dashboard"}
           </button>
@@ -99,11 +98,10 @@ export default function PartnerPortalModal({
                 setActiveTab("register");
               }
             }}
-            className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
-              activeTab === "register"
+            className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${activeTab === "register"
                 ? "bg-[#5B21F5] text-white shadow-xs"
                 : "text-[#524B66] hover:bg-[#F0EEFF]"
-            }`}
+              }`}
           >
             {isMerchant ? "Become a Partner" : "Apply as Delivery Partner"}
           </button>
@@ -111,11 +109,10 @@ export default function PartnerPortalModal({
           <button
             type="button"
             onClick={() => setActiveTab("help")}
-            className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
-              activeTab === "help"
+            className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${activeTab === "help"
                 ? "bg-[#5B21F5] text-white shadow-xs"
                 : "text-[#524B66] hover:bg-[#F0EEFF]"
-            }`}
+              }`}
           >
             Partner Support & Terms
           </button>
@@ -163,11 +160,10 @@ export default function PartnerPortalModal({
                       <button
                         type="button"
                         onClick={() => toggleStock(p.id)}
-                        className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                          p.inStock
+                        className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${p.inStock
                             ? "bg-[#DCFCE7] text-[#16A34A] border border-[#BBF7D0]"
                             : "bg-[#FEE2E2] text-[#DC2626] border border-[#FECACA]"
-                        }`}
+                          }`}
                       >
                         {p.inStock ? "✓ In Stock" : "✕ Out of Stock"}
                       </button>
@@ -198,7 +194,7 @@ export default function PartnerPortalModal({
               </div>
 
               <div className="p-4 bg-[#FAF9FF] border border-[#EDE9FE] rounded-xl space-y-2">
-                <h3 className="font-bold text-xs text-[#1A1A2E]">Why Deliver with MohallaMart in Morena?</h3>
+                <h3 className="font-bold text-xs text-[#1A1A2E]">Why Deliver with MohallShop in Morena?</h3>
                 <ul className="list-disc list-inside space-y-1 text-[#475569]">
                   <li><b>₹40 per order</b> base fee + peak surge bonuses.</li>
                   <li>Hyperlocal short distance trips (average delivery radius under 2 km).</li>
@@ -223,7 +219,7 @@ export default function PartnerPortalModal({
               ) : (
                 <form onSubmit={handleDeliverySubmit} className="space-y-3">
                   <h3 className="font-bold text-sm text-[#1A1A2E]">
-                    {isMerchant ? "Register Store With MohallaMart" : "Join MohallaMart Delivery Fleet"}
+                    {isMerchant ? "Register Store With MohallShop" : "Join MohallShop Delivery Fleet"}
                   </h3>
                   <div>
                     <label className="text-xs font-bold text-[#1A1A2E] block mb-1">Full Name *</label>
@@ -288,7 +284,7 @@ export default function PartnerPortalModal({
             <div className="space-y-3 animate-fade-in">
               <h3 className="font-bold text-sm text-[#1A1A2E]">Partner Code of Conduct & Support</h3>
               <p>
-                MohallaMart is built to empower local retailers and independent delivery partners. We maintain transparent terms with zero lock-in contracts.
+                MohallShop is built to empower local retailers and independent delivery partners. We maintain transparent terms with zero lock-in contracts.
               </p>
               <div className="p-3 bg-[#FAF9FF] border border-[#EDE9FE] rounded-xl space-y-1">
                 <div className="font-bold text-[#5B21F5]">Direct Partner Helpline:</div>
@@ -296,7 +292,7 @@ export default function PartnerPortalModal({
                   Call Morena Dispatch Control: <a href="tel:+919876543210" className="underline font-bold">+91 98765 43210</a>
                 </p>
                 <p className="text-[11px] text-[#334155]">
-                  Email: <a href="mailto:partner@mohallamart.com" className="underline font-bold">partner@mohallamart.com</a>
+                  Email: <a href="mailto:partner@MohallShop.com" className="underline font-bold">partner@MohallShop.com</a>
                 </p>
               </div>
               <h4 className="font-bold text-[#1A1A2E] pt-1">Key Principles:</h4>
@@ -312,7 +308,7 @@ export default function PartnerPortalModal({
 
         {/* Footer */}
         <div className="px-5 py-3 bg-[#F8F6FF] border-t border-[#E4E0F5] flex items-center justify-between text-[11px] text-[#7C6FA0] flex-shrink-0">
-          <span>MohallaMart Partner Network • Morena Hub</span>
+          <span>MohallShop Partner Network • Morena Hub</span>
           <button
             type="button"
             onClick={onClose}

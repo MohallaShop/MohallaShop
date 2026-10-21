@@ -421,6 +421,45 @@ DROP POLICY IF EXISTS "Admins view audit logs" ON public.rider_audit_logs;
 CREATE POLICY "Admins view audit logs" ON public.rider_audit_logs
   FOR SELECT USING (public.is_admin_user());
 
+-- Explicit PostgREST Data API grants for Rider system
+REVOKE ALL ON TABLE public.rider_documents FROM anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.rider_documents TO authenticated;
+GRANT ALL ON TABLE public.rider_documents TO service_role;
+
+REVOKE ALL ON TABLE public.delivery_offers FROM anon;
+GRANT SELECT ON TABLE public.delivery_offers TO authenticated;
+GRANT ALL ON TABLE public.delivery_offers TO service_role;
+
+REVOKE ALL ON TABLE public.delivery_assignments FROM anon;
+GRANT SELECT, UPDATE ON TABLE public.delivery_assignments TO authenticated;
+GRANT ALL ON TABLE public.delivery_assignments TO service_role;
+
+REVOKE ALL ON TABLE public.rider_location_history FROM anon;
+GRANT SELECT, INSERT ON TABLE public.rider_location_history TO authenticated;
+GRANT ALL ON TABLE public.rider_location_history TO service_role;
+
+REVOKE ALL ON TABLE public.rider_earnings_ledger FROM anon;
+GRANT SELECT ON TABLE public.rider_earnings_ledger TO authenticated;
+GRANT ALL ON TABLE public.rider_earnings_ledger TO service_role;
+
+REVOKE ALL ON TABLE public.rider_payouts FROM anon;
+GRANT SELECT ON TABLE public.rider_payouts TO authenticated;
+GRANT ALL ON TABLE public.rider_payouts TO service_role;
+
+REVOKE ALL ON TABLE public.rider_support_tickets FROM anon;
+GRANT SELECT, INSERT, UPDATE ON TABLE public.rider_support_tickets TO authenticated;
+GRANT ALL ON TABLE public.rider_support_tickets TO service_role;
+
+REVOKE ALL ON TABLE public.rider_audit_logs FROM anon;
+GRANT SELECT ON TABLE public.rider_audit_logs TO authenticated;
+GRANT ALL ON TABLE public.rider_audit_logs TO service_role;
+
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.assign_delivery_order(BIGINT, BIGINT, TEXT, TEXT) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.is_admin_user() TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.get_auth_rider_id() TO authenticated, service_role;
+
+
 -- 12. STORAGE BUCKET CREATION FOR RIDER KYC (PRIVATE)
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES (

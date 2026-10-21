@@ -1,5 +1,5 @@
 -- ============================================================================
--- MOHALLAMART: SYNC IDENTITY SEQUENCES
+-- MohallShop: SYNC IDENTITY SEQUENCES
 -- File: supabase/migrations/20260913_sync_identity_sequences.sql
 -- Description: Synchronizes PostgreSQL sequence counters to exceed highest
 --              existing migrated IDs from SQLite.

@@ -2,7 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-const db = new DatabaseSync(resolve("data/mohallamart.sqlite"));
+const db = new DatabaseSync(resolve("data/MohallShop.sqlite"));
 
 function escapeSql(val) {
   if (val === null || val === undefined) return "NULL";
@@ -12,7 +12,7 @@ function escapeSql(val) {
 }
 
 let sql = `-- ============================================================================
--- MOHALLAMART SEED DATA EXPORTED FROM SQLITE
+-- MohallShop SEED DATA EXPORTED FROM SQLITE
 -- Version: 20260913_seed_data
 -- ============================================================================
 

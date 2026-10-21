@@ -65,3 +65,11 @@ CREATE POLICY "Service role access on admin_sessions" ON public.admin_sessions
 DROP POLICY IF EXISTS "Public access denied on admin_sessions" ON public.admin_sessions;
 CREATE POLICY "Public access denied on admin_sessions" ON public.admin_sessions
   FOR ALL TO anon USING (false);
+
+-- 5. EXPLICIT POSTGREST DATA API PRIVILEGES
+REVOKE ALL ON TABLE public.rider_otps FROM anon, authenticated;
+GRANT ALL ON TABLE public.rider_otps TO service_role;
+
+REVOKE ALL ON TABLE public.admin_sessions FROM anon, authenticated;
+GRANT ALL ON TABLE public.admin_sessions TO service_role;
+

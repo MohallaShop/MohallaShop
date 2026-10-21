@@ -51,7 +51,7 @@ upscaled = cropped.resize((512, 512), Image.Resampling.LANCZOS)
 # - Rounded green squircle
 # - White shopping bag with handle
 # - M letter inside
-base_dir = r"c:\Users\Bhanu Pratap Jonwar\Desktop\MohallaMart-Website"
+base_dir = r"c:\Users\Bhanu Pratap Jonwar\Desktop\MohallShop-Website"
 import os
 for name in ["bag_logo.jpg", "mohallashop.jpg"]:
     p = os.path.join(base_dir, "src", "imports", name)

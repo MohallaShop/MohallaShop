@@ -24,7 +24,7 @@ export default class ErrorBoundaryPage extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error("Critical uncaught application error caught by MohallaMart ErrorBoundary:", error, errorInfo);
+    console.error("Critical uncaught application error caught by MohallShop ErrorBoundary:", error, errorInfo);
     this.setState({ errorInfo });
   }
 
@@ -34,16 +34,16 @@ export default class ErrorBoundaryPage extends Component<Props, State> {
 
   private handleHardReload = () => {
     try {
-      localStorage.removeItem("mohallamart.view");
-    } catch {}
+      localStorage.removeItem("MohallShop.view");
+    } catch { }
     window.location.href = "/";
   };
 
   private handleClearAndReload = () => {
     try {
-      localStorage.removeItem("mohallamart.view");
+      localStorage.removeItem("MohallShop.view");
       sessionStorage.clear();
-    } catch {}
+    } catch { }
     window.location.reload();
   };
 
@@ -70,7 +70,7 @@ export default class ErrorBoundaryPage extends Component<Props, State> {
                 Something Went Wrong!
               </h1>
               <p className="text-xs sm:text-sm text-[#7C6FA0] leading-relaxed max-w-sm mx-auto">
-                MohallaMart encountered an unexpected glitch while rendering this page. Don't worry, your cart and session data are safe.
+                MohallShop encountered an unexpected glitch while rendering this page. Don't worry, your cart and session data are safe.
               </p>
             </div>
 
@@ -84,7 +84,7 @@ export default class ErrorBoundaryPage extends Component<Props, State> {
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-4 h-4">
                   <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                <span>Refresh & Return to MohallaMart</span>
+                <span>Refresh & Return to MohallShop</span>
               </button>
 
               <div className="flex gap-2">

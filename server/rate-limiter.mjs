@@ -78,14 +78,27 @@ export const LIMIT_CONFIGS = {
  * Helper to build SQL WHERE clause and parameters according to table schema
  */
 function getQueryCondition(table, identifier) {
-  const isEmail = table === "email_otps" || (typeof identifier === "string" && identifier.includes("@"));
-  const isRider = table === "rider_otps";
-  if (isEmail) {
+  if (table === "email_otps") {
     return {
       where: "email = ?",
       params: [String(identifier || "").trim().toLowerCase()],
     };
   }
+  if (table === "seller_otps") {
+    const idStr = String(identifier || "").trim();
+    if (idStr.includes("@")) {
+      return {
+        where: "mobile = ?",
+        params: [idStr.toLowerCase()],
+      };
+    }
+    const rawDigits = idStr.replace(/^\+91/, "").replace(/\D/g, "");
+    return {
+      where: "mobile = ? OR mobile = ?",
+      params: [idStr, rawDigits],
+    };
+  }
+  const isRider = table === "rider_otps";
   const col = isRider ? "phone" : "mobile";
   const idStr = String(identifier || "");
   const rawDigits = idStr.replace(/^\+91/, "").replace(/\D/g, "");

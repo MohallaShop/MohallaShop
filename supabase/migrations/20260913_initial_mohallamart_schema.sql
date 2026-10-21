@@ -1,7 +1,7 @@
 -- ============================================================================
--- MOHALLAMART DATABASE MIGRATION: SQLITE -> SUPABASE POSTGRESQL
--- Version: 20260913_initial_mohallamart_schema (Idempotent Upgrade Safe)
--- Description: Complete schema for MohallaMart primary application database
+-- MohallShop DATABASE MIGRATION: SQLITE -> SUPABASE POSTGRESQL
+-- Version: 20260913_initial_MohallShop_schema (Idempotent Upgrade Safe)
+-- Description: Complete schema for MohallShop primary application database
 -- ============================================================================
 
 -- 1. Enable Required Extensions
@@ -30,7 +30,7 @@ CREATE INDEX IF NOT EXISTS idx_legacy_users_mobile ON public.legacy_users(mobile
 CREATE TABLE IF NOT EXISTS public.profiles (
   id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   legacy_user_id INTEGER REFERENCES public.legacy_users(id) ON DELETE SET NULL,
-  name TEXT NOT NULL DEFAULT 'MohallaMart Customer',
+  name TEXT NOT NULL DEFAULT 'MohallShop Customer',
   mobile TEXT,
   email TEXT,
   role TEXT NOT NULL DEFAULT 'customer' CHECK (role IN ('customer', 'merchant', 'delivery', 'admin')),

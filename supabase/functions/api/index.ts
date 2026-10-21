@@ -430,7 +430,7 @@ Deno.serve(async (req: Request) => {
     if (req.method === "GET" && (path === "/api/health" || path === "/health")) {
       return json({
         ok: true,
-        service: "mohallamart-api",
+        service: "MohallShop-api",
         primaryDatabase: "supabase-postgresql",
         supabaseUrl: SUPABASE_URL,
       });
@@ -3570,7 +3570,7 @@ Deno.serve(async (req: Request) => {
     );
   } catch (error) {
     console.error(
-      "MohallaMart Edge Function error:",
+      "MohallShop Edge Function error:",
       error,
     );
 

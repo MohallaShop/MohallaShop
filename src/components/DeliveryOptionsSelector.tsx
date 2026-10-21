@@ -122,7 +122,7 @@ export default function DeliveryOptionsSelector({
   }, [delivery, dateType, customDate, selectedSlot, isCustomTime, customTime]);
 
   return (
-    <div className="bg-white rounded-xl sm:rounded-2xl border border-[#E4E0F5] p-3 sm:p-3.5 shadow-xs">
+    <div className="bg-white rounded-none border-y border-x-0 sm:border sm:rounded-none border-[#E4E0F5] -mx-3 sm:mx-0 p-3.5 sm:p-4 shadow-none sm:shadow-2xs">
       {/* Header: ⚡ DELIVERY OPTIONS + [Superfast 10-15 Min Delivery] (Matching Reference Image 1) */}
       <div className="flex items-center justify-between gap-2 mb-2.5">
         <div className="flex items-center gap-1.5 text-xs sm:text-[13px] font-extrabold text-[#1A1A2E] tracking-tight">

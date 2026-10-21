@@ -354,7 +354,7 @@ export default function ShopPage({
   // --------------------------------------------------------------------------
   // REAL DYNAMIC RATINGS & REVIEWS PERSISTENCE PER SHOP
   // --------------------------------------------------------------------------
-  const shopStorageKey = `mohallamart.shop_reviews_${shop.slug || shop.name.toLowerCase().replace(/\s+/g, "-")}`;
+  const shopStorageKey = `MohallShop.shop_reviews_${shop.slug || shop.name.toLowerCase().replace(/\s+/g, "-")}`;
 
   const [reviewsList, setReviewsList] = useState<any[]>(() => {
     try {
@@ -362,7 +362,7 @@ export default function ShopPage({
       if (stored) {
         return JSON.parse(stored);
       }
-    } catch {}
+    } catch { }
     return INITIAL_REVIEWS;
   });
 
@@ -393,7 +393,7 @@ export default function ShopPage({
   // Verification Check: Has the user ordered from this store?
   const hasUserOrderedFromShop = useMemo(() => {
     try {
-      const raw = localStorage.getItem("mohallamart.orders");
+      const raw = localStorage.getItem("MohallShop.orders");
       if (!raw) return false;
       const orders = JSON.parse(raw);
       if (!Array.isArray(orders)) return false;
@@ -517,7 +517,7 @@ export default function ShopPage({
           text: `Check out ${shop.name} on MohallaShop! Fast delivery in ${shop.time || "15–30 min"}.`,
           url: window.location.href,
         });
-      } catch {}
+      } catch { }
     } else {
       navigator.clipboard?.writeText(window.location.href);
       alert("Shop link copied to clipboard!");
@@ -545,7 +545,7 @@ export default function ShopPage({
   // Allows instant demo verification test order so reviewers can evaluate
   const handleSimulateTestOrder = () => {
     try {
-      const raw = localStorage.getItem("mohallamart.orders");
+      const raw = localStorage.getItem("MohallShop.orders");
       const list = raw ? JSON.parse(raw) : [];
       const newOrder = {
         id: Date.now(),
@@ -560,10 +560,10 @@ export default function ShopPage({
         created_at: new Date().toISOString(),
       };
       list.unshift(newOrder);
-      localStorage.setItem("mohallamart.orders", JSON.stringify(list));
+      localStorage.setItem("MohallShop.orders", JSON.stringify(list));
       setShowOrderRequiredModal(false);
       setIsReviewModalOpen(true);
-    } catch {}
+    } catch { }
   };
 
   const handleAddReview = (e: React.FormEvent) => {
@@ -585,7 +585,7 @@ export default function ShopPage({
     setReviewsList(updated);
     try {
       localStorage.setItem(shopStorageKey, JSON.stringify(updated));
-    } catch {}
+    } catch { }
 
     setIsReviewModalOpen(false);
     setReviewName("");
@@ -805,11 +805,10 @@ export default function ShopPage({
                   key={pill}
                   type="button"
                   onClick={() => setActivePill(pill)}
-                  className={`flex-shrink-0 px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer active:scale-95 whitespace-nowrap ${
-                    isSelected
+                  className={`flex-shrink-0 px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer active:scale-95 whitespace-nowrap ${isSelected
                       ? "bg-[#6C2BD9] text-white shadow-xs"
                       : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                  }`}
+                    }`}
                 >
                   {pill}
                 </button>

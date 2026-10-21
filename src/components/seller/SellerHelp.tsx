@@ -52,7 +52,7 @@ export const SellerHelp: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* WhatsApp Support */}
         <a
-          href="https://wa.me/919826012345?text=Hello%20MohallaShop%20Team%2C%20I%20need%20help%20with%20my%20Seller%20Portal"
+          href="https://wa.me/916263266817?text=Hello%20MohallaShop%20Team%2C%20I%20need%20help%20with%20my%20Seller%20Portal"
           target="_blank"
           rel="noopener noreferrer"
           className="p-5 rounded-3xl bg-[#EDE9FE]/60 border border-[#86EFAC] hover:border-[#5B21F5] transition-all flex items-center gap-3.5 group cursor-pointer"
@@ -62,14 +62,14 @@ export const SellerHelp: React.FC = () => {
           </div>
           <div>
             <div className="text-xs text-[#4C1D95] font-bold">24x7 WhatsApp Merchant Helpline</div>
-            <div className="text-sm font-black text-[#1E1B4B]">+91 98260 12345</div>
+            <div className="text-sm font-black text-[#1E1B4B]">+91 6263266817</div>
             <div className="text-[10px] text-[#475569] mt-0.5">Instant chat with partner executive</div>
           </div>
         </a>
 
         {/* Phone Call Support */}
         <a
-          href="tel:+919826012345"
+          href="tel:+916263266817"
           className="p-5 rounded-3xl bg-[#EDE9FE]/60 border border-[#DDD6FE] hover:border-[#5B21F5] transition-all flex items-center gap-3.5 group cursor-pointer"
         >
           <div className="w-12 h-12 rounded-2xl bg-[#5B21F5] text-white flex items-center justify-center text-2xl shadow-sm shrink-0 group-hover:scale-105 transition-transform">
@@ -77,7 +77,7 @@ export const SellerHelp: React.FC = () => {
           </div>
           <div>
             <div className="text-xs text-[#5B21F5] font-bold">Direct Phone Support</div>
-            <div className="text-sm font-black text-[#1E1B4B]">07532-280123</div>
+            <div className="text-sm font-black text-[#1E1B4B]">6263266817</div>
             <div className="text-[10px] text-[#475569] mt-0.5">Mon–Sat, 08:00 AM to 09:00 PM</div>
           </div>
         </a>

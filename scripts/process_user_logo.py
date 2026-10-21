@@ -35,7 +35,7 @@ upscaled = cropped.resize((512, 512), Image.Resampling.LANCZOS)
 jpg_version = Image.new("RGB", (512, 512), (255, 255, 255))
 jpg_version.paste(upscaled, (0, 0), upscaled if upscaled.mode == "RGBA" else None)
 
-base_dir = r"c:\Users\Bhanu Pratap Jonwar\Desktop\MohallaMart-Website"
+base_dir = r"c:\Users\Bhanu Pratap Jonwar\Desktop\MohallShop-Website"
 targets = [
     os.path.join(base_dir, "src", "imports", "bag_logo.jpg"),
     os.path.join(base_dir, "src", "imports", "mohallashop.jpg"),

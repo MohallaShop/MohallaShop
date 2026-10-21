@@ -1,5 +1,5 @@
 -- ============================================================================
--- MOHALLAMART: AUTO-SYNC IDENTITY SEQUENCES ON INSERT
+-- MohallShop: AUTO-SYNC IDENTITY SEQUENCES ON INSERT
 -- Description: Ensures PostgreSQL sequences are always synchronized with MAX(id)
 --              whenever rows are inserted, preventing duplicate key violations
 --              on "addresses_pkey", "orders_pkey", etc.

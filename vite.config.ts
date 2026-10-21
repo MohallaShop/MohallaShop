@@ -4,7 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import fs from "node:fs";
 import path from "node:path";
 
-// MohallaMart - Hyper-local Quick Commerce Platform
+// MohallShop - Hyper-local Quick Commerce Platform
 export default defineConfig(({ mode }) => {
   const isDev = mode === "development";
   const rootDir = import.meta.dirname || path.resolve(".");

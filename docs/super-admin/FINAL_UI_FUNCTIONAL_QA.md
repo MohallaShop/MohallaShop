@@ -141,5 +141,5 @@
 ## 3. QA Sign-Off
 
 - **Lead Engineer:** Antigravity AI Engineering
-- **Repository:** MohallaShop / MohallaMart (`admin/` & `server/admin-routes.mjs`)
+- **Repository:** MohallaShop / MohallShop (`admin/` & `server/admin-routes.mjs`)
 - **Status:** **APPROVED FOR PRODUCTION RELEASE**

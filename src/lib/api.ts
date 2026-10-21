@@ -9,10 +9,10 @@ const API_BASE =
 
 function getSessionId(): string {
   try {
-    let sid = localStorage.getItem("mohallamart.session_id");
+    let sid = localStorage.getItem("MohallShop.session_id");
     if (!sid) {
       sid = "sess-" + Math.random().toString(36).substring(2, 12);
-      localStorage.setItem("mohallamart.session_id", sid);
+      localStorage.setItem("MohallShop.session_id", sid);
     }
     return sid;
   } catch {
@@ -77,7 +77,7 @@ export async function apiFetchCart(userId?: string | number | null): Promise<Car
   } catch (err) {
     console.warn("apiFetchCart offline or error:", err);
     try {
-      const stored = localStorage.getItem("mohallamart.cart");
+      const stored = localStorage.getItem("MohallShop.cart");
       return stored ? mergeCartItems(JSON.parse(stored)) : [];
     } catch {
       return [];

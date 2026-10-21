@@ -351,7 +351,7 @@ export async function searchAddressSuggestions(
         {
           headers: {
             "Accept-Language": "en-US,en;q=1.0",
-            "User-Agent": "MohallaMart-App/1.0",
+            "User-Agent": "MohallShop-App/1.0",
           },
           signal: controller.signal,
         }
@@ -622,7 +622,7 @@ export async function getDetailedLocationFromCoords(
         {
           headers: {
             "Accept-Language": "en-US,en;q=1.0",
-            "User-Agent": "MohallaMart-App/1.0",
+            "User-Agent": "MohallShop-App/1.0",
           },
           signal: nomController.signal,
         }

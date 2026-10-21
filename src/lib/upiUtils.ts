@@ -1,5 +1,5 @@
 /**
- * MohallaMart UPI Gateway & Deep Link Utilities
+ * MohallShop UPI Gateway & Deep Link Utilities
  * Configured directly from merchant QR code (public/phonepe-qr.png)
  * Decoded payload: upi://pay?pa=6263266817@axl&pn=BHANU%20PRATAP%20JONWAR&mc=0000&mode=02&purpose=00
  */
@@ -10,7 +10,7 @@ export const MERCHANT_UPI_CONFIG = {
   merchantCode: "0000",
   mode: "02",
   purpose: "00",
-  note: "MohallaMart Order",
+  note: "MohallShop Order",
   qrImage: "/phonepe-qr.png",
 };
 
@@ -47,7 +47,7 @@ export function buildUpiUri(options: {
  * Generates dynamic QR code image URL encoded with the exact order amount
  */
 export function buildUpiQrCodeUrl(amount: number, note?: string): string {
-  const uri = buildUpiUri({ amount, app: "any", note: note || "MohallaMart Order" });
+  const uri = buildUpiUri({ amount, app: "any", note: note || "MohallShop Order" });
   return `https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=10&data=${encodeURIComponent(uri)}`;
 }
 

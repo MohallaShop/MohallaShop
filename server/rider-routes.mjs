@@ -17,9 +17,9 @@ function calculateDistanceKm(lat1, lon1, lat2, lon2) {
   const a =
     Math.sin(dLat / 2) * Math.sin(dLat / 2) +
     Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLon / 2) *
-      Math.sin(dLon / 2);
+    Math.cos((lat2 * Math.PI) / 180) *
+    Math.sin(dLon / 2) *
+    Math.sin(dLon / 2);
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return Math.round(R * c * 10) / 10;
 }
@@ -113,7 +113,7 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
         VALUES (?, ?, ?, 0, 0, ?)
         ON CONFLICT(phone) DO UPDATE SET otp = excluded.otp, expires_at = excluded.expires_at, attempts = 0, locked_until = 0, last_requested_at = excluded.last_requested_at
       `).run(phone, otp, Date.now() + 5 * 60 * 1000, nowIso);
-    } catch {}
+    } catch { }
 
     console.log(`[Rider Auth] OTP for ${phone}: ${otp}`);
 
@@ -151,7 +151,7 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
           };
           otpStore.set(phone, stored);
         }
-      } catch {}
+      } catch { }
     }
 
     if (stored && stored.lockedUntil && stored.lockedUntil > Date.now()) {
@@ -176,14 +176,14 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
         }
         try {
           db.prepare("UPDATE rider_otps SET attempts = 3, locked_until = ?, otp = 'LOCKED' WHERE phone = ?").run(Date.now() + 15 * 60 * 1000, phone);
-        } catch {}
+        } catch { }
         response.setHeader("Retry-After", "900");
         return send(response, 429, { success: false, error: "Maximum 3 verification attempts exceeded. For your security, this challenge is locked for 15 minutes. Please request a new code.", retryAfter: 900 });
       }
 
       try {
         db.prepare("UPDATE rider_otps SET attempts = ? WHERE phone = ?").run(currentAttempts, phone);
-      } catch {}
+      } catch { }
 
       return send(response, 401, { success: false, error: `Invalid verification code. ${3 - currentAttempts} attempt(s) remaining.` });
     }
@@ -192,7 +192,7 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
     otpStore.delete(phone);
     try {
       db.prepare("DELETE FROM rider_otps WHERE phone = ?").run(phone);
-    } catch {}
+    } catch { }
 
     // Find or create rider in delivery_partners
     let rider = db.prepare("SELECT * FROM delivery_partners WHERE phone = ? OR phone = ?").get(phone, `+91${phone}`);
@@ -225,7 +225,7 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
 
     return send(response, 200, {
       success: true,
-      message: isNewRider ? "Registration successful! Welcome to MohallaMart Fleet." : "Welcome back!",
+      message: isNewRider ? "Registration successful! Welcome to MohallShop Fleet." : "Welcome back!",
       token,
       isNewRider,
       rider: {
@@ -280,7 +280,7 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
           addr = typeof rawAssignment.delivery_address_snapshot === "string"
             ? JSON.parse(rawAssignment.delivery_address_snapshot || "{}")
             : (rawAssignment.delivery_address_snapshot || {});
-        } catch {}
+        } catch { }
 
         activeDelivery = {
           ...rawAssignment,
@@ -610,7 +610,7 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
         addr = typeof order.delivery_address_snapshot === "string"
           ? JSON.parse(order.delivery_address_snapshot || "{}")
           : (order.delivery_address_snapshot || {});
-      } catch {}
+      } catch { }
 
       const pickupLat = order.shop_lat || 26.4947;
       const pickupLng = order.shop_lng || 77.9940;
@@ -630,7 +630,7 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
       let pickupH3 = null;
       try {
         pickupH3 = h3.latLngToCell(pickupLat, pickupLng, 8);
-      } catch {}
+      } catch { }
 
       return {
         id: order.id,
@@ -803,7 +803,7 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
       addr = typeof rawAssignment.delivery_address_snapshot === "string"
         ? JSON.parse(rawAssignment.delivery_address_snapshot || "{}")
         : (rawAssignment.delivery_address_snapshot || {});
-    } catch {}
+    } catch { }
 
     const assignment = {
       ...rawAssignment,

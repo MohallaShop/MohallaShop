@@ -18,7 +18,7 @@ const svgLogo = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" w
     </filter>
   </defs>
 
-  <!-- Green Squircle Background (MohallaMart Brand Green) -->
+  <!-- Green Squircle Background (MohallShop Brand Green) -->
   <rect width="512" height="512" rx="120" ry="120" fill="#008037" />
 
   <!-- Shopping Bag Group -->

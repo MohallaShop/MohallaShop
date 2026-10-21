@@ -54,7 +54,7 @@ export default function OfflineScreen({
         >
           <span className="w-2 h-2 rounded-full bg-white animate-ping" />
           <span className="text-base">📶</span>
-          <span>Back Online! Reconnected to MohallaMart.</span>
+          <span>Back Online! Reconnected to MohallShop.</span>
         </div>
       )}
 
@@ -67,7 +67,7 @@ export default function OfflineScreen({
           <div className="flex items-center gap-2 min-w-0">
             <span className="animate-pulse text-base">⚠️</span>
             <span className="truncate">
-              <strong>No Internet Connection.</strong> MohallaMart will automatically reconnect when network returns.
+              <strong>No Internet Connection.</strong> MohallShop will automatically reconnect when network returns.
             </span>
           </div>
           <button
@@ -131,7 +131,7 @@ export default function OfflineScreen({
               <ul className="space-y-1 pl-5 list-disc text-[11px] text-[#64748B]">
                 <li>Turn Wi-Fi or Mobile Data off and on again.</li>
                 <li>Check if Airplane Mode is accidentally active.</li>
-                <li>MohallaMart will automatically resume your cart & shopping when back online.</li>
+                <li>MohallShop will automatically resume your cart & shopping when back online.</li>
               </ul>
             </div>
 

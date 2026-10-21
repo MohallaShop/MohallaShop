@@ -49,7 +49,7 @@ export default function PaymentConfirmation({
 
   // Extract real order fields
   const orderNumber = order.order_number || `MM-2026-${order.id || "101"}`;
-  const shopName = order.shop_name || "MohallaMart Partner Store";
+  const shopName = order.shop_name || "MohallShop Partner Store";
   const shopAddress = order.shop_address || "Civil Lines, Morena";
   const items = Array.isArray(order.items) ? order.items : [];
   const subtotal = Number(order.items_total) || 0;
@@ -61,28 +61,28 @@ export default function PaymentConfirmation({
 
   const orderDate = order.created_at
     ? new Date(order.created_at).toLocaleString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: true,
-      })
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    })
     : new Date().toLocaleString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: true,
-      });
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    });
 
   const paymentMethodLabel = (() => {
     const m = (order.payment_method || "upi").toLowerCase();
     if (m === "upi") return "UPI / QR Payment";
     if (m === "cod") return "Cash on Delivery (COD)";
     if (m === "card") return "Debit / Credit Card";
-    if (m === "wallet") return "MohallaMart Wallet";
+    if (m === "wallet") return "MohallShop Wallet";
     if (m === "netbanking") return "Net Banking";
     return order.payment_method || "Online Payment";
   })();
@@ -136,11 +136,10 @@ export default function PaymentConfirmation({
             {/* Right: Power & Activity Status LED */}
             <div className="flex items-center gap-1.5">
               <span
-                className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                  phase === "printing"
+                className={`w-2 h-2 rounded-full transition-all duration-300 ${phase === "printing"
                     ? "bg-amber-400 shadow-[0_0_8px_#fbbf24] animate-ping"
                     : "bg-emerald-400 shadow-[0_0_8px_#34d399]"
-                }`}
+                  }`}
               />
               <span className="text-[9.5px] font-mono text-slate-300 font-medium uppercase tracking-wider">
                 {phase === "printing" ? "FEED" : "OK"}
@@ -155,13 +154,12 @@ export default function PaymentConfirmation({
         {/* ─── 2. THE THERMAL RECEIPT PAPER ─── */}
         <div className="w-[92%] sm:w-[94%] relative z-10 -mt-1.5">
           <div
-            className={`w-full bg-white text-[#1A1A2E] rounded-b-2xl shadow-2xl border-x border-b border-slate-200/90 overflow-hidden transition-all duration-500 ${
-              phase === "enter"
+            className={`w-full bg-white text-[#1A1A2E] rounded-b-2xl shadow-2xl border-x border-b border-slate-200/90 overflow-hidden transition-all duration-500 ${phase === "enter"
                 ? "opacity-0 max-h-0"
                 : phase === "printing"
-                ? "receipt-paper-printing"
-                : "opacity-100 transform translate-y-0"
-            }`}
+                  ? "receipt-paper-printing"
+                  : "opacity-100 transform translate-y-0"
+              }`}
           >
             {/* Paper Header / Store Branding */}
             <div className="p-4 pb-2 text-center bg-gradient-to-b from-slate-50 to-white border-b border-dashed border-slate-200">
@@ -344,13 +342,11 @@ export default function PaymentConfirmation({
         {phase === "completed" && (
           <div className="w-full mt-4 space-y-3 animate-slide-up">
             {/* Payment / Order Confirmation Badge & Amount */}
-            <div className={`bg-white rounded-2xl p-3.5 border shadow-sm text-center flex items-center justify-between px-4 ${
-              isPaid ? "border-emerald-200" : "border-purple-200"
-            }`}>
+            <div className={`bg-white rounded-2xl p-3.5 border shadow-sm text-center flex items-center justify-between px-4 ${isPaid ? "border-emerald-200" : "border-purple-200"
+              }`}>
               <div className="flex items-center gap-2.5">
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
-                  isPaid ? "bg-emerald-100 text-emerald-600" : "bg-purple-100 text-[#5B21F5]"
-                }`}>
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${isPaid ? "bg-emerald-100 text-emerald-600" : "bg-purple-100 text-[#5B21F5]"
+                  }`}>
                   ✓
                 </div>
                 <div className="text-left">

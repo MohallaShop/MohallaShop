@@ -1,5 +1,5 @@
 /**
- * MohallaMart - Modular Payment Service Abstraction
+ * MohallShop - Modular Payment Service Abstraction
  * 
  * Provides decoupled payment methods supporting:
  * - Cash on Delivery (COD)

@@ -289,10 +289,10 @@ export default function AllShopsPage({
                 <div
                   key={shop.id || shop.name}
                   onClick={() => onSelectShop(shop)}
-                  className="group bg-white sm:rounded-2xl border-b sm:border border-slate-200/80 hover:border-[#6C2BD9]/30 p-3 sm:p-3.5 shadow-none sm:shadow-2xs hover:shadow-xs transition-all cursor-pointer flex items-center justify-between gap-3 text-left w-full"
+                  className="group bg-white sm:rounded-2xl border-b sm:border border-slate-200/80 hover:border-[#6C2BD9]/30 p-2.5 sm:p-3 shadow-none sm:shadow-2xs hover:shadow-xs transition-all cursor-pointer flex items-center justify-between gap-2.5 sm:gap-3 text-left w-full"
                 >
                   {/* LEFT: Shop Image (Clean rounded-xl with subtle border) */}
-                  <div className="relative w-16 h-16 sm:w-18 sm:h-18 rounded-xl overflow-hidden bg-slate-50 shrink-0 border border-slate-200/80">
+                  <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden bg-slate-50 shrink-0 border border-slate-200/80">
                     <img
                       src={shop.img || "/images/1698466632366-09fa1d925de6.jpg"}
                       alt={shop.name}
@@ -307,35 +307,20 @@ export default function AllShopsPage({
 
                   {/* CENTER: Shop Details */}
                   <div className="flex-1 min-w-0 flex flex-col justify-center">
-                    {/* Line 1: Shop Name (Full visible, 2 lines clamp if long) */}
-                    <h2 className="font-bold text-[13.5px] sm:text-[15px] text-[#0F172A] leading-tight line-clamp-2 group-hover:text-[#6C2BD9] transition-colors">
+                    {/* Line 1: Shop Name */}
+                    <h2 className="font-bold text-[13.5px] sm:text-[14.5px] text-[#0F172A] leading-tight line-clamp-1 group-hover:text-[#6C2BD9] transition-colors">
                       {shop.name}
                     </h2>
 
-                    {/* Line 2: Delivery Time & Highlighted Distance */}
-                    <div className="flex items-center gap-1.5 sm:gap-2 mt-1.5 flex-wrap">
-                      <span className="text-[10px] sm:text-[10.5px] font-bold text-[#6C2BD9] bg-purple-50 px-2 py-0.5 rounded-md flex items-center gap-1 border border-purple-100">
-                        <span>🕒</span>
-                        <span>{shop.time || "15–25 min"}</span>
-                      </span>
-
-                      {/* Highlighted Distance Badge */}
-                      <span className="text-[10px] sm:text-[10.5px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md flex items-center gap-0.5 border border-amber-200/60">
-                        <span>📍</span>
-                        <span>{distOnly}</span>
-                      </span>
-
+                    {/* Line 2: Category badge + Rating + Free Delivery */}
+                    <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[10.5px] text-[#64748B] mt-1 flex-wrap">
                       <span
-                        className={`text-[9.5px] sm:text-[10px] font-bold px-2 py-0.5 rounded-full ${getCategoryPillStyle(
+                        className={`text-[9px] sm:text-[9.5px] font-bold px-1.5 py-0.5 rounded-full ${getCategoryPillStyle(
                           shop.tag || shop.category
                         )}`}
                       >
                         {shop.tag || "Grocery"}
                       </span>
-                    </div>
-
-                    {/* Line 3: Rating + Free Delivery */}
-                    <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[10.5px] text-[#64748B] mt-1 flex-wrap">
                       <span className="font-bold text-[#0F172A] flex items-center gap-0.5">
                         <span className="text-[#F59E0B]">★</span> {shop.rating || "4.8"}
                         <span className="text-[#94A3B8] font-normal text-[9px]">
@@ -343,17 +328,21 @@ export default function AllShopsPage({
                         </span>
                       </span>
                       <span className="text-slate-300 text-xs">·</span>
-                      <span className="text-[10px] sm:text-[10.5px] font-semibold text-[#16A34A] flex items-center gap-0.5 truncate">
+                      <span className="text-[9.5px] sm:text-[10px] font-semibold text-[#16A34A] flex items-center gap-0.5 truncate">
                         🚚 Free delivery
                       </span>
                     </div>
                   </div>
 
-                  {/* RIGHT: Purple Visit Button */}
-                  <div className="shrink-0 flex items-center self-center pl-1">
-                    <span className="px-3 py-1.5 bg-[#6C2BD9] group-hover:bg-[#5B21F5] text-white rounded-xl text-xs font-bold flex items-center gap-1 shadow-2xs transition-colors">
-                      <span>Visit</span>
-                      <span>→</span>
+                  {/* RIGHT: Delivery Timing (Top) & Distance (Bottom) */}
+                  <div className="shrink-0 flex flex-col items-end justify-center text-right pl-1 gap-1">
+                    <span className="text-[10px] sm:text-[10.5px] font-bold text-[#6C2BD9] bg-purple-50 px-2 py-0.5 rounded-md flex items-center gap-1 border border-purple-100 whitespace-nowrap">
+                      <span>🕒</span>
+                      <span>{shop.time || "15–25 min"}</span>
+                    </span>
+                    <span className="text-[9.5px] sm:text-[10px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md flex items-center gap-0.5 border border-amber-200/60 whitespace-nowrap">
+                      <span>📍</span>
+                      <span>{distOnly}</span>
                     </span>
                   </div>
                 </div>

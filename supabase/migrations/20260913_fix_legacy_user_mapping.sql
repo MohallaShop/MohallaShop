@@ -1,5 +1,5 @@
 -- ============================================================================
--- MOHALLAMART: IDEMPOTENT LEGACY USER MAPPING MIGRATION
+-- MohallShop: IDEMPOTENT LEGACY USER MAPPING MIGRATION
 -- File: supabase/migrations/20260913_fix_legacy_user_mapping.sql
 -- Description: Safely updates the live database to support dual-identity:
 --   1. Real Supabase Auth users: auth.users.id -> profiles.supabase_user_id (UUID)

@@ -229,7 +229,7 @@ export default function OrderDetailsPage({
     } catch {
       // Check stored orders in localStorage
       try {
-        const stored = localStorage.getItem("mohallamart.orders");
+        const stored = localStorage.getItem("MohallShop.orders");
         if (stored) {
           const list: OrderRecord[] = JSON.parse(stored);
           const found = list.find(
@@ -241,7 +241,7 @@ export default function OrderDetailsPage({
             return;
           }
         }
-      } catch {}
+      } catch { }
 
       // Fallback to reference order so preview always works seamlessly
       setOrder({
@@ -272,7 +272,7 @@ export default function OrderDetailsPage({
     e.preventDefault();
     if (!order) return;
     try {
-      const reviewKey = `mohallamart.review_${order.id}`;
+      const reviewKey = `MohallShop.review_${order.id}`;
       localStorage.setItem(
         reviewKey,
         JSON.stringify({
@@ -283,7 +283,7 @@ export default function OrderDetailsPage({
           submittedAt: new Date().toISOString(),
         })
       );
-    } catch {}
+    } catch { }
     setReviewSubmitted(true);
   };
 
@@ -339,12 +339,12 @@ export default function OrderDetailsPage({
   const orderNumber = order?.order_number || `MM-2026-${order?.id || 955873}`;
   const formattedDate = order?.created_at
     ? new Date(order.created_at).toLocaleString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      })
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    })
     : "29 Sep 2026, 9:58 AM";
 
   if (loading) {
@@ -442,18 +442,16 @@ export default function OrderDetailsPage({
               {/* Step 1: Confirmed */}
               <div className="flex flex-col items-center text-center">
                 <div
-                  className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black transition-colors ${
-                    statusInfo.stepIndex >= 1
+                  className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black transition-colors ${statusInfo.stepIndex >= 1
                       ? "bg-[#6C2BD9] text-white shadow-2xs"
                       : "border-2 border-gray-300 text-gray-400"
-                  }`}
+                    }`}
                 >
                   ✓
                 </div>
                 <span
-                  className={`text-[9.5px] sm:text-[10.5px] mt-1 font-bold leading-tight ${
-                    statusInfo.stepIndex >= 1 ? "text-[#6C2BD9]" : "text-[#999999]"
-                  }`}
+                  className={`text-[9.5px] sm:text-[10.5px] mt-1 font-bold leading-tight ${statusInfo.stepIndex >= 1 ? "text-[#6C2BD9]" : "text-[#999999]"
+                    }`}
                 >
                   Confirmed
                 </span>
@@ -462,20 +460,18 @@ export default function OrderDetailsPage({
               {/* Step 2: Preparing */}
               <div className="flex flex-col items-center text-center">
                 <div
-                  className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black transition-colors ${
-                    statusInfo.stepIndex >= 2
+                  className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black transition-colors ${statusInfo.stepIndex >= 2
                       ? "bg-[#6C2BD9] text-white shadow-2xs"
                       : statusInfo.stepIndex === 1
                         ? "border-2 border-[#6C2BD9] text-[#6C2BD9] bg-white animate-pulse"
                         : "border-2 border-gray-300 text-gray-400"
-                  }`}
+                    }`}
                 >
                   {statusInfo.stepIndex >= 2 ? "✓" : "2"}
                 </div>
                 <span
-                  className={`text-[9.5px] sm:text-[10.5px] mt-1 font-bold leading-tight ${
-                    statusInfo.stepIndex >= 2 ? "text-[#6C2BD9]" : "text-[#999999]"
-                  }`}
+                  className={`text-[9.5px] sm:text-[10.5px] mt-1 font-bold leading-tight ${statusInfo.stepIndex >= 2 ? "text-[#6C2BD9]" : "text-[#999999]"
+                    }`}
                 >
                   Preparing
                 </span>
@@ -484,20 +480,18 @@ export default function OrderDetailsPage({
               {/* Step 3: Out for Delivery */}
               <div className="flex flex-col items-center text-center">
                 <div
-                  className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black transition-colors ${
-                    statusInfo.stepIndex >= 3
+                  className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black transition-colors ${statusInfo.stepIndex >= 3
                       ? "bg-[#6C2BD9] text-white shadow-2xs"
                       : statusInfo.stepIndex === 2
                         ? "border-2 border-[#6C2BD9] text-[#6C2BD9] bg-white"
                         : "border-2 border-gray-300 text-gray-400"
-                  }`}
+                    }`}
                 >
                   {statusInfo.stepIndex >= 3 ? "✓" : "3"}
                 </div>
                 <span
-                  className={`text-[9.5px] sm:text-[10.5px] mt-1 font-bold leading-tight ${
-                    statusInfo.stepIndex >= 3 ? "text-[#6C2BD9]" : "text-[#999999]"
-                  }`}
+                  className={`text-[9.5px] sm:text-[10.5px] mt-1 font-bold leading-tight ${statusInfo.stepIndex >= 3 ? "text-[#6C2BD9]" : "text-[#999999]"
+                    }`}
                 >
                   On the Way
                 </span>
@@ -506,18 +500,16 @@ export default function OrderDetailsPage({
               {/* Step 4: Delivered */}
               <div className="flex flex-col items-center text-center">
                 <div
-                  className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black transition-colors ${
-                    statusInfo.stepIndex >= 4
+                  className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black transition-colors ${statusInfo.stepIndex >= 4
                       ? "bg-[#16A34A] text-white shadow-2xs"
                       : "border-2 border-gray-300 text-gray-400"
-                  }`}
+                    }`}
                 >
                   {statusInfo.stepIndex >= 4 ? "✓" : "4"}
                 </div>
                 <span
-                  className={`text-[9.5px] sm:text-[10.5px] mt-1 font-bold leading-tight ${
-                    statusInfo.stepIndex >= 4 ? "text-[#16A34A]" : "text-[#999999]"
-                  }`}
+                  className={`text-[9.5px] sm:text-[10.5px] mt-1 font-bold leading-tight ${statusInfo.stepIndex >= 4 ? "text-[#16A34A]" : "text-[#999999]"
+                    }`}
                 >
                   Delivered
                 </span>
@@ -880,11 +872,10 @@ export default function OrderDetailsPage({
           <div className="flex items-center justify-between gap-3">
             <span className="text-[#666666] shrink-0 font-medium">Payment Status</span>
             <span
-              className={`font-black px-2.5 py-0.5 rounded-full text-[10px] sm:text-[10.5px] tracking-wide shrink-0 ${
-                order.payment_status === "paid"
+              className={`font-black px-2.5 py-0.5 rounded-full text-[10px] sm:text-[10.5px] tracking-wide shrink-0 ${order.payment_status === "paid"
                   ? "bg-[#DCFCE7] text-[#16A34A] border border-[#BBF7D0]"
                   : "bg-[#FEF3C7] text-[#D97706] border border-[#FDE68A]"
-              }`}
+                }`}
             >
               {order.payment_status === "paid" ? "PAID ONLINE" : "COLLECT ON DELIVERY"}
             </span>
@@ -915,9 +906,8 @@ export default function OrderDetailsPage({
                     key={star}
                     type="button"
                     onClick={() => setRating(star)}
-                    className={`transition-transform hover:scale-110 cursor-pointer ${
-                      star <= rating ? "text-[#F59E0B]" : "text-gray-300"
-                    }`}
+                    className={`transition-transform hover:scale-110 cursor-pointer ${star <= rating ? "text-[#F59E0B]" : "text-gray-300"
+                      }`}
                   >
                     ★
                   </button>
@@ -934,11 +924,10 @@ export default function OrderDetailsPage({
                     key={tag}
                     type="button"
                     onClick={() => toggleReviewTag(tag)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
-                      reviewTags.includes(tag)
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${reviewTags.includes(tag)
                         ? "bg-[#6C2BD9] text-white border-[#6C2BD9]"
                         : "bg-[#F8FAFC] text-[#475569] border-gray-200 hover:border-[#6C2BD9]"
-                    }`}
+                      }`}
                   >
                     {tag}
                   </button>
@@ -996,31 +985,30 @@ export default function OrderDetailsPage({
       </section>
 
       {/* ====================================================================
-          11b. DOWNLOAD INVOICE (Positioned directly above Need Help)
+          11b. DOWNLOAD INVOICE (Unified 1-Line Row matching Need Help)
           ==================================================================== */}
-      <section className="bg-white rounded-2xl border border-[#EDE9FE] p-3.5 sm:p-4 shadow-2xs flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-[#F3EEFF] text-[#6C2BD9] flex items-center justify-center text-xl shrink-0 border border-[#E9DFFF]">
-            🧾
-          </div>
-          <div className="min-w-0">
-            <h3 className="text-xs sm:text-sm font-black text-[#171717] truncate">
-              Download Tax Invoice
-            </h3>
-            <p className="text-[10.5px] sm:text-[11px] text-[#666666] truncate mt-0.5">
-              Official store receipt with GST &amp; bill breakdown
-            </p>
-          </div>
-        </div>
-
-        <button
-          type="button"
+      <section className="bg-white rounded-2xl border border-[#EDE9FE] shadow-2xs overflow-hidden">
+        <div
           onClick={() => setShowInvoiceModal(true)}
-          className="px-3.5 py-2 bg-[#6C2BD9] hover:bg-[#5B21B6] active:scale-95 text-white text-xs font-bold rounded-xl transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer shrink-0"
+          className="p-3.5 sm:p-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-[#FAF9FF] transition-colors"
         >
-          <span>📥</span>
-          <span>Download Invoice</span>
-        </button>
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className="w-9 h-9 rounded-xl bg-purple-50 text-[#5B21F5] flex items-center justify-center text-lg font-bold shrink-0 border border-purple-100">
+              🧾
+            </div>
+            <div className="min-w-0 flex-1">
+              <h3 className="font-extrabold text-xs sm:text-sm text-[#1A1A2E] truncate">
+                Download Tax Invoice
+              </h3>
+              <p className="text-[11px] text-[#7C6FA0] truncate mt-0.5">
+                Official store receipt with GST &amp; bill breakdown
+              </p>
+            </div>
+          </div>
+          <span className="text-xs font-bold text-[#6C2BD9] bg-[#F3EEFF] border border-[#E9DFFF] px-2.5 py-1 rounded-lg shrink-0">
+            Download →
+          </span>
+        </div>
       </section>
 
       {/* ====================================================================
@@ -1153,11 +1141,10 @@ export default function OrderDetailsPage({
                   <div className="space-y-2">
                     <label
                       onClick={() => setRefundDestination("wallet")}
-                      className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
-                        refundDestination === "wallet"
+                      className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${refundDestination === "wallet"
                           ? "border-[#6C2BD9] bg-[#F3EEFF]/40 ring-1 ring-[#6C2BD9]"
                           : "border-gray-200 bg-white"
-                      }`}
+                        }`}
                     >
                       <div className="flex items-center gap-2.5">
                         <span className="text-lg">👛</span>
@@ -1180,11 +1167,10 @@ export default function OrderDetailsPage({
 
                     <label
                       onClick={() => setRefundDestination("upi")}
-                      className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
-                        refundDestination === "upi"
+                      className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${refundDestination === "upi"
                           ? "border-[#6C2BD9] bg-[#F3EEFF]/40 ring-1 ring-[#6C2BD9]"
                           : "border-gray-200 bg-white"
-                      }`}
+                        }`}
                     >
                       <div className="flex items-center gap-2.5">
                         <span className="text-lg">📱</span>
@@ -1228,11 +1214,10 @@ export default function OrderDetailsPage({
                   <div className="space-y-2">
                     <label
                       onClick={() => setRefundDestination("original")}
-                      className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
-                        refundDestination === "original"
+                      className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${refundDestination === "original"
                           ? "border-[#6C2BD9] bg-[#F3EEFF]/40 ring-1 ring-[#6C2BD9]"
                           : "border-gray-200 bg-white"
-                      }`}
+                        }`}
                     >
                       <div className="flex items-center gap-2.5">
                         <span className="text-lg">💳</span>
@@ -1255,11 +1240,10 @@ export default function OrderDetailsPage({
 
                     <label
                       onClick={() => setRefundDestination("wallet")}
-                      className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
-                        refundDestination === "wallet"
+                      className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${refundDestination === "wallet"
                           ? "border-[#6C2BD9] bg-[#F3EEFF]/40 ring-1 ring-[#6C2BD9]"
                           : "border-gray-200 bg-white"
-                      }`}
+                        }`}
                     >
                       <div className="flex items-center gap-2.5">
                         <span className="text-lg">👛</span>

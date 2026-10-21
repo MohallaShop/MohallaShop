@@ -83,7 +83,7 @@ $g.DrawLines($mPen, @($m1, $m2, $m3, $m4, $m5))
 $g.Dispose()
 
 # Save PNG and JPG formats
-$rootDir = "c:\Users\Bhanu Pratap Jonwar\Desktop\MohallaMart-Website"
+$rootDir = "c:\Users\Bhanu Pratap Jonwar\Desktop\MohallShop-Website"
 $pngOut = Join-Path $rootDir "src\imports\mohallashop.png"
 $jpgOut = Join-Path $rootDir "src\imports\mohallashop.jpg"
 $publicJpg = Join-Path $rootDir "public\mohallashop.jpg"

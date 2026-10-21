@@ -118,7 +118,7 @@ function ShopCardRow({
           </h4>
         </div>
 
-        {/* Row 2: Category Badge (7-8px) + Distance (8-9px) */}
+        {/* Row 2: Category Badge (7-8px) */}
         <div className="flex items-center gap-1.5 min-w-0">
           <span
             className={`text-[7px] min-[360px]:text-[7.5px] font-bold px-1.5 py-0.5 rounded-full shrink-0 whitespace-nowrap leading-none ${
@@ -133,10 +133,6 @@ function ShopCardRow({
             }`}
           >
             {shop.tag || "Local Shop"}
-          </span>
-          <span className="text-[8px] min-[360px]:text-[8.5px] text-[#6B6580] flex items-center gap-0.5 whitespace-nowrap leading-none">
-            <span className="text-[#6C2BD9] text-[9px] shrink-0">📍</span>
-            <span className="truncate">{cleanDist}</span>
           </span>
         </div>
 
@@ -155,62 +151,16 @@ function ShopCardRow({
         </div>
       </div>
 
-      {/* 3. RIGHT: Delivery Time (Top) + Visit Button + Chevron (Bottom) */}
-      <div className="flex flex-col items-end justify-between self-stretch shrink-0 py-0.5">
-        {/* Top: Delivery Time (9-10px) */}
-        <div className="flex flex-col items-end text-right">
-          <div className="flex items-center gap-0.5 text-[#6C2BD9]">
-            <svg
-              className="w-2.5 h-2.5 min-[360px]:w-3 min-[360px]:h-3 shrink-0"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2.2"
-                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
-            </svg>
-            <span className="font-bold text-[#171329] text-[9px] min-[360px]:text-[9.5px] leading-none whitespace-nowrap">
-              {shop.time || "15–25 min"}
-            </span>
-          </div>
-          <span className="text-[7px] min-[360px]:text-[7.5px] text-[#6B6580] mt-0.5 leading-none whitespace-nowrap">
-            Delivery
-          </span>
-        </div>
-
-        {/* Bottom: Visit Button (10-11px) + Chevron (14-16px) */}
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelectShop(shop);
-            }}
-            className="bg-[#6C2BD9] hover:bg-[#5B21B6] text-white px-2 py-0.5 min-[360px]:px-2.5 min-[360px]:py-1 rounded-lg text-[10px] min-[360px]:text-[10.5px] font-bold shadow-2xs hover:shadow-xs active:scale-95 transition-all flex items-center gap-0.5 cursor-pointer shrink-0 leading-none"
-          >
-            <span>Visit</span>
-            <span>→</span>
-          </button>
-          <div className="text-[#6C2BD9] font-bold shrink-0">
-            <svg
-              className="w-3.5 h-3.5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2.5"
-                d="M9 5l7 7-7 7"
-              />
-            </svg>
-          </div>
-        </div>
+      {/* 3. RIGHT: Delivery Time (Top) & Distance (Bottom) */}
+      <div className="flex flex-col items-end justify-center self-stretch shrink-0 py-0.5 gap-1 text-right">
+        <span className="text-[9.5px] min-[360px]:text-[10px] font-bold text-[#6C2BD9] bg-purple-50 px-1.5 py-0.5 rounded-md flex items-center gap-0.5 border border-purple-100 whitespace-nowrap">
+          <span>🕒</span>
+          <span>{shop.time || "15–25 min"}</span>
+        </span>
+        <span className="text-[9px] min-[360px]:text-[9.5px] font-bold text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded-md flex items-center gap-0.5 border border-amber-200/60 whitespace-nowrap">
+          <span>📍</span>
+          <span>{cleanDist}</span>
+        </span>
       </div>
     </div>
   );

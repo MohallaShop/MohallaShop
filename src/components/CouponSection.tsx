@@ -169,16 +169,16 @@ export default function CouponSection({
   return (
     <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E4E0F5] p-3.5 sm:p-5 shadow-xs transition-all space-y-3">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="w-7 h-7 rounded-lg bg-[#FAF9FF] border border-[#E4E0F5] flex items-center justify-center text-sm shadow-2xs">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="w-7 h-7 rounded-lg bg-[#FAF9FF] border border-[#E4E0F5] flex items-center justify-center text-sm shadow-2xs shrink-0">
             🎟️
           </span>
-          <div>
-            <h3 className="text-xs sm:text-sm font-black text-[#1A1A2E] tracking-tight">
+          <div className="min-w-0">
+            <h3 className="text-xs sm:text-sm font-black text-[#1A1A2E] tracking-tight truncate">
               Apply Coupons
             </h3>
-            <p className="text-[10px] sm:text-[11px] text-[#7C6FA0]">
+            <p className="text-[10px] sm:text-[11px] text-[#7C6FA0] truncate">
               Avail promo codes & instant discounts
             </p>
           </div>
@@ -187,10 +187,10 @@ export default function CouponSection({
         <button
           type="button"
           onClick={() => setShowAllCoupons(!showAllCoupons)}
-          className="text-[11px] sm:text-xs font-bold text-[#5B21F5] hover:text-[#4A17D4] transition-colors cursor-pointer flex items-center gap-1"
+          className="text-[11px] sm:text-xs font-bold text-[#5B21F5] hover:text-[#4A17D4] transition-colors cursor-pointer flex items-center gap-1 shrink-0 whitespace-nowrap bg-[#EDE9FE]/50 hover:bg-[#EDE9FE] px-2 py-1 rounded-lg"
         >
           <span>{showAllCoupons ? "Hide offers" : "View all (4)"}</span>
-          <span className="text-[10px]">{showAllCoupons ? "▲" : "▼"}</span>
+          <span className="text-[10px] leading-none">{showAllCoupons ? "▲" : "▼"}</span>
         </button>
       </div>
 

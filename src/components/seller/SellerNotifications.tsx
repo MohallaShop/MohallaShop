@@ -55,10 +55,10 @@ const INITIAL_NOTIFICATIONS: SellerNotification[] = [
 ];
 
 export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavigateTab, onNavigate }) => {
-  const navigate = onNavigateTab || onNavigate || (() => {});
+  const navigate = onNavigateTab || onNavigate || (() => { });
   const [notifications, setNotifications] = useState<SellerNotification[]>(() => {
     try {
-      const stored = localStorage.getItem("mohallamart_seller_notifications");
+      const stored = localStorage.getItem("MohallShop_seller_notifications");
       return stored ? JSON.parse(stored) : INITIAL_NOTIFICATIONS;
     } catch {
       return INITIAL_NOTIFICATIONS;
@@ -70,8 +70,8 @@ export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavi
   const saveNotifications = (updated: SellerNotification[]) => {
     setNotifications(updated);
     try {
-      localStorage.setItem("mohallamart_seller_notifications", JSON.stringify(updated));
-    } catch {}
+      localStorage.setItem("MohallShop_seller_notifications", JSON.stringify(updated));
+    } catch { }
   };
 
   const handleMarkRead = (id: string) => {
@@ -125,22 +125,20 @@ export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavi
         <button
           type="button"
           onClick={() => setActiveFilter("all")}
-          className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-            activeFilter === "all"
+          className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${activeFilter === "all"
               ? "bg-[#5B21F5] text-white shadow-2xs font-bold"
               : "bg-white text-[#475569] border border-[#E2E8F0] hover:bg-[#F8FAFC]"
-          }`}
+            }`}
         >
           All Notifications ({notifications.length})
         </button>
         <button
           type="button"
           onClick={() => setActiveFilter("unread")}
-          className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-            activeFilter === "unread"
+          className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${activeFilter === "unread"
               ? "bg-[#5B21F5] text-white shadow-2xs font-bold"
               : "bg-white text-[#475569] border border-[#E2E8F0] hover:bg-[#F8FAFC]"
-          }`}
+            }`}
         >
           Unread Only ({unreadCount})
         </button>
@@ -169,11 +167,10 @@ export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavi
             return (
               <div
                 key={n.id}
-                className={`p-4 rounded-2xl border transition-all flex items-start justify-between gap-3 ${
-                  n.read
+                className={`p-4 rounded-2xl border transition-all flex items-start justify-between gap-3 ${n.read
                     ? "bg-white border-[#E2E8F0]"
                     : "bg-[#F5F3FF] border-[#BBF7D0] shadow-2xs"
-                }`}
+                  }`}
               >
                 <div className="flex items-start gap-3 min-w-0">
                   <div className="w-10 h-10 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-center text-lg shrink-0 shadow-2xs">

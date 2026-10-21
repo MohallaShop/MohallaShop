@@ -7,7 +7,7 @@ export type ProductTheme = {
 };
 
 /**
- * MohallaMart Unified Premium Purple Theme
+ * MohallShop Unified Premium Purple Theme
  * Ensures all product cards across desktop, mobile, and tablet
  * strictly follow the brand's purple aesthetic without jarring green/amber/rose borders.
  */

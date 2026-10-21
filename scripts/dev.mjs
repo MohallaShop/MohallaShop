@@ -4,7 +4,7 @@ import process from "node:process";
 
 const rootDir = import.meta.dirname ? path.resolve(import.meta.dirname, "..") : process.cwd();
 
-console.log("\x1b[36m%s\x1b[0m", "Starting MohallaMart Development Environment...");
+console.log("\x1b[36m%s\x1b[0m", "Starting MohallShop Development Environment...");
 
 // 1. Start Backend API Server
 const backend = spawn(process.execPath, [path.resolve(rootDir, "server/api.mjs")], {
@@ -45,7 +45,7 @@ vite.on("error", (err) => {
 
 // Clean termination handling
 function cleanup() {
-  console.log("\n\x1b[33m%s\x1b[0m", "Shutting down MohallaMart development servers...");
+  console.log("\n\x1b[33m%s\x1b[0m", "Shutting down MohallShop development servers...");
   try {
     if (backend && !backend.killed) {
       if (process.platform === "win32") {
@@ -54,7 +54,7 @@ function cleanup() {
         backend.kill("SIGTERM");
       }
     }
-  } catch {}
+  } catch { }
   try {
     if (vite && !vite.killed) {
       if (process.platform === "win32") {
@@ -63,7 +63,7 @@ function cleanup() {
         vite.kill("SIGTERM");
       }
     }
-  } catch {}
+  } catch { }
   process.exit(0);
 }
 

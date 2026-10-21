@@ -24,9 +24,9 @@ function getDistanceStr(lat1?: number, lon1?: number, lat2?: number, lon2?: numb
   const a =
     Math.sin(dLat / 2) * Math.sin(dLat / 2) +
     Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLon / 2) *
-      Math.sin(dLon / 2);
+    Math.cos((lat2 * Math.PI) / 180) *
+    Math.sin(dLon / 2) *
+    Math.sin(dLon / 2);
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   const d = R * c;
   if (d < 1) return `${Math.max(120, Math.round(d * 1000))} meters away`;
@@ -339,7 +339,7 @@ export default function OrderTrackingPage({
     if (mapInstanceRef.current) {
       try {
         mapInstanceRef.current.remove();
-      } catch {}
+      } catch { }
       mapInstanceRef.current = null;
     }
     onBack();
@@ -470,7 +470,7 @@ export default function OrderTrackingPage({
             id: `agent-${Date.now()}`,
             sender: "agent",
             agentName: res.agent?.name || "Support Executive",
-            text: `Hello! I am ${res.agent?.name || "Pooja Sharma"} from MohallaMart Customer Care. I have received your request regarding "${subIssue}" (Ticket #${res.ticket?.ticketNumber || "MM-SUP"}). We are resolving this immediately with the store.`,
+            text: `Hello! I am ${res.agent?.name || "Pooja Sharma"} from MohallShop Customer Care. I have received your request regarding "${subIssue}" (Ticket #${res.ticket?.ticketNumber || "MM-SUP"}). We are resolving this immediately with the store.`,
             time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
             callPhone: res.agent?.phone || "+91 98260 12345",
           },
@@ -686,13 +686,13 @@ export default function OrderTrackingPage({
   const isRiderAssigned =
     Boolean(
       data.rider &&
-        data.rider.name &&
-        data.rider.name.trim() !== "" &&
-        data.rider.name.toLowerCase() !== "unassigned"
+      data.rider.name &&
+      data.rider.name.trim() !== "" &&
+      data.rider.name.toLowerCase() !== "unassigned"
     ) && isShopConfirmed;
 
   return (
-    <div className="w-full max-w-[1560px] mx-auto min-h-screen bg-[#F4F5F8] pb-24 px-3 sm:px-6 lg:px-8 py-3 sm:py-6 shadow-sm relative text-[#1A1A2E] animate-fade-in">
+    <div className="w-full max-w-[1560px] mx-auto min-h-screen bg-[#F4F5F8] pb-24 px-0 sm:px-6 lg:px-8 pt-0 sm:py-6 shadow-sm relative text-[#1A1A2E] animate-fade-in">
       {/* ─── TOAST NOTIFICATIONS ─────────────────────────────────────────── */}
       {actionNotice && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 p-3 rounded-2xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-2 shadow-xl animate-fade-in max-w-[90vw]">
@@ -710,7 +710,7 @@ export default function OrderTrackingPage({
       {/* =================================================================== */}
       {/* 1. TOP ORDER STATUS & ETA: BLINKIT-INSPIRED MOHALLASHOP HEADER     */}
       {/* =================================================================== */}
-      <div className="w-full bg-[#180E38] sm:bg-gradient-to-r sm:from-[#180E38] sm:via-[#22124D] sm:to-[#180E38] text-white px-4 sm:px-6 py-3.5 rounded-2xl shadow-sm mb-4 select-none">
+      <div className="w-full bg-[#180E38] sm:bg-gradient-to-r sm:from-[#180E38] sm:via-[#22124D] sm:to-[#180E38] text-white px-4 sm:px-6 py-3.5 rounded-none sm:rounded-2xl shadow-sm mb-0 sm:mb-4 select-none">
         {/* Top bar with Back Button and Stage Title */}
         <div className="flex items-center justify-between">
           <button
@@ -747,11 +747,11 @@ export default function OrderTrackingPage({
       {/* =================================================================== */}
       {/* RESPONSIVE DESKTOP TWO-COLUMN / MOBILE SINGLE-COLUMN GRID          */}
       {/* =================================================================== */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 sm:gap-6 items-start">
         {/* ─── LEFT COLUMN: Map & Live Tracking Status (lg:col-span-7 xl:col-span-8) ─── */}
-        <div className="lg:col-span-7 xl:col-span-8 space-y-4">
-          {/* 2. FULL-SIZE OPENSTREETMAP */}
-          <div className="w-full h-[320px] sm:h-[400px] lg:h-[460px] relative bg-[#E5E7EB] z-0 overflow-hidden rounded-2xl border border-slate-200/90 shadow-xs">
+        <div className="lg:col-span-7 xl:col-span-8 space-y-0 sm:space-y-4">
+          {/* 2. FULL-SIZE OPENSTREETMAP (Square on mobile, reduced height) */}
+          <div className="w-full h-[210px] sm:h-[340px] lg:h-[420px] relative bg-[#E5E7EB] z-0 overflow-hidden rounded-none sm:rounded-2xl border-y sm:border border-slate-200/90 shadow-xs">
             <div ref={mapContainerRef} className="w-full h-full z-0" />
 
             {/* Subtle Live GPS Overlay Badge */}
@@ -761,256 +761,253 @@ export default function OrderTrackingPage({
             </div>
           </div>
 
-          {/* 3. PAYMENT STATUS PANEL */}
-          <div className="w-full bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs">
+          {/* 3. PAYMENT STATUS PANEL (Square, flush against map bottom, full-width closed edges) */}
+          <div className="w-full bg-white p-4 rounded-none sm:rounded-2xl border-b border-x-0 sm:border border-slate-200/90 shadow-2xs mt-0">
             <div className="flex items-start gap-3.5 min-w-0">
-          <div
-            className={`w-10 h-10 rounded-xl ${
-              isOrderPaid
-                ? "bg-emerald-50 text-emerald-600 border border-emerald-100"
-                : "bg-purple-50 text-[#5B21F5] border border-purple-100"
-            } flex items-center justify-center text-lg shrink-0`}
-          >
-            {isOrderPaid ? "✓" : "💳"}
-          </div>
-          <div className="min-w-0 flex-1">
-            <h2 className="font-extrabold text-xs sm:text-sm text-[#1A1A2E] leading-snug">
-              {isOrderPaid
-                ? `Paid ₹${orderTotal} online via ${data.paymentMethod || "UPI"}`
-                : `Pay ₹${orderTotal} before or on delivery`}
-            </h2>
-            <p className="text-[11px] sm:text-xs text-[#7C6FA0] mt-0.5 leading-relaxed">
-              {isOrderPaid
-                ? "Payment verified. No cash needed upon delivery."
-                : `Please keep a change of ₹${orderTotal} handy or avoid the hassle by paying online.`}
-            </p>
-          </div>
-        </div>
-
-        {/* Centered Pay Online Full Button for COD orders - Navigates directly to Payment Page */}
-        {!isOrderPaid && (
-          <div className="mt-3.5 pt-3 border-t border-slate-100 flex justify-center">
-            <button
-              type="button"
-              onClick={() => {
-                if (onPayOnline) {
-                  onPayOnline({
-                    id: orderId,
-                    orderNumber: data.orderNumber || String(orderId),
-                    total: orderTotal,
-                    shopName: data.shop?.name || "Merchant Store",
-                  });
-                } else {
-                  setIsOnlinePaymentModalOpen(true);
-                }
-              }}
-              className="w-full sm:w-auto sm:min-w-[280px] py-2.5 px-6 rounded-xl bg-gradient-to-r from-[#5B21F5] to-[#7938FF] hover:from-[#4E1AD8] hover:to-[#6C2DE8] active:scale-[0.98] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-[#5B21F5]/25 transition-all cursor-pointer"
-            >
-              <span>💳</span>
-              <span>Pay Online</span>
-              <span className="opacity-75">·</span>
-              <span>₹{orderTotal}</span>
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* =================================================================== */}
-      {/* 4. DELIVERY / PARTNER STATUS PANEL (Square, Screen-Flush Like #3)   */}
-      {/*    - Before shop confirms: Shows waiting for confirmation           */}
-      {/*    - After confirmed without rider: Shows finding rider             */}
-      {/*    - When rider assigned: Shows rider name & call/chat              */}
-      {/* =================================================================== */}
-      {!isShopConfirmed ? (
-        // STATE 1: SHOP CONFIRMATION PENDING (Square, Screen-Flush)
-        <div className="w-full bg-white px-4 py-4 border-b border-slate-200/90 shadow-2xs space-y-3">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-full bg-amber-50 border border-amber-200/60 flex items-center justify-center text-xl shrink-0">
-              ⏳
-            </div>
-            <div className="min-w-0 flex-1">
-              <h3 className="font-black text-xs sm:text-sm text-[#1A1A2E] truncate">
-                Order received by {data.shop?.name || "Merchant Store"}
-              </h3>
-              <p className="text-[11px] text-[#7C6FA0] mt-0.5">
-                Waiting for shopkeeper confirmation (~1–2 mins)
-              </p>
-            </div>
-          </div>
-          <div className="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/50 text-xs font-semibold text-amber-900 flex items-center gap-2">
-            <span className="text-sm shrink-0">💬</span>
-            <span className="leading-relaxed">
-              &quot;Your order has reached the store. Shopkeeper will confirm and start packing soon.&quot;
-            </span>
-          </div>
-        </div>
-      ) : !isRiderAssigned ? (
-        // STATE 2: SHOP CONFIRMED, SEARCHING FOR DELIVERY PARTNER (Square, Screen-Flush)
-        <div className="w-full bg-white px-4 py-4 border-b border-slate-200/90 shadow-2xs space-y-3">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-full bg-purple-50 border border-purple-200/60 flex items-center justify-center text-xl shrink-0">
-              <span className="inline-block animate-bounce">🛵</span>
-            </div>
-            <div className="min-w-0 flex-1">
-              <h3 className="font-black text-xs sm:text-sm text-[#1A1A2E] truncate">
-                Finding your delivery partner
-              </h3>
-              <p className="text-[11px] text-[#7C6FA0] mt-0.5">
-                Assigning the fastest delivery partner near store...
-              </p>
-            </div>
-          </div>
-          <div className="p-2.5 rounded-xl bg-purple-50/70 border border-purple-200/50 text-xs font-semibold text-[#5B21F5] flex items-center gap-2">
-            <span className="text-sm shrink-0">💬</span>
-            <span className="leading-relaxed">
-              &quot;Store confirmed your order! Searching nearby delivery partner fleet for pickup...&quot;
-            </span>
-          </div>
-        </div>
-      ) : (
-        // STATE 3: RIDER ASSIGNED WITH CALL & CHAT ACTIONS (Square, Screen-Flush)
-        <div className="w-full bg-white px-4 py-4 border-b border-slate-200/90 shadow-2xs space-y-3.5 transition-all">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-purple-100 to-indigo-50 border border-purple-300/40 flex items-center justify-center text-2xl shrink-0">
-                🛵
+              <div
+                className={`w-10 h-10 rounded-xl ${isOrderPaid
+                    ? "bg-emerald-50 text-emerald-600 border border-emerald-100"
+                    : "bg-purple-50 text-[#5B21F5] border border-purple-100"
+                  } flex items-center justify-center text-lg shrink-0`}
+              >
+                {isOrderPaid ? "✓" : "💳"}
               </div>
               <div className="min-w-0 flex-1">
-                <h3 className="font-black text-xs sm:text-sm text-[#1A1A2E] truncate">
-                  I&apos;m {data.rider.name.toUpperCase()}, your delivery partner
-                </h3>
-                <div className="text-[10px] sm:text-[11px] text-[#7C6FA0] mt-0.5">
-                  {distanceText} · {data.rider.vehicle || "Motorcycle"}
-                </div>
-              </div>
-            </div>
-
-            {/* Direct Calling & Chat Actions */}
-            <div className="flex items-center gap-2 shrink-0">
-              <a
-                href={`tel:${data.rider.phone || "+916263266817"}`}
-                className="w-9 h-9 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center justify-center text-sm font-bold shadow-2xs transition-all cursor-pointer"
-                title="Call delivery partner"
-                aria-label="Call delivery partner"
-              >
-                📞
-              </a>
-              <button
-                type="button"
-                onClick={() => setIsRiderChatOpen(true)}
-                className="w-9 h-9 rounded-full bg-purple-50 hover:bg-purple-100 text-[#5B21F5] border border-purple-200 flex items-center justify-center text-sm font-bold shadow-2xs transition-all cursor-pointer"
-                title="Chat with delivery partner"
-                aria-label="Chat with delivery partner"
-              >
-                💬
-              </button>
-            </div>
-          </div>
-
-          {/* Rider Speech Status Bubble */}
-          <div className="p-2.5 rounded-xl bg-[#F0FDF4] border border-[#DCFCE7] text-xs font-semibold text-[#166534] flex items-center gap-2">
-            <span className="text-base shrink-0">💬</span>
-            <span className="leading-relaxed">
-              &quot;{statusConfig.riderStatusText}&quot;
-            </span>
-          </div>
-
-          {/* Tipping Delight Section (Matching Reference Image) */}
-          <div className="pt-2 border-t border-slate-100 space-y-2">
-            <div className="flex items-center justify-between">
-              <div>
-                <span className="text-xs font-extrabold text-[#1A1A2E] block">
-                  Delivering happiness at your doorstep!
-                </span>
-                <span className="text-[11px] text-[#7C6FA0] block">
-                  Thank them by leaving a tip
-                </span>
-              </div>
-              <span className="text-2xl">🛵</span>
-            </div>
-
-            {/* Tip Selectable Chips */}
-            <div className="flex items-center gap-2 overflow-x-auto py-1">
-              {[
-                { label: "₹20", emoji: "😊", amount: 20 },
-                { label: "₹30", emoji: "😃", amount: 30 },
-                { label: "₹50", emoji: "🤩", amount: 50 },
-                { label: "Other", emoji: "🎁", amount: 100 },
-              ].map((chip) => {
-                const isSelected = selectedTip === chip.amount;
-                return (
-                  <button
-                    key={chip.label}
-                    type="button"
-                    onClick={() => handleSelectTip(chip.amount)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer border ${
-                      isSelected
-                        ? "bg-[#5B21F5] text-white border-[#5B21F5] scale-105"
-                        : "bg-[#FAF9FF] text-[#1A1A2E] border-slate-200 hover:border-purple-300"
-                    }`}
-                  >
-                    <span>{chip.emoji}</span>
-                    <span>{chip.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* =================================================================== */}
-      {/* 5. DOORSTEP VERIFICATION OTP CARD                                   */}
-      {/* =================================================================== */}
-      {data.delivery_otp && data.status !== "delivered" && data.status !== "cancelled" && (
-        <div className="mx-3 mt-2.5 p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/60 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg shrink-0">
-              🔐
-            </div>
-            <div className="min-w-0">
-              <div className="text-xs font-black text-amber-900">
-                Doorstep Verification OTP
-              </div>
-              <p className="text-[11px] text-amber-700/90 mt-0.5">
-                Share this code with your delivery partner upon arrival.
-              </p>
-            </div>
-          </div>
-          <div className="px-3.5 py-1.5 bg-white rounded-xl border border-amber-300 shadow-2xs font-mono font-black text-lg text-[#5B21F5] tracking-widest shrink-0">
-            {data.delivery_otp}
-          </div>
-        </div>
-      )}
-
-        </div>
-
-        {/* ─── RIGHT COLUMN: Download Invoice, Need Help, Order Items & Bill (lg:col-span-5 xl:col-span-4) ─── */}
-        <div className="lg:col-span-5 xl:col-span-4 space-y-4">
-          {/* 6a. DOWNLOAD TAX INVOICE (Positioned directly above Need Help) */}
-          <div className="rounded-2xl bg-white shadow-2xs border border-slate-200/90 p-4 flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-purple-50 text-[#5B21F5] flex items-center justify-center text-xl font-bold shrink-0 border border-purple-100">
-                🧾
-              </div>
-              <div className="min-w-0">
-                <h3 className="font-extrabold text-xs sm:text-sm text-[#1A1A2E] truncate">
-                  Download Tax Invoice
-                </h3>
-                <p className="text-[11px] text-[#7C6FA0] truncate mt-0.5">
-                  Official store receipt with GST &amp; bill breakdown
+                <h2 className="font-extrabold text-xs sm:text-sm text-[#1A1A2E] leading-snug">
+                  {isOrderPaid
+                    ? `Paid ₹${orderTotal} online via ${data.paymentMethod || "UPI"}`
+                    : `Pay ₹${orderTotal} before or on delivery`}
+                </h2>
+                <p className="text-[11px] sm:text-xs text-[#7C6FA0] mt-0.5 leading-relaxed">
+                  {isOrderPaid
+                    ? "Payment verified. No cash needed upon delivery."
+                    : `Please keep a change of ₹${orderTotal} handy or avoid the hassle by paying online.`}
                 </p>
               </div>
             </div>
 
-            <button
-              type="button"
+            {/* Centered Pay Online Full Button for COD orders - Navigates directly to Payment Page */}
+            {!isOrderPaid && (
+              <div className="mt-3.5 pt-3 border-t border-slate-100 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (onPayOnline) {
+                      onPayOnline({
+                        id: orderId,
+                        orderNumber: data.orderNumber || String(orderId),
+                        total: orderTotal,
+                        shopName: data.shop?.name || "Merchant Store",
+                      });
+                    } else {
+                      setIsOnlinePaymentModalOpen(true);
+                    }
+                  }}
+                  className="w-full sm:w-auto sm:min-w-[280px] py-2.5 px-6 rounded-xl bg-gradient-to-r from-[#5B21F5] to-[#7938FF] hover:from-[#4E1AD8] hover:to-[#6C2DE8] active:scale-[0.98] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-[#5B21F5]/25 transition-all cursor-pointer"
+                >
+                  <span>💳</span>
+                  <span>Pay Online</span>
+                  <span className="opacity-75">·</span>
+                  <span>₹{orderTotal}</span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* =================================================================== */}
+          {/* 4. DELIVERY / PARTNER STATUS PANEL (Square, Screen-Flush Like #3)   */}
+          {/*    - Before shop confirms: Shows waiting for confirmation           */}
+          {/*    - After confirmed without rider: Shows finding rider             */}
+          {/*    - When rider assigned: Shows rider name & call/chat              */}
+          {/* =================================================================== */}
+          {!isShopConfirmed ? (
+            // STATE 1: SHOP CONFIRMATION PENDING (Square, Screen-Flush)
+            <div className="w-full bg-white px-4 py-4 border-b border-slate-200/90 shadow-2xs space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-full bg-amber-50 border border-amber-200/60 flex items-center justify-center text-xl shrink-0">
+                  ⏳
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h3 className="font-black text-xs sm:text-sm text-[#1A1A2E] truncate">
+                    Order received by {data.shop?.name || "Merchant Store"}
+                  </h3>
+                  <p className="text-[11px] text-[#7C6FA0] mt-0.5">
+                    Waiting for shopkeeper confirmation (~1–2 mins)
+                  </p>
+                </div>
+              </div>
+              <div className="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/50 text-xs font-semibold text-amber-900 flex items-center gap-2">
+                <span className="text-sm shrink-0">💬</span>
+                <span className="leading-relaxed">
+                  &quot;Your order has reached the store. Shopkeeper will confirm and start packing soon.&quot;
+                </span>
+              </div>
+            </div>
+          ) : !isRiderAssigned ? (
+            // STATE 2: SHOP CONFIRMED, SEARCHING FOR DELIVERY PARTNER (Square, Screen-Flush)
+            <div className="w-full bg-white px-4 py-4 border-b border-slate-200/90 shadow-2xs space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-full bg-purple-50 border border-purple-200/60 flex items-center justify-center text-xl shrink-0">
+                  <span className="inline-block animate-bounce">🛵</span>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h3 className="font-black text-xs sm:text-sm text-[#1A1A2E] truncate">
+                    Finding your delivery partner
+                  </h3>
+                  <p className="text-[11px] text-[#7C6FA0] mt-0.5">
+                    Assigning the fastest delivery partner near store...
+                  </p>
+                </div>
+              </div>
+              <div className="p-2.5 rounded-xl bg-purple-50/70 border border-purple-200/50 text-xs font-semibold text-[#5B21F5] flex items-center gap-2">
+                <span className="text-sm shrink-0">💬</span>
+                <span className="leading-relaxed">
+                  &quot;Store confirmed your order! Searching nearby delivery partner fleet for pickup...&quot;
+                </span>
+              </div>
+            </div>
+          ) : (
+            // STATE 3: RIDER ASSIGNED WITH CALL & CHAT ACTIONS (Square, Screen-Flush)
+            <div className="w-full bg-white px-4 py-4 border-b border-slate-200/90 shadow-2xs space-y-3.5 transition-all">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-purple-100 to-indigo-50 border border-purple-300/40 flex items-center justify-center text-2xl shrink-0">
+                    🛵
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-black text-xs sm:text-sm text-[#1A1A2E] truncate">
+                      I&apos;m {data.rider.name.toUpperCase()}, your delivery partner
+                    </h3>
+                    <div className="text-[10px] sm:text-[11px] text-[#7C6FA0] mt-0.5">
+                      {distanceText} · {data.rider.vehicle || "Motorcycle"}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Direct Calling & Chat Actions */}
+                <div className="flex items-center gap-2 shrink-0">
+                  <a
+                    href={`tel:${data.rider.phone || "+916263266817"}`}
+                    className="w-9 h-9 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center justify-center text-sm font-bold shadow-2xs transition-all cursor-pointer"
+                    title="Call delivery partner"
+                    aria-label="Call delivery partner"
+                  >
+                    📞
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setIsRiderChatOpen(true)}
+                    className="w-9 h-9 rounded-full bg-purple-50 hover:bg-purple-100 text-[#5B21F5] border border-purple-200 flex items-center justify-center text-sm font-bold shadow-2xs transition-all cursor-pointer"
+                    title="Chat with delivery partner"
+                    aria-label="Chat with delivery partner"
+                  >
+                    💬
+                  </button>
+                </div>
+              </div>
+
+              {/* Rider Speech Status Bubble */}
+              <div className="p-2.5 rounded-xl bg-[#F0FDF4] border border-[#DCFCE7] text-xs font-semibold text-[#166534] flex items-center gap-2">
+                <span className="text-base shrink-0">💬</span>
+                <span className="leading-relaxed">
+                  &quot;{statusConfig.riderStatusText}&quot;
+                </span>
+              </div>
+
+              {/* Tipping Delight Section (Matching Reference Image) */}
+              <div className="pt-2 border-t border-slate-100 space-y-2">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <span className="text-xs font-extrabold text-[#1A1A2E] block">
+                      Delivering happiness at your doorstep!
+                    </span>
+                    <span className="text-[11px] text-[#7C6FA0] block">
+                      Thank them by leaving a tip
+                    </span>
+                  </div>
+                  <span className="text-2xl">🛵</span>
+                </div>
+
+                {/* Tip Selectable Chips */}
+                <div className="flex items-center gap-2 overflow-x-auto py-1">
+                  {[
+                    { label: "₹20", emoji: "😊", amount: 20 },
+                    { label: "₹30", emoji: "😃", amount: 30 },
+                    { label: "₹50", emoji: "🤩", amount: 50 },
+                    { label: "Other", emoji: "🎁", amount: 100 },
+                  ].map((chip) => {
+                    const isSelected = selectedTip === chip.amount;
+                    return (
+                      <button
+                        key={chip.label}
+                        type="button"
+                        onClick={() => handleSelectTip(chip.amount)}
+                        className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer border ${isSelected
+                            ? "bg-[#5B21F5] text-white border-[#5B21F5] scale-105"
+                            : "bg-[#FAF9FF] text-[#1A1A2E] border-slate-200 hover:border-purple-300"
+                          }`}
+                      >
+                        <span>{chip.emoji}</span>
+                        <span>{chip.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* =================================================================== */}
+          {/* 5. DOORSTEP VERIFICATION OTP CARD                                   */}
+          {/* =================================================================== */}
+          {data.delivery_otp && data.status !== "delivered" && data.status !== "cancelled" && (
+            <div className="mx-3 mt-2.5 p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/60 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg shrink-0">
+                  🔐
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-black text-amber-900">
+                    Doorstep Verification OTP
+                  </div>
+                  <p className="text-[11px] text-amber-700/90 mt-0.5">
+                    Share this code with your delivery partner upon arrival.
+                  </p>
+                </div>
+              </div>
+              <div className="px-3.5 py-1.5 bg-white rounded-xl border border-amber-300 shadow-2xs font-mono font-black text-lg text-[#5B21F5] tracking-widest shrink-0">
+                {data.delivery_otp}
+              </div>
+            </div>
+          )}
+
+        </div>
+
+        {/* ─── RIGHT COLUMN: Download Invoice, Need Help, Order Items & Bill (lg:col-span-5 xl:col-span-4) ─── */}
+        <div className="lg:col-span-5 xl:col-span-4 space-y-3 sm:space-y-4 px-3 sm:px-0 pt-3 sm:pt-0">
+          {/* 6a. DOWNLOAD TAX INVOICE (Unified 1-Line Row matching Need Help) */}
+          <div className="rounded-2xl bg-white shadow-2xs border border-slate-200/90 overflow-hidden">
+            <div
               onClick={() => setShowInvoiceModal(true)}
-              className="px-3.5 py-2 bg-[#5B21F5] hover:bg-[#4A17D4] active:scale-95 text-white text-xs font-bold rounded-xl transition-all shadow-xs flex items-center gap-1.5 cursor-pointer shrink-0"
+              className="p-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-[#FAF9FF] transition-colors"
             >
-              <span>📥</span>
-              <span>Download Invoice</span>
-            </button>
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <div className="w-9 h-9 rounded-xl bg-purple-50 text-[#5B21F5] flex items-center justify-center text-lg font-bold shrink-0 border border-purple-100">
+                  🧾
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h3 className="font-extrabold text-xs sm:text-sm text-[#1A1A2E] truncate">
+                    Download Tax Invoice
+                  </h3>
+                  <p className="text-[11px] text-[#7C6FA0] truncate mt-0.5">
+                    Official store receipt with GST &amp; bill breakdown
+                  </p>
+                </div>
+              </div>
+              <span className="text-xs font-bold text-[#5B21F5] bg-purple-50 border border-purple-100 px-2.5 py-1 rounded-lg shrink-0">
+                Download →
+              </span>
+            </div>
           </div>
 
           {/* 6b. NEED HELP? SECTION (Clicking Opens Full Chatting Page) */}
@@ -1170,11 +1167,10 @@ export default function OrderTrackingPage({
               ].map((r) => (
                 <label
                   key={r}
-                  className={`flex items-center gap-2 p-2 rounded-xl border text-xs cursor-pointer transition-colors ${
-                    cancelReason === r
+                  className={`flex items-center gap-2 p-2 rounded-xl border text-xs cursor-pointer transition-colors ${cancelReason === r
                       ? "border-[#5B21F5] bg-purple-50 text-[#5B21F5] font-bold"
                       : "border-gray-200 bg-white text-[#1A1A2E]"
-                  }`}
+                    }`}
                 >
                   <input
                     type="radio"
@@ -1261,16 +1257,14 @@ export default function OrderTrackingPage({
               {riderMessages.map((msg, i) => (
                 <div
                   key={i}
-                  className={`flex flex-col ${
-                    msg.sender === "user" ? "items-end" : "items-start"
-                  }`}
+                  className={`flex flex-col ${msg.sender === "user" ? "items-end" : "items-start"
+                    }`}
                 >
                   <div
-                    className={`max-w-[80%] px-3.5 py-2 rounded-2xl text-xs font-medium ${
-                      msg.sender === "user"
+                    className={`max-w-[80%] px-3.5 py-2 rounded-2xl text-xs font-medium ${msg.sender === "user"
                         ? "bg-[#5B21F5] text-white rounded-br-xs"
                         : "bg-white text-[#1A1A2E] border border-[#E4E0F5] rounded-bl-xs shadow-2xs"
-                    }`}
+                      }`}
                   >
                     {msg.text}
                   </div>
@@ -1362,9 +1356,8 @@ export default function OrderTrackingPage({
             {supportChatMessages.map((msg) => (
               <div
                 key={msg.id}
-                className={`flex flex-col ${
-                  msg.sender === "user" ? "items-end" : "items-start"
-                }`}
+                className={`flex flex-col ${msg.sender === "user" ? "items-end" : "items-start"
+                  }`}
               >
                 {msg.sender === "agent" && msg.agentName && (
                   <span className="text-[10px] font-bold text-[#5B21F5] mb-0.5 px-1 flex items-center gap-1">
@@ -1380,11 +1373,10 @@ export default function OrderTrackingPage({
                 )}
 
                 <div
-                  className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed whitespace-pre-line ${
-                    msg.sender === "user"
+                  className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed whitespace-pre-line ${msg.sender === "user"
                       ? "bg-[#5B21F5] text-white rounded-br-xs shadow-xs"
                       : "bg-white text-[#1A1A2E] border border-slate-200 rounded-bl-xs shadow-2xs"
-                  }`}
+                    }`}
                 >
                   {msg.text}
 
@@ -1417,11 +1409,10 @@ export default function OrderTrackingPage({
                       ].map((r) => (
                         <label
                           key={r}
-                          className={`flex items-center gap-2 p-1.5 rounded-lg border text-[11px] cursor-pointer transition-colors ${
-                            cancelReason === r
+                          className={`flex items-center gap-2 p-1.5 rounded-lg border text-[11px] cursor-pointer transition-colors ${cancelReason === r
                               ? "border-[#5B21F5] bg-purple-50 text-[#5B21F5] font-bold"
                               : "border-gray-200 bg-white text-[#1A1A2E]"
-                          }`}
+                            }`}
                         >
                           <input
                             type="radio"
@@ -1535,11 +1526,10 @@ export default function OrderTrackingPage({
                             type="button"
                             onClick={() => handleSupportChatSelectIssue(cat.category, sub)}
                             disabled={isSubmittingSupport}
-                            className={`w-full p-2 rounded-lg text-left text-xs font-medium flex items-center justify-between transition-all cursor-pointer ${
-                              sub === "Cancel Order"
+                            className={`w-full p-2 rounded-lg text-left text-xs font-medium flex items-center justify-between transition-all cursor-pointer ${sub === "Cancel Order"
                                 ? "bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 font-bold"
                                 : "bg-white text-[#1A1A2E] border border-slate-200 hover:border-purple-300"
-                            }`}
+                              }`}
                           >
                             <span>{sub}</span>
                             <span className="text-[10px] text-slate-400">Select →</span>
@@ -1608,22 +1598,20 @@ export default function OrderTrackingPage({
               <button
                 type="button"
                 onClick={() => setPaymentTab("apps")}
-                className={`flex-1 py-1.5 rounded-lg transition-all cursor-pointer ${
-                  paymentTab === "apps"
+                className={`flex-1 py-1.5 rounded-lg transition-all cursor-pointer ${paymentTab === "apps"
                     ? "bg-[#5B21F5] text-white shadow-2xs"
                     : "text-slate-600 hover:text-black"
-                }`}
+                  }`}
               >
                 ⚡ UPI Apps
               </button>
               <button
                 type="button"
                 onClick={() => setPaymentTab("qr")}
-                className={`flex-1 py-1.5 rounded-lg transition-all cursor-pointer ${
-                  paymentTab === "qr"
+                className={`flex-1 py-1.5 rounded-lg transition-all cursor-pointer ${paymentTab === "qr"
                     ? "bg-[#5B21F5] text-white shadow-2xs"
                     : "text-slate-600 hover:text-black"
-                }`}
+                  }`}
               >
                 📱 Scan QR
               </button>

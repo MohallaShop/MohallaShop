@@ -1,5 +1,5 @@
 -- ============================================================================
--- MOHALLAMART SEED DATA EXPORTED FROM SQLITE
+-- MohallShop SEED DATA EXPORTED FROM SQLITE
 -- Version: 20260913_seed_data
 -- ============================================================================
 

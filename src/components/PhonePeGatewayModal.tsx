@@ -199,7 +199,7 @@ export default function PhonePeGatewayModal({
                 <div className="text-[11px] text-purple-200 flex items-center gap-1">
                   <span>100% Safe UPI Payment</span>
                   <span>•</span>
-                  <span>MohallaMart</span>
+                  <span>MohallShop</span>
                 </div>
               </div>
             </div>
@@ -275,27 +275,24 @@ export default function PhonePeGatewayModal({
                 <button
                   type="button"
                   onClick={() => setActiveTab("app")}
-                  className={`py-2 px-1.5 rounded-lg transition-all text-center cursor-pointer ${
-                    activeTab === "app" ? "bg-white text-[#5f259f] shadow-xs" : "hover:text-gray-900"
-                  }`}
+                  className={`py-2 px-1.5 rounded-lg transition-all text-center cursor-pointer ${activeTab === "app" ? "bg-white text-[#5f259f] shadow-xs" : "hover:text-gray-900"
+                    }`}
                 >
                   {isMobile ? "⚡ UPI Apps" : "PhonePe App"}
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab("qr")}
-                  className={`py-2 px-1.5 rounded-lg transition-all text-center cursor-pointer ${
-                    activeTab === "qr" ? "bg-white text-[#5f259f] shadow-xs" : "hover:text-gray-900"
-                  }`}
+                  className={`py-2 px-1.5 rounded-lg transition-all text-center cursor-pointer ${activeTab === "qr" ? "bg-white text-[#5f259f] shadow-xs" : "hover:text-gray-900"
+                    }`}
                 >
                   {isMobile ? "Scan QR" : "Scan QR"}
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab("upi_id")}
-                  className={`py-2 px-1.5 rounded-lg transition-all text-center cursor-pointer ${
-                    activeTab === "upi_id" ? "bg-white text-[#5f259f] shadow-xs" : "hover:text-gray-900"
-                  }`}
+                  className={`py-2 px-1.5 rounded-lg transition-all text-center cursor-pointer ${activeTab === "upi_id" ? "bg-white text-[#5f259f] shadow-xs" : "hover:text-gray-900"
+                    }`}
                 >
                   UPI ID
                 </button>

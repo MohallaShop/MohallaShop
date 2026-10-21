@@ -3,7 +3,7 @@ import { dirname, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import bcrypt from "bcryptjs";
 
-const databasePath = resolve("data/mohallamart.sqlite");
+const databasePath = resolve("data/MohallShop.sqlite");
 await mkdir(dirname(databasePath), { recursive: true });
 
 const database = new DatabaseSync(databasePath);
@@ -18,7 +18,7 @@ database.transaction = function (fn) {
     } catch (error) {
       try {
         database.exec("ROLLBACK");
-      } catch {}
+      } catch { }
       throw error;
     }
   };
@@ -561,7 +561,7 @@ function addColumnIfNotExists(table, columnDef) {
     if (columnDef.includes("CURRENT_TIMESTAMP")) {
       try {
         database.exec(`ALTER TABLE ${table} ADD COLUMN ${colName} TEXT DEFAULT '';`);
-      } catch {}
+      } catch { }
     }
   }
 }
@@ -594,10 +594,12 @@ try {
   database.exec("CREATE INDEX IF NOT EXISTS idx_products_stock_status ON products(stock, status);");
   database.exec("CREATE INDEX IF NOT EXISTS idx_products_price ON products(price);");
   database.exec("CREATE INDEX IF NOT EXISTS idx_order_items_product_id ON order_items(product_id);");
-} catch {}
+} catch { }
 
 addColumnIfNotExists("orders", "seller_id INTEGER");
 addColumnIfNotExists("orders", "shop_id INTEGER");
+addColumnIfNotExists("orders", "address_id INTEGER");
+addColumnIfNotExists("orders", "status TEXT DEFAULT 'pending_seller_confirmation'");
 addColumnIfNotExists("orders", "wallet_amount INTEGER DEFAULT 0");
 addColumnIfNotExists("orders", "cancellation_reason TEXT");
 addColumnIfNotExists("order_tracking", "actor_role TEXT DEFAULT 'system'");
@@ -729,13 +731,13 @@ try {
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
   `);
-} catch {}
+} catch { }
 
 // Ensure default user exists
 try {
   database.prepare(`
     INSERT OR IGNORE INTO users (id, name, mobile, email) 
-    VALUES (1, 'Bhanu Pratap', '9876543210', 'bhanu@mohallamart.com')
+    VALUES (1, 'Bhanu Pratap', '9876543210', 'bhanu@MohallShop.com')
   `).run();
 } catch (err) {
   console.warn("User init:", err.message);
@@ -835,6 +837,35 @@ if (shopCount === 0) {
   }
 }
 
+// Ensure full set of 10 standard neighborhood shops exist in database
+const defaultDemoShops = [
+  { name: "Daily Needs Store", category: "Grocery", tag: "Grocery", distance: "0.5 km · Civil Lines", delivery_time: "20–30 min", minimum_order: "₹149", rating: 4.9, image_url: "/images/1578916171728-46686eac8d58.jpg", address: "Gali No 2, Station Road, Morena", phone: "+91 98260 44556", lat: 26.4965, lng: 77.9950 },
+  { name: "MedPlus Pharmacy", category: "Pharmacy", tag: "Pharmacy", distance: "0.7 km · Civil Lines", delivery_time: "15–20 min", minimum_order: "₹199", rating: 4.9, image_url: "/images/1642055514517-7b52288890ec.jpg", address: "Opposite District Hospital, Morena", phone: "+91 98260 77889", lat: 26.4930, lng: 77.9915 },
+  { name: "Ramesh Kirana Store", category: "Grocery", tag: "Grocery", distance: "0.3 km · Civil Lines", delivery_time: "15–25 min", minimum_order: "₹99", rating: 4.8, image_url: "/images/1655522060985-6769176edff7.jpg", address: "Shop 4, Civil Lines Main Road, Morena", phone: "+91 98260 11223", lat: 26.4952, lng: 77.9935 },
+  { name: "Gadget Hub – Mobile & Electronics Store", category: "Electronics", tag: "Electronics", distance: "1.0 km · Civil Lines", delivery_time: "25–35 min", minimum_order: "₹299", rating: 4.6, image_url: "/images/1606824722920-4c652a70f348.jpg", address: "Shop 12, Nehru Market, Morena", phone: "+91 98260 99001", lat: 26.4980, lng: 77.9990 },
+  { name: "Apna Sabzi Bhandar Fresh & Vegetables", category: "Fruits & Veg", tag: "Fruits & Veg", distance: "0.6 km · Civil Lines", delivery_time: "15–20 min", minimum_order: "₹99", rating: 4.7, image_url: "/images/1542838132-92c53300491e.jpg", address: "Sabzi Mandi, Station Road, Morena", phone: "+91 98260 33445", lat: 26.4940, lng: 77.9920 },
+  { name: "Krishna Dairy & Sweets", category: "Dairy & Milk", tag: "Dairy & Milk", distance: "0.4 km · Civil Lines", delivery_time: "10–20 min", minimum_order: "₹79", rating: 4.9, image_url: "/images/1634141510639-d691d86f47be.jpg", address: "Near Hanuman Mandir, Station Road, Morena", phone: "+91 98260 55667", lat: 26.4950, lng: 77.9940 },
+  { name: "Bake Fresh Bakery & Confectionery", category: "Bakery", tag: "Bakery", distance: "0.8 km · Civil Lines", delivery_time: "15–25 min", minimum_order: "₹120", rating: 4.8, image_url: "/images/1509440159596-0249088772ff.jpg", address: "Nehru Park Road, Morena", phone: "+91 98260 66778", lat: 26.4970, lng: 77.9960 },
+  { name: "Agarwal Sweets & Namkeen Hub", category: "Snacks", tag: "Snacks", distance: "0.5 km · Civil Lines", delivery_time: "15–20 min", minimum_order: "₹99", rating: 4.8, image_url: "/images/1598170845058-32b9d6a5da37.jpg", address: "Bada Bazaar, Morena", phone: "+91 98260 77880", lat: 26.4960, lng: 77.9930 },
+  { name: "Kisan Atta Chakkhi & Foodgrains", category: "Atta, Rice & Dal", tag: "Atta, Rice & Dal", distance: "0.9 km · Civil Lines", delivery_time: "20–30 min", minimum_order: "₹149", rating: 4.7, image_url: "/images/1610725664285-7c57e6eeac3f.jpg", address: "Galla Mandi Road, Morena", phone: "+91 98260 88991", lat: 26.4990, lng: 77.9970 },
+  { name: "Patanjali Arogya Kendra", category: "Personal Care", tag: "Personal Care", distance: "0.7 km · Civil Lines", delivery_time: "15–25 min", minimum_order: "₹99", rating: 4.6, image_url: "/images/1544787219-7f47ccb76574.jpg", address: "Station Road, Morena", phone: "+91 98260 99112", lat: 26.4962, lng: 77.9945 },
+];
+
+for (const s of defaultDemoShops) {
+  const exists = database.prepare("SELECT id FROM shops WHERE name = ?").get(s.name);
+  if (!exists) {
+    const res = database.prepare(`
+      INSERT INTO shops (name, category, tag, distance, delivery_time, minimum_order, rating, image_url, address, phone, lat, lng, is_open)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+    `).run(s.name, s.category, s.tag, s.distance, s.delivery_time, s.minimum_order, s.rating, s.image_url, s.address, s.phone, s.lat, s.lng);
+
+    database.prepare(`
+      INSERT INTO products (shop_id, name, price, old_price, image_url, stock, category)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `).run(res.lastInsertRowid, `${s.name} Essentials`, 99, 129, "/images/1542838132-92c53300491e.jpg", 50, s.category);
+  }
+}
+
 // Ensure default seller exists (Ramesh Kirana Store)
 try {
   database.prepare(`
@@ -845,7 +876,7 @@ try {
       gstin, pan_number, fssai_number, open_time, close_time, is_open,
       delivery_radius_km, min_order_amount, shop_id
     ) VALUES (
-      1, '9826011223', 'ramesh.kirana@mohallamart.com', 'Ramesh Sharma', 'Ramesh Kirana Store', 'Grocery',
+      1, '9826011223', 'ramesh.kirana@MohallShop.com', 'Ramesh Sharma', 'Ramesh Kirana Store', 'Grocery',
       'Fresh grocery and daily essentials with instant 15-minute doorstep delivery in Civil Lines, Morena.',
       'Shop 4, Civil Lines Main Road', 'Morena', 'Madhya Pradesh', '476001', 26.4952, 77.9935, 'approved', 9,
       'State Bank of India', '38920192847', 'SBIN0001234', 'Ramesh Sharma', 'rameshkirana@sbi',
@@ -1062,7 +1093,7 @@ if (sellersCount === 1) {
     `);
     const result = insertPendingSeller.run();
     const newSellerId = Number(result.lastInsertRowid);
-    
+
     // Add sample documents
     database.prepare(`
       INSERT INTO seller_documents (seller_id, doc_type, file_name, file_url, status)
@@ -1184,7 +1215,7 @@ export function seedDemoData() {
     // 4. Ensure Realistic Demo Customers
     const demoCustomers = [
       { id: 1, name: "Rahul Sharma", mobile: "9999999999", email: "rahul.sharma@example.com", wallet: 650 },
-      { id: 2, name: "Bhanu Pratap", mobile: "9071714268", email: "bhanu@mohallamart.com", wallet: 1250 },
+      { id: 2, name: "Bhanu Pratap", mobile: "9071714268", email: "bhanu@MohallShop.com", wallet: 1250 },
       { id: 3, name: "Priya Patel", mobile: "9815768915", email: "priya.patel@example.com", wallet: 420 },
     ];
 
@@ -1528,7 +1559,7 @@ const summary = database
   )
   .get();
 
-console.log(`MohallaMart database initialized: ${databasePath}`);
+console.log(`MohallShop database initialized: ${databasePath}`);
 console.log(summary);
 
 export { database };

@@ -5,7 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 
 console.log("=== RUNNING MOHALLASHOP REGRESSION & VERIFICATION SUITE ===");
 
-const DB_PATH = "./data/mohallamart.sqlite";
+const DB_PATH = "./data/MohallShop.sqlite";
 const db = new DatabaseSync(DB_PATH);
 
 // 1. VERIFY NO UNINTENDED DATA LOSS

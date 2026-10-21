@@ -88,6 +88,18 @@ CREATE POLICY "Admins manage delivery partners" ON public.delivery_partners
     )
   );
 
+-- Explicit PostgREST Data API grants
+GRANT SELECT ON TABLE public.delivery_zones TO anon, authenticated;
+GRANT ALL ON TABLE public.delivery_zones TO authenticated, service_role;
+
+REVOKE ALL ON TABLE public.delivery_partners FROM anon;
+GRANT SELECT, UPDATE ON TABLE public.delivery_partners TO authenticated;
+GRANT ALL ON TABLE public.delivery_partners TO service_role;
+
+GRANT USAGE, SELECT ON SEQUENCE public.delivery_zones_id_seq TO authenticated, service_role;
+GRANT USAGE, SELECT ON SEQUENCE public.delivery_partners_id_seq TO authenticated, service_role;
+
+
 -- 4. SEED INITIAL DELIVERY ZONES (Idempotent)
 INSERT INTO public.delivery_zones (name, pincode, area, city, state, delivery_fee, min_order, estimated_time, is_active)
 SELECT z.name, z.pincode, z.area, z.city, z.state, z.delivery_fee, z.min_order, z.estimated_time, true

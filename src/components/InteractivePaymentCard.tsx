@@ -41,7 +41,7 @@ export default function InteractivePaymentCard({
 
   return (
     <div
-      className="w-full max-w-[380px] sm:max-w-[450px] h-[215px] sm:h-[230px] mx-auto select-none"
+      className="w-full max-w-[380px] sm:max-w-[400px] h-[215px] sm:h-[230px] mx-auto select-none"
       style={{ perspective: "1200px" }}
     >
       <div

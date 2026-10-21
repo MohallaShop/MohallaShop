@@ -157,7 +157,7 @@ export const MasterProductCard: React.FC<MasterProductCardProps> = ({
               {
                 name: item.name,
                 price: item.price,
-                shop: item.shop || "MohallaMart",
+                shop: item.shop || "MohallShop",
                 emoji: item.emoji || "🛍️",
                 img: item.img,
                 unit: item.weight || item.unit,

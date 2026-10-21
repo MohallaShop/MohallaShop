@@ -171,10 +171,10 @@ export default function CategoryNavigation({
       <div className="relative w-full px-2 sm:px-4 md:px-6">
         <div
           ref={scrollRef}
-          className="w-full overflow-x-auto py-2 px-0.5 scroll-smooth flex justify-start md:justify-center select-none"
+          className="w-full overflow-x-auto py-1 sm:py-2 px-0.5 scroll-smooth flex justify-start md:justify-center select-none"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
-          <div className="flex items-center justify-start md:justify-center gap-3 sm:gap-4 min-w-max mx-auto px-2">
+          <div className="flex items-center justify-start md:justify-center gap-2 sm:gap-4 min-w-max mx-auto px-1.5 sm:px-2">
             {TOP_NAV_CATEGORIES.map((cat) => {
               const isActive = selectedCategory === cat.id;
 
@@ -183,46 +183,46 @@ export default function CategoryNavigation({
                   key={cat.id}
                   type="button"
                   onClick={() => handleClick(cat)}
-                  className="w-[66px] sm:w-[74px] flex flex-col items-center justify-start flex-shrink-0 cursor-pointer focus:outline-none transition-transform active:scale-95 group"
+                  className="w-[54px] sm:w-[74px] flex flex-col items-center justify-start flex-shrink-0 cursor-pointer focus:outline-none transition-transform active:scale-95 group"
                   title={`Filter by ${cat.label}`}
                 >
-                  {/* Rounded-Square Image Thumbnail matching Approved Image 3 (Compact ~46-52px square) */}
+                  {/* Rounded-Square Image Thumbnail (Compact on mobile ~40px square to reduce height) */}
                   <div
-                    className={`w-[48px] h-[48px] sm:w-[54px] sm:h-[54px] rounded-xl flex items-center justify-center p-1 relative overflow-hidden transition-all duration-150 ${
+                    className={`w-[40px] h-[40px] sm:w-[54px] sm:h-[54px] rounded-lg sm:rounded-xl flex items-center justify-center p-1 relative overflow-hidden transition-all duration-150 ${
                       isActive
-                        ? "bg-[#F5F0FF] border-[1.8px] border-[#6C2BD9] shadow-xs"
+                        ? "bg-[#F5F0FF] border-[1.5px] sm:border-[1.8px] border-[#6C2BD9] shadow-xs"
                         : "bg-white border border-[#EDE9F6] hover:border-[#6C2BD9]/40 hover:bg-[#FAF9FF] shadow-2xs"
                     }`}
                   >
                     {cat.iconType === "dots" ? (
-                      <div className="w-6 h-6 rounded-lg bg-[#F3EEFF] text-[#6C2BD9] flex items-center justify-center font-black text-xs">
+                      <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-md sm:rounded-lg bg-[#F3EEFF] text-[#6C2BD9] flex items-center justify-center font-black text-[10px] sm:text-xs">
                         •••
                       </div>
                     ) : cat.image ? (
                       <img
                         src={cat.image}
                         alt={cat.label}
-                        className="w-full h-full object-contain rounded-lg group-hover:scale-105 transition-transform duration-200"
+                        className="w-full h-full object-contain rounded-md sm:rounded-lg group-hover:scale-105 transition-transform duration-200"
                         loading="lazy"
                         onError={(e) => {
                           e.currentTarget.style.display = "none";
                           const parent = e.currentTarget.parentElement;
                           if (parent) {
                             const span = document.createElement("span");
-                            span.className = "text-base sm:text-lg";
+                            span.className = "text-sm sm:text-lg";
                             span.innerText = cat.fallbackEmoji;
                             parent.appendChild(span);
                           }
                         }}
                       />
                     ) : (
-                      <span className="text-base sm:text-lg">{cat.fallbackEmoji}</span>
+                      <span className="text-sm sm:text-lg">{cat.fallbackEmoji}</span>
                     )}
                   </div>
 
                   {/* Category Label directly below thumbnail */}
                   <span
-                    className={`w-full text-[10px] sm:text-[11px] text-center leading-tight truncate px-0.5 mt-1 transition-colors tracking-tight ${
+                    className={`w-full text-[9px] sm:text-[11px] text-center leading-tight truncate px-0.5 mt-0.5 sm:mt-1 transition-colors tracking-tight ${
                       isActive
                         ? "font-bold text-[#6C2BD9]"
                         : "font-semibold text-[#171329] group-hover:text-[#6C2BD9]"
@@ -233,9 +233,9 @@ export default function CategoryNavigation({
 
                   {/* Active Indicator Underline */}
                   {isActive ? (
-                    <div className="w-4 sm:w-5 h-[2px] bg-[#6C2BD9] rounded-full mx-auto mt-0.5" />
+                    <div className="w-3.5 sm:w-5 h-[1.5px] sm:h-[2px] bg-[#6C2BD9] rounded-full mx-auto mt-0.5" />
                   ) : (
-                    <div className="h-[2px] mt-0.5" />
+                    <div className="h-[1.5px] sm:h-[2px] mt-0.5" />
                   )}
                 </button>
               );

@@ -6,7 +6,7 @@ interface SitePasswordGateProps {
   children: ReactNode;
 }
 
-const STORAGE_KEY = "mohallamart_site_access";
+const STORAGE_KEY = "MohallShop_site_access";
 const REQUIRED_PASSWORD = import.meta.env.VITE_SITE_PASSWORD;
 
 export default function SitePasswordGate({ children }: SitePasswordGateProps) {
@@ -77,7 +77,7 @@ export default function SitePasswordGate({ children }: SitePasswordGateProps) {
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center p-4 bg-[#0F0C20] relative overflow-hidden font-sans antialiased select-none">
-      {/* MohallaMart Ambient Brand Background Glows */}
+      {/* MohallShop Ambient Brand Background Glows */}
       <div className="absolute -top-32 -left-32 w-80 h-80 rounded-full bg-[#5B21F5]/20 blur-3xl pointer-events-none" />
       <div className="absolute -bottom-32 -right-32 w-80 h-80 rounded-full bg-blue-600/15 blur-3xl pointer-events-none" />
 
@@ -113,11 +113,10 @@ export default function SitePasswordGate({ children }: SitePasswordGateProps) {
                 autoComplete="current-password"
                 disabled={isVerifying}
                 aria-label="Password"
-                className={`w-full pl-3.5 pr-10 py-3 text-sm rounded-xl bg-[#0F0C20]/80 text-white placeholder-[#7C6FA0] border outline-none transition-all ${
-                  error
+                className={`w-full pl-3.5 pr-10 py-3 text-sm rounded-xl bg-[#0F0C20]/80 text-white placeholder-[#7C6FA0] border outline-none transition-all ${error
                     ? "border-rose-500 focus:border-rose-500 ring-1 ring-rose-500/30"
                     : "border-[#7C6FA0]/30 focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/30"
-                }`}
+                  }`}
               />
               <button
                 type="button"

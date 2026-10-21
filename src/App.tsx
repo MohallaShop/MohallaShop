@@ -113,7 +113,7 @@ import {
   DEFAULT_ENGLISH_ADDRESS,
 } from "@/lib/location";
 const LOGO_STYLE: React.CSSProperties = {};
-const AUTH_SESSION_KEY = "mohallamart.auth.session";
+const AUTH_SESSION_KEY = "MohallShop.auth.session";
 const AUTH_SESSION_DAYS = 28;
 const MAX_SAFE_TIMEOUT = 2147483647; // 2^31 - 1 (~24.85 days)
 
@@ -146,7 +146,7 @@ function createAuthToken(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-const PROFILES_STORAGE_KEY = "mohallamart.user_profiles";
+const PROFILES_STORAGE_KEY = "MohallShop.user_profiles";
 
 function getStoredProfile(userId: string): Partial<User> | null {
   try {
@@ -871,7 +871,7 @@ function HeroBanner() {
       </div>
     </section>
   );
-}function Categories() {
+} function Categories() {
   const [active, setActive] = useState(0);
   return (
     <div
@@ -1015,7 +1015,7 @@ function LoginPage({
   // Restore pending OTP state ONLY on browser reload/refresh while on OTP screen
   useEffect(() => {
     try {
-      const saved = sessionStorage.getItem("mohallamart_pending_login");
+      const saved = sessionStorage.getItem("MohallShop_pending_login");
       if (saved) {
         const parsed = JSON.parse(saved);
         const navEntry = performance.getEntriesByType?.("navigation")?.[0] as PerformanceNavigationTiming | undefined;
@@ -1032,7 +1032,7 @@ function LoginPage({
           return;
         }
         // If not a reload or expired, clear and remain on initial login screen
-        sessionStorage.removeItem("mohallamart_pending_login");
+        sessionStorage.removeItem("MohallShop_pending_login");
       }
     } catch { }
   }, []);
@@ -1153,7 +1153,7 @@ function LoginPage({
       }
 
       try {
-        sessionStorage.setItem("mohallamart_pending_login", JSON.stringify({
+        sessionStorage.setItem("MohallShop_pending_login", JSON.stringify({
           step: "otp",
           identifier: raw,
           email: targetEmail,
@@ -1223,7 +1223,7 @@ function LoginPage({
           } else if (failData.remaining !== undefined) {
             attemptsMsg = ` (${failData.remaining} attempt${failData.remaining === 1 ? "" : "s"} remaining)`;
           }
-        } catch {}
+        } catch { }
 
         if (supaError.message?.toLowerCase().includes("expired")) {
           setError("OTP code has expired. Please click resend to get a new code.");
@@ -1244,7 +1244,7 @@ function LoginPage({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: cleanEmail, action: "success" }),
-      }).catch(() => {});
+      }).catch(() => { });
 
       if (!data.user) {
         setError("Verification succeeded but user session could not be established.");
@@ -1285,7 +1285,7 @@ function LoginPage({
         avatar: userMeta.avatar || cachedProfile?.avatar || "",
       };
 
-      try { sessionStorage.removeItem("mohallamart_pending_login"); } catch { }
+      try { sessionStorage.removeItem("MohallShop_pending_login"); } catch { }
       saveStoredProfile(supaUser.id, loggedInUser);
       onLogin(loggedInUser);
     } catch {
@@ -1322,7 +1322,7 @@ function LoginPage({
         <button
           type="button"
           onClick={() => {
-            try { sessionStorage.removeItem("mohallamart_pending_login"); } catch { }
+            try { sessionStorage.removeItem("MohallShop_pending_login"); } catch { }
             if (step === "otp") {
               setOtp("");
               setStep("details");
@@ -1355,9 +1355,8 @@ function LoginPage({
             <div className="flex flex-col items-center w-full">
               {/* Centered Logo Area */}
               <div
-                className={`flex flex-col items-center transition-all duration-200 ${
-                  isKeyboardOpen ? "mt-1 mb-2.5" : "mt-2 sm:mt-4 mb-6 sm:mb-8"
-                }`}
+                className={`flex flex-col items-center transition-all duration-200 ${isKeyboardOpen ? "mt-1 mb-2.5" : "mt-2 sm:mt-4 mb-6 sm:mb-8"
+                  }`}
               >
                 <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-[22px] bg-[#008037] flex items-center justify-center overflow-hidden shadow-lg shadow-[#008037]/25">
                   <img
@@ -1374,9 +1373,8 @@ function LoginPage({
 
               {/* Login Heading (Centered for balanced mobile layout) */}
               <div
-                className={`w-full text-center transition-all duration-200 ${
-                  isKeyboardOpen ? "mb-2.5" : "mb-5 sm:mb-6"
-                }`}
+                className={`w-full text-center transition-all duration-200 ${isKeyboardOpen ? "mb-2.5" : "mb-5 sm:mb-6"
+                  }`}
               >
                 <h2 className="font-display font-extrabold text-[22px] sm:text-[26px] text-[#111827] leading-snug tracking-tight">
                   Enter your mobile number or Email ID
@@ -1389,11 +1387,10 @@ function LoginPage({
               {/* Single Login Input: [ 👤 | Mobile number / Email ID ] */}
               <div className="w-full">
                 <div
-                  className={`w-full flex items-center px-4 h-[54px] rounded-2xl bg-white overflow-hidden transition-all ${
-                    isInputFocused
+                  className={`w-full flex items-center px-4 h-[54px] rounded-2xl bg-white overflow-hidden transition-all ${isInputFocused
                       ? "border-2 border-[#5B21F5] ring-2 ring-[#5B21F5]/10 shadow-sm"
                       : "border border-[#DFD7F7] hover:border-[#C4B5FD]"
-                  }`}
+                    }`}
                 >
                   <span className="text-[#6B7280] select-none flex items-center justify-center shrink-0">
                     <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
@@ -1424,7 +1421,7 @@ function LoginPage({
                 By continuing, you agree to our<br />
                 <button
                   type="button"
-                  onClick={() => window.dispatchEvent(new CustomEvent('mohallamart-open-policy', { detail: 'terms' }))}
+                  onClick={() => window.dispatchEvent(new CustomEvent('MohallShop-open-policy', { detail: 'terms' }))}
                   className="text-[#5B21F5] font-semibold underline hover:text-[#4A17D4] cursor-pointer"
                 >
                   Terms of Service
@@ -1432,7 +1429,7 @@ function LoginPage({
                 {" "}and{" "}
                 <button
                   type="button"
-                  onClick={() => window.dispatchEvent(new CustomEvent('mohallamart-open-policy', { detail: 'privacy' }))}
+                  onClick={() => window.dispatchEvent(new CustomEvent('MohallShop-open-policy', { detail: 'privacy' }))}
                   className="text-[#5B21F5] font-semibold underline hover:text-[#4A17D4] cursor-pointer"
                 >
                   Privacy Policy
@@ -1457,11 +1454,10 @@ function LoginPage({
 
             {/* Flexible Spacer: Pushes button to bottom in State A (keyboard closed), collapses in State B (keyboard open) */}
             <div
-              className={`transition-all duration-200 ${
-                isKeyboardOpen
+              className={`transition-all duration-200 ${isKeyboardOpen
                   ? "h-3 sm:h-4 flex-none"
                   : "flex-1 min-h-[40px] sm:min-h-0 sm:flex-none sm:h-8"
-              }`}
+                }`}
             />
 
             {/* Primary CTA: Continue Button */}
@@ -1600,7 +1596,7 @@ function LoginPage({
                   <button
                     type="button"
                     onClick={() => {
-                      try { sessionStorage.removeItem("mohallamart_pending_login"); } catch { }
+                      try { sessionStorage.removeItem("MohallShop_pending_login"); } catch { }
                       setOtp("");
                       setStep("details");
                       setError("");
@@ -1695,7 +1691,7 @@ function RegisterPage({
   // Restore pending OTP state on refresh (TEST 5)
   useEffect(() => {
     try {
-      const saved = sessionStorage.getItem("mohallamart_pending_reg");
+      const saved = sessionStorage.getItem("MohallShop_pending_reg");
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed.email && Date.now() - parsed.sentAt < 600 * 1000) {
@@ -1707,7 +1703,7 @@ function RegisterPage({
           setTimer(Math.max(0, 60 - elapsed));
           setInfoMsg(`Verification code sent to ${parsed.email}`);
         } else {
-          sessionStorage.removeItem("mohallamart_pending_reg");
+          sessionStorage.removeItem("MohallShop_pending_reg");
         }
       }
     } catch { }
@@ -1777,7 +1773,7 @@ function RegisterPage({
       }
 
       try {
-        sessionStorage.setItem("mohallamart_pending_reg", JSON.stringify({
+        sessionStorage.setItem("MohallShop_pending_reg", JSON.stringify({
           step: "otp",
           name: cleanName,
           email: cleanEmail,
@@ -1849,7 +1845,7 @@ function RegisterPage({
           } else if (failData.remaining !== undefined) {
             attemptsMsg = ` (${failData.remaining} attempt${failData.remaining === 1 ? "" : "s"} remaining)`;
           }
-        } catch {}
+        } catch { }
 
         if (supaError.message?.toLowerCase().includes("expired")) {
           setErrors({ otp: "OTP code has expired. Please request a new code." });
@@ -1870,7 +1866,7 @@ function RegisterPage({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: cleanEmail, action: "success" }),
-      }).catch(() => {});
+      }).catch(() => { });
 
       if (!data.user) {
         setErrors({ otp: "Verification succeeded but user session could not be established." });
@@ -1905,7 +1901,7 @@ function RegisterPage({
         email: cleanEmail,
       };
 
-      try { sessionStorage.removeItem("mohallamart_pending_reg"); } catch { }
+      try { sessionStorage.removeItem("MohallShop_pending_reg"); } catch { }
       saveStoredProfile(supaUser.id, loggedInUser);
       onLogin(loggedInUser);
     } catch {
@@ -1942,7 +1938,7 @@ function RegisterPage({
         <button
           type="button"
           onClick={() => {
-            try { sessionStorage.removeItem("mohallamart_pending_reg"); } catch { }
+            try { sessionStorage.removeItem("MohallShop_pending_reg"); } catch { }
             if (step === "otp") {
               setOtp("");
               setStep("details");
@@ -1973,9 +1969,8 @@ function RegisterPage({
             <div className="flex flex-col items-center w-full">
               {/* Centered Logo Area */}
               <div
-                className={`flex flex-col items-center transition-all duration-200 ${
-                  isKeyboardOpen ? "mt-1 mb-2" : "mt-2 sm:mt-4 mb-5 sm:mb-6"
-                }`}
+                className={`flex flex-col items-center transition-all duration-200 ${isKeyboardOpen ? "mt-1 mb-2" : "mt-2 sm:mt-4 mb-5 sm:mb-6"
+                  }`}
               >
                 <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-[22px] bg-[#008037] flex items-center justify-center overflow-hidden shadow-lg shadow-[#008037]/25">
                   <img
@@ -1992,9 +1987,8 @@ function RegisterPage({
 
               {/* Heading & Subheading (Centered as in reference) */}
               <div
-                className={`w-full text-center transition-all duration-200 ${
-                  isKeyboardOpen ? "mb-3" : "mb-5 sm:mb-6"
-                }`}
+                className={`w-full text-center transition-all duration-200 ${isKeyboardOpen ? "mb-3" : "mb-5 sm:mb-6"
+                  }`}
               >
                 <h2 className="font-display font-extrabold text-[24px] sm:text-[28px] text-[#111827] leading-tight">
                   Create Account
@@ -2021,13 +2015,12 @@ function RegisterPage({
                     Full Name *
                   </label>
                   <div
-                    className={`w-full flex items-center px-4 h-[52px] rounded-2xl bg-white overflow-hidden transition-all ${
-                      errors.name
+                    className={`w-full flex items-center px-4 h-[52px] rounded-2xl bg-white overflow-hidden transition-all ${errors.name
                         ? "border-2 border-red-400 bg-red-50/40"
                         : focusedField === "name"
-                        ? "border-2 border-[#5B21F5] ring-2 ring-[#5B21F5]/10 shadow-sm"
-                        : "border border-[#DFD7F7] hover:border-[#C4B5FD]"
-                    }`}
+                          ? "border-2 border-[#5B21F5] ring-2 ring-[#5B21F5]/10 shadow-sm"
+                          : "border border-[#DFD7F7] hover:border-[#C4B5FD]"
+                      }`}
                   >
                     <span className="text-[#6B7280] select-none flex items-center justify-center shrink-0">
                       <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
@@ -2065,13 +2058,12 @@ function RegisterPage({
                     Email ID (OTP will be sent here) *
                   </label>
                   <div
-                    className={`w-full flex items-center px-4 h-[52px] rounded-2xl bg-white overflow-hidden transition-all ${
-                      errors.email
+                    className={`w-full flex items-center px-4 h-[52px] rounded-2xl bg-white overflow-hidden transition-all ${errors.email
                         ? "border-2 border-red-400 bg-red-50/40"
                         : focusedField === "email"
-                        ? "border-2 border-[#5B21F5] ring-2 ring-[#5B21F5]/10 shadow-sm"
-                        : "border border-[#DFD7F7] hover:border-[#C4B5FD]"
-                    }`}
+                          ? "border-2 border-[#5B21F5] ring-2 ring-[#5B21F5]/10 shadow-sm"
+                          : "border border-[#DFD7F7] hover:border-[#C4B5FD]"
+                      }`}
                   >
                     <span className="text-[#6B7280] select-none flex items-center justify-center shrink-0">
                       <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -2109,13 +2101,12 @@ function RegisterPage({
                     Mobile Number *
                   </label>
                   <div
-                    className={`w-full flex items-center px-4 h-[52px] rounded-2xl bg-white overflow-hidden transition-all ${
-                      errors.mobile
+                    className={`w-full flex items-center px-4 h-[52px] rounded-2xl bg-white overflow-hidden transition-all ${errors.mobile
                         ? "border-2 border-red-400 bg-red-50/40"
                         : focusedField === "mobile"
-                        ? "border-2 border-[#5B21F5] ring-2 ring-[#5B21F5]/10 shadow-sm"
-                        : "border border-[#DFD7F7] hover:border-[#C4B5FD]"
-                    }`}
+                          ? "border-2 border-[#5B21F5] ring-2 ring-[#5B21F5]/10 shadow-sm"
+                          : "border border-[#DFD7F7] hover:border-[#C4B5FD]"
+                      }`}
                   >
                     <span className="text-[#6B7280] select-none flex items-center justify-center shrink-0">
                       <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -2181,7 +2172,7 @@ function RegisterPage({
                 By registering, you agree to our<br />
                 <button
                   type="button"
-                  onClick={() => window.dispatchEvent(new CustomEvent('mohallamart-open-policy', { detail: 'terms' }))}
+                  onClick={() => window.dispatchEvent(new CustomEvent('MohallShop-open-policy', { detail: 'terms' }))}
                   className="text-[#5B21F5] font-semibold underline hover:text-[#4A17D4] cursor-pointer"
                 >
                   Terms of Service
@@ -2189,7 +2180,7 @@ function RegisterPage({
                 ,{" "}
                 <button
                   type="button"
-                  onClick={() => window.dispatchEvent(new CustomEvent('mohallamart-open-policy', { detail: 'privacy' }))}
+                  onClick={() => window.dispatchEvent(new CustomEvent('MohallShop-open-policy', { detail: 'privacy' }))}
                   className="text-[#5B21F5] font-semibold underline hover:text-[#4A17D4] cursor-pointer"
                 >
                   Privacy Policy
@@ -2197,7 +2188,7 @@ function RegisterPage({
                 {" "}and{" "}
                 <button
                   type="button"
-                  onClick={() => window.dispatchEvent(new CustomEvent('mohallamart-open-policy', { detail: 'cookie' }))}
+                  onClick={() => window.dispatchEvent(new CustomEvent('MohallShop-open-policy', { detail: 'cookie' }))}
                   className="text-[#5B21F5] font-semibold underline hover:text-[#4A17D4] cursor-pointer"
                 >
                   Cookie Policy
@@ -2226,9 +2217,8 @@ function RegisterPage({
             <div className="flex flex-col items-center w-full">
               {/* Centered Logo Area */}
               <div
-                className={`flex flex-col items-center transition-all duration-200 ${
-                  isKeyboardOpen ? "mt-1 mb-2" : "mt-2 sm:mt-4 mb-5 sm:mb-6"
-                }`}
+                className={`flex flex-col items-center transition-all duration-200 ${isKeyboardOpen ? "mt-1 mb-2" : "mt-2 sm:mt-4 mb-5 sm:mb-6"
+                  }`}
               >
                 <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-[22px] bg-[#008037] flex items-center justify-center overflow-hidden shadow-lg shadow-[#008037]/25">
                   <img
@@ -2355,7 +2345,7 @@ function RegisterPage({
                   <button
                     type="button"
                     onClick={() => {
-                      try { sessionStorage.removeItem("mohallamart_pending_reg"); } catch { }
+                      try { sessionStorage.removeItem("MohallShop_pending_reg"); } catch { }
                       setStep("details");
                       setOtp("");
                       setErrors({});
@@ -2379,7 +2369,7 @@ function RegisterPage({
 
 
 // ─── Cookie Consent Banner ───────────────────────────────────────────────────
-const COOKIE_CONSENT_KEY = "mohallamart_cookie_consent";
+const COOKIE_CONSENT_KEY = "MohallShop_cookie_consent";
 
 function CookieConsentBanner({ onOpenPolicy }: { onOpenPolicy: (tab: PolicyTab) => void }) {
   const [visible, setVisible] = useState(() => {
@@ -2455,14 +2445,14 @@ export default function App() {
       if (p === "/seller/login" || p.startsWith("/seller/login") || (isSeller && (p === "/login" || p.startsWith("/login")))) return "login";
       if (isSeller && (p === "/seller" || p === "/" || p === "")) {
         try {
-          const stored = localStorage.getItem("mohallamart_seller_auth");
+          const stored = localStorage.getItem("MohallShop_seller_auth");
           if (stored) {
             const parsed = JSON.parse(stored);
             if (parsed && (parsed.status === "approved" || parsed.verified)) {
               return "dashboard";
             }
           }
-        } catch {}
+        } catch { }
       }
     }
     return "intro";
@@ -2533,7 +2523,7 @@ export default function App() {
   // Always clean up any legacy persisted view from localStorage & configure manual scroll restoration
   useEffect(() => {
     try {
-      localStorage.removeItem("mohallamart.view");
+      localStorage.removeItem("MohallShop.view");
     } catch { }
     if ("scrollRestoration" in window.history) {
       window.history.scrollRestoration = "manual";
@@ -2644,7 +2634,7 @@ export default function App() {
           }
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, [user]);
 
   // Live Shops State: Initialized with verified SHOPS and synchronized with /api/shops backend
@@ -2718,8 +2708,8 @@ export default function App() {
         setPolicyModalOpen(true);
       }
     };
-    window.addEventListener("mohallamart-open-policy", handler);
-    return () => window.removeEventListener("mohallamart-open-policy", handler);
+    window.addEventListener("MohallShop-open-policy", handler);
+    return () => window.removeEventListener("MohallShop-open-policy", handler);
   }, []);
 
   // Dedicated URL path and hash detection for Privacy Policy and Terms and Conditions pages
@@ -2749,7 +2739,7 @@ export default function App() {
 
   const [cartItems, setCartItems] = useState<CartItem[]>(() => {
     try {
-      const stored = localStorage.getItem("mohallamart.cart");
+      const stored = localStorage.getItem("MohallShop.cart");
       return stored ? mergeCartItems(JSON.parse(stored)) : [];
     } catch {
       return [];
@@ -2757,7 +2747,7 @@ export default function App() {
   });
 
   useEffect(() => {
-    localStorage.setItem("mohallamart.cart", JSON.stringify(cartItems));
+    localStorage.setItem("MohallShop.cart", JSON.stringify(cartItems));
   }, [cartItems]);
 
   // Global coupon state applied to cart & carried to checkout
@@ -2779,7 +2769,7 @@ export default function App() {
         if (dbCart && Array.isArray(dbCart) && dbCart.length > 0) {
           setCartItems(mergeCartItems(dbCart));
         }
-      }).catch(() => {});
+      }).catch(() => { });
     }
   }, [view, user?.id]);
 
@@ -2796,7 +2786,7 @@ export default function App() {
     if (view === "payment" && !walletTopUpAmount && !onlinePayOrder && cartItems.length === 0) {
       let activeId: string | null = null;
       try {
-        activeId = localStorage.getItem("mohallamart.active_order_id");
+        activeId = localStorage.getItem("MohallShop.active_order_id");
       } catch { }
       if (activeId) {
         navigateTo("track-order", { orderId: activeId, replace: true });
@@ -2816,7 +2806,7 @@ export default function App() {
   const isNavVisible = useScrollDirection(20, 8);
   const [hasActiveOrder, setHasActiveOrder] = useState(() => {
     try {
-      return Boolean(typeof window !== "undefined" && localStorage.getItem("mohallamart.active_order_id"));
+      return Boolean(typeof window !== "undefined" && localStorage.getItem("MohallShop.active_order_id"));
     } catch {
       return false;
     }
@@ -2834,7 +2824,7 @@ export default function App() {
   >("idle");
   const [deliveryAddress, setDeliveryAddress] = useState<string>(() => {
     try {
-      const stored = localStorage.getItem("mohallamart.delivery_address");
+      const stored = localStorage.getItem("MohallShop.delivery_address");
       if (stored && !isRawCoordinate(stored) && stored !== DEFAULT_ENGLISH_ADDRESS) {
         return cleanEnglishAddress(stored);
       }
@@ -2873,12 +2863,12 @@ export default function App() {
         if (detailed && detailed.title && !isRawCoordinate(detailed.title)) {
           setDeliveryAddress(detailed.title);
           try {
-            localStorage.setItem("mohallamart.delivery_address", detailed.title);
+            localStorage.setItem("MohallShop.delivery_address", detailed.title);
             if (detailed.fullAddress) {
-              localStorage.setItem("mohallamart.delivery_address_full", detailed.fullAddress);
+              localStorage.setItem("MohallShop.delivery_address_full", detailed.fullAddress);
             }
             localStorage.setItem(
-              "mohallamart.delivery_coords",
+              "MohallShop.delivery_coords",
               JSON.stringify({ lat, lon, accuracy, timestamp: Date.now() })
             );
           } catch { }
@@ -2889,7 +2879,7 @@ export default function App() {
           if (fallback && !isRawCoordinate(fallback)) {
             setDeliveryAddress(fallback);
             try {
-              localStorage.setItem("mohallamart.delivery_address", fallback);
+              localStorage.setItem("MohallShop.delivery_address", fallback);
             } catch { }
           }
         } catch { }
@@ -2914,8 +2904,8 @@ export default function App() {
       // If running in background (non-interactive), respect user's manual address selection unless it's generic placeholder
       if (!interactive) {
         try {
-          const isManual = localStorage.getItem("mohallamart.manual_location_set") === "true";
-          const stored = localStorage.getItem("mohallamart.delivery_address") || "";
+          const isManual = localStorage.getItem("MohallShop.manual_location_set") === "true";
+          const stored = localStorage.getItem("MohallShop.delivery_address") || "";
           const isDefaultPlaceholder =
             !stored ||
             stored === "Select Location" ||
@@ -2958,7 +2948,7 @@ export default function App() {
         // If user explicitly clicked "Use Current Location", clear manual lock
         if (interactive) {
           try {
-            localStorage.removeItem("mohallamart.manual_location_set");
+            localStorage.removeItem("MohallShop.manual_location_set");
           } catch { }
         }
 
@@ -3007,8 +2997,8 @@ export default function App() {
   // Background check: Auto-detect location on load like Blinkit / Zepto
   useEffect(() => {
     try {
-      const isManual = localStorage.getItem("mohallamart.manual_location_set") === "true";
-      const stored = localStorage.getItem("mohallamart.delivery_address") || "";
+      const isManual = localStorage.getItem("MohallShop.manual_location_set") === "true";
+      const stored = localStorage.getItem("MohallShop.delivery_address") || "";
       const isDefaultPlaceholder =
         !stored ||
         stored === "Select Location" ||
@@ -3035,12 +3025,12 @@ export default function App() {
                       if (detected && isDefaultPlaceholder) {
                         setDeliveryAddress(detected);
                         try {
-                          localStorage.setItem("mohallamart.delivery_address", detected);
-                        } catch {}
+                          localStorage.setItem("MohallShop.delivery_address", detected);
+                        } catch { }
                       }
                     }
                   })
-                  .catch(() => {});
+                  .catch(() => { });
               }
             })
             .catch(() => {
@@ -3631,7 +3621,7 @@ export default function App() {
           setSellerInitialMode("login");
         } else {
           try {
-            const raw = localStorage.getItem("mohallamart_seller_auth");
+            const raw = localStorage.getItem("MohallShop_seller_auth");
             if (raw) {
               const parsed = JSON.parse(raw);
               if (parsed && (parsed.status === "approved" || parsed.verified)) {
@@ -3702,7 +3692,7 @@ export default function App() {
         if (!onlinePayOrder && !walletTopUpAmount && cartItems.length === 0) {
           let activeId: string | null = null;
           try {
-            activeId = localStorage.getItem("mohallamart.active_order_id");
+            activeId = localStorage.getItem("MohallShop.active_order_id");
           } catch { }
           if (activeId) {
             try {
@@ -3785,9 +3775,9 @@ export default function App() {
     // Detect fresh session
     let isFreshSession = false;
     try {
-      if (!sessionStorage.getItem("mohallamart.session_active")) {
+      if (!sessionStorage.getItem("MohallShop.session_active")) {
         isFreshSession = true;
-        sessionStorage.setItem("mohallamart.session_active", "1");
+        sessionStorage.setItem("MohallShop.session_active", "1");
       }
     } catch { }
 
@@ -3970,10 +3960,10 @@ export default function App() {
       } else {
         const safeView =
           postLoginView === "seller" ||
-          postLoginView === "admin" ||
-          postLoginView === "become-a-seller" ||
-          postLoginView === "login" ||
-          postLoginView === "register"
+            postLoginView === "admin" ||
+            postLoginView === "become-a-seller" ||
+            postLoginView === "login" ||
+            postLoginView === "register"
             ? "home"
             : postLoginView;
         setView(safeView);
@@ -3994,7 +3984,7 @@ export default function App() {
     setAuthInitializing(false);
     setAccountSection("menu");
     localStorage.removeItem(AUTH_SESSION_KEY);
-    localStorage.removeItem("mohallamart.cart");
+    localStorage.removeItem("MohallShop.cart");
     setCartItems([]);
 
     // Call Supabase signOut in background asynchronously
@@ -4122,7 +4112,7 @@ export default function App() {
               }
             } catch { }
           }
-        }, () => {});
+        }, () => { });
     };
 
     // 1. Immediately restore active Supabase session
@@ -4164,7 +4154,7 @@ export default function App() {
       } else if (event === "SIGNED_OUT") {
         currentUserIdRef.current = null;
         localStorage.removeItem(AUTH_SESSION_KEY);
-        localStorage.removeItem("mohallamart.cart");
+        localStorage.removeItem("MohallShop.cart");
         setCartItems([]);
         setUser(null);
         setAuthInitializing(false);
@@ -4194,7 +4184,7 @@ export default function App() {
 
   const goLogin = useCallback((targetView?: any) => {
     try {
-      sessionStorage.removeItem("mohallamart_pending_login");
+      sessionStorage.removeItem("MohallShop_pending_login");
     } catch { }
 
     const validViews: View[] = [
@@ -4321,7 +4311,7 @@ export default function App() {
           onLogin={handleLogin}
           onGoLogin={() => {
             try {
-              sessionStorage.removeItem("mohallamart_pending_login");
+              sessionStorage.removeItem("MohallShop_pending_login");
               if (typeof window !== "undefined" && window.location.pathname.toLowerCase() !== "/login") {
                 window.history.pushState({ view: "login" }, "", "/login");
               }
@@ -4536,19 +4526,18 @@ export default function App() {
         }}
       >
         <div
-          className={`w-full flex-1 ${
-            view === "cart" || view === "payment" || view === "track-order" || view === "all-shops"
+          className={`w-full flex-1 ${view === "cart" || view === "payment" || view === "track-order" || view === "all-shops"
               ? "px-0 pt-0 pb-0"
               : view === "shop"
                 ? "px-0 pt-0 pb-2"
-              : view === "account"
-                ? "px-1.5 sm:px-3 pt-1 sm:pt-2 space-y-2 sm:space-y-3 pb-2 sm:pb-3"
-              : view === "search"
-                ? "px-2.5 min-[380px]:px-3 sm:px-6 pt-1 sm:pt-2 space-y-2.5 sm:space-y-4 pb-2 sm:pb-3"
-                : view === "home" && selectedNavCategory !== "all"
-                  ? "px-3 min-[380px]:px-3.5 sm:px-6 pt-3 min-[380px]:pt-3.5 sm:pt-4 space-y-3 sm:space-y-4 pb-3 sm:pb-4"
-                  : "px-3 min-[380px]:px-3.5 sm:px-6 pt-2.5 min-[380px]:pt-3 sm:pt-4 space-y-2.5 sm:space-y-4 pb-3 sm:pb-4"
-          }`}
+                : view === "account"
+                  ? "px-1.5 sm:px-3 pt-1 sm:pt-2 space-y-2 sm:space-y-3 pb-2 sm:pb-3"
+                  : view === "search"
+                    ? "px-2.5 min-[380px]:px-3 sm:px-6 pt-1 sm:pt-2 space-y-2.5 sm:space-y-4 pb-2 sm:pb-3"
+                    : view === "home" && selectedNavCategory !== "all"
+                      ? "px-3 min-[380px]:px-3.5 sm:px-6 pt-3 min-[380px]:pt-3.5 sm:pt-4 space-y-3 sm:space-y-4 pb-3 sm:pb-4"
+                      : "px-3 min-[380px]:px-3.5 sm:px-6 pt-2.5 min-[380px]:pt-3 sm:pt-4 space-y-2.5 sm:space-y-4 pb-3 sm:pb-4"
+            }`}
         >
           {/* Halfway Fake Layout / Skeleton Screen (Ghost UI) */}
           {view !== "payment" && navTransition.active && navTransition.phase === "skeleton" ? (
@@ -4625,8 +4614,8 @@ export default function App() {
                       activeCategoryLabel={
                         selectedNavCategory !== "all"
                           ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
-                            TOP_NAV_CATEGORIES.find((c) => c.id === selectedNavCategory)?.label ||
-                            selectedNavCategory
+                          TOP_NAV_CATEGORIES.find((c) => c.id === selectedNavCategory)?.label ||
+                          selectedNavCategory
                           : undefined
                       }
                       onResetCategory={() => handleNavCategorySelect("all")}
@@ -4642,8 +4631,8 @@ export default function App() {
                     categoryLabel={
                       selectedNavCategory !== "all"
                         ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
-                          TOP_NAV_CATEGORIES.find((c) => c.id === selectedNavCategory)?.label ||
-                          selectedNavCategory
+                        TOP_NAV_CATEGORIES.find((c) => c.id === selectedNavCategory)?.label ||
+                        selectedNavCategory
                         : undefined
                     }
                     onResetCategory={() => handleNavCategorySelect("all")}
@@ -4659,38 +4648,38 @@ export default function App() {
                   {/* 1. GROCERY & KITCHEN: Show when "all" OR grocery/produce/dairy/bakery/atta/oil is selected */}
                   {(selectedNavCategory === "all" ||
                     ["grocery", "fruits-veg", "dairy", "atta-dal", "bakery", "oil-masala"].includes(selectedNavCategory)) && (
-                    <>
-                      <HomeCategoriesSection
-                        groupId="grocery-kitchen"
-                        onSelectCategory={(cat) => setSelectedGridCategory(cat)}
-                      />
-                      <HomeShowcases
-                        sectionGroup="grocery"
-                        cartItems={cartItems}
-                        onAdd={addToCart}
-                        onRemove={removeFromCart}
-                        shops={shops}
-                        onShopDetail={goToShop}
-                        onOpenComboOffers={goComboOffers}
-                        onOpenProducts={goProducts}
-                        categoryLabel={
-                          selectedNavCategory !== "all"
-                            ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
+                      <>
+                        <HomeCategoriesSection
+                          groupId="grocery-kitchen"
+                          onSelectCategory={(cat) => setSelectedGridCategory(cat)}
+                        />
+                        <HomeShowcases
+                          sectionGroup="grocery"
+                          cartItems={cartItems}
+                          onAdd={addToCart}
+                          onRemove={removeFromCart}
+                          shops={shops}
+                          onShopDetail={goToShop}
+                          onOpenComboOffers={goComboOffers}
+                          onOpenProducts={goProducts}
+                          categoryLabel={
+                            selectedNavCategory !== "all"
+                              ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
                               TOP_NAV_CATEGORIES.find((c) => c.id === selectedNavCategory)?.label ||
                               selectedNavCategory
-                            : undefined
-                        }
-                        onResetCategory={() => handleNavCategorySelect("all")}
-                        onViewAllDeals={() =>
-                          goProducts({
-                            title: "Top Deals for You",
-                            subtitle: "Grab lowest prices today",
-                            collection: "deals",
-                          })
-                        }
-                      />
-                    </>
-                  )}
+                              : undefined
+                          }
+                          onResetCategory={() => handleNavCategorySelect("all")}
+                          onViewAllDeals={() =>
+                            goProducts({
+                              title: "Top Deals for You",
+                              subtitle: "Grab lowest prices today",
+                              collection: "deals",
+                            })
+                          }
+                        />
+                      </>
+                    )}
 
                   {/* 2. GLOBAL SAVINGS & BESTSELLERS: Only on All Categories homepage */}
                   {selectedNavCategory === "all" && (
@@ -4773,8 +4762,8 @@ export default function App() {
                         categoryLabel={
                           selectedNavCategory !== "all"
                             ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
-                              TOP_NAV_CATEGORIES.find((c) => c.id === selectedNavCategory)?.label ||
-                              selectedNavCategory
+                            TOP_NAV_CATEGORIES.find((c) => c.id === selectedNavCategory)?.label ||
+                            selectedNavCategory
                             : undefined
                         }
                         onResetCategory={() => handleNavCategorySelect("all")}
@@ -4792,38 +4781,38 @@ export default function App() {
                   {/* 4. BEAUTY & PERSONAL CARE: Show when "all" OR personal-care/medicines is selected */}
                   {(selectedNavCategory === "all" ||
                     ["personal-care", "medicines"].includes(selectedNavCategory)) && (
-                    <>
-                      <HomeCategoriesSection
-                        groupId="beauty-personal-care"
-                        onSelectCategory={(cat) => setSelectedGridCategory(cat)}
-                      />
-                      <HomeShowcases
-                        sectionGroup="beauty"
-                        cartItems={cartItems}
-                        onAdd={addToCart}
-                        onRemove={removeFromCart}
-                        shops={shops}
-                        onShopDetail={goToShop}
-                        onOpenComboOffers={goComboOffers}
-                        onOpenProducts={goProducts}
-                        categoryLabel={
-                          selectedNavCategory !== "all"
-                            ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
+                      <>
+                        <HomeCategoriesSection
+                          groupId="beauty-personal-care"
+                          onSelectCategory={(cat) => setSelectedGridCategory(cat)}
+                        />
+                        <HomeShowcases
+                          sectionGroup="beauty"
+                          cartItems={cartItems}
+                          onAdd={addToCart}
+                          onRemove={removeFromCart}
+                          shops={shops}
+                          onShopDetail={goToShop}
+                          onOpenComboOffers={goComboOffers}
+                          onOpenProducts={goProducts}
+                          categoryLabel={
+                            selectedNavCategory !== "all"
+                              ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
                               TOP_NAV_CATEGORIES.find((c) => c.id === selectedNavCategory)?.label ||
                               selectedNavCategory
-                            : undefined
-                        }
-                        onResetCategory={() => handleNavCategorySelect("all")}
-                        onViewAllDeals={() =>
-                          goProducts({
-                            title: "Top Deals for You",
-                            subtitle: "Grab lowest prices today",
-                            collection: "deals",
-                          })
-                        }
-                      />
-                    </>
-                  )}
+                              : undefined
+                          }
+                          onResetCategory={() => handleNavCategorySelect("all")}
+                          onViewAllDeals={() =>
+                            goProducts({
+                              title: "Top Deals for You",
+                              subtitle: "Grab lowest prices today",
+                              collection: "deals",
+                            })
+                          }
+                        />
+                      </>
+                    )}
 
                   {/* 5. HOUSEHOLD ESSENTIALS: Show when "all" OR household is selected */}
                   {(selectedNavCategory === "all" || selectedNavCategory === "household") && (
@@ -4844,8 +4833,8 @@ export default function App() {
                         categoryLabel={
                           selectedNavCategory !== "all"
                             ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
-                              TOP_NAV_CATEGORIES.find((c) => c.id === selectedNavCategory)?.label ||
-                              selectedNavCategory
+                            TOP_NAV_CATEGORIES.find((c) => c.id === selectedNavCategory)?.label ||
+                            selectedNavCategory
                             : undefined
                         }
                         onResetCategory={() => handleNavCategorySelect("all")}
@@ -5034,7 +5023,7 @@ export default function App() {
                   onWalletTopUpSuccess={(amt, method) => {
                     setWalletTopUpAmount(null);
                     if (typeof window !== "undefined") {
-                      window.dispatchEvent(new Event("mohallamart:wallet_updated"));
+                      window.dispatchEvent(new Event("MohallShop:wallet_updated"));
                     }
                   }}
                   appliedCoupon={appliedCoupon}
@@ -5050,8 +5039,8 @@ export default function App() {
                     setCartItems([]);
                     setAppliedCoupon(null);
                     try {
-                      localStorage.removeItem("mohallamart.cart");
-                      localStorage.setItem("mohallamart.active_order_id", String(orderId));
+                      localStorage.removeItem("MohallShop.cart");
+                      localStorage.setItem("MohallShop.active_order_id", String(orderId));
                     } catch { }
                     apiClearCart(user?.id || null).catch(console.error);
 
@@ -5064,7 +5053,7 @@ export default function App() {
                   onContinueShopping={() => {
                     setCartItems([]);
                     try {
-                      localStorage.removeItem("mohallamart.cart");
+                      localStorage.removeItem("MohallShop.cart");
                     } catch { }
                     apiClearCart(user?.id || null).catch(console.error);
                     navigateTo("home");
@@ -5150,8 +5139,8 @@ export default function App() {
                   onSaveDeliveryAddress={(addr) => {
                     setDeliveryAddress(addr);
                     try {
-                      localStorage.setItem("mohallamart.delivery_address", addr);
-                      localStorage.setItem("mohallamart.manual_location_set", "true");
+                      localStorage.setItem("MohallShop.delivery_address", addr);
+                      localStorage.setItem("MohallShop.manual_location_set", "true");
                     } catch { }
                   }}
                   onUpdateUser={handleUpdateUser}
@@ -5172,7 +5161,7 @@ export default function App() {
           )}
         </div>
 
-        {/* MOHALLAMART FULL RESPONSIVE PROFESSIONAL FOOTER (Rendered across all pages) */}
+        {/* MohallShop FULL RESPONSIVE PROFESSIONAL FOOTER (Rendered across all pages) */}
         <Footer
           currentView={view}
           user={user}
@@ -5306,8 +5295,8 @@ export default function App() {
         onSelectAddress={(addr) => {
           setDeliveryAddress(addr);
           try {
-            localStorage.setItem("mohallamart.delivery_address", addr);
-            localStorage.setItem("mohallamart.manual_location_set", "true");
+            localStorage.setItem("MohallShop.delivery_address", addr);
+            localStorage.setItem("MohallShop.manual_location_set", "true");
           } catch { }
           setShowLocationModal(false);
         }}

@@ -15,7 +15,7 @@ This test report documents the build verification, compilation, and automated te
 
 ### Test Suite 1: Production Client Build (`npm run build`)
 ```
-> mohallamart@1.0.0 build
+> MohallShop@1.0.0 build
 > node scripts/generate-sitemap.mjs && vite build
 
 ✔ Successfully generated sitemap.xml at: public\sitemap.xml (30 URLs indexed)
@@ -33,7 +33,7 @@ Result: SUCCESS (Exit Code 0)
 
 ### Test Suite 2: Super Admin Client Build (`npm run build:admin`)
 ```
-> mohallamart@1.0.0 build:admin
+> MohallShop@1.0.0 build:admin
 > npm --prefix admin run build
 
 > mohallashop-admin@1.0.0 build
@@ -88,7 +88,7 @@ Result: SUCCESS (Exit Code 0)
 ### Test Suite 4: Runtime Database & Cross-Talk Audit (`node scripts/test_runtime_audit.mjs`)
 ```
 ==================================================
-MOHALLAMART RUNTIME DATABASE AUDIT TEST
+MohallShop RUNTIME DATABASE AUDIT TEST
 Primary Database: Supabase PostgreSQL
 ==================================================
 ✓ 1. Backend Health Check: { ok: true, primaryDatabase: 'supabase-postgresql' }

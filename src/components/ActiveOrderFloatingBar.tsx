@@ -77,9 +77,9 @@ export default function ActiveOrderFloatingBar({
       let candidateId = completedOrderId;
       if (!candidateId) {
         try {
-          const stored = localStorage.getItem("mohallamart.active_order_id");
+          const stored = localStorage.getItem("MohallShop.active_order_id");
           if (stored) candidateId = stored;
-        } catch {}
+        } catch { }
       }
 
       // If we don't have a known candidate ID, check user orders endpoint
@@ -98,7 +98,7 @@ export default function ActiveOrderFloatingBar({
               candidateId = active.id || active.order_number;
             }
           }
-        } catch {}
+        } catch { }
       }
 
       if (!candidateId) {
@@ -134,13 +134,13 @@ export default function ActiveOrderFloatingBar({
           });
 
           try {
-            localStorage.setItem("mohallamart.active_order_id", String(candidateId));
-          } catch {}
+            localStorage.setItem("MohallShop.active_order_id", String(candidateId));
+          } catch { }
         } else {
           setActiveOrder(null);
           try {
-            localStorage.removeItem("mohallamart.active_order_id");
-          } catch {}
+            localStorage.removeItem("MohallShop.active_order_id");
+          } catch { }
         }
       } catch {
         if (isMounted) setActiveOrder(null);
@@ -163,8 +163,8 @@ export default function ActiveOrderFloatingBar({
         setDismissed(true);
         setActiveOrder(null);
         try {
-          localStorage.removeItem("mohallamart.active_order_id");
-        } catch {}
+          localStorage.removeItem("MohallShop.active_order_id");
+        } catch { }
       }, 8000);
       return () => clearTimeout(timer);
     }
@@ -234,8 +234,8 @@ export default function ActiveOrderFloatingBar({
         bottom: isDesktop
           ? "1.5rem"
           : isNavVisible === false
-          ? "calc(env(safe-area-inset-bottom, 0px) + 10px)"
-          : "calc(64px + env(safe-area-inset-bottom, 0px) + 10px)",
+            ? "calc(env(safe-area-inset-bottom, 0px) + 10px)"
+            : "calc(64px + env(safe-area-inset-bottom, 0px) + 10px)",
         transition:
           "bottom 0.42s cubic-bezier(0.33, 1, 0.68, 1), transform 0.42s cubic-bezier(0.33, 1, 0.68, 1), opacity 0.3s ease",
         boxShadow:

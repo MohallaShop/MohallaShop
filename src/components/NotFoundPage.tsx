@@ -99,7 +99,7 @@ export default function NotFoundPage({
               type="button"
               onClick={onOpenSearch}
               className="w-full sm:w-auto p-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all cursor-pointer flex items-center justify-center"
-              title="Search MohallaMart"
+              title="Search MohallShop"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-4 h-4">
                 <circle cx="11" cy="11" r="8" />

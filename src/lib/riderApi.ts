@@ -14,8 +14,8 @@ export const API_BASE =
     ? "https://egljvstltzqjqiwythaz.supabase.co/functions/v1/api"
     : "/api");
 
-const RIDER_STORAGE_KEY = "mohallamart_rider_session";
-const RIDER_TOKEN_KEY = "mohallamart_rider_token";
+const RIDER_STORAGE_KEY = "MohallShop_rider_session";
+const RIDER_TOKEN_KEY = "MohallShop_rider_token";
 
 export function getStoredRider(): Rider | null {
   try {

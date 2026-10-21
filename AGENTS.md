@@ -29,4 +29,21 @@ Take the first option that fully works:
 
 Never cut: validation at trust boundaries, error handling that prevents data loss, security, accessibility, the calibration real hardware needs, anything the user asked for.
 
+## Supabase Data API Permissions & Migration Security (Effective Oct 30, 2026)
+
+- Before creating or recreating a public table, determine which application roles genuinely require access.
+- Explicitly define required PostgreSQL privileges in the same migration that creates the table.
+- Review SELECT, INSERT, UPDATE, and DELETE independently.
+- Grant only the minimum privileges needed by each role.
+- Do not automatically grant anonymous users access to every table.
+- Do not assume service_role bypasses every possible permission check or that it is safe to expose to frontend code.
+- Preserve existing RLS policies and verify that RLS remains correctly configured.
+- Never disable RLS as a shortcut to resolve permission errors.
+- Never blindly apply broad GRANT statements to all tables.
+- Ensure migration replay and fresh database initialization produce the intended permissions.
+- When modifying an existing table, inspect its existing grants before proposing changes.
+- Run appropriate database and application tests after changes.
+- Never expose service-role keys or other credentials.
+
 (Yes, this file also applies to agents working on the ponytail repo itself. Especially to them.)
+

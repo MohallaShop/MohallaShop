@@ -3,7 +3,7 @@ import base64
 from PIL import Image
 
 src_path = r"C:\Users\Bhanu Pratap Jonwar\.gemini\antigravity-ide\brain\6fddff80-92e5-4db7-8a7e-459a7785468d\.user_uploaded\media_1790783696582.jpg"
-base_dir = r"c:\Users\Bhanu Pratap Jonwar\Desktop\MohallaMart-Website"
+base_dir = r"c:\Users\Bhanu Pratap Jonwar\Desktop\MohallShop-Website"
 
 img = Image.open(src_path).convert("RGB")
 print("Loaded real logo:", img.size, img.format)

@@ -83,6 +83,20 @@ export default function LocationModal({
     }
   }, [isOpen]);
 
+  // Prevent background page from scrolling when LocationModal is open
+  useEffect(() => {
+    if (isOpen) {
+      const prevOverflow = document.body.style.overflow;
+      const prevTouchAction = document.body.style.touchAction;
+      document.body.style.overflow = "hidden";
+      document.body.style.touchAction = "none";
+      return () => {
+        document.body.style.overflow = prevOverflow;
+        document.body.style.touchAction = prevTouchAction;
+      };
+    }
+  }, [isOpen]);
+
   // Handle escape key to close modal
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -120,7 +134,7 @@ export default function LocationModal({
         const res = await fetch(url, {
           headers: {
             "Accept-Language": "en-US,en;q=1.0",
-            "User-Agent": "MohallaMart-App/1.0",
+            "User-Agent": "MohallShop-App/1.0",
           },
           signal: controller.signal,
         });
@@ -216,7 +230,7 @@ export default function LocationModal({
               Select your Location
             </h2>
             <p className="text-[11px] text-[#7C6FA0] mt-0.5">
-              Choose location for fast 8–15 min MohallaMart delivery
+              Choose location for fast 8–15 min MohallShop delivery
             </p>
           </div>
           <button
@@ -265,11 +279,10 @@ export default function LocationModal({
             type="button"
             onClick={onUseCurrentLocation}
             disabled={isLocating}
-            className={`w-full flex items-center gap-3.5 p-3.5 rounded-2xl border transition-all text-left cursor-pointer group shadow-2xs ${
-              isLocating
+            className={`w-full flex items-center gap-3.5 p-3.5 rounded-2xl border transition-all text-left cursor-pointer group shadow-2xs ${isLocating
                 ? "border-[#16A34A] bg-[#F0FDF4] animate-pulse"
                 : "border-[#D1FAE5] bg-[#F0FDF4] hover:bg-[#DCFCE7] hover:border-[#16A34A]/50"
-            }`}
+              }`}
           >
             <div className="w-9 h-9 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center text-lg font-bold flex-shrink-0 group-hover:scale-105 transition-transform">
               {isLocating ? (
@@ -302,7 +315,7 @@ export default function LocationModal({
         </div>
 
         {/* Scrollable Results / Suggestions List */}
-        <div className="flex-1 overflow-y-auto px-4 sm:px-5 pb-5 divide-y divide-[#F0EEFF]">
+        <div className="flex-1 overflow-y-auto overscroll-contain touch-pan-y px-4 sm:px-5 pb-5 divide-y divide-[#F0EEFF]">
           {/* If search query has typed text */}
           {searchQuery.trim() ? (
             <div>
@@ -331,7 +344,7 @@ export default function LocationModal({
                         }}
                         className={`w-full text-left p-3 rounded-2xl flex items-start transition-all cursor-pointer group ...`}
                       >
-                    
+
                         <div className="min-w-0 flex-1">
                           <div className="font-bold text-xs sm:text-sm text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors truncate">
                             {item.title}
@@ -390,11 +403,10 @@ export default function LocationModal({
                         onSelectAddress(item.fullAddress);
                         onClose();
                       }}
-                      className={`w-full text-left p-3 rounded-2xl flex items-start gap-3 transition-all cursor-pointer group ${
-                        isSelected
+                      className={`w-full text-left p-3 rounded-2xl flex items-start gap-3 transition-all cursor-pointer group ${isSelected
                           ? "bg-[#F0EEFF] border border-[#5B21F5]/40 text-[#5B21F5]"
                           : "hover:bg-[#F8F7FF] text-[#1A1A2E]"
-                      }`}
+                        }`}
                     >
                       <span className="text-base flex-shrink-0 mt-0.5 text-[#5B21F5]">
                         📍

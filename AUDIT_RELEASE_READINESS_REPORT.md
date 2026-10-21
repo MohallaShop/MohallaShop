@@ -16,7 +16,7 @@
 - **Backend API & Middleware:** Node.js HTTP server (`server/api.mjs`, `server/rider-routes.mjs`, `server/admin-routes.mjs`) deployed on port 8787 and Supabase Edge Functions (`supabase/functions/api/index.ts`) for serverless deployment on Deno runtime.
 - **Database Architecture:** Dual-engine architecture:
   - **Primary Production:** Supabase PostgreSQL with Row Level Security (RLS) policies.
-  - **Local/Offline Edge Cache:** SQLite database (`data/mohallamart.sqlite`) powered by native `node:sqlite`.
+  - **Local/Offline Edge Cache:** SQLite database (`data/MohallShop.sqlite`) powered by native `node:sqlite`.
 - **Authentication:** Supabase Auth with custom server-side OTP guards, SHA-256 OTP hashing, and 15-minute challenge lockout protection.
 - **CDN / Hosting:** Vercel with multi-domain routing (`mohallashop.in`, `seller.mohallashop.in`) and hardened HTTP security headers.
 

@@ -370,7 +370,7 @@ export default function PaymentPage({
             ₹{walletConfirmedAmount.toFixed(2)} Added!
           </h1>
           <p className="text-xs text-[#7C6FA0] mt-1">
-            Funds have been instantly credited to your MohallaMart Wallet.
+            Funds have been instantly credited to your MohallShop Wallet.
           </p>
         </div>
 
@@ -398,7 +398,7 @@ export default function PaymentPage({
             }}
             className="w-full py-3 rounded-xl bg-gradient-to-r from-[#5B21F5] via-[#6C2BD9] to-[#7C3AED] text-white font-bold text-sm shadow-md hover:opacity-95 transition-all cursor-pointer"
           >
-            Go to MohallaMart Wallet
+            Go to MohallShop Wallet
           </button>
           <button
             type="button"
@@ -734,7 +734,7 @@ export default function PaymentPage({
                     </div>
                     <div>
                       <h3 className="font-display font-black text-sm sm:text-base text-[#0F172A]">
-                        MohallaMart Wallet
+                        MohallShop Wallet
                       </h3>
                       <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
                         Available Balance: <span className="font-bold text-amber-700">₹{walletBalance.toFixed(2)}</span>
@@ -1362,7 +1362,7 @@ export default function PaymentPage({
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span className="text-xs font-bold text-gray-700">
-                            MohallaMart Wallet
+                            MohallShop Wallet
                           </span>
                           <span className="text-[8px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300 px-1 py-0.1 rounded">
                             Coming Soon (Razorpay)
@@ -1426,7 +1426,7 @@ export default function PaymentPage({
                 <div className="mb-2 p-1.5 rounded-lg bg-purple-50/70 border border-purple-100/80 flex items-center justify-between text-[10px]">
                   <div className="flex items-center gap-1.5 text-gray-700 truncate">
                     <span className="text-[#5B21F5] font-bold">{isWalletTopUp ? "👛" : "🏪"}</span>
-                    <span className="truncate font-medium">{isWalletTopUp ? "MohallaMart Customer Wallet" : shopName}</span>
+                    <span className="truncate font-medium">{isWalletTopUp ? "MohallShop Customer Wallet" : shopName}</span>
                   </div>
                   <span className="text-[9.5px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded flex-shrink-0">
                     {isWalletTopUp ? "Instant Credit" : "Verified Store"}

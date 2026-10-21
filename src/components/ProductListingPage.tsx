@@ -50,7 +50,7 @@ export default function ProductListingPage({
   const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc" | "discount">("featured");
   const [wishlist, setWishlist] = useState<string[]>(() => {
     try {
-      return JSON.parse(localStorage.getItem("mohallamart_product_wishlist") || "[]");
+      return JSON.parse(localStorage.getItem("MohallShop_product_wishlist") || "[]");
     } catch {
       return [];
     }
@@ -72,8 +72,8 @@ export default function ProductListingPage({
         ? prev.filter((id) => id !== productName)
         : [...prev, productName];
       try {
-        localStorage.setItem("mohallamart_product_wishlist", JSON.stringify(next));
-      } catch {}
+        localStorage.setItem("MohallShop_product_wishlist", JSON.stringify(next));
+      } catch { }
       return next;
     });
   };
@@ -406,33 +406,30 @@ export default function ProductListingPage({
           <button
             type="button"
             onClick={() => setSortBy("featured")}
-            className={`px-2.5 py-1 rounded-lg text-[10.5px] sm:text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-              sortBy === "featured"
+            className={`px-2.5 py-1 rounded-lg text-[10.5px] sm:text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${sortBy === "featured"
                 ? "bg-[#6C2BD9] text-white shadow-2xs"
                 : "bg-white text-[#6B6580] hover:bg-[#F3EDFF] border border-[#E8DFFF]"
-            }`}
+              }`}
           >
             🔥 Featured
           </button>
           <button
             type="button"
             onClick={() => setSortBy("price-asc")}
-            className={`px-2.5 py-1 rounded-lg text-[10.5px] sm:text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-              sortBy === "price-asc"
+            className={`px-2.5 py-1 rounded-lg text-[10.5px] sm:text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${sortBy === "price-asc"
                 ? "bg-[#6C2BD9] text-white shadow-2xs"
                 : "bg-white text-[#6B6580] hover:bg-[#F3EDFF] border border-[#E8DFFF]"
-            }`}
+              }`}
           >
             ₹ Low to High
           </button>
           <button
             type="button"
             onClick={() => setSortBy("discount")}
-            className={`px-2.5 py-1 rounded-lg text-[10.5px] sm:text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-              sortBy === "discount"
+            className={`px-2.5 py-1 rounded-lg text-[10.5px] sm:text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${sortBy === "discount"
                 ? "bg-[#6C2BD9] text-white shadow-2xs"
                 : "bg-white text-[#6B6580] hover:bg-[#F3EDFF] border border-[#E8DFFF]"
-            }`}
+              }`}
           >
             🏷️ Max Discount
           </button>
@@ -451,11 +448,10 @@ export default function ProductListingPage({
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer flex-shrink-0 active:scale-95 shadow-2xs ${
-                isActive
+              className={`px-3 py-1 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer flex-shrink-0 active:scale-95 shadow-2xs ${isActive
                   ? "bg-[#6C2BD9] text-white shadow-sm shadow-[#6C2BD9]/25"
                   : "bg-white hover:bg-[#F3EDFF] text-[#6B6580] hover:text-[#6C2BD9] border border-[#E8DFFF]"
-              }`}
+                }`}
             >
               {cat}
             </button>
@@ -518,11 +514,10 @@ export default function ProductListingPage({
                     <button
                       type="button"
                       onClick={() => toggleWishlist(p.name)}
-                      className={`absolute top-1.5 right-1.5 w-6 h-6 rounded-full flex items-center justify-center shadow-2xs transition-transform active:scale-90 cursor-pointer z-10 ${
-                        isFav
+                      className={`absolute top-1.5 right-1.5 w-6 h-6 rounded-full flex items-center justify-center shadow-2xs transition-transform active:scale-90 cursor-pointer z-10 ${isFav
                           ? "bg-rose-50 text-rose-600 border border-rose-200"
                           : "bg-white/90 hover:bg-white text-gray-400 hover:text-rose-500"
-                      }`}
+                        }`}
                       title={isFav ? "Remove from wishlist" : "Add to wishlist"}
                       aria-label="Toggle wishlist"
                     >

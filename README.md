@@ -32,7 +32,7 @@ The repository houses a unified multi-tenant architecture serving 4 primary appl
 - **Mapping & Geo**: [Leaflet](https://leafletjs.com/) (`react-leaflet`), `h3-js` (geohash spatial indexing)
 - **Backend API**: Node.js Native HTTP / Micro-service API (`server/api.mjs`) running on port `8787`
 - **Database**:
-  - Local / Fast Runtime: [SQLite](https://www.sqlite.org/) via `better-sqlite3` (`data/mohallamart.sqlite`)
+  - Local / Fast Runtime: [SQLite](https://www.sqlite.org/) via `better-sqlite3` (`data/MohallShop.sqlite`)
   - Cloud / Auth / Production: [Supabase](https://supabase.com/) PostgreSQL + Edge Functions
 - **SEO & Search Indexing**: Automated XML sitemaps generator (`scripts/generate-sitemap.mjs`), Google Search Console REST integration (`server/google-search-console.mjs`)
 - **Transactional Communications**: NodeMailer SMTP (`server/email-service.mjs`) for OTPs & notifications
@@ -42,7 +42,7 @@ The repository houses a unified multi-tenant architecture serving 4 primary appl
 ## 4. Directory Structure
 
 ```text
-MohallaMart-Website/
+MohallShop-Website/
 ├── public/                     # Static assets (3D category icons, logos, sitemaps, robots.txt)
 │   └── categories/             # High-resolution photorealistic 3D category imagery
 ├── src/                        # Main Frontend Application (Marketplace + Seller + Rider)
@@ -68,7 +68,7 @@ MohallaMart-Website/
 │   ├── rate-limiter.mjs        # 60s OTP cooldown & 3-attempt brute-force protection
 │   └── supabase.mjs            # Supabase service role client
 ├── admin/                      # Standalone Super Admin Vite application
-├── data/                       # Local SQLite database files (mohallamart.sqlite)
+├── data/                       # Local SQLite database files (MohallShop.sqlite)
 ├── scripts/                    # Automated diagnostics, tests & build tools
 │   ├── audit-test-suite.mjs    # Security, IDOR & OTP cooldown regression suite
 │   ├── test_seo_audit.mjs      # 116-test comprehensive SEO & metadata verification
@@ -154,7 +154,7 @@ GOOGLE_SEARCH_CONSOLE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PR
 
 ## 7. Database & Data Safety
 
-- **Local Development**: Uses `data/mohallamart.sqlite`. Run `npm run db:init` to ensure tables and schemas are created without wiping records.
+- **Local Development**: Uses `data/MohallShop.sqlite`. Run `npm run db:init` to ensure tables and schemas are created without wiping records.
 - **Production Rules**:
   - Never execute destructive cleanup scripts or `DROP TABLE` commands.
   - Production orders, users, seller catalogs, and delivery records are persistent.

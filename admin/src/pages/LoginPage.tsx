@@ -13,7 +13,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
 
   const [identifier, setIdentifier] = useState(() => {
     try {
-      return localStorage.getItem("mohallamart_admin_remember_user") || "";
+      return localStorage.getItem("MohallShop_admin_remember_user") || "";
     } catch {
       return "";
     }
@@ -22,7 +22,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(() => {
     try {
-      return !!localStorage.getItem("mohallamart_admin_remember_user");
+      return !!localStorage.getItem("MohallShop_admin_remember_user");
     } catch {
       return false;
     }
@@ -35,12 +35,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
   useEffect(() => {
     if (rememberMe && identifier.trim()) {
       try {
-        localStorage.setItem("mohallamart_admin_remember_user", identifier.trim());
-      } catch {}
+        localStorage.setItem("MohallShop_admin_remember_user", identifier.trim());
+      } catch { }
     } else if (!rememberMe) {
       try {
-        localStorage.removeItem("mohallamart_admin_remember_user");
-      } catch {}
+        localStorage.removeItem("MohallShop_admin_remember_user");
+      } catch { }
     }
   }, [rememberMe, identifier]);
 
@@ -61,7 +61,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
     } catch (err: any) {
       setError(
         err.message ||
-          "Invalid administrator credentials. Please check your email/username and password."
+        "Invalid administrator credentials. Please check your email/username and password."
       );
     } finally {
       setLoading(false);

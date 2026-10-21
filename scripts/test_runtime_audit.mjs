@@ -7,7 +7,7 @@ const API = "http://localhost:8787/api";
 
 async function runRuntimeAudit() {
   console.log("==================================================");
-  console.log("MOHALLAMART RUNTIME DATABASE AUDIT TEST");
+  console.log("MohallShop RUNTIME DATABASE AUDIT TEST");
   console.log("Primary Database: Supabase PostgreSQL");
   console.log("==================================================");
 

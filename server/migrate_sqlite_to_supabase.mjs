@@ -3,19 +3,19 @@ import { resolve } from "node:path";
 import { copyFileSync, existsSync } from "node:fs";
 import { supabaseAdmin, isServiceRoleConfigured } from "./supabase.mjs";
 
-const dbPath = resolve("data/mohallamart.sqlite");
-const backupPath = resolve("data/mohallamart.sqlite.backup");
+const dbPath = resolve("data/MohallShop.sqlite");
+const backupPath = resolve("data/MohallShop.sqlite.backup");
 
 // 1. Ensure SQLite Safety Backup Exists
 if (!existsSync(backupPath)) {
   copyFileSync(dbPath, backupPath);
-  console.log("✓ Safety backup created: data/mohallamart.sqlite.backup");
+  console.log("✓ Safety backup created: data/MohallShop.sqlite.backup");
 } else {
-  console.log("✓ Existing safety backup verified: data/mohallamart.sqlite.backup");
+  console.log("✓ Existing safety backup verified: data/MohallShop.sqlite.backup");
 }
 
 console.log("\n========================================================");
-console.log("MOHALLAMART: SQLITE TO SUPABASE POSTGRESQL MIGRATION");
+console.log("MohallShop: SQLITE TO SUPABASE POSTGRESQL MIGRATION");
 console.log("========================================================\n");
 
 // 2. Enforce Privileged Service-Role Key for Migration
@@ -51,7 +51,7 @@ async function runMigration() {
     console.log("\nPLEASE RUN THIS ONE-TIME STEP IN YOUR SUPABASE DASHBOARD:");
     console.log("1. Go to: https://supabase.com/dashboard/project/egljvstltzqjqiwythaz/sql");
     console.log("2. Open the SQL Editor");
-    console.log("3. Paste and run the file: supabase/migrations/20260913_initial_mohallamart_schema.sql");
+    console.log("3. Paste and run the file: supabase/migrations/20260913_initial_MohallShop_schema.sql");
     console.log("4. Then run: node server/migrate_sqlite_to_supabase.mjs\n");
     return false;
   }
@@ -164,7 +164,7 @@ async function runMigration() {
     let snap = {};
     try {
       snap = JSON.parse(o.delivery_address_snapshot || "{}");
-    } catch {}
+    } catch { }
 
     let rawKey = o.idempotency_key ? String(o.idempotency_key).trim() : null;
     let safeKey = rawKey;

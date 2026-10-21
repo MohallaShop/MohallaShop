@@ -4,7 +4,7 @@ import http from "node:http";
 import { DatabaseSync } from "node:sqlite";
 
 const API_BASE = "http://localhost:8787";
-const db = new DatabaseSync("data/mohallamart.sqlite");
+const db = new DatabaseSync("data/MohallShop.sqlite");
 
 function request(path, options = {}) {
   return new Promise((resolve, reject) => {
@@ -49,9 +49,9 @@ async function main() {
   const testOrderNum = `MM-TEST-${Date.now()}`;
   db.prepare(`
     INSERT INTO orders (
-      user_id, address_id, order_number, total, payment_method, payment_status, order_status,
-      delivery_status, shop_name, shop_address, created_at
-    ) VALUES (1, 8, ?, 149, 'Cash on Delivery', 'pending', 'placed', 'pending', 'Ramesh Kirana Store', 'Main Bazaar Morena', CURRENT_TIMESTAMP)
+      user_id, address_id, order_number, items_total, total, payment_method, payment_status, order_status,
+      delivery_status, shop_name, shop_address, delivery_address_snapshot, created_at
+    ) VALUES (1, 8, ?, 149, 149, 'Cash on Delivery', 'pending', 'placed', 'pending', 'Ramesh Kirana Store', 'Main Bazaar Morena', '{}', CURRENT_TIMESTAMP)
   `).run(testOrderNum);
 
   const order = db.prepare("SELECT * FROM orders WHERE order_number = ?").get(testOrderNum);
@@ -147,9 +147,9 @@ async function main() {
   const activeOrderNum2 = `MM-OUT-${Date.now()}`;
   db.prepare(`
     INSERT INTO orders (
-      user_id, address_id, order_number, total, payment_method, payment_status, order_status,
-      delivery_status, shop_name, shop_address, created_at
-    ) VALUES (1, 8, ?, 299, 'UPI', 'paid', 'out_for_delivery', 'out_for_delivery', 'Daily Needs', 'Main Road', CURRENT_TIMESTAMP)
+      user_id, address_id, order_number, items_total, total, payment_method, payment_status, order_status,
+      delivery_status, shop_name, shop_address, delivery_address_snapshot, created_at
+    ) VALUES (1, 8, ?, 299, 299, 'UPI', 'paid', 'out_for_delivery', 'out_for_delivery', 'Daily Needs', 'Main Road', '{}', CURRENT_TIMESTAMP)
   `).run(activeOrderNum2);
   const outOrder = db.prepare("SELECT * FROM orders WHERE order_number = ?").get(activeOrderNum2);
 
@@ -169,9 +169,9 @@ async function main() {
   const codPayOrderNum = `MM-COD-PAY-${Date.now()}`;
   db.prepare(`
     INSERT INTO orders (
-      user_id, address_id, order_number, total, payment_method, payment_status, order_status,
-      delivery_status, shop_name, shop_address, created_at
-    ) VALUES (1, 8, ?, 651, 'Cash on Delivery', 'pending', 'placed', 'pending', 'Bhanu Kirana', 'Station Road', CURRENT_TIMESTAMP)
+      user_id, address_id, order_number, items_total, total, payment_method, payment_status, order_status,
+      delivery_status, shop_name, shop_address, delivery_address_snapshot, created_at
+    ) VALUES (1, 8, ?, 651, 651, 'Cash on Delivery', 'pending', 'placed', 'pending', 'Bhanu Kirana', 'Station Road', '{}', CURRENT_TIMESTAMP)
   `).run(codPayOrderNum);
   const codOrder = db.prepare("SELECT * FROM orders WHERE order_number = ?").get(codPayOrderNum);
 

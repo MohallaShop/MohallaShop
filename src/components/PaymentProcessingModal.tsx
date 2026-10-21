@@ -59,11 +59,11 @@ export default function PaymentProcessingModal({
         };
       case "wallet":
         return {
-          title: "Debiting MohallaMart Wallet",
-          subtitle: "Deducting from your registered MohallaMart balance...",
+          title: "Debiting MohallShop Wallet",
+          subtitle: "Deducting from your registered MohallShop balance...",
           icon: "👛",
           color: "from-amber-600 to-orange-700",
-          tag: "MohallaMart Wallet",
+          tag: "MohallShop Wallet",
         };
       case "netbanking":
         return {

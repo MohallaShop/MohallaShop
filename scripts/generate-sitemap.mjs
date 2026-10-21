@@ -34,7 +34,7 @@ function getFileLastmod(relPath, fallback = TODAY) {
       const stats = fs.statSync(fullPath);
       return stats.mtime.toISOString().split("T")[0];
     }
-  } catch {}
+  } catch { }
   return fallback;
 }
 
@@ -153,7 +153,7 @@ const DUMMY_SHOP_SLUGS = new Set([
 async function getEligibleRealShops() {
   const realShops = [];
   try {
-    const dbFile = path.resolve(rootDir, "data/mohallamart.sqlite");
+    const dbFile = path.resolve(rootDir, "data/MohallShop.sqlite");
     if (fs.existsSync(dbFile)) {
       const { DatabaseSync } = await import("node:sqlite");
       const db = new DatabaseSync(dbFile);

@@ -15,8 +15,8 @@ export const API_BASE =
     : "/api");
 
 // Session storage key for active seller session (resets automatically when browser/tab is closed)
-const SELLER_STORAGE_KEY = "mohallamart_seller_session";
-const SELLER_DOCS_KEY = "mohallamart_seller_docs";
+const SELLER_STORAGE_KEY = "MohallShop_seller_session";
+const SELLER_DOCS_KEY = "MohallShop_seller_docs";
 
 // Purge any stale localStorage session so unauthenticated visitors always start on clean landing page
 try {

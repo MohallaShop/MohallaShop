@@ -165,7 +165,7 @@ const server = createServer(async (request, response) => {
       const userId = getRequestUserId(request, url);
       const numericUserId = Number(userId) || 1;
       const user = sqliteDb.prepare("SELECT id, name, wallet_balance FROM users WHERE id = ?").get(numericUserId) ||
-                   sqliteDb.prepare("SELECT id, name, wallet_balance FROM users LIMIT 1").get();
+        sqliteDb.prepare("SELECT id, name, wallet_balance FROM users LIMIT 1").get();
       const transactions = sqliteDb.prepare("SELECT * FROM wallet_transactions WHERE user_id = ? ORDER BY id DESC LIMIT 50").all(user?.id || numericUserId);
       return send(response, 200, {
         success: true,
@@ -195,7 +195,7 @@ const server = createServer(async (request, response) => {
 
       return send(response, 200, {
         success: true,
-        message: `₹${amount} successfully added to your MohallaMart Wallet!`,
+        message: `₹${amount} successfully added to your MohallShop Wallet!`,
         balance: user?.wallet_balance || 0,
         transactions,
       });
@@ -232,7 +232,7 @@ const server = createServer(async (request, response) => {
 
       return send(response, 200, {
         success: true,
-        message: `₹${amount} paid from MohallaMart Wallet.`,
+        message: `₹${amount} paid from MohallShop Wallet.`,
         balance: updatedUser?.wallet_balance || 0,
         transactions,
       });
@@ -254,7 +254,7 @@ const server = createServer(async (request, response) => {
     if (request.method === "GET" && url.pathname === "/api/health") {
       return send(response, 200, {
         ok: true,
-        service: "mohallamart-api",
+        service: "MohallShop-api",
         primaryDatabase: "supabase-postgresql",
         supabaseUrl: process.env.VITE_SUPABASE_URL || "configured",
       });
@@ -371,7 +371,7 @@ const server = createServer(async (request, response) => {
       if (action === "success") {
         try {
           sqliteDb.prepare("DELETE FROM email_otps WHERE email = ?").run(email);
-        } catch {}
+        } catch { }
         return send(response, 200, { success: true });
       }
 
@@ -380,7 +380,7 @@ const server = createServer(async (request, response) => {
 
     if (request.method === "POST" && (url.pathname === "/api/auth/send-otp" || url.pathname === "/api/auth/verify-otp")) {
       return send(response, 410, {
-        error: "Endpoint deprecated. MohallaMart customer authentication is handled directly via Supabase Auth Email OTP.",
+        error: "Endpoint deprecated. MohallShop customer authentication is handled directly via Supabase Auth Email OTP.",
       });
     }
 
@@ -411,7 +411,7 @@ const server = createServer(async (request, response) => {
             foundMobile = data.mobile;
             foundName = data.name;
           }
-        } catch {}
+        } catch { }
 
         if (!foundEmail) {
           const row = sqliteDb.prepare("SELECT email, mobile, name FROM users WHERE lower(email) = ?").get(cleanEmail);
@@ -445,7 +445,7 @@ const server = createServer(async (request, response) => {
             foundEmail = data.email;
             foundMobile = data.mobile;
           }
-        } catch {}
+        } catch { }
 
         if (!foundEmail) {
           const row = sqliteDb.prepare("SELECT email, mobile FROM users WHERE replace(replace(replace(mobile, ' ', ''), '-', ''), '+91', '') = ?").get(digits);
@@ -683,7 +683,7 @@ const server = createServer(async (request, response) => {
           try {
             sqliteDb.prepare("UPDATE sellers SET email = ? WHERE id = ?").run(email, seller.id);
             seller.email = email;
-          } catch {}
+          } catch { }
         }
 
         // Attach linked shop details
@@ -691,7 +691,7 @@ const server = createServer(async (request, response) => {
           try {
             const shop = sqliteDb.prepare("SELECT * FROM shops WHERE id = ?").get(seller.shop_id);
             if (shop) seller.shop = shop;
-          } catch {}
+          } catch { }
         } else {
           try {
             const shop = sqliteDb.prepare("SELECT * FROM shops WHERE seller_id = ?").get(seller.id);
@@ -700,7 +700,7 @@ const server = createServer(async (request, response) => {
               seller.shop_id = shop.id;
               sqliteDb.prepare("UPDATE sellers SET shop_id = ? WHERE id = ?").run(shop.id, seller.id);
             }
-          } catch {}
+          } catch { }
         }
 
         const documents = sqliteDb.prepare("SELECT * FROM seller_documents WHERE seller_id = ?").all(seller.id);
@@ -713,8 +713,26 @@ const server = createServer(async (request, response) => {
         });
       }
 
-      // Case B & C: New seller or customer without seller account
-      // DO NOT create a draft seller or shop record until registration step is completed!
+      // Case B: Registration mode - create initial draft seller record with unique ID
+      const mode = body.mode === "register" ? "register" : "login";
+      if (mode === "register") {
+        const dummyMobile = rawMobile || `${Date.now().toString().slice(-10)}`;
+        const ins = sqliteDb.prepare(`
+          INSERT INTO sellers (mobile, email, status, step_progress)
+          VALUES (?, ?, 'draft', 1)
+        `).run(dummyMobile, email || null);
+        const draftSeller = sqliteDb.prepare("SELECT * FROM sellers WHERE id = ?").get(ins.lastInsertRowid);
+        return send(response, 200, {
+          success: true,
+          isNew: true,
+          seller: draftSeller,
+          documents: [],
+          verifiedIdentifier: email || (rawMobile ? `+91${rawMobile}` : identifier),
+          message: "Identity verified. Draft seller application initiated.",
+        });
+      }
+
+      // Case C: Login mode without seller account
       return send(response, 200, {
         success: true,
         isNew: true,
@@ -1032,7 +1050,13 @@ const server = createServer(async (request, response) => {
       const body = await readBody(request);
       const sId = body.sellerId || url.searchParams.get("sellerId") || request.headers["x-seller-id"];
 
-      const existing = sqliteDb.prepare("SELECT * FROM products WHERE id = ?").get(prodId);
+      let existing = sqliteDb.prepare("SELECT * FROM products WHERE id = ?").get(prodId);
+      if (!existing) {
+        try {
+          const { data } = await supabase.from("products").select("*").eq("id", prodId).maybeSingle();
+          if (data) existing = data;
+        } catch { }
+      }
       if (!existing) {
         return send(response, 404, { success: false, error: "Product not found." });
       }
@@ -1092,7 +1116,7 @@ const server = createServer(async (request, response) => {
 
       invalidateDiscoveryCache();
       const updated = sqliteDb.prepare("SELECT * FROM products WHERE id = ?").get(prodId);
-      return send(response, 200, { success: true, product: updated });
+      return send(response, 200, { success: true, product: updated || existing });
     }
 
     // Delete Product
@@ -1104,7 +1128,13 @@ const server = createServer(async (request, response) => {
       const body = await readBody(request).catch(() => ({}));
       const sId = body.sellerId || url.searchParams.get("sellerId") || request.headers["x-seller-id"];
       const incomingShopId = body.shop_id || body.shopId || url.searchParams.get("shopId") || url.searchParams.get("shop_id") || request.headers["x-shop-id"];
-      const existing = sqliteDb.prepare("SELECT * FROM products WHERE id = ?").get(prodId);
+      let existing = sqliteDb.prepare("SELECT * FROM products WHERE id = ?").get(prodId);
+      if (!existing) {
+        try {
+          const { data } = await supabase.from("products").select("*").eq("id", prodId).maybeSingle();
+          if (data) existing = data;
+        } catch { }
+      }
       if (!existing) {
         return send(response, 404, { success: false, error: "Product not found." });
       }
@@ -1226,8 +1256,8 @@ const server = createServer(async (request, response) => {
         const seller = sqliteDb.prepare("SELECT id, shop_id, store_name FROM sellers WHERE id = ?").get(Number(sId));
         if (seller) {
           const matches = (order.seller_id && Number(order.seller_id) === Number(seller.id)) ||
-                          (order.shop_id && Number(order.shop_id) === Number(seller.shop_id)) ||
-                          (order.shop_name && (order.shop_name || "").trim().toLowerCase() === (seller.store_name || "").trim().toLowerCase());
+            (order.shop_id && Number(order.shop_id) === Number(seller.shop_id)) ||
+            (order.shop_name && (order.shop_name || "").trim().toLowerCase() === (seller.store_name || "").trim().toLowerCase());
           if (!matches) {
             return send(response, 403, { success: false, error: "Unauthorized. This order does not belong to your shop." });
           }
@@ -1255,7 +1285,7 @@ const server = createServer(async (request, response) => {
         try {
           await supabase.from("orders").update({ order_status: orderStatus, updated_at: new Date().toISOString() })
             .or(`id.eq.${orderId},order_number.eq.${order.order_number}`);
-        } catch (err) {}
+        } catch (err) { }
       }
       if (deliveryStatus) {
         sqliteDb.prepare("UPDATE orders SET delivery_status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
@@ -1263,7 +1293,7 @@ const server = createServer(async (request, response) => {
         try {
           await supabase.from("orders").update({ delivery_status: deliveryStatus, updated_at: new Date().toISOString() })
             .or(`id.eq.${orderId},order_number.eq.${order.order_number}`);
-        } catch (err) {}
+        } catch (err) { }
       }
 
       // If Seller Rejected: Refund to Customer Wallet if prepaid (UPI / Wallet)
@@ -1284,22 +1314,22 @@ const server = createServer(async (request, response) => {
       // Add to tracking timeline
       const title =
         orderStatus === "seller_accepted" ? "Order Accepted"
-        : orderStatus === "seller_rejected" ? "Order Declined"
-        : orderStatus === "preparing" ? "Preparing Your Order"
-        : orderStatus === "ready_for_pickup" ? "Order Ready for Pickup"
-        : orderStatus === "out_for_delivery" ? "Out for Delivery"
-        : orderStatus === "delivered" ? "Delivered"
-        : `Order status: ${orderStatus}`;
+          : orderStatus === "seller_rejected" ? "Order Declined"
+            : orderStatus === "preparing" ? "Preparing Your Order"
+              : orderStatus === "ready_for_pickup" ? "Order Ready for Pickup"
+                : orderStatus === "out_for_delivery" ? "Out for Delivery"
+                  : orderStatus === "delivered" ? "Delivered"
+                    : `Order status: ${orderStatus}`;
 
       const desc =
         note ||
         (orderStatus === "seller_accepted" ? "Shopkeeper confirmed the order and has begun fulfilling it."
-        : orderStatus === "seller_rejected" ? "Store temporarily unable to fulfill. Full refund returned to customer wallet."
-        : orderStatus === "preparing" ? "Items are being picked and safely packed."
-        : orderStatus === "ready_for_pickup" ? "Package ready at store for rider or self pickup."
-        : orderStatus === "out_for_delivery" ? "Delivery partner has picked up items and is on the way."
-        : orderStatus === "delivered" ? "Order successfully handed over."
-        : `Status updated to ${orderStatus}`);
+          : orderStatus === "seller_rejected" ? "Store temporarily unable to fulfill. Full refund returned to customer wallet."
+            : orderStatus === "preparing" ? "Items are being picked and safely packed."
+              : orderStatus === "ready_for_pickup" ? "Package ready at store for rider or self pickup."
+                : orderStatus === "out_for_delivery" ? "Delivery partner has picked up items and is on the way."
+                  : orderStatus === "delivered" ? "Order successfully handed over."
+                    : `Status updated to ${orderStatus}`);
 
       sqliteDb.prepare(`
         INSERT INTO order_tracking (order_id, order_number, status, title, description, actor_role)
@@ -1314,7 +1344,7 @@ const server = createServer(async (request, response) => {
           description: desc || "",
           actor_role: "seller"
         });
-      } catch (err) {}
+      } catch (err) { }
 
       // Realtime event broadcast
       broadcastRealtimeEvent("order_update", {
@@ -1661,7 +1691,7 @@ const server = createServer(async (request, response) => {
             delQuery = delQuery.eq("session_id", sessionId);
           }
           await delQuery;
-        } catch {}
+        } catch { }
 
         if (userId && Number(userId)) {
           sqliteDb.prepare("DELETE FROM cart_items WHERE user_id = ?").run(Number(userId));
@@ -1722,7 +1752,7 @@ const server = createServer(async (request, response) => {
           }
           const { data: items } = await fetchQuery;
           if (items) return send(response, 200, { cart: dedupeCartList(items) });
-        } catch {}
+        } catch { }
 
         // SQLite fallback
         if (qty <= 0) {
@@ -1772,7 +1802,7 @@ const server = createServer(async (request, response) => {
             if (userId) del = del.or(`user_id.eq.${userId},session_id.eq.${sessionId}`);
             else del = del.eq("session_id", sessionId);
             await del;
-          } catch {}
+          } catch { }
 
           sqliteDb.prepare("DELETE FROM cart_items WHERE session_id = ? AND name = ?").run(sessionId, name);
         }
@@ -1954,7 +1984,7 @@ const server = createServer(async (request, response) => {
                 landmark, mapLink, tag, isDefault ? 1 : 0,
                 lat, lon, completeAddress || house, formattedAddress
               );
-            } catch {}
+            } catch { }
 
             let allQuery = supabase.from("addresses").select("*").order("is_default", { ascending: false }).order("id", { ascending: false });
             if (isUuid(uId)) allQuery = allQuery.eq("user_id", uId);
@@ -2061,7 +2091,7 @@ const server = createServer(async (request, response) => {
           else allQuery = allQuery.eq("legacy_user_id", Number(uId) || 0);
           const { data: addresses } = await allQuery;
           return send(response, 200, { addresses: (addresses || []).map(normalizeAddressRecord) });
-        } catch {}
+        } catch { }
 
         sqliteDb.prepare(`
           UPDATE addresses SET name = ?, phone = ?, receiver_name = ?, receiver_phone = ?, house = ?, street = ?, area = ?, city = ?, state = ?, pincode = ?, landmark = ?, map_link = ?, tag = ?, is_default = ?, latitude = ?, longitude = ?, complete_address = ?, formatted_address = ?
@@ -2097,7 +2127,7 @@ const server = createServer(async (request, response) => {
           if (isUuid(uId)) delQuery = delQuery.eq("user_id", uId);
           else delQuery = delQuery.eq("legacy_user_id", Number(uId));
           await delQuery;
-        } catch {}
+        } catch { }
 
         sqliteDb.prepare("DELETE FROM addresses WHERE id = ?").run(addressId);
         return send(response, 200, { success: true });
@@ -2229,7 +2259,7 @@ const server = createServer(async (request, response) => {
           order.delivery = Array.isArray(order.delivery) ? order.delivery[0] : order.delivery;
           return send(response, 200, { order });
         }
-      } catch {}
+      } catch { }
 
       return send(response, 404, { error: "Order not found" });
     }
@@ -2284,11 +2314,11 @@ const server = createServer(async (request, response) => {
             sqliteDb.prepare("UPDATE orders SET order_status = 'cancelled', delivery_status = 'cancelled', updated_at = CURRENT_TIMESTAMP WHERE id = ? OR order_number = ?").run(order.id, order.order_number);
             sqliteDb.prepare("UPDATE deliveries SET status = 'cancelled' WHERE order_id = ?").run(order.id);
             sqliteDb.prepare("INSERT INTO order_tracking (order_id, order_number, status, title, description) VALUES (?, ?, 'cancelled', 'Order Cancelled', ?)").run(order.id, order.order_number, body.reason || "Cancelled by customer");
-          } catch {}
+          } catch { }
 
           return send(response, 200, { success: true, message: "Order cancelled successfully" });
         }
-      } catch {}
+      } catch { }
 
       // SQLite fallback
       const order = isNaN(Number(idOrNumber))
@@ -2307,7 +2337,7 @@ const server = createServer(async (request, response) => {
           delivery_status: "cancelled",
           updated_at: new Date().toISOString(),
         }).or(`id.eq.${order.id},order_number.eq.${order.order_number}`);
-      } catch {}
+      } catch { }
 
       return send(response, 200, { success: true, message: "Order cancelled successfully" });
     }
@@ -2329,7 +2359,7 @@ const server = createServer(async (request, response) => {
         try {
           const { data } = await supabase.from("orders").select("*").eq("id", idOrNumber).maybeSingle();
           order = data;
-        } catch {}
+        } catch { }
       }
 
       if (!order) return send(response, 404, { error: "Order not found" });
@@ -2461,7 +2491,7 @@ const server = createServer(async (request, response) => {
               title: "Order Cancelled",
               description: reason,
             });
-          } catch {}
+          } catch { }
 
           isCancelled = true;
         }
@@ -2506,7 +2536,7 @@ const server = createServer(async (request, response) => {
               : (order.delivery_address_snapshot || {});
             custName = addr.name || addr.receiver_name || "Customer";
             custPhone = addr.phone || addr.receiver_phone || "";
-          } catch {}
+          } catch { }
 
           sqliteDb.prepare(`
             INSERT INTO admin_support_tickets (
@@ -2539,7 +2569,7 @@ const server = createServer(async (request, response) => {
               `${custName} requested support on Order #${order.order_number}: ${category} (${subIssue})`,
               `/admin/support`
             );
-          } catch {}
+          } catch { }
         } else if (isCancelled) {
           sqliteDb.prepare("UPDATE admin_support_tickets SET status = 'resolved', updated_at = CURRENT_TIMESTAMP WHERE id = ?").run(ticket.id);
         }
@@ -2593,7 +2623,7 @@ const server = createServer(async (request, response) => {
               replayed: true,
             });
           }
-        } catch {}
+        } catch { }
 
         const existingSqlite = sqliteDb.prepare("SELECT * FROM orders WHERE idempotency_key = ?").get(idempotencyKey);
         if (existingSqlite) {
@@ -2685,7 +2715,7 @@ const server = createServer(async (request, response) => {
 
       if (!isCod && !isUpi && !isWallet) {
         return send(response, 400, {
-          error: "Online card and netbanking methods are temporarily unavailable pending Razorpay gateway integration. Please place your order using Cash on Delivery (COD), UPI QR, or MohallaMart Wallet.",
+          error: "Online card and netbanking methods are temporarily unavailable pending Razorpay gateway integration. Please place your order using Cash on Delivery (COD), UPI QR, or MohallShop Wallet.",
           code: "PAYMENT_METHOD_UNAVAILABLE",
         });
       }
@@ -2767,7 +2797,7 @@ const server = createServer(async (request, response) => {
           const client = supabaseAdmin || supabase;
           const { data: latestSb } = await client.from("orders").select("id").order("id", { ascending: false }).limit(1).maybeSingle();
           nextSb = (Number(latestSb?.id) || 0) + 1;
-        } catch {}
+        } catch { }
         const orderId = Math.max(maxSqlite + 1, nextSb);
 
         sqliteDb.prepare(`
@@ -2805,7 +2835,7 @@ const server = createServer(async (request, response) => {
           // Decrement stock in SQLite products table
           try {
             sqliteDb.prepare("UPDATE products SET stock = MAX(0, stock - ?) WHERE id = ?").run(item.quantity, item.productId);
-          } catch {}
+          } catch { }
         }
 
         sqliteDb.prepare("INSERT INTO payments (order_id, order_number, payment_method, amount, status) VALUES (?, ?, ?, ?, ?)")
@@ -2832,7 +2862,7 @@ const server = createServer(async (request, response) => {
           } else if (sessionId) {
             await supabase.from("cart_items").delete().eq("session_id", sessionId);
           }
-        } catch {}
+        } catch { }
 
         sqliteDb.exec("COMMIT;");
 
@@ -2973,7 +3003,7 @@ const server = createServer(async (request, response) => {
           parsedCustAddr = typeof sqliteOrder.delivery_address_snapshot === "string"
             ? JSON.parse(sqliteOrder.delivery_address_snapshot || "{}")
             : (sqliteOrder.delivery_address_snapshot || {});
-        } catch {}
+        } catch { }
 
         const activeTicket = sqliteDb.prepare("SELECT * FROM admin_support_tickets WHERE order_id = ? ORDER BY id DESC LIMIT 1").get(sqliteOrder.id);
         let assignedAgent = null;
@@ -3089,7 +3119,7 @@ const server = createServer(async (request, response) => {
             timeline: order.tracking || [],
           });
         }
-      } catch {}
+      } catch { }
 
       return send(response, 404, { error: "Order not found" });
     }
@@ -3110,7 +3140,7 @@ const isDirectRun = Boolean(
 
 if (isDirectRun) {
   server.listen(port, "0.0.0.0", () => {
-    console.log(`MohallaMart API running at http://localhost:${port} (Primary: Supabase PostgreSQL)`);
+    console.log(`MohallShop API running at http://localhost:${port} (Primary: Supabase PostgreSQL)`);
   });
 
   process.on("SIGINT", () => {

@@ -20,7 +20,7 @@ const ADJUST_REASONS = [
 
 export const SellerInventory: React.FC<SellerInventoryProps> = ({
   products = [],
-  onRefresh = () => {},
+  onRefresh = () => { },
 }) => {
   const safeProducts = useMemo(() => (Array.isArray(products) ? products : []), [products]);
 
@@ -49,7 +49,7 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
   // Audit History State
   const [historyLogs, setHistoryLogs] = useState<StockAdjustmentLog[]>(() => {
     try {
-      const stored = localStorage.getItem("mohallamart_inventory_logs");
+      const stored = localStorage.getItem("MohallShop_inventory_logs");
       return stored ? JSON.parse(stored) : [
         {
           id: "LOG-01",
@@ -83,8 +83,8 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
     const updated = [log, ...historyLogs.slice(0, 99)];
     setHistoryLogs(updated);
     try {
-      localStorage.setItem("mohallamart_inventory_logs", JSON.stringify(updated));
-    } catch {}
+      localStorage.setItem("MohallShop_inventory_logs", JSON.stringify(updated));
+    } catch { }
   };
 
   // Categories list
@@ -279,9 +279,8 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
             setActiveTab("all");
             setCurrentPage(1);
           }}
-          className={`bg-white p-3 sm:p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-md flex flex-col justify-between h-[132px] sm:h-[136px] ${
-            activeTab === "all" ? "border-[#5B21F5] ring-2 ring-[#5B21F5]/10 bg-purple-50/10" : "border-slate-200/80 hover:border-purple-300"
-          }`}
+          className={`bg-white p-3 sm:p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-md flex flex-col justify-between h-[132px] sm:h-[136px] ${activeTab === "all" ? "border-[#5B21F5] ring-2 ring-[#5B21F5]/10 bg-purple-50/10" : "border-slate-200/80 hover:border-purple-300"
+            }`}
           title="Click to view all stock items"
         >
           <div className="flex items-center justify-between">
@@ -315,9 +314,8 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
             setActiveTab("in_stock");
             setCurrentPage(1);
           }}
-          className={`bg-white p-3 sm:p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-md flex flex-col justify-between h-[132px] sm:h-[136px] ${
-            activeTab === "in_stock" ? "border-emerald-500 ring-2 ring-emerald-500/10 bg-emerald-50/10" : "border-slate-200/80 hover:border-emerald-300"
-          }`}
+          className={`bg-white p-3 sm:p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-md flex flex-col justify-between h-[132px] sm:h-[136px] ${activeTab === "in_stock" ? "border-emerald-500 ring-2 ring-emerald-500/10 bg-emerald-50/10" : "border-slate-200/80 hover:border-emerald-300"
+            }`}
           title="Click to filter In Stock items"
         >
           <div className="flex items-center justify-between">
@@ -354,9 +352,8 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
             setActiveTab("low_stock");
             setCurrentPage(1);
           }}
-          className={`bg-white p-3 sm:p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-md flex flex-col justify-between h-[132px] sm:h-[136px] ${
-            activeTab === "low_stock" ? "border-amber-500 ring-2 ring-amber-500/10 bg-amber-50/10" : "border-slate-200/80 hover:border-amber-300"
-          }`}
+          className={`bg-white p-3 sm:p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-md flex flex-col justify-between h-[132px] sm:h-[136px] ${activeTab === "low_stock" ? "border-amber-500 ring-2 ring-amber-500/10 bg-amber-50/10" : "border-slate-200/80 hover:border-amber-300"
+            }`}
           title="Click to filter Low Stock items"
         >
           <div className="flex items-center justify-between">
@@ -393,9 +390,8 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
             setActiveTab("out_of_stock");
             setCurrentPage(1);
           }}
-          className={`bg-white p-3 sm:p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-md flex flex-col justify-between h-[132px] sm:h-[136px] ${
-            activeTab === "out_of_stock" ? "border-rose-500 ring-2 ring-rose-500/10 bg-rose-50/10" : "border-slate-200/80 hover:border-rose-300"
-          }`}
+          className={`bg-white p-3 sm:p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-md flex flex-col justify-between h-[132px] sm:h-[136px] ${activeTab === "out_of_stock" ? "border-rose-500 ring-2 ring-rose-500/10 bg-rose-50/10" : "border-slate-200/80 hover:border-rose-300"
+            }`}
           title="Click to filter Out of Stock items"
         >
           <div className="flex items-center justify-between">
@@ -478,11 +474,10 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
                 setActiveTab(tab.id as any);
                 setCurrentPage(1);
               }}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                isActive
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${isActive
                   ? "bg-[#5B21F5] text-white shadow-2xs"
                   : "bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-slate-200/80"
-              }`}
+                }`}
             >
               {tab.label} ({tab.count})
             </button>
@@ -653,13 +648,12 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
                       {/* Current Stock (with indicator) */}
                       <td className="py-2.5 px-3.5">
                         <span
-                          className={`font-black text-xs ${
-                            isOut
+                          className={`font-black text-xs ${isOut
                               ? "text-rose-600"
                               : isLow
-                              ? "text-amber-600"
-                              : "text-slate-800"
-                          }`}
+                                ? "text-amber-600"
+                                : "text-slate-800"
+                            }`}
                         >
                           {stock} {unit.includes("kg") ? "kg" : "pcs"}
                         </span>
@@ -668,22 +662,20 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
                       {/* Stock Status Pill Badge */}
                       <td className="py-2.5 px-3.5">
                         <span
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                            isOut
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isOut
                               ? "bg-rose-50 text-rose-600 border border-rose-200"
                               : isLow
-                              ? "bg-amber-50 text-amber-700 border border-amber-200"
-                              : "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                          }`}
+                                ? "bg-amber-50 text-amber-700 border border-amber-200"
+                                : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            }`}
                         >
                           <span
-                            className={`w-1.5 h-1.5 rounded-full ${
-                              isOut
+                            className={`w-1.5 h-1.5 rounded-full ${isOut
                                 ? "bg-rose-500"
                                 : isLow
-                                ? "bg-amber-500"
-                                : "bg-emerald-500"
-                            }`}
+                                  ? "bg-amber-500"
+                                  : "bg-emerald-500"
+                              }`}
                           />
                           <span>
                             {isOut ? "Out of Stock" : isLow ? "Low Stock" : "In Stock"}
@@ -809,9 +801,9 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
               {filteredProducts.length === 0
                 ? "0-0 of 0"
                 : `${startIndex + 1}-${Math.min(
-                    startIndex + pageSize,
-                    filteredProducts.length
-                  )} of ${filteredProducts.length}`}
+                  startIndex + pageSize,
+                  filteredProducts.length
+                )} of ${filteredProducts.length}`}
             </span>
 
             {/* Pagination Controls */}
@@ -832,11 +824,10 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
                     key={pageNum}
                     type="button"
                     onClick={() => setCurrentPage(pageNum)}
-                    className={`w-6 h-6 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                      isCur
+                    className={`w-6 h-6 rounded-lg text-xs font-bold transition-all cursor-pointer ${isCur
                         ? "bg-[#5B21F5] text-white"
                         : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
-                    }`}
+                      }`}
                   >
                     {pageNum}
                   </button>
@@ -930,13 +921,12 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
 
                     <div className="flex items-center gap-2.5 shrink-0">
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                          (product.stock || 0) <= 0
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${(product.stock || 0) <= 0
                             ? "bg-rose-100 text-rose-700"
                             : (product.stock || 0) < (product.low_stock_threshold || 10)
-                            ? "bg-amber-100 text-amber-700"
-                            : "bg-emerald-100 text-emerald-700"
-                        }`}
+                              ? "bg-amber-100 text-amber-700"
+                              : "bg-emerald-100 text-emerald-700"
+                          }`}
                       >
                         {product.stock || 0} in stock
                       </span>
@@ -980,9 +970,8 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
                 </div>
                 <div>
                   <span className="text-slate-500">Difference:</span>
-                  <div className={`text-base font-black ${
-                    (Number(newStockInput) - (adjustingProduct.stock || 0)) >= 0 ? "text-[#5B21F5]" : "text-rose-600"
-                  }`}>
+                  <div className={`text-base font-black ${(Number(newStockInput) - (adjustingProduct.stock || 0)) >= 0 ? "text-[#5B21F5]" : "text-rose-600"
+                    }`}>
                     {(Number(newStockInput) - (adjustingProduct.stock || 0)) >= 0 ? "+" : ""}
                     {Number(newStockInput) - (adjustingProduct.stock || 0)} units
                   </div>

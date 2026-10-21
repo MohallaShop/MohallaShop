@@ -34,7 +34,7 @@ export default function PolicyModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto animate-fade-in print:p-0 print:bg-white print:static">
       <div className="bg-white rounded-2xl sm:rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-hidden shadow-2xl border border-[#E4E0F5] flex flex-col relative">
-        
+
         {/* Header */}
         <div className="px-5 py-4 border-b border-[#E4E0F5] flex items-center justify-between bg-[#FAF9FF] flex-shrink-0">
           <div className="flex items-center gap-2.5">
@@ -80,11 +80,10 @@ export default function PolicyModal({
               aria-selected={activeTab === tab.id}
               aria-controls={`policy-panel-${tab.id}`}
               onClick={() => setActiveTab(tab.id as PolicyTab)}
-              className={`px-3 py-2 rounded-xl transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
-                activeTab === tab.id
+              className={`px-3 py-2 rounded-xl transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${activeTab === tab.id
                   ? "bg-[#5B21F5] text-white shadow-xs"
                   : "text-[#524B66] hover:bg-[#F0EEFF] hover:text-[#5B21F5]"
-              }`}
+                }`}
             >
               <span>{tab.icon}</span>
               <span>{tab.label}</span>
@@ -256,12 +255,12 @@ export default function PolicyModal({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#F0EEFF]">
-                    <tr><td className="py-1.5 pr-3 font-mono text-[10px]">mohallamart.auth.session</td><td className="py-1.5 pr-3">Keep you logged in</td><td className="py-1.5">Essential</td></tr>
-                    <tr><td className="py-1.5 pr-3 font-mono text-[10px]">mohallamart.cart</td><td className="py-1.5 pr-3">Remember your cart items</td><td className="py-1.5">Essential</td></tr>
-                    <tr><td className="py-1.5 pr-3 font-mono text-[10px]">mohallamart.session_id</td><td className="py-1.5 pr-3">Anonymous session for guest cart</td><td className="py-1.5">Essential</td></tr>
-                    <tr><td className="py-1.5 pr-3 font-mono text-[10px]">mohallamart.view</td><td className="py-1.5 pr-3">Remember your last visited page</td><td className="py-1.5">Functional</td></tr>
-                    <tr><td className="py-1.5 pr-3 font-mono text-[10px]">mohallamart_cookie_consent</td><td className="py-1.5 pr-3">Remember your cookie preference</td><td className="py-1.5">Essential</td></tr>
-                    <tr><td className="py-1.5 pr-3 font-mono text-[10px]">mohallamart_saved_addresses</td><td className="py-1.5 pr-3">Cache your delivery addresses</td><td className="py-1.5">Functional</td></tr>
+                    <tr><td className="py-1.5 pr-3 font-mono text-[10px]">MohallShop.auth.session</td><td className="py-1.5 pr-3">Keep you logged in</td><td className="py-1.5">Essential</td></tr>
+                    <tr><td className="py-1.5 pr-3 font-mono text-[10px]">MohallShop.cart</td><td className="py-1.5 pr-3">Remember your cart items</td><td className="py-1.5">Essential</td></tr>
+                    <tr><td className="py-1.5 pr-3 font-mono text-[10px]">MohallShop.session_id</td><td className="py-1.5 pr-3">Anonymous session for guest cart</td><td className="py-1.5">Essential</td></tr>
+                    <tr><td className="py-1.5 pr-3 font-mono text-[10px]">MohallShop.view</td><td className="py-1.5 pr-3">Remember your last visited page</td><td className="py-1.5">Functional</td></tr>
+                    <tr><td className="py-1.5 pr-3 font-mono text-[10px]">MohallShop_cookie_consent</td><td className="py-1.5 pr-3">Remember your cookie preference</td><td className="py-1.5">Essential</td></tr>
+                    <tr><td className="py-1.5 pr-3 font-mono text-[10px]">MohallShop_saved_addresses</td><td className="py-1.5 pr-3">Cache your delivery addresses</td><td className="py-1.5">Functional</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -418,7 +417,7 @@ export default function PolicyModal({
                   <p className="text-xs font-semibold text-[#5B21F5]">
                     <a href="mailto:Mohallashop2026@gmail.com" className="underline">Mohallashop2026@gmail.com</a>
                   </p>
-                  <p className="text-[11px] text-[#5B4F7A]">Merchant Inquiries: partner@mohallamart.com</p>
+                  <p className="text-[11px] text-[#5B4F7A]">Merchant Inquiries: partner@MohallShop.com</p>
                 </div>
 
                 <div className="p-3.5 rounded-xl border border-[#E4E0F5] bg-[#FAF9FF]">
