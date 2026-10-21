@@ -63,10 +63,13 @@ if (fs.existsSync(graphPath)) {
   skipped.push({ name: "Graphify Knowledge Graph", reason: "graphify-out/graph.json not found" });
 }
 
-// 6. Semgrep Static Security Scan (If installed)
+// 6. React Doctor Codebase Diagnostics
+runStep("React Doctor Architecture & Lint Scan", "npx react-doctor", true);
+
+// 7. Semgrep Static Security Scan (If installed)
 runStep("Semgrep Static Security Analysis", "semgrep scan --config auto --error", true);
 
-// 7. Production Integration Verification
+// 8. Production Integration Verification
 runStep("Production Integration Flow", "node scripts/test_production_integration.mjs", true);
 
 console.log("\n================================================================");

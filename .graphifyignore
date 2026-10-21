@@ -1,0 +1,23 @@
+node_modules/
+dist/
+build/
+.git/
+.cert/
+logs/
+data/
+*.sqlite*
+*.log
+*.json
+graphify-out/
+.agents/
+.gemini/
+admin/node_modules/
+admin/dist/
+Google search console api/
+*service-account*.json
+*service_account*.json
+*gsc*.json
+*gcp*.json
+credentials.json
+client_secret*.json
+mohallashop-*.json

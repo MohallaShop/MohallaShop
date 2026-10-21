@@ -15,7 +15,7 @@
     "preview": "vite preview",
     "deploy:functions": "npx supabase functions deploy api --no-verify-jwt",
     "format": "oxfmt",
-    "doctor": "npx react-doctor@latest",
+    "doctor": "react-doctor",
     "verify": "node scripts/verify-all.mjs",
     "graphify": "graphify extract . --code-only"
   },
@@ -42,6 +42,7 @@
     "@vitejs/plugin-basic-ssl": "^2.3.0",
     "@vitejs/plugin-react": "^6.0.0",
     "oxfmt": "^0.2.0",
+    "react-doctor": "^0.9.18",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.7.0",
     "vite": "^8.0.5"
