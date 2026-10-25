@@ -33,10 +33,23 @@ export interface Rider {
   driving_license_number?: string | null;
   rc_number?: string | null;
   id_card_front_url?: string | null;
+  id_card_back_url?: string | null;
   driving_license_url?: string | null;
   rc_document_url?: string | null;
+  father_name?: string | null;
+  dob?: string | null;
+  gender?: string | null;
+  blood_group?: string | null;
+  emergency_contact_name?: string | null;
+  emergency_contact_relation?: string | null;
+  emergency_contact_phone?: string | null;
+  current_address?: string | null;
+  pan_number?: string | null;
+  pan_card_url?: string | null;
+  tshirt_size?: string | null;
+  bag_type?: string | null;
+  dl_expiry_date?: string | null;
 }
-
 
 export type RiderDocType =
   | "profile_photo"
@@ -44,6 +57,7 @@ export type RiderDocType =
   | "id_card_back"
   | "driving_license"
   | "rc_book"
+  | "pan_card"
   | "insurance";
 
 export interface RiderDocument {

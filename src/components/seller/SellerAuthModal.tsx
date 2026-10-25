@@ -25,6 +25,8 @@ export const SellerAuthModal: React.FC<SellerAuthModalProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [countdown, setCountdown] = useState(30);
+  const [testOtp, setTestOtp] = useState<string | null>(null);
+  const [sentToInfo, setSentToInfo] = useState<string>("");
 
   useEffect(() => {
     let timer: any;
@@ -96,6 +98,14 @@ export const SellerAuthModal: React.FC<SellerAuthModalProps> = ({
       if (res.success) {
         setStep("otp");
         setCountdown(30);
+        const resolvedTarget = (res as any).deliveredEmail || (clean.includes("@") ? clean : `+91 ${clean}`);
+        setSentToInfo(resolvedTarget);
+        if ((res as any).testOtp) {
+          setTestOtp((res as any).testOtp);
+          setOtp((res as any).testOtp);
+        } else {
+          setTestOtp(null);
+        }
       } else {
         setErrorMessage(res.message || "Failed to send OTP. Please try again.");
       }
@@ -139,6 +149,8 @@ export const SellerAuthModal: React.FC<SellerAuthModalProps> = ({
   const handleResetToIdentifier = () => {
     setStep("identifier");
     setOtp("");
+    setTestOtp(null);
+    setSentToInfo("");
     setErrorMessage(null);
   };
 
@@ -274,6 +286,26 @@ export const SellerAuthModal: React.FC<SellerAuthModalProps> = ({
             </div>
           ) : (
             <form onSubmit={handleVerifyOtp} className="space-y-4">
+              {sentToInfo && (
+                <div className="text-xs text-[#5B21F5] font-medium bg-[#F5F3FF] border border-[#DDD6FE] rounded-xl px-3.5 py-2.5 flex items-center gap-2">
+                  <span className="text-sm">📩</span>
+                  <span className="truncate">Code sent to: <strong>{sentToInfo}</strong></span>
+                </div>
+              )}
+
+              {testOtp && (
+                <div className="text-[11px] text-[#15803D] font-semibold bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl px-3.5 py-2 flex items-center justify-between">
+                  <span>Demo/Test Code: <code className="font-mono font-bold bg-[#DCFCE7] px-1.5 py-0.5 rounded text-xs">{testOtp}</code></span>
+                  <button
+                    type="button"
+                    onClick={() => setOtp(testOtp)}
+                    className="text-[#15803D] underline cursor-pointer hover:text-[#166534]"
+                  >
+                    Auto-filled
+                  </button>
+                </div>
+              )}
+
               <div>
                 <label className="text-xs font-semibold text-[#334155] block mb-1.5">
                   6-Digit OTP Code <span className="text-red-500">*</span>

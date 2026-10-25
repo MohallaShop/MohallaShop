@@ -11,6 +11,10 @@ import {
   Bell,
   MapPin,
   ShieldCheck,
+  AlertTriangle,
+  WifiOff,
+  Radio,
+  ExternalLink,
 } from "lucide-react";
 import type { Rider, ActiveDelivery, DeliveryOffer } from "@/types/rider";
 import {
@@ -29,11 +33,21 @@ import { RiderEarnings } from "./RiderEarnings";
 import { RiderProfile } from "./RiderProfile";
 import { RiderKycOnboarding } from "./RiderKycOnboarding";
 
-export const RiderPortalApp: React.FC = () => {
+export interface RiderPortalAppProps {
+  isDedicatedHost?: boolean;
+  onBackToStore?: () => void;
+}
+
+export const RiderPortalApp: React.FC<RiderPortalAppProps> = ({
+  isDedicatedHost = false,
+  onBackToStore,
+}) => {
   const [rider, setRider] = useState<Rider | null>(getStoredRider());
   const [loading, setLoading] = useState(true);
+  const [isFetching, setIsFetching] = useState(false);
   const [currentTab, setCurrentTab] = useState<"dashboard" | "marketplace" | "active" | "earnings" | "profile">("dashboard");
   const [showKycView, setShowKycView] = useState(false);
+  const [globalError, setGlobalError] = useState<string | null>(null);
 
   // Live Data State
   const [activeDelivery, setActiveDelivery] = useState<ActiveDelivery | null>(null);
@@ -56,6 +70,8 @@ export const RiderPortalApp: React.FC = () => {
 
   // Load Initial Profile
   const loadProfile = useCallback(async () => {
+    setIsFetching(true);
+    setGlobalError(null);
     try {
       const res = await fetchRiderProfile();
       if (res.success && res.rider) {
@@ -68,19 +84,20 @@ export const RiderPortalApp: React.FC = () => {
           setShowKycView(true);
         }
       } else {
-        // Not authenticated
         setRider(null);
       }
     } catch {
-      // fallback to stored
+      // fallback to stored session
     } finally {
       setLoading(false);
+      setIsFetching(false);
     }
   }, []);
 
   // Poll offers and active delivery
   const refreshData = useCallback(async () => {
     if (!rider) return;
+    setIsFetching(true);
     try {
       const [offersRes, deliveryRes] = await Promise.all([
         fetchDeliveryOffers(),
@@ -93,7 +110,11 @@ export const RiderPortalApp: React.FC = () => {
       if (deliveryRes.success) {
         setActiveDelivery(deliveryRes.activeDelivery || null);
       }
-    } catch {}
+    } catch {
+      // Network hiccup - ignore silently on background polling
+    } finally {
+      setIsFetching(false);
+    }
   }, [rider]);
 
   useEffect(() => {
@@ -124,7 +145,7 @@ export const RiderPortalApp: React.FC = () => {
         lng: longitude,
       }));
 
-      // Send location update to backend to calculate H3 cell
+      // Send location update to backend to calculate and update H3 hexagonal cell
       try {
         const res = await updateRiderLocation({
           latitude,
@@ -142,7 +163,6 @@ export const RiderPortalApp: React.FC = () => {
 
     const handleErr = (err: GeolocationPositionError) => {
       console.warn("GPS error:", err.message);
-      // Fallback with default coordinates if user denied
       setGpsStatus((prev) => ({ ...prev, enabled: false }));
     };
 
@@ -162,18 +182,25 @@ export const RiderPortalApp: React.FC = () => {
     };
   }, [rider, activeDelivery?.order_id]);
 
+  // Initial Full Screen Loader
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center text-white">
-        <div className="w-16 h-16 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center mb-4 animate-bounce">
+      <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center text-white px-4 font-sans">
+        <div className="w-16 h-16 rounded-3xl bg-amber-400 text-slate-950 flex items-center justify-center mb-4 shadow-2xl shadow-amber-400/20 animate-bounce">
           <Bike className="w-9 h-9" />
         </div>
-        <p className="text-sm font-bold tracking-wide">Loading MohallaShop Partner App...</p>
+        <h2 className="text-base font-black tracking-wide text-white">
+          Mohalla<span className="text-amber-400">Rider</span>
+        </h2>
+        <p className="text-xs text-slate-400 mt-1">Connecting to fleet dispatch system...</p>
+        <div className="w-32 h-1 bg-slate-800 rounded-full mt-4 overflow-hidden">
+          <div className="w-full h-full bg-gradient-to-r from-amber-400 to-purple-500 animate-pulse" />
+        </div>
       </div>
     );
   }
 
-  // If not logged in, show Auth
+  // Not Logged In -> Show Auth
   if (!rider) {
     return (
       <RiderAuth
@@ -187,89 +214,130 @@ export const RiderPortalApp: React.FC = () => {
     );
   }
 
-  // Full KYC view
+  // Full KYC Onboarding Screen
   if (showKycView) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-        <header className="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-2">
+      <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between font-sans">
+        <header className="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-purple-600 text-white flex items-center justify-center font-bold">
               <Bike className="w-4 h-4" />
             </div>
             <div>
-              <h1 className="text-sm font-black text-slate-900 dark:text-white leading-none">
-                Mohalla<span className="text-amber-500">Rider</span>
+              <h1 className="text-sm font-black text-white leading-none">
+                Mohalla<span className="text-amber-400">Rider</span>
               </h1>
-              <p className="text-[10px] text-slate-500 font-semibold">Partner Registration</p>
+              <p className="text-[10px] text-slate-400 font-semibold">Partner Registration</p>
             </div>
           </div>
           <button
+            type="button"
             onClick={() => setShowKycView(false)}
-            className="text-xs font-bold text-purple-600 hover:underline px-3 py-1.5"
+            className="text-xs font-bold text-amber-400 hover:underline px-3 py-1.5"
           >
-            Close to Dashboard
+            Go to Dashboard
           </button>
         </header>
 
-        <RiderKycOnboarding
-          rider={rider}
-          onUpdateRider={(updated) => setRider(updated)}
-          onKycCompleted={() => setShowKycView(false)}
-        />
+        <main className="flex-1 overflow-y-auto">
+          <RiderKycOnboarding
+            rider={rider}
+            onUpdateRider={(updated) => setRider(updated)}
+            onKycCompleted={() => setShowKycView(false)}
+          />
+        </main>
+      </div>
+    );
+  }
+
+  // Error Recovery Page
+  if (globalError) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center text-white px-4 font-sans text-center">
+        <div className="w-16 h-16 rounded-3xl bg-red-500/10 border border-red-500/30 text-red-500 flex items-center justify-center mb-4">
+          <WifiOff className="w-8 h-8" />
+        </div>
+        <h3 className="text-lg font-black text-white">Connection Interrupted</h3>
+        <p className="text-xs text-slate-400 max-w-xs mx-auto mt-1 mb-5">
+          {globalError}
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            setGlobalError(null);
+            loadProfile();
+          }}
+          className="px-6 py-2.5 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-xl text-xs shadow-md transition-all inline-flex items-center gap-1.5"
+        >
+          <RefreshCw className="w-3.5 h-3.5" />
+          Retry Connection
+        </button>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col justify-between">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3">
-        <div className="max-w-xl mx-auto flex items-center justify-between">
-          {/* Brand */}
+    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans flex flex-col justify-between relative selection:bg-purple-500 selection:text-white">
+      {/* ──────────────────────────────────────────────────────────────────────────
+          TOP ANIMATED PROGRESS LOADING BAR (NPROGRESS STYLE)
+      ────────────────────────────────────────────────────────────────────────── */}
+      {isFetching && (
+        <div className="fixed top-0 left-0 right-0 z-50 h-1 bg-gradient-to-r from-amber-400 via-purple-500 to-emerald-400 animate-pulse" />
+      )}
+
+      {/* ──────────────────────────────────────────────────────────────────────────
+          FIXED TOP NAVBAR
+      ────────────────────────────────────────────────────────────────────────── */}
+      <header className="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-2.5">
+        <div className="max-w-md mx-auto flex items-center justify-between">
+          {/* Brand & Partner info */}
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-400 to-amber-500 text-slate-950 flex items-center justify-center shadow-md shadow-amber-500/20">
-              <Bike className="w-5 h-5" />
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-400 to-amber-500 text-slate-950 flex items-center justify-center shadow-md shadow-amber-500/20 font-black">
+              <Bike className="w-4 h-4" />
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="text-base font-black tracking-tight text-slate-900 dark:text-white leading-none">
-                  Mohalla<span className="text-amber-500">Rider</span>
+                <span className="text-sm font-black tracking-tight text-white leading-none">
+                  Mohalla<span className="text-amber-400">Rider</span>
                 </span>
-                <span className="bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 text-[10px] font-extrabold px-1.5 py-0.5 rounded uppercase">
+                <span className="bg-purple-900/60 text-purple-300 border border-purple-700/50 text-[9px] font-black px-1.5 py-0.2 rounded uppercase">
                   Partner
                 </span>
               </div>
-              <p className="text-[10px] text-slate-500 font-medium">
+              <p className="text-[10px] text-slate-400 font-medium">
                 {rider.city} · {rider.vehicle_type.toUpperCase()}
               </p>
             </div>
           </div>
 
-          {/* Quick Header Controls */}
+          {/* Quick Status Pill & Refresh */}
           <div className="flex items-center gap-2">
-            {/* Online indicator badge */}
             <span
               className={`w-2.5 h-2.5 rounded-full ${
-                rider.is_online ? "bg-emerald-500 animate-pulse" : "bg-slate-400"
+                rider.is_online ? "bg-emerald-400 animate-pulse" : "bg-slate-500"
               }`}
             />
-            <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
+            <span className="text-xs font-bold text-slate-300">
               {rider.is_online ? "Online" : "Offline"}
             </span>
 
             <button
+              type="button"
               onClick={refreshData}
-              className="p-2 text-slate-500 hover:text-slate-900 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"
+              disabled={isFetching}
+              className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors"
               title="Refresh Orders"
             >
-              <RefreshCw className="w-4 h-4" />
+              <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? "animate-spin text-amber-400" : ""}`} />
             </button>
           </div>
         </div>
       </header>
 
-      {/* Main Tab Content */}
-      <main className="flex-1 max-w-xl w-full mx-auto px-4 py-4">
+      {/* ──────────────────────────────────────────────────────────────────────────
+          MAIN TAB CONTENT (FIXED CONTAINER, ZERO LAYOUT SHIFT)
+      ────────────────────────────────────────────────────────────────────────── */}
+      <main className="flex-1 w-full max-w-md mx-auto overflow-x-hidden">
         {currentTab === "dashboard" && (
           <RiderDashboard
             rider={rider}
@@ -325,35 +393,37 @@ export const RiderPortalApp: React.FC = () => {
         )}
       </main>
 
-      {/* Mobile-First Bottom Navigation Bar */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800 shadow-2xl">
-        <div className="max-w-xl mx-auto grid grid-cols-5 h-16 items-center px-1">
-          {/* Dashboard */}
+      {/* ──────────────────────────────────────────────────────────────────────────
+          MOBILE-FIRST FIXED BOTTOM NAVIGATION BAR
+      ────────────────────────────────────────────────────────────────────────── */}
+      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-xl border-t border-slate-800 shadow-2xl">
+        <div className="max-w-md mx-auto grid grid-cols-5 h-16 items-center px-1">
+          {/* Home / Dashboard */}
           <button
             type="button"
             onClick={() => setCurrentTab("dashboard")}
             className={`flex flex-col items-center justify-center py-1 transition-all ${
               currentTab === "dashboard"
-                ? "text-purple-600 dark:text-purple-400 font-bold"
-                : "text-slate-400 hover:text-slate-600"
+                ? "text-amber-400 font-bold"
+                : "text-slate-400 hover:text-slate-200"
             }`}
           >
             <LayoutDashboard className="w-5 h-5 mb-0.5" />
             <span className="text-[10px] tracking-tight">Home</span>
           </button>
 
-          {/* Marketplace / Orders */}
+          {/* Orders / Marketplace */}
           <button
             type="button"
             onClick={() => setCurrentTab("marketplace")}
             className={`relative flex flex-col items-center justify-center py-1 transition-all ${
               currentTab === "marketplace"
-                ? "text-purple-600 dark:text-purple-400 font-bold"
-                : "text-slate-400 hover:text-slate-600"
+                ? "text-amber-400 font-bold"
+                : "text-slate-400 hover:text-slate-200"
             }`}
           >
             {offers.length > 0 && (
-              <span className="absolute top-0 right-4 w-4 h-4 rounded-full bg-amber-500 text-slate-950 font-black text-[9px] flex items-center justify-center">
+              <span className="absolute top-0 right-4 w-4 h-4 rounded-full bg-amber-400 text-slate-950 font-black text-[9px] flex items-center justify-center">
                 {offers.length}
               </span>
             )}
@@ -367,12 +437,12 @@ export const RiderPortalApp: React.FC = () => {
             onClick={() => setCurrentTab("active")}
             className={`relative flex flex-col items-center justify-center py-1 transition-all ${
               currentTab === "active"
-                ? "text-purple-600 dark:text-purple-400 font-bold"
-                : "text-slate-400 hover:text-slate-600"
+                ? "text-amber-400 font-bold"
+                : "text-slate-400 hover:text-slate-200"
             }`}
           >
             {activeDelivery && (
-              <span className="absolute top-0 right-4 w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+              <span className="absolute top-0 right-4 w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
             )}
             <Navigation className="w-5 h-5 mb-0.5" />
             <span className="text-[10px] tracking-tight">Trip</span>
@@ -384,8 +454,8 @@ export const RiderPortalApp: React.FC = () => {
             onClick={() => setCurrentTab("earnings")}
             className={`flex flex-col items-center justify-center py-1 transition-all ${
               currentTab === "earnings"
-                ? "text-purple-600 dark:text-purple-400 font-bold"
-                : "text-slate-400 hover:text-slate-600"
+                ? "text-amber-400 font-bold"
+                : "text-slate-400 hover:text-slate-200"
             }`}
           >
             <Wallet className="w-5 h-5 mb-0.5" />
@@ -398,8 +468,8 @@ export const RiderPortalApp: React.FC = () => {
             onClick={() => setCurrentTab("profile")}
             className={`flex flex-col items-center justify-center py-1 transition-all ${
               currentTab === "profile"
-                ? "text-purple-600 dark:text-purple-400 font-bold"
-                : "text-slate-400 hover:text-slate-600"
+                ? "text-amber-400 font-bold"
+                : "text-slate-400 hover:text-slate-200"
             }`}
           >
             <User className="w-5 h-5 mb-0.5" />

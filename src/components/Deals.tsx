@@ -1,5 +1,5 @@
 import React, { useRef } from "react";
-import type { CartItem } from "@/types";
+import type { CartItem, ProductItem } from "@/types";
 import { DEALS_DATA, matchesCategory } from "@/data/mockData";
 import { getProductTheme } from "@/lib/productThemes";
 import { isProductInStock, calculateGenuineDiscount } from "@/lib/productDiscoveryEngine";
@@ -15,6 +15,7 @@ export type DealsProps = {
   categoryLabel?: string;
   onResetCategory?: () => void;
   onViewAllDeals?: () => void;
+  onSelectProduct?: (product: ProductItem) => void;
 };
 
 export default function Deals({
@@ -25,6 +26,7 @@ export default function Deals({
   categoryLabel,
   onResetCategory,
   onViewAllDeals,
+  onSelectProduct,
 }: DealsProps) {
   const dealsScrollRef = useRef<HTMLDivElement>(null);
 
@@ -151,7 +153,10 @@ export default function Deals({
             >
               <div>
                 {/* Product Photo with Badges & Shop Pill */}
-                <div className="relative rounded-xl overflow-hidden aspect-square bg-[#FFFDF7] mb-1.5 flex items-center justify-center p-1 border border-[#FEF3C7]/60">
+                <div
+                  onClick={() => onSelectProduct && onSelectProduct(deal)}
+                  className="relative rounded-xl overflow-hidden aspect-square bg-[#FFFDF7] mb-1.5 flex items-center justify-center p-1 border border-[#FEF3C7]/60 cursor-pointer"
+                >
                   {/* Discount Badge with Orange/Yellow Accent */}
                   {deal.off && (
                     <span className="absolute top-1 left-1 z-10 bg-[#EA580C] text-white text-[7.5px] sm:text-[8.5px] font-black px-1.5 py-0.5 rounded leading-none shadow-xs">
@@ -161,6 +166,7 @@ export default function Deals({
                   {/* Wishlist Heart */}
                   <button
                     type="button"
+                    onClick={(e) => e.stopPropagation()}
                     className="absolute top-1 right-1 z-10 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white/90 hover:bg-white text-gray-500 hover:text-red-500 flex items-center justify-center text-[9px] shadow-2xs transition-colors cursor-pointer"
                     title="Add to wishlist"
                   >
@@ -199,7 +205,10 @@ export default function Deals({
                 </div>
 
                 {/* Product Name */}
-                <div className="font-bold text-[#171329] text-[10px] sm:text-[11.5px] leading-tight truncate px-0.5">
+                <div
+                  onClick={() => onSelectProduct && onSelectProduct(deal)}
+                  className="font-bold text-[#171329] text-[10px] sm:text-[11.5px] leading-tight truncate px-0.5 cursor-pointer hover:text-emerald-700 transition-colors"
+                >
                   {deal.name}
                 </div>
 

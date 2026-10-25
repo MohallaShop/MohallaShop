@@ -71,6 +71,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [maskedTarget, setMaskedTarget] = useState("");
   const [activeCategoryPill, setActiveCategoryPill] = useState("Kirana & Grocery");
+  const [showInfo, setShowInfo] = useState(false);
   const otpInputRef = useRef<HTMLInputElement>(null);
 
   const handlePasswordLogin = async (e: React.FormEvent) => {
@@ -219,23 +220,25 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
 
   const activeCategory = CATEGORY_DETAILS[activeCategoryPill] || CATEGORY_DETAILS["Kirana & Grocery"];
 
+  // Keyboard khulne ke baad input ko visible area ke center me le aao (mobile)
+  const keepInputInView = (e: React.FocusEvent<HTMLInputElement>) => {
+    const el = e.currentTarget;
+    window.setTimeout(() => el.scrollIntoView({ block: "center", behavior: "smooth" }), 300);
+  };
+
   return (
     <div className="min-h-screen bg-white text-[#0F172A] font-sans antialiased flex flex-col justify-between w-full">
       {/* ── TOP NAVBAR ── */}
       <header className="sticky top-0 z-40 bg-gradient-to-r from-[#1E1B4B] via-[#2E1065] to-[#4C1D95] border-b border-purple-900/50 shadow-md">
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           {/* Brand: [ M Logo ] MohallaShop Partner */}
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-white flex items-center justify-center text-[#5B21F5] font-black text-lg shadow-sm">
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-white flex items-center justify-center text-[#5B21F5] font-black text-lg shadow-sm shrink-0">
               M
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 whitespace-nowrap">
               <span className="font-extrabold text-base sm:text-lg text-white tracking-tight">
                 MohallaShop
-              </span>
-              <span className="text-purple-400/60">|</span>
-              <span className="text-xs font-bold text-purple-300 uppercase tracking-wide">
-                Partner with MohallaShop
               </span>
             </div>
           </div>
@@ -276,7 +279,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                 <button
                   type="button"
                   onClick={onLogin}
-                  className="px-4 py-2 rounded-xl border border-white/20 hover:border-white hover:bg-white/10 text-xs font-bold text-white transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-white/20 hover:border-white hover:bg-white/10 text-xs font-bold text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   Sign In
                 </button>
@@ -295,7 +298,10 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
           <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center relative z-10">
             {/* Left Hero Content */}
             <div className="lg:col-span-7 space-y-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-purple-200 text-xs font-bold backdrop-blur-xs border border-white/10">
+              <span className="block text-[10px] sm:text-[11px] font-bold text-purple-300 uppercase tracking-wide">
+                Partner with MohallaShop
+              </span>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 text-purple-200 text-[11px] font-bold backdrop-blur-xs border border-white/10">
                 <span>📍</span>
                 <span>Hyperlocal Merchant Network · Morena &amp; Surrounding Areas</span>
               </div>
@@ -310,10 +316,6 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
               </p>
 
               {/* Slider pagination dashes */}
-              <div className="flex items-center gap-1.5 pt-0.5">
-                <span className="w-7 h-1.5 bg-white rounded-full transition-all" />
-                <span className="w-5 h-1.5 bg-white/30 rounded-full transition-all" />
-              </div>
 
               {/* Category Pills & Info */}
               <div className="pt-1 space-y-2.5">
@@ -341,11 +343,11 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                 {/* Interactive Category Details Box */}
                 <div className="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 text-white space-y-2 max-w-xl transition-all">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
+                    <span className="text-xs font-extrabold text-amber-300 flex items-center gap-1.5 min-w-0">
                       <span>🏪</span>
                       <span>Eligible Shop Types for {activeCategoryPill}:</span>
                     </span>
-                    <span className="text-[10px] text-purple-200 bg-white/10 px-2 py-0.5 rounded-full font-semibold">
+                    <span className="text-[10px] text-purple-200 bg-white/10 px-2 py-0.5 rounded-full font-semibold whitespace-nowrap shrink-0">
                       Instant Approval
                     </span>
                   </div>
@@ -421,6 +423,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                               if (error) setError(null);
                             }}
                             placeholder="Enter Mobile number or Email"
+                            onFocus={keepInputInView}
                             className="w-full px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-xl border border-slate-200 focus:outline-none focus:border-[#5B21F5] bg-slate-50/50 hover:bg-white focus:bg-white text-slate-900 placeholder-slate-400 transition-all"
                           />
                         </div>
@@ -503,13 +506,23 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                             Enter your mobile number or email ID to continue
                           </p>
                         </div>
-                        <span
-                          className="w-5 h-5 rounded-full bg-slate-100 text-slate-400 text-xs font-bold flex items-center justify-center cursor-pointer"
-                          title="Enter your registered mobile or email to sign in or register"
+                        <button
+                          type="button"
+                          onClick={() => setShowInfo((v) => !v)}
+                          className="w-5 h-5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 text-xs font-bold flex items-center justify-center cursor-pointer shrink-0"
+                          title="How seller sign in works"
+                          aria-label="Sign in help"
                         >
                           i
-                        </span>
+                        </button>
                       </div>
+
+                      {showInfo && (
+                        <div className="mb-1 p-2.5 rounded-xl bg-[#F5F3FF] border border-[#DDD6FE] text-[11px] text-slate-600 leading-relaxed">
+                          Naya seller ho? Wahi mobile/email daalo — account turant ban jayega.
+                          Purana seller ho? OTP ya <strong className="text-[#5B21F5]">Use Password</strong> se sign in karo.
+                        </div>
+                      )}
 
                       {error && (
                         <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold mt-2">
@@ -527,6 +540,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                               if (error) setError(null);
                             }}
                             placeholder="Enter Mobile number or Email"
+                            onFocus={keepInputInView}
                             className="w-full px-4 py-3 text-xs sm:text-sm font-semibold rounded-xl border border-slate-200 focus:outline-none focus:border-[#5B21F5] bg-slate-50/50 hover:bg-white focus:bg-white text-slate-900 placeholder-slate-400 transition-all"
                           />
                           <div className="flex items-center justify-between pt-1.5 px-0.5">
@@ -945,15 +959,21 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
             {/* Merchant Growth Stats Strip */}
             <div className="mt-8 p-6 rounded-3xl bg-gradient-to-r from-[#1E1B4B] via-[#4A148C] to-[#5B21F5] text-white grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 text-center">
               <div>
-                <div className="text-2xl sm:text-3xl font-black">500+</div>
+                <div className="text-2xl sm:text-3xl font-black">
+                  <AnimatedCounter value={500} suffix="+" duration={1500} />
+                </div>
                 <div className="text-xs text-purple-200 font-medium mt-1">Active Store Partners</div>
               </div>
               <div>
-                <div className="text-2xl sm:text-3xl font-black">25,000+</div>
+                <div className="text-2xl sm:text-3xl font-black">
+                  <AnimatedCounter value={25000} suffix="+" duration={1500} />
+                </div>
                 <div className="text-xs text-purple-200 font-medium mt-1">Monthly Orders</div>
               </div>
               <div>
-                <div className="text-2xl sm:text-3xl font-black">99.4%</div>
+                <div className="text-2xl sm:text-3xl font-black">
+                  <AnimatedCounter value={99} suffix=".4%" duration={1500} />
+                </div>
                 <div className="text-xs text-purple-200 font-medium mt-1">On-Time Dispatches</div>
               </div>
               <div>

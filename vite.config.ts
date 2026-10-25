@@ -37,6 +37,9 @@ export default defineConfig(({ mode }) => {
       alias: {
         "@": path.resolve(rootDir, "./src"),
         "@admin": path.resolve(rootDir, "./admin/src"),
+        "@mohallashop/shared-types": path.resolve(rootDir, "./packages/shared-types/src/index.ts"),
+        "@mohallashop/api-client": path.resolve(rootDir, "./packages/api-client/src/index.ts"),
+        "@mohallashop/ui": path.resolve(rootDir, "./packages/ui/src/index.ts"),
       },
     },
     server: {

@@ -114,15 +114,19 @@ export default function Header({
   const isMobileEffective =
     isMobile || (typeof window !== "undefined" && window.innerWidth < 768);
 
+  const shouldHide = isMobileEffective && isNavVisible === false;
+
   return (
     <header
       className={`app-header overflow-hidden will-change-transform ${
-        isMobileEffective && isNavVisible === false ? "-translate-y-full" : "translate-y-0"
+        shouldHide ? "-translate-y-full opacity-0 pointer-events-none" : "translate-y-0 opacity-100"
       } ${className || ""}`}
       style={{
         ...style,
         width: "100%",
-        transition: "transform 0.42s cubic-bezier(0.33, 1, 0.68, 1)",
+        transform: shouldHide ? "translateY(-100%)" : "translateY(0)",
+        opacity: shouldHide ? 0 : 1,
+        transition: "transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), translate 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease",
       }}
     >
       {/* Rich MohallaShop Brand Purple Gradient Background (#6C2BD9) */}

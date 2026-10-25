@@ -514,6 +514,92 @@
   will-change: transform, opacity;
 }
 
+/* ─── Premium Animated Hero Banners Keyframes ──────────────────────────── */
+@keyframes leafDrift {
+  0% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(6deg); }
+  100% { transform: translateY(0px) rotate(0deg); }
+}
+
+@keyframes leafDriftReverse {
+  0% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(-6deg); }
+  100% { transform: translateY(0px) rotate(0deg); }
+}
+
+@keyframes petalSway {
+  0% { transform: translate(0px, 0px) rotate(0deg); }
+  50% { transform: translate(6px, -12px) rotate(12deg); }
+  100% { transform: translate(0px, 0px) rotate(0deg); }
+}
+
+@keyframes chipHover {
+  0% { transform: translateY(0px) rotate(0deg) scale(1); }
+  50% { transform: translateY(-8px) rotate(4deg) scale(1.03); }
+  100% { transform: translateY(0px) rotate(0deg) scale(1); }
+}
+
+@keyframes heroGlowPulse {
+  0%, 100% { opacity: 0.45; transform: scale(1); }
+  50% { opacity: 0.75; transform: scale(1.06); }
+}
+
+@keyframes heroSlideFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-leaf-drift {
+  animation: leafDrift 4.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-leaf-drift-reverse {
+  animation: leafDriftReverse 5.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-petal-sway {
+  animation: petalSway 5.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-chip-hover {
+  animation: chipHover 4.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-hero-glow {
+  animation: heroGlowPulse 6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.hero-enter-1 {
+  animation: heroSlideFadeIn 500ms cubic-bezier(0.16, 1, 0.3, 1) 50ms both;
+}
+
+.hero-enter-2 {
+  animation: heroSlideFadeIn 500ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
+}
+
+.hero-enter-3 {
+  animation: heroSlideFadeIn 500ms cubic-bezier(0.16, 1, 0.3, 1) 250ms both;
+}
+
+.hero-enter-4 {
+  animation: heroSlideFadeIn 500ms cubic-bezier(0.16, 1, 0.3, 1) 350ms both;
+}
+
+.hero-enter-5 {
+  animation: heroSlideFadeIn 500ms cubic-bezier(0.16, 1, 0.3, 1) 450ms both;
+}
+
 /* ==========================================================================
    Accessibility: Reduced Motion
    ========================================================================== */

@@ -1,15 +1,35 @@
-import type { CartItem } from "@/types";
+import type { CartItem, ProductItem } from "@/types";
 
 export function normalizeProductName(name: string): string {
   if (!name) return "";
   return name.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
+export function getCartItemKey(item: {
+  name: string;
+  selectedSize?: string;
+  selectedColor?: string;
+}): string {
+  if (!item || !item.name) return "";
+  const base = normalizeProductName(item.name);
+  const size = item.selectedSize ? `__${item.selectedSize.trim().toLowerCase()}` : "";
+  const color = item.selectedColor ? `__${item.selectedColor.trim().toLowerCase()}` : "";
+  return `${base}${size}${color}`;
+}
+
+export function hasMultipleVariants(product: any): boolean {
+  if (!product) return false;
+  if (product.__skipVariantModal) return false;
+  const sizes = Array.isArray(product.sizes) ? product.sizes : [];
+  const colors = Array.isArray(product.colors) ? product.colors : [];
+  return sizes.length > 1 || colors.length > 1;
+}
+
 export function isSameCartItem(
-  a: { name: string; shop?: string },
-  b: { name: string; shop?: string }
+  a: { name: string; shop?: string; selectedSize?: string; selectedColor?: string },
+  b: { name: string; shop?: string; selectedSize?: string; selectedColor?: string }
 ): boolean {
-  return normalizeProductName(a.name) === normalizeProductName(b.name);
+  return getCartItemKey(a) === getCartItemKey(b);
 }
 
 export function mergeCartItems(items: CartItem[]): CartItem[] {
@@ -18,7 +38,7 @@ export function mergeCartItems(items: CartItem[]): CartItem[] {
 
   for (const raw of items) {
     if (!raw || !raw.name) continue;
-    const key = normalizeProductName(raw.name);
+    const key = getCartItemKey(raw);
     const existing = map.get(key);
     const itemQty = Math.max(1, Number(raw.qty) || 1);
     const itemPrice = Math.max(0, Number(raw.price) || 0);
@@ -34,6 +54,8 @@ export function mergeCartItems(items: CartItem[]): CartItem[] {
         existing.weight = raw.unit || raw.weight;
       }
       if (!existing.mrp && raw.mrp) existing.mrp = raw.mrp;
+      if (!existing.selectedSize && raw.selectedSize) existing.selectedSize = raw.selectedSize;
+      if (!existing.selectedColor && raw.selectedColor) existing.selectedColor = raw.selectedColor;
     } else {
       const copy: CartItem = {
         ...raw,
@@ -53,12 +75,12 @@ export function addItemToCart(
   qtyToAdd = 1
 ): CartItem[] {
   if (!newItem || !newItem.name) return items;
-  const key = normalizeProductName(newItem.name);
+  const key = getCartItemKey(newItem);
   let found = false;
 
   const updated: CartItem[] = [];
   for (const item of items) {
-    if (normalizeProductName(item.name) === key) {
+    if (getCartItemKey(item) === key) {
       if (!found) {
         updated.push({
           ...item,
@@ -67,7 +89,7 @@ export function addItemToCart(
         });
         found = true;
       }
-      // Duplicate items with identical name are absorbed into the single primary item
+      // Duplicate items with identical variant key are absorbed
     } else {
       updated.push(item);
     }
@@ -83,11 +105,28 @@ export function addItemToCart(
   return updated;
 }
 
-export function removeItemFromCart(items: CartItem[], name: string): CartItem[] {
-  const key = normalizeProductName(name);
+export function removeItemFromCart(
+  items: CartItem[],
+  nameOrKey: string,
+  selectedSize?: string,
+  selectedColor?: string
+): CartItem[] {
+  const targetKey =
+    selectedSize || selectedColor
+      ? getCartItemKey({ name: nameOrKey, selectedSize, selectedColor })
+      : normalizeProductName(nameOrKey);
+
+  let removed = false;
   return items
     .map((item) => {
-      if (normalizeProductName(item.name) === key) {
+      const itemKey = getCartItemKey(item);
+      const isMatch =
+        selectedSize || selectedColor
+          ? itemKey === targetKey
+          : normalizeProductName(item.name) === targetKey;
+
+      if (!removed && isMatch) {
+        removed = true;
         return { ...item, qty: item.qty - 1 };
       }
       return item;
@@ -97,22 +136,39 @@ export function removeItemFromCart(items: CartItem[], name: string): CartItem[] 
 
 export function updateItemQtyInCart(
   items: CartItem[],
-  name: string,
-  qty: number
+  nameOrKey: string,
+  qty: number,
+  selectedSize?: string,
+  selectedColor?: string
 ): CartItem[] {
-  const key = normalizeProductName(name);
+  const targetKey =
+    selectedSize || selectedColor
+      ? getCartItemKey({ name: nameOrKey, selectedSize, selectedColor })
+      : normalizeProductName(nameOrKey);
+
   if (qty <= 0) {
-    return items.filter((item) => normalizeProductName(item.name) !== key);
+    return items.filter((item) => {
+      const itemKey = getCartItemKey(item);
+      return selectedSize || selectedColor
+        ? itemKey !== targetKey
+        : normalizeProductName(item.name) !== targetKey;
+    });
   }
+
   let found = false;
   const updated: CartItem[] = [];
   for (const item of items) {
-    if (normalizeProductName(item.name) === key) {
+    const itemKey = getCartItemKey(item);
+    const isMatch =
+      selectedSize || selectedColor
+        ? itemKey === targetKey
+        : normalizeProductName(item.name) === targetKey;
+
+    if (isMatch) {
       if (!found) {
         updated.push({ ...item, qty: Math.min(99, Math.max(1, qty)) });
         found = true;
       }
-      // Absorb duplicate rows
     } else {
       updated.push(item);
     }

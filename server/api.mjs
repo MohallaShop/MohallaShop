@@ -52,7 +52,7 @@ async function readBody(request) {
 
 function generateOrderNumber() {
   const year = new Date().getFullYear();
-  const rand = Math.floor(100000 + Math.random() * 900000);
+  const rand = crypto.randomInt(100000, 1000000);
   return `MM-${year}-${rand}`;
 }
 
@@ -163,13 +163,22 @@ const server = createServer(async (request, response) => {
     // ─── WALLET ENDPOINTS ─────────────────────────────────────────────────────
     if (url.pathname === "/api/wallet" && request.method === "GET") {
       const userId = getRequestUserId(request, url);
-      const numericUserId = Number(userId) || 1;
-      const user = sqliteDb.prepare("SELECT id, name, wallet_balance FROM users WHERE id = ?").get(numericUserId) ||
-        sqliteDb.prepare("SELECT id, name, wallet_balance FROM users LIMIT 1").get();
-      const transactions = sqliteDb.prepare("SELECT * FROM wallet_transactions WHERE user_id = ? ORDER BY id DESC LIMIT 50").all(user?.id || numericUserId);
+      if (!userId) {
+        return send(response, 401, { success: false, error: "Authentication required to access wallet." });
+      }
+      let user = null;
+      if (isUuid(userId)) {
+        user = sqliteDb.prepare("SELECT id, name, wallet_balance FROM users WHERE supabase_uid = ? OR id = ?").get(userId, userId);
+      } else if (!Number.isNaN(Number(userId))) {
+        user = sqliteDb.prepare("SELECT id, name, wallet_balance FROM users WHERE id = ?").get(Number(userId));
+      }
+      if (!user) {
+        return send(response, 200, { success: true, balance: 0, transactions: [] });
+      }
+      const transactions = sqliteDb.prepare("SELECT * FROM wallet_transactions WHERE user_id = ? ORDER BY id DESC LIMIT 50").all(user.id);
       return send(response, 200, {
         success: true,
-        balance: user?.wallet_balance || 0,
+        balance: user.wallet_balance || 0,
         transactions,
       });
     }
@@ -177,26 +186,37 @@ const server = createServer(async (request, response) => {
     if (url.pathname === "/api/wallet/add" && request.method === "POST") {
       const body = await readBody(request);
       const userId = getRequestUserId(request, url, body);
-      const numericUserId = Number(userId) || 1;
-      const amount = Number(body.amount);
+      if (!userId) {
+        return send(response, 401, { success: false, error: "Authentication required to add wallet funds." });
+      }
+      let user = null;
+      if (isUuid(userId)) {
+        user = sqliteDb.prepare("SELECT id, name, wallet_balance FROM users WHERE supabase_uid = ? OR id = ?").get(userId, userId);
+      } else if (!Number.isNaN(Number(userId))) {
+        user = sqliteDb.prepare("SELECT id, name, wallet_balance FROM users WHERE id = ?").get(Number(userId));
+      }
+      if (!user) {
+        return send(response, 404, { success: false, error: "User account not found." });
+      }
 
+      const amount = Number(body.amount);
       if (!amount || isNaN(amount) || amount <= 0 || amount > 50000) {
         return send(response, 400, { success: false, error: "Please enter a valid amount between ₹1 and ₹50,000." });
       }
 
-      sqliteDb.prepare("UPDATE users SET wallet_balance = COALESCE(wallet_balance, 0) + ? WHERE id = ?").run(amount, numericUserId);
+      sqliteDb.prepare("UPDATE users SET wallet_balance = COALESCE(wallet_balance, 0) + ? WHERE id = ?").run(amount, user.id);
       sqliteDb.prepare(`
         INSERT INTO wallet_transactions (user_id, amount, type, description)
         VALUES (?, ?, 'credit', ?)
-      `).run(numericUserId, amount, body.description || "Wallet Top-up via UPI / Card");
+      `).run(user.id, amount, body.description || "Wallet Top-up via UPI / Card");
 
-      const user = sqliteDb.prepare("SELECT id, wallet_balance FROM users WHERE id = ?").get(numericUserId);
-      const transactions = sqliteDb.prepare("SELECT * FROM wallet_transactions WHERE user_id = ? ORDER BY id DESC LIMIT 50").all(numericUserId);
+      const updatedUser = sqliteDb.prepare("SELECT id, wallet_balance FROM users WHERE id = ?").get(user.id);
+      const transactions = sqliteDb.prepare("SELECT * FROM wallet_transactions WHERE user_id = ? ORDER BY id DESC LIMIT 50").all(user.id);
 
       return send(response, 200, {
         success: true,
         message: `₹${amount} successfully added to your MohallShop Wallet!`,
-        balance: user?.wallet_balance || 0,
+        balance: updatedUser?.wallet_balance || 0,
         transactions,
       });
     }
@@ -204,16 +224,25 @@ const server = createServer(async (request, response) => {
     if (url.pathname === "/api/wallet/pay" && request.method === "POST") {
       const body = await readBody(request);
       const userId = getRequestUserId(request, url, body);
-      const numericUserId = Number(userId) || 1;
-      const amount = Number(body.amount);
+      if (!userId) {
+        return send(response, 401, { success: false, error: "Authentication required to make wallet payment." });
+      }
+      let user = null;
+      if (isUuid(userId)) {
+        user = sqliteDb.prepare("SELECT id, name, wallet_balance FROM users WHERE supabase_uid = ? OR id = ?").get(userId, userId);
+      } else if (!Number.isNaN(Number(userId))) {
+        user = sqliteDb.prepare("SELECT id, name, wallet_balance FROM users WHERE id = ?").get(Number(userId));
+      }
+      if (!user) {
+        return send(response, 404, { success: false, error: "User account not found." });
+      }
 
+      const amount = Number(body.amount);
       if (!amount || isNaN(amount) || amount <= 0) {
         return send(response, 400, { success: false, error: "Invalid payment amount." });
       }
 
-      const user = sqliteDb.prepare("SELECT id, wallet_balance FROM users WHERE id = ?").get(numericUserId);
-      const currentBalance = user?.wallet_balance || 0;
-
+      const currentBalance = user.wallet_balance || 0;
       if (currentBalance < amount) {
         return send(response, 400, {
           success: false,
@@ -221,14 +250,14 @@ const server = createServer(async (request, response) => {
         });
       }
 
-      sqliteDb.prepare("UPDATE users SET wallet_balance = wallet_balance - ? WHERE id = ?").run(amount, numericUserId);
+      sqliteDb.prepare("UPDATE users SET wallet_balance = wallet_balance - ? WHERE id = ?").run(amount, user.id);
       sqliteDb.prepare(`
         INSERT INTO wallet_transactions (user_id, amount, type, description, order_id)
         VALUES (?, ?, 'debit', ?, ?)
-      `).run(numericUserId, amount, body.description || `Payment for order ${body.orderNumber || ""}`, body.orderId || null);
+      `).run(user.id, amount, body.description || `Payment for order ${body.orderNumber || ""}`, body.orderId || null);
 
-      const updatedUser = sqliteDb.prepare("SELECT id, wallet_balance FROM users WHERE id = ?").get(numericUserId);
-      const transactions = sqliteDb.prepare("SELECT * FROM wallet_transactions WHERE user_id = ? ORDER BY id DESC LIMIT 50").all(numericUserId);
+      const updatedUser = sqliteDb.prepare("SELECT id, wallet_balance FROM users WHERE id = ?").get(user.id);
+      const transactions = sqliteDb.prepare("SELECT * FROM wallet_transactions WHERE user_id = ? ORDER BY id DESC LIMIT 50").all(user.id);
 
       return send(response, 200, {
         success: true,
@@ -456,6 +485,16 @@ const server = createServer(async (request, response) => {
         }
 
         if (!foundEmail) {
+          try {
+            const sellerRow = sqliteDb.prepare("SELECT email, mobile FROM sellers WHERE replace(replace(replace(mobile, ' ', ''), '-', ''), '+91', '') = ? OR mobile = ?").get(digits, digits);
+            if (sellerRow && sellerRow.email) {
+              foundEmail = sellerRow.email;
+              foundMobile = sellerRow.mobile;
+            }
+          } catch { }
+        }
+
+        if (!foundEmail) {
           return send(response, 404, {
             error: "No account found with this mobile number. Please create an account first.",
             mobile: withPrefix,
@@ -526,8 +565,19 @@ const server = createServer(async (request, response) => {
     if (request.method === "POST" && url.pathname === "/api/seller/otp/send") {
       const body = await readBody(request);
       const rawId = typeof body.identifier === "string" ? body.identifier.trim() : "";
-      const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : (rawId.includes("@") ? rawId.toLowerCase() : "");
+      let email = typeof body.email === "string" ? body.email.trim().toLowerCase() : (rawId.includes("@") ? rawId.toLowerCase() : "");
       const rawMobile = String(body.mobile || body.phone || (!rawId.includes("@") ? rawId : "")).replace(/\D/g, "").slice(-10);
+
+      // Auto-resolve registered seller email if mobile was provided
+      if (!email && rawMobile) {
+        try {
+          const sellerRow = sqliteDb.prepare("SELECT email FROM sellers WHERE replace(replace(replace(mobile, ' ', ''), '-', ''), '+91', '') = ? OR mobile = ?").get(rawMobile, rawMobile);
+          if (sellerRow?.email) {
+            email = sellerRow.email.trim().toLowerCase();
+          }
+        } catch { }
+      }
+
       const identifier = email || (rawMobile ? `+91${rawMobile}` : "");
 
       if (!identifier) {
@@ -572,26 +622,43 @@ const server = createServer(async (request, response) => {
             VALUES (?, ?, ?, 0, 0, ?)
             ON CONFLICT(mobile) DO UPDATE SET otp = excluded.otp, expires_at = excluded.expires_at, attempts = 0, locked_until = 0, last_requested_at = excluded.last_requested_at
           `).run(rawMobile, hashedOtp, expiresAt, nowIso);
+          sqliteDb.prepare(`
+            INSERT INTO seller_otps (mobile, otp, expires_at, attempts, locked_until, last_requested_at)
+            VALUES (?, ?, ?, 0, 0, ?)
+            ON CONFLICT(mobile) DO UPDATE SET otp = excluded.otp, expires_at = excluded.expires_at, attempts = 0, locked_until = 0, last_requested_at = excluded.last_requested_at
+          `).run(`+91${rawMobile}`, hashedOtp, expiresAt, nowIso);
+        }
+        if (email) {
+          sqliteDb.prepare(`
+            INSERT INTO seller_otps (mobile, otp, expires_at, attempts, locked_until, last_requested_at)
+            VALUES (?, ?, ?, 0, 0, ?)
+            ON CONFLICT(mobile) DO UPDATE SET otp = excluded.otp, expires_at = excluded.expires_at, attempts = 0, locked_until = 0, last_requested_at = excluded.last_requested_at
+          `).run(email, hashedOtp, expiresAt, nowIso);
         }
       } catch (err) {
         console.warn("Seller OTP store error:", err.message);
       }
 
-      console.log(`[SELLER OTP] Generated OTP for ${identifier}: ${otp}`);
+      console.log(`[SELLER OTP] Generated OTP for ${identifier} (email: ${email || "none"}, mobile: ${rawMobile || "none"}): ${otp}`);
 
+      let mailResult = { success: false, delivered: false, simulated: true };
       if (email) {
         try {
-          await sendOtpEmail(email, otp);
+          mailResult = await sendOtpEmail(email, otp, "Seller Partner");
         } catch (mailErr) {
           console.warn("Seller OTP email dispatch notice:", mailErr?.message);
         }
       }
 
+      const delivered = Boolean(mailResult?.delivered);
       return send(response, 200, {
         success: true,
-        message: email ? `OTP sent to email: ${email}` : `OTP sent to mobile: ${identifier}`,
+        message: email
+          ? (delivered ? `Verification code sent to registered email: ${email}` : `Verification code generated for ${email}`)
+          : `Verification code generated for mobile: ${identifier}`,
         deliveredEmail: email || undefined,
-        testOtp: process.env.NODE_ENV !== "production" ? otp : undefined,
+        simulated: !delivered,
+        testOtp: (process.env.NODE_ENV !== "production" || !delivered) ? otp : undefined,
       });
     }
 
@@ -599,8 +666,19 @@ const server = createServer(async (request, response) => {
     if (request.method === "POST" && url.pathname === "/api/seller/otp/verify") {
       const body = await readBody(request);
       const rawId = typeof body.identifier === "string" ? body.identifier.trim() : "";
-      const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : (rawId.includes("@") ? rawId.toLowerCase() : "");
+      let email = typeof body.email === "string" ? body.email.trim().toLowerCase() : (rawId.includes("@") ? rawId.toLowerCase() : "");
       const rawMobile = String(body.mobile || body.phone || (!rawId.includes("@") ? rawId : "")).replace(/\D/g, "").slice(-10);
+
+      // Auto-resolve registered seller email if mobile was provided
+      if (!email && rawMobile) {
+        try {
+          const sellerRow = sqliteDb.prepare("SELECT email FROM sellers WHERE replace(replace(replace(mobile, ' ', ''), '-', ''), '+91', '') = ? OR mobile = ?").get(rawMobile, rawMobile);
+          if (sellerRow?.email) {
+            email = sellerRow.email.trim().toLowerCase();
+          }
+        } catch { }
+      }
+
       const identifier = email || (rawMobile ? `+91${rawMobile}` : "");
       const inputOtp = String(body.otp || "").trim();
       const supabaseVerified = Boolean(body.supabaseVerified);
@@ -618,7 +696,8 @@ const server = createServer(async (request, response) => {
 
       // Check OTP from database record
       const record = sqliteDb.prepare("SELECT * FROM seller_otps WHERE mobile = ?").get(identifier)
-        || (rawMobile ? sqliteDb.prepare("SELECT * FROM seller_otps WHERE mobile = ?").get(rawMobile) : null);
+        || (rawMobile ? sqliteDb.prepare("SELECT * FROM seller_otps WHERE mobile = ?").get(rawMobile) : null)
+        || (email ? sqliteDb.prepare("SELECT * FROM seller_otps WHERE mobile = ?").get(email) : null);
 
       if (!record && !supabaseVerified) {
         return send(response, 401, { success: false, error: "No active OTP request found. Please request a new OTP." });
@@ -626,7 +705,11 @@ const server = createServer(async (request, response) => {
 
       if (record && Number(record.expires_at) < Date.now()) {
         sqliteDb.prepare("DELETE FROM seller_otps WHERE mobile = ?").run(identifier);
-        if (rawMobile) sqliteDb.prepare("DELETE FROM seller_otps WHERE mobile = ?").run(rawMobile);
+        if (rawMobile) {
+          sqliteDb.prepare("DELETE FROM seller_otps WHERE mobile = ?").run(rawMobile);
+          sqliteDb.prepare("DELETE FROM seller_otps WHERE mobile = ?").run(`+91${rawMobile}`);
+        }
+        if (email) sqliteDb.prepare("DELETE FROM seller_otps WHERE mobile = ?").run(email);
         return send(response, 401, { success: false, error: "OTP has expired. Please request a new OTP." });
       }
 
@@ -634,7 +717,11 @@ const server = createServer(async (request, response) => {
       if (supabaseVerified) {
         otpValid = true;
         sqliteDb.prepare("DELETE FROM seller_otps WHERE mobile = ?").run(identifier);
-        if (rawMobile) sqliteDb.prepare("DELETE FROM seller_otps WHERE mobile = ?").run(rawMobile);
+        if (rawMobile) {
+          sqliteDb.prepare("DELETE FROM seller_otps WHERE mobile = ?").run(rawMobile);
+          sqliteDb.prepare("DELETE FROM seller_otps WHERE mobile = ?").run(`+91${rawMobile}`);
+        }
+        if (email) sqliteDb.prepare("DELETE FROM seller_otps WHERE mobile = ?").run(email);
       } else if (record) {
         const inputHash = crypto.createHash("sha256").update(inputOtp).digest("hex");
         const isHashedMatch = record.otp.length === 64 && crypto.timingSafeEqual(Buffer.from(inputHash), Buffer.from(record.otp));
@@ -643,11 +730,16 @@ const server = createServer(async (request, response) => {
           otpValid = true;
           // Consume OTP to prevent replay
           sqliteDb.prepare("DELETE FROM seller_otps WHERE mobile = ?").run(identifier);
-          if (rawMobile) sqliteDb.prepare("DELETE FROM seller_otps WHERE mobile = ?").run(rawMobile);
+          if (rawMobile) {
+            sqliteDb.prepare("DELETE FROM seller_otps WHERE mobile = ?").run(rawMobile);
+            sqliteDb.prepare("DELETE FROM seller_otps WHERE mobile = ?").run(`+91${rawMobile}`);
+          }
+          if (email) sqliteDb.prepare("DELETE FROM seller_otps WHERE mobile = ?").run(email);
         } else {
           // Record failed attempt - locks at 3 attempts
           const failResult = recordFailedOtpAttempt(sqliteDb, "seller_otps", identifier);
           if (rawMobile) recordFailedOtpAttempt(sqliteDb, "seller_otps", rawMobile);
+          if (email) recordFailedOtpAttempt(sqliteDb, "seller_otps", email);
           const status = failResult.locked ? 429 : 401;
           if (failResult.locked) response.setHeader("Retry-After", String(failResult.retryAfter));
           return send(response, status, { success: false, error: failResult.message, remaining: failResult.remaining, retryAfter: failResult.retryAfter });

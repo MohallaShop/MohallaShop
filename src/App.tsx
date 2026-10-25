@@ -7,6 +7,7 @@ import {
   matchesCategory as matchesCategoryData,
   findShopByIdOrSlug,
   slugifyShop,
+  findCatalogProduct,
 } from "@/data/mockData";
 import logoImg from "@/imports/mohallashop.jpg";
 import mohallaBgImg from "@/imports/mohalla_bg.jpg";
@@ -65,6 +66,7 @@ import CategoriesPage from "./components/CategoriesPage";
 import CategoryRisingPanel from "./components/CategoryRisingPanel";
 import { TOP_NAV_CATEGORIES } from "./components/CategoryNavigation";
 import ProductListingPage from "./components/ProductListingPage";
+import ProductDetailPage from "./components/ProductDetailPage";
 import Footer from "./components/Footer";
 import NotFoundPage from "./components/NotFoundPage";
 import PolicyModal, { type PolicyTab } from "./components/PolicyModal";
@@ -80,11 +82,13 @@ import {
   apiClearCart,
   apiFetchAddresses,
 } from "@/lib/api";
+import ProductVariantModal from "./components/ProductVariantModal";
 import {
   mergeCartItems,
   addItemToCart,
   removeItemFromCart,
   updateItemQtyInCart,
+  hasMultipleVariants,
 } from "@/lib/cartUtils";
 import {
   Categories as HomeCategories,
@@ -103,7 +107,7 @@ import {
 } from "@/components/PageSkeletons";
 import useIsMobile from "@/hooks/useIsMobile";
 import useScrollDirection from "@/hooks/useScrollDirection";
-import type { AccountSection, Address, CartItem, OrderRecord, Shop, User, View } from "@/types";
+import type { AccountSection, Address, CartItem, OrderRecord, ProductItem, Shop, User, View } from "@/types";
 import { supabase } from "@/lib/supabase";
 import {
   reverseGeocodeToEnglish,
@@ -2513,6 +2517,7 @@ export default function App() {
       if (p === "/combo-offers") return "combo-offers";
       if (p === "/categories") return "categories";
       if (p === "/products" || p === "/deals") return "products";
+      if (p === "/product" || p.startsWith("/product/")) return "product-detail";
       if (p.startsWith("/shop/")) return "shop";
       if (p === "/" || p === "" || p === "/home") return "home";
       return "not-found";
@@ -2819,6 +2824,8 @@ export default function App() {
     collection?: string;
     shopName?: string;
   }>({});
+  const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null);
+  const [variantModalProduct, setVariantModalProduct] = useState<ProductItem | null>(null);
   const [locationStatus, setLocationStatus] = useState<
     "idle" | "granted" | "denied"
   >("idle");
@@ -3046,10 +3053,37 @@ export default function App() {
 
   const addToCart = useCallback(
     (
-      item: Omit<CartItem, "qty">,
+      item: Omit<CartItem, "qty"> & {
+        sizes?: any[];
+        colors?: any[];
+        selectedSize?: string;
+        selectedColor?: string;
+        __skipVariantModal?: boolean;
+        qty?: number;
+      },
       sourceEvent?: React.MouseEvent | HTMLElement | { clientX: number; clientY: number }
     ) => {
       if (!item || !item.name) return;
+
+      // 1. Check if product has multiple variants and user has not selected one yet
+      if (!item.__skipVariantModal && !item.selectedSize && !item.selectedColor) {
+        const catalogProduct = findCatalogProduct(item.name);
+        const candidate = (catalogProduct && (catalogProduct.sizes || catalogProduct.colors))
+          ? catalogProduct
+          : (item as any);
+
+        if (hasMultipleVariants(candidate)) {
+          setVariantModalProduct({
+            ...candidate,
+            shop: item.shop || candidate.shop,
+            img: item.img || candidate.img,
+            price: item.price || candidate.price,
+            mrp: item.mrp || candidate.mrp,
+            emoji: item.emoji || candidate.emoji || "🛍️",
+          });
+          return;
+        }
+      }
 
       // Extract unit from item name if not explicitly provided
       let itemUnit = item.unit || item.weight;
@@ -3065,17 +3099,20 @@ export default function App() {
         }
       }
 
-      const cleanItem = {
+      const qtyToAdd = Math.max(1, Number(item.qty) || 1);
+
+      const cleanItem: CartItem = {
         ...item,
         price: Math.max(0, Number(item.price) || 0),
         mrp: item.mrp ? Math.max(0, Number(item.mrp)) : Math.round((Number(item.price) || 0) * 1.15),
         unit: itemUnit || undefined,
         weight: itemUnit || undefined,
+        qty: qtyToAdd,
       };
 
       // 1. UPDATE REAL CART STATE FIRST (CART STATE RULE - NEVER DUPLICATE ITEMS)
-      setCartItems((prev) => addItemToCart(prev, cleanItem, 1));
-      apiAddToCart(cleanItem, user?.id || null, 1).catch((err) => {
+      setCartItems((prev) => addItemToCart(prev, cleanItem, qtyToAdd));
+      apiAddToCart(cleanItem, user?.id || null, qtyToAdd).catch((err) => {
         console.error("Cart sync error:", err);
         showCartError("Could not sync item with server. Please check your connection.");
       });
@@ -3150,6 +3187,7 @@ export default function App() {
         sellerMode?: "intro" | "registration" | "dashboard" | "status" | "login";
         shopId?: number | string;
         shop?: Shop;
+        product?: ProductItem;
         walletTopUpAmount?: number | null;
         replace?: boolean;
       },
@@ -3222,6 +3260,13 @@ export default function App() {
           case "products":
             path = "/products";
             break;
+          case "product-detail": {
+            const pSlug = options?.product?.name
+              ? encodeURIComponent(options.product.name.toLowerCase().replace(/[^\w\s-]/g, "").replace(/\s+/g, "-"))
+              : "tomato";
+            path = `/product/${pSlug}`;
+            break;
+          }
           case "become-a-seller":
           case "seller": {
             const isSellerDomain =
@@ -3259,6 +3304,9 @@ export default function App() {
 
       if (options?.shop) {
         setActiveShop(options.shop);
+      }
+      if (options?.product !== undefined) {
+        setSelectedProduct(options.product);
       }
       if (options?.sellerMode) {
         setSellerInitialMode(options.sellerMode);
@@ -3744,6 +3792,16 @@ export default function App() {
         setView("products");
       } else if (path === "/products" || path === "/deals") {
         setView("products");
+      } else if (path === "/product" || path.startsWith("/product/")) {
+        const slug = path.replace("/product/", "").replace("/product", "").trim().toLowerCase();
+        if (slug) {
+          const found = ALL_SEARCH_PRODUCTS.find(
+            (item) => item.name.toLowerCase().replace(/[^\w\s-]/g, "").replace(/\s+/g, "-") === slug ||
+              item.name.toLowerCase().includes(slug)
+          );
+          if (found) setSelectedProduct(found);
+        }
+        setView("product-detail");
       } else if (path === "/login") {
         setView("login");
       } else if (path === "/register") {
@@ -3809,8 +3867,16 @@ export default function App() {
       return () => window.removeEventListener("popstate", handlePopState);
     }
 
+    const isDirectLink =
+      pathname.startsWith("/shop/") ||
+      pathname.startsWith("/category/") ||
+      pathname.startsWith("/product/") ||
+      pathname.startsWith("/track-order/") ||
+      pathname.startsWith("/orders/") ||
+      pathname.startsWith("/order-success/");
+
     // If user opened root directly in a fresh session, ensure home view. Otherwise, resolve exact route (or 404)
-    if (isFreshSession && (pathname === "/" || pathname === "" || pathname === "/home")) {
+    if (isFreshSession && !isDirectLink && (pathname === "/" || pathname === "" || pathname === "/home")) {
       setView("home");
     } else {
       handlePopState();
@@ -3859,6 +3925,15 @@ export default function App() {
     }) => {
       setProductListingParams(params || {});
       navigateTo("products");
+    },
+    [navigateTo],
+  );
+
+  const goToProductDetail = useCallback(
+    (product?: ProductItem) => {
+      setSelectedProduct(product || null);
+      navigateTo("product-detail", { product });
+      window.scrollTo(0, 0);
     },
     [navigateTo],
   );
@@ -4191,7 +4266,7 @@ export default function App() {
       "home", "shop", "cart", "payment", "order-confirmation",
       "track-order", "order-details", "account", "search",
       "all-shops", "combo-offers", "categories", "products",
-      "seller", "become-a-seller", "admin"
+      "seller", "become-a-seller", "admin", "product-detail"
     ];
 
     const safeTarget = typeof targetView === "string" ? targetView : undefined;
@@ -4220,7 +4295,7 @@ export default function App() {
     const validViews: View[] = [
       "home", "shop", "cart", "payment", "order-confirmation",
       "track-order", "order-details", "search",
-      "all-shops", "combo-offers", "categories", "products"
+      "all-shops", "combo-offers", "categories", "products", "product-detail"
     ];
 
     const safeTarget = (typeof postLoginView === "string" && validViews.includes(postLoginView as any))
@@ -4379,7 +4454,7 @@ export default function App() {
         initialMode={sellerInitialMode}
         onBackToStore={() => {
           if (isSellerSubdomain) {
-            window.location.href = "https://mohallashop.in";
+            window.location.href = "https://www.mohallashop.in";
             return;
           }
           goHome();
@@ -4403,7 +4478,7 @@ export default function App() {
         onToggle={() => setSidebarExpanded((v) => !v)}
         isMobile={isMobile}
         activeItem={activeSidebarItem}
-        topOffset={headerHeight}
+        topOffset={view === "track-order" || view === "order-confirmation" ? (isMobile ? 0 : 68) : undefined}
         onNavigate={(label) => {
           if (label === "Home") {
             goHome();
@@ -4479,7 +4554,7 @@ export default function App() {
               } else {
                 goHome();
               }
-            } else if (view === "shop") {
+            } else if (view === "shop" || (view as string) === "product-detail") {
               if (window.history.length > 1) {
                 window.history.back();
               } else {
@@ -4526,7 +4601,7 @@ export default function App() {
         }}
       >
         <div
-          className={`w-full flex-1 ${view === "cart" || view === "payment" || view === "track-order" || view === "all-shops"
+          className={`w-full flex-1 ${view === "cart" || view === "payment" || view === "track-order" || view === "all-shops" || view === "product-detail"
               ? "px-0 pt-0 pb-0"
               : view === "shop"
                 ? "px-0 pt-0 pb-2"
@@ -4565,6 +4640,7 @@ export default function App() {
                   onAddToCart={addToCart}
                   onRemoveFromCart={removeFromCart}
                   onSelectShop={goToShop}
+                  onSelectProduct={goToProductDetail}
                   onBack={goHome}
                   initialCategory={
                     selectedNavCategory !== "all"
@@ -4584,7 +4660,7 @@ export default function App() {
                   }}
                 />
               )}
-              {(view === "home" || !["search", "combo-offers", "categories", "products", "all-shops", "shop", "cart", "payment", "order-confirmation", "track-order", "order-details", "account", "orders"].includes(view)) && (
+              {(view === "home" || !["search", "combo-offers", "categories", "products", "product-detail", "all-shops", "shop", "cart", "payment", "order-confirmation", "track-order", "order-details", "account", "orders", "not-found"].includes(view)) && (
                 <>
                   {inlineShop && (
                     <DeliveryStatusBanner
@@ -4643,6 +4719,7 @@ export default function App() {
                         collection: "deals",
                       })
                     }
+                    onSelectProduct={goToProductDetail}
                   />
 
                   {/* 1. GROCERY & KITCHEN: Show when "all" OR grocery/produce/dairy/bakery/atta/oil is selected */}
@@ -4662,6 +4739,7 @@ export default function App() {
                           onShopDetail={goToShop}
                           onOpenComboOffers={goComboOffers}
                           onOpenProducts={goProducts}
+                           onSelectProduct={goToProductDetail}
                           categoryLabel={
                             selectedNavCategory !== "all"
                               ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
@@ -4693,6 +4771,7 @@ export default function App() {
                         onShopDetail={goToShop}
                         onOpenComboOffers={goComboOffers}
                         onOpenProducts={goProducts}
+                           onSelectProduct={goToProductDetail}
                         categoryLabel={undefined}
                         onResetCategory={() => handleNavCategorySelect("all")}
                         onViewAllDeals={() =>
@@ -4730,6 +4809,7 @@ export default function App() {
                         onShopDetail={goToShop}
                         onOpenComboOffers={goComboOffers}
                         onOpenProducts={goProducts}
+                           onSelectProduct={goToProductDetail}
                         categoryLabel={undefined}
                         onResetCategory={() => handleNavCategorySelect("all")}
                         onViewAllDeals={() =>
@@ -4759,6 +4839,7 @@ export default function App() {
                         onShopDetail={goToShop}
                         onOpenComboOffers={goComboOffers}
                         onOpenProducts={goProducts}
+                           onSelectProduct={goToProductDetail}
                         categoryLabel={
                           selectedNavCategory !== "all"
                             ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
@@ -4795,6 +4876,7 @@ export default function App() {
                           onShopDetail={goToShop}
                           onOpenComboOffers={goComboOffers}
                           onOpenProducts={goProducts}
+                           onSelectProduct={goToProductDetail}
                           categoryLabel={
                             selectedNavCategory !== "all"
                               ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
@@ -4830,6 +4912,7 @@ export default function App() {
                         onShopDetail={goToShop}
                         onOpenComboOffers={goComboOffers}
                         onOpenProducts={goProducts}
+                           onSelectProduct={goToProductDetail}
                         categoryLabel={
                           selectedNavCategory !== "all"
                             ? CATEGORY_CHIP_META[selectedNavCategory]?.label ||
@@ -4890,6 +4973,7 @@ export default function App() {
                       bg: "#FFFFFF",
                     });
                   }}
+                  onSelectProduct={goToProductDetail}
                   onCartClick={goCart}
                   cartCount={cartItems.reduce((acc, it) => acc + it.qty, 0)}
                 />
@@ -4906,6 +4990,32 @@ export default function App() {
                   onRemove={removeFromCart}
                   onBack={goHome}
                   onCartClick={goCart}
+                  onSelectProduct={goToProductDetail}
+                />
+              )}
+              {view === "product-detail" && (
+                <ProductDetailPage
+                  product={selectedProduct}
+                  cartItems={cartItems}
+                  user={user}
+                  onSignIn={() => goLogin("product-detail")}
+                  onAccountPage={goAccountPage}
+                  onAdd={addToCart}
+                  onRemove={removeFromCart}
+                  onBack={() => {
+                    if (typeof window !== "undefined" && window.history.length > 1) {
+                      window.history.back();
+                    } else {
+                      goHome();
+                    }
+                  }}
+                  onCartClick={goCart}
+                  onSelectShop={goToShop}
+                  onSelectProduct={goToProductDetail}
+                  address={selectedDeliveryAddress}
+                  deliveryAddress={deliveryAddress}
+                  shops={shops}
+                  isNavVisible={isNavVisible}
                 />
               )}
               {view === "all-shops" && (
@@ -4932,6 +5042,7 @@ export default function App() {
                   onBack={goHome}
                   onSelectShop={goToShop}
                   onOpenProducts={goProducts}
+                           onSelectProduct={goToProductDetail}
                   onViewAllShops={goAllShops}
                   onOpenCart={goCart}
                   shops={shops}
@@ -5215,6 +5326,7 @@ export default function App() {
             isMobile={isMobile}
             isNavVisible={isNavVisible}
             hasActiveOrder={view === "home" && hasActiveOrder}
+            isProductDetail={view === "product-detail"}
           />
         )}
 
@@ -5315,6 +5427,7 @@ export default function App() {
         onAddToCart={addToCart}
         onRemoveFromCart={removeFromCart}
         onOpenProducts={goProducts}
+                           onSelectProduct={goToProductDetail}
         onOpenCart={goCart}
       />
 
@@ -5331,6 +5444,14 @@ export default function App() {
         type={partnerPortalType}
         onClose={() => setPartnerPortalOpen(false)}
         onNavigateToSellerRegistration={() => navigateTo("seller")}
+      />
+
+      {/* PRODUCT VARIANT BOTTOM SHEET MODAL (Sizes & Colours) */}
+      <ProductVariantModal
+        product={variantModalProduct}
+        isOpen={Boolean(variantModalProduct)}
+        onClose={() => setVariantModalProduct(null)}
+        onAddToCart={addToCart}
       />
 
       {/* COOKIE CONSENT BANNER */}

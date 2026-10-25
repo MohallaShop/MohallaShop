@@ -1,3 +1,14 @@
+export type ProductVariantOption = {
+  id?: string;
+  name: string;
+  label?: string;
+  price?: number;
+  mrp?: number;
+  discount?: string;
+  colorCode?: string;
+  inStock?: boolean;
+};
+
 export type CartItem = {
   name: string;
   price: number;
@@ -8,6 +19,11 @@ export type CartItem = {
   mrp?: number;
   unit?: string;
   weight?: string;
+  selectedSize?: string;
+  selectedColor?: string;
+  sizes?: (string | ProductVariantOption)[];
+  colors?: (string | ProductVariantOption)[];
+  __skipVariantModal?: boolean;
 };
 
 export type View =
@@ -26,6 +42,7 @@ export type View =
   | "combo-offers"
   | "categories"
   | "products"
+  | "product-detail"
   | "seller"
   | "become-a-seller"
   | "rider"
@@ -143,6 +160,11 @@ export type ProductItem = {
   old_price?: number;
   stock?: number;
   category?: string;
+  sizes?: (string | ProductVariantOption)[];
+  colors?: (string | ProductVariantOption)[];
+  selectedSize?: string;
+  selectedColor?: string;
+  __skipVariantModal?: boolean;
 };
 
 export type CategoryItem = {

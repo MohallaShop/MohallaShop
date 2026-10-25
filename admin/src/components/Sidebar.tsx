@@ -26,7 +26,7 @@ export interface NavSectionGroup {
 
 export const ADMIN_NAV_GROUPS: NavSectionGroup[] = [
   {
-    group: "OVERVIEW & CORE",
+    group: "OVERVIEW & OPERATIONS",
     items: [
       {
         id: "dashboard_group",
@@ -36,17 +36,18 @@ export const ADMIN_NAV_GROUPS: NavSectionGroup[] = [
         permission: "dashboard.view",
       },
       {
+        id: "orders_group",
+        name: "Orders & Fulfillment",
+        icon: "🛍️",
+        route: "/orders",
+        permission: "orders.view",
+      },
+      {
         id: "customers_group",
-        name: "Customers (360)",
+        name: "Customers",
         icon: "👥",
         route: "/customers",
         permission: "customers.view",
-        children: [
-          { id: "cust_all", name: "All Customers", route: "/customers" },
-          { id: "cust_active", name: "Active Accounts", route: "/customers?status=active" },
-          { id: "cust_blocked", name: "Suspended / Blocked", route: "/customers?status=suspended" },
-          { id: "cust_360", name: "Customer 360 Dossier", route: "/customers?view=360" },
-        ],
       },
       {
         id: "sellers_group",
@@ -55,121 +56,45 @@ export const ADMIN_NAV_GROUPS: NavSectionGroup[] = [
         route: "/sellers",
         permission: "sellers.view",
         badgeKey: "sellers",
-        children: [
-          { id: "seller_all", name: "All Sellers", route: "/sellers" },
-          { id: "seller_pending_app", name: "Pending Approvals", route: "/sellers?status=pending" },
-          { id: "seller_approved", name: "Approved Merchants", route: "/sellers?status=approved" },
-          { id: "seller_suspended", name: "Suspended Sellers", route: "/sellers?status=suspended" },
-          { id: "seller_shops", name: "Shop Management", route: "/sellers?tab=shops" },
-          { id: "seller_verification_history", name: "Verification History", route: "/sellers?tab=verification-history" },
-        ],
-      },
-      {
-        id: "orders_group",
-        name: "Orders & Timeline",
-        icon: "🛍️",
-        route: "/orders",
-        permission: "orders.view",
-        children: [
-          { id: "ord_all", name: "All Orders", route: "/orders" },
-          { id: "ord_new", name: "New (Placed)", route: "/orders?status=placed" },
-          { id: "ord_processing", name: "Preparing", route: "/orders?status=preparing" },
-          { id: "ord_out", name: "Out for Delivery", route: "/orders?status=out_for_delivery" },
-          { id: "ord_delivered", name: "Delivered", route: "/orders?status=delivered" },
-          { id: "ord_cancelled", name: "Cancelled", route: "/orders?status=cancelled" },
-          { id: "ord_returns", name: "Returns / Refunds", route: "/orders?status=returned" },
-          { id: "ord_timeline", name: "Fulfillment Timeline", route: "/orders?view=timeline" },
-        ],
       },
     ],
   },
   {
-    group: "CATALOG & INVENTORY",
+    group: "CATALOG & LOGISTICS",
     items: [
       {
-        id: "products_group",
-        name: "Products",
+        id: "catalog_group",
+        name: "Catalog & Inventory",
         icon: "📦",
         route: "/products",
         permission: "products.view",
         children: [
-          { id: "prod_all", name: "All Products", route: "/products" },
-          { id: "prod_pending", name: "Pending Review", route: "/products?status=pending" },
-          { id: "prod_approved", name: "Approved Listings", route: "/products?status=approved" },
-          { id: "prod_rejected", name: "Rejected / Inactive", route: "/products?status=rejected" },
-          { id: "prod_bulk", name: "Bulk Operations", route: "/products?tab=bulk" },
+          { id: "cat_products", name: "Products", route: "/products", permission: "products.view" },
+          { id: "cat_categories", name: "Categories", route: "/categories", permission: "categories.view" },
+          { id: "cat_inventory", name: "Inventory", route: "/inventory", permission: "inventory.view" },
         ],
       },
-      {
-        id: "categories_group",
-        name: "Categories",
-        icon: "📑",
-        route: "/categories",
-        permission: "categories.view",
-        children: [
-          { id: "cat_all", name: "All Categories", route: "/categories" },
-          { id: "cat_create", name: "Create Category", route: "/categories?action=create" },
-        ],
-      },
-      {
-        id: "inventory_group",
-        name: "Inventory",
-        icon: "🗄️",
-        route: "/inventory",
-        permission: "inventory.view",
-        children: [
-          { id: "inv_overview", name: "Stock Overview", route: "/inventory" },
-          { id: "inv_low", name: "Low Stock Alerts", route: "/inventory?filter=low_stock" },
-          { id: "inv_out", name: "Out of Stock", route: "/inventory?filter=out_of_stock" },
-        ],
-      },
-    ],
-  },
-  {
-    group: "FULFILLMENT & LOGISTICS",
-    items: [
       {
         id: "delivery_group",
         name: "Delivery & Fleet",
         icon: "🛵",
         route: "/delivery",
         permission: "orders.view",
-        children: [
-          { id: "del_overview", name: "Delivery Overview", route: "/delivery" },
-          { id: "del_active", name: "Active Deliveries", route: "/delivery?status=active" },
-          { id: "del_fleet", name: "Delivery Fleet", route: "/delivery?tab=partners" },
-          { id: "del_areas", name: "Service Zones", route: "/delivery?tab=zones" },
-          { id: "del_fees", name: "Delivery Fees", route: "/delivery?tab=fees" },
-        ],
       },
     ],
   },
   {
-    group: "FINANCE & COMMERCE",
+    group: "FINANCE & MARKETING",
     items: [
       {
-        id: "payments_group",
-        name: "Payments & Refunds",
+        id: "finance_group",
+        name: "Finance & Payouts",
         icon: "💳",
         route: "/payments",
         permission: "payments.view",
         children: [
-          { id: "pay_all", name: "All Transactions", route: "/payments" },
-          { id: "pay_success", name: "Successful", route: "/payments?status=successful" },
-          { id: "pay_failed", name: "Failed / Disputed", route: "/payments?status=failed" },
-          { id: "pay_requests", name: "Refund Requests", route: "/payments?tab=refunds" },
-        ],
-      },
-      {
-        id: "payouts_group",
-        name: "Merchant Payouts",
-        icon: "🏦",
-        route: "/payouts",
-        permission: "payouts.view",
-        children: [
-          { id: "payout_overview", name: "Payouts Overview", route: "/payouts" },
-          { id: "payout_pending", name: "Pending Approvals", route: "/payouts?status=pending" },
-          { id: "payout_completed", name: "Settled / Paid", route: "/payouts?status=completed" },
+          { id: "fin_payments", name: "Payments & Refunds", route: "/payments", permission: "payments.view" },
+          { id: "fin_payouts", name: "Merchant Payouts", route: "/payouts", permission: "payouts.view" },
         ],
       },
       {
@@ -178,12 +103,6 @@ export const ADMIN_NAV_GROUPS: NavSectionGroup[] = [
         icon: "🏷️",
         route: "/offers",
         permission: "offers.view",
-        children: [
-          { id: "off_active", name: "Active Offers", route: "/offers?status=active" },
-          { id: "off_create", name: "Create Offer", route: "/offers?action=create" },
-          { id: "off_coupons", name: "Coupons & Vouchers", route: "/offers?type=coupon" },
-          { id: "off_expired", name: "Expired Offers", route: "/offers?status=expired" },
-        ],
       },
     ],
   },
@@ -197,10 +116,6 @@ export const ADMIN_NAV_GROUPS: NavSectionGroup[] = [
         route: "/notifications",
         permission: "notifications.view",
         badgeKey: "notifications",
-        children: [
-          { id: "notif_all", name: "Notifications Inbox", route: "/notifications" },
-          { id: "notif_compose", name: "Compose Broadcast", route: "/notifications?action=compose" },
-        ],
       },
       {
         id: "reviews_group",
@@ -208,11 +123,6 @@ export const ADMIN_NAV_GROUPS: NavSectionGroup[] = [
         icon: "⭐",
         route: "/reviews",
         permission: "reviews.view",
-        children: [
-          { id: "rev_all", name: "All Reviews", route: "/reviews" },
-          { id: "rev_queue", name: "Moderation Queue", route: "/reviews?status=pending" },
-          { id: "rev_reported", name: "Flagged Content", route: "/reviews?status=flagged" },
-        ],
       },
       {
         id: "support_group",
@@ -221,65 +131,33 @@ export const ADMIN_NAV_GROUPS: NavSectionGroup[] = [
         route: "/support",
         permission: "support.view",
         badgeKey: "support",
-        children: [
-          { id: "sup_inbox", name: "Support Inbox", route: "/support" },
-          { id: "sup_open", name: "Open Inquiries", route: "/support?status=open" },
-          { id: "sup_escalated", name: "Escalated Cases", route: "/support?status=escalated" },
-        ],
       },
     ],
   },
   {
-    group: "INSIGHTS & REPORTS",
+    group: "INSIGHTS & GOVERNANCE",
     items: [
       {
-        id: "analytics_group",
-        name: "Marketplace Analytics",
+        id: "insights_group",
+        name: "Analytics & Reports",
         icon: "📈",
         route: "/analytics",
         permission: "reports.view",
+        children: [
+          { id: "ins_analytics", name: "Marketplace Analytics", route: "/analytics", permission: "reports.view" },
+          { id: "ins_reports", name: "Reports Export", route: "/reports", permission: "reports.export" },
+          { id: "ins_seo", name: "Search Console (SEO)", route: "/seo", permission: "settings.view" },
+        ],
       },
       {
-        id: "reports_group",
-        name: "Reports Export",
-        icon: "📋",
-        route: "/reports",
-        permission: "reports.export",
-      },
-      {
-        id: "seo_group",
-        name: "Search Console (SEO)",
-        icon: "🌐",
-        route: "/seo",
-        permission: "settings.view",
-      },
-    ],
-  },
-  {
-    group: "ADMINISTRATION & GOVERNANCE",
-
-    items: [
-      {
-        id: "admins_group",
-        name: "Admin Accounts",
+        id: "admin_team_group",
+        name: "Admin Team & Roles",
         icon: "🛡️",
         route: "/admins",
         permission: "admins.view",
         children: [
-          { id: "adm_directory", name: "Admin Directory", route: "/admins" },
-          { id: "adm_create", name: "Provision Admin", route: "/admins?action=create" },
-        ],
-      },
-      {
-        id: "roles_group",
-        name: "Roles & RBAC",
-        icon: "🔑",
-        route: "/roles",
-        permission: "roles.view",
-        children: [
-          { id: "rol_roles", name: "RBAC Matrix", route: "/roles" },
-          { id: "rol_create", name: "Create Custom Role", route: "/roles?action=create" },
-          { id: "rol_assignments", name: "Role Assignments", route: "/roles?tab=assignments" },
+          { id: "adm_users", name: "Admin Directory", route: "/admins", permission: "admins.view" },
+          { id: "adm_roles", name: "Roles & RBAC", route: "/roles", permission: "roles.view" },
         ],
       },
       {
@@ -295,12 +173,6 @@ export const ADMIN_NAV_GROUPS: NavSectionGroup[] = [
         icon: "⚙️",
         route: "/settings",
         permission: "settings.view",
-        children: [
-          { id: "set_general", name: "General & Branding", route: "/settings?tab=general" },
-          { id: "set_marketplace", name: "Marketplace Rules", route: "/settings?tab=marketplace" },
-          { id: "set_security", name: "Security & Sessions", route: "/settings?tab=security" },
-          { id: "set_flags", name: "Feature Flags", route: "/settings?tab=feature-flags" },
-        ],
       },
     ],
   },
@@ -326,54 +198,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
   pendingBadges = {},
 }) => {
   const { can } = useAdminAuth();
-  const [expandedParents, setExpandedParents] = useState<Record<string, boolean>>(() => {
-    try {
-      const saved = localStorage.getItem("admin_sidebar_expanded");
-      if (saved) return JSON.parse(saved);
-    } catch {}
-    return {
-      sellers_group: true,
-      customers_group: true,
-      orders_group: true,
-    };
-  });
+  // Sub-options are collapsed by default; only opened on explicit user interaction
+  const [expandedParents, setExpandedParents] = useState<Record<string, boolean>>({});
 
   const [hoveredCollapsedItem, setHoveredCollapsedItem] = useState<string | null>(null);
 
-  // Auto-expand parent module containing the currentRoute
   useEffect(() => {
-    const currentBase = currentRoute.split("?")[0];
-    for (const group of ADMIN_NAV_GROUPS) {
-      for (const parent of group.items) {
-        if (parent.children) {
-          const match = parent.children.some(
-            (c) => c.route === currentRoute || c.route.split("?")[0] === currentBase
-          );
-          if (match) {
-            setExpandedParents((prev) => {
-              if (prev[parent.id]) return prev;
-              const next = { ...prev, [parent.id]: true };
-              try {
-                localStorage.setItem("admin_sidebar_expanded", JSON.stringify(next));
-              } catch {}
-              return next;
-            });
-            return;
-          }
-        }
-      }
-    }
-  }, [currentRoute]);
+    try {
+      localStorage.removeItem("admin_sidebar_expanded");
+    } catch {}
+  }, []);
 
   const toggleParent = (parentId: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    setExpandedParents((prev) => {
-      const next = { ...prev, [parentId]: !prev[parentId] };
-      try {
-        localStorage.setItem("admin_sidebar_expanded", JSON.stringify(next));
-      } catch {}
-      return next;
-    });
+    setExpandedParents((prev) => ({
+      ...prev,
+      [parentId]: !prev[parentId],
+    }));
   };
 
   const getBadge = (key?: "sellers" | "support" | "notifications") => {
@@ -509,6 +350,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         {isExpanded && item.children && (
                           <div className="ml-3 pl-3.5 border-l border-white/15 space-y-0.5 pt-0.5 pb-1">
                             {item.children.map((child) => {
+                              if (child.permission && !can(child.permission)) return null;
                               const active = isRouteActive(child.route);
                               const childBadge = getBadge(child.badgeKey);
 
@@ -598,23 +440,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           </div>
                           {hasChildren ? (
                             <div className="space-y-0.5">
-                              {item.children!.map((child) => (
-                                <button
-                                  key={child.id}
-                                  type="button"
-                                  onClick={() => {
-                                    onNavigate(child.route);
-                                    setHoveredCollapsedItem(null);
-                                  }}
-                                  className={`w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] transition-colors cursor-pointer ${
-                                    isRouteActive(child.route)
-                                      ? "bg-purple-600 text-white font-bold"
-                                      : "text-slate-300 hover:text-white hover:bg-slate-800"
-                                  }`}
-                                >
-                                  {child.name}
-                                </button>
-                              ))}
+                              {item.children!.map((child) => {
+                                if (child.permission && !can(child.permission)) return null;
+                                return (
+                                  <button
+                                    key={child.id}
+                                    type="button"
+                                    onClick={() => {
+                                      onNavigate(child.route);
+                                      setHoveredCollapsedItem(null);
+                                    }}
+                                    className={`w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] transition-colors cursor-pointer ${
+                                      isRouteActive(child.route)
+                                        ? "bg-purple-600 text-white font-bold"
+                                        : "text-slate-300 hover:text-white hover:bg-slate-800"
+                                    }`}
+                                  >
+                                    {child.name}
+                                  </button>
+                                );
+                              })}
                             </div>
                           ) : (
                             <button

@@ -14,6 +14,7 @@ type Props = {
   isMobile?: boolean;
   isNavVisible?: boolean;
   hasActiveOrder?: boolean;
+  isProductDetail?: boolean;
 };
 
 export default function CartBar({
@@ -28,6 +29,7 @@ export default function CartBar({
   isMobile: _isMobileProp,
   isNavVisible = true,
   hasActiveOrder = false,
+  isProductDetail = false,
 }: Props) {
   const [isBumping, setIsBumping] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -142,7 +144,13 @@ export default function CartBar({
             : "opacity-0 translate-y-8 scale-90 pointer-events-none invisible"
         }`}
         style={{
-          bottom: hasNoBottomNav
+          bottom: isProductDetail
+            ? hasNoBottomNav
+              ? "4.5rem"
+              : isNavVisible === false
+              ? "calc(64px + env(safe-area-inset-bottom, 0px))"
+              : "calc(120px + env(safe-area-inset-bottom, 0px))"
+            : hasNoBottomNav
             ? hasKnownActiveOrder
               ? "5.25rem"
               : "1.5rem"

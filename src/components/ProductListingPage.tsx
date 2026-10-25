@@ -1,8 +1,9 @@
 import React, { useState, useMemo, useEffect } from "react";
-import type { CartItem, Shop } from "@/types";
+import type { CartItem, ProductItem, Shop } from "@/types";
 import { ALL_SEARCH_PRODUCTS, DEALS_DATA, SHOPS } from "@/data/mockData";
 import { getProductTheme } from "@/lib/productThemes";
 import CartIcon from "./CartIcon";
+import AddToCartButton from "./AddToCartButton";
 import { matchesProductSearch } from "@/lib/searchUtils";
 import { classifyProduct, getRankedProductsForSection } from "@/lib/productDiscoveryEngine";
 
@@ -18,6 +19,7 @@ type ProductListingPageProps = {
   onBack: () => void;
   onCartClick: () => void;
   onSelectShop?: (shop: Shop) => void;
+  onSelectProduct?: (product: ProductItem) => void;
 };
 
 const CATEGORY_FILTERS = [
@@ -44,6 +46,7 @@ export default function ProductListingPage({
   onBack,
   onCartClick,
   onSelectShop,
+  onSelectProduct,
 }: ProductListingPageProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory || "All");
   const [searchQuery, setSearchQuery] = useState("");
@@ -355,43 +358,40 @@ export default function ProductListingPage({
   }, [allAvailableProducts, initialCollection, initialShopName, title, selectedCategory, searchQuery, sortBy]);
 
   return (
-    <div className="w-full animate-fade-in pb-4 sm:pb-6">
-      {/* ─── 1. HEADER ROW ─── */}
-      <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4 bg-white/80 backdrop-blur-md rounded-2xl p-2.5 sm:p-3 border border-[#E8DFFF] shadow-xs">
-        <div className="flex items-center gap-2.5">
-          <div>
-            <h1 className="font-display font-black text-[12px] sm:text-[13.5px] md:text-base text-[#171329] leading-tight flex items-center gap-1.5">
-              <span>{title}</span>
-              <span className="text-[9px] sm:text-[10px] bg-[#6C2BD9] text-white font-black px-2 py-0.5 rounded-full shadow-2xs">
-                {filteredProducts.length} items
-              </span>
-            </h1>
-            <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580]">
-              {subtitle}
-            </p>
-          </div>
+    <div className="w-full animate-fade-in pb-20 pt-1 px-1 sm:px-2">
+      {/* ─── 1. HEADER ROW (Clean, no duplicate back or cart buttons) ─── */}
+      <div className="flex items-center justify-between gap-3 mb-2 bg-white rounded-2xl px-3.5 py-2.5 border border-slate-100 shadow-xs">
+        <div>
+          <h1 className="font-extrabold text-xs sm:text-sm text-slate-900 leading-tight flex items-center gap-1.5">
+            <span>{title}</span>
+            <span className="text-[9.5px] bg-[#6C2BD9] text-white font-bold px-2 py-0.2 rounded-full">
+              {filteredProducts.length} items
+            </span>
+          </h1>
+          <p className="text-[9px] text-slate-500 font-medium mt-0.5">
+            {subtitle}
+          </p>
         </div>
       </div>
 
       {/* ─── 2. SEARCH & SORT BAR ─── */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 mb-3">
-        {/* Search */}
-        <div className="relative flex-1 max-w-md">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 mb-2">
+        <div className="relative flex-1">
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search within these products..."
-            className="w-full bg-white border border-[#E8DFFF] focus:border-[#6C2BD9] rounded-xl pl-9 pr-8 py-2 text-xs sm:text-sm text-[#171329] placeholder:text-[#8E88A8] outline-none shadow-2xs transition-all"
+            placeholder="Search within products..."
+            className="w-full bg-white border border-slate-200 focus:border-[#6C2BD9] rounded-xl pl-8 pr-7 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 outline-none shadow-2xs transition-all"
           />
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8E88A8] text-xs">
+          <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs">
             🔍
           </span>
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs font-bold w-5 h-5 flex items-center justify-center"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold w-4 h-4 flex items-center justify-center"
             >
               ✕
             </button>
@@ -399,46 +399,46 @@ export default function ProductListingPage({
         </div>
 
         {/* Sort Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5" style={{ scrollbarWidth: "none" }}>
-          <span className="text-[10px] sm:text-xs text-[#8E88A8] font-bold whitespace-nowrap pl-1">
-            Sort:
-          </span>
+        <div className="flex items-center gap-1 overflow-x-auto pb-0.5" style={{ scrollbarWidth: "none" }}>
           <button
             type="button"
             onClick={() => setSortBy("featured")}
-            className={`px-2.5 py-1 rounded-lg text-[10.5px] sm:text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${sortBy === "featured"
+            className={`px-2.5 py-1 rounded-full text-[10.5px] font-bold transition-all whitespace-nowrap cursor-pointer ${
+              sortBy === "featured"
                 ? "bg-[#6C2BD9] text-white shadow-2xs"
-                : "bg-white text-[#6B6580] hover:bg-[#F3EDFF] border border-[#E8DFFF]"
-              }`}
+                : "bg-white text-slate-600 hover:bg-slate-50 border border-slate-200"
+            }`}
           >
             🔥 Featured
           </button>
           <button
             type="button"
             onClick={() => setSortBy("price-asc")}
-            className={`px-2.5 py-1 rounded-lg text-[10.5px] sm:text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${sortBy === "price-asc"
+            className={`px-2.5 py-1 rounded-full text-[10.5px] font-bold transition-all whitespace-nowrap cursor-pointer ${
+              sortBy === "price-asc"
                 ? "bg-[#6C2BD9] text-white shadow-2xs"
-                : "bg-white text-[#6B6580] hover:bg-[#F3EDFF] border border-[#E8DFFF]"
-              }`}
+                : "bg-white text-slate-600 hover:bg-slate-50 border border-slate-200"
+            }`}
           >
             ₹ Low to High
           </button>
           <button
             type="button"
             onClick={() => setSortBy("discount")}
-            className={`px-2.5 py-1 rounded-lg text-[10.5px] sm:text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${sortBy === "discount"
+            className={`px-2.5 py-1 rounded-full text-[10.5px] font-bold transition-all whitespace-nowrap cursor-pointer ${
+              sortBy === "discount"
                 ? "bg-[#6C2BD9] text-white shadow-2xs"
-                : "bg-white text-[#6B6580] hover:bg-[#F3EDFF] border border-[#E8DFFF]"
-              }`}
+                : "bg-white text-slate-600 hover:bg-slate-50 border border-slate-200"
+            }`}
           >
-            🏷️ Max Discount
+            🏷️ Max OFF
           </button>
         </div>
       </div>
 
-      {/* ─── 3. CATEGORY PILL FILTER BAR ─── */}
+      {/* ─── 3. CATEGORY PILL FILTER BAR (Yellow Active Pill matching Image 1) ─── */}
       <div
-        className="flex gap-1.5 overflow-x-auto pt-1.5 -mt-1 pb-2 -mx-1 px-1 mb-3 scroll-smooth"
+        className="flex gap-1.5 overflow-x-auto pb-2.5 mb-2 scroll-smooth"
         style={{ scrollbarWidth: "none" }}
       >
         {CATEGORY_FILTERS.map((cat) => {
@@ -448,10 +448,11 @@ export default function ProductListingPage({
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer flex-shrink-0 active:scale-95 shadow-2xs ${isActive
-                  ? "bg-[#6C2BD9] text-white shadow-sm shadow-[#6C2BD9]/25"
-                  : "bg-white hover:bg-[#F3EDFF] text-[#6B6580] hover:text-[#6C2BD9] border border-[#E8DFFF]"
-                }`}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer flex-shrink-0 active:scale-95 ${
+                isActive
+                  ? "bg-[#FFBE3B] text-slate-900 shadow-xs"
+                  : "bg-slate-100 hover:bg-slate-200 text-slate-600 border border-transparent"
+              }`}
             >
               {cat}
             </button>
@@ -459,15 +460,15 @@ export default function ProductListingPage({
         })}
       </div>
 
-      {/* ─── 4. PRODUCT GRID ─── */}
+      {/* ─── 4. PRODUCT GRID (Aligned 3-Column Layout with Purple Add Buttons) ─── */}
       {filteredProducts.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-[#E8DFFF] p-8 text-center max-w-md mx-auto my-6 shadow-xs">
+        <div className="rounded-2xl bg-white border border-slate-100 p-8 text-center max-w-md mx-auto my-6 shadow-xs">
           <div className="text-4xl mb-2">🛍️</div>
-          <h3 className="font-display font-extrabold text-[#171329] text-sm sm:text-base mb-1">
+          <h3 className="font-extrabold text-slate-900 text-sm sm:text-base mb-1">
             No Products Found
           </h3>
-          <p className="text-xs text-[#6B6580] mb-4">
-            No items match your filter criteria. Try adjusting your search query or selecting another category.
+          <p className="text-xs text-slate-500 mb-4">
+            No items match your filter criteria. Try adjusting your query or category.
           </p>
           <button
             type="button"
@@ -478,67 +479,117 @@ export default function ProductListingPage({
             }}
             className="bg-[#6C2BD9] hover:bg-[#5B21B6] text-white text-xs font-bold px-4 py-2 rounded-xl transition-colors cursor-pointer"
           >
-            Reset All Filters
+            Reset Filters
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-3 md:gap-3.5 pt-1.5 -mt-1 pb-2">
+        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 sm:gap-2.5">
           {filteredProducts.map((p, idx) => {
             const qty = getQty(p.name);
             const isFav = wishlist.includes(p.name);
-            const theme = getProductTheme(p.name, p.category);
+            const discount = p.discountPercent || (p.mrp && p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 20);
 
             return (
               <div
                 key={`${p.name}-${idx}`}
-                className={`${theme.cardBg} rounded-2xl border ${theme.border} hover:border-[#6C2BD9]/50 p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs hover-lift transition-all group`}
+                className="bg-white rounded-2xl border border-slate-100/90 shadow-2xs hover:shadow-md p-2 sm:p-2.5 flex flex-col justify-between transition-all group relative select-none h-full"
               >
-                <div>
-                  {/* Image Container with Badges */}
-                  <div className={`relative rounded-xl overflow-hidden aspect-square ${theme.bg} mb-1.5 border border-black/5`}>
+                <div className="flex flex-col">
+                  {/* Top: Wishlist Heart matching Image 1 */}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleWishlist(p.name);
+                    }}
+                    className={`absolute top-2 right-2 w-6 h-6 rounded-full flex items-center justify-center transition-transform active:scale-90 cursor-pointer z-10 ${
+                      isFav
+                        ? "text-rose-600"
+                        : "text-slate-400 hover:text-rose-500"
+                    }`}
+                    title={isFav ? "Remove from wishlist" : "Add to wishlist"}
+                    aria-label="Toggle wishlist"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill={isFav ? "currentColor" : "none"}
+                      stroke="currentColor"
+                      strokeWidth={1.8}
+                      className="w-3.5 h-3.5 sm:w-4 sm:h-4"
+                    >
+                      <path
+                        d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </button>
+
+                  {/* Clean Product Hero Image Box */}
+                  <div
+                    onClick={() => onSelectProduct && onSelectProduct(p)}
+                    className="relative rounded-xl overflow-hidden aspect-square bg-[#F8FAFC] cursor-pointer border border-slate-100"
+                  >
                     <img
-                      src={p.img || "/images/combo-basket.jpg"}
+                      src={p.img || "/images/tomato_detail.jpg"}
                       alt={p.name}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       loading="lazy"
+                      onError={(e) => {
+                        e.currentTarget.src = "/images/tomato_detail.jpg";
+                      }}
                     />
 
-                    {/* Discount Badge Left */}
-                    {p.discountPercent && p.discountPercent > 5 && (
-                      <span className="absolute top-1.5 left-1.5 bg-[#6C2BD9] text-white text-[7.5px] sm:text-[8.5px] font-black px-1.5 py-0.5 rounded shadow-xs leading-none">
-                        {p.discountPercent}% OFF
-                      </span>
-                    )}
-
-                    {/* Wishlist Heart Right */}
-                    <button
-                      type="button"
-                      onClick={() => toggleWishlist(p.name)}
-                      className={`absolute top-1.5 right-1.5 w-6 h-6 rounded-full flex items-center justify-center shadow-2xs transition-transform active:scale-90 cursor-pointer z-10 ${isFav
-                          ? "bg-rose-50 text-rose-600 border border-rose-200"
-                          : "bg-white/90 hover:bg-white text-gray-400 hover:text-rose-500"
-                        }`}
-                      title={isFav ? "Remove from wishlist" : "Add to wishlist"}
-                      aria-label="Toggle wishlist"
+                    {/* ADD button overlapping image bottom-right (shop-profile style) */}
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className="absolute bottom-1 right-1 z-10 w-[64px] sm:w-[72px]"
                     >
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill={isFav ? "currentColor" : "none"}
-                        stroke="currentColor"
-                        strokeWidth={2}
-                        className="w-3.5 h-3.5"
-                      >
-                        <path
-                          d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </button>
+                      <AddToCartButton
+                        cartQty={qty}
+                        size="sm"
+                        className="h-6.5 sm:h-7 text-[10px] sm:text-[10.5px] font-black rounded-lg shadow-sm"
+                        onAdd={(e) =>
+                          onAdd(
+                            {
+                              name: p.name,
+                              price: p.price,
+                              mrp: p.mrp,
+                              shop: p.shop,
+                              emoji: p.emoji || "🛍️",
+                              img: p.img || "",
+                              unit: p.qty,
+                            },
+                            e
+                          )
+                        }
+                        onRemove={() => onRemove(p.name)}
+                      />
+                    </div>
                   </div>
 
-                  {/* Shop Name */}
-                  <div className="text-[9px] sm:text-[9.5px] text-[#8E88A8] font-medium truncate mb-0.5">
+                  {/* Price + discount + name (shop-profile style) */}
+                  <div className="mt-2 px-0.5">
+                    <div className="flex items-baseline gap-1 min-w-0">
+                      <span className="text-sm sm:text-[15px] font-black text-[#0F172A] leading-none">
+                        ₹{p.price}
+                      </span>
+                      {p.mrp && p.mrp > p.price && (
+                        <span className="text-[10px] sm:text-[11px] text-slate-400 line-through leading-none font-medium">
+                          ₹{p.mrp}
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[9px] sm:text-[10px] font-bold text-emerald-600 mt-0.5 leading-tight">
+                      {discount}% OFF on MRP
+                    </div>
+                    <h3
+                      onClick={() => onSelectProduct && onSelectProduct(p)}
+                      className="text-[11px] sm:text-[12px] font-bold text-[#0F172A] leading-tight line-clamp-2 mt-0.5 cursor-pointer hover:text-[#6C2BD9] transition-colors"
+                      title={p.name}
+                    >
+                      {p.name}
+                    </h3>
                     <button
                       type="button"
                       onClick={() => {
@@ -555,91 +606,13 @@ export default function ProductListingPage({
                           onSelectShop(matchedShop);
                         }
                       }}
-                      className="hover:text-[#6C2BD9] hover:underline cursor-pointer truncate text-left"
+                      className="text-[9px] sm:text-[10px] text-slate-500 font-medium truncate mt-0.5 hover:text-[#6C2BD9] hover:underline cursor-pointer text-left block max-w-full"
                     >
                       🏪 {p.shop}
                     </button>
                   </div>
-
-                  {/* Product Title */}
-                  <h3 className="font-display font-extrabold text-[11px] sm:text-xs text-[#171329] leading-snug line-clamp-2 mb-1">
-                    {p.name}
-                  </h3>
                 </div>
 
-                {/* Bottom Row: Price & Quantity Controls */}
-                <div className="pt-1.5 border-t border-[#F5F2FE] flex items-center justify-between gap-1 mt-auto">
-                  <div>
-                    <div className="font-display font-black text-xs sm:text-sm text-[#171329] leading-none">
-                      ₹{p.price}
-                    </div>
-                    {p.mrp && p.mrp > p.price && (
-                      <div className="text-[8.5px] sm:text-[9px] text-gray-400 line-through leading-none mt-0.5">
-                        ₹{p.mrp}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Add Button or +/- controls */}
-                  {qty === 0 ? (
-                    <button
-                      type="button"
-                      onClick={(e) =>
-                        onAdd(
-                          {
-                            name: p.name,
-                            price: p.price,
-                            mrp: p.mrp,
-                            shop: p.shop,
-                            emoji: p.emoji || "🛍️",
-                            img: p.img || "",
-                            unit: p.qty,
-                          },
-                          e
-                        )
-                      }
-                      className="bg-[#6C2BD9] hover:bg-[#5B21B6] text-white font-extrabold text-[10px] sm:text-xs px-2.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl shadow-2xs transition-all active:scale-95 cursor-pointer flex items-center gap-0.5"
-                    >
-                      <span>Add</span>
-                      <span className="text-xs leading-none">+</span>
-                    </button>
-                  ) : (
-                    <div className="flex items-center gap-1.5 bg-[#F3EDFF] border border-[#E8DFFF] rounded-lg sm:rounded-xl px-1 py-0.5 shadow-2xs">
-                      <button
-                        type="button"
-                        onClick={() => onRemove(p.name)}
-                        className="w-5 h-5 rounded bg-white text-[#6C2BD9] hover:bg-rose-50 hover:text-rose-600 font-black text-xs flex items-center justify-center transition-colors cursor-pointer shadow-2xs"
-                        title="Decrease"
-                      >
-                        –
-                      </button>
-                      <span className="font-black text-[10.5px] sm:text-xs text-[#171329] min-w-[12px] text-center">
-                        {qty}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={(e) =>
-                          onAdd(
-                            {
-                              name: p.name,
-                              price: p.price,
-                              mrp: p.mrp,
-                              shop: p.shop,
-                              emoji: p.emoji || "🛍️",
-                              img: p.img || "",
-                              unit: p.qty,
-                            },
-                            e
-                          )
-                        }
-                        className="w-5 h-5 rounded bg-[#6C2BD9] text-white hover:bg-[#5B21B6] font-black text-xs flex items-center justify-center transition-colors cursor-pointer shadow-2xs"
-                        title="Increase"
-                      >
-                        +
-                      </button>
-                    </div>
-                  )}
-                </div>
               </div>
             );
           })}

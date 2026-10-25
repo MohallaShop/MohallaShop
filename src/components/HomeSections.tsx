@@ -253,7 +253,7 @@ export function NearbyShops({
               className={`flex w-[140px] min-w-[135px] max-w-[155px] sm:w-[170px] lg:w-[190px] flex-shrink-0 snap-start flex-col bg-white rounded-xl sm:rounded-2xl border overflow-hidden transition-all cursor-pointer group hover-lift shadow-2xs ${
                 isSelected
                   ? "border-[#6C2BD9] ring-2 ring-[#6C2BD9]/25 shadow-md shadow-[#6C2BD9]/15"
-                  : "border-[#E8DFFF] hover:border-[#6C2BD9]/40"
+                  : "border-[#D8C7FB] hover:border-[#6C2BD9]/40"
               }`}
             >
               {/* 1. Real Shop Image with Delivery Time & Wishlist Overlay */}

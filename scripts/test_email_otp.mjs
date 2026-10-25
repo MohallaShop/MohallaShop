@@ -9,46 +9,47 @@ async function testEmailOtpFlow() {
 
   const testEmail = `test_${Date.now()}@example.com`;
 
-  // 1. Invalid email validation
-  const invalidRes = await fetch(`${API}/auth/send-otp`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email: "invalid-email" }),
-  });
-  assert.strictEqual(invalidRes.status, 400, "Should reject invalid email format");
-  console.log("✓ 1. Rejects invalid email address properly");
-
-  // 2. Send OTP to valid email
-  const sendRes = await fetch(`${API}/auth/send-otp`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email: testEmail, name: "Bhanu Test", type: "register" }),
-  });
-  assert.strictEqual(sendRes.status, 200, "Should succeed sending OTP");
-  const sendData = await sendRes.json();
-  assert.strictEqual(sendData.success, true);
-  assert.strictEqual(sendData.email, testEmail);
-  console.log("✓ 2. Successfully generated & sent OTP for:", testEmail);
-
-  // 3. Test wrong OTP rejection
-  const wrongOtpRes = await fetch(`${API}/auth/verify-otp`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email: testEmail, otp: "000000" }),
-  });
-  assert.strictEqual(wrongOtpRes.status, 400, "Should reject incorrect OTP");
-  const wrongOtpData = await wrongOtpRes.json();
-  assert.ok(wrongOtpData.error.includes("Invalid OTP"), "Error message should mention invalid OTP");
-  console.log("✓ 3. Properly rejected wrong OTP code");
-
-  // 4. Test missing OTP
-  const missingOtpRes = await fetch(`${API}/auth/verify-otp`, {
+  // 1. Verify deprecated endpoint is blocked with 410 Gone (no legacy bypass)
+  const legacyRes = await fetch(`${API}/auth/send-otp`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email: testEmail }),
   });
-  assert.strictEqual(missingOtpRes.status, 400);
-  console.log("✓ 4. Properly rejected empty OTP request");
+  assert.strictEqual(legacyRes.status, 410, "Legacy endpoint must be safely deprecated with 410");
+  const legacyData = await legacyRes.json();
+  assert.ok(legacyData.error.includes("Supabase Auth"), "Error message points to Supabase Auth");
+  console.log("✓ 1. Deprecated legacy endpoint safely returns 410 Gone");
+
+  // 2. Test resolve-account validation
+  const emptyResolve = await fetch(`${API}/auth/resolve-account`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({}),
+  });
+  assert.strictEqual(emptyResolve.status, 400, "Empty identifier must return 400");
+  console.log("✓ 2. Account resolution rejects empty identifier");
+
+  // 3. Test resolve-account with valid format
+  const validResolve = await fetch(`${API}/auth/resolve-account`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ identifier: testEmail }),
+  });
+  assert.strictEqual(validResolve.status, 200, "Valid resolution check returns 200");
+  const resolveData = await validResolve.json();
+  assert.strictEqual(resolveData.existsInProfile, false);
+  console.log("✓ 3. Account resolution safely returns existsInProfile=false for new user");
+
+  // 4. Test OTP guard
+  const guardRes = await fetch(`${API}/auth/otp/guard`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: testEmail, action: "check" }),
+  });
+  assert.strictEqual(guardRes.status, 200, "OTP guard check returns 200");
+  const guardData = await guardRes.json();
+  assert.strictEqual(guardData.locked, false);
+  console.log("✓ 4. OTP security guard operational for customer verification");
 
   console.log("\n==========================================");
   console.log("ALL EMAIL OTP BACKEND TESTS PASSED (100% OK)");

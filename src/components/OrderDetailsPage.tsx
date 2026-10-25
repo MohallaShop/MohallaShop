@@ -186,6 +186,27 @@ const DEFAULT_REFERENCE_ORDER: OrderRecord = {
   ],
 };
 
+// Helper to read cached active order for instant zero-latency loading
+const getInitialOrder = (id: number | string): OrderRecord | null => {
+  try {
+    const active = typeof window !== "undefined" ? (window as any).__MOHALLA_ACTIVE_ORDER__ : null;
+    if (active && (String(active.id) === String(id) || active.order_number === String(id))) {
+      return active;
+    }
+    if (typeof localStorage !== "undefined") {
+      const stored = localStorage.getItem("MohallShop.orders");
+      if (stored) {
+        const list: OrderRecord[] = JSON.parse(stored);
+        const found = list.find(
+          (o) => String(o.id) === String(id) || o.order_number === String(id)
+        );
+        if (found) return found;
+      }
+    }
+  } catch {}
+  return null;
+};
+
 export default function OrderDetailsPage({
   orderId,
   onBack,
@@ -194,8 +215,9 @@ export default function OrderDetailsPage({
   onViewOrders: _onViewOrders,
   onSelectShop,
 }: OrderDetailsPageProps) {
-  const [order, setOrder] = useState<OrderRecord | null>(null);
-  const [loading, setLoading] = useState(true);
+  const initialOrder = useMemo(() => getInitialOrder(orderId), [orderId]);
+  const [order, setOrder] = useState<OrderRecord | null>(() => initialOrder);
+  const [loading, setLoading] = useState(() => !initialOrder);
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
   const [showAllItems, setShowAllItems] = useState(false);
@@ -218,7 +240,7 @@ export default function OrderDetailsPage({
 
   // Load order data from server or robust local fallback
   const loadOrder = async () => {
-    setLoading(true);
+    if (!order) setLoading(true);
     try {
       const data = await apiFetchOrderDetails(orderId);
       if (data && data.id) {
@@ -244,11 +266,16 @@ export default function OrderDetailsPage({
       } catch { }
 
       // Fallback to reference order so preview always works seamlessly
-      setOrder({
-        ...DEFAULT_REFERENCE_ORDER,
-        id: typeof orderId === "number" ? orderId : 955873,
-        order_number: typeof orderId === "string" && orderId.startsWith("MM-") ? orderId : `MM-2026-${orderId || 955873}`,
-      });
+      setOrder((prev) =>
+        prev || {
+          ...DEFAULT_REFERENCE_ORDER,
+          id: typeof orderId === "number" ? orderId : 955873,
+          order_number:
+            typeof orderId === "string" && orderId.startsWith("MM-")
+              ? orderId
+              : `MM-2026-${orderId || 955873}`,
+        }
+      );
     } finally {
       setLoading(false);
     }

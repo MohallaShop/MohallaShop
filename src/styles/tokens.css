@@ -33,6 +33,7 @@
   
   /* Borders */
   --border-color: #E8DFFF;
+  --product-border: #D8C7FB;
 
   /* Semantic Aliases & Compatibility */
   --primary: var(--primary-purple);

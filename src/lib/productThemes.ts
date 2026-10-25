@@ -14,7 +14,7 @@ export type ProductTheme = {
 export function getProductTheme(_name = "", _category = ""): ProductTheme {
   return {
     bg: "bg-gradient-to-b from-[#F8F5FF] to-[#EDE9FE]/60",
-    border: "border-[#E8DFFF] hover:border-[#6C2BD9]/50",
+    border: "border-[#D8C7FB] hover:border-[#6C2BD9]/50",
     badgeBg: "bg-[#6C2BD9]",
     badgeText: "text-white",
     cardBg: "bg-white hover:shadow-xs",

@@ -1,10 +1,13 @@
 import { useState, useMemo } from "react";
 import CartIcon from "./CartIcon";
+import type { ProductItem } from "@/types";
+import { ALL_SEARCH_PRODUCTS, matchesCategory } from "@/data/mockData";
 
 type CategoriesPageProps = {
   onBack: () => void;
   onSelectCategory: (categoryName: string) => void;
   onSelectCategoryTile?: (item: CategoryGridItem) => void;
+  onSelectProduct?: (product: ProductItem) => void;
   onCartClick: () => void;
   cartCount: number;
 };
@@ -77,65 +80,9 @@ const REFERENCE_CATEGORIES: CategoryGridItem[] = [
     popularItem: "Chocolates & Ice Cream",
   },
   {
-    id: "sauces-instant",
-    name: "sauces &\ninstant food",
-    cleanQuery: "sauces & instant food",
-    image: "/images/maggi.jpg",
-    popularItem: "Maggi Noodles & Ketchup",
-  },
-  {
-    id: "gourmet-world",
-    name: "gourmet &\nworld food",
-    cleanQuery: "gourmet & world food",
-    image: "/images/1542838132-92c53300491e.jpg",
-    popularItem: "Olive Oil & Pasta",
-  },
-  {
-    id: "chicken-meat-fish",
-    name: "chicken,\nmeat & fish",
-    cleanQuery: "chicken, meat & fish",
-    image: "/categories/meat-fish.jpg",
-    popularItem: "Fresh Chicken & Eggs",
-  },
-  {
-    id: "personal-care",
-    name: "personal\ncare",
-    cleanQuery: "personal care",
-    image: "/categories/personal-care.jpg",
-    popularItem: "Dettol & Colgate",
-  },
-  {
-    id: "cleaning-household",
-    name: "cleaning &\nhousehold",
-    cleanQuery: "cleaning & household",
-    image: "/categories/household.jpg",
-    popularItem: "Surf Excel & Harpic",
-  },
-  {
-    id: "baby-care",
-    name: "baby\ncare",
-    cleanQuery: "baby care",
-    image: "/images/1515543237350-b3eea1ec8082.jpg",
-    popularItem: "Diapers & Baby Wash",
-  },
-  {
-    id: "stationery-games",
-    name: "stationery\n& games",
-    cleanQuery: "stationery & games",
-    image: "/images/1586201375761-83865001e31c.jpg",
-    popularItem: "Notebooks & Pens",
-  },
-  {
-    id: "pet-care",
-    name: "pet\ncare",
-    cleanQuery: "pet care",
-    image: "/categories/pet-care.jpg",
-    popularItem: "Pedigree & Whiskas",
-  },
-  {
     id: "oil-masala",
-    name: "oil, ghee\n& masala",
-    cleanQuery: "oil, ghee & masala",
+    name: "oil, ghee &\nmasala",
+    cleanQuery: "oil masala",
     image: "/categories/oil-masala.jpg",
     popularItem: "Fortune Oil & Ghee",
   },
@@ -152,10 +99,14 @@ export default function CategoriesPage({
   onBack,
   onSelectCategory,
   onSelectCategoryTile,
+  onSelectProduct,
   onCartClick,
   cartCount,
 }: CategoriesPageProps) {
   const [searchQuery, setSearchQuery] = useState("");
+  const [activeCategoryId, setActiveCategoryId] = useState<string>(
+    REFERENCE_CATEGORIES[0]?.id || "",
+  );
 
   const filteredCategories = useMemo(() => {
     if (!searchQuery.trim()) return REFERENCE_CATEGORIES;
@@ -164,16 +115,47 @@ export default function CategoriesPage({
       (c) =>
         c.name.toLowerCase().replace(/\n/g, " ").includes(q) ||
         c.cleanQuery.toLowerCase().includes(q) ||
-        (c.popularItem && c.popularItem.toLowerCase().includes(q))
+        (c.popularItem && c.popularItem.toLowerCase().includes(q)),
     );
   }, [searchQuery]);
+
+  // When searching, auto-select first match
+  const activeCategory =
+    filteredCategories.find((c) => c.id === activeCategoryId) ||
+    filteredCategories[0] ||
+    REFERENCE_CATEGORIES[0];
+
+  const categoryProducts = useMemo(() => {
+    if (!activeCategory) return [];
+    const q = searchQuery.trim().toLowerCase();
+    return ALL_SEARCH_PRODUCTS.filter((p) => {
+      if (!matchesCategory(activeCategory.cleanQuery, p)) return false;
+      if (q) {
+        const text = `${p.name} ${p.shop || ""}`.toLowerCase();
+        if (!text.includes(q)) return false;
+      }
+      return true;
+    }).slice(0, 40);
+  }, [activeCategory, searchQuery]);
+
+  const handleCategoryClick = (cat: CategoryGridItem) => {
+    setActiveCategoryId(cat.id);
+    if (onSelectCategory) onSelectCategory(cat.cleanQuery);
+  };
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 animate-fade-in pb-4 sm:pb-6 pt-1">
       {/* ─── 1. TOP HEADER BAR ─── */}
       <div className="flex items-center justify-between gap-3 mb-3 px-1 sm:px-2">
         <div className="flex items-center gap-2.5">
-          {/* Heading matching Image 1: shop by category */}
+          <button
+            type="button"
+            onClick={onBack}
+            className="w-8 h-8 rounded-xl bg-white border border-[#E8DFFF] flex items-center justify-center text-[#6C2BD9] hover:bg-[#F3EDFF] transition-colors cursor-pointer"
+            aria-label="Go back"
+          >
+            ←
+          </button>
           <div>
             <h1 className="font-sans font-black text-lg sm:text-2xl text-[#111827] tracking-tight lowercase leading-tight">
               shop by category
@@ -188,7 +170,7 @@ export default function CategoriesPage({
         <button
           type="button"
           onClick={onCartClick}
-          className="relative flex items-center gap-1.5 bg-[#6C2BD9] hover:bg-[#5B21B6] text-white px-3 py-1.5 rounded-xl font-bold text-xs shadow-xs transition-transform active:scale-95 cursor-pointer flex-shrink-0"
+          className="relative flex items-center gap-1.5 bg-[#6C2BD9] hover:bg-[#5B21B6] text-white px-3 py-1.5 rounded-xl font-bold text-xs shadow-xs transition-transform active:scale-95 cursor-pointer flex-shrink-0 border border-[#5B21B6]"
           title="View cart"
         >
           <CartIcon className="w-4 h-4 text-white" />
@@ -218,7 +200,7 @@ export default function CategoriesPage({
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs font-bold w-5 h-5 flex items-center justify-center cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs font-bold w-5 h-5 flex items-center justify-center cursor-pointer border border-[#E8DFFF] rounded-full"
             >
               ✕
             </button>
@@ -226,69 +208,137 @@ export default function CategoriesPage({
         </div>
       </div>
 
-      {/* ─── 3. CATEGORIES 4-COLUMN COMPACT PROFESSIONAL GRID (STYLE 1) ─── */}
-      {filteredCategories.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-[#E8DFFF] p-8 text-center max-w-md mx-auto my-6 shadow-xs">
-          <div className="text-4xl mb-2">🔍</div>
-          <h3 className="font-display font-extrabold text-[#171329] text-sm sm:text-base mb-1">
-            No Categories Found
-          </h3>
-          <p className="text-xs text-[#6B6580] mb-4">
-            No category matching "{searchQuery}". Try searching for fruits, milk, atta, or snacks.
-          </p>
-          <button
-            type="button"
-            onClick={() => setSearchQuery("")}
-            className="bg-[#6C2BD9] hover:bg-[#5B21B6] text-white text-xs font-bold px-4 py-2 rounded-xl transition-colors cursor-pointer"
+      {/* ─── 3. TWO-PANE: left scrollable main categories, right products ─── */}
+      <div className="flex gap-3 sm:gap-4 px-1 sm:px-2">
+        {/* LEFT: vertical scrollable main categories */}
+        <aside className="w-[88px] sm:w-[110px] md:w-[130px] flex-shrink-0">
+          <div
+            className="flex flex-col gap-1.5 overflow-y-auto pr-1"
+            style={{ maxHeight: "calc(100vh - 220px)", scrollbarWidth: "thin" }}
           >
-            Clear Search
-          </button>
-        </div>
-      ) : (
-        <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-2.5 min-[380px]:gap-3 sm:gap-4 px-1 sm:px-2">
-          {filteredCategories.map((cat) => {
-            return (
-              <a
-                key={cat.id}
-                href={`/category/${cat.id}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  if (onSelectCategoryTile) {
-                    onSelectCategoryTile(cat);
-                  } else {
-                    onSelectCategory(cat.cleanQuery);
-                  }
-                }}
-                className="flex flex-col items-center group cursor-pointer active:scale-95 transition-transform no-underline"
-                title={cat.name.replace(/\n/g, " ")}
-              >
-                {/* Compact Square Thumbnail Card */}
-                <div className="w-full aspect-square bg-[#FAF8F5] hover:bg-[#F3EFE6] border border-[#EBE7DF] hover:border-[#6C2BD9]/40 rounded-xl p-1.5 min-[380px]:p-2 flex items-center justify-center shadow-2xs group-hover:shadow-xs transition-all duration-200">
-                  <div className="w-full h-full rounded-lg overflow-hidden flex items-center justify-center bg-white/70">
+            {filteredCategories.map((cat) => {
+              const isActive = cat.id === activeCategory?.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => handleCategoryClick(cat)}
+                  className={`flex flex-col items-center gap-1 p-1.5 sm:p-2 rounded-xl border transition-all cursor-pointer active:scale-95 ${
+                    isActive
+                      ? "bg-[#F3EDFF] border-[#6C2BD9] shadow-xs"
+                      : "bg-white border-[#E8DFFF] hover:border-[#6C2BD9]/40"
+                  }`}
+                >
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg overflow-hidden bg-[#FAF8F5] flex items-center justify-center">
                     <img
                       src={cat.image}
                       alt={cat.name.replace(/\n/g, " ")}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="w-full h-full object-cover"
                       loading="lazy"
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                      }}
                     />
                   </div>
-                </div>
-
-                {/* 2-Line Clean Centered Label */}
-                <div className="h-[28px] min-[380px]:h-[32px] flex items-center justify-center text-center mt-1 sm:mt-1.5 w-full px-0.5">
-                  <span className="text-[10px] min-[380px]:text-[11px] sm:text-xs font-semibold text-[#1F1E2E] leading-[1.18] group-hover:text-[#6C2BD9] transition-colors line-clamp-2">
-                    {cat.name.split("\n").map((line, lIdx) => (
-                      <span key={lIdx} className="block">
+                  <span
+                    className={`text-[9px] sm:text-[10px] text-center leading-tight font-semibold line-clamp-2 ${
+                      isActive ? "text-[#6C2BD9]" : "text-[#171329]"
+                    }`}
+                  >
+                    {cat.name.split("\n").map((line, i) => (
+                      <span key={i} className="block">
                         {line}
                       </span>
                     ))}
                   </span>
-                </div>
-              </a>
-            );
-          })}
-        </div>
-      )}
+                </button>
+              );
+            })}
+            {filteredCategories.length === 0 && (
+              <div className="text-[10px] text-[#6B6580] text-center py-4">
+                No categories
+              </div>
+            )}
+          </div>
+        </aside>
+
+        {/* RIGHT: products of selected category */}
+        <section className="flex-1 min-w-0">
+          <div className="flex items-center justify-between mb-2">
+            <h2 className="font-display font-black text-sm sm:text-base text-[#171329] truncate">
+              {activeCategory?.name.replace(/\n/g, " ")}
+            </h2>
+            {onSelectCategoryTile && activeCategory && (
+              <button
+                type="button"
+                onClick={() => onSelectCategoryTile(activeCategory)}
+                className="text-[10px] sm:text-xs font-bold text-[#6C2BD9] bg-[#F3EDFF] border border-[#E8DFFF] px-2 py-1 rounded-lg cursor-pointer hover:bg-[#EDE9FE]"
+              >
+                View stores
+              </button>
+            )}
+          </div>
+
+          {categoryProducts.length === 0 ? (
+            <div className="rounded-2xl bg-white border border-[#E8DFFF] p-8 text-center shadow-xs">
+              <div className="text-4xl mb-2">📦</div>
+              <h3 className="font-display font-extrabold text-[#171329] text-sm sm:text-base mb-1">
+                No products found
+              </h3>
+              <p className="text-xs text-[#6B6580]">
+                Try another category or clear search.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 sm:gap-3">
+              {categoryProducts.map((p, idx) => (
+                <button
+                  key={`${p.name}-${idx}`}
+                  type="button"
+                  onClick={() => onSelectProduct && onSelectProduct(p)}
+                  className="bg-white rounded-2xl border border-[#D8C7FB] p-2 flex flex-col justify-between shadow-2xs hover:shadow-xs transition-all text-left cursor-pointer active:scale-95"
+                >
+                  <div className="relative rounded-xl overflow-hidden aspect-square bg-[#FAF8FF] mb-1.5 border border-[#E8DFFF]">
+                    {p.img ? (
+                      <img
+                        src={p.img}
+                        alt={p.name}
+                        className="w-full h-full object-contain"
+                        loading="lazy"
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                        }}
+                      />
+                    ) : (
+                      <span className="text-2xl">{p.emoji || "🛒"}</span>
+                    )}
+                    {p.off && (
+                      <span className="absolute top-1 left-1 bg-[#6C2BD9] text-white text-[8px] font-black px-1.5 py-0.5 rounded">
+                        {p.off}
+                      </span>
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[10px] sm:text-[11px] font-semibold text-[#171329] line-clamp-2 leading-tight">
+                      {p.name}
+                    </div>
+                    <div className="flex items-center justify-between mt-1">
+                      <span className="text-[11px] sm:text-xs font-bold text-[#6C2BD9]">
+                        ₹{p.price}
+                      </span>
+                      {p.mrp && p.mrp > p.price && (
+                        <span className="text-[9px] text-[#7C6FA0] line-through">
+                          ₹{p.mrp}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

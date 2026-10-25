@@ -6,6 +6,7 @@ export type AddToCartButtonProps = {
   onRemove: () => void;
   className?: string;
   size?: "sm" | "md";
+  iconOnly?: boolean;
 };
 
 export default function AddToCartButton({
@@ -14,6 +15,7 @@ export default function AddToCartButton({
   onRemove,
   className = "",
   size = "md",
+  iconOnly = false,
 }: AddToCartButtonProps) {
   const handleAddClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -69,7 +71,7 @@ export default function AddToCartButton({
       aria-label="Add to Cart"
     >
       <span className="text-sm leading-none font-black text-[#6C2BD9]">+</span>
-      <span className="font-display tracking-wide">Add</span>
+      {!iconOnly && <span className="font-display tracking-wide">Add</span>}
     </button>
   );
 }

@@ -10,7 +10,7 @@
   flex-direction: column;
   height: 100%;
   background: var(--bg-surface);
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--product-border);
   border-radius: var(--radius-xl);
   overflow: hidden;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import type { CartItem, Shop } from "@/types";
+import type { CartItem, ProductItem, Shop } from "@/types";
 import { matchesCategory } from "@/data/mockData";
 import { getProductTheme } from "@/lib/productThemes";
 import { apiFetchDiscoverySections } from "@/lib/api";
@@ -21,6 +21,7 @@ export type HomeShowcasesProps = {
   onOpenComboOffers?: () => void;
   onOpenProducts?: (params: { title?: string; subtitle?: string; category?: string; collection?: string }) => void;
   onShopDetail?: (shop: Shop) => void;
+  onSelectProduct?: (product: ProductItem) => void;
   shops?: Shop[];
   categoryLabel?: string;
   onResetCategory?: () => void;
@@ -1480,6 +1481,7 @@ export default function HomeShowcases({
   onOpenComboOffers,
   onOpenProducts,
   onShopDetail,
+  onSelectProduct,
   shops,
   categoryLabel,
   onResetCategory,
@@ -1585,12 +1587,12 @@ export default function HomeShowcases({
       : BESTSELLER_ITEMS
   ).filter((item: any) => !(item.name || "").toLowerCase().includes("surf excel"));
 
-  // Guarantee clean multiple of 3 or 6 without orphan detergent items
-  if (bestsellersSource.length < 6) {
+  // Guarantee at least 9 items on mobile (3x3 grid) and 18 on desktop
+  if (bestsellersSource.length < 18) {
     const existingNames = new Set(bestsellersSource.map((b: any) => (b.name || "").toLowerCase()));
     const extras = BESTSELLER_ITEMS.filter(
       (item) => !existingNames.has(item.name.toLowerCase()) && !item.name.toLowerCase().includes("surf excel")
-    ).slice(0, 6 - bestsellersSource.length);
+    ).slice(0, 18 - bestsellersSource.length);
     bestsellersSource = [...bestsellersSource, ...extras];
   }
 
@@ -1653,6 +1655,7 @@ export default function HomeShowcases({
         onToggleFav={toggleFav}
         onAdd={onAdd}
         onRemove={onRemove}
+        onSelectProduct={onSelectProduct}
         hideShopPill={hideShopPill}
         isGrid={isGrid}
         isExtraDesktopOnly={isExtraDesktopOnly}

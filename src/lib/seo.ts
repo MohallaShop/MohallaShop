@@ -11,7 +11,7 @@
 
 import type { Shop } from "@/types";
 
-export const MAIN_BASE_URL = "https://mohallashop.in";
+export const MAIN_BASE_URL = "https://www.mohallashop.in";
 export const SELLER_BASE_URL = "https://seller.mohallashop.in";
 export const PARTNER_BASE_URL = "https://partner.mohallashop.in";
 

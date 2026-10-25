@@ -198,6 +198,11 @@ export const DEALS_DATA: DealItem[] = [
     emoji: "🍅",
     shop: "Fresh Bazaar",
     img: "/images/1582284540020-8acbe03f4924.jpg",
+    sizes: [
+      { name: "500 g", price: 14, mrp: 20 },
+      { name: "1 kg", price: 25, mrp: 35 },
+      { name: "2 kg", price: 48, mrp: 70 },
+    ],
   },
   {
     name: "Potato 1kg",
@@ -207,6 +212,11 @@ export const DEALS_DATA: DealItem[] = [
     emoji: "🥔",
     shop: "Ramesh Kirana Store",
     img: "/images/1590165482129-1b8b27698780.jpg",
+    sizes: [
+      { name: "1 kg", price: 22, mrp: 30 },
+      { name: "2 kg", price: 42, mrp: 60 },
+      { name: "5 kg", price: 99, mrp: 150 },
+    ],
   },
   {
     name: "Onion 1kg",
@@ -216,6 +226,11 @@ export const DEALS_DATA: DealItem[] = [
     emoji: "🧅",
     shop: "Ramesh Kirana Store",
     img: "/images/1618512496248-a07fe83aa8cb.jpg",
+    sizes: [
+      { name: "1 kg", price: 28, mrp: 36 },
+      { name: "2 kg", price: 54, mrp: 75 },
+      { name: "5 kg", price: 130, mrp: 190 },
+    ],
   },
   {
     name: "Fresh Bread 400g",
@@ -252,6 +267,11 @@ export const DEALS_DATA: DealItem[] = [
     emoji: "🥛",
     shop: "Ramesh Kirana Store",
     img: "/images/1634141510639-d691d86f47be.jpg",
+    sizes: [
+      { name: "500 ml", price: 32, mrp: 35 },
+      { name: "1 Litre", price: 64, mrp: 70 },
+      { name: "2 Litre", price: 125, mrp: 140 },
+    ],
   },
   {
     name: "Aashirvaad Atta 5kg",
@@ -261,6 +281,11 @@ export const DEALS_DATA: DealItem[] = [
     emoji: "🌾",
     shop: "Daily Needs Store",
     img: "/images/1610725664285-7c57e6eeac3f.jpg",
+    sizes: [
+      { name: "1 kg", price: 65, mrp: 75 },
+      { name: "5 kg", price: 285, mrp: 340 },
+      { name: "10 kg", price: 540, mrp: 650 },
+    ],
   },
   {
     name: "Red Apple 1kg",
@@ -270,6 +295,11 @@ export const DEALS_DATA: DealItem[] = [
     emoji: "🍎",
     shop: "Ramesh Kirana Store",
     img: "/images/1630563451961-ac2ff27616ab.jpg",
+    sizes: [
+      { name: "500 g", price: 65, mrp: 85 },
+      { name: "1 kg", price: 120, mrp: 160 },
+      { name: "2 kg", price: 230, mrp: 310 },
+    ],
   },
   {
     name: "Surf Excel 1kg",
@@ -279,6 +309,11 @@ export const DEALS_DATA: DealItem[] = [
     emoji: "🧺",
     shop: "Daily Needs Store",
     img: "/images/1593095948071-474c5cc2989d.jpg",
+    sizes: [
+      { name: "500 g", price: 99, mrp: 125 },
+      { name: "1 kg", price: 199, mrp: 250 },
+      { name: "3 kg", price: 549, mrp: 750 },
+    ],
   },
   {
     name: "Basmati Rice 5kg",
@@ -288,6 +323,11 @@ export const DEALS_DATA: DealItem[] = [
     emoji: "🍚",
     shop: "Daily Needs Store",
     img: "/images/1586201375761-83865001e31c.jpg",
+    sizes: [
+      { name: "1 kg", price: 75, mrp: 95 },
+      { name: "5 kg", price: 349, mrp: 420 },
+      { name: "10 kg", price: 680, mrp: 840 },
+    ],
   },
   {
     name: "Tomato 1kg",
@@ -504,6 +544,15 @@ export const DEALS_DATA: DealItem[] = [
     emoji: "🎧",
     shop: "Gadget Hub",
     img: "/images/1590658268037-6bf12165a8df.jpg",
+    colors: [
+      { name: "Midnight Black", colorCode: "#0F172A" },
+      { name: "Pearl White", colorCode: "#F8FAFC" },
+      { name: "Ocean Blue", colorCode: "#2563EB" },
+    ],
+    sizes: [
+      { name: "Standard Case", price: 1299, mrp: 1799 },
+      { name: "Pro ANC Case", price: 1699, mrp: 2299 },
+    ],
   },
   {
     name: "Power Bank 20000mAh",
@@ -513,6 +562,11 @@ export const DEALS_DATA: DealItem[] = [
     emoji: "🔋",
     shop: "Gadget Hub",
     img: "/images/1609091839311-d5365f9ff1c5.jpg",
+    colors: [
+      { name: "Matte Black", colorCode: "#171717" },
+      { name: "Ocean Blue", colorCode: "#1E40AF" },
+      { name: "Silver", colorCode: "#CBD5E1" },
+    ],
   },
   {
     name: "Phone Stand",
@@ -522,6 +576,53 @@ export const DEALS_DATA: DealItem[] = [
     emoji: "📱",
     shop: "Gadget Hub",
     img: "/images/1586953208448-b95a79798f07.jpg",
+    colors: [
+      { name: "Silver Metal", colorCode: "#94A3B8" },
+      { name: "Space Gray", colorCode: "#334155" },
+      { name: "Rose Gold", colorCode: "#FB7185" },
+    ],
+  },
+  {
+    name: "Men's Cotton Regular Fit T-Shirt",
+    price: 299,
+    old: "₹599",
+    off: "50% OFF",
+    emoji: "👕",
+    shop: "Daily Needs Store",
+    img: "/images/1521572267360-ee0c2909d518.jpg",
+    category: "Clothing & Apparel",
+    colors: [
+      { name: "Navy Blue", colorCode: "#1E3A8A" },
+      { name: "Jet Black", colorCode: "#09090B" },
+      { name: "Crimson Red", colorCode: "#DC2626" },
+      { name: "Olive Green", colorCode: "#15803D" },
+    ],
+    sizes: [
+      { name: "S (38)", price: 299, mrp: 599 },
+      { name: "M (40)", price: 299, mrp: 599 },
+      { name: "L (42)", price: 299, mrp: 599 },
+      { name: "XL (44)", price: 349, mrp: 699 },
+    ],
+  },
+  {
+    name: "Stainless Steel Water Bottle",
+    price: 249,
+    old: "₹499",
+    off: "50% OFF",
+    emoji: "🍶",
+    shop: "Daily Needs Store",
+    img: "/images/1602143407151-7111542de6e8.jpg",
+    category: "Home & Kitchen",
+    colors: [
+      { name: "Matte Black", colorCode: "#171717" },
+      { name: "Steel Silver", colorCode: "#CBD5E1" },
+      { name: "Teal Green", colorCode: "#0D9488" },
+    ],
+    sizes: [
+      { name: "500 ml", price: 249, mrp: 499 },
+      { name: "750 ml", price: 299, mrp: 599 },
+      { name: "1000 ml", price: 349, mrp: 699 },
+    ],
   },
   {
     name: "Moong Dal 1kg",
@@ -1154,8 +1255,32 @@ export const ALL_SEARCH_PRODUCTS: ProductItem[] = [
     off: d.off,
     shop: d.shop,
     img: d.img,
+    sizes: d.sizes,
+    colors: d.colors,
   })),
 ];
+
+export function findCatalogProduct(name: string): ProductItem | undefined {
+  if (!name) return undefined;
+  const clean = name.trim().toLowerCase();
+  const exact = ALL_SEARCH_PRODUCTS.find((p) => p.name.trim().toLowerCase() === clean);
+  if (exact) return exact;
+
+  const baseName = clean
+    .replace(/\s*\b(\d+(?:\.\d+)?\s*(?:kg|g|gm|l|ltr|ml|pack|pcs|pc|dozen))\b.*$/i, "")
+    .trim();
+  if (baseName.length > 2) {
+    const matched = ALL_SEARCH_PRODUCTS.find((p) => {
+      const pClean = p.name.trim().toLowerCase();
+      const pBase = pClean
+        .replace(/\s*\b(\d+(?:\.\d+)?\s*(?:kg|g|gm|l|ltr|ml|pack|pcs|pc|dozen))\b.*$/i, "")
+        .trim();
+      return pBase === baseName || pClean.startsWith(baseName) || baseName.startsWith(pBase);
+    });
+    if (matched) return matched;
+  }
+  return undefined;
+}
 
 export function matchesCategory(
   categoryLabel: string,

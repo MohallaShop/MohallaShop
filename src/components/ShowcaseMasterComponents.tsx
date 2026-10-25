@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import type { CartItem, Shop } from "@/types";
+import type { CartItem, ProductItem, Shop } from "@/types";
 import { getProductTheme } from "@/lib/productThemes";
 import AddToCartButton from "./AddToCartButton";
 import ShopInfoPill from "./ShopInfoPill";
@@ -28,6 +28,7 @@ export type MasterProductCardProps = {
   isExtraDesktopOnly?: boolean;
   isFav?: boolean;
   onToggleFav?: (name: string, e: React.MouseEvent) => void;
+  onSelectProduct?: (product: ProductItem) => void;
   className?: string;
 };
 
@@ -44,6 +45,7 @@ export const MasterProductCard: React.FC<MasterProductCardProps> = ({
   isExtraDesktopOnly = false,
   isFav = false,
   onToggleFav,
+  onSelectProduct,
   className = "",
 }) => {
   const [internalFav, setInternalFav] = useState(false);
@@ -67,12 +69,29 @@ export const MasterProductCard: React.FC<MasterProductCardProps> = ({
         : item.oldPrice
       : undefined);
 
+  const handleProductOpen = (e: React.MouseEvent) => {
+    if ((e.target as HTMLElement).closest("button")) return;
+    if (!onSelectProduct) return;
+    onSelectProduct({
+      name: item.name,
+      price: item.price,
+      mrp: typeof item.oldPrice === "number" ? item.oldPrice : item.price,
+      old: item.old,
+      off: item.off,
+      emoji: item.emoji || "🛍️",
+      shop: item.shop || "Daily Needs Store",
+      img: item.img,
+      qty: item.weight || item.unit || "1 pack",
+    });
+  };
+
   return (
     <div
+      onClick={handleProductOpen}
       className={
         isGrid
-          ? `${isExtraDesktopOnly ? "hidden sm:flex" : "flex"} w-full flex-col justify-between bg-white rounded-2xl border border-slate-100 hover:border-[#6C2BD9]/40 p-1.5 sm:p-2 md:p-2.5 hover-lift shadow-2xs group transition-all ${className}`
-          : `w-[128px] sm:w-[145px] md:w-[155px] lg:w-[165px] xl:w-[175px] flex-shrink-0 snap-start flex flex-col justify-between bg-white rounded-2xl border border-slate-100 hover:border-[#6C2BD9]/40 p-1.5 sm:p-2 hover-lift shadow-2xs group transition-all ${className}`
+          ? `${isExtraDesktopOnly ? "hidden sm:flex" : "flex"} w-full flex-col justify-between bg-white rounded-2xl border border-[#D8C7FB] hover:border-[#6C2BD9]/40 p-1.5 sm:p-2 md:p-2.5 hover-lift shadow-2xs group transition-all ${className} ${onSelectProduct ? "cursor-pointer" : ""}`
+          : `w-[128px] sm:w-[145px] md:w-[155px] lg:w-[165px] xl:w-[175px] flex-shrink-0 snap-start flex flex-col justify-between bg-white rounded-2xl border border-[#D8C7FB] hover:border-[#6C2BD9]/40 p-1.5 sm:p-2 hover-lift shadow-2xs group transition-all ${className} ${onSelectProduct ? "cursor-pointer" : ""}`
       }
     >
       <div>
@@ -228,7 +247,7 @@ export const MasterShopCard: React.FC<MasterShopCardProps> = ({
   return (
     <div
       onClick={() => onSelectShop && onSelectShop(shop)}
-      className={`w-[150px] sm:w-[175px] md:w-[195px] lg:w-[210px] flex-shrink-0 snap-start bg-white rounded-xl sm:rounded-2xl border border-[#E8DFFF] hover:border-[#6C2BD9]/50 p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs cursor-pointer group hover-lift transition-all ${className}`}
+      className={`w-[150px] sm:w-[175px] md:w-[195px] lg:w-[210px] flex-shrink-0 snap-start bg-white rounded-xl sm:rounded-2xl border border-[#D8C7FB] hover:border-[#6C2BD9]/50 p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs cursor-pointer group hover-lift transition-all ${className}`}
     >
       <div>
         {/* Shop Image with Delivery Time & Wishlist Badge */}

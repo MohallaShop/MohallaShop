@@ -169,12 +169,12 @@ export default function DesktopCartDrawer({
               >
                 {/* Product Image & Details */}
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <div className="w-11 h-11 rounded-xl border border-[#E4E0F5] overflow-hidden bg-white flex items-center justify-center flex-shrink-0 shadow-2xs p-0.5">
+                  <div className="w-11 h-11 rounded-xl border border-[#E4E0F5] overflow-hidden bg-[#F8F7FF] flex items-center justify-center flex-shrink-0 shadow-2xs">
                     {item.img ? (
                       <img
                         src={item.img}
                         alt={item.name}
-                        className="w-full h-full object-contain"
+                        className="w-full h-full object-cover"
                         loading="lazy"
                       />
                     ) : (
@@ -188,6 +188,11 @@ export default function DesktopCartDrawer({
                     <p className="text-xs font-bold text-[#1A1A2E] truncate mt-0.5 leading-tight">
                       {item.name}
                     </p>
+                    {(item.unit || item.selectedColor || item.selectedSize) && (
+                      <p className="text-[10px] font-medium text-[#7C6FA0] truncate">
+                        {[item.selectedSize || item.unit, item.selectedColor].filter(Boolean).join(" • ")}
+                      </p>
+                    )}
                     <p className="text-xs font-black text-[#5B21F5] mt-0.5 leading-none">
                       ₹{item.price * item.qty}
                     </p>
@@ -244,18 +249,6 @@ export default function DesktopCartDrawer({
                 <span>₹{grandTotal}</span>
                 <span className="text-xs">›</span>
               </div>
-            </button>
-
-            {/* Secondary: View Full Cart Page */}
-            <button
-              type="button"
-              onClick={() => {
-                handleClose();
-                onViewFullCart();
-              }}
-              className="w-full text-center text-[11px] font-bold text-[#5B21F5] hover:text-[#4A17D4] transition-colors py-0.5 cursor-pointer"
-            >
-              View Detailed Cart & Delivery Options
             </button>
           </div>
         )}

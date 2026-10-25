@@ -700,17 +700,17 @@ export default function CartPage({
                   return (
                     <article
                       key={`${item.shop || "shop"}-${item.name}`}
-                      className="p-2.5 sm:p-3.5 hover:bg-[#FAF9FF]/60 transition-colors"
+                      className="p-2.5 pr-3.5 sm:p-3.5 hover:bg-[#FAF9FF]/60 transition-colors"
                     >
                       <div className="flex items-center justify-between gap-2 sm:gap-3.5">
                         {/* Image & Product Info */}
-                        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-                          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-[#F8F7FF] overflow-hidden flex-shrink-0 relative border border-[#E4E0F5] p-1 flex items-center justify-center">
+                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-[#F8F7FF] overflow-hidden flex-shrink-0 relative border border-[#E4E0F5] flex items-center justify-center shadow-2xs">
                             {item.img ? (
                               <img
                                 src={item.img}
                                 alt={item.name}
-                                className="w-full h-full object-contain"
+                                className="w-full h-full object-cover"
                                 loading="lazy"
                               />
                             ) : (
@@ -720,7 +720,7 @@ export default function CartPage({
 
                           <div className="min-w-0 flex-1">
                             <h3
-                              className="text-[11px] sm:text-[12.5px] font-bold text-[#1A1A2E] leading-snug break-words line-clamp-2"
+                              className="text-[11px] sm:text-[12.5px] font-bold text-[#1A1A2E] leading-tight break-words line-clamp-2"
                               title={item.name}
                             >
                               {displayName}
@@ -728,7 +728,7 @@ export default function CartPage({
 
                             {displayUnit ? (
                               <div className="mt-0.5">
-                                <span className="inline-flex items-center text-[9px] sm:text-[10px] font-semibold text-[#5B21F5] bg-[#EDE9FE] px-1.5 py-0.2 rounded">
+                                <span className="inline-flex items-center text-[8.5px] sm:text-[9.5px] font-semibold text-[#5B21F5] bg-[#EDE9FE] px-1.5 py-0.5 rounded leading-none">
                                   {displayUnit}
                                 </span>
                               </div>
@@ -748,7 +748,7 @@ export default function CartPage({
                         </div>
 
                         {/* Quantity Stepper & Subtotal (Compact Pill) */}
-                        <div className="flex flex-col items-end gap-1 flex-shrink-0">
+                        <div className="flex flex-col items-end gap-1 flex-shrink-0 mr-1 sm:mr-0">
                           <div className="flex items-center border border-[#D4CEF2] rounded-full bg-white shadow-2xs overflow-hidden">
                             <button
                               type="button"
@@ -960,10 +960,10 @@ export default function CartPage({
                   {getTagEmoji(activeAddress.tag)}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <span className="font-extrabold text-[#1A1A2E] leading-none block">
+                  <span className="font-extrabold text-[#1A1A2E] leading-snug block">
                     Delivering to {activeAddress.tag || "Home"}
                   </span>
-                  <p className="text-[10px] text-[#7C6FA0] truncate mt-0.5 leading-none">
+                  <p className="text-[10px] text-[#7C6FA0] truncate mt-1 leading-normal">
                     {formatAddressDisplay(activeAddress)}
                   </p>
                 </div>

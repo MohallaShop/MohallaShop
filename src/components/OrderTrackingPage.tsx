@@ -102,14 +102,66 @@ function getBlinkitStatusConfig(status: string, riderName?: string) {
   }
 }
 
+// Helper to read cached active order for instant zero-latency tracking
+const getInitialTrackingData = (id: string | number) => {
+  try {
+    const active = typeof window !== "undefined" ? (window as any).__MOHALLA_ACTIVE_ORDER__ : null;
+    let order =
+      active && (String(active.id) === String(id) || active.order_number === String(id))
+        ? active
+        : null;
+    if (!order && typeof localStorage !== "undefined") {
+      const stored = localStorage.getItem("MohallShop.orders");
+      if (stored) {
+        const list = JSON.parse(stored);
+        order = list.find((o: any) => String(o.id) === String(id) || o.order_number === String(id));
+      }
+    }
+    if (order) {
+      return {
+        orderId: order.id,
+        orderNumber: order.order_number || `MM-2026-${order.id}`,
+        status: order.order_status || "placed",
+        deliveryStatus: order.delivery_status || "doorstep",
+        total: order.total || 0,
+        paymentMethod: order.payment_method || "COD",
+        paymentStatus: order.payment_status || "pending",
+        createdAt: order.created_at || new Date().toISOString(),
+        shop: {
+          name: order.shop_name || "Mohalla Kirana",
+          address: order.shop_address || "Local Partner Store",
+          phone: order.shop_phone || "",
+          lat: 26.4952,
+          lng: 77.9935,
+        },
+        customer: {
+          address: order.deliveryAddress || {},
+          lat: 26.4990,
+          lng: 77.9985,
+        },
+        rider: order.rider || {
+          name: "Mohalla Partner",
+          phone: "9876543210",
+          lat: 26.4970,
+          lng: 77.9960,
+        },
+        items: order.items || [],
+        trackingTimeline: [],
+      };
+    }
+  } catch {}
+  return null;
+};
+
 export default function OrderTrackingPage({
   orderId,
   onBack,
   onViewOrderDetails,
   onPayOnline,
 }: OrderTrackingPageProps) {
-  const [data, setData] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const initialTrackData = useMemo(() => getInitialTrackingData(orderId), [orderId]);
+  const [data, setData] = useState<any>(() => initialTrackData);
+  const [loading, setLoading] = useState(() => !initialTrackData);
   const [error, setError] = useState("");
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
 
@@ -184,7 +236,7 @@ export default function OrderTrackingPage({
       }
     } catch (err: any) {
       console.error("Failed to load tracking:", err);
-      setError(err?.message || "Failed to load live tracking details.");
+      if (!data) setError(err?.message || "Failed to load live tracking details.");
     } finally {
       setLoading(false);
     }
@@ -692,64 +744,67 @@ export default function OrderTrackingPage({
     ) && isShopConfirmed;
 
   return (
-    <div className="w-full max-w-[1560px] mx-auto min-h-screen bg-[#F4F5F8] pb-24 px-0 sm:px-6 lg:px-8 pt-0 sm:py-6 shadow-sm relative text-[#1A1A2E] animate-fade-in">
+    <div className="w-full min-h-screen bg-[#F4F5F8] pt-[68px] sm:pt-[72px] pb-24 shadow-sm relative text-[#1A1A2E] animate-fade-in">
       {/* ─── TOAST NOTIFICATIONS ─────────────────────────────────────────── */}
       {actionNotice && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 p-3 rounded-2xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-2 shadow-xl animate-fade-in max-w-[90vw]">
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 p-3 rounded-2xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-2 shadow-xl animate-fade-in max-w-[90vw]">
           <span>✓</span>
           <span>{actionNotice}</span>
         </div>
       )}
       {tipNotice && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 p-3 rounded-2xl bg-[#5B21F5] text-white text-xs font-bold flex items-center gap-2 shadow-xl animate-fade-in max-w-[90vw]">
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 p-3 rounded-2xl bg-[#5B21F5] text-white text-xs font-bold flex items-center gap-2 shadow-xl animate-fade-in max-w-[90vw]">
           <span>❤️</span>
           <span>{tipNotice}</span>
         </div>
       )}
 
       {/* =================================================================== */}
-      {/* 1. TOP ORDER STATUS & ETA: BLINKIT-INSPIRED MOHALLASHOP HEADER     */}
+      {/* 1. TOP ORDER STATUS & ETA: FULL-WIDTH TOP NAVBAR (DESKTOP & TABLET) */}
       {/* =================================================================== */}
-      <div className="w-full bg-[#180E38] sm:bg-gradient-to-r sm:from-[#180E38] sm:via-[#22124D] sm:to-[#180E38] text-white px-4 sm:px-6 py-3.5 rounded-none sm:rounded-2xl shadow-sm mb-0 sm:mb-4 select-none">
-        {/* Top bar with Back Button and Stage Title */}
-        <div className="flex items-center justify-between">
-          <button
-            type="button"
-            onClick={handleBack}
-            className="p-1 -ml-1 text-white hover:opacity-80 active:scale-95 transition-all cursor-pointer flex items-center justify-center"
-            title="Go back"
-            aria-label="Back"
-          >
-            <svg
-              className="w-6 h-6"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2.5}
+      <header className="fixed top-0 left-0 right-0 w-full z-40 bg-[#180E38] sm:bg-gradient-to-r sm:from-[#180E38] sm:via-[#22124D] sm:to-[#180E38] text-white px-4 sm:px-8 py-3.5 sm:py-4 shadow-md select-none rounded-none border-b border-[#2A1B54]">
+        <div className="w-full max-w-[1560px] mx-auto">
+          {/* Top bar with Back Button and Stage Title */}
+          <div className="flex items-center justify-between">
+            <button
+              type="button"
+              onClick={handleBack}
+              className="p-1 -ml-1 text-white hover:opacity-80 active:scale-95 transition-all cursor-pointer flex items-center justify-center"
+              title="Go back"
+              aria-label="Back"
             >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
-          </button>
+              <svg
+                className="w-6 h-6"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2.5}
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
 
-          <div className="text-xs sm:text-sm font-semibold text-white/80 text-center flex-1 pr-6 truncate">
-            {statusConfig.stage}
+            <div className="text-xs sm:text-sm font-semibold text-white/80 text-center flex-1 pr-6 truncate">
+              {statusConfig.stage}
+            </div>
           </div>
-        </div>
 
-        {/* Headline / ETA */}
-        <h1 className="text-lg sm:text-2xl font-black text-white text-center tracking-tight pt-1 leading-tight">
-          {data.status === "out_for_delivery"
-            ? `Arriving in ${data.estimatedDelivery || "5–10 minutes"}`
-            : statusConfig.headline}
-        </h1>
-      </div>
+          {/* Headline / ETA */}
+          <h1 className="text-lg sm:text-2xl font-black text-white text-center tracking-tight pt-1 leading-tight">
+            {data.status === "out_for_delivery"
+              ? `Arriving in ${data.estimatedDelivery || "5–10 minutes"}`
+              : statusConfig.headline}
+          </h1>
+        </div>
+      </header>
 
       {/* =================================================================== */}
       {/* RESPONSIVE DESKTOP TWO-COLUMN / MOBILE SINGLE-COLUMN GRID          */}
       {/* =================================================================== */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 sm:gap-6 items-start">
-        {/* ─── LEFT COLUMN: Map & Live Tracking Status (lg:col-span-7 xl:col-span-8) ─── */}
-        <div className="lg:col-span-7 xl:col-span-8 space-y-0 sm:space-y-4">
+      <main className="w-full max-w-[1560px] mx-auto px-0 sm:px-6 lg:px-8 py-3 sm:py-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 sm:gap-6 items-start">
+          {/* ─── LEFT COLUMN: Map & Live Tracking Status (lg:col-span-7 xl:col-span-8) ─── */}
+          <div className="lg:col-span-7 xl:col-span-8 space-y-0 sm:space-y-4">
           {/* 2. FULL-SIZE OPENSTREETMAP (Square on mobile, reduced height) */}
           <div className="w-full h-[210px] sm:h-[340px] lg:h-[420px] relative bg-[#E5E7EB] z-0 overflow-hidden rounded-none sm:rounded-2xl border-y sm:border border-slate-200/90 shadow-xs">
             <div ref={mapContainerRef} className="w-full h-full z-0" />
@@ -1130,7 +1185,8 @@ export default function OrderTrackingPage({
             </div>
           </div>
         </div>
-      </div>
+        </div>
+      </main>
 
       {/* ─── CONFIRM CANCEL ORDER DIALOG MODAL ───────────────────────────── */}
       {isCancelConfirmOpen && (

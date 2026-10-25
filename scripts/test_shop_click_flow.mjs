@@ -114,17 +114,13 @@ console.log('✓ App.tsx routing, history pushState, popState, and homepage isol
 // 4. Check ShopPage.tsx Product Integrity and Category Filtering
 const shopPageContent = fs.readFileSync('src/components/ShopPage.tsx', 'utf8');
 console.log('TEST SHOP PROFILE PRODUCT INTEGRITY & ISOLATION:');
-// Check that Fresh Bazaar has its own catalog
-assert(shopPageContent.includes('"Fresh Bazaar": ['), 'Fresh Bazaar must have dedicated catalog');
-// Check that Ramesh Kirana has its own catalog
-assert(shopPageContent.includes('"Ramesh Kirana Store": ['), 'Ramesh Kirana Store must have dedicated catalog');
-// Check that Daily Needs Store has its own dedicated catalog (not aliased)
-assert(shopPageContent.includes('CATALOG_BY_SHOP["Daily Needs Store"] = ['), 'Daily Needs Store must have its own catalog array');
-assert(!shopPageContent.includes('CATALOG_BY_SHOP["Daily Needs Store"] = CATALOG_BY_SHOP["Ramesh Kirana Store"];'), 'Daily Needs Store must NOT be aliased to Ramesh Kirana');
-// Check that products selector doesn\'t default to Fresh Bazaar for other shops
-assert(!shopPageContent.includes('return CATALOG_BY_SHOP["Fresh Bazaar"] || [];\n  }, [shop?.name]);'), 'Unknown shops must NOT default to Fresh Bazaar');
-// Check that filterPills are derived dynamically from products
-assert(shopPageContent.includes('products.forEach((p) => {') && shopPageContent.includes('pills.add(p.category.trim());'), 'Shop categories must be derived from actual shop products');
+// Check that store catalogs are isolated by category/store type
+assert(shopPageContent.includes('function getStoreCatalog(shop: Shop)'), 'ShopPage must use store-specific catalog mapping');
+assert(shopPageContent.includes('PHARMACY_PRODUCTS'), 'Pharmacy stores must have dedicated catalog');
+assert(shopPageContent.includes('DAIRY_PRODUCTS'), 'Dairy stores must have dedicated catalog');
+assert(shopPageContent.includes('BAKERY_PRODUCTS'), 'Bakery stores must have dedicated catalog');
+assert(shopPageContent.includes('PRODUCE_PRODUCTS'), 'Produce stores must have dedicated catalog');
+assert(shopPageContent.includes('ELECTRONICS_PRODUCTS'), 'Electronics stores must have dedicated catalog');
 // Check that Not Found UI is handled
 assert(shopPageContent.includes('Shop Not Found'), 'ShopPage must render Shop Not Found when shop is not found');
 // Check back button on hero cover

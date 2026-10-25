@@ -8,8 +8,8 @@ const AnimatedNumber: React.FC<{ value: number; prefix?: string; suffix?: string
   prefix = "",
   suffix = "",
 }) => {
-  const [displayValue, setDisplayValue] = useState(value);
-  const prevValueRef = useRef(value);
+  const [displayValue, setDisplayValue] = useState(0);
+  const prevValueRef = useRef(0);
 
   useEffect(() => {
     const start = prevValueRef.current;
@@ -21,7 +21,7 @@ const AnimatedNumber: React.FC<{ value: number; prefix?: string; suffix?: string
       return;
     }
 
-    const duration = 400; // ms
+    const duration = 1300; // ms
     const startTime = performance.now();
 
     const animate = (currentTime: number) => {
@@ -823,7 +823,7 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
             setCurrentPage(1);
           }}
           className={`bg-white p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs flex items-center gap-3 ${
-            activeTab === "all" ? "border-[#5B21F5] ring-2 ring-[#5B21F5]/10 bg-purple-50/20" : "border-slate-200/90 hover:border-purple-300"
+            activeTab === "all" ? "border-[#5B21F5] ring-2 ring-[#5B21F5]/10 bg-purple-50/20" : "border-purple-200 hover:border-purple-400 hover:ring-2 hover:ring-purple-400/15"
           }`}
           title="Click to view all orders"
         >
@@ -854,7 +854,7 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
             setCurrentPage(1);
           }}
           className={`bg-white p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs flex items-center gap-3 ${
-            activeTab === "pending" ? "border-amber-500 ring-2 ring-amber-500/10 bg-amber-50/20" : "border-slate-200/90 hover:border-amber-300"
+            activeTab === "pending" ? "border-amber-500 ring-2 ring-amber-500/10 bg-amber-50/20" : "border-amber-200 hover:border-amber-400 hover:ring-2 hover:ring-amber-400/15"
           }`}
           title="Click to filter Pending orders"
         >
@@ -887,7 +887,7 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
             setCurrentPage(1);
           }}
           className={`bg-white p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs flex items-center gap-3 ${
-            activeTab === "preparing" ? "border-sky-500 ring-2 ring-sky-500/10 bg-sky-50/20" : "border-slate-200/90 hover:border-sky-300"
+            activeTab === "preparing" ? "border-sky-500 ring-2 ring-sky-500/10 bg-sky-50/20" : "border-sky-200 hover:border-sky-400 hover:ring-2 hover:ring-sky-400/15"
           }`}
           title="Click to filter Preparing orders"
         >
@@ -915,7 +915,7 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
             setCurrentPage(1);
           }}
           className={`bg-white p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs flex items-center gap-3 ${
-            activeTab === "out_for_delivery" ? "border-purple-500 ring-2 ring-purple-500/10 bg-purple-50/20" : "border-slate-200/90 hover:border-purple-300"
+            activeTab === "out_for_delivery" ? "border-purple-500 ring-2 ring-purple-500/10 bg-purple-50/20" : "border-purple-200 hover:border-purple-400 hover:ring-2 hover:ring-purple-400/15"
           }`}
           title="Click to filter Out for Delivery orders"
         >
@@ -943,7 +943,7 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
             setCurrentPage(1);
           }}
           className={`bg-white p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs flex items-center gap-3 ${
-            activeTab === "delivered" ? "border-emerald-500 ring-2 ring-emerald-500/10 bg-emerald-50/20" : "border-slate-200/90 hover:border-emerald-300"
+            activeTab === "delivered" ? "border-emerald-500 ring-2 ring-emerald-500/10 bg-emerald-50/20" : "border-emerald-200 hover:border-emerald-400 hover:ring-2 hover:ring-emerald-400/15"
           }`}
           title="Click to filter Delivered orders"
         >
@@ -971,7 +971,7 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
             setCurrentPage(1);
           }}
           className={`bg-white p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs flex items-center gap-3 ${
-            activeTab === "cancelled" || activeTab === "refunds" ? "border-rose-500 ring-2 ring-rose-500/10 bg-rose-50/20" : "border-slate-200/90 hover:border-rose-300"
+            activeTab === "cancelled" || activeTab === "refunds" ? "border-rose-500 ring-2 ring-rose-500/10 bg-rose-50/20" : "border-rose-200 hover:border-rose-400 hover:ring-2 hover:ring-rose-400/15"
           }`}
           title="Click to filter Cancelled/Refund orders"
         >
@@ -1025,7 +1025,7 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
                     isActive ? "bg-white/25 text-white" : "bg-slate-100 text-slate-600"
                   }`}
                 >
-                  {tab.count}
+                  <AnimatedNumber value={tab.count} />
                 </span>
               </button>
             );

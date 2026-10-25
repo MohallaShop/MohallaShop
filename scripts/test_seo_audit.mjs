@@ -41,12 +41,12 @@ for (const dummySlug of DUMMY_SHOP_SLUGS) {
 // TEST 2: SITEMAP.XML INCLUDES ALL 6 CORE MARKETPLACE PAGES
 // --------------------------------------------------------------------------
 const requiredMarketplaceUrls = [
-  "https://mohallashop.in/",
-  "https://mohallashop.in/all-shops",
-  "https://mohallashop.in/categories",
-  "https://mohallashop.in/products",
-  "https://mohallashop.in/combo-offers",
-  "https://mohallashop.in/search",
+  "https://www.mohallashop.in/",
+  "https://www.mohallashop.in/all-shops",
+  "https://www.mohallashop.in/categories",
+  "https://www.mohallashop.in/products",
+  "https://www.mohallashop.in/combo-offers",
+  "https://www.mohallashop.in/search",
 ];
 
 for (const url of requiredMarketplaceUrls) {
@@ -125,7 +125,7 @@ assert(
   "Dummy shop SEO sets jsonLd schema to null (no fake LocalBusiness or fake ratings)"
 );
 assert(
-  dummySEO.canonical === "https://mohallashop.in/shop/daily-needs-store",
+  dummySEO.canonical === "https://www.mohallashop.in/shop/daily-needs-store",
   "Dummy shop SEO sets exact canonical without defaulting to homepage"
 );
 
@@ -351,7 +351,7 @@ if (!gscTestResult.configured) {
 // --------------------------------------------------------------------------
 for (const cat of PUBLIC_CATEGORY_ROUTES) {
   assert(
-    sitemapContent.includes(`<loc>https://mohallashop.in/category/${cat.slug}</loc>`),
+    sitemapContent.includes(`<loc>https://www.mohallashop.in/category/${cat.slug}</loc>`),
     `sitemap.xml includes public category route: /category/${cat.slug}`
   );
 }
@@ -364,7 +364,7 @@ assert(robotsContent.includes("Allow: /categories/"), "robots.txt explicitly all
 // --------------------------------------------------------------------------
 const catSEO = getCategoryPageSEO("fruits-veg", "Fruits & Vegetables");
 assert(
-  catSEO.canonical === "https://mohallashop.in/category/fruits-veg",
+  catSEO.canonical === "https://www.mohallashop.in/category/fruits-veg",
   "getCategoryPageSEO produces exact self-referencing canonical"
 );
 assert(
@@ -450,6 +450,29 @@ assert(
   edgeContent.includes("https://searchconsole.googleapis.com/v1/urlInspection/index:inspect"),
   "Supabase Edge Function implements native REST OAuth and URL Inspection API calls"
 );
+
+// 22. Verify Pre-rendered Static Routes in dist/ (if dist exists)
+const distProductsPath = path.resolve(rootDir, "dist/products/index.html");
+if (fs.existsSync(distProductsPath)) {
+  const prodHtml = fs.readFileSync(distProductsPath, "utf-8");
+  assert(
+    prodHtml.includes('<link rel="canonical" href="https://www.mohallashop.in/products" />'),
+    "Pre-rendered /products must contain exact self-referencing canonical tag"
+  );
+  assert(
+    prodHtml.includes("<title>Products, Daily Deals"),
+    "Pre-rendered /products must contain dedicated page title"
+  );
+}
+
+const distPartnerPath = path.resolve(rootDir, "dist/partner/index.html");
+if (fs.existsSync(distPartnerPath)) {
+  const partnerHtml = fs.readFileSync(distPartnerPath, "utf-8");
+  assert(
+    partnerHtml.includes('<link rel="canonical" href="https://partner.mohallashop.in/" />'),
+    "Pre-rendered partner route must point to partner.mohallashop.in"
+  );
+}
 
 
 console.log("\n----------------------------------------------------");

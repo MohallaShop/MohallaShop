@@ -2262,7 +2262,7 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
     }
 
     const prevRiderId = order.delivery_partner_id;
-    const deliveryOtp = order.delivery_otp || Math.floor(1000 + Math.random() * 9000).toString();
+    const deliveryOtp = order.delivery_otp || crypto.randomInt(1000, 10000).toString();
 
     const assignTx = db.transaction(() => {
       // If reassigning, decrement previous rider's count

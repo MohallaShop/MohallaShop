@@ -75,11 +75,11 @@ async function run() {
 
   console.log("\n6. Inspecting Important Public URLs via Google URL Inspection API...");
   const candidateUrls = [
-    "https://mohallashop.in/",
-    "https://mohallashop.in/all-shops",
-    "https://mohallashop.in/categories",
-    "https://mohallashop.in/combo-offers",
-    "https://mohallashop.in/products",
+    "https://www.mohallashop.in/",
+    "https://www.mohallashop.in/all-shops",
+    "https://www.mohallashop.in/categories",
+    "https://www.mohallashop.in/combo-offers",
+    "https://www.mohallashop.in/products",
     "https://partner.mohallashop.in/",
   ];
 

@@ -11,6 +11,7 @@ type ProductCardProps = {
   onAdd: (product: Omit<CartItem, "qty">, event?: React.MouseEvent) => void;
   onRemove: (name: string) => void;
   onImageClick?: () => void;
+  onProductClick?: (product: ProductItem) => void;
 };
 
 export default function ProductCard({
@@ -19,10 +20,19 @@ export default function ProductCard({
   onAdd,
   onRemove,
   onImageClick,
+  onProductClick,
 }: ProductCardProps) {
+  const handleProductOpen = () => {
+    if (onProductClick) {
+      onProductClick(product);
+    } else if (onImageClick) {
+      onImageClick();
+    }
+  };
+
   return (
-    <div className="product-card">
-      <div onClick={onImageClick} className={`relative ${onImageClick ? "cursor-pointer" : ""}`}>
+    <div className="product-card group">
+      <div onClick={handleProductOpen} className="relative cursor-pointer">
         <ProductCardImage
           src={product.img}
           alt={product.name}
@@ -32,9 +42,9 @@ export default function ProductCard({
         {product.shop && <ShopInfoPill shopName={product.shop} />}
       </div>
       <div className="product-body">
-        <div>
+        <div onClick={handleProductOpen} className="cursor-pointer">
           {product.qty ? <div className="product-qty-label">{product.qty}</div> : null}
-          <div className="product-title">{product.name}</div>
+          <div className="product-title group-hover:text-emerald-700 transition-colors">{product.name}</div>
           <div className="product-price-row flex items-center gap-2">
             <span className="product-price text-[#1A1A2E] font-bold">₹{product.price}</span>
             {product.mrp && product.mrp > product.price && (
@@ -45,7 +55,7 @@ export default function ProductCard({
         <div className="product-actions">
           <AddToCartButton
             cartQty={cartQty}
-            onAdd={(e) => onAdd({ name: product.name, price: product.price, shop: product.shop, emoji: product.emoji, img: product.img, mrp: product.mrp, unit: product.unit || product.qty }, e)}
+            onAdd={(e) => onAdd({ name: product.name, price: product.price, shop: product.shop, emoji: product.emoji, img: product.img, mrp: product.mrp, unit: product.unit || product.qty, sizes: product.sizes, colors: product.colors }, e)}
             onRemove={() => onRemove(product.name)}
           />
         </div>

@@ -2431,12 +2431,11 @@ export default function AccountPages({
                     ) : orders.length > 0 ? (
                       <div className="space-y-3">
                         {orders.map((order) => {
-                          const items = order.items || [];
-                          const itemSummary = items
-                            .slice(0, 3)
-                            .map((it: any) => `${it.quantity || it.qty || 1}x ${it.product_name || it.name}`)
-                            .join(", ");
-                          const moreCount = items.length > 3 ? items.length - 3 : 0;
+                          const items = Array.isArray(order.items) ? order.items : [];
+                          const totalItemCount = items.reduce(
+                            (acc: number, it: any) => acc + (Number(it.quantity || it.qty) || 1),
+                            0
+                          );
                           const orderNum = order.order_number || `MM-2026-${order.id}`;
 
                           const formattedDate = (() => {
@@ -2475,19 +2474,15 @@ export default function AccountPages({
                               key={order.id}
                               className="p-3 sm:p-4 rounded-2xl bg-white border border-[#E6E2F5] hover:border-[#5B21F5]/40 transition-all shadow-xs hover:shadow-sm space-y-2.5"
                             >
-                              {/* Top Row: Shop Info (Left) + Status Pill (Right) - Clean single row on mobile */}
+                              {/* Top Row: Order Number & Date (Left) + Status Pill (Right) */}
                               <div className="flex items-center justify-between gap-2">
-                                <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#EDE9FE] to-[#F5F3FF] border border-[#DDD6FE] text-[#5B21F5] flex items-center justify-center text-base sm:text-lg flex-shrink-0 shadow-2xs">
-                                    🏪
+                                <div className="min-w-0 flex-1">
+                                  <div className="font-black text-xs sm:text-sm text-[#1A1A2E] truncate flex items-center gap-1.5">
+                                    <span className="text-[#5B21F5]">📦</span>
+                                    <span>Order #{orderNum}</span>
                                   </div>
-                                  <div className="min-w-0 flex-1">
-                                    <div className="font-black text-xs sm:text-sm text-[#1A1A2E] truncate">
-                                      {order.shop_name || "Mohalla Kirana"}
-                                    </div>
-                                    <div className="text-[10px] sm:text-[11px] text-[#7C6FA0] truncate mt-0.5">
-                                      #{orderNum} · {formattedDate}
-                                    </div>
+                                  <div className="text-[10px] sm:text-[11px] text-[#7C6FA0] truncate mt-0.5">
+                                    Placed on {formattedDate}
                                   </div>
                                 </div>
 
@@ -2499,15 +2494,53 @@ export default function AccountPages({
                                 </span>
                               </div>
 
-                              {/* Middle Row: Items preview strip */}
-                              <div className="p-2 sm:p-2.5 bg-[#FAF9FF] rounded-xl border border-[#F0EEFF] flex items-center gap-2">
-                                <span className="text-[9.5px] sm:text-[10px] font-bold text-[#5B21F5] bg-white px-2 py-0.5 rounded-lg border border-[#EDE9FE] flex-shrink-0 shadow-2xs">
-                                  {items.length || 1} {(items.length || 1) === 1 ? "item" : "items"}
-                                </span>
-                                <div className="text-[11px] sm:text-xs text-[#475569] font-medium truncate flex-1 min-w-0">
-                                  {itemSummary || "Grocery essentials"}
-                                  {moreCount > 0 && (
-                                    <span className="text-[#5B21F5] font-bold"> +{moreCount} more</span>
+                              {/* Middle Row: Ordered Products with Price, Quantity, and Items Count */}
+                              <div className="p-2.5 sm:p-3 bg-[#FAF9FF] rounded-xl border border-[#F0EEFF] space-y-2">
+                                <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-bold text-[#5B21F5]">
+                                  <span>
+                                    Ordered Items ({totalItemCount || items.length || 1}{" "}
+                                    {(totalItemCount || items.length || 1) === 1 ? "item" : "items"})
+                                  </span>
+                                </div>
+                                <div className="space-y-1.5">
+                                  {items.length > 0 ? (
+                                    items.slice(0, 4).map((it: any, idx: number) => {
+                                      const itName = it.product_name || it.name || "Item";
+                                      const itQty = Number(it.quantity || it.qty) || 1;
+                                      const itPrice = Number(it.price || it.unit_price) || 0;
+                                      const itTotal = (itPrice * itQty) || Number(it.total) || 0;
+                                      return (
+                                        <div
+                                          key={idx}
+                                          className="flex items-center justify-between text-xs text-[#2D264B] gap-2"
+                                        >
+                                          <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                                            <span className="text-[10px] font-bold text-[#5B21F5] bg-[#EDE9FE] px-1.5 py-0.5 rounded flex-shrink-0">
+                                              {itQty}x
+                                            </span>
+                                            <span
+                                              className="truncate font-medium text-[11px] sm:text-xs text-[#1A1A2E]"
+                                              title={itName}
+                                            >
+                                              {itName}
+                                            </span>
+                                          </div>
+                                          <span className="font-extrabold text-[11px] sm:text-xs text-[#1A1A2E] flex-shrink-0">
+                                            ₹{itTotal || itPrice}
+                                          </span>
+                                        </div>
+                                      );
+                                    })
+                                  ) : (
+                                    <div className="text-[11px] text-[#475569] font-medium">
+                                      Grocery essentials
+                                    </div>
+                                  )}
+                                  {items.length > 4 && (
+                                    <div className="text-[10px] text-[#5B21F5] font-bold pt-0.5">
+                                      +{items.length - 4} more{" "}
+                                      {items.length - 4 === 1 ? "item" : "items"}
+                                    </div>
                                   )}
                                 </div>
                               </div>
@@ -2530,19 +2563,29 @@ export default function AccountPages({
                                 </div>
 
                                 <div className="flex items-center gap-1.5 flex-shrink-0">
-                                  {onTrackOrder && (
-                                    <button
-                                      type="button"
-                                      onClick={() => onTrackOrder(order.id)}
-                                      className="px-2.5 sm:px-3 py-1.5 bg-[#F0EEFF] hover:bg-[#E4E0F5] active:scale-95 text-[#5B21F5] text-[11px] sm:text-xs font-bold rounded-xl transition-all flex items-center gap-1 cursor-pointer border border-[#DDD6FE]"
-                                    >
-                                      <span>🗺️</span>
-                                      <span>Track</span>
-                                    </button>
-                                  )}
+                                  {onTrackOrder &&
+                                    (order.order_status || "").toLowerCase() !== "delivered" &&
+                                    (order.order_status || "").toLowerCase() !== "cancelled" && (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          try {
+                                            (window as any).__MOHALLA_ACTIVE_ORDER__ = order;
+                                          } catch {}
+                                          onTrackOrder(order.id);
+                                        }}
+                                        className="px-2.5 sm:px-3 py-1.5 bg-[#F0EEFF] hover:bg-[#E4E0F5] active:scale-95 text-[#5B21F5] text-[11px] sm:text-xs font-bold rounded-xl transition-all flex items-center gap-1 cursor-pointer border border-[#DDD6FE]"
+                                      >
+                                        <span>🗺️</span>
+                                        <span>Track</span>
+                                      </button>
+                                    )}
                                   <button
                                     type="button"
                                     onClick={() => {
+                                      try {
+                                        (window as any).__MOHALLA_ACTIVE_ORDER__ = order;
+                                      } catch {}
                                       if (onViewOrderDetails) {
                                         onViewOrderDetails(order.id);
                                       } else {

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { AnimatedCounter } from "./AnimatedCounter";
 import type { SellerOrder, SellerCustomer } from "@/types/seller";
 
 interface SellerCustomersProps {
@@ -64,26 +65,90 @@ export const SellerCustomers: React.FC<SellerCustomersProps> = ({ orders = [] })
 
       {/* Summary Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-3.5 rounded-2xl bg-white border border-[#E2E8F0] shadow-xs">
-          <span className="text-[11px] text-[#64748B]">Total Customers</span>
-          <div className="text-2xl font-black font-display text-[#1E1B4B] mt-0.5">{customers.length}</div>
-        </div>
-        <div className="p-3.5 rounded-2xl bg-white border border-[#E2E8F0] shadow-xs">
-          <span className="text-[11px] text-[#64748B]">Regular Buyers</span>
-          <div className="text-2xl font-black font-display text-[#5B21F5] mt-0.5">
-            {customers.filter((c) => c.status === "regular" || c.status === "vip").length}
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-white border border-violet-200 shadow-2xs hover:shadow-md hover:border-violet-400 transition-all flex items-center gap-2.5">
+          <div className="w-10 h-10 rounded-xl bg-violet-50 text-[#7C3AED] flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </div>
+          <div className="min-w-0 flex-1">
+            <span className="text-[11px] font-semibold text-slate-500 block leading-none">Total Customers</span>
+            <div className="text-xl font-black font-display text-[#1E1B4B] mt-1">
+              <AnimatedCounter value={customers.length} />
+            </div>
+            <div className="flex items-end justify-between gap-1 mt-0.5">
+              <span className="text-[10px] font-bold text-emerald-600 truncate">↑ 6 new this week</span>
+              <svg viewBox="0 0 60 20" className="w-10 h-4 text-violet-500 shrink-0" preserveAspectRatio="none">
+                <path d="M0 18 Q15 19, 30 11 T60 3 L60 20 L0 20 Z" fill="currentColor" opacity="0.15" />
+                <path d="M0 18 Q15 19, 30 11 T60 3" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+              </svg>
+            </div>
           </div>
         </div>
-        <div className="p-3.5 rounded-2xl bg-white border border-[#E2E8F0] shadow-xs">
-          <span className="text-[11px] text-[#64748B]">VIP Customers</span>
-          <div className="text-2xl font-black font-display text-[#5B21F5] mt-0.5">
-            {customers.filter((c) => c.status === "vip").length}
+
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-white border border-sky-200 shadow-2xs hover:shadow-md hover:border-sky-400 transition-all flex items-center gap-2.5">
+          <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </div>
+          <div className="min-w-0 flex-1">
+            <span className="text-[11px] font-semibold text-slate-500 block leading-none">Regular Buyers</span>
+            <div className="text-xl font-black font-display text-[#1E1B4B] mt-1">
+              <AnimatedCounter value={customers.filter((c) => c.status === "regular" || c.status === "vip").length} />
+            </div>
+            <div className="flex items-end justify-between gap-1 mt-0.5">
+              <span className="text-[10px] font-bold text-sky-600 truncate">2+ orders placed</span>
+              <svg viewBox="0 0 60 20" className="w-10 h-4 text-sky-500 shrink-0" preserveAspectRatio="none">
+                <path d="M0 18 Q15 19, 30 11 T60 3 L60 20 L0 20 Z" fill="currentColor" opacity="0.15" />
+                <path d="M0 18 Q15 19, 30 11 T60 3" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+              </svg>
+            </div>
           </div>
         </div>
-        <div className="p-3.5 rounded-2xl bg-white border border-[#E2E8F0] shadow-xs">
-          <span className="text-[11px] text-[#64748B]">Avg. Spend / Customer</span>
-          <div className="text-2xl font-black font-display text-[#D97706] mt-0.5">
-            ₹{customers.length ? Math.round(customers.reduce((acc, c) => acc + c.total_spent, 0) / customers.length) : 0}
+
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-white border border-amber-200 shadow-2xs hover:shadow-md hover:border-amber-400 transition-all flex items-center gap-2.5">
+          <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.539 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118L2.98 10.1c-.783-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+            </svg>
+          </div>
+          <div className="min-w-0 flex-1">
+            <span className="text-[11px] font-semibold text-slate-500 block leading-none">VIP Customers</span>
+            <div className="text-xl font-black font-display text-[#1E1B4B] mt-1">
+              <AnimatedCounter value={customers.filter((c) => c.status === "vip").length} />
+            </div>
+            <div className="flex items-end justify-between gap-1 mt-0.5">
+              <span className="text-[10px] font-bold text-amber-600 truncate">5+ orders placed</span>
+              <svg viewBox="0 0 60 20" className="w-10 h-4 text-amber-500 shrink-0" preserveAspectRatio="none">
+                <path d="M0 18 Q15 19, 30 11 T60 3 L60 20 L0 20 Z" fill="currentColor" opacity="0.15" />
+                <path d="M0 18 Q15 19, 30 11 T60 3" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-white border border-emerald-200 shadow-2xs hover:shadow-md hover:border-emerald-400 transition-all flex items-center gap-2.5">
+          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+          </div>
+          <div className="min-w-0 flex-1">
+            <span className="text-[11px] font-semibold text-slate-500 block leading-none">Avg. Spend / Customer</span>
+            <div className="text-xl font-black font-display text-[#1E1B4B] mt-1">
+              <AnimatedCounter
+                value={customers.length ? Math.round(customers.reduce((acc, c) => acc + c.total_spent, 0) / customers.length) : 0}
+                prefix="₹"
+              />
+            </div>
+            <div className="flex items-end justify-between gap-1 mt-0.5">
+              <span className="text-[10px] font-bold text-emerald-600 truncate">Per buyer average</span>
+              <svg viewBox="0 0 60 20" className="w-10 h-4 text-emerald-500 shrink-0" preserveAspectRatio="none">
+                <path d="M0 18 Q15 19, 30 11 T60 3 L60 20 L0 20 Z" fill="currentColor" opacity="0.15" />
+                <path d="M0 18 Q15 19, 30 11 T60 3" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+              </svg>
+            </div>
           </div>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import type { CartItem, Shop } from "@/types";
+import type { CartItem, ProductItem, Shop } from "@/types";
 import { ALL_SEARCH_PRODUCTS, matchesCategory } from "@/data/mockData";
 import AddToCartButton from "@/components/AddToCartButton";
 import type { CategoryTileItem } from "@/components/HomeCategoriesSection";
@@ -15,6 +15,7 @@ export type CategoryDetailModalProps = {
   onAddToCart: (item: Omit<CartItem, "qty">, event?: React.MouseEvent) => void;
   onRemoveFromCart: (name: string) => void;
   onOpenProducts: (params: { category?: string; title?: string }) => void;
+  onSelectProduct?: (product: ProductItem) => void;
   onOpenCart?: () => void;
 };
 
@@ -43,6 +44,7 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
   onAddToCart,
   onRemoveFromCart,
   onOpenProducts,
+  onSelectProduct,
   onOpenCart,
 }) => {
   const [remoteProducts, setRemoteProducts] = useState<any[]>([]);
@@ -70,7 +72,7 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
       document.body.style.position = originalBodyPosition;
       document.body.style.top = originalBodyTop;
       document.body.style.width = originalBodyWidth;
-      window.scrollTo(0, scrollY);
+      window.scrollTo({ top: scrollY, behavior: "instant" });
     };
   }, [isOpen]);
 
@@ -631,7 +633,7 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
                   <div
                     key={`modal-shop-${shop.id}-${shop.name}`}
                     onClick={() => handleShopClick(shop)}
-                    className="w-[145px] sm:w-[170px] flex-shrink-0 bg-white rounded-2xl border border-[#E2E8F0] hover:border-[#5B21F5]/40 p-2 shadow-2xs hover:shadow-xs transition-all cursor-pointer flex flex-col justify-between group active:scale-98"
+                    className="w-[145px] sm:w-[170px] flex-shrink-0 bg-white rounded-2xl border border-[#D8C7FB] hover:border-[#5B21F5]/40 p-2 shadow-2xs hover:shadow-xs transition-all cursor-pointer flex flex-col justify-between group active:scale-98"
                   >
                     <div className="relative h-16 sm:h-20 rounded-xl overflow-hidden mb-1.5 bg-[#F8FAFC]">
                       <img
@@ -735,7 +737,21 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
                   return (
                     <div
                       key={p.id}
-                      className="bg-white rounded-2xl border border-[#E2E8F0] hover:border-[#CBD5E1] p-2 flex flex-col justify-between shadow-2xs hover:shadow-xs transition-all relative group"
+                      onClick={(e) => {
+                        if ((e.target as HTMLElement).closest("button")) return;
+                        if (!onSelectProduct) return;
+                        onSelectProduct({
+                          name: p.name,
+                          price: p.price,
+                          mrp: p.mrp,
+                          off: p.off,
+                          img: p.img,
+                          emoji: p.emoji,
+                          shop: p.shop,
+                          qty: p.qty,
+                        });
+                      }}
+                      className={`bg-white rounded-2xl border border-[#E2E8F0] hover:border-[#CBD5E1] p-2 flex flex-col justify-between shadow-2xs hover:shadow-xs transition-all relative group ${onSelectProduct ? "cursor-pointer" : ""}`}
                     >
                       {/* Product Thumbnail */}
                       <div className="relative w-full aspect-square rounded-xl overflow-hidden bg-[#FBFBFF] mb-1.5 flex items-center justify-center p-1.5 border border-purple-50">

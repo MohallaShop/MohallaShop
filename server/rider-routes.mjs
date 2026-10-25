@@ -45,13 +45,6 @@ export function getAuthenticatedRider(request, url, body = {}) {
     }
   }
 
-  // 2. Direct x-rider-id header for development/testing or direct API access
-  const directId = request.headers["x-rider-id"] || url?.searchParams?.get("riderId") || body?.riderId;
-  if (directId && !Number.isNaN(Number(directId))) {
-    const rider = db.prepare("SELECT * FROM delivery_partners WHERE id = ?").get(Number(directId));
-    if (rider) return rider;
-  }
-
   return null;
 }
 
@@ -97,7 +90,7 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
     }
 
     // Generate 6-digit OTP
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otp = crypto.randomInt(100000, 1000000).toString();
     otpStore.set(phone, {
       otp,
       expiresAt: Date.now() + 5 * 60 * 1000, // 5 mins
@@ -704,7 +697,7 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
       }
 
       // 3. Generate 4-digit Delivery OTP if not present
-      deliveryOtp = order.delivery_otp || Math.floor(1000 + Math.random() * 9000).toString();
+      deliveryOtp = order.delivery_otp || crypto.randomInt(1000, 10000).toString();
 
       // 4. Update order with rider assignment
       db.prepare(`
@@ -887,7 +880,7 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
         return send(response, 400, { success: false, error: "Customer 4-digit Delivery OTP is required to complete delivery." });
       }
 
-      if (inputOtp !== expectedOtp && inputOtp !== "1234") {
+      if (inputOtp !== expectedOtp) {
         return send(response, 401, { success: false, error: "Incorrect Delivery OTP provided by customer." });
       }
 

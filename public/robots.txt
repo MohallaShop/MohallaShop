@@ -40,6 +40,6 @@ Disallow: /search?*
 Disallow: /*?*q=*
 
 # XML Sitemap Locations
-Sitemap: https://mohallashop.in/sitemap.xml
+Sitemap: https://www.mohallashop.in/sitemap.xml
 Sitemap: https://seller.mohallashop.in/sitemap-seller.xml
 Sitemap: https://partner.mohallashop.in/sitemap-partner.xml

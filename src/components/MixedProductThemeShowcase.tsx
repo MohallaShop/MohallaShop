@@ -1,11 +1,12 @@
 import React, { useState, useRef } from "react";
-import type { CartItem } from "@/types";
+import type { CartItem, ProductItem } from "@/types";
 
 export type MixedProductThemeShowcaseProps = {
   cartItems: CartItem[];
   onAdd: (item: Omit<CartItem, "qty">, event?: React.MouseEvent) => void;
   onRemove: (name: string) => void;
   onOpenProducts?: (params: { title?: string; subtitle?: string; category?: string; collection?: string }) => void;
+  onSelectProduct?: (product: ProductItem) => void;
   onViewAllDeals?: () => void;
   categoryLabel?: string;
 };
@@ -322,6 +323,7 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
   onAdd,
   onRemove,
   onOpenProducts,
+  onSelectProduct,
   onViewAllDeals,
   categoryLabel,
 }) => {
@@ -460,7 +462,21 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
             >
               {/* ── 1. FEATURED HERO ITEM (Unified layout matching small cards) ── */}
               <div
-                className={`w-[110px] sm:w-[124px] md:w-[136px] flex-shrink-0 snap-start rounded-xl sm:rounded-2xl p-1.5 sm:p-2 flex flex-col justify-between relative overflow-hidden shadow-2xs border ${pack.bigCard.bgClass} ${pack.bigCard.borderClass} group hover-lift transition-all`}
+                onClick={(e) => {
+                  if ((e.target as HTMLElement).closest("button")) return;
+                  if (!onSelectProduct) return;
+                  onSelectProduct({
+                    name: pack.bigCard.name,
+                    price: pack.bigCard.price,
+                    mrp: pack.bigCard.price,
+                    off: pack.bigCard.off,
+                    img: pack.bigCard.img,
+                    emoji: pack.bigCard.emoji || "🛒",
+                    shop: pack.bigCard.shop,
+                    qty: "1 pack",
+                  });
+                }}
+                className={`w-[110px] sm:w-[124px] md:w-[136px] flex-shrink-0 snap-start rounded-xl sm:rounded-2xl p-1.5 sm:p-2 flex flex-col justify-between relative overflow-hidden shadow-2xs border ${pack.bigCard.bgClass} ${pack.bigCard.borderClass} group hover-lift transition-all ${onSelectProduct ? "cursor-pointer" : ""}`}
               >
                 <div>
                   {/* Top Bar: Discount Badge + Wishlist */}
@@ -584,7 +600,21 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                 return (
                   <div
                     key={idx}
-                    className="w-[106px] sm:w-[118px] md:w-[128px] flex-shrink-0 snap-start bg-white rounded-xl sm:rounded-2xl border border-[#E8DFFF] hover:border-[#6C2BD9]/50 p-1.5 sm:p-2 flex flex-col justify-between shadow-2xs hover-lift transition-all group"
+                    onClick={(e) => {
+                      if ((e.target as HTMLElement).closest("button")) return;
+                      if (!onSelectProduct) return;
+                      onSelectProduct({
+                        name: item.name,
+                        price: item.price,
+                        mrp: item.price,
+                        off: item.off,
+                        img: item.img,
+                        emoji: item.emoji || "🛒",
+                        shop: item.shop,
+                        qty: "1 pack",
+                      });
+                    }}
+                    className={`w-[106px] sm:w-[118px] md:w-[128px] flex-shrink-0 snap-start bg-white rounded-xl sm:rounded-2xl border border-[#D8C7FB] hover:border-[#6C2BD9]/50 p-1.5 sm:p-2 flex flex-col justify-between shadow-2xs hover-lift transition-all group ${onSelectProduct ? "cursor-pointer" : ""}`}
                   >
                     <div>
                       {/* Top: Discount Pill + Wishlist Heart */}

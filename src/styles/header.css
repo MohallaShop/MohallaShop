@@ -14,8 +14,8 @@
   background: linear-gradient(180deg, #EDE5FF 0%, #F3ECFF 45%, #EDE5FF 100%);
   border-bottom: 1px solid rgba(108, 43, 217, 0.1);
   box-shadow: 0 2px 10px rgba(108, 43, 217, 0.05);
-  transition: transform 0.42s cubic-bezier(0.33, 1, 0.68, 1) !important;
-  will-change: transform;
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), translate 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease !important;
+  will-change: transform, translate, opacity;
 }
 
 /* On desktop (768px and wider), lock the navbar so it remains completely stable */
@@ -24,6 +24,8 @@
     position: sticky !important;
     top: 0 !important;
     transform: none !important;
+    translate: 0 0 !important;
+    opacity: 1 !important;
   }
 }
 

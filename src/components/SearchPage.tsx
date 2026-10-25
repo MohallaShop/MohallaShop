@@ -16,6 +16,7 @@ type SearchPageProps = {
   onBack: () => void;
   initialCategory?: string | null;
   onSelectCategory?: (category: string) => void;
+  onSelectProduct?: (product: ProductItem) => void;
 };
 
 const POPULAR_SEARCHES = [
@@ -179,6 +180,7 @@ export default function SearchPage({
   onBack: _onBack,
   initialCategory = null,
   onSelectCategory,
+  onSelectProduct,
 }: SearchPageProps) {
   const [activeTab, setActiveTab] = useState<"all" | "shops" | "products" | "categories">("all");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(initialCategory);
@@ -504,9 +506,14 @@ export default function SearchPage({
                       cartQty={qty}
                       onAdd={onAddToCart}
                       onRemove={onRemoveFromCart}
+                      onProductClick={onSelectProduct}
                       onImageClick={() => {
-                        const targetShop = shops.find((s) => s.name === product.shop);
-                        if (targetShop) onSelectShop(targetShop);
+                        if (onSelectProduct) {
+                          onSelectProduct(product);
+                        } else {
+                          const targetShop = shops.find((s) => s.name === product.shop);
+                          if (targetShop) onSelectShop(targetShop);
+                        }
                       }}
                     />
                   );

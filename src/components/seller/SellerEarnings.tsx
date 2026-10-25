@@ -31,10 +31,18 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({
   const [dateRange, setDateRange] = useState<DateRange>("month");
   const [isDateDropdownOpen, setIsDateDropdownOpen] = useState(false);
   const [overviewPeriod, setOverviewPeriod] = useState<"week" | "month" | "year">("week");
+  const [hoveredDay, setHoveredDay] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<EarningTab>("recent");
   const [showLearnMoreModal, setShowLearnMoreModal] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 5;
+
+  const jumpToTab = (tab: EarningTab) => {
+    setActiveTab(tab);
+    document
+      .getElementById("earnings-transactions")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   // Real or realistic baseline calculations
   const deliveredOrders = safeOrders.filter(
@@ -63,8 +71,6 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({
     { day: "Sat", sales: 9400, earnings: 8100 },
     { day: "Sun", sales: 11800, earnings: 9800 },
   ];
-
-  const maxChartVal = 15000;
 
   // Mock / Real transactions
   const transactions: TransactionRow[] = [
@@ -238,129 +244,134 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({
       {/* ── 2. FIVE SUMMARY CARDS IN ONE ROW (Image 2 Exact) ── */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5">
         {/* Card 1 — Today's Sales */}
-        <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs hover:border-purple-300 transition-all flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <div className="w-9 h-9 rounded-xl bg-purple-100 text-[#6D28D9] flex items-center justify-center shrink-0">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-              </svg>
-            </div>
-            <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 rounded-md px-1.5 py-0.5">
-              ↑ 18% vs yesterday
-            </span>
+        <button
+          type="button"
+          onClick={() => jumpToTab("recent")}
+          className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs hover:border-purple-400 transition-all flex items-center gap-3 text-left cursor-pointer"
+        >
+          <div className="w-10 h-10 rounded-xl bg-purple-100 text-[#6D28D9] flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+            </svg>
           </div>
-          <div className="mt-2.5">
-            <span className="text-[11px] font-semibold text-slate-500 block leading-tight">
-              Today&apos;s Sales
-            </span>
-            <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-0.5">
+          <div className="min-w-0 flex-1">
+            <div className="text-[11px] font-semibold text-slate-500 leading-none">Today&apos;s Sales</div>
+            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
               <AnimatedCounter value={todaySalesVal} prefix="₹" />
             </div>
+            <div className="flex items-end justify-between gap-1 mt-0.5">
+              <span className="text-[10px] font-bold text-emerald-600 truncate">↑ 18% vs yesterday</span>
+              <svg viewBox="0 0 60 20" className="w-10 h-4 text-[#7C3AED] shrink-0" preserveAspectRatio="none">
+                <path d="M0 18 Q15 19, 30 11 T60 3 L60 20 L0 20 Z" fill="currentColor" opacity="0.15" />
+                <path d="M0 18 Q15 19, 30 11 T60 3" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+              </svg>
+            </div>
           </div>
-          <div className="mt-2 h-4 w-full flex items-end justify-end">
-            <svg viewBox="0 0 80 16" className="w-16 h-4 text-[#7C3AED] overflow-visible" fill="none">
-              <path d="M 0 14 Q 20 15, 40 8 T 80 3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-          </div>
-        </div>
+        </button>
 
         {/* Card 2 — Today's Orders */}
-        <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs hover:border-emerald-300 transition-all flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-              </svg>
-            </div>
-            <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 rounded-md px-1.5 py-0.5">
-              ↑ 2 new
-            </span>
+        <button
+          type="button"
+          onClick={() => onNavigateTab?.("orders")}
+          className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs hover:border-emerald-400 transition-all flex items-center gap-3 text-left cursor-pointer"
+        >
+          <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
           </div>
-          <div className="mt-2.5">
-            <span className="text-[11px] font-semibold text-slate-500 block leading-tight">
-              Today&apos;s Orders
-            </span>
-            <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-0.5">
+          <div className="min-w-0 flex-1">
+            <div className="text-[11px] font-semibold text-slate-500 leading-none">Today&apos;s Orders</div>
+            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
               <AnimatedCounter value={todayOrdersVal} />
             </div>
+            <div className="flex items-end justify-between gap-1 mt-0.5">
+              <span className="text-[10px] font-bold text-emerald-600 truncate">↑ 2 new</span>
+              <svg viewBox="0 0 60 20" className="w-10 h-4 text-emerald-500 shrink-0" preserveAspectRatio="none">
+                <path d="M0 18 Q15 19, 30 11 T60 3 L60 20 L0 20 Z" fill="currentColor" opacity="0.15" />
+                <path d="M0 18 Q15 19, 30 11 T60 3" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+              </svg>
+            </div>
           </div>
-          <div className="mt-2 h-4 w-full flex items-end justify-end">
-            <svg viewBox="0 0 80 16" className="w-16 h-4 text-emerald-500 overflow-visible" fill="none">
-              <path d="M 0 14 Q 25 15, 50 9 T 80 2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-          </div>
-        </div>
+        </button>
 
         {/* Card 3 — Total Sales */}
-        <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs hover:border-amber-300 transition-all flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-            </div>
-            <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 rounded-md px-1.5 py-0.5">
-              ↑ 12% this month
-            </span>
-          </div>
-          <div className="mt-2.5">
-            <span className="text-[11px] font-semibold text-slate-500 block leading-tight">
-              Total Sales
-            </span>
-            <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-0.5">
-              <AnimatedCounter value={totalSalesVal} prefix="₹" />
-            </div>
-          </div>
-          <div className="mt-2 h-4 w-full flex items-end justify-end">
-            <svg viewBox="0 0 80 16" className="w-16 h-4 text-amber-500 overflow-visible" fill="none">
-              <path d="M 0 14 Q 20 14, 45 10 T 80 3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <button
+          type="button"
+          onClick={() => jumpToTab("recent")}
+          className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs hover:border-amber-400 transition-all flex items-center gap-3 text-left cursor-pointer"
+        >
+          <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
             </svg>
           </div>
-        </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-[11px] font-semibold text-slate-500 leading-none">Total Sales</div>
+            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
+              <AnimatedCounter value={totalSalesVal} prefix="₹" />
+            </div>
+            <div className="flex items-end justify-between gap-1 mt-0.5">
+              <span className="text-[10px] font-bold text-emerald-600 truncate">↑ 12% this month</span>
+              <svg viewBox="0 0 60 20" className="w-10 h-4 text-amber-500 shrink-0" preserveAspectRatio="none">
+                <path d="M0 18 Q15 19, 30 11 T60 3 L60 20 L0 20 Z" fill="currentColor" opacity="0.15" />
+                <path d="M0 18 Q15 19, 30 11 T60 3" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+              </svg>
+            </div>
+          </div>
+        </button>
 
         {/* Card 4 — Pending Settlement */}
-        <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs hover:border-blue-300 transition-all flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
+        <button
+          type="button"
+          onClick={() => jumpToTab("settlement")}
+          className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs hover:border-blue-400 transition-all flex items-center gap-3 text-left cursor-pointer"
+        >
+          <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
           </div>
-          <div className="mt-2.5">
-            <span className="text-[11px] font-semibold text-slate-500 block leading-tight">
-              Pending Settlement
-            </span>
-            <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-0.5">
+          <div className="min-w-0 flex-1">
+            <div className="text-[11px] font-semibold text-slate-500 leading-none">Pending Settlement</div>
+            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
               <AnimatedCounter value={pendingSettlementVal} prefix="₹" />
             </div>
-            <span className="text-[10px] font-bold text-amber-600 mt-1 block">
-              Will transfer in 7 days
-            </span>
-          </div>
-        </div>
-
-        {/* Card 5 — Total Payouts */}
-        <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs hover:border-rose-300 transition-all flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <div className="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" />
+            <div className="flex items-end justify-between gap-1 mt-0.5">
+              <span className="text-[10px] font-bold text-amber-600 truncate">Will transfer in 7 days</span>
+              <svg viewBox="0 0 60 20" className="w-10 h-4 text-blue-500 shrink-0" preserveAspectRatio="none">
+                <path d="M0 18 Q15 19, 30 11 T60 3 L60 20 L0 20 Z" fill="currentColor" opacity="0.15" />
+                <path d="M0 18 Q15 19, 30 11 T60 3" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
               </svg>
             </div>
           </div>
-          <div className="mt-2.5">
-            <span className="text-[11px] font-semibold text-slate-500 block leading-tight">
-              Total Payouts
-            </span>
-            <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-0.5">
+        </button>
+
+        {/* Card 5 — Total Payouts */}
+        <button
+          type="button"
+          onClick={() => jumpToTab("payouts")}
+          className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs hover:border-rose-400 transition-all flex items-center gap-3 text-left cursor-pointer"
+        >
+          <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" />
+            </svg>
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-[11px] font-semibold text-slate-500 leading-none">Total Payouts</div>
+            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
               <AnimatedCounter value={totalPayoutsVal} prefix="₹" />
             </div>
-            <span className="text-[10px] font-semibold text-slate-400 mt-1 block">
-              12 transfers completed
-            </span>
+            <div className="flex items-end justify-between gap-1 mt-0.5">
+              <span className="text-[10px] font-semibold text-slate-400 truncate">12 transfers completed</span>
+              <svg viewBox="0 0 60 20" className="w-10 h-4 text-rose-500 shrink-0" preserveAspectRatio="none">
+                <path d="M0 18 Q15 19, 30 11 T60 3 L60 20 L0 20 Z" fill="currentColor" opacity="0.15" />
+                <path d="M0 18 Q15 19, 30 11 T60 3" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+              </svg>
+            </div>
           </div>
-        </div>
+        </button>
       </div>
 
       {/* ── 3. MIDDLE SECTION: DUAL BAR CHART (55%) + PAYOUT TIMELINE (45%) ── */}
@@ -403,70 +414,86 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({
             </div>
           </div>
 
-          {/* Dual Bar Chart with Y-axis and Tooltip on Friday */}
+          {/* Gradient Bar Chart with Y-axis and highlight on today's bar */}
           <div className="relative pt-6 pb-2">
-            <div className="flex h-52 items-end justify-between gap-2 sm:gap-4 px-2 sm:px-4 border-b border-slate-200">
-              {/* Y-Axis Guidelines */}
-              <div className="absolute left-0 top-0 bottom-6 w-full flex flex-col justify-between pointer-events-none text-[10px] text-slate-400 font-semibold pr-2">
-                <div className="border-b border-slate-100 flex items-center justify-between">
-                  <span>15K</span>
-                </div>
-                <div className="border-b border-slate-100 flex items-center justify-between">
-                  <span>10K</span>
-                </div>
-                <div className="border-b border-slate-100 flex items-center justify-between">
-                  <span>5K</span>
-                </div>
-                <div className="border-b border-slate-200 flex items-center justify-between">
-                  <span>0</span>
-                </div>
+            <div className="flex gap-2 sm:gap-3 pl-8">
+              {/* Y-Axis Labels */}
+              <div className="absolute left-0 top-6 bottom-7 w-7 flex flex-col justify-between text-[10px] text-slate-400 font-semibold pointer-events-none">
+                <span>12k</span>
+                <span>9k</span>
+                <span>6k</span>
+                <span>3k</span>
+                <span>0</span>
               </div>
 
-              {/* Day Bars (Mon to Sun) */}
-              {chartData.map((d) => {
-                const salesHeightPct = Math.round((d.sales / maxChartVal) * 100);
-                const earningsHeightPct = Math.round((d.earnings / maxChartVal) * 100);
+              {/* Grid lines + Bars */}
+              <div className="relative flex-1 h-[190px] flex items-end justify-between gap-2 sm:gap-4 border-b border-slate-200">
+                {/* Horizontal guidelines */}
+                <div className="absolute inset-0 flex flex-col justify-between pointer-events-none">
+                  {[0, 1, 2, 3].map((i) => (
+                    <div key={i} className="border-b border-slate-100" />
+                  ))}
+                  <div />
+                </div>
 
-                return (
-                  <div key={d.day} className="relative z-10 flex-1 flex flex-col items-center h-full justify-end group">
-                    {/* Tooltip on highlighted bar (Friday per reference image) */}
-                    {d.highlight && (
-                      <div className="absolute -top-7 z-30 bg-[#0F172A] text-white px-3 py-1.5 rounded-xl text-[10px] shadow-xl whitespace-nowrap animate-fadeIn">
-                        <div className="flex items-center gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#6D28D9]" />
-                          <span>Sales: <strong>₹8,450</strong></span>
-                        </div>
-                        <div className="flex items-center gap-2 mt-0.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#C4B5FD]" />
-                          <span>Earnings: <strong>₹6,980</strong></span>
-                        </div>
-                        <div className="w-2 h-2 bg-[#0F172A] rotate-45 mx-auto -mb-2 mt-0.5" />
-                      </div>
-                    )}
+                {chartData.map((d) => {
+                  const barPx = Math.max(6, Math.round((d.sales / 12000) * 190));
+                  const isActive = hoveredDay ? hoveredDay === d.day : !!d.highlight;
 
-                    {/* Dual Bars Pair */}
-                    <div className="flex items-end gap-1 sm:gap-1.5 w-full justify-center max-w-[42px]">
-                      {/* Sales Bar */}
+                  return (
+                    <div
+                      key={d.day}
+                      onMouseEnter={() => setHoveredDay(d.day)}
+                      onMouseLeave={() => setHoveredDay(null)}
+                      onFocus={() => setHoveredDay(d.day)}
+                      className="relative z-10 flex flex-col items-center justify-end h-full group cursor-pointer"
+                      style={{ width: "100%" }}
+                      tabIndex={0}
+                    >
+                      {/* Tooltip for hovered / today's bar */}
+                      {isActive && (
+                        <div
+                          className="absolute z-30 bg-[#0F172A] text-white px-2.5 py-1.5 rounded-lg text-[10px] shadow-xl whitespace-nowrap animate-fadeIn"
+                          style={{ bottom: barPx + 8 }}
+                        >
+                          <div className="font-black">₹{d.sales.toLocaleString("en-IN")}</div>
+                          <div className="text-[9px] text-slate-300">{d.day}</div>
+                          <div className="w-2 h-2 bg-[#0F172A] rotate-45 mx-auto -mb-2.5 mt-1" />
+                        </div>
+                      )}
+
+                      {/* Bar */}
                       <div
-                        className="w-3 sm:w-4 bg-[#6D28D9] rounded-t-md transition-all duration-300 group-hover:brightness-110"
-                        style={{ height: `${salesHeightPct}%` }}
-                        title={`${d.day} Sales: ₹${d.sales.toLocaleString()}`}
-                      />
-                      {/* Earnings Bar */}
-                      <div
-                        className="w-3 sm:w-4 bg-[#C4B5FD] rounded-t-md transition-all duration-300 group-hover:brightness-110"
-                        style={{ height: `${earningsHeightPct}%` }}
-                        title={`${d.day} Earnings: ₹${d.earnings.toLocaleString()}`}
+                        className={`w-full max-w-[38px] rounded-t-md transition-all duration-300 ${
+                          isActive
+                            ? "bg-gradient-to-t from-[#A78BFA] to-[#5B21F5] ring-1 ring-[#5B21F5]/30"
+                            : "bg-gradient-to-t from-[#EDE9FE] to-[#8B5CF6] group-hover:from-[#C4B5FD] group-hover:to-[#7C3AED]"
+                        }`}
+                        style={{ height: `${barPx}px` }}
                       />
                     </div>
+                  );
+                })}
+              </div>
+            </div>
 
-                    {/* Day Label */}
-                    <span className="text-[10px] font-bold text-slate-500 mt-2">
-                      {d.day}
-                    </span>
-                  </div>
-                );
-              })}
+            {/* Day Labels */}
+            <div className="flex pl-8 mt-1.5">
+              <div className="w-7" />
+              <div className="flex-1 flex justify-between gap-2 sm:gap-4">
+                {chartData.map((d) => (
+                  <span
+                    key={d.day}
+                    className={`flex-1 text-center text-[10px] font-bold ${
+                      (hoveredDay ? hoveredDay === d.day : d.highlight)
+                        ? "text-slate-900"
+                        : "text-slate-500"
+                    }`}
+                  >
+                    {d.day}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -634,7 +661,7 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({
       </div>
 
       {/* ── 5. TRANSACTIONS & PAYOUT HISTORY CARD (Image 2 Exact) ── */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+      <div id="earnings-transactions" className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden scroll-mt-24">
         {/* Tab Strip */}
         <div className="p-3 sm:p-4 border-b border-slate-100 flex items-center gap-2 overflow-x-auto scrollbar-none">
           {[

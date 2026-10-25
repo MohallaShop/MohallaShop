@@ -5,7 +5,7 @@ import process from "node:process";
 const rootDir = import.meta.dirname ? path.resolve(import.meta.dirname, "..") : process.cwd();
 const publicDir = path.resolve(rootDir, "public");
 
-const BASE_URL = process.env.VITE_SITE_URL || "https://mohallashop.in";
+const BASE_URL = process.env.VITE_SITE_URL || "https://www.mohallashop.in";
 const TODAY = new Date().toISOString().split("T")[0];
 
 function xmlEscape(str) {
@@ -42,7 +42,7 @@ function getFileLastmod(relPath, fallback = TODAY) {
  * 1. CORE PUBLIC MARKETPLACE ROUTES
  * Audited evergreen routes that provide useful public content and should be indexed.
  */
-const STATIC_ROUTES = [
+export const STATIC_ROUTES = [
   {
     path: "/",
     file: "src/App.tsx",

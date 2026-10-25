@@ -1,0 +1,22 @@
+{
+  "name": "@mohallashop/backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/server.ts",
+  "scripts": {
+    "dev": "node src/server.mjs",
+    "typecheck": "tsc --noEmit",
+    "start": "node src/server.mjs",
+    "test": "node --test tests/health.test.mjs"
+  },
+  "dependencies": {
+    "@mohallashop/shared-types": "workspace:*",
+    "@supabase/supabase-js": "^2.116.0",
+    "bcryptjs": "^3.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}

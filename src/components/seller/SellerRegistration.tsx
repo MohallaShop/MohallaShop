@@ -134,6 +134,9 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
         setOtpSent(true);
         setOtpTimer(60);
         setOtpMessage(res.message || `Verification code sent to ${clean}`);
+        if (res.testOtp) {
+          setOtp(res.testOtp);
+        }
         if (isEmail) {
           setFormData((prev) => ({ ...prev, email: clean }));
         } else {

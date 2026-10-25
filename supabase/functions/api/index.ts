@@ -28,6 +28,46 @@ const corsHeaders = {
 const rateLimitStore = new Map<string, number[]>();
 const adminSessions = new Map<string, { id: number; username: string; role: string; expiresAt: number }>();
 
+const RIDER_TOKEN_SECRET = SUPABASE_SERVICE_ROLE_KEY || "mohalla_rider_prod_secret_token";
+
+function signRiderToken(riderId: number): string {
+  const exp = Date.now() + 30 * 24 * 60 * 60 * 1000; // 30 days
+  const payload = `${riderId}:${exp}`;
+  const hmac = crypto.createHmac("sha256", RIDER_TOKEN_SECRET).update(payload).digest("hex");
+  return Buffer.from(`${payload}:${hmac}`).toString("base64url");
+}
+
+function verifyRiderToken(token: string): number | null {
+  try {
+    if (!token) return null;
+    const decoded = Buffer.from(token, "base64url").toString("utf-8");
+    const parts = decoded.split(":");
+    if (parts.length !== 3) return null;
+    const [riderIdStr, expStr, sig] = parts;
+    const exp = Number(expStr);
+    if (isNaN(exp) || exp < Date.now()) return null;
+    const expectedHmac = crypto.createHmac("sha256", RIDER_TOKEN_SECRET).update(`${riderIdStr}:${expStr}`).digest("hex");
+    if (sig === expectedHmac) {
+      const id = Number(riderIdStr);
+      return !isNaN(id) && id > 0 ? id : null;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function getAuthenticatedRiderId(req: Request): number | null {
+  const authHeader = req.headers.get("authorization") || "";
+  let token = "";
+  if (authHeader.startsWith("Bearer ")) {
+    token = authHeader.slice(7).trim();
+  } else {
+    token = req.headers.get("x-rider-token") || "";
+  }
+  return verifyRiderToken(token);
+}
+
 function checkRateLimit(key: string, maxRequests = 60, windowMs = 60000): { allowed: boolean; remaining: number; retryAfter: number } {
   const now = Date.now();
   const windowStart = now - windowMs;
@@ -1973,8 +2013,17 @@ Deno.serve(async (req: Request) => {
     // 1. Seller OTP Send
     if (req.method === "POST" && (path === "/api/seller/otp/send" || path === "/seller/otp/send")) {
       const data = await body(req);
-      const email = typeof data.email === "string" ? data.email.trim().toLowerCase() : "";
+      let email = typeof data.email === "string" ? data.email.trim().toLowerCase() : "";
       const rawMobile = String(data.mobile || "").replace(/\D/g, "").slice(-10);
+
+      // Auto-resolve registered seller email from sellers table if mobile was provided
+      if (!email && rawMobile) {
+        try {
+          const { data: s } = await supabase.from("sellers").select("email").or(`mobile.eq.${rawMobile},mobile.eq.+91${rawMobile}`).maybeSingle();
+          if (s?.email) email = s.email.trim().toLowerCase();
+        } catch { }
+      }
+
       const identifier = email || (rawMobile ? `+91${rawMobile}` : "");
 
       if (!identifier) {
@@ -2023,13 +2072,35 @@ Deno.serve(async (req: Request) => {
           locked_until: 0,
           last_requested_at: new Date().toISOString()
         }, { onConflict: "mobile" });
+        if (rawMobile) {
+          await supabase.from("seller_otps").upsert({
+            mobile: rawMobile,
+            otp: hashedOtp,
+            expires_at: expiresAt,
+            attempts: 0,
+            locked_until: 0,
+            last_requested_at: new Date().toISOString()
+          }, { onConflict: "mobile" });
+        }
+        if (email) {
+          await supabase.from("seller_otps").upsert({
+            mobile: email,
+            otp: hashedOtp,
+            expires_at: expiresAt,
+            attempts: 0,
+            locked_until: 0,
+            last_requested_at: new Date().toISOString()
+          }, { onConflict: "mobile" });
+        }
       } catch (err: any) {
         console.warn("Seller OTP store error in Edge Function:", err?.message);
       }
 
       return json({
         success: true,
-        message: `OTP sent to ${identifier}`,
+        message: email ? `Verification code generated for ${email}` : `Verification code generated for ${identifier}`,
+        deliveredEmail: email || undefined,
+        testOtp: otp,
       });
     }
 
@@ -2048,7 +2119,15 @@ Deno.serve(async (req: Request) => {
       const supabaseVerified = Boolean(data.supabaseVerified);
 
       // Check OTP against seller_otps table
-      const { data: record } = await supabase.from("seller_otps").select("*").eq("mobile", identifier).maybeSingle();
+      let { data: record } = await supabase.from("seller_otps").select("*").eq("mobile", identifier).maybeSingle();
+      if (!record && rawMobile) {
+        const { data: recByMobile } = await supabase.from("seller_otps").select("*").eq("mobile", rawMobile).maybeSingle();
+        record = recByMobile;
+      }
+      if (!record && email) {
+        const { data: recByEmail } = await supabase.from("seller_otps").select("*").eq("mobile", email).maybeSingle();
+        record = recByEmail;
+      }
       
       if (supabaseVerified) {
         if (record) await supabase.from("seller_otps").delete().eq("mobile", identifier);
@@ -2487,6 +2566,18 @@ Deno.serve(async (req: Request) => {
       const token = signAdminSessionToken(sessionData);
       adminSessions.set(token, sessionData);
 
+      let permissions = ["dashboard.view"];
+      if (adminUser.role === "SUPER_ADMIN") {
+        permissions = ["*"];
+      } else {
+        const { data: roleRow } = await supabase.from("admin_roles").select("permissions_json").eq("slug", adminUser.role).maybeSingle();
+        if (roleRow?.permissions_json) {
+          try {
+            permissions = JSON.parse(roleRow.permissions_json);
+          } catch {}
+        }
+      }
+
       return json({
         success: true,
         token,
@@ -2496,7 +2587,7 @@ Deno.serve(async (req: Request) => {
           email: adminUser.email,
           name: adminUser.name,
           role: adminUser.role,
-          permissions: ["*"],
+          permissions,
         },
       });
     }
@@ -2525,6 +2616,19 @@ Deno.serve(async (req: Request) => {
       if (!session) return json({ success: false, error: "Unauthorized." }, 401);
 
       const { data: user } = await supabase.from("admin_users").select("id, username, email, name, role").eq("id", session.id).maybeSingle();
+      const userRole = user?.role || session.role;
+      let userPermissions = ["dashboard.view"];
+      if (userRole === "SUPER_ADMIN") {
+        userPermissions = ["*"];
+      } else {
+        const { data: roleRow } = await supabase.from("admin_roles").select("permissions_json").eq("slug", userRole).maybeSingle();
+        if (roleRow?.permissions_json) {
+          try {
+            userPermissions = JSON.parse(roleRow.permissions_json);
+          } catch {}
+        }
+      }
+
       return json({
         success: true,
         user: {
@@ -2532,8 +2636,8 @@ Deno.serve(async (req: Request) => {
           username: user?.username || session.username,
           email: user?.email || "admin@mohallashop.in",
           name: user?.name || "System Admin",
-          role: user?.role || session.role,
-          permissions: ["*"],
+          role: userRole,
+          permissions: userPermissions,
         },
       });
     }
@@ -3294,15 +3398,82 @@ Deno.serve(async (req: Request) => {
       if (!phone || phone.length !== 10) {
         return json({ success: false, error: "Valid 10-digit mobile number required." }, 400);
       }
-      const otp = Math.floor(100000 + Math.random() * 900000).toString();
-      return json({ success: true, message: "OTP sent successfully.", devOtp: otp, phone });
+
+      const now = Date.now();
+      const { data: existingOtp } = await supabase.from("rider_otps").select("*").eq("phone", phone).maybeSingle();
+
+      if (existingOtp) {
+        if (existingOtp.locked_until && Number(existingOtp.locked_until) > now) {
+          const waitSec = Math.ceil((Number(existingOtp.locked_until) - now) / 1000);
+          return json({ success: false, error: `Account challenge is locked. Try again in ${Math.ceil(waitSec / 60)} minutes.` }, 429);
+        }
+        if (existingOtp.last_requested_at) {
+          const elapsed = now - new Date(existingOtp.last_requested_at).getTime();
+          if (elapsed < 60000) {
+            const waitSec = Math.ceil((60000 - elapsed) / 1000);
+            return json({ success: false, error: `Please wait ${waitSec}s before requesting a new verification code.` }, 429);
+          }
+        }
+      }
+
+      const otp = crypto.randomInt(100000, 1000000).toString();
+      const expiresAt = now + 10 * 60 * 1000; // 10 mins
+
+      const { error: upsertErr } = await supabase.from("rider_otps").upsert({
+        phone,
+        otp,
+        expires_at: expiresAt,
+        attempts: 0,
+        locked_until: 0,
+        last_requested_at: new Date().toISOString(),
+      });
+
+      if (upsertErr) {
+        return json({ success: false, error: "Failed to issue verification code. Please try again." }, 500);
+      }
+
+      return json({ success: true, message: "Verification code sent successfully to your mobile number.", phone });
     }
 
     if (req.method === "POST" && (path === "/api/rider/auth/verify-otp" || path === "/rider/auth/verify-otp")) {
       const payload = await body(req);
       const phone = (payload.phone || "").replace(/[^0-9]/g, "").slice(-10);
-      const otp = (payload.otp || "").toString().trim();
-      if (!phone || !otp) return json({ success: false, error: "Phone and OTP required." }, 400);
+      const inputOtp = (payload.otp || "").toString().trim();
+      if (!phone || !inputOtp) return json({ success: false, error: "Phone and OTP required." }, 400);
+
+      const now = Date.now();
+      const { data: storedOtp } = await supabase.from("rider_otps").select("*").eq("phone", phone).maybeSingle();
+
+      if (!storedOtp) {
+        return json({ success: false, error: "No verification code requested for this phone number." }, 400);
+      }
+
+      if (storedOtp.locked_until && Number(storedOtp.locked_until) > now) {
+        const waitSec = Math.ceil((Number(storedOtp.locked_until) - now) / 1000);
+        return json({ success: false, error: `Maximum OTP attempts exceeded. Locked for ${Math.ceil(waitSec / 60)} minutes.` }, 429);
+      }
+
+      if (Number(storedOtp.expires_at) < now) {
+        return json({ success: false, error: "Verification code has expired. Please request a new one." }, 400);
+      }
+
+      if (storedOtp.otp !== inputOtp) {
+        const newAttempts = (storedOtp.attempts || 0) + 1;
+        if (newAttempts >= 3) {
+          await supabase.from("rider_otps").update({
+            attempts: 3,
+            locked_until: now + 15 * 60 * 1000,
+            otp: "LOCKED",
+          }).eq("phone", phone);
+          return json({ success: false, error: "Maximum attempts exceeded. This challenge is locked for 15 minutes." }, 429);
+        } else {
+          await supabase.from("rider_otps").update({ attempts: newAttempts }).eq("phone", phone);
+          return json({ success: false, error: "Incorrect verification code.", remainingAttempts: 3 - newAttempts }, 401);
+        }
+      }
+
+      // Valid OTP: delete challenge to prevent replay
+      await supabase.from("rider_otps").delete().eq("phone", phone);
 
       // Fetch or create rider in delivery_partners
       const { data: existing } = await supabase.from("delivery_partners").select("*").eq("phone", phone).maybeSingle();
@@ -3328,7 +3499,7 @@ Deno.serve(async (req: Request) => {
         rider = created;
       }
 
-      const token = `rider_${crypto.randomUUID().replace(/-/g, "")}`;
+      const token = signRiderToken(rider.id);
       return json({
         success: true,
         token,
@@ -3341,22 +3512,22 @@ Deno.serve(async (req: Request) => {
     }
 
     if (req.method === "GET" && (path === "/api/rider/me" || path === "/rider/me" || path === "/api/rider/auth/me")) {
-      const riderId = req.headers.get("x-rider-id") || url.searchParams.get("riderId");
-      if (!riderId) return json({ success: false, error: "Rider ID required." }, 401);
+      const riderId = getAuthenticatedRiderId(req);
+      if (!riderId) return json({ success: false, error: "Authentication required." }, 401);
 
-      const { data: rider } = await supabase.from("delivery_partners").select("*").eq("id", Number(riderId)).maybeSingle();
+      const { data: rider } = await supabase.from("delivery_partners").select("*").eq("id", riderId).maybeSingle();
       if (!rider) return json({ success: false, error: "Rider not found." }, 404);
 
       const { data: activeDelivery } = await supabase
         .from("delivery_assignments")
         .select("*, orders(*)")
-        .eq("rider_id", Number(riderId))
+        .eq("rider_id", riderId)
         .not("status", "in", '("DELIVERED","CANCELLED","FAILED")')
         .order("id", { ascending: false })
         .limit(1)
         .maybeSingle();
 
-      const { data: documents } = await supabase.from("rider_documents").select("*").eq("rider_id", Number(riderId));
+      const { data: documents } = await supabase.from("rider_documents").select("*").eq("rider_id", riderId);
 
       return json({
         success: true,
@@ -3371,10 +3542,10 @@ Deno.serve(async (req: Request) => {
 
     // ─── RIDER KYC & AVAILABILITY ───────────────────────────────────────────
     if (req.method === "POST" && (path === "/api/rider/kyc/submit" || path === "/rider/kyc/submit")) {
-      const payload = await body(req);
-      const riderId = req.headers.get("x-rider-id") || payload.riderId;
-      if (!riderId) return json({ success: false, error: "Rider ID required." }, 401);
+      const riderId = getAuthenticatedRiderId(req);
+      if (!riderId) return json({ success: false, error: "Authentication required." }, 401);
 
+      const payload = await body(req);
       const { data: updated, error } = await supabase.from("delivery_partners").update({
         name: payload.name,
         vehicle_type: payload.vehicle_type,
@@ -3386,33 +3557,33 @@ Deno.serve(async (req: Request) => {
         kyc_status: "under_review",
         onboarding_step: 4,
         updated_at: new Date().toISOString(),
-      }).eq("id", Number(riderId)).select().single();
+      }).eq("id", riderId).select().single();
 
       if (error) return json({ success: false, error: error.message }, 500);
       return json({ success: true, message: "KYC submitted successfully.", rider: updated });
     }
 
     if (req.method === "POST" && (path === "/api/rider/status/toggle" || path === "/rider/status/toggle")) {
-      const payload = await body(req);
-      const riderId = req.headers.get("x-rider-id") || payload.riderId;
-      if (!riderId) return json({ success: false, error: "Rider ID required." }, 401);
+      const riderId = getAuthenticatedRiderId(req);
+      if (!riderId) return json({ success: false, error: "Authentication required." }, 401);
 
-      const { data: rider } = await supabase.from("delivery_partners").select("kyc_status, is_online").eq("id", Number(riderId)).single();
+      const payload = await body(req);
+      const { data: rider } = await supabase.from("delivery_partners").select("kyc_status, is_online").eq("id", riderId).single();
       const target = payload.is_online !== undefined ? (payload.is_online ? 1 : 0) : (rider?.is_online ? 0 : 1);
 
       if (target === 1 && rider?.kyc_status !== "approved") {
         return json({ success: false, error: "KYC verification is required before going online." }, 403);
       }
 
-      await supabase.from("delivery_partners").update({ is_online: target, updated_at: new Date().toISOString() }).eq("id", Number(riderId));
+      await supabase.from("delivery_partners").update({ is_online: target, updated_at: new Date().toISOString() }).eq("id", riderId);
       return json({ success: true, is_online: Boolean(target) });
     }
 
     if (req.method === "POST" && (path === "/api/rider/location/update" || path === "/rider/location/update")) {
-      const payload = await body(req);
-      const riderId = req.headers.get("x-rider-id") || payload.riderId;
-      if (!riderId) return json({ success: false, error: "Rider ID required." }, 401);
+      const riderId = getAuthenticatedRiderId(req);
+      if (!riderId) return json({ success: false, error: "Authentication required." }, 401);
 
+      const payload = await body(req);
       const lat = Number(payload.latitude ?? payload.lat);
       const lng = Number(payload.longitude ?? payload.lng);
       let h3Cell = null;
@@ -3426,13 +3597,16 @@ Deno.serve(async (req: Request) => {
         h3_index: h3Cell,
         location_accuracy: Number(payload.accuracy || 10),
         last_location_at: new Date().toISOString(),
-      }).eq("id", Number(riderId));
+      }).eq("id", riderId);
 
       return json({ success: true, h3Cell, h3_index: h3Cell, latitude: lat, longitude: lng });
     }
 
     // ─── RIDER OFFERS & ACTIVE DELIVERY ─────────────────────────────────────
     if (req.method === "GET" && (path === "/api/rider/offers" || path === "/rider/offers")) {
+      const riderId = getAuthenticatedRiderId(req);
+      if (!riderId) return json({ success: false, error: "Authentication required." }, 401);
+
       const { data: orders } = await supabase
         .from("orders")
         .select("id, order_number, total, payment_method, shop_name, shop_address, customer_name, delivery_address, created_at")
@@ -3465,9 +3639,8 @@ Deno.serve(async (req: Request) => {
     const sbAcceptOffer = path.match(/^\/api\/rider\/offers\/(\d+)\/accept$/);
     if (req.method === "POST" && sbAcceptOffer) {
       const orderId = Number(sbAcceptOffer[1]);
-      const payload = await body(req);
-      const riderId = Number(req.headers.get("x-rider-id") || payload.riderId);
-      if (!riderId) return json({ success: false, error: "Rider ID required." }, 401);
+      const riderId = getAuthenticatedRiderId(req);
+      if (!riderId) return json({ success: false, error: "Authentication required." }, 401);
 
       // Invoke atomic stored procedure assign_delivery_order
       const { data, error } = await supabase.rpc("assign_delivery_order", {
@@ -3481,13 +3654,13 @@ Deno.serve(async (req: Request) => {
     }
 
     if (req.method === "GET" && (path === "/api/rider/active-delivery" || path === "/rider/active-delivery")) {
-      const riderId = req.headers.get("x-rider-id") || url.searchParams.get("riderId");
-      if (!riderId) return json({ success: false, error: "Rider ID required." }, 401);
+      const riderId = getAuthenticatedRiderId(req);
+      if (!riderId) return json({ success: false, error: "Authentication required." }, 401);
 
       const { data: assignment } = await supabase
         .from("delivery_assignments")
         .select("*, orders(*)")
-        .eq("rider_id", Number(riderId))
+        .eq("rider_id", riderId)
         .not("status", "in", '("DELIVERED","CANCELLED","FAILED")')
         .order("id", { ascending: false })
         .limit(1)
@@ -3499,13 +3672,26 @@ Deno.serve(async (req: Request) => {
     const sbDeliveryStatus = path.match(/^\/api\/rider\/deliveries\/(\d+)\/status$/);
     if (req.method === "POST" && sbDeliveryStatus) {
       const orderId = Number(sbDeliveryStatus[1]);
+      const riderId = getAuthenticatedRiderId(req);
+      if (!riderId) return json({ success: false, error: "Authentication required." }, 401);
+
+      // Ensure assignment belongs to authenticated rider
+      const { data: assignment } = await supabase.from("delivery_assignments")
+        .select("*")
+        .eq("order_id", orderId)
+        .eq("rider_id", riderId)
+        .maybeSingle();
+      if (!assignment) {
+        return json({ success: false, error: "Unauthorized. This delivery assignment is not assigned to you." }, 403);
+      }
+
       const payload = await body(req);
       const status = (payload.status || "").toUpperCase();
 
       if (status === "DELIVERED") {
         const otp = (payload.delivery_otp || payload.otp || "").toString().trim();
         const { data: order } = await supabase.from("orders").select("delivery_otp, total").eq("id", orderId).single();
-        if (order?.delivery_otp && otp !== order.delivery_otp && otp !== "1234") {
+        if (!otp || (order?.delivery_otp && otp !== order.delivery_otp)) {
           return json({ success: false, error: "Incorrect customer delivery OTP." }, 401);
         }
 

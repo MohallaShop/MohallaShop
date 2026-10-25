@@ -20,6 +20,65 @@ interface SellerDashboardProps {
   onRefresh?: () => void;
 }
 
+// Recent orders shown on the dashboard (newest first)
+const RECENT_ORDERS = [
+  {
+    id: "#MSC0125",
+    items: "2 items • ₹117",
+    customer: "Rahul Sharma",
+    time: "10:24 AM",
+    status: "Pending",
+    statusClass: "bg-amber-50 text-amber-700 border-amber-200",
+    img: "/images/1582284540020-8acbe03f4924.jpg",
+  },
+  {
+    id: "#MSC0124",
+    items: "5 items • ₹450",
+    customer: "Priya Singh",
+    time: "09:18 AM",
+    status: "Preparing",
+    statusClass: "bg-blue-50 text-blue-700 border-blue-200",
+    img: "/images/1542838132-92c53300491e.jpg",
+  },
+  {
+    id: "#MSC0123",
+    items: "3 items • ₹280",
+    customer: "Amit Kumar",
+    time: "08:45 AM",
+    status: "Ready",
+    statusClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    img: "/images/1517686469429-8bdb88b9f907.jpg",
+  },
+  {
+    id: "#MSC0122",
+    items: "1 item • ₹98",
+    customer: "Neha Verma",
+    time: "07:32 AM",
+    status: "Out for Delivery",
+    statusClass: "bg-purple-50 text-purple-700 border-purple-200",
+    img: "/images/1586201375761-83865001e31c.jpg",
+  },
+  {
+    id: "#MSC0121",
+    items: "4 items • ₹320",
+    customer: "Saurav Patel",
+    time: "Yesterday",
+    status: "Delivered",
+    statusClass: "bg-slate-100 text-slate-700 border-slate-200",
+    img: "/images/1568584711075-3d021a7c3ca3.jpg",
+  },
+  {
+    id: "#MSC0120",
+    items: "6 items • ₹540",
+    customer: "Vikram Yadav",
+    time: "Yesterday",
+    status: "Cancelled",
+    statusClass: "bg-rose-50 text-rose-700 border-rose-200",
+    img: "/images/1518110925495-5fe2fda0442c.jpg",
+  },
+];
+
+
 export const SellerDashboard: React.FC<SellerDashboardProps> = ({
   data,
   seller = {
@@ -37,6 +96,47 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({
   const [customerTab, setCustomerTab] = useState<"new" | "repeat" | "top">("new");
   const [searchQuery, setSearchQuery] = useState("");
   const [showBanner, setShowBanner] = useState(true);
+  const [hoveredBar, setHoveredBar] = useState<string | null>(null);
+
+  // Chart series per timeframe — today's bar is highlighted by default
+  const today = new Date();
+  const activeIdx =
+    salesFilter === "week"
+      ? (today.getDay() + 6) % 7 // Mon = 0 … Sun = 6
+      : salesFilter === "month"
+      ? Math.min(3, Math.ceil(today.getDate() / 7) - 1) // Week 1-4 of this month
+      : Math.min(7, today.getMonth()); // Jan = 0 … Aug = 7
+
+  const salesChartData: { label: string; value: number; active?: boolean }[] = (
+    salesFilter === "week"
+      ? [
+          { label: "Mon", value: 5200 },
+          { label: "Tue", value: 6500 },
+          { label: "Wed", value: 6800 },
+          { label: "Thu", value: 7500 },
+          { label: "Fri", value: 8450 },
+          { label: "Sat", value: 10200 },
+          { label: "Sun", value: 12500 },
+        ]
+      : salesFilter === "month"
+      ? [
+          { label: "Week 1", value: 8200 },
+          { label: "Week 2", value: 9600 },
+          { label: "Week 3", value: 7400 },
+          { label: "Week 4", value: 11500 },
+        ]
+      : [
+          { label: "Jan", value: 6200 },
+          { label: "Feb", value: 7100 },
+          { label: "Mar", value: 8400 },
+          { label: "Apr", value: 9600 },
+          { label: "May", value: 7800 },
+          { label: "Jun", value: 10500 },
+          { label: "Jul", value: 8900 },
+          { label: "Aug", value: 11200 },
+        ]
+  ).map((d, i) => ({ ...d, active: i === activeIdx }));
+
 
   // Dynamic or fallback values matching reference image
   const metrics = data?.metrics;
@@ -123,145 +223,130 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({
         {/* Card 1: Today's Sales */}
         <div
           onClick={() => navigate("orders")}
-          className="bg-white p-3 sm:p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col justify-between cursor-pointer hover:shadow-md hover:border-emerald-300 transition-all"
+          className="bg-white p-3 sm:p-3.5 rounded-2xl border border-emerald-200 shadow-2xs flex items-center gap-2.5 cursor-pointer hover:shadow-md hover:border-emerald-400 transition-all"
           title="Click to view Orders"
         >
-          <div className="flex items-center justify-between">
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-              </svg>
-            </div>
-            <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 rounded-md px-1.5 py-0.5">
-              ↑ 18% vs yesterday
-            </span>
+          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+            </svg>
           </div>
-          <div className="mt-2">
-            <span className="text-[11px] font-semibold text-slate-500 block">Today&apos;s Sales</span>
-            <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-0.5">
+          <div className="min-w-0 flex-1">
+            <span className="text-[11px] font-semibold text-slate-500 block leading-none">Today&apos;s Sales</span>
+            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
               <AnimatedCounter value={todaySalesVal} prefix="₹" />
             </div>
-          </div>
-          <div className="mt-2 h-4 w-full flex items-end justify-end">
-            <svg viewBox="0 0 80 16" className="w-16 h-4 text-emerald-500 overflow-visible" fill="none">
-              <path d="M 0 14 Q 25 15, 50 9 T 80 2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
+            <div className="flex items-end justify-between gap-1 mt-0.5">
+              <span className="text-[10px] font-bold text-emerald-600 truncate">↑ 18% vs yesterday</span>
+              <svg viewBox="0 0 60 20" className="w-10 h-4 text-emerald-500 shrink-0" preserveAspectRatio="none">
+                <path d="M0 18 Q15 19, 30 11 T60 3 L60 20 L0 20 Z" fill="currentColor" opacity="0.15" />
+                <path d="M0 18 Q15 19, 30 11 T60 3" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+              </svg>
+            </div>
           </div>
         </div>
 
         {/* Card 2: Today's Orders */}
         <div
           onClick={() => navigate("orders")}
-          className="bg-white p-3 sm:p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col justify-between cursor-pointer hover:shadow-md hover:border-purple-300 transition-all"
+          className="bg-white p-3 sm:p-3.5 rounded-2xl border border-purple-200 shadow-2xs flex items-center gap-2.5 cursor-pointer hover:shadow-md hover:border-purple-400 transition-all"
           title="Click to view Orders"
         >
-          <div className="flex items-center justify-between">
-            <div className="w-8 h-8 rounded-xl bg-purple-50 text-[#7C3AED] flex items-center justify-center shrink-0">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-              </svg>
-            </div>
-            <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 rounded-md px-1.5 py-0.5">
-              ↑ 2 new
-            </span>
+          <div className="w-10 h-10 rounded-xl bg-purple-50 text-[#7C3AED] flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
           </div>
-          <div className="mt-2">
-            <span className="text-[11px] font-semibold text-slate-500 block">Today&apos;s Orders</span>
-            <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-0.5">
+          <div className="min-w-0 flex-1">
+            <span className="text-[11px] font-semibold text-slate-500 block leading-none">Today&apos;s Orders</span>
+            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
               <AnimatedCounter value={todayOrdersVal} />
             </div>
-          </div>
-          <div className="mt-2 h-4 w-full flex items-end justify-end">
-            <svg viewBox="0 0 80 16" className="w-16 h-4 text-[#7C3AED] overflow-visible" fill="none">
-              <path d="M 0 14 Q 25 15, 50 9 T 80 2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
+            <div className="flex items-end justify-between gap-1 mt-0.5">
+              <span className="text-[10px] font-bold text-emerald-600 truncate">↑ 2 new</span>
+              <svg viewBox="0 0 60 20" className="w-10 h-4 text-[#7C3AED] shrink-0" preserveAspectRatio="none">
+                <path d="M0 18 Q15 19, 30 11 T60 3 L60 20 L0 20 Z" fill="currentColor" opacity="0.15" />
+                <path d="M0 18 Q15 19, 30 11 T60 3" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+              </svg>
+            </div>
           </div>
         </div>
 
         {/* Card 3: Pending Amount */}
         <div
           onClick={() => navigate("earnings")}
-          className="bg-white p-3 sm:p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col justify-between cursor-pointer hover:shadow-md hover:border-amber-300 transition-all"
+          className="bg-white p-3 sm:p-3.5 rounded-2xl border border-amber-200 shadow-2xs flex items-center gap-2.5 cursor-pointer hover:shadow-md hover:border-amber-400 transition-all"
           title="Click to view Settlements"
         >
-          <div className="flex items-center justify-between">
-            <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-            </div>
+          <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
           </div>
-          <div className="mt-2">
-            <span className="text-[11px] font-semibold text-slate-500 block">Pending Amount</span>
-            <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-0.5">
+          <div className="min-w-0 flex-1">
+            <span className="text-[11px] font-semibold text-slate-500 block leading-none">Pending Amount</span>
+            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
               <AnimatedCounter value={pendingAmountVal} prefix="₹" />
             </div>
-            <span className="text-[10px] font-bold text-amber-600 mt-1 block">
-              Transfer in 7 days
-            </span>
-          </div>
-          <div className="mt-2 h-4 w-full flex items-end justify-end">
-            <svg viewBox="0 0 80 16" className="w-16 h-4 text-amber-500 overflow-visible" fill="none">
-              <path d="M 0 14 Q 20 14, 45 10 T 80 3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
+            <div className="flex items-end justify-between gap-1 mt-0.5">
+              <span className="text-[10px] font-bold text-amber-600 truncate">Transfer in 7 days</span>
+              <svg viewBox="0 0 60 20" className="w-10 h-4 text-amber-500 shrink-0" preserveAspectRatio="none">
+                <path d="M0 18 Q15 19, 30 11 T60 3 L60 20 L0 20 Z" fill="currentColor" opacity="0.15" />
+                <path d="M0 18 Q15 19, 30 11 T60 3" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+              </svg>
+            </div>
           </div>
         </div>
 
         {/* Card 4: Total Products */}
         <div
           onClick={() => navigate("products")}
-          className="bg-white p-3 sm:p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col justify-between cursor-pointer hover:shadow-md hover:border-sky-300 transition-all"
+          className="bg-white p-3 sm:p-3.5 rounded-2xl border border-sky-200 shadow-2xs flex items-center gap-2.5 cursor-pointer hover:shadow-md hover:border-sky-400 transition-all"
           title="Click to view Products"
         >
-          <div className="flex items-center justify-between">
-            <div className="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-              </svg>
-            </div>
-            <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 rounded-md px-1.5 py-0.5">
-              ↑ 4 added
-            </span>
+          <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
           </div>
-          <div className="mt-2">
-            <span className="text-[11px] font-semibold text-slate-500 block">Total Products</span>
-            <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-0.5">
+          <div className="min-w-0 flex-1">
+            <span className="text-[11px] font-semibold text-slate-500 block leading-none">Total Products</span>
+            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
               <AnimatedCounter value={totalProductsVal} />
             </div>
-          </div>
-          <div className="mt-2 h-4 w-full flex items-end justify-end">
-            <svg viewBox="0 0 80 16" className="w-16 h-4 text-sky-500 overflow-visible" fill="none">
-              <path d="M 0 14 Q 25 15, 50 9 T 80 2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
+            <div className="flex items-end justify-between gap-1 mt-0.5">
+              <span className="text-[10px] font-bold text-emerald-600 truncate">↑ 4 added</span>
+              <svg viewBox="0 0 60 20" className="w-10 h-4 text-sky-500 shrink-0" preserveAspectRatio="none">
+                <path d="M0 18 Q15 19, 30 11 T60 3 L60 20 L0 20 Z" fill="currentColor" opacity="0.15" />
+                <path d="M0 18 Q15 19, 30 11 T60 3" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+              </svg>
+            </div>
           </div>
         </div>
 
         {/* Card 5: Low Stock Items */}
         <div
           onClick={() => navigate("inventory")}
-          className="bg-white p-3 sm:p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col justify-between cursor-pointer hover:shadow-md hover:border-rose-300 transition-all"
+          className="bg-white p-3 sm:p-3.5 rounded-2xl border border-rose-200 shadow-2xs flex items-center gap-2.5 cursor-pointer hover:shadow-md hover:border-rose-400 transition-all"
           title="Click to view Low Stock Items"
         >
-          <div className="flex items-center justify-between">
-            <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-            </div>
-            <span className="text-[10px] font-bold text-rose-600 bg-rose-50 border border-rose-200/80 rounded-md px-1.5 py-0.5">
-              ↓ Need restock
-            </span>
+          <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
           </div>
-          <div className="mt-2">
-            <span className="text-[11px] font-semibold text-slate-500 block">Low Stock Items</span>
-            <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-0.5">
+          <div className="min-w-0 flex-1">
+            <span className="text-[11px] font-semibold text-slate-500 block leading-none">Low Stock Items</span>
+            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
               <AnimatedCounter value={lowStockVal} />
             </div>
-          </div>
-          <div className="mt-2 h-4 w-full flex items-end justify-end">
-            <svg viewBox="0 0 80 16" className="w-16 h-4 text-rose-500 overflow-visible" fill="none">
-              <path d="M 0 6 Q 25 10, 50 14 T 80 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
+            <div className="flex items-end justify-between gap-1 mt-0.5">
+              <span className="text-[10px] font-bold text-rose-600 truncate">↓ Need restock</span>
+              <svg viewBox="0 0 60 20" className="w-10 h-4 text-rose-500 shrink-0" preserveAspectRatio="none">
+                <path d="M0 18 Q15 19, 30 11 T60 3 L60 20 L0 20 Z" fill="currentColor" opacity="0.15" />
+                <path d="M0 18 Q15 19, 30 11 T60 3" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+              </svg>
+            </div>
           </div>
         </div>
       </section>
@@ -315,137 +400,115 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({
             </div>
           </div>
 
-          {/* Legend */}
-          <div className="flex items-center justify-end gap-3 text-[11px] font-semibold mb-1">
-            <div className="flex items-center gap-1.5 text-slate-700">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#6D28D9]" />
-              <span>Sales</span>
-            </div>
-            <div className="flex items-center gap-1.5 text-slate-700">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#DDD6FE] border border-purple-300" />
-              <span>Earnings</span>
-            </div>
-          </div>
+          {/* Gradient Bar Chart (Image 2 style) */}
+          <div className="pt-2 w-full">
+            <div className="flex gap-2">
+              {/* Y-axis labels — same height as the bars area so ticks line up */}
+              <div className="w-6 h-44 shrink-0 flex flex-col justify-between text-[9px] text-slate-400 font-semibold text-right pr-0.5 pointer-events-none">
+                <span>12k</span>
+                <span>9k</span>
+                <span>6k</span>
+                <span>3k</span>
+                <span>0</span>
+              </div>
 
-          {/* Dual Bar Chart (Compact Height) */}
-          <div className="relative pt-1 pb-1 w-full">
-            <svg viewBox="0 0 600 150" className="w-full h-32 sm:h-36 overflow-visible">
-              {/* Horizontal Grid lines */}
-              <line x1="45" y1="20" x2="580" y2="20" stroke="#F1F5F9" strokeDasharray="3 3" />
-              <line x1="45" y1="52" x2="580" y2="52" stroke="#F1F5F9" strokeDasharray="3 3" />
-              <line x1="45" y1="84" x2="580" y2="84" stroke="#F1F5F9" strokeDasharray="3 3" />
-              <line x1="45" y1="116" x2="580" y2="116" stroke="#E2E8F0" />
+              <div className="flex-1 min-w-0">
+                {/* Grid + bars */}
+                <div className="relative h-44 flex items-end justify-between gap-2 border-b border-slate-200">
+                  <div className="absolute inset-0 flex flex-col justify-between pointer-events-none">
+                    {[0, 1, 2, 3].map((i) => (
+                      <div key={i} className="border-b border-slate-100" />
+                    ))}
+                    <div />
+                  </div>
 
-              {/* Y Axis Labels */}
-              <text x="35" y="24" fontSize="9" fill="#94A3B8" textAnchor="end">15K</text>
-              <text x="35" y="56" fontSize="9" fill="#94A3B8" textAnchor="end">10K</text>
-              <text x="35" y="88" fontSize="9" fill="#94A3B8" textAnchor="end">5K</text>
-              <text x="35" y="120" fontSize="9" fill="#94A3B8" textAnchor="end">0</text>
-
-              {/* Days Data (Mon-Sun Dual Bars) */}
-              {[
-                { day: "Mon", x: 80, sales: 5200, earnings: 3200 },
-                { day: "Tue", x: 155, sales: 6500, earnings: 4300 },
-                { day: "Wed", x: 230, sales: 6800, earnings: 4600 },
-                { day: "Thu", x: 305, sales: 7500, earnings: 5100 },
-                { day: "Fri", x: 380, sales: 8450, earnings: 6980, active: true },
-                { day: "Sat", x: 455, sales: 10200, earnings: 7100 },
-                { day: "Sun", x: 530, sales: 12500, earnings: 9500 },
-              ].map((d, i) => {
-                const salesH = (d.sales / 15000) * 96;
-                const earningsH = (d.earnings / 15000) * 96;
-                const salesY = 116 - salesH;
-                const earningsY = 116 - earningsH;
-
-                return (
-                  <g key={i} className="cursor-pointer group">
-                    {/* Dark Purple Sales Bar */}
-                    <rect
-                      x={d.x - 14}
-                      y={salesY}
-                      width={12}
-                      height={salesH}
-                      rx={2.5}
-                      fill="#6D28D9"
-                      className="transition-all hover:opacity-90"
+                  {/* Soft area wash behind the bars */}
+                  <svg
+                    className="absolute inset-0 w-full h-full pointer-events-none"
+                    viewBox="0 0 100 100"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <defs>
+                      <linearGradient id="salesAreaFill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#A78BFA" stopOpacity="0.18" />
+                        <stop offset="100%" stopColor="#A78BFA" stopOpacity="0.01" />
+                      </linearGradient>
+                    </defs>
+                    <path
+                      d={`M0,100 ${salesChartData
+                        .map((d, i) => {
+                          const x = ((i + 0.5) / salesChartData.length) * 100;
+                          const y = 100 - Math.min(100, (d.value / 12000) * 100);
+                          return `L${x.toFixed(2)},${y.toFixed(2)}`;
+                        })
+                        .join(" ")} L100,100 Z`}
+                      fill="url(#salesAreaFill)"
                     />
+                  </svg>
 
-                    {/* Light Purple / Lavender Earnings Bar */}
-                    <rect
-                      x={d.x + 2}
-                      y={earningsY}
-                      width={12}
-                      height={earningsH}
-                      rx={2.5}
-                      fill="#DDD6FE"
-                      className="transition-all hover:opacity-90"
-                    />
+                  {salesChartData.map((d, idx) => {
+                    const barPx = Math.min(172, Math.max(6, Math.round((d.value / 12000) * 176)));
+                    const isActive = hoveredBar ? hoveredBar === d.label : !!d.active;
+                    const tooltipDate =
+                      salesFilter === "week"
+                        ? new Date(Date.now() + (idx - activeIdx) * 86400000).toLocaleDateString("en-IN", {
+                            day: "numeric",
+                            month: "short",
+                          })
+                        : d.label;
 
-                    {/* Day label */}
-                    <text
-                      x={d.x}
-                      y="132"
-                      fontSize="10"
-                      fill={d.active ? "#6D28D9" : "#64748B"}
-                      fontWeight={d.active ? "bold" : "600"}
-                      textAnchor="middle"
-                    >
-                      {d.day}
-                    </text>
+                    return (
+                      <div
+                        key={d.label}
+                        onMouseEnter={() => setHoveredBar(d.label)}
+                        onMouseLeave={() => setHoveredBar(null)}
+                        onFocus={() => setHoveredBar(d.label)}
+                        tabIndex={0}
+                        className="relative z-10 flex flex-col items-center justify-end h-full cursor-pointer"
+                        style={{ width: "100%" }}
+                      >
+                        {isActive && (
+                          <div
+                            className="absolute z-30 bg-[#0F172A] text-white px-2.5 py-1.5 rounded-lg text-[10px] shadow-xl whitespace-nowrap"
+                            style={{ bottom: barPx + 8 }}
+                          >
+                            <div className="font-black">₹{d.value.toLocaleString("en-IN")}</div>
+                            <div className="text-[9px] text-slate-300">{tooltipDate}</div>
+                            <div className="w-2 h-2 bg-[#0F172A] rotate-45 mx-auto -mb-2.5 mt-1" />
+                          </div>
+                        )}
 
-                    {/* Active Indicator & Tooltip on Friday */}
-                    {d.active && (
-                      <g>
-                        {/* Purple Dot indicator on Friday's sales bar */}
-                        <circle
-                          cx={d.x - 8}
-                          cy={salesY - 1}
-                          r={3.5}
-                          fill="#6D28D9"
-                          stroke="#FFFFFF"
-                          strokeWidth="1.5"
+                        <div
+                          className={`w-full max-w-[46px] rounded-t-lg transition-all duration-300 ${
+                            isActive
+                              ? "bg-gradient-to-t from-[#C4B5FD] to-[#7C3AED] ring-1 ring-[#7C3AED]/25"
+                              : "bg-gradient-to-t from-[#DDD6FE] to-[#A78BFA] hover:from-[#DDD6FE] hover:to-[#8B5CF6]"
+                          }`}
+                          style={{ height: `${barPx}px` }}
                         />
+                      </div>
+                    );
+                  })}
+                </div>
 
-                        {/* Floating Dark Tooltip Card */}
-                        <g transform={`translate(${d.x - 65}, ${salesY - 55})`}>
-                          <rect
-                            x="0"
-                            y="0"
-                            width="130"
-                            height="44"
-                            rx="7"
-                            fill="#0F172A"
-                            className="shadow-xl"
-                          />
-                          {/* Triangle Pointer */}
-                          <polygon
-                            points="60,44 68,44 64,48"
-                            fill="#0F172A"
-                          />
-                          {/* Row 1: Sales */}
-                          <circle cx="14" cy="16" r="3" fill="#7C3AED" />
-                          <text x="23" y="19" fill="#94A3B8" fontSize="9" fontWeight="600">
-                            Sales
-                          </text>
-                          <text x="120" y="19" fill="#FFFFFF" fontSize="10" fontWeight="bold" textAnchor="end">
-                            ₹8,450
-                          </text>
-
-                          {/* Row 2: Earnings */}
-                          <circle cx="14" cy="31" r="3" fill="#C4B5FD" />
-                          <text x="23" y="34" fill="#94A3B8" fontSize="9" fontWeight="600">
-                            Earnings
-                          </text>
-                          <text x="120" y="34" fill="#FFFFFF" fontSize="10" fontWeight="bold" textAnchor="end">
-                            ₹6,980
-                          </text>
-                        </g>
-                      </g>
-                    )}
-                  </g>
-                );
-              })}
-            </svg>
+                {/* X-axis labels */}
+                <div className="flex justify-between gap-2 mt-1.5">
+                  {salesChartData.map((d) => (
+                    <span
+                      key={d.label}
+                      className={`flex-1 text-center text-[9px] font-bold truncate ${
+                        (hoveredBar ? hoveredBar === d.label : d.active)
+                          ? "text-slate-900"
+                          : "text-slate-500"
+                      }`}
+                    >
+                      {d.label}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -463,55 +526,9 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({
           </div>
 
           <div className="space-y-2.5">
-            {[
-              {
-                id: "#MSC0124",
-                items: "2 items • ₹117",
-                customer: "Rahul Sharma",
-                time: "10:24 AM",
-                status: "Pending",
-                statusClass: "bg-amber-50 text-amber-700 border-amber-200",
-                img: "/images/1582284540020-8acbe03f4924.jpg",
-              },
-              {
-                id: "#MSC0123",
-                items: "5 items • ₹450",
-                customer: "Priya Singh",
-                time: "09:18 AM",
-                status: "Preparing",
-                statusClass: "bg-blue-50 text-blue-700 border-blue-200",
-                img: "/images/1542838132-92c53300491e.jpg",
-              },
-              {
-                id: "#MSC0122",
-                items: "3 items • ₹280",
-                customer: "Amit Kumar",
-                time: "08:45 AM",
-                status: "Ready",
-                statusClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
-                img: "/images/1517686469429-8bdb88b9f907.jpg",
-              },
-              {
-                id: "#MSC0121",
-                items: "1 item • ₹98",
-                customer: "Neha Verma",
-                time: "07:32 PM",
-                status: "Out for Delivery",
-                statusClass: "bg-purple-50 text-purple-700 border-purple-200",
-                img: "/images/1586201375761-83865001e31c.jpg",
-              },
-              {
-                id: "#MSC0120",
-                items: "4 items • ₹320",
-                customer: "Saurav Patel",
-                time: "05:12 PM",
-                status: "Delivered",
-                statusClass: "bg-slate-100 text-slate-700 border-slate-200",
-                img: "/images/1568584711075-3d021a7c3ca3.jpg",
-              },
-            ].map((ord, idx) => (
+            {RECENT_ORDERS.filter((o) => o && o.id).map((ord) => (
               <div
-                key={idx}
+                key={ord.id}
                 onClick={() => navigate("orders")}
                 className="flex items-center justify-between p-2 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer border border-transparent hover:border-slate-100"
               >

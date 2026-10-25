@@ -1,6 +1,17 @@
 import nodemailer from "nodemailer";
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
+
+export function escapeHtml(str) {
+  if (!str) return "";
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 // Load .env.local or .env if present
 try {
@@ -19,10 +30,13 @@ function getTransporter() {
   const host = process.env.SMTP_HOST || "smtp.gmail.com";
   const port = Number(process.env.SMTP_PORT || 465);
   const secure = process.env.SMTP_SECURE === "true" || port === 465;
-  const user = process.env.SMTP_USER || process.env.GMAIL_USER || "";
-  const pass = process.env.SMTP_PASS || process.env.GMAIL_PASS || "";
+  const user = (process.env.SMTP_USER || process.env.GMAIL_USER || "").trim();
+  const pass = (process.env.SMTP_PASS || process.env.GMAIL_PASS || "").replace(/\s+/g, "").trim();
 
-  if (user && pass) {
+  // If password is dummy/placeholder, treat SMTP as unconfigured so simulated OTP kicks in cleanly
+  const isPlaceholder = !pass || pass.includes("changeme") || pass.includes("your-") || pass.length < 6;
+
+  if (user && pass && !isPlaceholder) {
     return nodemailer.createTransport({
       host,
       port,
@@ -35,12 +49,13 @@ function getTransporter() {
 }
 
 export function generateOtp() {
-  return String(Math.floor(100000 + Math.random() * 900000));
+  return String(crypto.randomInt(100000, 1000000));
 }
 
 export async function sendOtpEmail(email, otp, name = "Valued Customer") {
   const transporter = getTransporter();
   const fromAddress = process.env.SMTP_FROM || process.env.SMTP_USER || '"MohallaShop" <Mohallashop2026@gmail.com>';
+  const replyToAddress = process.env.SMTP_USER || "Mohallashop2026@gmail.com";
 
   const htmlContent = `
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
@@ -48,12 +63,9 @@ export async function sendOtpEmail(email, otp, name = "Valued Customer") {
 <head>
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${otp} is your MohallaShop verification code</title>
+  <title>MohallaShop Verification Code</title>
 </head>
 <body style="margin: 0; padding: 0; background-color: #F8F7FC; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #171329;">
-  <div style="display: none; max-height: 0px; overflow: hidden; mso-hide: all; font-size: 1px; line-height: 1px; color: #FFFFFF; opacity: 0;">
-    Your MohallaShop verification code is ${otp}. Valid for 10 minutes. Please enter this code to securely sign in.
-  </div>
   <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #F8F7FC; width: 100% !important; margin: 0; padding: 0;">
     <tr>
       <td align="center" style="padding: 28px 16px 36px 16px;">
@@ -89,13 +101,13 @@ export async function sendOtpEmail(email, otp, name = "Valued Customer") {
                 Login Verification Code
               </h2>
               <p style="margin: 0 0 16px 0; font-size: 14px; line-height: 1.6; color: #4B465C;">
-                Namaste <strong>${name}</strong>, please use the following 6-digit one-time code to verify your MohallaShop account:
+                Namaste <strong>${escapeHtml(name)}</strong>, please use the following 6-digit one-time code to verify your MohallaShop account:
               </p>
               <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #F9F8FE; border: 1.5px solid #DDD6FE; border-radius: 12px; margin: 20px 0;">
                 <tr>
                   <td align="center" style="padding: 20px 16px;">
                     <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: #6C2BD9; margin-bottom: 8px;">
-                      Your One-Time Code
+                      Your Verification Code
                     </div>
                     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Courier New', monospace; font-size: 36px; font-weight: 900; letter-spacing: 7px; color: #6C2BD9; line-height: 1.2;">
                       ${otp}
@@ -155,14 +167,13 @@ export async function sendOtpEmail(email, otp, name = "Valued Customer") {
       const info = await transporter.sendMail({
         from: fromAddress,
         to: email,
-        subject: `${otp} is your MohallaShop verification code`,
-        text: `Your MohallaShop verification code is: ${otp}\n\nThis verification code is valid for 10 minutes.\n\nFor your security, never share this code with anyone. MohallaShop staff or delivery partners will never ask for your code.\n\n---\nMohallaShop | Apne Mohalle Ki Dukan\nhttps://mohallashop.in`,
+        replyTo: replyToAddress,
+        subject: `MohallaShop: Your Verification Code is ${otp}`,
+        text: `Namaste ${name},\n\nYour MohallaShop verification code is: ${otp}\n\nThis verification code is valid for 10 minutes.\n\nFor your security, never share this code with anyone. MohallaShop staff or delivery partners will never ask for your code.\n\n---\nMohallaShop | Apne Mohalle Ki Dukan\nhttps://mohallashop.in\nSupport: Mohallashop2026@gmail.com`,
         html: htmlContent,
         headers: {
-          "X-Priority": "1 (Highest)",
-          "X-MSMail-Priority": "High",
-          "Importance": "High",
-          "X-Entity-Ref-ID": `mohallashop-otp-${Date.now()}`
+          "Auto-Submitted": "auto-generated",
+          "X-Auto-Response-Suppress": "All",
         }
       });
       console.log(`[EMAIL OTP] Sent OTP to ${email}:`, info.messageId);
@@ -172,6 +183,8 @@ export async function sendOtpEmail(email, otp, name = "Valued Customer") {
       return { 
         success: false, 
         delivered: false, 
+        simulated: true,
+        otp,
         error: sendErr.message,
         smtpError: true 
       };
@@ -188,6 +201,8 @@ export async function sendOtpEmail(email, otp, name = "Valued Customer") {
     return {
       success: true,
       delivered: false,
+      simulated: true,
+      otp,
       notice: "SMTP credentials not configured in .env.local yet. Code logged to server terminal.",
     };
   }
@@ -215,10 +230,10 @@ export async function sendSellerApplicationSubmittedEmail(email, sellerName, sho
                 MohallaShop Seller Application
               </h2>
               <p style="color: #4A4560; font-size: 14px; line-height: 1.6; margin: 0 0 14px 0;">
-                Hello <strong>${sellerName || "Partner"}</strong>,
+                Hello <strong>${escapeHtml(sellerName || "Partner")}</strong>,
               </p>
               <p style="color: #4A4560; font-size: 14px; line-height: 1.6; margin: 0 0 16px 0;">
-                Your seller application for <strong>${shopName || "your shop"}</strong> has been successfully submitted to MohallaShop.
+                Your seller application for <strong>${escapeHtml(shopName || "your shop")}</strong> has been successfully submitted to MohallaShop.
               </p>
               
               <div style="background-color: #F8F7FF; border: 1px solid #E4E0F5; border-radius: 12px; padding: 16px 20px; margin: 18px 0;">
@@ -290,10 +305,10 @@ export async function sendSellerApprovedEmail(email, sellerName, shopName) {
                 Congratulations! Your Seller Account is Approved
               </h2>
               <p style="color: #4A4560; font-size: 14px; line-height: 1.6; margin: 0 0 14px 0;">
-                Hello <strong>${sellerName || "Partner"}</strong>,
+                Hello <strong>${escapeHtml(sellerName || "Partner")}</strong>,
               </p>
               <p style="color: #4A4560; font-size: 14px; line-height: 1.6; margin: 0 0 16px 0;">
-                Great news! Your seller application for <strong>${shopName || "your shop"}</strong> has been verified and approved by the MohallaShop administrator.
+                Great news! Your seller application for <strong>${escapeHtml(shopName || "your shop")}</strong> has been verified and approved by the MohallaShop administrator.
               </p>
               
               <div style="background-color: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 12px; padding: 16px 20px; margin: 18px 0;">
@@ -362,15 +377,15 @@ export async function sendSellerChangesRequestedEmail(email, sellerName, shopNam
                 Changes Required for Seller Verification
               </h2>
               <p style="color: #4A4560; font-size: 14px; line-height: 1.6; margin: 0 0 14px 0;">
-                Hello <strong>${sellerName || "Partner"}</strong>,
+                Hello <strong>${escapeHtml(sellerName || "Partner")}</strong>,
               </p>
               <p style="color: #4A4560; font-size: 14px; line-height: 1.6; margin: 0 0 16px 0;">
-                Our administrative verification team reviewed your application for <strong>${shopName || "your shop"}</strong> and noted that some details require correction or updated documents.
+                Our administrative verification team reviewed your application for <strong>${escapeHtml(shopName || "your shop")}</strong> and noted that some details require correction or updated documents.
               </p>
               
               <div style="background-color: #FEFCE8; border: 1px solid #FEF08A; border-radius: 12px; padding: 16px 20px; margin: 18px 0;">
                 <div style="font-size: 12px; color: #854D0E; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Reason / Required Changes</div>
-                <div style="font-size: 14px; color: #713F12; margin-top: 4px; font-weight: 600;">${reason || "Please update your documents or business information."}</div>
+                <div style="font-size: 14px; color: #713F12; margin-top: 4px; font-weight: 600;">${escapeHtml(reason || "Please update your documents or business information.")}</div>
               </div>
 
               <p style="color: #4A4560; font-size: 14px; line-height: 1.6; margin: 0 0 12px 0;">
@@ -438,16 +453,16 @@ export async function sendSellerRejectedEmail(email, sellerName, shopName, reaso
                 Seller Application Not Approved
               </h2>
               <p style="color: #4A4560; font-size: 14px; line-height: 1.6; margin: 0 0 14px 0;">
-                Hello <strong>${sellerName || "Partner"}</strong>,
+                Hello <strong>${escapeHtml(sellerName || "Partner")}</strong>,
               </p>
               <p style="color: #4A4560; font-size: 14px; line-height: 1.6; margin: 0 0 16px 0;">
-                Thank you for your interest in partnering with MohallaShop. After review, we regret to inform you that your seller application for <strong>${shopName || "your shop"}</strong> could not be approved at this time.
+                Thank you for your interest in partnering with MohallaShop. After review, we regret to inform you that your seller application for <strong>${escapeHtml(shopName || "your shop")}</strong> could not be approved at this time.
               </p>
               
               ${reason ? `
               <div style="background-color: #FEF2F2; border: 1px solid #FECACA; border-radius: 12px; padding: 16px 20px; margin: 18px 0;">
                 <div style="font-size: 12px; color: #991B1B; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Rejection Reason</div>
-                <div style="font-size: 14px; color: #B91C1C; margin-top: 4px;">${reason}</div>
+                <div style="font-size: 14px; color: #B91C1C; margin-top: 4px;">${escapeHtml(reason)}</div>
               </div>
               ` : ""}
 

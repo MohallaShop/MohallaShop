@@ -212,7 +212,7 @@ export default function ComboOffersPage({
             return (
               <div
                 key={combo.id}
-                className="bg-white rounded-2xl border border-[#E8DFFF] hover:border-[#6C2BD9]/50 p-3 sm:p-3.5 flex flex-col justify-between shadow-2xs hover-lift transition-all group"
+                className="bg-white rounded-2xl border border-[#D8C7FB] hover:border-[#6C2BD9]/50 p-3 sm:p-3.5 flex flex-col justify-between shadow-2xs hover-lift transition-all group"
               >
                 <div>
                   {/* Top Image + Badges Container */}

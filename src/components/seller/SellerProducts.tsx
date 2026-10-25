@@ -257,36 +257,22 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
             setActiveTab("all");
             setCurrentPage(1);
           }}
-          className={`bg-white p-3 sm:p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-md flex flex-col justify-between h-[132px] sm:h-[136px] ${
-            activeTab === "all" ? "border-[#5B21F5] ring-2 ring-[#5B21F5]/10 bg-purple-50/10" : "border-slate-200/80 hover:border-purple-300"
+          className={`bg-white p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs flex items-center gap-3 ${
+            activeTab === "all" ? "border-[#5B21F5] ring-2 ring-[#5B21F5]/10 bg-purple-50/20" : "border-purple-200 hover:border-purple-400 hover:ring-2 hover:ring-purple-400/15"
           }`}
           title="Click to view all products"
         >
-          <div className="flex items-center justify-between">
-            <div className="w-8 h-8 rounded-xl bg-purple-50 text-[#5B21F5] flex items-center justify-center shrink-0">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-              </svg>
-            </div>
-            <span className="text-[10px] font-bold text-[#5B21F5] bg-purple-50 px-1.5 py-0.5 rounded-md">
-              100%
-            </span>
+          <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5 text-[#5B21F5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
           </div>
-          <div>
-            <span className="text-[11px] font-semibold text-slate-500 block truncate">
-              Total Products
-            </span>
-            <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-0.5">
+          <div className="min-w-0">
+            <div className="text-[11px] font-semibold text-slate-500 leading-none">Total Products</div>
+            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
               <AnimatedCounter value={totalCount || 123} />
             </div>
-          </div>
-          <div className="space-y-1">
-            <span className="text-[10px] font-medium text-slate-400 block truncate">
-              Across all items
-            </span>
-            <div className="w-full bg-slate-100 h-1 rounded-full overflow-hidden">
-              <div className="bg-[#5B21F5] h-full rounded-full" style={{ width: "100%" }} />
-            </div>
+            <div className="text-[10px] font-semibold text-[#5B21F5] mt-0.5 truncate">Across all items</div>
           </div>
         </div>
 
@@ -296,36 +282,22 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
             setActiveTab("active");
             setCurrentPage(1);
           }}
-          className={`bg-white p-3 sm:p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-md flex flex-col justify-between h-[132px] sm:h-[136px] ${
-            activeTab === "active" ? "border-emerald-500 ring-2 ring-emerald-500/10 bg-emerald-50/10" : "border-slate-200/80 hover:border-emerald-300"
+          className={`bg-white p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs flex items-center gap-3 ${
+            activeTab === "active" ? "border-emerald-500 ring-2 ring-emerald-500/10 bg-emerald-50/20" : "border-emerald-200 hover:border-emerald-400 hover:ring-2 hover:ring-emerald-400/15"
           }`}
           title="Click to filter Active products"
         >
-          <div className="flex items-center justify-between">
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-              </svg>
-            </div>
-            <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md">
-              {inStockPct}%
-            </span>
+          <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+            </svg>
           </div>
-          <div>
-            <span className="text-[11px] font-semibold text-slate-500 block truncate">
-              Active Products
-            </span>
-            <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-0.5">
+          <div className="min-w-0">
+            <div className="text-[11px] font-semibold text-slate-500 leading-none">Active Products</div>
+            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
               <AnimatedCounter value={activeCount} />
             </div>
-          </div>
-          <div className="space-y-1">
-            <span className="text-[10px] font-medium text-slate-400 block truncate">
-              {inStockPct}% of total
-            </span>
-            <div className="w-full bg-slate-100 h-1 rounded-full overflow-hidden">
-              <div className="bg-emerald-500 h-full rounded-full" style={{ width: `${Math.min(100, inStockPct)}%` }} />
-            </div>
+            <div className="text-[10px] font-semibold text-emerald-600 mt-0.5 truncate">{inStockPct}% of total</div>
           </div>
         </div>
 
@@ -335,36 +307,22 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
             setActiveTab("low_stock");
             setCurrentPage(1);
           }}
-          className={`bg-white p-3 sm:p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-md flex flex-col justify-between h-[132px] sm:h-[136px] ${
-            activeTab === "low_stock" ? "border-amber-500 ring-2 ring-amber-500/10 bg-amber-50/10" : "border-slate-200/80 hover:border-amber-300"
+          className={`bg-white p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs flex items-center gap-3 ${
+            activeTab === "low_stock" ? "border-amber-500 ring-2 ring-amber-500/10 bg-amber-50/20" : "border-amber-200 hover:border-amber-400 hover:ring-2 hover:ring-amber-400/15"
           }`}
           title="Click to filter Low Stock products"
         >
-          <div className="flex items-center justify-between">
-            <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-            </div>
-            <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded-md">
-              {lowStockPct}%
-            </span>
+          <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
           </div>
-          <div>
-            <span className="text-[11px] font-semibold text-slate-500 block truncate">
-              Low Stock
-            </span>
-            <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-0.5">
+          <div className="min-w-0">
+            <div className="text-[11px] font-semibold text-slate-500 leading-none">Low Stock</div>
+            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
               <AnimatedCounter value={lowStockCount} />
             </div>
-          </div>
-          <div className="space-y-1">
-            <span className="text-[10px] font-medium text-slate-400 block truncate">
-              {lowStockPct}% of total
-            </span>
-            <div className="w-full bg-slate-100 h-1 rounded-full overflow-hidden">
-              <div className="bg-amber-500 h-full rounded-full" style={{ width: `${Math.min(100, lowStockPct)}%` }} />
-            </div>
+            <div className="text-[10px] font-semibold text-amber-600 mt-0.5 truncate">{lowStockPct}% of total</div>
           </div>
         </div>
 
@@ -374,36 +332,22 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
             setActiveTab("out_of_stock");
             setCurrentPage(1);
           }}
-          className={`bg-white p-3 sm:p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-md flex flex-col justify-between h-[132px] sm:h-[136px] ${
-            activeTab === "out_of_stock" ? "border-rose-500 ring-2 ring-rose-500/10 bg-rose-50/10" : "border-slate-200/80 hover:border-rose-300"
+          className={`bg-white p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs flex items-center gap-3 ${
+            activeTab === "out_of_stock" ? "border-rose-500 ring-2 ring-rose-500/10 bg-rose-50/20" : "border-rose-200 hover:border-rose-400 hover:ring-2 hover:ring-rose-400/15"
           }`}
           title="Click to filter Out of Stock products"
         >
-          <div className="flex items-center justify-between">
-            <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-            <span className="text-[10px] font-bold text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded-md">
-              {outOfStockPct}%
-            </span>
+          <div className="w-10 h-10 rounded-xl bg-rose-50 flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
           </div>
-          <div>
-            <span className="text-[11px] font-semibold text-slate-500 block truncate">
-              Out of Stock
-            </span>
-            <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-0.5">
+          <div className="min-w-0">
+            <div className="text-[11px] font-semibold text-slate-500 leading-none">Out of Stock</div>
+            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
               <AnimatedCounter value={outOfStockCount} />
             </div>
-          </div>
-          <div className="space-y-1">
-            <span className="text-[10px] font-medium text-slate-400 block truncate">
-              {outOfStockPct}% of total
-            </span>
-            <div className="w-full bg-slate-100 h-1 rounded-full overflow-hidden">
-              <div className="bg-rose-500 h-full rounded-full" style={{ width: `${Math.min(100, outOfStockPct)}%` }} />
-            </div>
+            <div className="text-[10px] font-semibold text-rose-600 mt-0.5 truncate">{outOfStockPct}% of total</div>
           </div>
         </div>
 
@@ -413,36 +357,22 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
             setActiveTab("inactive");
             setCurrentPage(1);
           }}
-          className={`bg-white p-3 sm:p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-md flex flex-col justify-between h-[132px] sm:h-[136px] ${
-            activeTab === "inactive" ? "border-blue-500 ring-2 ring-blue-500/10 bg-blue-50/10" : "border-slate-200/80 hover:border-blue-300"
+          className={`bg-white p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs flex items-center gap-3 ${
+            activeTab === "inactive" ? "border-blue-500 ring-2 ring-blue-500/10 bg-blue-50/20" : "border-blue-200 hover:border-blue-400 hover:ring-2 hover:ring-blue-400/15"
           }`}
           title="Click to filter Inactive products"
         >
-          <div className="flex items-center justify-between">
-            <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-            <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded-md">
-              {inactivePct}%
-            </span>
+          <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
           </div>
-          <div>
-            <span className="text-[11px] font-semibold text-slate-500 block truncate">
-              Inactive Products
-            </span>
-            <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-0.5">
+          <div className="min-w-0">
+            <div className="text-[11px] font-semibold text-slate-500 leading-none">Inactive Products</div>
+            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
               <AnimatedCounter value={inactiveCount} />
             </div>
-          </div>
-          <div className="space-y-1">
-            <span className="text-[10px] font-medium text-slate-400 block truncate">
-              {inactivePct}% of total
-            </span>
-            <div className="w-full bg-slate-100 h-1 rounded-full overflow-hidden">
-              <div className="bg-blue-500 h-full rounded-full" style={{ width: `${Math.min(100, inactivePct)}%` }} />
-            </div>
+            <div className="text-[10px] font-semibold text-blue-600 mt-0.5 truncate">{inactivePct}% of total</div>
           </div>
         </div>
       </div>

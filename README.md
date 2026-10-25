@@ -39,25 +39,44 @@ The repository houses a unified multi-tenant architecture serving 4 primary appl
 
 ---
 
-## 4. Directory Structure
+## 4. Monorepo Directory Structure
 
 ```text
-MohallShop-Website/
-├── public/                     # Static assets (3D category icons, logos, sitemaps, robots.txt)
-│   └── categories/             # High-resolution photorealistic 3D category imagery
-├── src/                        # Main Frontend Application (Marketplace + Seller + Rider)
-│   ├── components/             # Reusable UI & Feature Views
-│   │   ├── admin/              # Admin Portal views & management dashboards
-│   │   ├── seller/             # Seller Portal views (Products, Orders, Settings)
-│   │   ├── rider/              # Delivery Fleet Partner views & live navigation
-│   │   └── ui/                 # Reusable buttons, inputs, modals, toasts, skeletons
-│   ├── data/                   # Default catalog, 10 active shops, deals & product fixtures
-│   ├── hooks/                  # Custom React hooks (useIsMobile, useScrollDirection, etc.)
-│   ├── lib/                    # Client services (api.ts, supabase.ts, location.ts, seo.ts)
-│   ├── styles/                 # Modular CSS (tokens, base, layout, components, animations)
-│   ├── types/                  # TypeScript interfaces and domain models
-│   ├── App.tsx                 # Root application router and global state orchestrator
-│   └── main.tsx                # Client entry point
+MohallaShop-Website/
+├── apps/
+│   ├── customer/               # Customer Marketplace app (Browsing, Search, Cart, Checkout)
+│   ├── seller/                 # Seller Portal app (Catalog, Inventory, Orders, Settings)
+│   ├── rider/                  # Rider Fleet app (Delivery dispatch, OTP completion, GPS)
+│   └── admin/                  # Super Admin Control Center app
+├── backend/
+│   ├── src/
+│   │   ├── config/             # Env and database configurations
+│   │   ├── controllers/        # REST controllers (Shop, Product, Order, Auth)
+│   │   ├── middleware/         # Auth, rate limiting, and error handling
+│   │   ├── repositories/       # Database access layer
+│   │   ├── routes/             # REST routes under /api/v1
+│   │   ├── services/           # Business logic
+│   │   ├── utils/              # Crypto and response utilities
+│   │   ├── app.ts              # Express application config
+│   │   └── server.ts           # Backend server entrypoint
+│   └── package.json
+├── packages/
+│   ├── api-client/             # Unified type-safe API client & cart calculations
+│   ├── shared-types/           # Shared TypeScript domain models & schemas
+│   └── ui/                     # Shared UI component library
+├── database/
+│   ├── supabase/migrations/    # Supabase PostgreSQL migrations
+│   ├── sqlite/                 # SQLite offline development database
+│   └── seeds/                  # Seed fixtures
+├── docs/
+│   ├── architecture/           # Monorepo architecture specifications
+│   ├── api/                    # REST API (v1) documentation
+│   └── setup/                  # Local setup & migration guide
+├── scripts/                    # Build, verification, and pre-rendering generators
+├── pnpm-workspace.yaml         # pnpm monorepo workspace definition
+├── vercel.json                 # Vercel deployment & multi-domain routing
+└── package.json                # Monorepo root workspace configuration
+```
 ├── server/                     # Backend API & Server Services
 │   ├── api.mjs                 # Main HTTP API router and middleware orchestrator
 │   ├── admin-routes.mjs        # Super Admin API endpoints
@@ -101,18 +120,29 @@ cp .env.example .env.local
 ```
 
 ### Step 3: Run the Development Server
+
+#### Option A: Unified Full-Stack Server
 ```bash
-# Starts both Backend API (port 8787) and Vite Frontend (port 5173) concurrently:
+# Starts Backend API (port 8787) and Customer Storefront (port 8444) concurrently:
 npm run dev
 ```
 
-Alternatively, start them separately:
+#### Option B: Run Monorepo Apps Individually
 ```bash
-# Terminal 1 - Backend API Server:
-npm run backend
+# 1. Customer Storefront (Port 8444)
+npm run dev:customer
 
-# Terminal 2 - Frontend Client:
-npm run dev:frontend
+# 2. Seller Portal (Port 8446)
+npm run dev:seller
+
+# 3. Delivery Rider Fleet (Port 8447)
+npm run dev:rider
+
+# 4. Super Admin Panel (Port 8448)
+npm run dev:admin
+
+# 5. Central REST Backend (Port 8787)
+npm run dev:backend
 ```
 
 ---

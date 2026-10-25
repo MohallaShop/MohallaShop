@@ -158,15 +158,19 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
     },
   ];
 
+  const isHidden = isNavVisible === false;
+
   return (
     <nav
       aria-label="Bottom Navigation"
       className={`sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E8DFFF] shadow-[0_-4px_24px_rgba(108,43,217,0.06)] will-change-transform ${
-        isNavVisible === false ? "translate-y-full" : "translate-y-0"
+        isHidden ? "translate-y-full opacity-0 pointer-events-none" : "translate-y-0 opacity-100"
       }`}
       style={{
         paddingBottom: "max(0.35rem, env(safe-area-inset-bottom))",
-        transition: "transform 0.42s cubic-bezier(0.33, 1, 0.68, 1)",
+        transform: isHidden ? "translateY(100%)" : "translateY(0)",
+        opacity: isHidden ? 0 : 1,
+        transition: "transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), translate 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease",
       }}
     >
       <div className="max-w-md md:max-w-xl mx-auto px-2 pt-1 pb-0.5 flex items-center justify-between">

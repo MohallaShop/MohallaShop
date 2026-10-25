@@ -9,7 +9,10 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
-      "@admin/*": ["./admin/src/*"]
+      "@admin/*": ["./admin/src/*"],
+      "@mohallashop/shared-types": ["./packages/shared-types/src/index.ts"],
+      "@mohallashop/api-client": ["./packages/api-client/src/index.ts"],
+      "@mohallashop/ui": ["./packages/ui/src/index.ts"]
     },
     "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
@@ -20,5 +23,6 @@
     "strict": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "admin/src", "vite.config.ts"]
+  "include": ["src", "admin/src", "vite.config.ts"],
+  "exclude": ["node_modules", "dist", "apps", "backend"]
 }

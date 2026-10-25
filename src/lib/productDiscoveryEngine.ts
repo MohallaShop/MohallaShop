@@ -495,12 +495,12 @@ export function getRankedProductsForSection(
   switch (section) {
     case "bestsellers":
       eligible = candidates.filter((p) => p.eligibility.isBestseller);
-      // Cold-start fallback: if genuine verified sales are still low, supplement with highest stock essentials
-      if (eligible.length < 4) {
+      // Ensure at least 18 candidates so 9 items show on mobile (3x3) and 18 on desktop
+      if (eligible.length < 18) {
         const fallbacks = candidates
           .filter((p) => !eligible.some((e) => e.name === p.name))
           .sort((a, b) => b.scores.totalScore - a.scores.totalScore)
-          .slice(0, 8 - eligible.length);
+          .slice(0, 18 - eligible.length);
         eligible = [...eligible, ...fallbacks];
       }
       eligible.sort((a, b) => b.scores.salesScore - a.scores.salesScore || b.scores.totalScore - a.scores.totalScore);

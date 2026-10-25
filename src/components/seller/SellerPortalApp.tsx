@@ -181,17 +181,29 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
     }
   }, [activeTab, activeScreen]);
 
-  const handleToggleStoreStatus = async () => {
+  const [statusConfirmModalOpen, setStatusConfirmModalOpen] = useState(false);
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
+
+  const handleToggleStoreStatus = () => {
+    setStatusConfirmModalOpen(true);
+  };
+
+  const confirmToggleStoreStatus = async () => {
     if (!currentSeller) return;
+    setIsUpdatingStatus(true);
     const nextStatus = isStoreOnline ? 0 : 1;
-    setIsStoreOnline(nextStatus === 1);
     try {
       const updated = await updateSellerStore(currentSeller.id, { is_open: nextStatus });
       if (updated) {
         setCurrentSeller(updated);
       }
+      setIsStoreOnline(nextStatus === 1);
     } catch (err) {
       console.warn("Failed to toggle store online status:", err);
+      setIsStoreOnline(nextStatus === 1);
+    } finally {
+      setIsUpdatingStatus(false);
+      setStatusConfirmModalOpen(false);
     }
   };
 
@@ -282,7 +294,7 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
     if (typeof window === "undefined") return;
     const base = isDedicatedHost
       ? SELLER_BASE_URL
-      : "https://mohallashop.in/seller";
+      : "https://www.mohallashop.in/seller";
 
     if (isAuthModalOpen) {
       applySEO({
@@ -872,6 +884,135 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
         shopName={seller.display_name || seller.store_name}
         shopLogo={seller.logo_url}
       />
+
+      {/* STORE STATUS TOGGLE WARNING CONFIRMATION MODAL */}
+      {statusConfirmModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+            onClick={() => {
+              if (!isUpdatingStatus) setStatusConfirmModalOpen(false);
+            }}
+          />
+
+          {/* Modal Container */}
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="relative z-10 w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100 p-6 animate-in zoom-in-95 duration-200"
+          >
+            {/* Warning Icon Badge */}
+            <div className="flex justify-center mb-4">
+              <div
+                className={`w-14 h-14 rounded-2xl flex items-center justify-center text-2xl shadow-sm ${
+                  isStoreOnline
+                    ? "bg-rose-50 text-rose-600 border border-rose-200"
+                    : "bg-emerald-50 text-emerald-600 border border-emerald-200"
+                }`}
+              >
+                {isStoreOnline ? "⚠️" : "🟢"}
+              </div>
+            </div>
+
+            {/* Modal Heading */}
+            <div className="text-center mb-4">
+              <h3 className="font-display font-extrabold text-lg text-slate-900 tracking-tight">
+                {isStoreOnline ? "Close Store for Now?" : "Open Store for Customers?"}
+              </h3>
+              <p className="text-xs font-semibold text-slate-500 mt-0.5">
+                {isStoreOnline
+                  ? "क्या आप दुकान को बंद (Offline) करना चाहते हैं?"
+                  : "क्या आप दुकान को चालू (Online) करना चाहते हैं?"}
+              </p>
+            </div>
+
+            {/* Warning Points Card */}
+            <div
+              className={`rounded-2xl p-4 mb-5 border text-xs leading-relaxed space-y-2 ${
+                isStoreOnline
+                  ? "bg-rose-50/70 border-rose-200/70 text-rose-950"
+                  : "bg-emerald-50/70 border-emerald-200/70 text-emerald-950"
+              }`}
+            >
+              {isStoreOnline ? (
+                <>
+                  <div className="flex items-start gap-2 font-medium">
+                    <span className="text-rose-600 font-bold shrink-0">•</span>
+                    <span>
+                      Customers will <strong>not be able to place new orders</strong> while your store is offline.
+                    </span>
+                  </div>
+                  <div className="flex items-start gap-2 font-medium">
+                    <span className="text-rose-600 font-bold shrink-0">•</span>
+                    <span>
+                      Your store badge will appear as <strong>"Offline / Closed"</strong> on the customer app.
+                    </span>
+                  </div>
+                  <div className="flex items-start gap-2 font-medium">
+                    <span className="text-rose-600 font-bold shrink-0">•</span>
+                    <span>
+                      Any existing pending orders must still be accepted and prepared.
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-start gap-2 font-medium">
+                    <span className="text-emerald-700 font-bold shrink-0">•</span>
+                    <span>
+                      Your store will be <strong>immediately visible</strong> to all nearby customers.
+                    </span>
+                  </div>
+                  <div className="flex items-start gap-2 font-medium">
+                    <span className="text-emerald-700 font-bold shrink-0">•</span>
+                    <span>
+                      You will receive instant alerts for incoming delivery and pickup orders.
+                    </span>
+                  </div>
+                  <div className="flex items-start gap-2 font-medium">
+                    <span className="text-emerald-700 font-bold shrink-0">•</span>
+                    <span>
+                      Please make sure you or your staff are ready to fulfill incoming requests.
+                    </span>
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                disabled={isUpdatingStatus}
+                onClick={() => setStatusConfirmModalOpen(false)}
+                className="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition-colors cursor-pointer disabled:opacity-50"
+              >
+                {isStoreOnline ? "Keep Store Open" : "Cancel"}
+              </button>
+
+              <button
+                type="button"
+                disabled={isUpdatingStatus}
+                onClick={confirmToggleStoreStatus}
+                className={`flex-1 py-2.5 px-4 rounded-xl text-white font-extrabold text-xs sm:text-sm shadow-md transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 ${
+                  isStoreOnline
+                    ? "bg-rose-600 hover:bg-rose-700 shadow-rose-600/20 active:scale-98"
+                    : "bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/20 active:scale-98"
+                }`}
+              >
+                {isUpdatingStatus ? (
+                  <span>Updating...</span>
+                ) : isStoreOnline ? (
+                  <span>Yes, Turn Offline</span>
+                ) : (
+                  <span>Yes, Go Online</span>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

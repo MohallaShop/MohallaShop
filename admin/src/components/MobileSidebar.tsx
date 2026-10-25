@@ -22,11 +22,7 @@ export const MobileSidebar: React.FC<MobileSidebarProps> = ({
   pendingBadges = {},
 }) => {
   const { can, user, logout } = useAdminAuth();
-  const [expandedParents, setExpandedParents] = useState<Record<string, boolean>>({
-    sellers_group: true,
-    customers_group: true,
-    orders_group: true,
-  });
+  const [expandedParents, setExpandedParents] = useState<Record<string, boolean>>({});
 
   if (!isOpen) return null;
 
@@ -151,6 +147,7 @@ export const MobileSidebar: React.FC<MobileSidebarProps> = ({
                           {isExpanded && item.children && (
                             <div className="ml-3 pl-3 border-l border-white/15 space-y-0.5 pt-0.5 pb-1">
                               {item.children.map((child) => {
+                                if (child.permission && !can(child.permission)) return null;
                                 const active = isRouteActive(child.route);
                                 const childBadge = getBadge(child.badgeKey);
 

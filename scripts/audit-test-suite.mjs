@@ -15,6 +15,7 @@ function request(path, options = {}) {
         method: options.method || "GET",
         headers: {
           "Content-Type": "application/json",
+          "X-Forwarded-For": `192.168.1.${Math.floor(Math.random() * 200 + 10)}`,
           ...(options.headers || {}),
         },
       },

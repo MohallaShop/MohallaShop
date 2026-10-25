@@ -11,7 +11,7 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
   value,
   prefix = "",
   suffix = "",
-  duration = 1000,
+  duration = 1500,
 }) => {
   const [displayValue, setDisplayValue] = useState(0);
 

@@ -96,8 +96,8 @@ function SidebarComponent({
       <aside
         style={{
           width: expanded ? (isMobile ? 260 : SIDEBAR_EXPANDED) : isMobile ? 0 : SIDEBAR_COLLAPSED,
-          top: isMobile ? 0 : `var(--app-header-height, ${topOffset || 140}px)`,
-          height: isMobile ? "100vh" : `calc(100vh - var(--app-header-height, ${topOffset || 140}px))`,
+          top: isMobile ? 0 : (topOffset != null ? `${topOffset}px` : "var(--app-header-height, 140px)"),
+          height: isMobile ? "100vh" : `calc(100vh - ${topOffset != null ? `${topOffset}px` : "var(--app-header-height, 140px)"})`,
           transform: isMobile
             ? expanded
               ? "translate3d(0, 0, 0)"
