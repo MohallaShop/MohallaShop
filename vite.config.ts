@@ -43,7 +43,7 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: {
-      host: "localhost",
+      host: true,
       port: serverPort,
       strictPort: false,
       https: httpsConfig,
