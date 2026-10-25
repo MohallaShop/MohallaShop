@@ -154,37 +154,6 @@ export default function CategoryNavigation({
   className = "",
 }: CategoryNavigationProps) {
   const scrollRef = React.useRef<HTMLDivElement>(null);
-  const [canScrollLeft, setCanScrollLeft] = React.useState(false);
-  const [canScrollRight, setCanScrollRight] = React.useState(false);
-
-  const checkScroll = React.useCallback(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    setCanScrollLeft(el.scrollLeft > 6);
-    setCanScrollRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 6);
-  }, []);
-
-  React.useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    checkScroll();
-    el.addEventListener("scroll", checkScroll, { passive: true });
-    window.addEventListener("resize", checkScroll);
-    return () => {
-      el.removeEventListener("scroll", checkScroll);
-      window.removeEventListener("resize", checkScroll);
-    };
-  }, [checkScroll]);
-
-  const scroll = (direction: "left" | "right") => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const scrollAmount = Math.max(el.clientWidth * 0.6, 220);
-    el.scrollBy({
-      left: direction === "left" ? -scrollAmount : scrollAmount,
-      behavior: "smooth",
-    });
-  };
 
   const handleClick = (cat: CategoryNavTab) => {
     if (cat.id === "more") {
@@ -213,41 +182,13 @@ export default function CategoryNavigation({
       aria-label="Category Navigation"
       className={`w-full overflow-hidden select-none relative group/nav ${className}`}
     >
-      {/* Left Scroll Arrow (Visible on tablet/desktop when scrolled right) */}
-      {canScrollLeft && (
-        <div className="absolute left-0 top-0 bottom-0 z-20 flex items-center pl-1 sm:pl-2 bg-gradient-to-r from-[#EDE5FF] via-[#EDE5FF]/90 to-transparent pr-4 pointer-events-none">
-          <button
-            type="button"
-            onClick={() => scroll("left")}
-            className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white text-[#4A148C] shadow-md border border-purple-200/80 flex items-center justify-center text-xs sm:text-sm font-bold transition-all cursor-pointer pointer-events-auto hover:scale-110 active:scale-95"
-            aria-label="Scroll categories left"
-          >
-            ‹
-          </button>
-        </div>
-      )}
-
-      {/* Right Scroll Arrow (Visible on tablet/desktop when more categories exist) */}
-      {canScrollRight && (
-        <div className="absolute right-0 top-0 bottom-0 z-20 flex items-center pr-1 sm:pr-2 bg-gradient-to-l from-[#EDE5FF] via-[#EDE5FF]/90 to-transparent pl-4 pointer-events-none">
-          <button
-            type="button"
-            onClick={() => scroll("right")}
-            className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white text-[#4A148C] shadow-md border border-purple-200/80 flex items-center justify-center text-xs sm:text-sm font-bold transition-all cursor-pointer pointer-events-auto hover:scale-110 active:scale-95"
-            aria-label="Scroll categories right"
-          >
-            ›
-          </button>
-        </div>
-      )}
-
       <div className="w-full">
         <div
           ref={scrollRef}
-          className="w-full overflow-x-auto py-1 sm:py-1.5 scroll-smooth select-none flex justify-start"
+          className="w-full overflow-x-auto py-1 sm:py-1.5 scroll-smooth select-none flex"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
-          <div className="flex items-start justify-start gap-1.5 sm:gap-3 min-w-max px-2.5 sm:px-4 md:px-6">
+          <div className="flex items-start justify-start gap-1.5 sm:gap-3 min-w-max mx-auto px-2.5 sm:px-4 md:px-6">
             {TOP_NAV_CATEGORIES.map((cat) => {
               const isActive = selectedCategory === cat.id;
 
