@@ -176,7 +176,7 @@ export default function OrderTrackingPage({
   >([
     {
       sender: "rider",
-      text: "Namaste! I am your delivery partner. I'm taking care of your order safely.",
+      text: "Hello! I am your delivery partner. I'm taking care of your order safely.",
       time: "Just now",
     },
   ]);
@@ -411,7 +411,7 @@ export default function OrderTrackingPage({
         {
           id: "welcome-1",
           sender: "bot",
-          text: `Namaste! Welcome to MohallaShop 24x7 Order Support. 👋\n\nHow can we help you with Order #${data.orderNumber} today? Please select an issue category below or message us directly:`,
+          text: `Hello! Welcome to MohallaShop 24x7 Order Support. 👋\n\nHow can we help you with Order #${data.orderNumber} today? Please select an issue category below or message us directly:`,
           time: now,
         },
       ]);

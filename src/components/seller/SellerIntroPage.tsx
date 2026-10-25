@@ -521,8 +521,8 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
 
                       {showInfo && (
                         <div className="mb-1 p-2.5 rounded-xl bg-[#F5F3FF] border border-[#DDD6FE] text-[11px] text-slate-600 leading-relaxed">
-                          Naya seller ho? Wahi mobile/email daalo — account turant ban jayega.
-                          Purana seller ho? OTP ya <strong className="text-[#5B21F5]">Use Password</strong> se sign in karo.
+                          New seller? Enter your mobile number or email — your account will be created instantly.
+                          Existing seller? Sign in via OTP or <strong className="text-[#5B21F5]">Use Password</strong>.
                         </div>
                       )}
 
