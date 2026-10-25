@@ -4970,12 +4970,24 @@ export default function App() {
                     else if (clean.includes("elec")) matchedId = "electronics";
                     else if (clean.includes("groc")) matchedId = "grocery";
 
-                    handleNavCategorySelect(matchedId);
-                    goHome();
+                    setSelectedGridCategory({
+                      id: matchedId,
+                      name: catLabel.replace(/\n/g, " "),
+                      img: "/categories/" + (matchedId === "fruits-veg" ? "fruits-veg.jpg" : matchedId === "dairy" ? "dairy-milk.jpg" : matchedId === "atta-dal" ? "atta-rice-dal.jpg" : matchedId === "oil-masala" ? "oil-masala.jpg" : matchedId === "bakery" ? "bakery-bread.jpg" : matchedId === "meat-fish" ? "meat-fish.jpg" : matchedId === "household" ? "household.jpg" : matchedId === "personal-care" ? "personal-care.jpg" : matchedId === "medicines" ? "medicines.jpg" : matchedId === "pet-care" ? "pet-care.jpg" : "snacks.jpg"),
+                      emoji: "🛒",
+                      bg: "#FFFFFF",
+                      searchQuery: matchedId,
+                    });
                   }}
                   onSelectCategoryTile={(catItem) => {
-                    handleNavCategorySelect(catItem.cleanQuery || catItem.id);
-                    goHome();
+                    setSelectedGridCategory({
+                      id: catItem.id,
+                      name: catItem.name.replace(/\n/g, " "),
+                      img: catItem.image,
+                      emoji: "🛒",
+                      bg: "#FFFFFF",
+                      searchQuery: catItem.cleanQuery || catItem.id,
+                    });
                   }}
                   onSelectProduct={goToProductDetail}
                   onCartClick={goCart}

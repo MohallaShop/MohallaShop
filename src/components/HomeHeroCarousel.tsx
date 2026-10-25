@@ -199,11 +199,10 @@ export const HomeHeroCarousel: React.FC<HomeHeroCarouselProps> = ({
                 e.stopPropagation();
                 goToSlide(idx);
               }}
-              className={`h-1.5 sm:h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                isCurrent
+              className={`h-1.5 sm:h-2 rounded-full transition-all duration-300 cursor-pointer ${isCurrent
                   ? "w-6 sm:w-8 bg-white shadow-sm"
                   : "w-1.5 sm:w-2 bg-white/50 hover:bg-white/80"
-              }`}
+                }`}
               aria-label={`Go to slide ${idx + 1}`}
             />
           );

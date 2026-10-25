@@ -88,6 +88,24 @@ export const CATEGORY_SECTIONS: CategorySection[] = [
         description: "Farm-fresh table eggs, tender chicken & fish",
         itemCount: "25+ items",
       },
+      {
+        id: "dry-fruits",
+        name: "Dry Fruits\n& Nuts",
+        cleanQuery: "grocery",
+        image: "/categories/basket-all.jpg",
+        badge: "Popular",
+        description: "Almonds, cashews, raisins, walnuts & festive dry fruits",
+        itemCount: "30+ items",
+      },
+      {
+        id: "spices-seasonings",
+        name: "Spices &\nSeasonings",
+        cleanQuery: "oil-masala",
+        image: "/categories/oil-masala.jpg",
+        badge: "Fresh",
+        description: "Whole spices, blended masalas & organic seasonings",
+        itemCount: "35+ items",
+      },
     ],
   },
   {
@@ -278,6 +296,31 @@ export const CATEGORY_SECTIONS: CategorySection[] = [
         description: "Dog kibble, cat food treats & pet accessories",
         itemCount: "20+ items",
       },
+      {
+        id: "fresheners-repellents",
+        name: "Air Fresheners\n& Repellents",
+        cleanQuery: "household",
+        image: "/categories/home-care.jpg",
+        description: "Room sprays, mosquito repellents & naphthalene balls",
+        itemCount: "25+ items",
+      },
+      {
+        id: "disposables-trash",
+        name: "Disposables &\nTrash Bags",
+        cleanQuery: "household",
+        image: "/categories/kitchenware.jpg",
+        description: "Garbage bags, aluminum foils, tissues & paper plates",
+        itemCount: "20+ items",
+      },
+      {
+        id: "laundry-care",
+        name: "Laundry Care\n& Fabric Wash",
+        cleanQuery: "household",
+        image: "/categories/household.jpg",
+        badge: "Popular",
+        description: "Detergent powders, liquid wash, fabric conditioners & bars",
+        itemCount: "35+ items",
+      },
     ],
   },
 ];
@@ -310,8 +353,7 @@ export default function CategoriesPage({
   const handleCardClick = (cat: CategoryGridItem) => {
     if (onSelectCategoryTile) {
       onSelectCategoryTile(cat);
-    }
-    if (onSelectCategory) {
+    } else if (onSelectCategory) {
       onSelectCategory(cat.cleanQuery);
     }
   };
@@ -413,7 +455,7 @@ export default function CategoriesPage({
                 Search Results ({filteredItems.length})
               </h2>
             </div>
-            <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 sm:gap-3">
+            <div className="grid grid-cols-4 gap-2 sm:gap-3.5 md:gap-4">
               {filteredItems.map((cat) => (
                 <CategoryCard key={cat.id} cat={cat} onClick={() => handleCardClick(cat)} />
               ))}
@@ -432,7 +474,7 @@ export default function CategoriesPage({
                   {section.items.length} items
                 </span>
               </div>
-              <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 sm:gap-3">
+              <div className="grid grid-cols-4 gap-2.5 sm:gap-3.5 md:gap-4">
                 {section.items.map((cat) => (
                   <CategoryCard key={cat.id} cat={cat} onClick={() => handleCardClick(cat)} />
                 ))}
