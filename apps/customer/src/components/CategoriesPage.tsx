@@ -455,7 +455,7 @@ export default function CategoriesPage({
                 Search Results ({filteredItems.length})
               </h2>
             </div>
-            <div className="grid grid-cols-4 gap-2 sm:gap-3.5 md:gap-4">
+            <div className="grid grid-cols-4 gap-2 sm:gap-3 md:gap-3.5 max-w-[640px]">
               {filteredItems.map((cat) => (
                 <CategoryCard key={cat.id} cat={cat} onClick={() => handleCardClick(cat)} />
               ))}
@@ -474,7 +474,7 @@ export default function CategoriesPage({
                   {section.items.length} items
                 </span>
               </div>
-              <div className="grid grid-cols-4 gap-2.5 sm:gap-3.5 md:gap-4">
+              <div className="grid grid-cols-4 gap-2 sm:gap-3 md:gap-3.5 max-w-[640px]">
                 {section.items.map((cat) => (
                   <CategoryCard key={cat.id} cat={cat} onClick={() => handleCardClick(cat)} />
                 ))}

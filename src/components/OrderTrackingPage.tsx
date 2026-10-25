@@ -744,7 +744,7 @@ export default function OrderTrackingPage({
     ) && isShopConfirmed;
 
   return (
-    <div className="w-full min-h-screen bg-[#F4F5F8] pt-[48px] sm:pt-[72px] pb-24 shadow-sm relative text-[#1A1A2E] animate-fade-in">
+    <div className="w-full min-h-screen bg-[#F4F5F8] pt-[56px] sm:pt-[72px] pb-24 shadow-sm relative text-[#1A1A2E] animate-fade-in">
       {/* ─── TOAST NOTIFICATIONS ─────────────────────────────────────────── */}
       {actionNotice && (
         <div className="fixed top-16 sm:top-20 left-1/2 -translate-x-1/2 z-50 p-2.5 sm:p-3 rounded-2xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-2 shadow-xl animate-fade-in max-w-[90vw]">
@@ -762,7 +762,7 @@ export default function OrderTrackingPage({
       {/* =================================================================== */}
       {/* 1. TOP ORDER STATUS & ETA: FULL-WIDTH TOP NAVBAR (DESKTOP & TABLET) */}
       {/* =================================================================== */}
-      <header className="fixed top-0 left-0 right-0 w-full z-40 bg-[#180E38] sm:bg-gradient-to-r sm:from-[#180E38] sm:via-[#22124D] sm:to-[#180E38] text-white px-3 sm:px-8 py-1.5 sm:py-3.5 shadow-md select-none rounded-none border-b border-[#2A1B54]">
+      <header className="fixed top-0 left-0 right-0 w-full z-40 bg-[#180E38] sm:bg-gradient-to-r sm:from-[#180E38] sm:via-[#22124D] sm:to-[#180E38] text-white px-3 sm:px-8 py-2.5 sm:py-3.5 shadow-md select-none rounded-none border-b border-[#2A1B54]">
         <div className="w-full max-w-[1560px] mx-auto flex items-center justify-between gap-2">
           {/* Back Button */}
           <button

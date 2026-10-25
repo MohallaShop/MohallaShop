@@ -230,12 +230,14 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
     <div className="min-h-screen bg-white text-[#0F172A] font-sans antialiased flex flex-col justify-between w-full">
       {/* ── TOP NAVBAR ── */}
       <header className="sticky top-0 z-40 bg-gradient-to-r from-[#1E1B4B] via-[#2E1065] to-[#4C1D95] border-b border-purple-900/50 shadow-md">
-        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          {/* Brand: [ M Logo ] MohallaShop Partner */}
+        <div className="w-full max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+          {/* Brand: Customer Logo + MohallaShop */}
           <div className="flex items-center gap-3 shrink-0">
-            <div className="w-9 h-9 rounded-xl bg-white flex items-center justify-center text-[#5B21F5] font-black text-lg shadow-sm shrink-0">
-              M
-            </div>
+            <img
+              src="/mohallashop.jpg"
+              alt="MohallaShop"
+              className="w-9 h-9 rounded-full object-cover shadow-sm shrink-0 border border-white/20"
+            />
             <div className="flex items-center gap-2 whitespace-nowrap">
               <span className="font-extrabold text-base sm:text-lg text-white tracking-tight">
                 MohallaShop
@@ -295,7 +297,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
         <section className="relative bg-gradient-to-r from-[#1E1B4B] via-[#2E1065] to-[#4C1D95] text-white py-6 sm:py-8 lg:py-10 px-4 sm:px-6 lg:px-8 overflow-hidden w-full">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(139,92,246,0.3),transparent_50%)] pointer-events-none" />
 
-          <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center relative z-10">
+          <div className="w-full max-w-[1480px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center relative z-10">
             {/* Left Hero Content */}
             <div className="lg:col-span-7 space-y-3">
               <span className="block text-[10px] sm:text-[11px] font-bold text-purple-300 uppercase tracking-wide">
@@ -376,8 +378,8 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
               </div>
             </div>
 
-            {/* Right Hero Card: "Get Started" with INLINE OTP FLOW */}
-            <div className="lg:col-span-5 w-full flex justify-center lg:justify-end">
+            {/* Right Hero Card: "Get Started" with INLINE OTP FLOW - Shifted slightly left */}
+            <div className="lg:col-span-5 w-full flex justify-center lg:justify-start lg:pl-3">
               <div className="bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-100 text-slate-900 w-full max-w-md">
                 {step === "identifier" ? (
                   usePasswordMode ? (
@@ -693,7 +695,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
 
         {/* ── LIVE NETWORK METRICS STRIP ── */}
         <section className="bg-white border-y border-slate-200/80 py-4 sm:py-5 px-4 sm:px-6 lg:px-8 w-full">
-          <div className="max-w-7xl mx-auto">
+          <div className="w-full max-w-[1480px] mx-auto">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 mb-3 pb-2.5 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />

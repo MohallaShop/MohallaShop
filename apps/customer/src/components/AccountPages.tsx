@@ -255,18 +255,40 @@ export default function AccountPages({
     }
   }, [user]);
 
-  const [orders, setOrders] = useState<OrderRecord[]>([]);
-  const [loadingOrders, setLoadingOrders] = useState(false);
+  const [orders, setOrders] = useState<OrderRecord[]>(() => {
+    try {
+      const cached = localStorage.getItem("MohallShop.orders_cache");
+      return cached ? JSON.parse(cached) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [loadingOrders, setLoadingOrders] = useState(() => {
+    try {
+      const cached = localStorage.getItem("MohallShop.orders_cache");
+      return !cached;
+    } catch {
+      return false;
+    }
+  });
   const [selectedOrderModal, setSelectedOrderModal] = useState<OrderRecord | null>(null);
 
   const reloadOrders = () => {
     if (!user?.id) {
-      setOrders([]);
       return;
     }
-    setLoadingOrders(true);
+    if (orders.length === 0) {
+      setLoadingOrders(true);
+    }
     apiFetchOrders(user.id)
-      .then((data) => setOrders(data || []))
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setOrders(data);
+          try {
+            localStorage.setItem("MohallShop.orders_cache", JSON.stringify(data));
+          } catch { }
+        }
+      })
       .catch((err) => console.error("Error loading orders:", err))
       .finally(() => setLoadingOrders(false));
   };
