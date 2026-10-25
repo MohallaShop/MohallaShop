@@ -1,5 +1,5 @@
 import React, { useState, useRef } from "react";
-import type { CartItem } from "@/types";
+import type { CartItem, ProductItem } from "@/types";
 import { matchesCategory } from "@/data/mockData";
 import { MasterProductCard } from "./ShowcaseMasterComponents";
 
@@ -8,6 +8,7 @@ export type PopularProductsSectionProps = {
   onAdd: (item: Omit<CartItem, "qty">, event?: React.MouseEvent) => void;
   onRemove: (name: string) => void;
   onOpenProducts?: (params: { title?: string; subtitle?: string; category?: string; collection?: string }) => void;
+  onSelectProduct?: (product: ProductItem) => void;
   onViewAllDeals?: () => void;
   categoryLabel?: string;
 };
@@ -156,6 +157,7 @@ export const PopularProductsSection: React.FC<PopularProductsSectionProps> = ({
   onAdd,
   onRemove,
   onOpenProducts,
+  onSelectProduct,
   onViewAllDeals,
   categoryLabel,
 }) => {
@@ -332,6 +334,7 @@ export const PopularProductsSection: React.FC<PopularProductsSectionProps> = ({
                 qty={qty}
                 isFav={isFav}
                 onToggleFav={toggleFavorite}
+                onSelectProduct={onSelectProduct}
                 onAdd={onAdd}
                 onRemove={onRemove}
               />

@@ -1815,6 +1815,7 @@ export default function HomeShowcases({
           onAdd={onAdd}
           onRemove={onRemove}
           onOpenProducts={onOpenProducts}
+          onSelectProduct={onSelectProduct}
           onViewAllDeals={onViewAllDeals}
           categoryLabel={categoryLabel}
         />
