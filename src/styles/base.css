@@ -5,6 +5,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   tab-size: 4;
+  /* Global UI scale: 15px root keeps the whole app one notch more compact than the 16px default */
+  font-size: 15px;
   line-height: 1.5;
   font-family: var(--font-body);
   -webkit-tap-highlight-color: transparent;

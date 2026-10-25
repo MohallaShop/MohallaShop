@@ -298,7 +298,7 @@ const NAV_ITEMS = [
   { icon: "support", label: "Support" },
 ];
 
-const SIDEBAR_COLLAPSED = 52;
+const SIDEBAR_COLLAPSED = 60;
 const SIDEBAR_EXPANDED = 220;
 
 function SidebarCategories({ expanded }: { expanded: boolean }) {

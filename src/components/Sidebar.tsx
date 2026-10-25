@@ -9,7 +9,7 @@ type SidebarProps = {
   topOffset?: number;
 };
 
-const SIDEBAR_COLLAPSED = 52;
+const SIDEBAR_COLLAPSED = 60;
 const SIDEBAR_EXPANDED = 220;
 
 type NavItem = {
