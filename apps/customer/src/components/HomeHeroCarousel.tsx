@@ -21,6 +21,7 @@ interface HeroSlide {
   category: string;
   src: string;
   alt: string;
+  bgColor: string;
 }
 
 const HERO_SLIDES: HeroSlide[] = [
@@ -31,6 +32,7 @@ const HERO_SLIDES: HeroSlide[] = [
     category: "fruits-veg",
     src: "/hero/grocery-hero.png",
     alt: "Fresh & Quality Groceries - Everyday Essentials for a Better Tomorrow",
+    bgColor: "#063D22",
   },
   {
     id: "home-kitchen",
@@ -39,6 +41,7 @@ const HERO_SLIDES: HeroSlide[] = [
     category: "household",
     src: "/hero/home-kitchen-hero.png",
     alt: "Make Your Home More Beautiful - Kitchenware & Home Essentials",
+    bgColor: "#EAE0D5",
   },
   {
     id: "snacks",
@@ -47,6 +50,7 @@ const HERO_SLIDES: HeroSlide[] = [
     category: "snacks",
     src: "/hero/snacks-hero.jpg",
     alt: "Tasty Snacks Happier Moments - Popular Brands, Great Deals",
+    bgColor: "#07351F",
   },
   {
     id: "beauty",
@@ -55,6 +59,7 @@ const HERO_SLIDES: HeroSlide[] = [
     category: "personal-care",
     src: "/hero/beauty-hero.png",
     alt: "Look Good Feel Good - Beauty, Skincare & Personal Care",
+    bgColor: "#F7BDCD",
   },
 ];
 

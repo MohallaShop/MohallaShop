@@ -206,7 +206,7 @@ export default function CategoriesPage({
           <button
             type="button"
             onClick={onBack}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3EDFF] hover:bg-[#E9DFFF] text-[#6C2BD9] flex items-center justify-center font-bold transition-all active:scale-95 border border-[#E8DFFF] cursor-pointer"
+            className="hidden sm:flex w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3EDFF] hover:bg-[#E9DFFF] text-[#6C2BD9] items-center justify-center font-bold transition-all active:scale-95 border border-[#E8DFFF] cursor-pointer"
             title="Go back"
             aria-label="Go back"
           >
@@ -231,7 +231,7 @@ export default function CategoriesPage({
         <button
           type="button"
           onClick={onCartClick}
-          className="relative flex items-center gap-1.5 bg-[#6C2BD9] hover:bg-[#5B21B6] text-white px-3 py-1.5 rounded-xl font-bold text-xs shadow-xs transition-transform active:scale-95 cursor-pointer flex-shrink-0"
+          className="relative hidden sm:flex items-center gap-1.5 bg-[#6C2BD9] hover:bg-[#5B21B6] text-white px-3 py-1.5 rounded-xl font-bold text-xs shadow-xs transition-transform active:scale-95 cursor-pointer flex-shrink-0"
           title="View cart"
         >
           <CartIcon className="w-4 h-4 text-white" />
@@ -288,7 +288,7 @@ export default function CategoriesPage({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+        <div className="-mx-3 px-1 sm:mx-0 sm:px-0 grid grid-cols-4 sm:grid-cols-5 lg:grid-cols-6 gap-1.5 sm:gap-3">
           {filteredCategories.map((cat) => {
             const cleanName = cat.name.replace(/\n/g, " ");
 
@@ -296,48 +296,27 @@ export default function CategoriesPage({
               <div
                 key={cat.id}
                 onClick={() => handleCardClick(cat)}
-                className={`flex flex-col justify-between rounded-2xl border ${cat.borderColor} ${cat.bgColor} hover:bg-white p-3 sm:p-3.5 transition-all duration-200 cursor-pointer hover-lift shadow-2xs group`}
+                className={`flex flex-col rounded-xl border ${cat.borderColor} ${cat.bgColor} hover:bg-white p-1.5 sm:p-2.5 transition-all duration-200 cursor-pointer hover-lift shadow-2xs group`}
               >
-                <div>
-                  {/* Category Image Header */}
-                  <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden mb-2.5 bg-white shadow-2xs border border-white/60">
-                    <img
-                      src={cat.image}
-                      alt={cleanName}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      loading="lazy"
-                    />
-                    {cat.badge && (
-                      <span className="absolute top-1.5 left-1.5 bg-[#6C2BD9] text-white text-[8px] font-black px-1.5 py-0.5 rounded shadow-xs leading-none">
-                        {cat.badge}
-                      </span>
-                    )}
-                    <span className="absolute bottom-1.5 right-1.5 bg-black/60 backdrop-blur-xs text-white text-[8px] sm:text-[9px] font-bold px-1.5 py-0.5 rounded-full leading-none">
-                      {cat.itemCount}
+                {/* Square category tile (reference style) */}
+                <div className="relative w-full aspect-square rounded-lg overflow-hidden bg-white border border-white/60">
+                  <img
+                    src={cat.image}
+                    alt={cleanName}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    loading="lazy"
+                  />
+                  {cat.badge && (
+                    <span className="hidden sm:inline absolute top-1 left-1 bg-[#6C2BD9] text-white text-[8px] font-black px-1.5 py-0.5 rounded shadow-xs leading-none">
+                      {cat.badge}
                     </span>
-                  </div>
-
-                  {/* Title */}
-                  <h3 className="font-display font-extrabold text-[#171329] text-xs sm:text-sm leading-tight mb-1 group-hover:text-[#6C2BD9] transition-colors">
-                    {cleanName}
-                  </h3>
-
-                  {/* Short Description */}
-                  <p className="text-[9.5px] sm:text-[10.5px] text-[#6B6580] leading-snug line-clamp-2 mb-2">
-                    {cat.description}
-                  </p>
+                  )}
                 </div>
 
-                {/* Bottom Action Row */}
-                <div className="pt-2 border-t border-black/5 flex items-center justify-between text-[10px] sm:text-[11px] font-extrabold text-[#6C2BD9]">
-                  <span className="text-[9px] text-[#8E88A8] truncate max-w-[70%] font-medium">
-                    e.g. {cat.popularItem}
-                  </span>
-                  <span className="flex items-center gap-0.5 group-hover:translate-x-1 transition-transform">
-                    <span>View</span>
-                    <span>→</span>
-                  </span>
-                </div>
+                {/* Title */}
+                <h3 className="font-display font-extrabold text-[#171329] text-[10px] sm:text-xs leading-tight text-center mt-1.5 line-clamp-2 group-hover:text-[#6C2BD9] transition-colors">
+                  {cleanName}
+                </h3>
               </div>
             );
           })}

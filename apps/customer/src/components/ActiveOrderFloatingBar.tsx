@@ -238,13 +238,11 @@ export default function ActiveOrderFloatingBar({
             : "calc(64px + env(safe-area-inset-bottom, 0px) + 10px)",
         transition:
           "bottom 0.42s cubic-bezier(0.33, 1, 0.68, 1), transform 0.42s cubic-bezier(0.33, 1, 0.68, 1), opacity 0.3s ease",
-        boxShadow:
-          "0 10px 25px -4px rgba(23, 14, 56, 0.5), 0 0 12px rgba(108, 43, 217, 0.28)",
       }}
     >
       <div
         onClick={() => onTrackOrder(activeOrder.orderId)}
-        className="group relative flex items-center justify-between gap-2.5 py-2 px-3 sm:py-2.5 sm:px-3.5 bg-gradient-to-r from-[#170E38]/95 via-[#23124E]/95 to-[#170E38]/95 backdrop-blur-md border border-purple-400/35 rounded-2xl cursor-pointer hover:border-purple-300/60 transition-all duration-200 overflow-hidden"
+        className="group relative flex items-center justify-between gap-2.5 py-2 px-3 sm:py-2.5 sm:px-3.5 bg-gradient-to-r from-[#170E38] via-[#23124E] to-[#170E38] border border-purple-400/35 rounded-2xl cursor-pointer hover:border-purple-300/60 transition-all duration-200 overflow-hidden"
       >
         {/* Subtle animated light gleam across top */}
         <div className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-purple-300/50 to-transparent" />
