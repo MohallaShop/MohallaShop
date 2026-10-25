@@ -78,15 +78,18 @@ function SidebarComponent({
   isMobile,
   onNavigate,
   activeItem,
-  topOffset = 140,
+  topOffset,
 }: SidebarProps) {
+  // Desktop rail always sits directly under the sticky header; mobile drawer stays full height.
+  const railTop = topOffset != null ? `${topOffset}px` : "var(--app-header-height, 64px)";
+
   return (
     <>
       {/* Mobile Backdrop */}
       {expanded && isMobile && (
         <div
           className="fixed inset-0 z-45 bg-black/40 transition-opacity duration-150"
-          style={{ top: topOffset }}
+          style={{ top: topOffset != null ? `${topOffset}px` : "var(--app-header-height, 64px)" }}
           onClick={onToggle}
           aria-hidden="true"
         />
@@ -96,15 +99,15 @@ function SidebarComponent({
       <aside
         style={{
           width: expanded ? (isMobile ? 260 : SIDEBAR_EXPANDED) : isMobile ? 0 : SIDEBAR_COLLAPSED,
-          top: isMobile ? 0 : (topOffset != null ? `${topOffset}px` : "var(--app-header-height, 140px)"),
-          height: isMobile ? "100vh" : `calc(100vh - ${topOffset != null ? `${topOffset}px` : "var(--app-header-height, 140px)"})`,
+          top: isMobile ? 0 : railTop,
+          height: isMobile ? "100vh" : `calc(100vh - ${railTop})`,
           transform: isMobile
             ? expanded
               ? "translate3d(0, 0, 0)"
               : "translate3d(-105%, 0, 0)"
             : "translate3d(0, 0, 0)",
-          willChange: "transform, width",
-          transition: "transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), width 0.18s cubic-bezier(0.16, 1, 0.3, 1)",
+          willChange: "transform, width, top, height",
+          transition: "transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), width 0.18s cubic-bezier(0.16, 1, 0.3, 1), top 0.2s ease, height 0.2s ease",
           pointerEvents: isMobile && !expanded ? "none" : "auto",
         }}
         className={`fixed left-0 flex flex-col ${

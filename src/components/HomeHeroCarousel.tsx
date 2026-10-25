@@ -168,7 +168,7 @@ export const HomeHeroCarousel: React.FC<HomeHeroCarouselProps> = ({
               aria-label={`${idx + 1} of ${totalSlides}: ${slide.title}`}
               onClick={() => handleCategoryAction(slide)}
             >
-              <div className="relative w-full aspect-[2/1] sm:aspect-[2.6/1] lg:aspect-[3.8/1] max-h-[260px] sm:max-h-[320px] lg:max-h-[370px] overflow-hidden bg-slate-900">
+              <div className="relative w-full aspect-[2/1] sm:aspect-[2.15/1] lg:aspect-[2.25/1] overflow-hidden bg-slate-900">
                 <img
                   src={slide.src}
                   alt={slide.alt}
@@ -181,30 +181,6 @@ export const HomeHeroCarousel: React.FC<HomeHeroCarouselProps> = ({
           ))}
         </div>
       </div>
-
-      {/* ─── CAROUSEL NAVIGATION ARROWS (CLEAN GLASS BUTTONS) ─── */}
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          prevSlide();
-        }}
-        className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/35 hover:bg-black/60 text-white flex items-center justify-center font-bold text-base sm:text-xl transition-all shadow-md z-30 cursor-pointer opacity-70 group-hover:opacity-100"
-        aria-label="Previous Slide"
-      >
-        ‹
-      </button>
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          nextSlide();
-        }}
-        className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/35 hover:bg-black/60 text-white flex items-center justify-center font-bold text-base sm:text-xl transition-all shadow-md z-30 cursor-pointer opacity-70 group-hover:opacity-100"
-        aria-label="Next Slide"
-      >
-        ›
-      </button>
 
       {/* ─── PAGINATION PILLS (BOTTOM CENTER) ─── */}
       <div className="absolute bottom-2.5 sm:bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5 sm:gap-2 z-30 pointer-events-auto">

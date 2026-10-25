@@ -111,6 +111,30 @@ export default function Header({
     handleSearchActivate(query);
   };
 
+  const headerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+
+    const updateHeight = () => {
+      const h = el.offsetHeight;
+      if (h > 0) {
+        document.documentElement.style.setProperty("--app-header-height", `${h}px`);
+      }
+    };
+
+    updateHeight();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => updateHeight()) : null;
+    ro?.observe(el);
+
+    window.addEventListener("resize", updateHeight);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", updateHeight);
+    };
+  }, [view]);
+
   const isMobileEffective =
     isMobile || (typeof window !== "undefined" && window.innerWidth < 768);
 
@@ -118,6 +142,7 @@ export default function Header({
 
   return (
     <header
+      ref={headerRef}
       className={`app-header overflow-hidden will-change-transform ${
         shouldHide ? "-translate-y-full opacity-0 pointer-events-none" : "translate-y-0 opacity-100"
       } ${className || ""}`}

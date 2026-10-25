@@ -1,97 +1,170 @@
-import { useState, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import CartIcon from "./CartIcon";
-import type { ProductItem } from "@/types";
-import { ALL_SEARCH_PRODUCTS, matchesCategory } from "@/data/mockData";
-
-type CategoriesPageProps = {
-  onBack: () => void;
-  onSelectCategory: (categoryName: string) => void;
-  onSelectCategoryTile?: (item: CategoryGridItem) => void;
-  onSelectProduct?: (product: ProductItem) => void;
-  onCartClick: () => void;
-  cartCount: number;
-};
 
 export type CategoryGridItem = {
   id: string;
   name: string;
   cleanQuery: string;
   image: string;
-  badge?: string;
-  popularItem?: string;
+  bgColor: string;
+  borderColor: string;
+  badge?: "Fresh" | "Popular" | "Best Value";
+  description: string;
+  itemCount: string;
+  popularItem: string;
 };
 
-// 16 Exact Reference Categories matching Style 1 (Blinkit/Zepto 4-column "shop by category")
-const REFERENCE_CATEGORIES: CategoryGridItem[] = [
+export type CategoriesPageProps = {
+  onBack: () => void;
+  onSelectCategory: (categoryName: string) => void;
+  onSelectCategoryTile?: (item: CategoryGridItem) => void;
+  onSelectProduct?: (product: any) => void;
+  onCartClick: () => void;
+  cartCount: number;
+};
+
+export const ALL_DETAILED_CATEGORIES: CategoryGridItem[] = [
   {
     id: "fruits-veg",
-    name: "fruits &\nvegetables",
-    cleanQuery: "fruits & vegetables",
+    name: "Fruits &\nVegetables",
+    cleanQuery: "fruits-veg",
     image: "/categories/fruits-veg.jpg",
-    popularItem: "Bananas & Tomatoes",
+    badge: "Fresh",
+    bgColor: "bg-[#FEFAE7]",
+    borderColor: "border-[#FEF08A]",
+    description: "Farm-fresh daily fruits, leafy greens & organic vegetables from local mandi",
+    itemCount: "45+ items",
+    popularItem: "Tomatoes, Potatoes & Onions",
   },
   {
-    id: "dairy-breakfast",
-    name: "dairy &\nbreakfast",
-    cleanQuery: "dairy & breakfast",
+    id: "dairy",
+    name: "Dairy &\nMilk Products",
+    cleanQuery: "dairy",
     image: "/categories/dairy-milk.jpg",
-    popularItem: "Amul Milk & Bread",
+    badge: "Fresh",
+    bgColor: "bg-[#EBF5FE]",
+    borderColor: "border-[#BEDDFE]",
+    description: "Pure milk, malai paneer, fresh dahi, butter, chaas & cheese slices",
+    itemCount: "40+ items",
+    popularItem: "Amul Taaza, Malai Paneer",
   },
   {
-    id: "cold-drinks-juices",
-    name: "cold drinks\n& juices",
-    cleanQuery: "cold drinks & juices",
-    image: "/categories/snacks-drinks.jpg",
-    popularItem: "Coke, Pepsi & Juices",
-  },
-  {
-    id: "snacks-munchies",
-    name: "snacks &\nmunchies",
-    cleanQuery: "snacks & munchies",
-    image: "/images/1546173159-315724a31696.jpg",
-    popularItem: "Lays Chips & Kurkure",
-  },
-  {
-    id: "grocery-staples",
-    name: "grocery &\nstaples",
-    cleanQuery: "grocery & staples",
+    id: "atta-dal",
+    name: "Atta, Rice\n& Pulses",
+    cleanQuery: "atta-dal",
     image: "/categories/atta-rice-dal.jpg",
-    popularItem: "Aashirvaad Atta & Rice",
+    badge: "Popular",
+    bgColor: "bg-[#FEF8E7]",
+    borderColor: "border-[#FDE68A]",
+    description: "Fresh chakki atta, premium basmati rice, unpolished arhar, chana & moong dal",
+    itemCount: "50+ items",
+    popularItem: "Aashirvaad Atta, Fortune Rice",
   },
   {
-    id: "tea-coffee",
-    name: "tea, coffee &\nhealth drinks",
-    cleanQuery: "tea, coffee & health drinks",
-    image: "/images/1544787219-7f47ccb76574.jpg",
-    popularItem: "Tata Tea & Bournvita",
+    id: "snacks",
+    name: "Snacks &\nMunchies",
+    cleanQuery: "snacks",
+    image: "/categories/snacks-drinks.jpg",
+    badge: "Popular",
+    bgColor: "bg-[#FDF0F0]",
+    borderColor: "border-[#FECDD3]",
+    description: "Potato chips, bhujia, namkeen, roasted dry fruits, biscuits & sweet snacks",
+    itemCount: "60+ items",
+    popularItem: "Kurkure, Haldiram's Bhujia",
   },
   {
-    id: "bakery-biscuits",
-    name: "bakery &\nbiscuits",
-    cleanQuery: "bakery & biscuits",
+    id: "bakery",
+    name: "Bakery &\nBreads",
+    cleanQuery: "bakery",
     image: "/categories/bakery-bread.jpg",
-    popularItem: "Brown Bread & Rusks",
-  },
-  {
-    id: "sweet-tooth",
-    name: "sweet\ntooth",
-    cleanQuery: "sweet tooth",
-    image: "/images/1587049352846-4a222e784d38.jpg",
-    popularItem: "Chocolates & Ice Cream",
+    badge: "Fresh",
+    bgColor: "bg-[#FEF3E8]",
+    borderColor: "border-[#FED7AA]",
+    description: "Fresh milk bread, brown bread, pav, burger buns, rusks & bakery cakes",
+    itemCount: "30+ items",
+    popularItem: "Harvest Gold Bread, Pav Buns",
   },
   {
     id: "oil-masala",
-    name: "oil, ghee &\nmasala",
-    cleanQuery: "oil masala",
+    name: "Oil, Ghee\n& Masale",
+    cleanQuery: "oil-masala",
     image: "/categories/oil-masala.jpg",
-    popularItem: "Fortune Oil & Ghee",
+    badge: "Popular",
+    bgColor: "bg-[#FEFAE7]",
+    borderColor: "border-[#FEF08A]",
+    description: "Cold-pressed mustard oil, pure desi ghee, whole spices & blended masalas",
+    itemCount: "45+ items",
+    popularItem: "Fortune Mustard Oil, MDH Haldi",
   },
   {
-    id: "pharmacy",
-    name: "medicines &\nwellness",
-    cleanQuery: "pharmacy",
+    id: "personal-care",
+    name: "Personal Care\n& Hygiene",
+    cleanQuery: "personal-care",
+    image: "/categories/personal-care.jpg",
+    badge: "Best Value",
+    bgColor: "bg-[#EBF8F6]",
+    borderColor: "border-[#99F6E4]",
+    description: "Soaps, shampoos, body washes, skin lotions, toothpastes & hair oils",
+    itemCount: "55+ items",
+    popularItem: "Dettol Soap, Colgate Strong",
+  },
+  {
+    id: "household",
+    name: "Household &\nCleaning",
+    cleanQuery: "household",
+    image: "/categories/household.jpg",
+    bgColor: "bg-[#F3F0FD]",
+    borderColor: "border-[#DDD6FE]",
+    description: "Detergent powders, floor cleaners, dishwash liquid, pooja samagri & agarbatti",
+    itemCount: "40+ items",
+    popularItem: "Surf Excel, Vim Bar, Agarbatti",
+  },
+  {
+    id: "medicines",
+    name: "Medicines &\nWellness",
+    cleanQuery: "medicines",
     image: "/categories/medicines.jpg",
-    popularItem: "Pain Relief & First Aid",
+    badge: "Popular",
+    bgColor: "bg-[#ECFDF5]",
+    borderColor: "border-[#A7F3D0]",
+    description: "OTC medicines, pain relief sprays, first aid bandages, health drinks & vitamins",
+    itemCount: "35+ items",
+    popularItem: "Dolo 650, Moov Spray, Band-Aid",
+  },
+  {
+    id: "meat-fish",
+    name: "Eggs, Meat\n& Fish",
+    cleanQuery: "meat-fish",
+    image: "/categories/meat-fish.jpg",
+    badge: "Fresh",
+    bgColor: "bg-[#FEF2F2]",
+    borderColor: "border-[#FECACA]",
+    description: "Farm-fresh table eggs, tender chicken curry cut & fresh catch fish",
+    itemCount: "25+ items",
+    popularItem: "Farm Fresh Eggs, Chicken Cuts",
+  },
+  {
+    id: "pet-care",
+    name: "Pet Care\n& Foods",
+    cleanQuery: "pet-care",
+    image: "/categories/pet-care.jpg",
+    bgColor: "bg-[#F0F9FF]",
+    borderColor: "border-[#BAE6FD]",
+    description: "Dog food, puppy kibble, cat food treats, shampoos & grooming accessories",
+    itemCount: "20+ items",
+    popularItem: "Pedigree Adult, Whiskas Ocean",
+  },
+  {
+    id: "beverages",
+    name: "Beverages &\nCool Drinks",
+    cleanQuery: "beverages",
+    image: "/categories/beverages.jpg",
+    badge: "Popular",
+    bgColor: "bg-[#F5F3FF]",
+    borderColor: "border-[#DDD6FE]",
+    description: "Cold drinks, natural fruit juices, energy drinks, mineral water & syrups",
+    itemCount: "35+ items",
+    popularItem: "Coca-Cola, Frooti, Real Juice",
   },
 ];
 
@@ -99,69 +172,57 @@ export default function CategoriesPage({
   onBack,
   onSelectCategory,
   onSelectCategoryTile,
-  onSelectProduct,
   onCartClick,
   cartCount,
 }: CategoriesPageProps) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeCategoryId, setActiveCategoryId] = useState<string>(
-    REFERENCE_CATEGORIES[0]?.id || "",
-  );
 
   const filteredCategories = useMemo(() => {
-    if (!searchQuery.trim()) return REFERENCE_CATEGORIES;
+    if (!searchQuery.trim()) return ALL_DETAILED_CATEGORIES;
     const q = searchQuery.toLowerCase().trim();
-    return REFERENCE_CATEGORIES.filter(
+    return ALL_DETAILED_CATEGORIES.filter(
       (c) =>
         c.name.toLowerCase().replace(/\n/g, " ").includes(q) ||
         c.cleanQuery.toLowerCase().includes(q) ||
-        (c.popularItem && c.popularItem.toLowerCase().includes(q)),
+        c.description.toLowerCase().includes(q) ||
+        c.popularItem.toLowerCase().includes(q)
     );
   }, [searchQuery]);
 
-  // When searching, auto-select first match
-  const activeCategory =
-    filteredCategories.find((c) => c.id === activeCategoryId) ||
-    filteredCategories[0] ||
-    REFERENCE_CATEGORIES[0];
-
-  const categoryProducts = useMemo(() => {
-    if (!activeCategory) return [];
-    const q = searchQuery.trim().toLowerCase();
-    return ALL_SEARCH_PRODUCTS.filter((p) => {
-      if (!matchesCategory(activeCategory.cleanQuery, p)) return false;
-      if (q) {
-        const text = `${p.name} ${p.shop || ""}`.toLowerCase();
-        if (!text.includes(q)) return false;
-      }
-      return true;
-    }).slice(0, 40);
-  }, [activeCategory, searchQuery]);
-
-  const handleCategoryClick = (cat: CategoryGridItem) => {
-    setActiveCategoryId(cat.id);
-    if (onSelectCategory) onSelectCategory(cat.cleanQuery);
+  const handleCardClick = (cat: CategoryGridItem) => {
+    if (onSelectCategoryTile) {
+      onSelectCategoryTile(cat);
+    }
+    if (onSelectCategory) {
+      onSelectCategory(cat.cleanQuery);
+    }
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 animate-fade-in pb-4 sm:pb-6 pt-1">
-      {/* ─── 1. TOP HEADER BAR ─── */}
-      <div className="flex items-center justify-between gap-3 mb-3 px-1 sm:px-2">
+    <div className="w-full min-h-[85vh] animate-fade-in pb-16 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-1">
+      {/* ─── 1. TOP HEADER ROW ─── */}
+      <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4 bg-white/80 backdrop-blur-md rounded-2xl p-2.5 sm:p-3 border border-[#E8DFFF] shadow-xs">
         <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={onBack}
-            className="w-8 h-8 rounded-xl bg-white border border-[#E8DFFF] flex items-center justify-center text-[#6C2BD9] hover:bg-[#F3EDFF] transition-colors cursor-pointer"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3EDFF] hover:bg-[#E9DFFF] text-[#6C2BD9] flex items-center justify-center font-bold transition-all active:scale-95 border border-[#E8DFFF] cursor-pointer"
+            title="Go back"
             aria-label="Go back"
           >
-            ←
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-4 h-4">
+              <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </button>
           <div>
-            <h1 className="font-sans font-black text-lg sm:text-2xl text-[#111827] tracking-tight lowercase leading-tight">
-              shop by category
+            <h1 className="font-display font-black text-sm sm:text-base text-[#171329] leading-tight flex items-center gap-1.5">
+              <span>Shop by Category</span>
+              <span className="text-[10px] sm:text-xs bg-[#6C2BD9] text-white font-bold px-2 py-0.5 rounded-full shadow-2xs">
+                {ALL_DETAILED_CATEGORIES.length} Categories
+              </span>
             </h1>
-            <p className="text-[10px] sm:text-xs text-[#6B6580]">
-              Instant delivery from neighborhood stores
+            <p className="text-[10px] sm:text-[11px] text-[#6B6580]">
+              Explore all daily grocery and neighborhood store departments
             </p>
           </div>
         </div>
@@ -170,7 +231,7 @@ export default function CategoriesPage({
         <button
           type="button"
           onClick={onCartClick}
-          className="relative flex items-center gap-1.5 bg-[#6C2BD9] hover:bg-[#5B21B6] text-white px-3 py-1.5 rounded-xl font-bold text-xs shadow-xs transition-transform active:scale-95 cursor-pointer flex-shrink-0 border border-[#5B21B6]"
+          className="relative flex items-center gap-1.5 bg-[#6C2BD9] hover:bg-[#5B21B6] text-white px-3 py-1.5 rounded-xl font-bold text-xs shadow-xs transition-transform active:scale-95 cursor-pointer flex-shrink-0"
           title="View cart"
         >
           <CartIcon className="w-4 h-4 text-white" />
@@ -184,14 +245,14 @@ export default function CategoriesPage({
       </div>
 
       {/* ─── 2. SEARCH CATEGORIES ─── */}
-      <div className="mb-4 px-1 sm:px-2">
+      <div className="mb-4">
         <div className="relative w-full max-w-md">
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search categories (e.g. fruits, milk, snacks, oil)..."
-            className="w-full bg-white border border-[#E8DFFF] focus:border-[#6C2BD9] rounded-2xl pl-9 pr-8 py-2 text-xs sm:text-sm text-[#171329] placeholder:text-[#8E88A8] outline-none shadow-2xs transition-all"
+            placeholder="Search categories (e.g. dairy, fruits, oil, snacks, medicines)..."
+            className="w-full bg-white border border-[#E8DFFF] focus:border-[#6C2BD9] rounded-xl pl-9 pr-8 py-2 text-xs sm:text-sm text-[#171329] placeholder:text-[#8E88A8] outline-none shadow-2xs transition-all"
           />
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8E88A8] text-xs">
             🔍
@@ -200,7 +261,7 @@ export default function CategoriesPage({
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs font-bold w-5 h-5 flex items-center justify-center cursor-pointer border border-[#E8DFFF] rounded-full"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs font-bold w-5 h-5 flex items-center justify-center cursor-pointer"
             >
               ✕
             </button>
@@ -208,137 +269,80 @@ export default function CategoriesPage({
         </div>
       </div>
 
-      {/* ─── 3. TWO-PANE: left scrollable main categories, right products ─── */}
-      <div className="flex gap-3 sm:gap-4 px-1 sm:px-2">
-        {/* LEFT: vertical scrollable main categories */}
-        <aside className="w-[88px] sm:w-[110px] md:w-[130px] flex-shrink-0">
-          <div
-            className="flex flex-col gap-1.5 overflow-y-auto pr-1"
-            style={{ maxHeight: "calc(100vh - 220px)", scrollbarWidth: "thin" }}
+      {/* ─── 3. CATEGORIES RESPONSIVE GRID ─── */}
+      {filteredCategories.length === 0 ? (
+        <div className="rounded-2xl bg-white border border-[#E8DFFF] p-8 text-center max-w-md mx-auto my-6 shadow-xs">
+          <div className="text-4xl mb-2">🔍</div>
+          <h3 className="font-display font-extrabold text-[#171329] text-sm sm:text-base mb-1">
+            No Categories Found
+          </h3>
+          <p className="text-xs text-[#6B6580] mb-4">
+            No category matching "{searchQuery}". Try searching for fruits, milk, atta, snacks, or medicines.
+          </p>
+          <button
+            type="button"
+            onClick={() => setSearchQuery("")}
+            className="bg-[#6C2BD9] hover:bg-[#5B21B6] text-white text-xs font-bold px-4 py-2 rounded-xl transition-colors cursor-pointer"
           >
-            {filteredCategories.map((cat) => {
-              const isActive = cat.id === activeCategory?.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => handleCategoryClick(cat)}
-                  className={`flex flex-col items-center gap-1 p-1.5 sm:p-2 rounded-xl border transition-all cursor-pointer active:scale-95 ${
-                    isActive
-                      ? "bg-[#F3EDFF] border-[#6C2BD9] shadow-xs"
-                      : "bg-white border-[#E8DFFF] hover:border-[#6C2BD9]/40"
-                  }`}
-                >
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg overflow-hidden bg-[#FAF8F5] flex items-center justify-center">
+            Clear Search
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+          {filteredCategories.map((cat) => {
+            const cleanName = cat.name.replace(/\n/g, " ");
+
+            return (
+              <div
+                key={cat.id}
+                onClick={() => handleCardClick(cat)}
+                className={`flex flex-col justify-between rounded-2xl border ${cat.borderColor} ${cat.bgColor} hover:bg-white p-3 sm:p-3.5 transition-all duration-200 cursor-pointer hover-lift shadow-2xs group`}
+              >
+                <div>
+                  {/* Category Image Header */}
+                  <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden mb-2.5 bg-white shadow-2xs border border-white/60">
                     <img
                       src={cat.image}
-                      alt={cat.name.replace(/\n/g, " ")}
-                      className="w-full h-full object-cover"
+                      alt={cleanName}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       loading="lazy"
-                      onError={(e) => {
-                        e.currentTarget.style.display = "none";
-                      }}
                     />
-                  </div>
-                  <span
-                    className={`text-[9px] sm:text-[10px] text-center leading-tight font-semibold line-clamp-2 ${
-                      isActive ? "text-[#6C2BD9]" : "text-[#171329]"
-                    }`}
-                  >
-                    {cat.name.split("\n").map((line, i) => (
-                      <span key={i} className="block">
-                        {line}
+                    {cat.badge && (
+                      <span className="absolute top-1.5 left-1.5 bg-[#6C2BD9] text-white text-[8px] font-black px-1.5 py-0.5 rounded shadow-xs leading-none">
+                        {cat.badge}
                       </span>
-                    ))}
+                    )}
+                    <span className="absolute bottom-1.5 right-1.5 bg-black/60 backdrop-blur-xs text-white text-[8px] sm:text-[9px] font-bold px-1.5 py-0.5 rounded-full leading-none">
+                      {cat.itemCount}
+                    </span>
+                  </div>
+
+                  {/* Title */}
+                  <h3 className="font-display font-extrabold text-[#171329] text-xs sm:text-sm leading-tight mb-1 group-hover:text-[#6C2BD9] transition-colors">
+                    {cleanName}
+                  </h3>
+
+                  {/* Short Description */}
+                  <p className="text-[9.5px] sm:text-[10.5px] text-[#6B6580] leading-snug line-clamp-2 mb-2">
+                    {cat.description}
+                  </p>
+                </div>
+
+                {/* Bottom Action Row */}
+                <div className="pt-2 border-t border-black/5 flex items-center justify-between text-[10px] sm:text-[11px] font-extrabold text-[#6C2BD9]">
+                  <span className="text-[9px] text-[#8E88A8] truncate max-w-[70%] font-medium">
+                    e.g. {cat.popularItem}
                   </span>
-                </button>
-              );
-            })}
-            {filteredCategories.length === 0 && (
-              <div className="text-[10px] text-[#6B6580] text-center py-4">
-                No categories
+                  <span className="flex items-center gap-0.5 group-hover:translate-x-1 transition-transform">
+                    <span>View</span>
+                    <span>→</span>
+                  </span>
+                </div>
               </div>
-            )}
-          </div>
-        </aside>
-
-        {/* RIGHT: products of selected category */}
-        <section className="flex-1 min-w-0">
-          <div className="flex items-center justify-between mb-2">
-            <h2 className="font-display font-black text-sm sm:text-base text-[#171329] truncate">
-              {activeCategory?.name.replace(/\n/g, " ")}
-            </h2>
-            {onSelectCategoryTile && activeCategory && (
-              <button
-                type="button"
-                onClick={() => onSelectCategoryTile(activeCategory)}
-                className="text-[10px] sm:text-xs font-bold text-[#6C2BD9] bg-[#F3EDFF] border border-[#E8DFFF] px-2 py-1 rounded-lg cursor-pointer hover:bg-[#EDE9FE]"
-              >
-                View stores
-              </button>
-            )}
-          </div>
-
-          {categoryProducts.length === 0 ? (
-            <div className="rounded-2xl bg-white border border-[#E8DFFF] p-8 text-center shadow-xs">
-              <div className="text-4xl mb-2">📦</div>
-              <h3 className="font-display font-extrabold text-[#171329] text-sm sm:text-base mb-1">
-                No products found
-              </h3>
-              <p className="text-xs text-[#6B6580]">
-                Try another category or clear search.
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 sm:gap-3">
-              {categoryProducts.map((p, idx) => (
-                <button
-                  key={`${p.name}-${idx}`}
-                  type="button"
-                  onClick={() => onSelectProduct && onSelectProduct(p)}
-                  className="bg-white rounded-2xl border border-[#D8C7FB] p-2 flex flex-col justify-between shadow-2xs hover:shadow-xs transition-all text-left cursor-pointer active:scale-95"
-                >
-                  <div className="relative rounded-xl overflow-hidden aspect-square bg-[#FAF8FF] mb-1.5 border border-[#E8DFFF]">
-                    {p.img ? (
-                      <img
-                        src={p.img}
-                        alt={p.name}
-                        className="w-full h-full object-contain"
-                        loading="lazy"
-                        onError={(e) => {
-                          e.currentTarget.style.display = "none";
-                        }}
-                      />
-                    ) : (
-                      <span className="text-2xl">{p.emoji || "🛒"}</span>
-                    )}
-                    {p.off && (
-                      <span className="absolute top-1 left-1 bg-[#6C2BD9] text-white text-[8px] font-black px-1.5 py-0.5 rounded">
-                        {p.off}
-                      </span>
-                    )}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-[10px] sm:text-[11px] font-semibold text-[#171329] line-clamp-2 leading-tight">
-                      {p.name}
-                    </div>
-                    <div className="flex items-center justify-between mt-1">
-                      <span className="text-[11px] sm:text-xs font-bold text-[#6C2BD9]">
-                        ₹{p.price}
-                      </span>
-                      {p.mrp && p.mrp > p.price && (
-                        <span className="text-[9px] text-[#7C6FA0] line-through">
-                          ₹{p.mrp}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </button>
-              ))}
-            </div>
-          )}
-        </section>
-      </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

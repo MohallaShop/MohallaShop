@@ -4954,24 +4954,29 @@ export default function App() {
                 <CategoriesPage
                   onBack={goHome}
                   onSelectCategory={(catLabel) => {
-                    setSelectedGridCategory({
-                      id: catLabel.toLowerCase().replace(/\s+/g, "-"),
-                      name: catLabel.replace(/\n/g, " "),
-                      searchQuery: catLabel,
-                      emoji: "🛒",
-                      img: "/categories/basket-all.jpg",
-                      bg: "#FFFFFF",
-                    });
+                    const clean = catLabel.toLowerCase().replace(/\n/g, " ").trim();
+                    let matchedId = "all";
+                    if (clean.includes("fruit") || clean.includes("veg")) matchedId = "fruits-veg";
+                    else if (clean.includes("dairy") || clean.includes("milk") || clean.includes("paneer")) matchedId = "dairy";
+                    else if (clean.includes("atta") || clean.includes("rice") || clean.includes("dal") || clean.includes("pulse")) matchedId = "atta-dal";
+                    else if (clean.includes("snack") || clean.includes("munch")) matchedId = "snacks";
+                    else if (clean.includes("bakery") || clean.includes("bread")) matchedId = "bakery";
+                    else if (clean.includes("oil") || clean.includes("masal") || clean.includes("ghee")) matchedId = "oil-masala";
+                    else if (clean.includes("personal") || clean.includes("care") || clean.includes("beauty") || clean.includes("hygiene")) matchedId = "personal-care";
+                    else if (clean.includes("house") || clean.includes("pooja") || clean.includes("clean")) matchedId = "household";
+                    else if (clean.includes("med") || clean.includes("pharma") || clean.includes("wellness")) matchedId = "medicines";
+                    else if (clean.includes("meat") || clean.includes("egg") || clean.includes("fish")) matchedId = "meat-fish";
+                    else if (clean.includes("pet")) matchedId = "pet-care";
+                    else if (clean.includes("bev") || clean.includes("drink")) matchedId = "snacks";
+                    else if (clean.includes("elec")) matchedId = "electronics";
+                    else if (clean.includes("groc")) matchedId = "grocery";
+
+                    handleNavCategorySelect(matchedId);
+                    goHome();
                   }}
                   onSelectCategoryTile={(catItem) => {
-                    setSelectedGridCategory({
-                      id: catItem.id,
-                      name: catItem.name.replace(/\n/g, " "),
-                      searchQuery: catItem.cleanQuery,
-                      emoji: "🛒",
-                      img: catItem.image,
-                      bg: "#FFFFFF",
-                    });
+                    handleNavCategorySelect(catItem.cleanQuery || catItem.id);
+                    goHome();
                   }}
                   onSelectProduct={goToProductDetail}
                   onCartClick={goCart}

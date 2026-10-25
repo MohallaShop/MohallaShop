@@ -178,7 +178,7 @@ export default function CartBar({
           aria-label={`Shopping cart with ${totalItems} ${
             totalItems === 1 ? "item" : "items"
           }. Tap to ${isDesktop ? "toggle cart preview" : "view cart"}`}
-          className={`bg-[#5B21F5] text-white rounded-full p-1.5 pl-2 pr-2 sm:p-2 sm:pl-2.5 sm:pr-2.5 shadow-xl shadow-[#5B21F5]/35 border border-white/20 inline-flex items-center justify-between gap-2 sm:gap-3 transition-all cursor-pointer select-none active:scale-[0.97] hover:shadow-2xl hover:shadow-[#5B21F5]/50 ${
+          className={`bg-[#5B21F5] text-white rounded-full p-1.5 pl-2 pr-2 sm:p-2 sm:pl-2.5 sm:pr-2.5 border border-white/20 inline-flex items-center justify-between gap-2 sm:gap-3 transition-all cursor-pointer select-none active:scale-[0.97] ${
             isBumping && isDesktop ? "cart-bar-bump" : ""
           }`}
         >
