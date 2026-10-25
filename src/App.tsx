@@ -4605,13 +4605,13 @@ export default function App() {
               ? "px-0 pt-0 pb-0"
               : view === "shop"
                 ? "px-0 pt-0 pb-2"
-                : view === "account"
-                  ? "px-1.5 sm:px-3 pt-1 sm:pt-2 space-y-2 sm:space-y-3 pb-2 sm:pb-3"
+                : view === "account" || (view as string) === "orders"
+                  ? "px-1.5 sm:pl-3 sm:pr-6 pt-1 sm:pt-2 space-y-2 sm:space-y-3 pb-2 sm:pb-3"
                   : view === "search"
-                    ? "px-2.5 min-[380px]:px-3 sm:px-6 pt-1 sm:pt-2 space-y-2.5 sm:space-y-4 pb-2 sm:pb-3"
+                    ? "px-2.5 min-[380px]:px-3 sm:pl-3 sm:pr-6 pt-1 sm:pt-2 space-y-2.5 sm:space-y-4 pb-2 sm:pb-3"
                     : view === "home" && selectedNavCategory !== "all"
-                      ? "px-3 min-[380px]:px-3.5 sm:px-6 pt-3 min-[380px]:pt-3.5 sm:pt-4 space-y-3 sm:space-y-4 pb-3 sm:pb-4"
-                      : "px-3 min-[380px]:px-3.5 sm:px-6 pt-2.5 min-[380px]:pt-3 sm:pt-4 space-y-2.5 sm:space-y-4 pb-3 sm:pb-4"
+                      ? "px-3 min-[380px]:px-3.5 sm:pl-3 sm:pr-6 pt-3 min-[380px]:pt-3.5 sm:pt-4 space-y-3 sm:space-y-4 pb-3 sm:pb-4"
+                      : "px-3 min-[380px]:px-3.5 sm:pl-3 sm:pr-6 pt-2.5 min-[380px]:pt-3 sm:pt-4 space-y-2.5 sm:space-y-4 pb-3 sm:pb-4"
             }`}
         >
           {/* Halfway Fake Layout / Skeleton Screen (Ghost UI) */}
@@ -4959,15 +4959,14 @@ export default function App() {
                     if (clean.includes("fruit") || clean.includes("veg")) matchedId = "fruits-veg";
                     else if (clean.includes("dairy") || clean.includes("milk") || clean.includes("paneer")) matchedId = "dairy";
                     else if (clean.includes("atta") || clean.includes("rice") || clean.includes("dal") || clean.includes("pulse")) matchedId = "atta-dal";
-                    else if (clean.includes("snack") || clean.includes("munch")) matchedId = "snacks";
+                    else if (clean.includes("snack") || clean.includes("munch") || clean.includes("chip") || clean.includes("chocolate") || clean.includes("sweet") || clean.includes("instant") || clean.includes("paan") || clean.includes("ice cream") || clean.includes("bev") || clean.includes("drink") || clean.includes("tea") || clean.includes("juice")) matchedId = "snacks";
                     else if (clean.includes("bakery") || clean.includes("bread")) matchedId = "bakery";
-                    else if (clean.includes("oil") || clean.includes("masal") || clean.includes("ghee")) matchedId = "oil-masala";
-                    else if (clean.includes("personal") || clean.includes("care") || clean.includes("beauty") || clean.includes("hygiene")) matchedId = "personal-care";
-                    else if (clean.includes("house") || clean.includes("pooja") || clean.includes("clean")) matchedId = "household";
-                    else if (clean.includes("med") || clean.includes("pharma") || clean.includes("wellness")) matchedId = "medicines";
+                    else if (clean.includes("oil") || clean.includes("masal") || clean.includes("ghee") || clean.includes("sauce")) matchedId = "oil-masala";
+                    else if (clean.includes("personal") || clean.includes("care") || clean.includes("beauty") || clean.includes("hygiene") || clean.includes("bath") || clean.includes("hair") || clean.includes("skin") || clean.includes("cosmetic") || clean.includes("fem") || clean.includes("baby") || clean.includes("sexual")) matchedId = "personal-care";
+                    else if (clean.includes("house") || clean.includes("pooja") || clean.includes("clean") || clean.includes("kitchen") || clean.includes("stationery")) matchedId = "household";
+                    else if (clean.includes("med") || clean.includes("pharma") || clean.includes("wellness") || clean.includes("health")) matchedId = "medicines";
                     else if (clean.includes("meat") || clean.includes("egg") || clean.includes("fish")) matchedId = "meat-fish";
                     else if (clean.includes("pet")) matchedId = "pet-care";
-                    else if (clean.includes("bev") || clean.includes("drink")) matchedId = "snacks";
                     else if (clean.includes("elec")) matchedId = "electronics";
                     else if (clean.includes("groc")) matchedId = "grocery";
 

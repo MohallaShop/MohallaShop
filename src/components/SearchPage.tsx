@@ -250,7 +250,7 @@ export default function SearchPage({
   };
 
   return (
-    <div className="animate-in fade-in duration-200 pb-4 sm:pb-6 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="animate-in fade-in duration-200 pb-4 sm:pb-6 w-full px-0 sm:px-1">
       {/* Accessible Page H1 for Crawlers & Screen Readers */}
       <h1 className="sr-only">
         {cleanQuery ? `Search Results for "${cleanQuery}" | MohallaShop` : "Search Local Stores & Products | MohallaShop"}

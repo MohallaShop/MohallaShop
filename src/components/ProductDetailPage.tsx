@@ -429,19 +429,19 @@ export default function ProductDetailPage({
   const totalCartCount = cartItems.reduce((acc, it) => acc + it.qty, 0);
 
   return (
-    <div className="min-h-screen bg-[#F4F5F7] text-slate-800 pb-16 sm:pb-12 pt-0 sm:pt-3 px-0 sm:px-4 flex justify-center selection:bg-purple-100 selection:text-purple-900">
+    <div className="min-h-screen bg-[#F4F5F7] text-slate-800 pb-16 sm:pb-12 pt-0 sm:pt-3 px-0 sm:px-4 lg:px-0 flex justify-center selection:bg-purple-100 selection:text-purple-900">
       {/* Centered Phone/Desktop Frame */}
-      <div className="w-full max-w-[440px] md:max-w-2xl lg:max-w-4xl bg-white rounded-none sm:rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 overflow-hidden flex flex-col relative transition-all">
+      <div className="w-full max-w-[440px] md:max-w-2xl lg:max-w-none bg-white rounded-none sm:rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 overflow-hidden flex flex-col relative transition-all">
 
         {/* ─── MAIN CONTENT CONTAINER (Scrollable) ─── */}
         <div className="overflow-y-auto flex-1">
           {/* Responsive Layout wrapper */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-0 md:gap-6 px-3 pb-3 pt-1 sm:px-5 sm:pb-5 sm:pt-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)] gap-0 md:gap-6 px-3 pb-3 pt-1 sm:px-5 sm:pb-5 sm:pt-2 lg:px-6 lg:gap-8">
 
             {/* LEFT COLUMN: HERO PRODUCT IMAGE */}
             <div className="flex flex-col items-center">
               {/* Product Hero Image Container */}
-              <div className="w-full relative aspect-square max-h-[260px] sm:max-h-[320px] bg-white rounded-2xl border border-slate-100 flex items-center justify-center p-2 select-none">
+              <div className="w-full relative aspect-square max-h-[260px] sm:max-h-[320px] lg:max-h-[420px] bg-white rounded-2xl border border-slate-100 flex items-center justify-center p-2 select-none">
                 <img
                   src={currentProduct.img || "/images/tomato_detail.jpg"}
                   alt={currentProduct.name}
@@ -461,6 +461,27 @@ export default function ProductDetailPage({
 
               {/* Divider Line directly under product image (Per user requirement) */}
               <div className="w-full border-b border-slate-200/90 mt-1 mb-0.5" />
+              {/* Deliver to: customer's saved default address */}
+              {(address || deliveryAddress) && (
+                <div className="mt-2 p-2.5 w-full rounded-xl bg-[#F7F3FF] border border-[#D8C7FB] flex items-start gap-2">
+                  <span className="text-xs leading-none mt-0.5">📍</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-[#6C2BD9]">
+                        Deliver to
+                      </span>
+                      <span className="text-[8.5px] font-bold text-[#6C2BD9] bg-white border border-[#D8C7FB] px-1.5 py-0.2 rounded-full">
+                        {address?.tag || "Home"}
+                      </span>
+                      {(address?.is_default === true || address?.isDefault === true) && (
+                        <span className="text-[8.5px] font-semibold text-slate-400">Default</span>
+                      )}
+
+            </div>
+
+            {/* RIGHT COLUMN: RECTANGULAR / SQUARE DETAILS BOX (Per user requirement) */}
+            <div className="flex flex-col mt-1 md:mt-0">
+
               {/* AVAILABLE IN LOCAL SHOPS (Switch shops or view profile) */}
               <div className="w-full">
                 <div className="flex items-center justify-between mb-1.5">
@@ -552,10 +573,6 @@ export default function ProductDetailPage({
                 </div>
               </div>
 
-            </div>
-
-            {/* RIGHT COLUMN: RECTANGULAR / SQUARE DETAILS BOX (Per user requirement) */}
-            <div className="flex flex-col mt-1 md:mt-0">
               <div className="w-full bg-white rounded-xl sm:rounded-2xl border border-slate-200/80 px-3 pb-3 pt-2.5 sm:px-4 sm:pb-4 sm:pt-3 shadow-2xs space-y-1.5">
                 {/* Product Title */}
                 <div>
@@ -719,23 +736,6 @@ export default function ProductDetailPage({
                   </div>
                 </div>
               </div>
-
-              {/* Deliver to: customer's saved default address */}
-              {(address || deliveryAddress) && (
-                <div className="mt-2 p-2.5 rounded-xl bg-[#F7F3FF] border border-[#D8C7FB] flex items-start gap-2">
-                  <span className="text-xs leading-none mt-0.5">📍</span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[9px] font-bold uppercase tracking-wider text-[#6C2BD9]">
-                        Deliver to
-                      </span>
-                      <span className="text-[8.5px] font-bold text-[#6C2BD9] bg-white border border-[#D8C7FB] px-1.5 py-0.2 rounded-full">
-                        {address?.tag || "Home"}
-                      </span>
-                      {(address?.is_default === true || address?.isDefault === true) && (
-                        <span className="text-[8.5px] font-semibold text-slate-400">Default</span>
-                      )}
-                    </div>
                     {address ? (
                       <>
                         <p className="text-[11px] font-semibold text-slate-900 leading-snug truncate">
@@ -917,7 +917,7 @@ export default function ProductDetailPage({
             transition: "bottom 0.35s cubic-bezier(0.33, 1, 0.68, 1)",
           }}
         >
-          <div className="w-full max-w-[440px] md:max-w-2xl lg:max-w-4xl flex items-center justify-between gap-2.5 sm:gap-3">
+          <div className="w-full max-w-[440px] md:max-w-2xl lg:max-w-none flex items-center justify-between gap-2.5 sm:gap-3">
             {/* Quantity Stepper with refined subtle light border (not overly dark) */}
             <div className="flex items-center justify-between bg-white border border-slate-400 rounded-xl h-11 w-28 px-2.5 shrink-0 shadow-2xs">
               <button

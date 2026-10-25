@@ -6,12 +6,18 @@ export type CategoryGridItem = {
   name: string;
   cleanQuery: string;
   image: string;
-  bgColor: string;
-  borderColor: string;
   badge?: "Fresh" | "Popular" | "Best Value";
-  description: string;
-  itemCount: string;
-  popularItem: string;
+  description?: string;
+  itemCount?: string;
+  popularItem?: string;
+  bgColor?: string;
+  borderColor?: string;
+};
+
+export type CategorySection = {
+  id: string;
+  title: string;
+  items: CategoryGridItem[];
 };
 
 export type CategoriesPageProps = {
@@ -23,150 +29,263 @@ export type CategoriesPageProps = {
   cartCount: number;
 };
 
-export const ALL_DETAILED_CATEGORIES: CategoryGridItem[] = [
+export const CATEGORY_SECTIONS: CategorySection[] = [
   {
-    id: "fruits-veg",
-    name: "Fruits &\nVegetables",
-    cleanQuery: "fruits-veg",
-    image: "/categories/fruits-veg.jpg",
-    badge: "Fresh",
-    bgColor: "bg-[#FEFAE7]",
-    borderColor: "border-[#FEF08A]",
-    description: "Farm-fresh daily fruits, leafy greens & organic vegetables from local mandi",
-    itemCount: "45+ items",
-    popularItem: "Tomatoes, Potatoes & Onions",
+    id: "grocery-kitchen",
+    title: "Grocery & Kitchen",
+    items: [
+      {
+        id: "fruits-veg",
+        name: "Fruits &\nVegetables",
+        cleanQuery: "fruits-veg",
+        image: "/categories/fruits-veg.jpg",
+        badge: "Fresh",
+        description: "Farm-fresh daily fruits, leafy greens & organic vegetables from local mandi",
+        itemCount: "45+ items",
+      },
+      {
+        id: "dairy",
+        name: "Dairy & Milk\nProducts",
+        cleanQuery: "dairy",
+        image: "/categories/dairy-milk.jpg",
+        badge: "Fresh",
+        description: "Pure milk, malai paneer, fresh dahi, butter & cheese slices",
+        itemCount: "40+ items",
+      },
+      {
+        id: "atta-dal",
+        name: "Atta, Rice\n& Pulses",
+        cleanQuery: "atta-dal",
+        image: "/categories/atta-rice-dal.jpg",
+        badge: "Popular",
+        description: "Fresh chakki atta, premium basmati rice, unpolished dals",
+        itemCount: "50+ items",
+      },
+      {
+        id: "oil-masala",
+        name: "Oil, Ghee\n& Masale",
+        cleanQuery: "oil-masala",
+        image: "/categories/oil-masala.jpg",
+        badge: "Popular",
+        description: "Cold-pressed mustard oil, desi ghee & spices",
+        itemCount: "45+ items",
+      },
+      {
+        id: "bakery",
+        name: "Bakery &\nBreads",
+        cleanQuery: "bakery",
+        image: "/categories/bakery-bread.jpg",
+        badge: "Fresh",
+        description: "Fresh milk bread, brown bread, pav & rusks",
+        itemCount: "30+ items",
+      },
+      {
+        id: "meat-fish",
+        name: "Eggs, Meat\n& Fish",
+        cleanQuery: "meat-fish",
+        badge: "Fresh",
+        image: "/categories/meat-fish.jpg",
+        description: "Farm-fresh table eggs, tender chicken & fish",
+        itemCount: "25+ items",
+      },
+    ],
   },
   {
-    id: "dairy",
-    name: "Dairy &\nMilk Products",
-    cleanQuery: "dairy",
-    image: "/categories/dairy-milk.jpg",
-    badge: "Fresh",
-    bgColor: "bg-[#EBF5FE]",
-    borderColor: "border-[#BEDDFE]",
-    description: "Pure milk, malai paneer, fresh dahi, butter, chaas & cheese slices",
-    itemCount: "40+ items",
-    popularItem: "Amul Taaza, Malai Paneer",
+    id: "snacks-drinks",
+    title: "Snacks & Drinks",
+    items: [
+      {
+        id: "chips-namkeen",
+        name: "Chips &\nNamkeen",
+        cleanQuery: "snacks",
+        image: "/categories/snacks.jpg",
+        badge: "Popular",
+        description: "Crispy chips, bhujia, sev & traditional namkeen",
+        itemCount: "60+ items",
+      },
+      {
+        id: "sweets-chocolates",
+        name: "Sweets &\nChocolates",
+        cleanQuery: "snacks",
+        image: "/categories/sweets-chocolates.jpg",
+        description: "Chocolates, mithai, toffees & dessert treats",
+        itemCount: "40+ items",
+      },
+      {
+        id: "drinks-juices",
+        name: "Drinks &\nJuices",
+        cleanQuery: "beverages",
+        image: "/categories/beverages.jpg",
+        badge: "Popular",
+        description: "Cold drinks, natural fruit juices & energy drinks",
+        itemCount: "35+ items",
+      },
+      {
+        id: "tea-coffee",
+        name: "Tea, Coffee &\nMilk Drinks",
+        cleanQuery: "beverages",
+        image: "/categories/dairy-milk.jpg",
+        description: "Premium tea leaves, instant coffee & health mixes",
+        itemCount: "30+ items",
+      },
+      {
+        id: "instant-food",
+        name: "Instant\nFood",
+        cleanQuery: "snacks",
+        image: "/categories/instant-food.jpg",
+        description: "Noodles, pasta, ready meals & soups",
+        itemCount: "35+ items",
+      },
+      {
+        id: "sauces-spreads",
+        name: "Sauces &\nSpreads",
+        cleanQuery: "grocery",
+        image: "/categories/sauces-spreads.jpg",
+        description: "Ketchup, mayonnaise, jams & bread spreads",
+        itemCount: "25+ items",
+      },
+      {
+        id: "paan-corner",
+        name: "Paan\nCorner",
+        cleanQuery: "snacks",
+        image: "/categories/paan-corner.jpg",
+        description: "Mouth fresheners, supari & paan delights",
+        itemCount: "20+ items",
+      },
+      {
+        id: "ice-creams",
+        name: "Ice Creams\n& More",
+        cleanQuery: "dairy",
+        image: "/categories/ice-creams.jpg",
+        badge: "Popular",
+        description: "Ice cream cups, cones, bars & frozen desserts",
+        itemCount: "30+ items",
+      },
+    ],
   },
   {
-    id: "atta-dal",
-    name: "Atta, Rice\n& Pulses",
-    cleanQuery: "atta-dal",
-    image: "/categories/atta-rice-dal.jpg",
-    badge: "Popular",
-    bgColor: "bg-[#FEF8E7]",
-    borderColor: "border-[#FDE68A]",
-    description: "Fresh chakki atta, premium basmati rice, unpolished arhar, chana & moong dal",
-    itemCount: "50+ items",
-    popularItem: "Aashirvaad Atta, Fortune Rice",
+    id: "beauty-personal-care",
+    title: "Beauty & Personal Care",
+    items: [
+      {
+        id: "bath-body",
+        name: "Bath &\nBody",
+        cleanQuery: "personal-care",
+        image: "/categories/personal-care.jpg",
+        description: "Soaps, shower gels, body washes & scrubs",
+        itemCount: "40+ items",
+      },
+      {
+        id: "hair",
+        name: "Hair\nCare",
+        cleanQuery: "personal-care",
+        image: "/categories/hair-care.jpg",
+        description: "Shampoos, conditioners & nourishing hair oils",
+        itemCount: "35+ items",
+      },
+      {
+        id: "skin-face",
+        name: "Skin &\nFace",
+        cleanQuery: "personal-care",
+        image: "/categories/skin-face.jpg",
+        description: "Face wash, moisturizers & glowing skin creams",
+        itemCount: "45+ items",
+      },
+      {
+        id: "beauty-cosmetics",
+        name: "Beauty &\nCosmetics",
+        cleanQuery: "personal-care",
+        image: "/categories/beauty-cosmetics.jpg",
+        description: "Lipsticks, kajal, compacts & daily makeup",
+        itemCount: "30+ items",
+      },
+      {
+        id: "feminine-hygiene",
+        name: "Feminine\nHygiene",
+        cleanQuery: "personal-care",
+        image: "/categories/feminine-hygiene.jpg",
+        description: "Sanitary pads, intimate washes & wipes",
+        itemCount: "25+ items",
+      },
+      {
+        id: "baby-care",
+        name: "Baby\nCare",
+        cleanQuery: "personal-care",
+        image: "/categories/baby-care.jpg",
+        description: "Baby diapers, gentle wipes & baby food",
+        itemCount: "30+ items",
+      },
+      {
+        id: "health-pharma",
+        name: "Health &\nPharma",
+        cleanQuery: "medicines",
+        image: "/categories/medicines.jpg",
+        badge: "Popular",
+        description: "Pain relief, first aid & essential wellness",
+        itemCount: "40+ items",
+      },
+      {
+        id: "sexual-wellness",
+        name: "Sexual\nWellness",
+        cleanQuery: "personal-care",
+        image: "/categories/sexual-wellness.jpg",
+        description: "Personal wellness & protection essentials",
+        itemCount: "20+ items",
+      },
+    ],
   },
   {
-    id: "snacks",
-    name: "Snacks &\nMunchies",
-    cleanQuery: "snacks",
-    image: "/categories/snacks-drinks.jpg",
-    badge: "Popular",
-    bgColor: "bg-[#FDF0F0]",
-    borderColor: "border-[#FECDD3]",
-    description: "Potato chips, bhujia, namkeen, roasted dry fruits, biscuits & sweet snacks",
-    itemCount: "60+ items",
-    popularItem: "Kurkure, Haldiram's Bhujia",
-  },
-  {
-    id: "bakery",
-    name: "Bakery &\nBreads",
-    cleanQuery: "bakery",
-    image: "/categories/bakery-bread.jpg",
-    badge: "Fresh",
-    bgColor: "bg-[#FEF3E8]",
-    borderColor: "border-[#FED7AA]",
-    description: "Fresh milk bread, brown bread, pav, burger buns, rusks & bakery cakes",
-    itemCount: "30+ items",
-    popularItem: "Harvest Gold Bread, Pav Buns",
-  },
-  {
-    id: "oil-masala",
-    name: "Oil, Ghee\n& Masale",
-    cleanQuery: "oil-masala",
-    image: "/categories/oil-masala.jpg",
-    badge: "Popular",
-    bgColor: "bg-[#FEFAE7]",
-    borderColor: "border-[#FEF08A]",
-    description: "Cold-pressed mustard oil, pure desi ghee, whole spices & blended masalas",
-    itemCount: "45+ items",
-    popularItem: "Fortune Mustard Oil, MDH Haldi",
-  },
-  {
-    id: "personal-care",
-    name: "Personal Care\n& Hygiene",
-    cleanQuery: "personal-care",
-    image: "/categories/personal-care.jpg",
-    badge: "Best Value",
-    bgColor: "bg-[#EBF8F6]",
-    borderColor: "border-[#99F6E4]",
-    description: "Soaps, shampoos, body washes, skin lotions, toothpastes & hair oils",
-    itemCount: "55+ items",
-    popularItem: "Dettol Soap, Colgate Strong",
-  },
-  {
-    id: "household",
-    name: "Household &\nCleaning",
-    cleanQuery: "household",
-    image: "/categories/household.jpg",
-    bgColor: "bg-[#F3F0FD]",
-    borderColor: "border-[#DDD6FE]",
-    description: "Detergent powders, floor cleaners, dishwash liquid, pooja samagri & agarbatti",
-    itemCount: "40+ items",
-    popularItem: "Surf Excel, Vim Bar, Agarbatti",
-  },
-  {
-    id: "medicines",
-    name: "Medicines &\nWellness",
-    cleanQuery: "medicines",
-    image: "/categories/medicines.jpg",
-    badge: "Popular",
-    bgColor: "bg-[#ECFDF5]",
-    borderColor: "border-[#A7F3D0]",
-    description: "OTC medicines, pain relief sprays, first aid bandages, health drinks & vitamins",
-    itemCount: "35+ items",
-    popularItem: "Dolo 650, Moov Spray, Band-Aid",
-  },
-  {
-    id: "meat-fish",
-    name: "Eggs, Meat\n& Fish",
-    cleanQuery: "meat-fish",
-    image: "/categories/meat-fish.jpg",
-    badge: "Fresh",
-    bgColor: "bg-[#FEF2F2]",
-    borderColor: "border-[#FECACA]",
-    description: "Farm-fresh table eggs, tender chicken curry cut & fresh catch fish",
-    itemCount: "25+ items",
-    popularItem: "Farm Fresh Eggs, Chicken Cuts",
-  },
-  {
-    id: "pet-care",
-    name: "Pet Care\n& Foods",
-    cleanQuery: "pet-care",
-    image: "/categories/pet-care.jpg",
-    bgColor: "bg-[#F0F9FF]",
-    borderColor: "border-[#BAE6FD]",
-    description: "Dog food, puppy kibble, cat food treats, shampoos & grooming accessories",
-    itemCount: "20+ items",
-    popularItem: "Pedigree Adult, Whiskas Ocean",
-  },
-  {
-    id: "beverages",
-    name: "Beverages &\nCool Drinks",
-    cleanQuery: "beverages",
-    image: "/categories/beverages.jpg",
-    badge: "Popular",
-    bgColor: "bg-[#F5F3FF]",
-    borderColor: "border-[#DDD6FE]",
-    description: "Cold drinks, natural fruit juices, energy drinks, mineral water & syrups",
-    itemCount: "35+ items",
-    popularItem: "Coca-Cola, Frooti, Real Juice",
+    id: "household-essentials",
+    title: "Household Essentials",
+    items: [
+      {
+        id: "home-cleaning",
+        name: "Household &\nCleaning",
+        cleanQuery: "household",
+        image: "/categories/household.jpg",
+        description: "Detergents, floor cleaners & dishwashing liquids",
+        itemCount: "45+ items",
+      },
+      {
+        id: "pooja-needs",
+        name: "Pooja\nNeeds",
+        cleanQuery: "household",
+        image: "/categories/home-care.jpg",
+        description: "Agarbatti, camphor, diya oil & pure samagri",
+        itemCount: "25+ items",
+      },
+      {
+        id: "kitchenware",
+        name: "Kitchenware\n& Utensils",
+        cleanQuery: "household",
+        image: "/categories/kitchenware.jpg",
+        description: "Containers, bottles, utensils & storage essentials",
+        itemCount: "30+ items",
+      },
+      {
+        id: "stationery",
+        name: "Stationery &\nElectricals",
+        cleanQuery: "household",
+        image: "/categories/stationery.jpg",
+        description: "Pens, notebooks, batteries & LED bulbs",
+        itemCount: "35+ items",
+      },
+      {
+        id: "pet-care",
+        name: "Pet Care\n& Foods",
+        cleanQuery: "pet-care",
+        image: "/categories/pet-care.jpg",
+        description: "Dog kibble, cat food treats & pet accessories",
+        itemCount: "20+ items",
+      },
+    ],
   },
 ];
+
+// Flattened for backward compatibility
+export const ALL_DETAILED_CATEGORIES: CategoryGridItem[] = CATEGORY_SECTIONS.flatMap(
+  (sec) => sec.items
+);
 
 export default function CategoriesPage({
   onBack,
@@ -177,15 +296,14 @@ export default function CategoriesPage({
 }: CategoriesPageProps) {
   const [searchQuery, setSearchQuery] = useState("");
 
-  const filteredCategories = useMemo(() => {
-    if (!searchQuery.trim()) return ALL_DETAILED_CATEGORIES;
+  const filteredItems = useMemo(() => {
+    if (!searchQuery.trim()) return null;
     const q = searchQuery.toLowerCase().trim();
     return ALL_DETAILED_CATEGORIES.filter(
       (c) =>
         c.name.toLowerCase().replace(/\n/g, " ").includes(q) ||
         c.cleanQuery.toLowerCase().includes(q) ||
-        c.description.toLowerCase().includes(q) ||
-        c.popularItem.toLowerCase().includes(q)
+        (c.description && c.description.toLowerCase().includes(q))
     );
   }, [searchQuery]);
 
@@ -199,7 +317,7 @@ export default function CategoriesPage({
   };
 
   return (
-    <div className="w-full min-h-[85vh] animate-fade-in pb-16 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-1">
+    <div className="w-full min-h-[85vh] animate-fade-in pb-16 px-1 sm:pl-2 sm:pr-6 pt-1">
       {/* ─── 1. TOP HEADER ROW ─── */}
       <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4 bg-white/80 backdrop-blur-md rounded-2xl p-2.5 sm:p-3 border border-[#E8DFFF] shadow-xs">
         <div className="flex items-center gap-2.5">
@@ -231,7 +349,7 @@ export default function CategoriesPage({
         <button
           type="button"
           onClick={onCartClick}
-          className="relative hidden sm:flex items-center gap-1.5 bg-[#6C2BD9] hover:bg-[#5B21B6] text-white px-3 py-1.5 rounded-xl font-bold text-xs shadow-xs transition-transform active:scale-95 cursor-pointer flex-shrink-0"
+          className="relative hidden sm:flex items-center gap-1.5 bg-[#6C2BD9] hover:bg-[#5B21B6] text-white px-3 py-1.5 rounded-xl font-bold text-xs shadow-xs transition-transform active:scale-95 cursor-pointer shrink-0"
           title="View cart"
         >
           <CartIcon className="w-4 h-4 text-white" />
@@ -269,59 +387,99 @@ export default function CategoriesPage({
         </div>
       </div>
 
-      {/* ─── 3. CATEGORIES RESPONSIVE GRID ─── */}
-      {filteredCategories.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-[#E8DFFF] p-8 text-center max-w-md mx-auto my-6 shadow-xs">
-          <div className="text-4xl mb-2">🔍</div>
-          <h3 className="font-display font-extrabold text-[#171329] text-sm sm:text-base mb-1">
-            No Categories Found
-          </h3>
-          <p className="text-xs text-[#6B6580] mb-4">
-            No category matching "{searchQuery}". Try searching for fruits, milk, atta, snacks, or medicines.
-          </p>
-          <button
-            type="button"
-            onClick={() => setSearchQuery("")}
-            className="bg-[#6C2BD9] hover:bg-[#5B21B6] text-white text-xs font-bold px-4 py-2 rounded-xl transition-colors cursor-pointer"
-          >
-            Clear Search
-          </button>
-        </div>
+      {/* ─── 3. CATEGORIES SECTIONS / SEARCH RESULTS ─── */}
+      {filteredItems !== null ? (
+        filteredItems.length === 0 ? (
+          <div className="rounded-2xl bg-white border border-[#E8DFFF] p-8 text-center max-w-md mx-auto my-6 shadow-xs">
+            <div className="text-4xl mb-2">🔍</div>
+            <h3 className="font-display font-extrabold text-[#171329] text-sm sm:text-base mb-1">
+              No Categories Found
+            </h3>
+            <p className="text-xs text-[#6B6580] mb-4">
+              No category matching "{searchQuery}". Try searching for fruits, milk, atta, snacks, or medicines.
+            </p>
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              className="bg-[#6C2BD9] hover:bg-[#5B21B6] text-white text-xs font-bold px-4 py-2 rounded-xl transition-colors cursor-pointer"
+            >
+              Clear Search
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between px-0.5">
+              <h2 className="font-display font-extrabold text-xs sm:text-sm text-[#171329] tracking-tight">
+                Search Results ({filteredItems.length})
+              </h2>
+            </div>
+            <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 sm:gap-3">
+              {filteredItems.map((cat) => (
+                <CategoryCard key={cat.id} cat={cat} onClick={() => handleCardClick(cat)} />
+              ))}
+            </div>
+          </div>
+        )
       ) : (
-        <div className="-mx-3 px-1 sm:mx-0 sm:px-0 grid grid-cols-4 sm:grid-cols-5 lg:grid-cols-6 gap-1.5 sm:gap-3">
-          {filteredCategories.map((cat) => {
-            const cleanName = cat.name.replace(/\n/g, " ");
-
-            return (
-              <div
-                key={cat.id}
-                onClick={() => handleCardClick(cat)}
-                className={`flex flex-col rounded-xl border ${cat.borderColor} ${cat.bgColor} hover:bg-white p-1.5 sm:p-2.5 transition-all duration-200 cursor-pointer hover-lift shadow-2xs group`}
-              >
-                {/* Square category tile (reference style) */}
-                <div className="relative w-full aspect-square rounded-lg overflow-hidden bg-white border border-white/60">
-                  <img
-                    src={cat.image}
-                    alt={cleanName}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    loading="lazy"
-                  />
-                  {cat.badge && (
-                    <span className="hidden sm:inline absolute top-1 left-1 bg-[#6C2BD9] text-white text-[8px] font-black px-1.5 py-0.5 rounded shadow-xs leading-none">
-                      {cat.badge}
-                    </span>
-                  )}
-                </div>
-
-                {/* Title */}
-                <h3 className="font-display font-extrabold text-[#171329] text-[10px] sm:text-xs leading-tight text-center mt-1.5 line-clamp-2 group-hover:text-[#6C2BD9] transition-colors">
-                  {cleanName}
-                </h3>
+        <div className="space-y-6 sm:space-y-8">
+          {CATEGORY_SECTIONS.map((section) => (
+            <section key={section.id} className="space-y-2 sm:space-y-2.5">
+              <div className="flex items-center justify-between px-0.5">
+                <h2 className="font-display font-black text-[13px] sm:text-base text-[#171329] tracking-tight">
+                  {section.title}
+                </h2>
+                <span className="text-[10px] sm:text-[11px] text-[#7C6FA0] font-semibold">
+                  {section.items.length} items
+                </span>
               </div>
-            );
-          })}
+              <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 sm:gap-3">
+                {section.items.map((cat) => (
+                  <CategoryCard key={cat.id} cat={cat} onClick={() => handleCardClick(cat)} />
+                ))}
+              </div>
+            </section>
+          ))}
         </div>
       )}
     </div>
+  );
+}
+
+function CategoryCard({
+  cat,
+  onClick,
+}: {
+  cat: CategoryGridItem;
+  onClick: () => void;
+}) => {
+  const cleanName = cat.name.replace(/\n/g, " ");
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex flex-col items-center justify-between p-2 sm:p-2.5 rounded-2xl bg-[#F0F5FA]/80 hover:bg-white border border-[#E2E8F0]/70 hover:border-[#6C2BD9]/30 transition-all duration-200 cursor-pointer group active:scale-95 shadow-2xs hover:shadow-xs aspect-[0.88] text-center w-full focus:outline-hidden"
+      aria-label={`View ${cleanName}`}
+    >
+      {/* Product Image Centered in Clean Transparent/Soft Frame */}
+      <div className="w-full flex-1 flex items-center justify-center p-1 relative overflow-hidden">
+        <img
+          src={cat.image}
+          alt={cleanName}
+          className="max-h-[64px] sm:max-h-[82px] w-auto max-w-full object-contain group-hover:scale-105 transition-transform duration-200 drop-shadow-2xs"
+          loading="lazy"
+        />
+        {cat.badge && (
+          <span className="hidden sm:inline absolute top-0.5 left-0.5 bg-[#6C2BD9] text-white text-[8px] font-black px-1.5 py-0.5 rounded shadow-2xs leading-none">
+            {cat.badge}
+          </span>
+        )}
+      </div>
+
+      {/* Title */}
+      <span className="font-display font-bold text-[#171329] text-[10px] sm:text-xs leading-snug text-center mt-1 line-clamp-2 group-hover:text-[#6C2BD9] transition-colors w-full">
+        {cleanName}
+      </span>
+    </button>
   );
 }

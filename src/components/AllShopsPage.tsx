@@ -217,7 +217,7 @@ export default function AllShopsPage({
       {/* =========================================================================
           PAGE BODY (Full Page Width on Desktop with Zero Redundant Empty Margins)
           ========================================================================= */}
-      <div className="w-full px-3.5 sm:px-6 lg:px-8 xl:px-10 pt-3 pb-6 flex flex-col gap-3.5">
+      <div className="w-full px-3.5 sm:pl-3 sm:pr-6 pt-3 pb-6 flex flex-col gap-3.5">
         {/* =======================================================================
             1. SECTION TITLE (Matching Reference Image media_1790691910206.png)
             ======================================================================= */}

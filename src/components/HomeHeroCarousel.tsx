@@ -174,7 +174,7 @@ export const HomeHeroCarousel: React.FC<HomeHeroCarouselProps> = ({
               onClick={() => handleCategoryAction(slide)}
             >
               <div
-                className="relative w-full h-[200px] min-[390px]:h-[215px] sm:h-[300px] md:h-[340px] lg:h-[380px] overflow-hidden flex items-center justify-center transition-colors duration-300"
+                className="relative w-full aspect-[2/1] sm:h-[300px] md:h-[340px] lg:h-[380px] overflow-hidden flex items-center justify-center transition-colors duration-300"
                 style={{ backgroundColor: slide.bgColor }}
               >
                 {/* Atmospheric soft blurred backdrop so full width blends seamlessly */}

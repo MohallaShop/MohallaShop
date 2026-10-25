@@ -389,7 +389,7 @@ export default function OrderDetailsPage({
   }
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-3 sm:py-5 animate-fade-in space-y-3 sm:space-y-4 pb-20 select-none">
+    <div className="w-full px-1 sm:pl-2 sm:pr-6 py-3 sm:py-5 animate-fade-in space-y-3 sm:space-y-4 pb-20 select-none">
       {/* ====================================================================
           1. COMPACT PAGE HEADER
           ==================================================================== */}
