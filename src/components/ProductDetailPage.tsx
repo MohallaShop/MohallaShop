@@ -429,17 +429,17 @@ export default function ProductDetailPage({
   const totalCartCount = cartItems.reduce((acc, it) => acc + it.qty, 0);
 
   return (
-    <div className="min-h-screen bg-[#F4F5F7] text-slate-800 pb-16 sm:pb-12 pt-0 sm:pt-3 px-0 sm:px-4 lg:px-0 flex justify-center selection:bg-purple-100 selection:text-purple-900">
+    <div className="w-full min-h-screen bg-white text-slate-800 pb-16 sm:pb-12 pt-0 sm:pt-1 px-1 sm:pl-2 sm:pr-4 flex flex-col selection:bg-purple-100 selection:text-purple-900">
       {/* Centered Phone/Desktop Frame */}
-      <div className="w-full max-w-[440px] md:max-w-2xl lg:max-w-none bg-white rounded-none sm:rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 overflow-hidden flex flex-col relative transition-all">
+      <div className="w-full bg-white rounded-none sm:rounded-2xl border border-slate-100/80 overflow-hidden flex flex-col relative transition-all">
 
         {/* ─── MAIN CONTENT CONTAINER (Scrollable) ─── */}
         <div className="overflow-y-auto flex-1">
           {/* Responsive Layout wrapper */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)] gap-0 md:gap-6 px-3 pb-3 pt-1 sm:px-5 sm:pb-5 sm:pt-2 lg:px-6 lg:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-8 p-2.5 sm:p-5 w-full">
 
             {/* LEFT COLUMN: HERO PRODUCT IMAGE */}
-            <div className="flex flex-col items-center">
+            <div className="md:col-span-5 lg:col-span-5 xl:col-span-4 flex flex-col items-center">
               {/* Product Hero Image Container */}
               <div className="w-full relative aspect-square max-h-[260px] sm:max-h-[320px] lg:max-h-[420px] bg-white rounded-2xl border border-slate-100 flex items-center justify-center p-2 select-none">
                 <img

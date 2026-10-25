@@ -173,22 +173,11 @@ export const HomeHeroCarousel: React.FC<HomeHeroCarouselProps> = ({
               aria-label={`${idx + 1} of ${totalSlides}: ${slide.title}`}
               onClick={() => handleCategoryAction(slide)}
             >
-              <div
-                className="relative w-full aspect-[2/1] sm:h-[300px] md:h-[340px] lg:h-[380px] overflow-hidden flex items-center justify-center transition-colors duration-300"
-                style={{ backgroundColor: slide.bgColor }}
-              >
-                {/* Atmospheric soft blurred backdrop so full width blends seamlessly */}
-                <img
-                  src={slide.src}
-                  alt=""
-                  aria-hidden="true"
-                  className="absolute inset-0 w-full h-full object-cover blur-xl opacity-80 scale-125 select-none pointer-events-none"
-                />
-                {/* Crisp complete uncropped hero banner image */}
+              <div className="relative w-full aspect-[2.13/1] overflow-hidden flex items-center justify-center bg-slate-900">
                 <img
                   src={slide.src}
                   alt={slide.alt}
-                  className="relative z-10 max-h-full max-w-full w-auto h-full object-contain object-center select-none pointer-events-none"
+                  className="w-full h-full object-cover sm:object-fill object-center select-none pointer-events-none"
                   loading={idx === 0 ? "eager" : "lazy"}
                   fetchPriority={idx === 0 ? "high" : "auto"}
                 />
