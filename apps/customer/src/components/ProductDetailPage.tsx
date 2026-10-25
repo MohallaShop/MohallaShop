@@ -429,136 +429,19 @@ export default function ProductDetailPage({
   const totalCartCount = cartItems.reduce((acc, it) => acc + it.qty, 0);
 
   return (
-    <div className="min-h-screen bg-[#F4F5F7] text-slate-800 pb-16 sm:pb-12 pt-0 sm:pt-3 px-0 sm:px-4 flex justify-center selection:bg-purple-100 selection:text-purple-900">
+    <div className="min-h-screen bg-[#F4F5F7] text-slate-800 pb-16 sm:pb-12 pt-0 sm:pt-3 px-0 sm:px-4 lg:px-0 flex justify-center selection:bg-purple-100 selection:text-purple-900">
       {/* Centered Phone/Desktop Frame */}
-      <div className="w-full max-w-[440px] md:max-w-2xl lg:max-w-4xl bg-white rounded-none sm:rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 overflow-hidden flex flex-col relative transition-all">
-
-        {/* ─── TOP APP HEADER (Back Button, Title, Wishlist Heart, Login / Profile, Cart) ─── */}
-        <div
-          className="sticky top-0 z-30 bg-white/95 backdrop-blur-md px-3.5 py-2.5 border-b border-slate-100 flex items-center justify-between gap-2 shadow-2xs will-change-transform"
-          style={{
-            transform: isNavVisible === false ? "translateY(-100%)" : "translateY(0)",
-            opacity: isNavVisible === false ? 0 : 1,
-            pointerEvents: isNavVisible === false ? "none" : "auto",
-            transition: "transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), translate 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease",
-          }}
-        >
-          <div className="flex items-center gap-2 min-w-0">
-            <button
-              type="button"
-              onClick={onBack}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors active:scale-95 cursor-pointer shrink-0"
-              title="Go back"
-              aria-label="Back"
-            >
-              <svg
-                className="w-5 h-5 stroke-[2.2]"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-              </svg>
-            </button>
-
-            <div className="min-w-0">
-              <span className="font-extrabold text-sm sm:text-base text-slate-900 truncate block max-w-[150px] sm:max-w-[220px]">
-                {currentProduct.name}
-              </span>
-              <span className="text-[10px] text-slate-400 font-medium block leading-none">
-                {currentProduct.category || "MohallaShop Store"}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            {/* Wishlist Heart Button */}
-            <button
-              type="button"
-              onClick={toggleWishlist}
-              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-all active:scale-90 cursor-pointer ${
-                isWishlisted
-                  ? "bg-rose-50 text-rose-600 shadow-2xs"
-                  : "text-slate-600 hover:text-rose-500 hover:bg-slate-100"
-              }`}
-              title={isWishlisted ? "In Wishlist" : "Add to Wishlist"}
-              aria-label="Toggle Wishlist"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill={isWishlisted ? "currentColor" : "none"}
-                stroke="currentColor"
-                strokeWidth={isWishlisted ? "0" : "2"}
-                className="w-4 h-4 sm:w-4.5 sm:h-4.5"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"
-                />
-              </svg>
-            </button>
-
-            {/* Login / User Profile Pill Button */}
-            {user ? (
-              <button
-                type="button"
-                onClick={() => onAccountPage?.("menu")}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F3EDFF] hover:bg-[#E9DFFF] text-[#6C2BD9] text-xs font-bold transition-all cursor-pointer border border-[#D8C7FB]"
-                title="View Profile"
-              >
-                <span className="w-5 h-5 rounded-full bg-[#6C2BD9] text-white flex items-center justify-center text-[10px] font-black">
-                  {(user.name || user.email || "U").charAt(0).toUpperCase()}
-                </span>
-                <span className="hidden min-[400px]:inline truncate max-w-[70px]">
-                  {user.name ? user.name.split(" ")[0] : "Account"}
-                </span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onSignIn}
-                className="px-2.5 py-1 rounded-full bg-[#6C2BD9] hover:bg-[#5B21B6] text-white text-[11px] sm:text-xs font-black shadow-xs transition-all active:scale-95 cursor-pointer flex items-center gap-1"
-                title="Sign In / Login"
-              >
-                <span>Login</span>
-              </button>
-            )}
-
-            {/* Cart Icon Button with Badge */}
-            <button
-              type="button"
-              onClick={onCartClick}
-              className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer active:scale-95"
-              title="View Cart"
-              aria-label="View Cart"
-            >
-              <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
-                />
-              </svg>
-              {totalCartCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 bg-[#6C2BD9] text-white text-[9.5px] font-extrabold w-4.5 h-4.5 rounded-full flex items-center justify-center shadow-xs">
-                  {totalCartCount}
-                </span>
-              )}
-            </button>
-          </div>
-        </div>
+      <div className="w-full max-w-[440px] md:max-w-2xl lg:max-w-none bg-white rounded-none sm:rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 overflow-hidden flex flex-col relative transition-all">
 
         {/* ─── MAIN CONTENT CONTAINER (Scrollable) ─── */}
         <div className="overflow-y-auto flex-1">
           {/* Responsive Layout wrapper */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-0 md:gap-6 p-3 sm:p-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)] gap-0 md:gap-6 px-3 pb-3 pt-1 sm:px-5 sm:pb-5 sm:pt-2 lg:px-6 lg:gap-8">
 
             {/* LEFT COLUMN: HERO PRODUCT IMAGE */}
             <div className="flex flex-col items-center">
               {/* Product Hero Image Container */}
-              <div className="w-full relative aspect-square max-h-[260px] sm:max-h-[320px] bg-white rounded-2xl border border-slate-100 flex items-center justify-center p-3 select-none">
+              <div className="w-full relative aspect-square max-h-[260px] sm:max-h-[320px] lg:max-h-[420px] bg-white rounded-2xl border border-slate-100 flex items-center justify-center p-2 select-none">
                 <img
                   src={currentProduct.img || "/images/tomato_detail.jpg"}
                   alt={currentProduct.name}
@@ -578,6 +461,46 @@ export default function ProductDetailPage({
 
               {/* Divider Line directly under product image (Per user requirement) */}
               <div className="w-full border-b border-slate-200/90 mt-1 mb-0.5" />
+              {/* Deliver to: customer's saved default address */}
+              {(address || deliveryAddress) && (
+                <div className="mt-2 p-2.5 w-full rounded-xl bg-[#F7F3FF] border border-[#D8C7FB] flex items-start gap-2">
+                  <span className="text-xs leading-none mt-0.5">📍</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-[#6C2BD9]">
+                        Deliver to
+                      </span>
+                      <span className="text-[8.5px] font-bold text-[#6C2BD9] bg-white border border-[#D8C7FB] px-1.5 py-0.2 rounded-full">
+                        {address?.tag || "Home"}
+                      </span>
+                      {(address?.is_default === true || address?.isDefault === true) && (
+                        <span className="text-[8.5px] font-semibold text-slate-400">Default</span>
+                      )}
+                    </div>
+                    {address ? (
+                      <>
+                        <p className="text-[11px] font-semibold text-slate-900 leading-snug truncate">
+                          {[address.house, address.street].filter(Boolean).join(", ")}
+                        </p>
+                        <p className="text-[10px] text-slate-500 truncate">
+                          {[address.area, address.city].filter(Boolean).join(", ")}
+                          {address.pincode ? ` – ${address.pincode}` : ""}
+                        </p>
+                      </>
+                    ) : (
+                      <p className="text-[11px] font-semibold text-slate-900 leading-snug truncate">
+                        {deliveryAddress}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+
+            </div>
+
+            {/* RIGHT COLUMN: RECTANGULAR / SQUARE DETAILS BOX (Per user requirement) */}
+            <div className="flex flex-col mt-1 md:mt-0">
+
               {/* AVAILABLE IN LOCAL SHOPS (Switch shops or view profile) */}
               <div className="w-full">
                 <div className="flex items-center justify-between mb-1.5">
@@ -669,10 +592,6 @@ export default function ProductDetailPage({
                 </div>
               </div>
 
-            </div>
-
-            {/* RIGHT COLUMN: RECTANGULAR / SQUARE DETAILS BOX (Per user requirement) */}
-            <div className="flex flex-col mt-1 md:mt-0">
               <div className="w-full bg-white rounded-xl sm:rounded-2xl border border-slate-200/80 px-3 pb-3 pt-2.5 sm:px-4 sm:pb-4 sm:pt-3 shadow-2xs space-y-1.5">
                 {/* Product Title */}
                 <div>
@@ -731,7 +650,7 @@ export default function ProductDetailPage({
                         className={`relative shrink-0 w-[90px] sm:w-[102px] snap-start px-2 py-1.5 rounded-lg border text-left transition-all cursor-pointer flex flex-col gap-0.5 ${
                           isSelected
                             ? "border-[#6C2BD9] bg-[#F3EDFF]/70 ring-1 ring-[#6C2BD9]/20"
-                            : "border-slate-200 bg-white hover:border-slate-300"
+                            : "border-slate-900 bg-white hover:border-[#6C2BD9]"
                         }`}
                       >
                         {sz.isPopular && (
@@ -764,10 +683,10 @@ export default function ProductDetailPage({
                   className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F4EDFF] hover:bg-[#E9DFFF] text-[#6C2BD9] font-bold border border-[#D8C7FB] transition-all cursor-pointer active:scale-95 group shadow-2xs"
                   title={`Open ${selectedShopName} profile`}
                 >
-                  {nearbyShops.find((s) => s.name === selectedShopName)?.img && (
+                  {nearbyShops.find((s) => s.name === selectedShopName) && (
                     <img
-                      src={nearbyShops.find((s) => s.name === selectedShopName)?.img}
                       alt={selectedShopName}
+                      src={nearbyShops.find((s) => s.name === selectedShopName)?.img}
                       className="w-4 h-4 rounded object-cover border border-slate-200"
                       loading="lazy"
                       onError={(e) => {
@@ -836,47 +755,11 @@ export default function ProductDetailPage({
                   </div>
                 </div>
               </div>
-
-              {/* Deliver to: customer's saved default address */}
-              {(address || deliveryAddress) && (
-                <div className="mt-2 p-2.5 rounded-xl bg-[#F7F3FF] border border-[#D8C7FB] flex items-start gap-2">
-                  <span className="text-xs leading-none mt-0.5">📍</span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[9px] font-bold uppercase tracking-wider text-[#6C2BD9]">
-                        Deliver to
-                      </span>
-                      <span className="text-[8.5px] font-bold text-[#6C2BD9] bg-white border border-[#D8C7FB] px-1.5 py-0.2 rounded-full">
-                        {address?.tag || "Home"}
-                      </span>
-                      {(address?.is_default === true || address?.isDefault === true) && (
-                        <span className="text-[8.5px] font-semibold text-slate-400">Default</span>
-                      )}
-                    </div>
-                    {address ? (
-                      <>
-                        <p className="text-[11px] font-semibold text-slate-900 leading-snug truncate">
-                          {[address.house, address.street].filter(Boolean).join(", ")}
-                        </p>
-                        <p className="text-[10px] text-slate-500 truncate">
-                          {[address.area, address.city].filter(Boolean).join(", ")}
-                          {address.pincode ? ` – ${address.pincode}` : ""}
-                        </p>
-                      </>
-                    ) : (
-                      <p className="text-[11px] font-semibold text-slate-900 leading-snug truncate">
-                        {deliveryAddress}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              )}
-
             </div>
           </div>
 
           {/* ─── RECOMMENDED & RELATED PRODUCTS SECTION ─── */}
-          <div className="px-3 sm:px-5 pt-2.5 pb-4 border-t border-slate-100 bg-slate-50/50">
+          <div className="px-3 sm:px-5 pt-2.5 pb-2 border-t border-slate-100 bg-slate-50/50">
             <div className="flex items-center justify-between mb-2">
               <div>
                 <h3 className="text-[11px] font-bold text-slate-900 uppercase tracking-wider">
@@ -968,7 +851,7 @@ export default function ProductDetailPage({
           </div>
 
           {/* ─── PRODUCT REVIEWS ─── */}
-          <div className="px-3 sm:px-5 pt-2 pb-2 border-t border-slate-100 bg-white">
+          <div className="px-3 sm:px-5 pt-1 pb-2 border-t border-slate-100 bg-white">
             <div className="flex items-center justify-between mb-2">
               <div>
                 <h3 className="text-[11px] font-bold text-slate-900 uppercase tracking-wider">
@@ -1034,9 +917,9 @@ export default function ProductDetailPage({
             transition: "bottom 0.35s cubic-bezier(0.33, 1, 0.68, 1)",
           }}
         >
-          <div className="w-full max-w-[440px] md:max-w-2xl lg:max-w-4xl flex items-center justify-between gap-2.5 sm:gap-3">
+          <div className="w-full max-w-[440px] md:max-w-2xl lg:max-w-none flex items-center justify-between gap-2.5 sm:gap-3">
             {/* Quantity Stepper with refined subtle light border (not overly dark) */}
-            <div className="flex items-center justify-between bg-white border border-slate-200 rounded-xl h-11 w-28 px-2.5 shrink-0 shadow-2xs">
+            <div className="flex items-center justify-between bg-white border border-slate-400 rounded-xl h-11 w-28 px-2.5 shrink-0 shadow-2xs">
               <button
                 type="button"
                 onClick={() => handleQtyChange(-1)}

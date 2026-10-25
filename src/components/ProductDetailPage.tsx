@@ -476,6 +476,25 @@ export default function ProductDetailPage({
                       {(address?.is_default === true || address?.isDefault === true) && (
                         <span className="text-[8.5px] font-semibold text-slate-400">Default</span>
                       )}
+                    </div>
+                    {address ? (
+                      <>
+                        <p className="text-[11px] font-semibold text-slate-900 leading-snug truncate">
+                          {[address.house, address.street].filter(Boolean).join(", ")}
+                        </p>
+                        <p className="text-[10px] text-slate-500 truncate">
+                          {[address.area, address.city].filter(Boolean).join(", ")}
+                          {address.pincode ? ` – ${address.pincode}` : ""}
+                        </p>
+                      </>
+                    ) : (
+                      <p className="text-[11px] font-semibold text-slate-900 leading-snug truncate">
+                        {deliveryAddress}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
 
             </div>
 
@@ -736,25 +755,6 @@ export default function ProductDetailPage({
                   </div>
                 </div>
               </div>
-                    {address ? (
-                      <>
-                        <p className="text-[11px] font-semibold text-slate-900 leading-snug truncate">
-                          {[address.house, address.street].filter(Boolean).join(", ")}
-                        </p>
-                        <p className="text-[10px] text-slate-500 truncate">
-                          {[address.area, address.city].filter(Boolean).join(", ")}
-                          {address.pincode ? ` – ${address.pincode}` : ""}
-                        </p>
-                      </>
-                    ) : (
-                      <p className="text-[11px] font-semibold text-slate-900 leading-snug truncate">
-                        {deliveryAddress}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              )}
-
             </div>
           </div>
 

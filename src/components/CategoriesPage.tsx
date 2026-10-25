@@ -451,7 +451,7 @@ function CategoryCard({
 }: {
   cat: CategoryGridItem;
   onClick: () => void;
-}) => {
+}) {
   const cleanName = cat.name.replace(/\n/g, " ");
 
   return (
