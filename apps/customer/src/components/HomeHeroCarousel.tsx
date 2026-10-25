@@ -173,7 +173,7 @@ export const HomeHeroCarousel: React.FC<HomeHeroCarouselProps> = ({
               aria-label={`${idx + 1} of ${totalSlides}: ${slide.title}`}
               onClick={() => handleCategoryAction(slide)}
             >
-              <div className="relative w-full aspect-[2.13/1] overflow-hidden flex items-center justify-center bg-slate-900">
+              <div className="relative w-full aspect-[2.13/1] sm:aspect-[2.8/1] overflow-hidden flex items-center justify-center bg-slate-900">
                 <img
                   src={slide.src}
                   alt={slide.alt}

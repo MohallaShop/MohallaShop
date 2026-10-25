@@ -499,7 +499,7 @@ export default function ProductDetailPage({
             </div>
 
             {/* RIGHT COLUMN: RECTANGULAR / SQUARE DETAILS BOX (Per user requirement) */}
-            <div className="flex flex-col mt-1 md:mt-0">
+            <div className="md:col-span-7 lg:col-span-7 xl:col-span-8 flex flex-col mt-1 md:mt-0">
 
               {/* AVAILABLE IN LOCAL SHOPS (Switch shops or view profile) */}
               <div className="w-full">
