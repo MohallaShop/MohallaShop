@@ -21,7 +21,6 @@ interface HeroSlide {
   category: string;
   src: string;
   alt: string;
-  bgColor: string;
 }
 
 const HERO_SLIDES: HeroSlide[] = [
@@ -32,7 +31,6 @@ const HERO_SLIDES: HeroSlide[] = [
     category: "fruits-veg",
     src: "/hero/grocery-hero.png",
     alt: "Fresh & Quality Groceries - Everyday Essentials for a Better Tomorrow",
-    bgColor: "#063D22",
   },
   {
     id: "home-kitchen",
@@ -41,7 +39,6 @@ const HERO_SLIDES: HeroSlide[] = [
     category: "household",
     src: "/hero/home-kitchen-hero.png",
     alt: "Make Your Home More Beautiful - Kitchenware & Home Essentials",
-    bgColor: "#EAE0D5",
   },
   {
     id: "snacks",
@@ -50,7 +47,6 @@ const HERO_SLIDES: HeroSlide[] = [
     category: "snacks",
     src: "/hero/snacks-hero.jpg",
     alt: "Tasty Snacks Happier Moments - Popular Brands, Great Deals",
-    bgColor: "#07351F",
   },
   {
     id: "beauty",
@@ -59,7 +55,6 @@ const HERO_SLIDES: HeroSlide[] = [
     category: "personal-care",
     src: "/hero/beauty-hero.png",
     alt: "Look Good Feel Good - Beauty, Skincare & Personal Care",
-    bgColor: "#F7BDCD",
   },
 ];
 
@@ -173,11 +168,22 @@ export const HomeHeroCarousel: React.FC<HomeHeroCarouselProps> = ({
               aria-label={`${idx + 1} of ${totalSlides}: ${slide.title}`}
               onClick={() => handleCategoryAction(slide)}
             >
-              <div className="relative w-full aspect-[2/1] sm:aspect-[2.15/1] lg:aspect-[2.25/1] overflow-hidden bg-slate-900">
+              <div
+                className="relative w-full h-[180px] min-[390px]:h-[195px] sm:h-[215px] md:h-[230px] lg:h-[240px] overflow-hidden flex items-center justify-center transition-colors duration-300"
+                style={{ backgroundColor: slide.bgColor }}
+              >
+                {/* Atmospheric soft blurred backdrop so full width blends seamlessly */}
+                <img
+                  src={slide.src}
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-60 scale-110 select-none pointer-events-none"
+                />
+                {/* Crisp complete uncropped hero banner image */}
                 <img
                   src={slide.src}
                   alt={slide.alt}
-                  className="w-full h-full object-cover object-center select-none pointer-events-none"
+                  className="relative z-10 max-h-full max-w-full w-auto h-full object-contain object-center select-none pointer-events-none"
                   loading={idx === 0 ? "eager" : "lazy"}
                   fetchPriority={idx === 0 ? "high" : "auto"}
                 />

@@ -174,7 +174,7 @@ export const HomeHeroCarousel: React.FC<HomeHeroCarouselProps> = ({
               onClick={() => handleCategoryAction(slide)}
             >
               <div
-                className="relative w-full h-[180px] min-[390px]:h-[195px] sm:h-[220px] md:h-[240px] lg:h-[255px] overflow-hidden flex items-center justify-center transition-colors duration-300"
+                className="relative w-full h-[200px] min-[390px]:h-[215px] sm:h-[300px] md:h-[340px] lg:h-[380px] overflow-hidden flex items-center justify-center transition-colors duration-300"
                 style={{ backgroundColor: slide.bgColor }}
               >
                 {/* Atmospheric soft blurred backdrop so full width blends seamlessly */}
@@ -182,7 +182,7 @@ export const HomeHeroCarousel: React.FC<HomeHeroCarouselProps> = ({
                   src={slide.src}
                   alt=""
                   aria-hidden="true"
-                  className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-60 scale-110 select-none pointer-events-none"
+                  className="absolute inset-0 w-full h-full object-cover blur-xl opacity-80 scale-125 select-none pointer-events-none"
                 />
                 {/* Crisp complete uncropped hero banner image */}
                 <img
