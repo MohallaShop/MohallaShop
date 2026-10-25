@@ -11,7 +11,7 @@
     "test": "node --test tests/health.test.mjs"
   },
   "dependencies": {
-    "@mohallashop/shared-types": "workspace:*",
+    "@mohallashop/shared-types": "*",
     "@supabase/supabase-js": "^2.116.0",
     "bcryptjs": "^3.0.3"
   },

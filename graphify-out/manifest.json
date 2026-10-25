@@ -1374,8 +1374,8 @@
     "semantic_hash": ""
   },
   "public/robots.txt": {
-    "mtime": 1792940103.238363,
-    "seen": 1792940186.6708324,
+    "mtime": 1792940927.6044707,
+    "seen": 1792941203.3999445,
     "ast_hash": "0f2c7f4c471bd4bf3da27ef723070f87",
     "semantic_hash": ""
   },
@@ -3467,12 +3467,6 @@
     "ast_hash": "765fc530028db47cac832f4cfee4486e",
     "semantic_hash": ""
   },
-  "pnpm-workspace.yaml": {
-    "mtime": 1792756842.420408,
-    "seen": 1792928011.9128728,
-    "ast_hash": "74b823bf22641d18e02a24d566d7ee01",
-    "semantic_hash": ""
-  },
   "apps/admin/public/favicon.svg": {
     "mtime": 1790675044.2435699,
     "seen": 1792928011.9145129,
@@ -3633,78 +3627,6 @@
     "mtime": 1792939064.9252722,
     "seen": 1792939174.899331,
     "ast_hash": "0352474ba2918efe13895edbc3780d94",
-    "semantic_hash": ""
-  },
-  "apps/rider/src/App.js": {
-    "mtime": 1792940123.1211295,
-    "seen": 1792940186.6312144,
-    "ast_hash": "f04c6d76dd0a22c6bc50978b4cca4776",
-    "semantic_hash": ""
-  },
-  "apps/rider/src/components/RiderActiveDelivery.js": {
-    "mtime": 1792940123.0840614,
-    "seen": 1792940186.6313982,
-    "ast_hash": "e87ebfc525a8059a19e9e070209b1487",
-    "semantic_hash": ""
-  },
-  "apps/rider/src/components/RiderAuth.js": {
-    "mtime": 1792940123.0626626,
-    "seen": 1792940186.6315625,
-    "ast_hash": "8a0fe3ffafda6149f39b8b9335f611a5",
-    "semantic_hash": ""
-  },
-  "apps/rider/src/components/RiderDashboard.js": {
-    "mtime": 1792940123.0672586,
-    "seen": 1792940186.631722,
-    "ast_hash": "cdb06942cdc9554eaa4624888bddcf6e",
-    "semantic_hash": ""
-  },
-  "apps/rider/src/components/RiderEarnings.js": {
-    "mtime": 1792940123.0938382,
-    "seen": 1792940186.6318796,
-    "ast_hash": "cc9d3db3c2d5a536b4735c34fe650932",
-    "semantic_hash": ""
-  },
-  "apps/rider/src/components/RiderKycOnboarding.js": {
-    "mtime": 1792940123.1126423,
-    "seen": 1792940186.6320355,
-    "ast_hash": "7a93dc2210d12332c4fbb4991bf423b4",
-    "semantic_hash": ""
-  },
-  "apps/rider/src/components/RiderMarketplace.js": {
-    "mtime": 1792940123.079216,
-    "seen": 1792940186.6321907,
-    "ast_hash": "966f1eb8ee67b5b99496c8e98e67b400",
-    "semantic_hash": ""
-  },
-  "apps/rider/src/components/RiderPortalApp.js": {
-    "mtime": 1792940123.1211295,
-    "seen": 1792940186.632363,
-    "ast_hash": "108ffba991b830fda2bde3955942c555",
-    "semantic_hash": ""
-  },
-  "apps/rider/src/components/RiderProfile.js": {
-    "mtime": 1792940123.098825,
-    "seen": 1792940186.63252,
-    "ast_hash": "a71aea1cc350c0eb513195728684312a",
-    "semantic_hash": ""
-  },
-  "apps/rider/src/main.js": {
-    "mtime": 1792940123.1211295,
-    "seen": 1792940186.632676,
-    "ast_hash": "f581ec283cff308119d2e595d9a58f5b",
-    "semantic_hash": ""
-  },
-  "src/lib/riderApi.js": {
-    "mtime": 1792940123.04571,
-    "seen": 1792940186.6642687,
-    "ast_hash": "9e2b5269df97831a616649af3537b280",
-    "semantic_hash": ""
-  },
-  "src/types/rider.js": {
-    "mtime": 1792940123.02954,
-    "seen": 1792940186.665683,
-    "ast_hash": "e2ebd7ddedcadeeadbf819c35985c768",
     "semantic_hash": ""
   }
 }

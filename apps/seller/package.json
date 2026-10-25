@@ -9,9 +9,9 @@
     "preview": "vite preview --port 8446"
   },
   "dependencies": {
-    "@mohallashop/api-client": "workspace:*",
-    "@mohallashop/shared-types": "workspace:*",
-    "@mohallashop/ui": "workspace:*",
+    "@mohallashop/api-client": "*",
+    "@mohallashop/shared-types": "*",
+    "@mohallashop/ui": "*",
     "lucide-react": "^1.47.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

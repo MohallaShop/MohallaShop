@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@mohallashop/shared-types": "workspace:*"
+    "@mohallashop/shared-types": "*"
   },
   "devDependencies": {
     "typescript": "^5.7.0"

@@ -1,13 +1,13 @@
 # Graph Report - MohallaShop-Website  (2026-10-25)
 
 ## Corpus Check
-- 440 files · ~1,877,230 words
+- 452 files · ~1,894,472 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 28 file(s) not represented in the graph (top: (none) 11, .css 8, .xml 3)
 
 ## Summary
-- 2447 nodes · 6056 edges · 117 communities (98 shown, 19 thin omitted)
-- Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 29 edges (avg confidence: 0.86)
+- 2496 nodes · 6223 edges · 112 communities (90 shown, 22 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 38 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
@@ -16,7 +16,7 @@
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- src/App.tsx
+- riderApi.ts
 - riderApi.ts
 - src/components/ProductListingPage.tsx
 - apiSuccess
@@ -35,11 +35,11 @@
 - sellerApi.ts
 - PaymentPage.tsx
 - api/index.ts
-- api.ts
+- src/components/OrderTrackingPage.tsx
 - ref_node_assert
 - AddToCartButton
 - admin/src/pages/RolesPage.tsx
-- customer/src/components/SearchPage.tsx
+- customer/src/components/ProductDetailPage.tsx
 - AccountPages.tsx
 - CartPage.tsx
 - OrderDetailsPage.tsx
@@ -47,12 +47,12 @@
 - src/components/Header.tsx
 - ref_node_path
 - DesignSystemGenerator
-- admin-routes.mjs
+- api.ts
 - ref_node_path
 - src/main.tsx
 - seller.ts
 - generate-sitemap.mjs
-- src/components/ShopPage.tsx
+- riderApi.js
 - ui-ux-pro-max
 - 1. Module-by-Module Feature Audit
 - productDiscoveryEngine.ts
@@ -67,22 +67,22 @@
 - src/components/ComboOffersPage.tsx
 - test_scroll_and_image_fixes.mjs
 - HomeSections.tsx
-- lib/cartUtils.ts
+- customer/src/components/PageSkeletons.tsx
 - test_shop_click_flow.mjs
-- download_images.mjs
-- src/components/CategoriesPage.tsx
+- src/BackButton.tsx
+- ProductItem
 - src/components/ProductVariantModal.tsx
 - App
 - components/SellerPortalApp.tsx
 - README.md
 - customer/src/components/BestsellersGrid.tsx
-- src/components/Footer.tsx
+- customer/src/components/AllShopsPage.tsx
 - src/components/Sidebar.tsx
 - MOHALLASHOP — PRE-TESTING AUDIT, SECURITY HARDENING & RELEASE READINESS REPORT
 - ModuleErrorBoundary
 - run
 - generate-logo-bitmap.ps1
-- shared/crypto.ts
+- customer/src/components/PartnerPortalModal.tsx
 - crop-logo.ps1
 - vite-env.d.ts
 - HomeShowcases.tsx
@@ -92,7 +92,6 @@
 - Admin REST API Endpoint Registry
 - CartIcon
 - SellerDocuments.tsx
-- src/components/AllShopsPage.tsx
 - seo.ts
 - MohallaShop Super Admin — Implementation Status Report
 - Detailed Test Logs
@@ -105,25 +104,20 @@
 - Ponytail, lazy senior dev mode
 - BestsellersGrid.tsx
 - MohallaShop Super Admin — Route and Component Map
-- src/components/BestsellersGrid.tsx
 - Local Development & Setup Guide
-- audit-test-suite.mjs
+- ref_node_http
 - Ponytail, lazy senior dev mode
 - AdminModuleErrorBoundary
 - src/components/Sidebar.tsx
-- src/components/HomeCategoriesSection.tsx
 - MohallaShop Monorepo Architecture
 - types/index.ts
 - ref_react
 - customer/src/components/ShopPage.tsx
-- src/components/HomeHeroCarousel.tsx
 - MohallaShop Super Admin — Route and Component Map
 - MohallaShop Super Admin — Application Security Checklist & Verification
-- src/components/LocationModal.tsx
 - customer/src/components/HeaderLocation.tsx
 - MohallaShop Super Admin — Feature Matrix
 - run
-- customer/src/App.tsx
 - src/components/HomeSections.tsx
 - Migration & Rollback Guide
 - SellerOrder
@@ -145,37 +139,37 @@
   AUDIT_RELEASE_READINESS_REPORT.md → server/rate-limiter.mjs
 - `3. Bugs Discovered & Fixes Implemented` --references--> `validateAdminSession()`  [INFERRED]
   AUDIT_RELEASE_READINESS_REPORT.md → backend/src/middleware/auth.ts
+- `loadAddresses()` --calls--> `apiFetchAddresses()`  [EXTRACTED]
+  apps/customer/src/components/CartPage.tsx → src/lib/api.ts
 - `SellerApplicationStatusProps` --references--> `Seller`  [EXTRACTED]
   apps/seller/src/components/SellerApplicationStatus.tsx → src/types/seller.ts
 - `SellerAuthModalProps` --references--> `Seller`  [EXTRACTED]
   apps/seller/src/components/SellerAuthModal.tsx → src/types/seller.ts
-- `SellerIntroPageProps` --references--> `Seller`  [EXTRACTED]
-  apps/seller/src/components/SellerIntroPage.tsx → src/types/seller.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (117 total, 19 thin omitted)
+## Communities (112 total, 22 thin omitted)
 
-### Community 0 - "src/App.tsx"
+### Community 0 - "riderApi.ts"
 Cohesion: 0.08
-Nodes (72): App(), RiderActiveDelivery(), RiderActiveDeliveryProps, RiderAuth(), RiderAuthProps, RiderDashboard(), RiderDashboardProps, RiderEarnings() (+64 more)
+Nodes (78): App(), RiderActiveDelivery(), RiderActiveDeliveryProps, RiderActiveDelivery(), RiderAuth(), RiderAuthProps, RiderAuth(), RiderDashboard() (+70 more)
 
 ### Community 1 - "riderApi.ts"
 Cohesion: 0.05
 Nodes (61): SellerPortalSkeleton(), SellerAnalytics(), SellerApplicationStatus(), SellerApplicationStatusProps, SellerAuthModal(), SellerAuthModalProps, SellerCategories(), RECENT_ORDERS (+53 more)
 
 ### Community 2 - "src/components/ProductListingPage.tsx"
-Cohesion: 0.15
+Cohesion: 0.14
 Nodes (20): CATEGORY_FILTERS, ProductListingPage(), ProductListingPageProps, CATEGORY_FILTERS, ProductListingPage(), ProductListingPageProps, calculateGenuineDiscount(), calculateProductRankingScores() (+12 more)
 
 ### Community 3 - "apiSuccess"
-Cohesion: 0.06
-Nodes (52): 10. Remaining Blocked Tests & Production Prerequisites, 11. Final Recommendation, 1. Project Architecture and Module Inventory, 2. Routes Audited & Duplicate-Route Findings, 3. Bugs Discovered & Fixes Implemented, 4. Security Hardening & Remediations, 5. Rate Limiting Rules & Configuration, 6. Database Migrations & Schema Changes (+44 more)
+Cohesion: 0.05
+Nodes (54): 10. Remaining Blocked Tests & Production Prerequisites, 11. Final Recommendation, 1. Project Architecture and Module Inventory, 2. Routes Audited & Duplicate-Route Findings, 3. Bugs Discovered & Fixes Implemented, 4. Security Hardening & Remediations, 5. Rate Limiting Rules & Configuration, 6. Database Migrations & Schema Changes (+46 more)
 
 ### Community 4 - "src/App.tsx"
-Cohesion: 0.05
-Nodes (42): App(), CATEGORY_CHIP_META, CookieConsentBanner(), createAuthToken(), getInitialSupabaseUser(), getStoredProfile(), hasPotentialAuthSession(), Header() (+34 more)
+Cohesion: 0.04
+Nodes (68): App(), CATEGORY_CHIP_META, CookieConsentBanner(), createAuthToken(), getInitialSupabaseUser(), getStoredProfile(), hasPotentialAuthSession(), HeroBanner() (+60 more)
 
 ### Community 5 - "test_seo_audit.mjs"
 Cohesion: 0.11
@@ -186,8 +180,8 @@ Cohesion: 0.06
 Nodes (47): AddProductModal(), AddProductModalProps, BatchItem, CATEGORIES, DEFAULT_PRESET_IMAGES, getImageSuggestions(), PRODUCT_IMAGE_LIBRARY, UNITS (+39 more)
 
 ### Community 7 - "StatusBadge"
-Cohesion: 0.09
-Nodes (37): OrderConfirmationPage(), load(), OrderConfirmationPageProps, OrderDetailModal(), OrderDetailModalProps, DEFAULT_REFERENCE_ORDER, getCustomerFriendlyStatus(), getInitialOrder() (+29 more)
+Cohesion: 0.10
+Nodes (36): OrderConfirmationPage(), load(), OrderConfirmationPageProps, DEFAULT_REFERENCE_ORDER, getCustomerFriendlyStatus(), getInitialOrder(), OrderDetailsPage(), OrderDetailsPageProps (+28 more)
 
 ### Community 8 - "admin.ts"
 Cohesion: 0.18
@@ -202,24 +196,24 @@ Cohesion: 0.08
 Nodes (27): DocumentUploadCardProps, DocRequirement, REQUIRED_DOCS, SellerDocumentsProps, INITIAL_NOTIFICATIONS, SellerNotificationsProps, INITIAL_OFFERS, DocumentUploadCardProps (+19 more)
 
 ### Community 11 - "ref_react"
-Cohesion: 0.07
-Nodes (41): CATEGORY_PANEL_DATA, CategoryMetadata, CategoryProductGroup, CategoryRisingPanel(), CategoryRisingPanelProps, BESTSELLER_ITEMS, DAILY_NEEDS_DEALS, DAIRY_BREAKFAST (+33 more)
+Cohesion: 0.08
+Nodes (35): CATEGORY_PANEL_DATA, CategoryMetadata, CategoryProductGroup, CategoryRisingPanel(), CategoryRisingPanelProps, BESTSELLER_ITEMS, DAILY_NEEDS_DEALS, DAIRY_BREAKFAST (+27 more)
 
 ### Community 12 - "location.ts"
 Cohesion: 0.07
-Nodes (40): CATEGORY_PANEL_DATA, CategoryMetadata, CategoryProductGroup, CategoryRisingPanel(), CategoryRisingPanelProps, BESTSELLER_ITEMS, DAILY_NEEDS_DEALS, DAIRY_BREAKFAST (+32 more)
+Nodes (39): CATEGORY_PANEL_DATA, CategoryMetadata, CategoryProductGroup, CategoryRisingPanel(), CategoryRisingPanelProps, BESTSELLER_ITEMS, DAILY_NEEDS_DEALS, DAIRY_BREAKFAST (+31 more)
 
 ### Community 13 - "test_discovery_engine.mjs"
 Cohesion: 0.14
 Nodes (28): AdminModuleErrorBoundaryProps, AdminModuleErrorBoundaryState, App(), PermissionDeniedScreen(), PermissionGate(), PermissionGateProps, useAdminAuth(), useToast() (+20 more)
 
 ### Community 14 - "api.mjs"
-Cohesion: 0.08
-Nodes (42): InteractivePaymentCard(), InteractivePaymentCardProps, getBlinkitStatusConfig(), getDistanceStr(), getInitialTrackingData(), OrderTrackingPage(), OrderTrackingPageProps, PaymentPage() (+34 more)
+Cohesion: 0.11
+Nodes (33): DeliverySelection, InteractivePaymentCard(), InteractivePaymentCardProps, PaymentPage(), Props, Section, PaymentProcessingModal(), PaymentProcessingModalProps (+25 more)
 
 ### Community 15 - "AddToCartButton"
 Cohesion: 0.07
-Nodes (35): AddAddressModal(), AddAddressModalProps, DeliveryLocationMap(), DeliveryLocationMapProps, AddressItem, DEFAULT_POPULAR_AREAS, LocationModal(), LocationModalProps (+27 more)
+Nodes (46): AddAddressModal(), AddAddressModalProps, CartPage(), loadAddresses(), CartPageProps, getProductDisplay(), AVAILABLE_COUPONS, calculateCouponDiscount() (+38 more)
 
 ### Community 16 - "sellerApi.ts"
 Cohesion: 0.11
@@ -233,25 +227,25 @@ Nodes (32): addItemToCart(), getCartItemKey(), isSameCartItem(), mergeCartItems(
 Cohesion: 0.06
 Nodes (35): appTsxContent, appTsxPath, catSEO, distPartnerPath, distProductsPath, dummySEO, dummyShop, edgeContent (+27 more)
 
-### Community 19 - "api.ts"
-Cohesion: 0.17
-Nodes (22): ACTIVE_STATUSES, ActiveOrderData, ActiveOrderFloatingBar(), checkActiveOrder(), ActiveOrderFloatingBarProps, ACTIVE_STATUSES, ActiveOrderData, ActiveOrderFloatingBar() (+14 more)
+### Community 19 - "src/components/OrderTrackingPage.tsx"
+Cohesion: 0.12
+Nodes (22): ACTIVE_STATUSES, ActiveOrderData, ActiveOrderFloatingBar(), checkActiveOrder(), ActiveOrderFloatingBarProps, getBlinkitStatusConfig(), getDistanceStr(), getInitialTrackingData() (+14 more)
 
 ### Community 20 - "ref_node_assert"
-Cohesion: 0.12
+Cohesion: 0.11
 Nodes (30): broadcastRealtimeEvent(), generateOrderNumber(), getNextTableId(), getRequestSessionId(), getRequestUserId(), isDirectRun, isUuid(), port (+22 more)
 
 ### Community 21 - "AddToCartButton"
-Cohesion: 0.15
-Nodes (16): CategoryDetailModal(), CategoryDetailModalProps, ModalProduct, AddToCartButton(), AddToCartButtonProps, CategoryDetailModal(), CategoryDetailModalProps, ModalProduct (+8 more)
+Cohesion: 0.11
+Nodes (22): CategoryDetailModal(), CategoryDetailModalProps, ModalProduct, AddToCartButton(), AddToCartButtonProps, CategoryDetailModal(), CategoryDetailModalProps, ModalProduct (+14 more)
 
 ### Community 22 - "admin/src/pages/RolesPage.tsx"
 Cohesion: 0.18
 Nodes (17): AdminAuthContext, AdminAuthContextType, AdminAuthProvider(), clearAdminToken(), getAdminToken(), request(), setAdminToken(), hasPermission() (+9 more)
 
-### Community 23 - "customer/src/components/SearchPage.tsx"
-Cohesion: 0.17
-Nodes (14): ProductCard(), ProductCardProps, ProductCardImage(), ProductCardImageProps, isShopMatchingCategory(), POPULAR_SEARCHES, QUICK_FILTER_CHIPS, SearchPage() (+6 more)
+### Community 23 - "customer/src/components/ProductDetailPage.tsx"
+Cohesion: 0.13
+Nodes (18): AddToCartButton(), AddToCartButtonProps, CATEGORY_TITLES, CategoryProductsCarousel(), CategoryProductsCarouselProps, ProductCard(), ProductCardProps, ProductCardImage() (+10 more)
 
 ### Community 24 - "AccountPages.tsx"
 Cohesion: 0.06
@@ -262,16 +256,16 @@ Cohesion: 0.07
 Nodes (29): Accessibility, Available Domains, Available Stacks, Common Rules for Professional UI, Example Workflow, How to Use This Skill, Icons & Visual Elements, Interaction (+21 more)
 
 ### Community 26 - "OrderDetailsPage.tsx"
-Cohesion: 0.09
-Nodes (11): db, main(), request(), runTests(), backupPath, db, dbPath, runMigration() (+3 more)
+Cohesion: 0.11
+Nodes (8): runTests(), backupPath, db, dbPath, runMigration(), isServiceRoleConfigured, supabase, supabaseAdmin
 
 ### Community 27 - "apps/admin/src/components/AdminLayout.tsx"
 Cohesion: 0.11
 Nodes (21): AdminLayout(), AdminLayoutProps, GlobalSearchModal(), Header(), HeaderProps, MobileSidebar(), MobileSidebarProps, ADMIN_NAV_GROUPS (+13 more)
 
 ### Community 28 - "src/components/Header.tsx"
-Cohesion: 0.14
-Nodes (21): Header(), HeaderProps, LOGO_STYLE, BackButton(), BackButtonProps, CategoryNavigation(), CategoryNavigationProps, CategoryNavTab (+13 more)
+Cohesion: 0.07
+Nodes (41): Header(), HeaderProps, LOGO_STYLE, Header(), ProfileDropdown(), BackButton(), BackButtonProps, CartBar() (+33 more)
 
 ### Community 29 - "ref_node_path"
 Cohesion: 0.10
@@ -281,16 +275,16 @@ Nodes (18): adminSessions, body(), corsHeaders, fromBase64Url(), getAuthenticate
 Cohesion: 0.09
 Nodes (21): 1. OVERVIEW, 1. ROOT CAUSES FOUND & RESOLVED, 2. FILES CHANGED & REFACTORED, 2. MARKETPLACE, 3. COMMERCE, 3. SIDEBAR INFORMATION ARCHITECTURE (9 DOMAINS), 4. CUSTOMER 360 FULL-WIDTH SPECIFICATION, 4. FINANCE (+13 more)
 
-### Community 31 - "admin-routes.mjs"
-Cohesion: 0.13
-Nodes (17): AccountPages(), MENU_ITEMS, MenuItem, pageInfo, Props, AccountSkeleton(), FullPageSkeleton, AccountPages() (+9 more)
+### Community 31 - "api.ts"
+Cohesion: 0.11
+Nodes (40): AccountPages(), MENU_ITEMS, MenuItem, pageInfo, Props, OrderDetailModal(), OrderDetailModalProps, AccountSkeleton() (+32 more)
 
 ### Community 32 - "ref_node_path"
-Cohesion: 0.12
-Nodes (7): SQLITE_PATH, supabase, rootDir, appTsx, b64, rootDir, srcImg
+Cohesion: 0.14
+Nodes (8): downloadImage(), main(), processFile(), rootDir, appTsx, b64, rootDir, srcImg
 
 ### Community 33 - "src/main.tsx"
-Cohesion: 0.15
+Cohesion: 0.16
 Nodes (17): DUMMY_SHOP_SLUGS, generateAllSitemapsAndRobots(), generatePartnerSitemapXml(), generateRobotsTxt(), generateSellerSitemapXml(), generateSitemapXml(), getEligibleRealShops(), getFileLastmod() (+9 more)
 
 ### Community 34 - "seller.ts"
@@ -301,37 +295,37 @@ Nodes (24): 10. Merchant Payouts, 11. Offers & Coupons, 12. Broadcast & Alerts, 
 Cohesion: 0.09
 Nodes (17): adminUser, expectedTables, latestLog, partners, testPayment, testSeller, testUser, updatedCustomer (+9 more)
 
-### Community 36 - "src/components/ShopPage.tsx"
-Cohesion: 0.17
-Nodes (12): BAKERY_PRODUCTS, BEVERAGES_PRODUCTS, DAIRY_PRODUCTS, ELECTRONICS_PRODUCTS, getStoreCatalog(), GROCERY_PRODUCTS, INITIAL_REVIEWS, PHARMACY_PRODUCTS (+4 more)
+### Community 36 - "riderApi.js"
+Cohesion: 0.15
+Nodes (26): acceptDeliveryOffer(), API_BASE, clearRiderSession(), createRiderSupportTicket(), declineDeliveryOffer(), fetchActiveDelivery(), fetchDeliveryOffers(), fetchRiderEarnings() (+18 more)
 
 ### Community 37 - "ui-ux-pro-max"
 Cohesion: 0.16
 Nodes (19): SellerDashboardProps, SellerRegistrationProps, SellerSettings(), SellerSettingsProps, StaffMember, CATEGORIES, SellerStoreSettings(), SellerStoreSettingsProps (+11 more)
 
 ### Community 38 - "1. Module-by-Module Feature Audit"
-Cohesion: 0.27
-Nodes (9): fallbackThemeContext, Theme, ThemeContext, ThemeContextType, ThemeProvider(), useTheme(), ToastProvider(), AdminPortalApp() (+1 more)
+Cohesion: 0.23
+Nodes (11): HeaderProps, fallbackThemeContext, Theme, ThemeContext, ThemeContextType, ThemeProvider(), useTheme(), ToastProvider() (+3 more)
 
 ### Community 39 - "productDiscoveryEngine.ts"
 Cohesion: 0.17
 Nodes (17): AdminAuthContext, AdminAuthContextType, AdminAuthProvider(), clearAdminToken(), getAdminToken(), request(), setAdminToken(), hasPermission() (+9 more)
 
 ### Community 40 - "AdminPortalApp.tsx"
-Cohesion: 0.13
-Nodes (8): SitePasswordGate(), SitePasswordGateProps, ErrorBoundaryPage, Props, State, SitePasswordGate(), SitePasswordGateProps, apiVerifySitePassword()
+Cohesion: 0.10
+Nodes (10): App(), SitePasswordGate(), SitePasswordGateProps, App(), ErrorBoundaryPage, Props, State, SitePasswordGate() (+2 more)
 
 ### Community 41 - "src/components/CartPage.tsx"
-Cohesion: 0.10
-Nodes (35): CartPage(), loadAddresses(), CartPageProps, getProductDisplay(), AVAILABLE_COUPONS, calculateCouponDiscount(), Coupon, CouponSection() (+27 more)
+Cohesion: 0.19
+Nodes (14): CartPage(), loadAddresses(), CartPageProps, getProductDisplay(), AVAILABLE_COUPONS, calculateCouponDiscount(), Coupon, CouponSection() (+6 more)
 
 ### Community 42 - "src/components/SearchPage.tsx"
-Cohesion: 0.15
-Nodes (17): ProductCard(), ProductCardProps, ProductCardImage(), ProductCardImageProps, isShopMatchingCategory(), POPULAR_SEARCHES, QUICK_FILTER_CHIPS, SearchPage() (+9 more)
+Cohesion: 0.13
+Nodes (21): isShopMatchingCategory(), POPULAR_SEARCHES, QUICK_FILTER_CHIPS, SearchPage(), SearchPageProps, ShopCardRow(), ProductCard(), isShopMatchingCategory() (+13 more)
 
 ### Community 43 - "customer/src/components/ProductDetailPage.tsx"
-Cohesion: 0.11
-Nodes (24): AddToCartButton(), AddToCartButtonProps, CATEGORY_TITLES, CategoryProductsCarousel(), CategoryProductsCarouselProps, Deals(), DealsProps, ColorOption (+16 more)
+Cohesion: 0.21
+Nodes (13): Deals(), DealsProps, CATEGORY_TITLES, CategoryProductsCarousel(), CategoryProductsCarouselProps, Deals(), DealsProps, getShopPillInfo() (+5 more)
 
 ### Community 44 - "AccountSection"
 Cohesion: 0.12
@@ -349,29 +343,17 @@ Nodes (14): AdminModuleErrorBoundaryProps, AdminModuleErrorBoundaryState, Permis
 Cohesion: 0.20
 Nodes (9): ALL_CATEGORY_CARDS, Category, CategoryCardData, getLocationRelevantCategories(), NearbyShopsProps, ROW_1_CATEGORIES, ROW_2_CATEGORIES, ShopByCategory() (+1 more)
 
-### Community 48 - "src/components/ComboOffersPage.tsx"
-Cohesion: 0.25
-Nodes (3): ComboOffersPageProps, ComboOffersPage(), ComboOffersPageProps
-
 ### Community 49 - "test_scroll_and_image_fixes.mjs"
-Cohesion: 0.17
-Nodes (15): AdminLayout(), AdminLayoutProps, GlobalSearchModal(), GlobalSearchModalProps, Header(), HeaderProps, MobileSidebar(), MobileSidebarProps (+7 more)
+Cohesion: 0.19
+Nodes (13): AdminLayout(), AdminLayoutProps, GlobalSearchModal(), GlobalSearchModalProps, Header(), MobileSidebar(), MobileSidebarProps, ADMIN_NAV_GROUPS (+5 more)
 
 ### Community 50 - "HomeSections.tsx"
 Cohesion: 0.30
 Nodes (15): activeSessions, getAdminFromRequest(), handleAdminRoutes(), logAuditAction(), parsePagination(), getGSCCredentials(), GSC_SCOPES, initGSCClient() (+7 more)
 
-### Community 51 - "lib/cartUtils.ts"
-Cohesion: 0.50
-Nodes (7): addItemToCart(), getCartItemKey(), hasMultipleVariants(), isSameCartItem(), normalizeProductName(), removeItemFromCart(), updateItemQtyInCart()
-
-### Community 53 - "download_images.mjs"
-Cohesion: 0.60
-Nodes (3): downloadImage(), main(), processFile()
-
-### Community 54 - "src/components/CategoriesPage.tsx"
-Cohesion: 0.21
-Nodes (10): CartBar(), Props, CartIcon(), CartIconProps, CategoriesPage(), CategoriesPageProps, CategoryGridItem, REFERENCE_CATEGORIES (+2 more)
+### Community 54 - "ProductItem"
+Cohesion: 0.18
+Nodes (9): CategoriesPageProps, CategoryGridItem, REFERENCE_CATEGORIES, MixedProductThemeShowcase(), MixedProductThemeShowcaseProps, SmallItem, THEMED_PACKS, ThemedPack (+1 more)
 
 ### Community 55 - "src/components/ProductVariantModal.tsx"
 Cohesion: 0.33
@@ -393,9 +375,9 @@ Nodes (22): 1. Customer Storefront (Port 8444), 1. Overview & Core Mission, 1. T
 Cohesion: 0.40
 Nodes (3): BESTSELLER_CATEGORIES, BestsellerCategoryItem, BestsellersGridProps
 
-### Community 60 - "src/components/Footer.tsx"
-Cohesion: 0.33
-Nodes (5): Footer(), FooterProps, PolicyModal(), PolicyModalProps, PolicyTab
+### Community 60 - "customer/src/components/AllShopsPage.tsx"
+Cohesion: 0.50
+Nodes (4): AllShopsPage(), getCategoryPillStyle(), Props, SHOP_CATEGORIES
 
 ### Community 61 - "src/components/Sidebar.tsx"
 Cohesion: 0.14
@@ -441,10 +423,6 @@ Nodes (12): CartBar(), Props, CartIcon(), CartIconProps, CategoriesPage(), Categ
 Cohesion: 0.20
 Nodes (3): ErrorBoundaryPage, Props, State
 
-### Community 76 - "src/components/AllShopsPage.tsx"
-Cohesion: 0.50
-Nodes (4): AllShopsPage(), getCategoryPillStyle(), Props, SHOP_CATEGORIES
-
 ### Community 77 - "seo.ts"
 Cohesion: 0.42
 Nodes (6): otpGuardHandler(), getShopsHandler(), checkRateLimit(), rateLimitStore, apiError(), apiSuccess()
@@ -462,16 +440,16 @@ Cohesion: 0.22
 Nodes (7): appContent, findShopByIdOrSlug(), homeSectionsContent, mockDataContent, shopPageContent, SHOPS, slugifyShop()
 
 ### Community 81 - "dev.mjs"
-Cohesion: 0.20
-Nodes (5): backend, vite, viteBin, graphPath, skipped
+Cohesion: 0.12
+Nodes (7): SQLITE_PATH, supabase, backend, vite, viteBin, graphPath, skipped
 
 ### Community 82 - "SupportPage.tsx"
 Cohesion: 0.22
 Nodes (9): calculateHaversineDistance(), distanceFar, distanceNear, farMatch, findNearbySavedAddress(), mockAddresses, nearHomeMatch, retrieved (+1 more)
 
 ### Community 83 - "admin/src/types/admin.ts"
-Cohesion: 0.07
-Nodes (33): KpiCard(), KpiCardProps, ToastContext, ToastContextType, ToastItem, adminApi, AuditLogsPageProps, CategoriesPageProps (+25 more)
+Cohesion: 0.08
+Nodes (25): KpiCard(), KpiCardProps, AuditLogsPageProps, DashboardPageProps, SettingsPageProps, AdminCategory, AdminCustomer, AdminOffer (+17 more)
 
 ### Community 84 - "MohallaShop REST API (v1) Documentation"
 Cohesion: 0.22
@@ -485,17 +463,13 @@ Nodes (4): CategoryGroup, CategoryTileItem, HOME_CATEGORY_GROUPS, HomeCategories
 Cohesion: 0.40
 Nodes (5): Icon(), NAV_ITEMS, NavItem, SidebarComponent(), SidebarProps
 
-### Community 89 - "src/components/BestsellersGrid.tsx"
-Cohesion: 0.40
-Nodes (4): BESTSELLER_CATEGORIES, BestsellerCategoryItem, BestsellersGrid(), BestsellersGridProps
-
 ### Community 91 - "Local Development & Setup Guide"
 Cohesion: 0.29
 Nodes (6): Local Development & Setup Guide, Monorepo Startup Commands, Prerequisites, Run Everything Together (Unified Dev Server), Run Individual Apps Independently, Running Verification and Quality Gates
 
-### Community 92 - "audit-test-suite.mjs"
-Cohesion: 0.60
-Nodes (4): main(), request(), results, runTest()
+### Community 92 - "ref_node_http"
+Cohesion: 0.27
+Nodes (7): main(), request(), results, runTest(), db, main(), request()
 
 ### Community 93 - "Ponytail, lazy senior dev mode"
 Cohesion: 0.40
@@ -505,29 +479,21 @@ Nodes (4): Before you write, Ponytail, lazy senior dev mode, Supabase Data API P
 Cohesion: 0.40
 Nodes (5): Icon(), NAV_ITEMS, NavItem, SidebarComponent(), SidebarProps
 
-### Community 96 - "src/components/HomeCategoriesSection.tsx"
-Cohesion: 0.40
-Nodes (4): CategoryGroup, HOME_CATEGORY_GROUPS, HomeCategoriesSection(), HomeCategoriesSectionProps
-
 ### Community 97 - "MohallaShop Monorepo Architecture"
 Cohesion: 0.40
 Nodes (4): Directory Structure, MohallaShop Monorepo Architecture, Overview, Workspaces Mapping
 
 ### Community 98 - "types/index.ts"
-Cohesion: 0.15
-Nodes (11): AllShopsPage(), getCategoryPillStyle(), Props, SHOP_CATEGORIES, DeliveryStatusBannerProps, HERO_SLIDES, HeroSlide, HomeHeroCarouselProps (+3 more)
+Cohesion: 0.25
+Nodes (5): DeliveryStatusBannerProps, HERO_SLIDES, HeroSlide, HomeHeroCarouselProps, Shop
 
 ### Community 99 - "ref_react"
-Cohesion: 0.08
-Nodes (10): StatusBadgeProps, ReviewsPageProps, SupportPageProps, BackButtonProps, HeaderSearchBarProps, OfflineScreenProps, PartnerPortalModalProps, PartnerPortalType (+2 more)
+Cohesion: 0.07
+Nodes (18): StatusBadgeProps, ToastContext, ToastContextType, ToastItem, adminApi, CategoriesPageProps, NotificationsPageProps, OffersPageProps (+10 more)
 
 ### Community 100 - "customer/src/components/ShopPage.tsx"
 Cohesion: 0.14
 Nodes (15): BAKERY_PRODUCTS, BEVERAGES_PRODUCTS, DAIRY_PRODUCTS, ELECTRONICS_PRODUCTS, getStoreCatalog(), GROCERY_PRODUCTS, INITIAL_REVIEWS, PHARMACY_PRODUCTS (+7 more)
-
-### Community 101 - "src/components/HomeHeroCarousel.tsx"
-Cohesion: 0.40
-Nodes (4): HERO_SLIDES, HeroSlide, HomeHeroCarousel(), HomeHeroCarouselProps
 
 ### Community 102 - "MohallaShop Super Admin — Route and Component Map"
 Cohesion: 0.40
@@ -536,10 +502,6 @@ Nodes (4): Layout and Shared Primitives, MohallaShop Super Admin — Route and C
 ### Community 103 - "MohallaShop Super Admin — Application Security Checklist & Verification"
 Cohesion: 0.50
 Nodes (3): High-Risk Action Guardrails, MohallaShop Super Admin — Application Security Checklist & Verification, Security Controls & Verification Matrix
-
-### Community 104 - "src/components/LocationModal.tsx"
-Cohesion: 0.40
-Nodes (4): AddressItem, DEFAULT_POPULAR_AREAS, LocationModal(), LocationModalProps
 
 ### Community 113 - "src/components/HomeSections.tsx"
 Cohesion: 0.20
@@ -550,7 +512,7 @@ Cohesion: 0.06
 Nodes (32): chimeSynth, ChimeSynthesizer, OrderAlertManager(), OrderAlertManagerProps, SellerCustomersProps, DateRange, EarningTab, SellerEarningsProps (+24 more)
 
 ## Knowledge Gaps
-- **19 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **22 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
@@ -559,13 +521,13 @@ _Questions this graph is uniquely positioned to answer:_
   _High betweenness centrality (0.024) - this node is a cross-community bridge._
 - **Are the 9 inferred relationships involving `SellerPortalApp()` (e.g. with `IconAnalytics()` and `IconDashboard()`) actually correct?**
   _`SellerPortalApp()` has 9 INFERRED edges - model-reasoned connections that need verification._
-- **Should `src/App.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.07574163686092994 - nodes in this community are weakly interconnected._
+- **Should `riderApi.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.07942497753818509 - nodes in this community are weakly interconnected._
 - **Why does `getQueryCondition()` connect `ref_node_assert` to `apiSuccess`?**
-  _High betweenness centrality (0.024) - this node is a cross-community bridge._
+  _High betweenness centrality (0.023) - this node is a cross-community bridge._
 - **Should `riderApi.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.04649859943977591 - nodes in this community are weakly interconnected._
+- **Should `src/components/ProductListingPage.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.14153846153846153 - nodes in this community are weakly interconnected._
 - **Should `apiSuccess` be split into smaller, more focused modules?**
-  _Cohesion score 0.05664568678267309 - nodes in this community are weakly interconnected._
-- **Should `src/App.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.05384615384615385 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05365686944634313 - nodes in this community are weakly interconnected._
