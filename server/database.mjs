@@ -571,7 +571,112 @@ database.exec(`
     details TEXT,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
+
+  -- ─── PRODUCT RANKING & INTELLIGENCE TABLES ─────────────────────────────────
+  CREATE TABLE IF NOT EXISTS product_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    customer_id INTEGER,
+    product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    seller_id INTEGER,
+    session_id TEXT NOT NULL,
+    event_type TEXT NOT NULL, -- 'view', 'add_to_cart', 'purchase'
+    event_timestamp TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    delivery_zone_id INTEGER
+  );
+
+  CREATE TABLE IF NOT EXISTS product_profit_metrics (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    product_id INTEGER NOT NULL UNIQUE REFERENCES products(id) ON DELETE CASCADE,
+    seller_id INTEGER,
+    calculation_period TEXT NOT NULL DEFAULT '7d',
+    platform_contribution REAL NOT NULL DEFAULT 0.0,
+    seller_contribution REAL NOT NULL DEFAULT 0.0,
+    contribution_margin REAL NOT NULL DEFAULT 0.0,
+    unit_cogs REAL DEFAULT NULL,
+    data_completeness TEXT NOT NULL DEFAULT 'complete', -- 'complete', 'estimated', 'incomplete'
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE TABLE IF NOT EXISTS product_ranking_scores (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    product_id INTEGER NOT NULL UNIQUE REFERENCES products(id) ON DELETE CASCADE,
+    category_id TEXT,
+    delivery_zone_id INTEGER,
+    demand_score REAL NOT NULL DEFAULT 0.0,
+    conversion_score REAL NOT NULL DEFAULT 0.0,
+    profit_score REAL NOT NULL DEFAULT 0.0,
+    momentum_score REAL NOT NULL DEFAULT 0.0,
+    availability_score REAL NOT NULL DEFAULT 0.0,
+    final_score REAL NOT NULL DEFAULT 0.0,
+    ranking_class TEXT NOT NULL DEFAULT 'new_product',
+    reason TEXT,
+    calculated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE TABLE IF NOT EXISTS ranking_config (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ranking_strategy TEXT NOT NULL DEFAULT 'demand_first',
+    scoring_weights TEXT NOT NULL DEFAULT '{"demand":0.50,"conversion":0.15,"profit":0.20,"momentum":0.10,"availability":0.05}',
+    minimum_data_thresholds TEXT NOT NULL DEFAULT '{"min_sessions_for_conversion":5,"min_units_for_star":5}',
+    seller_diversity_settings TEXT NOT NULL DEFAULT '{"max_consecutive_same_seller":2,"diversity_enabled":true}',
+    profit_metric TEXT NOT NULL DEFAULT 'platform_contribution',
+    auto_ranking_enabled INTEGER NOT NULL DEFAULT 1,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_by TEXT DEFAULT 'system'
+  );
+
+  CREATE TABLE IF NOT EXISTS product_ranking_daily (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    snapshot_date TEXT NOT NULL,
+    final_score REAL NOT NULL,
+    ranking_position INTEGER NOT NULL,
+    demand_metrics TEXT,
+    contribution_metrics TEXT,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE TABLE IF NOT EXISTS product_ranking_overrides (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    product_id INTEGER NOT NULL UNIQUE REFERENCES products(id) ON DELETE CASCADE,
+    override_type TEXT NOT NULL, -- 'pin', 'exclude'
+    pin_position INTEGER DEFAULT NULL,
+    reason TEXT,
+    admin_id INTEGER,
+    admin_name TEXT,
+    expires_at TEXT DEFAULT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_product_events_pid ON product_events(product_id);
+  CREATE INDEX IF NOT EXISTS idx_product_events_sess ON product_events(session_id);
+  CREATE INDEX IF NOT EXISTS idx_product_events_ts ON product_events(event_timestamp);
+  CREATE INDEX IF NOT EXISTS idx_ranking_scores_final ON product_ranking_scores(final_score DESC);
+  CREATE INDEX IF NOT EXISTS idx_ranking_scores_class ON product_ranking_scores(ranking_class);
+  CREATE INDEX IF NOT EXISTS idx_ranking_daily_date ON product_ranking_daily(snapshot_date);
 `);
+
+// Ensure default ranking configuration exists
+try {
+  const existingConfig = database.prepare("SELECT id FROM ranking_config LIMIT 1").get();
+  if (!existingConfig) {
+    database.prepare(`
+      INSERT INTO ranking_config (
+        ranking_strategy, scoring_weights, minimum_data_thresholds,
+        seller_diversity_settings, profit_metric, auto_ranking_enabled
+      ) VALUES (
+        'demand_first',
+        '{"demand":0.50,"conversion":0.15,"profit":0.20,"momentum":0.10,"availability":0.05}',
+        '{"min_sessions_for_conversion":5,"min_units_for_star":5}',
+        '{"max_consecutive_same_seller":2,"diversity_enabled":true}',
+        'platform_contribution',
+        1
+      )
+    `).run();
+  }
+} catch (e) {
+  console.warn("Could not seed default ranking_config:", e.message);
+}
 
 // Safe migrations to add missing columns to existing tables if needed
 function addColumnIfNotExists(table, columnDef) {

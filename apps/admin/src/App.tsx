@@ -5,6 +5,7 @@ import { LoginPage } from "./pages/LoginPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { SellersPage } from "./pages/SellersPage";
 import { ProductsPage } from "./pages/ProductsPage";
+import { ProductRankingPage } from "./pages/ProductRankingPage";
 import { CategoriesPage } from "./pages/CategoriesPage";
 import { InventoryPage } from "./pages/InventoryPage";
 import { OrdersPage } from "./pages/OrdersPage";
@@ -160,6 +161,7 @@ export const App: React.FC = () => {
     "/dashboard": "Operations Overview",
     "/sellers": "Seller Management",
     "/products": "Product Catalog Management",
+    "/ranking": "Demand-First Product Ranking Engine",
     "/categories": "Global Category Taxonomy",
     "/inventory": "Central Inventory Monitor",
     "/orders": "Order Monitoring & Fulfillment",
@@ -205,6 +207,12 @@ export const App: React.FC = () => {
               initialStatus={queryParams.get("status") || undefined}
               initialTab={queryParams.get("tab") || undefined}
             />
+          </PermissionGate>
+        );
+      case "/ranking":
+        return (
+          <PermissionGate permission="products.view" fallback={<PermissionDeniedScreen requiredPermission="products.view" />}>
+            <ProductRankingPage />
           </PermissionGate>
         );
       case "/categories":

@@ -482,5 +482,31 @@ export const adminApi = {
 
   // Global Search
   globalSearch: (q: string) => request<any>(`/api/admin/search?q=${encodeURIComponent(q)}`),
+
+  // Demand-First Product Ranking Engine
+  getProductRankings: (params: { search?: string; category?: string; classification?: string; stock?: string; page?: number; limit?: number; refresh?: boolean } = {}) => {
+    const q = new URLSearchParams();
+    if (params.search) q.set("search", params.search);
+    if (params.category) q.set("category", params.category);
+    if (params.classification) q.set("classification", params.classification);
+    if (params.stock) q.set("stock", params.stock);
+    if (params.page) q.set("page", String(params.page));
+    if (params.limit) q.set("limit", String(params.limit));
+    if (params.refresh) q.set("refresh", "true");
+    return request<any>(`/api/admin/product-ranking?${q.toString()}`);
+  },
+  getRankingConfig: () => request<any>("/api/admin/product-ranking/config"),
+  updateRankingConfig: (config: any) =>
+    request<any>("/api/admin/product-ranking/config", {
+      method: "POST",
+      body: JSON.stringify(config),
+    }),
+  overrideProductRanking: (data: { productId: number; overrideType?: "pin" | "exclude"; pinPosition?: number; reason?: string; action?: "set" | "remove" }) =>
+    request<any>("/api/admin/product-ranking/override", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  recalculateRankings: () =>
+    request<any>("/api/admin/product-ranking/recalculate", { method: "POST" }),
 };
 

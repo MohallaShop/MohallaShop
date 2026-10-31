@@ -21,6 +21,12 @@ import {
   validateAndSanitizeSellerProduct,
 } from "./discovery-engine.mjs";
 import {
+  calculateProductRanking,
+  recordProductEvent,
+  applySellerDiversity,
+  invalidateRankingCache,
+} from "./ranking-engine.mjs";
+import {
   getClientIp,
   checkRateLimit,
   LIMIT_CONFIGS,
@@ -1829,6 +1835,106 @@ const server = createServer(async (request, response) => {
       return send(response, 200, discovery);
     }
 
+    // ─── DEMAND-FIRST INTELLIGENT PRODUCT RANKING ENDPOINTS ───────────────────
+    if (request.method === "GET" && url.pathname === "/api/products/ranked") {
+      const categoryId = url.searchParams.get("categoryId") || url.searchParams.get("category");
+      const shopId = url.searchParams.get("shopId");
+      const context = url.searchParams.get("context") || "catalog"; // 'homepage', 'category', 'search', 'catalog'
+      const forceRefresh = url.searchParams.get("refresh") === "true";
+      const page = Math.max(1, Number(url.searchParams.get("page")) || 1);
+      const limit = Math.max(1, Math.min(100, Number(url.searchParams.get("limit")) || 30));
+
+      const rankingData = calculateProductRanking(sqliteDb, { forceRefresh });
+      let products = (rankingData.products || []).filter((p) => p.is_eligible);
+
+      if (shopId) {
+        products = products.filter((p) => Number(p.shop_id) === Number(shopId));
+      }
+      if (categoryId && categoryId !== "all") {
+        products = products.filter((p) => (p.category || "").toLowerCase() === categoryId.toLowerCase());
+      }
+
+      // Apply seller diversity for homepage & category recommendation contexts
+      if (context === "homepage" || context === "category") {
+        const maxConsecutive = rankingData.config?.seller_diversity_settings?.max_consecutive_same_seller || 2;
+        products = applySellerDiversity(products, maxConsecutive);
+      }
+
+      const total = products.length;
+      const offset = (page - 1) * limit;
+      const paginated = products.slice(offset, offset + limit);
+
+      return send(response, 200, {
+        success: true,
+        context,
+        total,
+        page,
+        limit,
+        strategy: rankingData.config?.ranking_strategy || "demand_first",
+        products: paginated,
+      });
+    }
+
+    if (request.method === "GET" && url.pathname === "/api/products/bestsellers") {
+      const rankingData = calculateProductRanking(sqliteDb);
+      const bestsellers = (rankingData.products || [])
+        .filter((p) => p.is_eligible && p.stock > 0)
+        .sort((a, b) => (b.metrics?.unitsSold7d - a.metrics?.unitsSold7d) || (b.scores?.final - a.scores?.final))
+        .slice(0, 20);
+
+      return send(response, 200, {
+        success: true,
+        total: bestsellers.length,
+        products: applySellerDiversity(bestsellers, 2),
+      });
+    }
+
+    if (request.method === "GET" && url.pathname === "/api/products/recommendations") {
+      const categoryId = url.searchParams.get("category");
+      const rankingData = calculateProductRanking(sqliteDb);
+      let recommendations = (rankingData.products || []).filter((p) => p.is_eligible && p.stock > 0);
+
+      if (categoryId) {
+        recommendations = recommendations.filter((p) => (p.category || "").toLowerCase() === categoryId.toLowerCase());
+      }
+
+      recommendations = recommendations
+        .sort((a, b) => (b.scores?.final || 0) - (a.scores?.final || 0))
+        .slice(0, 15);
+
+      return send(response, 200, {
+        success: true,
+        total: recommendations.length,
+        products: applySellerDiversity(recommendations, 2),
+      });
+    }
+
+    // Customer Session & View Event Recording (Safe, rate-limited)
+    if (request.method === "POST" && url.pathname === "/api/products/event") {
+      const body = await readBody(request);
+      const sessionId = getRequestSessionId(request, url, body);
+      const customerId = getRequestUserId(request, url, body);
+      const productId = Number(body.productId || body.product_id);
+      const sellerId = body.sellerId || body.seller_id ? Number(body.sellerId || body.seller_id) : null;
+      const eventType = body.eventType || body.event_type || "view"; // 'view', 'add_to_cart', 'purchase'
+      const deliveryZoneId = body.deliveryZoneId ? Number(body.deliveryZoneId) : null;
+
+      if (!productId) {
+        return send(response, 400, { success: false, error: "Product ID is required." });
+      }
+
+      const recorded = recordProductEvent(sqliteDb, {
+        customerId,
+        productId,
+        sellerId,
+        sessionId,
+        eventType,
+        deliveryZoneId,
+      });
+
+      return send(response, 200, { success: true, recorded });
+    }
+
     // Helper: deduplicate cart items by normalized name
     function dedupeCartList(items) {
       if (!Array.isArray(items)) return [];
@@ -3450,6 +3556,9 @@ const server = createServer(async (request, response) => {
         const created = sqliteDb.prepare("SELECT * FROM orders WHERE id = ?").get(orderId);
         created.items = sqliteDb.prepare("SELECT * FROM order_items WHERE order_id = ?").all(orderId);
         created.deliveryAddress = deliveryAddress;
+
+        // Invalidate ranking cache upon fresh demand event
+        invalidateRankingCache();
 
         return send(response, 201, {
           order: created,

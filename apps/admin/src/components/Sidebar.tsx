@@ -16,6 +16,7 @@ export const ADMIN_FLAT_NAV_ITEMS: NavItem[] = [
   { id: "customers", name: "Customers", icon: "👥", route: "/customers", permission: "customers.view" },
   { id: "sellers", name: "Sellers & Shops", icon: "🏪", route: "/sellers", permission: "sellers.view", badgeKey: "sellers" },
   { id: "products", name: "Products", icon: "📦", route: "/products", permission: "products.view" },
+  { id: "ranking", name: "Ranking Engine", icon: "🎯", route: "/ranking", permission: "products.view" },
   { id: "categories", name: "Categories", icon: "🗂️", route: "/categories", permission: "categories.view" },
   { id: "inventory", name: "Inventory", icon: "📋", route: "/inventory", permission: "inventory.view" },
   { id: "delivery", name: "Delivery & Fleet", icon: "🛵", route: "/delivery", permission: "orders.view" },

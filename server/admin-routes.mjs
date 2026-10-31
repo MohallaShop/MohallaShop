@@ -19,6 +19,14 @@ import {
   getGSCCredentials,
 } from "./google-search-console.mjs";
 import { generateAllSitemapsAndRobots } from "../scripts/generate-sitemap.mjs";
+import {
+  getRankingConfig,
+  updateRankingConfig,
+  setProductRankingOverride,
+  removeProductRankingOverride,
+  getAdminRankingList,
+  calculateProductRanking,
+} from "./ranking-engine.mjs";
 
 // Active in-memory session tokens (token -> admin user object)
 const activeSessions = new Map();
@@ -842,6 +850,90 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
     );
 
     return send(response, 200, { success: true, message: "Product updated successfully." });
+  }
+
+  // 4B. DEMAND-FIRST PRODUCT RANKING INTELLIGENCE & CONFIGURATION
+  if (path === "/api/admin/product-ranking" && method === "GET") {
+    const currentAdmin = getAdminFromRequest(request);
+    if (!currentAdmin) return send(response, 401, { success: false, error: "Unauthorized. Admin session required." });
+
+    const search = url.searchParams.get("search") || "";
+    const category = url.searchParams.get("category") || "all";
+    const classification = url.searchParams.get("classification") || "all";
+    const stock = url.searchParams.get("stock") || "all";
+    const page = url.searchParams.get("page") || 1;
+    const limit = url.searchParams.get("limit") || 20;
+    const refresh = url.searchParams.get("refresh") === "true";
+
+    const result = getAdminRankingList(db, { search, category, classification, stock, page, limit, refresh });
+    return send(response, 200, result);
+  }
+
+  if (path === "/api/admin/product-ranking/config" && method === "GET") {
+    const currentAdmin = getAdminFromRequest(request);
+    if (!currentAdmin) return send(response, 401, { success: false, error: "Unauthorized. Admin session required." });
+
+    const config = getRankingConfig(db);
+    return send(response, 200, { success: true, config });
+  }
+
+  if (path === "/api/admin/product-ranking/config" && method === "POST") {
+    const currentAdmin = getAdminFromRequest(request);
+    if (!currentAdmin) return send(response, 401, { success: false, error: "Unauthorized. Admin session required." });
+
+    const body = await readBody(request);
+    const beforeConfig = getRankingConfig(db);
+    try {
+      const updated = updateRankingConfig(db, body, currentAdmin);
+      logAuditAction(currentAdmin, "RANKING_CONFIG_UPDATE", "RANKING_CONFIG", "global", beforeConfig, updated, "Updated ranking engine scoring weights", ipAddress);
+      return send(response, 200, { success: true, message: "Ranking configuration updated.", config: updated });
+    } catch (err) {
+      return send(response, 400, { success: false, error: err.message });
+    }
+  }
+
+  if (path === "/api/admin/product-ranking/override" && method === "POST") {
+    const currentAdmin = getAdminFromRequest(request);
+    if (!currentAdmin) return send(response, 401, { success: false, error: "Unauthorized. Admin session required." });
+
+    const body = await readBody(request);
+    const productId = Number(body.productId || body.product_id);
+    const action = body.action || "set"; // 'set' or 'remove'
+
+    if (!productId) {
+      return send(response, 400, { success: false, error: "Valid product ID is required." });
+    }
+
+    try {
+      if (action === "remove") {
+        const res = removeProductRankingOverride(db, productId);
+        logAuditAction(currentAdmin, "RANKING_OVERRIDE_REMOVE", "PRODUCT", productId, null, null, "Removed ranking override", ipAddress);
+        return send(response, 200, res);
+      } else {
+        const overrideType = body.overrideType || body.override_type; // 'pin', 'exclude'
+        const pinPosition = body.pinPosition || body.pin_position;
+        const reason = body.reason || "";
+        const res = setProductRankingOverride(db, { productId, overrideType, pinPosition, reason }, currentAdmin);
+        logAuditAction(currentAdmin, "RANKING_OVERRIDE_SET", "PRODUCT", productId, null, { overrideType, pinPosition, reason }, reason, ipAddress);
+        return send(response, 200, res);
+      }
+    } catch (err) {
+      return send(response, 400, { success: false, error: err.message });
+    }
+  }
+
+  if (path === "/api/admin/product-ranking/recalculate" && method === "POST") {
+    const currentAdmin = getAdminFromRequest(request);
+    if (!currentAdmin) return send(response, 401, { success: false, error: "Unauthorized. Admin session required." });
+
+    const fresh = calculateProductRanking(db, { forceRefresh: true });
+    logAuditAction(currentAdmin, "RANKING_RECALCULATE", "RANKING_ENGINE", "catalog", null, null, "Triggered manual ranking recalculation", ipAddress);
+    return send(response, 200, {
+      success: true,
+      message: "Product rankings recalculated successfully.",
+      counts: fresh.counts,
+      totalProducts: fresh.totalProducts,
+    });
   }
 
   // 5. GLOBAL CATEGORY MANAGEMENT

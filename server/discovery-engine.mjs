@@ -5,6 +5,8 @@
  * category placement, and cold-start discovery.
  */
 
+import { calculateProductRanking, applySellerDiversity, invalidateRankingCache } from "./ranking-engine.mjs";
+
 let cachedDiscoverySections = null;
 let cacheTimestamp = 0;
 const CACHE_TTL_MS = 30 * 1000; // 30 seconds
@@ -12,6 +14,7 @@ const CACHE_TTL_MS = 30 * 1000; // 30 seconds
 export function invalidateDiscoveryCache() {
   cachedDiscoverySections = null;
   cacheTimestamp = 0;
+  invalidateRankingCache();
 }
 
 export function mapCategoryToHomepageGroup(categoryName, productName) {
@@ -158,52 +161,12 @@ export function getDiscoverySections(sqliteDb, forceRefresh = false) {
   }
 
   try {
-    // 1. Fetch all active, in-stock products joined with open shops
-    const activeProducts = sqliteDb.prepare(`
-      SELECT p.*,
-             s.name as shop_name,
-             s.category as shop_category,
-             s.distance,
-             s.is_open,
-             s.delivery_time
-      FROM products p
-      JOIN shops s ON p.shop_id = s.id
-      WHERE s.is_open = 1
-        AND (p.status IS NULL OR p.status = 'published')
-        AND p.stock > 0
-      ORDER BY p.id DESC
-    `).all();
+    // 1. Get complete intelligent ranked catalog from Demand-First Ranking Engine
+    const rankingData = calculateProductRanking(sqliteDb, { forceRefresh });
+    const eligibleProducts = (rankingData.products || []).filter((p) => p.is_eligible && p.stock > 0);
 
-    // 2. Aggregate verified sales (excluding cancelled/returned orders)
-    let salesMetricsMap = new Map();
-    try {
-      const salesRows = sqliteDb.prepare(`
-        SELECT oi.product_id,
-               SUM(oi.quantity) as total_units,
-               COUNT(DISTINCT oi.order_id) as order_count,
-               SUM(CASE WHEN o.created_at >= datetime('now', '-14 days') THEN oi.quantity ELSE 0 END) as recent_units
-        FROM order_items oi
-        JOIN orders o ON oi.order_id = o.id
-        WHERE o.order_status NOT IN ('cancelled', 'returned')
-          AND (o.payment_status IS NULL OR o.payment_status != 'refunded')
-          AND oi.product_id IS NOT NULL
-        GROUP BY oi.product_id
-      `).all();
-
-      for (const row of salesRows) {
-        salesMetricsMap.set(Number(row.product_id), {
-          totalUnits: Number(row.total_units) || 0,
-          orderCount: Number(row.order_count) || 0,
-          recentUnits: Number(row.recent_units) || 0,
-        });
-      }
-    } catch (e) {
-      console.warn("Could not aggregate order_items sales metrics:", e.message);
-    }
-
-    // 3. Classify and score each product
-    const classified = activeProducts.map((p) => {
-      const metric = salesMetricsMap.get(Number(p.id)) || { totalUnits: 0, orderCount: 0, recentUnits: 0 };
+    // 2. Classify and map products for homepage display compatibility
+    const classified = eligibleProducts.map((p) => {
       const sellingPrice = Number(p.price) || 0;
       const oldPrice = Number(p.old_price) || 0;
       const hasDiscount = oldPrice > sellingPrice && sellingPrice > 0;
@@ -211,16 +174,16 @@ export function getDiscoverySections(sqliteDb, forceRefresh = false) {
       const badgeText = hasDiscount ? `${discountPercent}% OFF` : undefined;
 
       // Section flags
-      const isBestseller = metric.totalUnits >= 2 || metric.orderCount >= 2;
+      const isBestseller = (p.metrics?.unitsSold7d >= 2) || (p.metrics?.ordersCount7d >= 2) || (p.ranking_class === "star_product");
       const isDeal99 = sellingPrice > 0 && sellingPrice <= 99;
-      const isTrending = metric.recentUnits >= 2;
+      const isTrending = (p.scores?.momentum >= 55) || (p.metrics?.unitsSold7d >= 2);
       
-      let isNewArrival = false;
+      let isNewArrival = p.ranking_class === "new_product";
       if (p.created_at) {
         const createdMs = new Date(p.created_at).getTime();
         if (!isNaN(createdMs)) {
           const ageDays = (now - createdMs) / (1000 * 60 * 60 * 24);
-          isNewArrival = ageDays >= 0 && ageDays <= 30;
+          isNewArrival = isNewArrival || (ageDays >= 0 && ageDays <= 30);
         }
       }
 
@@ -234,15 +197,10 @@ export function getDiscoverySections(sqliteDb, forceRefresh = false) {
 
       const homepageGroup = mapCategoryToHomepageGroup(p.category, p.name);
 
-      // Explainable score
-      const salesScore = Math.min(100, metric.totalUnits * 10);
-      const velocityScore = Math.min(100, metric.recentUnits * 20);
-      const discountScore = hasDiscount ? Math.min(50, discountPercent) : 0;
-      const totalScore = salesScore * 1.5 + velocityScore * 1.8 + discountScore * 0.8 + (p.stock >= 10 ? 20 : 10);
-
       return {
         id: p.id,
         shop_id: p.shop_id,
+        seller_id: p.seller_id,
         name: p.name,
         price: sellingPrice,
         old_price: hasDiscount ? oldPrice : null,
@@ -263,43 +221,49 @@ export function getDiscoverySections(sqliteDb, forceRefresh = false) {
         isTrending,
         isNewArrival,
         isCombo,
-        totalScore,
-        metric,
+        totalScore: p.scores?.final || 0,
+        demandScore: p.scores?.demand || 0,
+        profitScore: p.scores?.profit || 0,
+        rankingClass: p.ranking_class,
+        rank: p.rank,
+        metric: {
+          totalUnits: p.metrics?.unitsSold7d || 0,
+          orderCount: p.metrics?.ordersCount7d || 0,
+          recentUnits: p.metrics?.unitsSold7d || 0,
+        },
       };
     });
 
-    // 4. Build Sections
-    // A. Bestsellers (Genuine verified sales with smooth cold-start fallback)
-    let bestsellers = classified
-      .filter((p) => p.isBestseller)
-      .sort((a, b) => b.metric.totalUnits - a.metric.totalUnits || b.totalScore - a.totalScore);
+    // 3. Build Sections with Seller Diversity Protection
+    const diversityEnabled = rankingData.config?.seller_diversity_settings?.diversity_enabled !== false;
+    const maxConsecutive = rankingData.config?.seller_diversity_settings?.max_consecutive_same_seller || 2;
+    const applyDiversity = (list) => diversityEnabled ? applySellerDiversity(list, maxConsecutive) : list;
+
+    // A. Bestsellers (Prioritizes genuine verified demand + contribution profit)
+    let bestsellers = applyDiversity(
+      [...classified].sort((a, b) => (b.metric.totalUnits - a.metric.totalUnits) || (b.totalScore - a.totalScore))
+    );
     if (bestsellers.length < 9) {
       const remaining = classified
-        .filter((p) => {
-          const pLower = (p.name || "").toLowerCase();
-          return !bestsellers.some(
-            (b) =>
-              b.id === p.id ||
-              (b.name && p.name && b.name.toLowerCase() === pLower) ||
-              (pLower.includes("parle") && (b.name || "").toLowerCase().includes("parle")) ||
-              (pLower.includes("milk") && (b.name || "").toLowerCase().includes("milk"))
-          );
-        })
+        .filter((p) => !bestsellers.some((b) => b.id === p.id))
         .sort((a, b) => b.totalScore - a.totalScore)
         .slice(0, 9 - bestsellers.length);
       bestsellers = [...bestsellers, ...remaining];
     }
 
-    // B. ₹99 Deals
-    const deals99 = classified
-      .filter((p) => p.isDeal99)
-      .sort((a, b) => b.discountPercent - a.discountPercent || a.price - b.price)
-      .slice(0, 12);
+    // B. ₹99 Deals (Ranked by discount & ranking score)
+    const deals99 = applyDiversity(
+      classified
+        .filter((p) => p.isDeal99)
+        .sort((a, b) => b.totalScore - a.totalScore || b.discountPercent - a.discountPercent)
+    ).slice(0, 12);
 
-    // C. Trending
-    let trending = classified
-      .filter((p) => p.isTrending)
-      .sort((a, b) => b.metric.recentUnits - a.metric.recentUnits);
+    // C. Trending (Accelerating sales momentum)
+    let trending = applyDiversity(
+      classified
+        .filter((p) => p.isTrending)
+        .sort((a, b) => b.totalScore - a.totalScore)
+    );
     if (trending.length < 4) {
       const fallbacks = classified
         .filter((p) => p.discountPercent >= 10 || p.isNewArrival)
@@ -308,31 +272,43 @@ export function getDiscoverySections(sqliteDb, forceRefresh = false) {
     }
 
     // D. New Arrivals
-    const newArrivals = classified
-      .filter((p) => p.isNewArrival)
-      .slice(0, 12);
+    const newArrivals = applyDiversity(
+      classified
+        .filter((p) => p.isNewArrival)
+        .sort((a, b) => b.totalScore - a.totalScore)
+    ).slice(0, 12);
 
     // E. Combos
-    const combos = classified
-      .filter((p) => p.isCombo)
-      .slice(0, 8);
+    const combos = applyDiversity(
+      classified
+        .filter((p) => p.isCombo)
+        .sort((a, b) => b.totalScore - a.totalScore)
+    ).slice(0, 8);
 
-    // Group-based showcases
-    const groceryShowcase = classified
-      .filter((p) => p.homepageGroup === "grocery-kitchen")
-      .slice(0, 18);
+    // Group-based showcases with seller diversity
+    const groceryShowcase = applyDiversity(
+      classified
+        .filter((p) => p.homepageGroup === "grocery-kitchen")
+        .sort((a, b) => b.totalScore - a.totalScore)
+    ).slice(0, 18);
 
-    const snacksShowcase = classified
-      .filter((p) => p.homepageGroup === "snacks-drinks")
-      .slice(0, 18);
+    const snacksShowcase = applyDiversity(
+      classified
+        .filter((p) => p.homepageGroup === "snacks-drinks")
+        .sort((a, b) => b.totalScore - a.totalScore)
+    ).slice(0, 18);
 
-    const beautyShowcase = classified
-      .filter((p) => p.homepageGroup === "beauty-personal-care")
-      .slice(0, 18);
+    const beautyShowcase = applyDiversity(
+      classified
+        .filter((p) => p.homepageGroup === "beauty-personal-care")
+        .sort((a, b) => b.totalScore - a.totalScore)
+    ).slice(0, 18);
 
-    const householdShowcase = classified
-      .filter((p) => p.homepageGroup === "household-essentials")
-      .slice(0, 18);
+    const householdShowcase = applyDiversity(
+      classified
+        .filter((p) => p.homepageGroup === "household-essentials")
+        .sort((a, b) => b.totalScore - a.totalScore)
+    ).slice(0, 18);
 
     const result = {
       success: true,
@@ -356,6 +332,7 @@ export function getDiscoverySections(sqliteDb, forceRefresh = false) {
         newArrivals: newArrivals.length,
         combos: combos.length,
       },
+      rankingStats: rankingData.counts,
     };
 
     cachedDiscoverySections = result;
