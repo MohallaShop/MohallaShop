@@ -187,6 +187,7 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
     const range = url.searchParams.get("range") || "7d";
 
     const activeSellersCount = db.prepare("SELECT COUNT(*) AS count FROM sellers WHERE status = 'approved'").get().count;
+    const totalSellersCount = db.prepare("SELECT COUNT(*) AS count FROM sellers").get().count;
     const todayOrdersCount = db.prepare("SELECT COUNT(*) AS count FROM orders WHERE date(created_at) = date('now')").get().count;
     const todaySales = db.prepare("SELECT COALESCE(SUM(total), 0) AS total FROM orders WHERE date(created_at) = date('now') AND order_status != 'cancelled'").get().total;
     
@@ -312,6 +313,7 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
 
     return send(response, 200, {
       kpis: {
+        totalSellers: totalSellersCount,
         activeSellers: activeSellersCount,
         todayOrders: todayOrdersCount,
         todaySales,
@@ -2076,7 +2078,7 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
 
     const documents = db.prepare("SELECT * FROM rider_documents WHERE rider_id = ? ORDER BY id DESC").all(riderId);
     const recentDeliveries = db.prepare(`
-      SELECT da.*, o.order_number, o.total, o.shop_name, o.delivery_address
+      SELECT da.*, o.order_number, o.total, o.shop_name, o.delivery_address_snapshot AS delivery_address
       FROM delivery_assignments da
       JOIN orders o ON o.id = da.order_id
       WHERE da.rider_id = ?

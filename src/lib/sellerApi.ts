@@ -17,6 +17,64 @@ export const API_BASE =
 // Session storage key for active seller session (resets automatically when browser/tab is closed)
 const SELLER_STORAGE_KEY = "MohallShop_seller_session";
 const SELLER_DOCS_KEY = "MohallShop_seller_docs";
+const SELLER_REG_SESSION_KEY = "MohallaShop_seller_reg_session";
+
+export interface SellerRegistrationSession {
+  token: string;
+  verifiedMobile?: string;
+  verifiedEmail?: string;
+  verifiedIdentifier?: string;
+  sellerId?: number;
+  expiresAt: number;
+}
+
+export function getStoredRegistrationSession(): SellerRegistrationSession | null {
+  try {
+    if (typeof window === "undefined") return null;
+    const raw = sessionStorage.getItem(SELLER_REG_SESSION_KEY) || localStorage.getItem(SELLER_REG_SESSION_KEY);
+    if (!raw) return null;
+    const session: SellerRegistrationSession = JSON.parse(raw);
+    if (session.expiresAt && session.expiresAt < Date.now()) {
+      clearStoredRegistrationSession();
+      return null;
+    }
+    return session;
+  } catch {
+    return null;
+  }
+}
+
+export function setStoredRegistrationSession(session: SellerRegistrationSession | null) {
+  try {
+    if (typeof window === "undefined") return;
+    if (session) {
+      sessionStorage.setItem(SELLER_REG_SESSION_KEY, JSON.stringify(session));
+      localStorage.setItem(SELLER_REG_SESSION_KEY, JSON.stringify(session));
+    } else {
+      sessionStorage.removeItem(SELLER_REG_SESSION_KEY);
+      localStorage.removeItem(SELLER_REG_SESSION_KEY);
+    }
+  } catch {}
+}
+
+export function clearStoredRegistrationSession() {
+  setStoredRegistrationSession(null);
+}
+
+export async function verifyRegistrationSession(token?: string): Promise<{ valid: boolean; seller?: Seller; verifiedMobile?: string; verifiedEmail?: string; remainingSeconds?: number }> {
+  const t = token || getStoredRegistrationSession()?.token;
+  if (!t) return { valid: false };
+  try {
+    const res = await fetch(`${API_BASE}/seller/session/verify?token=${encodeURIComponent(t)}`);
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.valid) {
+      return data;
+    }
+  } catch (e) {
+    console.warn("verifyRegistrationSession failed:", e);
+  }
+  return { valid: false };
+}
 
 // Purge any stale localStorage session so unauthenticated visitors always start on clean landing page
 try {
@@ -68,12 +126,15 @@ export function saveStoredDoc(doc: SellerDocument) {
 
 export function logoutSeller() {
   setStoredSeller(null);
+  clearStoredRegistrationSession();
   try {
     if (typeof window !== "undefined") {
       sessionStorage.removeItem(SELLER_STORAGE_KEY);
       sessionStorage.removeItem(SELLER_DOCS_KEY);
+      sessionStorage.removeItem(SELLER_REG_SESSION_KEY);
       localStorage.removeItem(SELLER_STORAGE_KEY);
       localStorage.removeItem(SELLER_DOCS_KEY);
+      localStorage.removeItem(SELLER_REG_SESSION_KEY);
     }
   } catch {}
 }
@@ -202,7 +263,18 @@ export async function verifySellerOtp(
   identifier: string,
   otp: string,
   mode: "login" | "register" = "login"
-): Promise<{ success: boolean; isNew?: boolean; verifiedIdentifier?: string; seller?: Seller; documents?: SellerDocument[] }> {
+): Promise<{
+  success: boolean;
+  isNew?: boolean;
+  status?: string;
+  registrationToken?: string;
+  expiresAt?: number;
+  verifiedIdentifier?: string;
+  verifiedMobile?: string;
+  verifiedEmail?: string;
+  seller?: Seller;
+  documents?: SellerDocument[];
+}> {
   const clean = identifier.trim();
   const isEmail = clean.includes("@");
   const payload = isEmail
@@ -238,6 +310,16 @@ export async function verifySellerOtp(
     if (res.ok && data.success) {
       if (data.seller) {
         setStoredSeller(data.seller);
+      }
+      if (data.registrationToken) {
+        setStoredRegistrationSession({
+          token: data.registrationToken,
+          verifiedMobile: data.verifiedMobile,
+          verifiedEmail: data.verifiedEmail,
+          verifiedIdentifier: data.verifiedIdentifier,
+          sellerId: data.seller?.id,
+          expiresAt: data.expiresAt || (Date.now() + 30 * 60 * 1000),
+        });
       }
       return data;
     }
@@ -275,21 +357,35 @@ export async function fetchSellerApplication(
 // 4. Save Application Step (Auto-Save)
 export async function saveSellerApplication(data: Partial<Seller>): Promise<{ success: boolean; seller: Seller }> {
   const current = getStoredSeller();
-  const sellerId = data.id || current?.id || 1;
+  const regSession = getStoredRegistrationSession();
+  const sellerId = data.id || current?.id || regSession?.sellerId || 1;
+
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (regSession?.token) {
+    headers["x-seller-registration-token"] = regSession.token;
+  }
 
   try {
     const res = await fetch(`${API_BASE}/seller/application/save`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...data, sellerId }),
+      headers,
+      body: JSON.stringify({ ...data, sellerId, registrationToken: regSession?.token }),
     });
     if (res.ok) {
       const respData = await res.json();
       if (respData.seller) setStoredSeller(respData.seller);
       return respData;
     }
-  } catch (e) {
+    if (res.status === 401) {
+      const errData = await res.json().catch(() => ({}));
+      if (errData.sessionExpired) {
+        clearStoredRegistrationSession();
+        throw new Error("Registration session expired. Please verify OTP again.");
+      }
+    }
+  } catch (e: any) {
     console.warn("saveSellerApplication API failed, saving locally:", e);
+    if (e.message && e.message.includes("session expired")) throw e;
   }
 
   const merged = { ...(current || ({} as Seller)), ...data, id: sellerId } as Seller;
@@ -299,15 +395,22 @@ export async function saveSellerApplication(data: Partial<Seller>): Promise<{ su
 
 // 5. Submit Application
 export async function submitSellerApplication(sellerId: number): Promise<{ success: boolean; seller: Seller }> {
+  const regSession = getStoredRegistrationSession();
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (regSession?.token) {
+    headers["x-seller-registration-token"] = regSession.token;
+  }
+
   try {
     const res = await fetch(`${API_BASE}/seller/application/submit`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sellerId }),
+      headers,
+      body: JSON.stringify({ sellerId, registrationToken: regSession?.token }),
     });
     if (res.ok) {
       const data = await res.json();
       if (data.seller) setStoredSeller(data.seller);
+      clearStoredRegistrationSession();
       return data;
     }
   } catch (e) {
@@ -322,6 +425,7 @@ export async function submitSellerApplication(sellerId: number): Promise<{ succe
     step_progress: 9,
   };
   setStoredSeller(updated);
+  clearStoredRegistrationSession();
   return { success: true, seller: updated };
 }
 

@@ -10,6 +10,8 @@ const apiProxy = {
 };
 
 export default defineConfig({
+  // Load the shared VITE_* values from the monorepo root (.env.local)
+  envDir: path.resolve(__dirname, "../../"),
   plugins: [react()],
   resolve: {
     alias: {

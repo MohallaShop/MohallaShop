@@ -28,7 +28,7 @@ import { SellerNotifications } from "./SellerNotifications";
 import { SellerSettings } from "./SellerSettings";
 import { SellerHelp } from "./SellerHelp";
 import { OrderAlertManager } from "./OrderAlertManager";
-import { SellerPortalSkeleton } from "../PageSkeletons";
+import { SellerPortalSkeleton } from "@/components/PageSkeletons";
 import {
   IconDashboard,
   IconPackage,

@@ -36,7 +36,7 @@ function send(response, status, body) {
     "Content-Type": "application/json; charset=utf-8",
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-User-Id, X-Session-Id",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-User-Id, X-Session-Id, X-Seller-Registration-Token",
   });
   response.end(JSON.stringify(body));
 }
@@ -87,6 +87,35 @@ async function getNextTableId(table) {
     return null;
   }
 }
+
+function getSellerRegistrationSession(token) {
+  if (!token || typeof token !== "string") return null;
+  try {
+    const session = sqliteDb.prepare("SELECT * FROM seller_registration_sessions WHERE token = ?").get(token);
+    if (!session) return null;
+    if (session.used === 1) return { ...session, isUsed: true, isValid: false };
+    if (Number(session.expires_at) < Date.now()) return { ...session, isExpired: true, isValid: false };
+    return { ...session, isValid: true };
+  } catch {
+    return null;
+  }
+}
+
+function createSellerRegistrationSession(sellerId, identifier, mobile, email) {
+  const regToken = `mstok_${crypto.randomBytes(24).toString("hex")}`;
+  const now = Date.now();
+  const expiresAt = now + 30 * 60 * 1000; // 30 minutes short-lived session
+  try {
+    sqliteDb.prepare(`
+      INSERT INTO seller_registration_sessions (token, identifier, seller_id, mobile, email, created_at, expires_at, used)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 0)
+    `).run(regToken, identifier, sellerId || null, mobile || null, email || null, now, expiresAt);
+  } catch (err) {
+    console.warn("Failed to insert seller registration session:", err.message);
+  }
+  return { token: regToken, expiresAt, sellerId, mobile, email };
+}
+
 
 // Global Set for Server-Sent Events subscribers
 const sseClients = new Set();
@@ -804,39 +833,91 @@ const server = createServer(async (request, response) => {
 
         const documents = sqliteDb.prepare("SELECT * FROM seller_documents WHERE seller_id = ?").all(seller.id);
 
+        // If existing seller is in draft status, issue a registration session token so they can resume
+        if (seller.status === "draft") {
+          const session = createSellerRegistrationSession(seller.id, identifier, rawMobile || seller.mobile, email || seller.email);
+          return send(response, 200, {
+            success: true,
+            isNew: false,
+            status: "draft",
+            registrationToken: session.token,
+            expiresAt: session.expiresAt,
+            verifiedIdentifier: email || (rawMobile ? `+91${rawMobile}` : identifier),
+            verifiedMobile: rawMobile || seller.mobile || null,
+            verifiedEmail: email || seller.email || null,
+            seller,
+            documents,
+            message: "Identity verified. Resuming your draft seller application.",
+          });
+        }
+
+        // Existing approved, under_review, pending, or rejected seller
         return send(response, 200, {
           success: true,
           isNew: false,
+          status: seller.status || "approved",
           seller,
           documents,
         });
       }
 
-      // Case B: Registration mode - create initial draft seller record with unique ID
-      const mode = body.mode === "register" ? "register" : "login";
-      if (mode === "register") {
-        const dummyMobile = rawMobile || `${Date.now().toString().slice(-10)}`;
-        const ins = sqliteDb.prepare(`
-          INSERT INTO sellers (mobile, email, status, step_progress)
-          VALUES (?, ?, 'draft', 1)
-        `).run(dummyMobile, email || null);
-        const draftSeller = sqliteDb.prepare("SELECT * FROM sellers WHERE id = ?").get(ins.lastInsertRowid);
-        return send(response, 200, {
-          success: true,
-          isNew: true,
-          seller: draftSeller,
-          documents: [],
-          verifiedIdentifier: email || (rawMobile ? `+91${rawMobile}` : identifier),
-          message: "Identity verified. Draft seller application initiated.",
-        });
-      }
+      // Case B / C: New seller without an account (from either registration or login flow)
+      const dummyMobile = rawMobile || `${Date.now().toString().slice(-10)}`;
+      const ins = sqliteDb.prepare(`
+        INSERT INTO sellers (mobile, email, status, step_progress)
+        VALUES (?, ?, 'draft', 1)
+      `).run(dummyMobile, email || null);
+      const draftSeller = sqliteDb.prepare("SELECT * FROM sellers WHERE id = ?").get(ins.lastInsertRowid);
 
-      // Case C: Login mode without seller account
+      const session = createSellerRegistrationSession(draftSeller.id, identifier, rawMobile || dummyMobile, email || null);
+
       return send(response, 200, {
         success: true,
         isNew: true,
+        status: "not_registered",
+        registrationToken: session.token,
+        expiresAt: session.expiresAt,
+        seller: draftSeller,
+        documents: [],
         verifiedIdentifier: email || (rawMobile ? `+91${rawMobile}` : identifier),
+        verifiedMobile: rawMobile || dummyMobile,
+        verifiedEmail: email || null,
         message: "Identity verified. Please complete your seller registration.",
+      });
+    }
+
+    // 2b. Verify / Restore Registration Session Token
+    if ((request.method === "GET" || request.method === "POST") && url.pathname === "/api/seller/session/verify") {
+      const body = request.method === "POST" ? await readBody(request) : {};
+      const token = url.searchParams.get("token") || request.headers["x-seller-registration-token"] || body.token || body.registrationToken;
+
+      if (!token) {
+        return send(response, 400, { success: false, error: "Registration token is required." });
+      }
+
+      const session = getSellerRegistrationSession(token);
+      if (!session) {
+        return send(response, 401, { success: false, valid: false, error: "Invalid registration session." });
+      }
+      if (session.isUsed) {
+        return send(response, 401, { success: false, valid: false, used: true, error: "Registration session has already been completed." });
+      }
+      if (session.isExpired) {
+        return send(response, 401, { success: false, valid: false, expired: true, error: "Registration session expired. Please verify OTP again." });
+      }
+
+      const seller = session.seller_id ? sqliteDb.prepare("SELECT * FROM sellers WHERE id = ?").get(session.seller_id) : null;
+      const documents = session.seller_id ? sqliteDb.prepare("SELECT * FROM seller_documents WHERE seller_id = ?").all(session.seller_id) : [];
+
+      return send(response, 200, {
+        success: true,
+        valid: true,
+        sellerId: session.seller_id,
+        verifiedMobile: session.mobile,
+        verifiedEmail: session.email,
+        remainingSeconds: Math.max(0, Math.floor((session.expires_at - Date.now()) / 1000)),
+        seller,
+        documents,
       });
     }
 
@@ -869,6 +950,35 @@ const server = createServer(async (request, response) => {
     // 4. Save Application Step (Auto-Save)
     if (request.method === "POST" && url.pathname === "/api/seller/application/save") {
       const body = await readBody(request);
+      const regToken = request.headers["x-seller-registration-token"] || body.registrationToken;
+
+      if (regToken) {
+        const session = getSellerRegistrationSession(regToken);
+        if (session && session.isExpired) {
+          return send(response, 401, { success: false, error: "Registration session has expired. Please verify OTP again.", sessionExpired: true });
+        }
+        if (session && session.isValid) {
+          if (!body.sellerId && session.seller_id) {
+            body.sellerId = session.seller_id;
+          }
+          // Prevent tampering with verified mobile/email without new OTP
+          if (body.mobile && session.mobile) {
+            const cleanBodyMob = String(body.mobile).replace(/\D/g, "").slice(-10);
+            const cleanSessMob = String(session.mobile).replace(/\D/g, "").slice(-10);
+            if (cleanBodyMob && cleanSessMob && cleanBodyMob !== cleanSessMob) {
+              return send(response, 403, { success: false, error: "Cannot modify verified mobile number without new OTP verification." });
+            }
+          }
+          if (body.email && session.email) {
+            const cleanBodyEmail = String(body.email).trim().toLowerCase();
+            const cleanSessEmail = String(session.email).trim().toLowerCase();
+            if (cleanBodyEmail && cleanSessEmail && cleanBodyEmail !== cleanSessEmail) {
+              return send(response, 403, { success: false, error: "Cannot modify verified email without new OTP verification." });
+            }
+          }
+        }
+      }
+
       const sellerId = body.sellerId || body.id;
 
       if (!sellerId) {
@@ -914,6 +1024,21 @@ const server = createServer(async (request, response) => {
     // 5. Submit Application (Approval & Shop Creation)
     if (request.method === "POST" && url.pathname === "/api/seller/application/submit") {
       const body = await readBody(request);
+      const regToken = request.headers["x-seller-registration-token"] || body.registrationToken;
+
+      if (regToken) {
+        const session = getSellerRegistrationSession(regToken);
+        if (session && session.isExpired) {
+          return send(response, 401, { success: false, error: "Registration session has expired. Please verify OTP again.", sessionExpired: true });
+        }
+        if (session && session.isValid) {
+          sqliteDb.prepare("UPDATE seller_registration_sessions SET used = 1 WHERE token = ?").run(regToken);
+          if (!body.sellerId && session.seller_id) {
+            body.sellerId = session.seller_id;
+          }
+        }
+      }
+
       const sellerId = body.sellerId || body.id;
 
       if (!sellerId) {

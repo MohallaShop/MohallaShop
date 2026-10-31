@@ -177,17 +177,28 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
         </div>
       </div>
 
-      {/* ── 2. APPROVED ROW OF 5 KPI CARDS (Real Database Data) ── */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3.5 md:gap-4">
+      {/* ── 2. APPROVED ROW OF KPI CARDS (Real Database Data) ── */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3.5 md:gap-4">
         {/* KPI 1: Total Sellers */}
         <KpiCard
           title="Total Sellers"
-          value={kpis?.activeSellers ?? 0}
-          subtitle="Stores live"
-          trend={{ value: "+100%", isPositive: true }}
+          value={kpis?.totalSellers ?? kpis?.activeSellers ?? 0}
+          subtitle={`${kpis?.activeSellers ?? 0} stores live`}
+          trend={{ value: "Live", isNeutral: true }}
           icon={<span className="text-sm sm:text-base lg:text-lg">🏪</span>}
           iconBgColor="bg-purple-50 dark:bg-purple-950/60 text-[#5B21B6] dark:text-purple-300 border border-purple-200 dark:border-purple-800/40"
           onClick={() => onNavigate("/sellers")}
+        />
+
+        {/* KPI 2: Total Customers */}
+        <KpiCard
+          title="Total Customers"
+          value={kpis?.totalCustomers ?? 0}
+          subtitle="Registered users"
+          trend={{ value: "Live", isNeutral: true }}
+          icon={<span className="text-sm sm:text-base lg:text-lg">👥</span>}
+          iconBgColor="bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800/40"
+          onClick={() => onNavigate("/customers")}
         />
 
         {/* KPI 2: Pending Applications */}

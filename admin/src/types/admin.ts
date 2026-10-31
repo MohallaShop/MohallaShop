@@ -32,6 +32,7 @@ export interface AdminRole {
 }
 
 export interface PlatformKPIs {
+  totalSellers: number;
   activeSellers: number;
   todayOrders: number;
   todaySales: number;

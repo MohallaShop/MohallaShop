@@ -190,17 +190,32 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
     try {
       const res = await verifySellerOtp(identifier.trim(), cleanOtp, "login");
       if (res.success) {
-        if (!res.isNew && res.seller) {
-          // Case A: Existing registered seller account found
+        if (!res.isNew && res.seller && res.seller.status === "approved") {
+          // Case 1: Existing approved seller -> Dashboard
           setStoredSeller(res.seller);
           if (onAuthSuccess) {
             onAuthSuccess(res.seller);
           } else if (onGoToDashboard) {
             onGoToDashboard();
           }
+        } else if (!res.isNew && res.seller && (res.seller.status === "under_review" || res.seller.status === "pending" || res.seller.status === "rejected")) {
+          // Case 2 & 3: Pending/Under review/Rejected -> Application Status
+          setStoredSeller(res.seller);
+          if (onAuthSuccess) {
+            onAuthSuccess(res.seller);
+          } else {
+            onCheckStatus();
+          }
         } else {
-          // Case B / C: New seller or customer without seller account
-          onStartRegistration(res.verifiedIdentifier || identifier.trim());
+          // Case 4: New seller or incomplete draft -> Registration Wizard
+          if (res.seller) {
+            setStoredSeller(res.seller);
+          }
+          if (onAuthSuccess && res.seller) {
+            onAuthSuccess(res.seller);
+          } else {
+            onStartRegistration(res.verifiedIdentifier || identifier.trim());
+          }
         }
       } else {
         setError("Invalid OTP code. Please check and try again.");
