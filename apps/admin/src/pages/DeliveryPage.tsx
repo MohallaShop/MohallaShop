@@ -598,6 +598,12 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
       render: (p) => (
         <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-end-77c08 admin-gap-1-5-58284">
           <button
+            onClick={() => handleOpenEditPartner(p)}
+            className="admin-padding-inline-2-5-0b914 admin-padding-block-1-660d2 admin-font-size-xs-35909 admin-font-bold-69450 admin-text-color-slate-700-6cb40 admin-dark-text-slate-200-7b1a9 admin-hover-bg-slate-100-34d54 admin-dark-hover-bg-slate-800-16ce4 admin-border-radius-07389 admin-border-ca6bc admin-border-slate-300-35496 admin-cursor-pointer-34516"
+          >
+            ✏️ Edit
+          </button>
+          <button
             onClick={() => handleViewRiderDetails(p.id)}
             className="admin-padding-inline-2-5-0b914 admin-padding-block-1-660d2 admin-font-size-xs-35909 admin-font-bold-69450 admin-text-color-purple-600-14313 admin-dark-text-purple-400-a7f27 admin-hover-bg-purple-50-7694d admin-dark-hover-bg-purple-950-40-c44c5 admin-border-radius-07389 admin-border-ca6bc admin-border-purple-200-369fa admin-dark-border-purple-800-ad1c9 admin-cursor-pointer-34516"
           >

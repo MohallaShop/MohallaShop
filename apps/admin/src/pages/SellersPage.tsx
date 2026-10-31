@@ -58,6 +58,56 @@ export const SellersPage: React.FC<SellersPageProps> = ({ initialSellerId, initi
     isDangerous: false,
   });
 
+  // Edit Seller Details Modal State
+  const [isEditSellerModalOpen, setIsEditSellerModalOpen] = useState(false);
+  const [savingSellerEdit, setSavingSellerEdit] = useState(false);
+  const [editSellerForm, setEditSellerForm] = useState({
+    full_name: "",
+    store_name: "",
+    email: "",
+    mobile: "",
+    category: "",
+    address: "",
+    city: "Morena",
+    pincode: "476001",
+    commission_rate: 5.0,
+  });
+
+  const handleOpenEditSeller = (sellerToEdit: AdminSeller) => {
+    setEditSellerForm({
+      full_name: sellerToEdit.full_name || "",
+      store_name: sellerToEdit.store_name || "",
+      email: sellerToEdit.email || "",
+      mobile: sellerToEdit.mobile || "",
+      category: sellerToEdit.category || "Grocery & Staples",
+      address: sellerToEdit.address || "",
+      city: sellerToEdit.city || "Morena",
+      pincode: sellerToEdit.pincode || "476001",
+      commission_rate: sellerToEdit.commission_rate ?? 5.0,
+    });
+    setIsEditSellerModalOpen(true);
+  };
+
+  const handleSaveSellerEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const targetId = selectedSellerId || sellerDetail?.seller?.id;
+    if (!targetId) return;
+    setSavingSellerEdit(true);
+    try {
+      const res = await adminApi.updateSeller(targetId, editSellerForm);
+      if (res && res.success) {
+        toast.success(`Seller details for "${editSellerForm.store_name}" updated successfully!`);
+        setIsEditSellerModalOpen(false);
+        openSellerProfile(targetId);
+        fetchSellers();
+      }
+    } catch (err: any) {
+      toast.error(err.message || "Failed to update seller");
+    } finally {
+      setSavingSellerEdit(false);
+    }
+  };
+
   const fetchSellers = async () => {
     setLoading(true);
     try {
@@ -325,6 +375,13 @@ export const SellersPage: React.FC<SellersPageProps> = ({ initialSellerId, initi
 
           {/* Action Controls */}
           <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-2-77a2a admin-flex-wrap-1eb5c">
+            <button
+              type="button"
+              onClick={() => handleOpenEditSeller(s)}
+              className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-03b4d admin-background-slate-100-34d54 admin-dark-bg-slate-800-16ce4 admin-text-color-slate-800-c6979 admin-dark-text-slate-200-7b1a9 admin-border-ca6bc admin-border-slate-300-35496 admin-border-radius-lg-5f22e admin-font-size-xs-35909 admin-font-bold-69450 admin-transition-colors-ceb69 admin-cursor-pointer-34516"
+            >
+              ✏️ Edit Seller Details
+            </button>
             {s.status !== "approved" && (
               <button
                 type="button"
@@ -697,6 +754,149 @@ export const SellersPage: React.FC<SellersPageProps> = ({ initialSellerId, initi
             )}
           </div>
         </div>
+
+        {/* Edit Seller Modal */}
+        {isEditSellerModalOpen && (
+          <div className="admin-fixed-7bc55 admin-inset-0-7b7df admin-z-50-181b2 admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-center-86843 admin-padding-4-8e634 admin-background-slate-950-60-d3538 admin-backdrop-blur-xs-1839a">
+            <div className="admin-background-white-5e10c admin-dark-bg-131b2e-90728 admin-width-full-6da6a admin-max-width-lg-a3294 admin-border-radius-2xl-68f2d admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-box-shadow-xl-a7398 admin-overflow-hidden-2cd02 admin-font-size-xs-35909">
+              <div className="admin-padding-4-8e634 admin-border-b-65fdb admin-border-slate-100-e4888 admin-dark-border-slate-800-2072c admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22">
+                <h3 className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-font-size-sm-fc747">
+                  Edit Seller Store & Owner Details
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setIsEditSellerModalOpen(false)}
+                  className="admin-text-color-slate-400-8d44c admin-hover-text-slate-600-51506"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <form onSubmit={handleSaveSellerEdit} className="admin-padding-4-8e634 admin-vertical-space-3-6ed54">
+                <div className="admin-display-grid-f3c54 admin-grid-cols-2-8e75e admin-gap-3-1004c">
+                  <div>
+                    <label className="admin-display-block-0214b admin-font-size-11px-d058c admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110 admin-margin-bottom-1-65281">
+                      Store Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editSellerForm.store_name}
+                      onChange={(e) => setEditSellerForm({ ...editSellerForm, store_name: e.target.value })}
+                      className="admin-width-full-6da6a admin-font-size-xs-35909 admin-padding-2-5-9fe52 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-background-slate-50-f97e9 admin-dark-bg-slate-900-f2a0c"
+                    />
+                  </div>
+                  <div>
+                    <label className="admin-display-block-0214b admin-font-size-11px-d058c admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110 admin-margin-bottom-1-65281">
+                      Owner Full Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editSellerForm.full_name}
+                      onChange={(e) => setEditSellerForm({ ...editSellerForm, full_name: e.target.value })}
+                      className="admin-width-full-6da6a admin-font-size-xs-35909 admin-padding-2-5-9fe52 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-background-slate-50-f97e9 admin-dark-bg-slate-900-f2a0c"
+                    />
+                  </div>
+                </div>
+
+                <div className="admin-display-grid-f3c54 admin-grid-cols-2-8e75e admin-gap-3-1004c">
+                  <div>
+                    <label className="admin-display-block-0214b admin-font-size-11px-d058c admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110 admin-margin-bottom-1-65281">
+                      Mobile Number *
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      value={editSellerForm.mobile}
+                      onChange={(e) => setEditSellerForm({ ...editSellerForm, mobile: e.target.value })}
+                      className="admin-width-full-6da6a admin-font-size-xs-35909 admin-padding-2-5-9fe52 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-background-slate-50-f97e9 admin-dark-bg-slate-900-f2a0c admin-font-mono-0e657"
+                    />
+                  </div>
+                  <div>
+                    <label className="admin-display-block-0214b admin-font-size-11px-d058c admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110 admin-margin-bottom-1-65281">
+                      Email Address
+                    </label>
+                    <input
+                      type="email"
+                      value={editSellerForm.email}
+                      onChange={(e) => setEditSellerForm({ ...editSellerForm, email: e.target.value })}
+                      className="admin-width-full-6da6a admin-font-size-xs-35909 admin-padding-2-5-9fe52 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-background-slate-50-f97e9 admin-dark-bg-slate-900-f2a0c"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="admin-display-block-0214b admin-font-size-11px-d058c admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110 admin-margin-bottom-1-65281">
+                    Store Physical Address
+                  </label>
+                  <input
+                    type="text"
+                    value={editSellerForm.address}
+                    onChange={(e) => setEditSellerForm({ ...editSellerForm, address: e.target.value })}
+                    className="admin-width-full-6da6a admin-font-size-xs-35909 admin-padding-2-5-9fe52 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-background-slate-50-f97e9 admin-dark-bg-slate-900-f2a0c"
+                  />
+                </div>
+
+                <div className="admin-display-grid-f3c54 admin-grid-cols-3-6c70c admin-gap-3-1004c">
+                  <div>
+                    <label className="admin-display-block-0214b admin-font-size-11px-d058c admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110 admin-margin-bottom-1-65281">
+                      City
+                    </label>
+                    <input
+                      type="text"
+                      value={editSellerForm.city}
+                      onChange={(e) => setEditSellerForm({ ...editSellerForm, city: e.target.value })}
+                      className="admin-width-full-6da6a admin-font-size-xs-35909 admin-padding-2-5-9fe52 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-background-slate-50-f97e9 admin-dark-bg-slate-900-f2a0c"
+                    />
+                  </div>
+                  <div>
+                    <label className="admin-display-block-0214b admin-font-size-11px-d058c admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110 admin-margin-bottom-1-65281">
+                      PIN Code
+                    </label>
+                    <input
+                      type="text"
+                      value={editSellerForm.pincode}
+                      onChange={(e) => setEditSellerForm({ ...editSellerForm, pincode: e.target.value })}
+                      className="admin-width-full-6da6a admin-font-size-xs-35909 admin-padding-2-5-9fe52 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-background-slate-50-f97e9 admin-dark-bg-slate-900-f2a0c"
+                    />
+                  </div>
+                  <div>
+                    <label className="admin-display-block-0214b admin-font-size-11px-d058c admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110 admin-margin-bottom-1-65281">
+                      Commission (%)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.5"
+                      min="0"
+                      max="50"
+                      value={editSellerForm.commission_rate}
+                      onChange={(e) => setEditSellerForm({ ...editSellerForm, commission_rate: Number(e.target.value) })}
+                      className="admin-width-full-6da6a admin-font-size-xs-35909 admin-padding-2-5-9fe52 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-background-slate-50-f97e9 admin-dark-bg-slate-900-f2a0c"
+                    />
+                  </div>
+                </div>
+
+                <div className="admin-display-flex-60fbb admin-justify-content-end-76ddb admin-gap-2-77a2a admin-padding-top-2-21151 admin-border-t-65fdb admin-border-slate-100-e4888 admin-dark-border-slate-800-2072c">
+                  <button
+                    type="button"
+                    onClick={() => setIsEditSellerModalOpen(false)}
+                    className="admin-padding-inline-3-0e17f admin-padding-block-2-03b4d admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-text-color-slate-600-2d6fb admin-hover-bg-slate-100-34d54 admin-cursor-pointer-34516"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingSellerEdit}
+                    className="admin-padding-inline-4-8e634 admin-padding-block-2-03b4d admin-border-radius-lg-5f22e admin-background-purple-600-14313 admin-hover-bg-purple-700-a5fc0 admin-text-color-white-72a4c admin-font-bold-69450 admin-cursor-pointer-34516 admin-disabled-opacity-50-b29d8"
+                  >
+                    {savingSellerEdit ? "Saving..." : "Save Seller Changes"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
 
         {/* Confirmation Dialog with Mandatory Reason */}
         <ConfirmDialog

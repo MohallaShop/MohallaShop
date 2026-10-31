@@ -70,6 +70,46 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
     isDangerous: true,
   });
 
+  // Edit Customer Modal State
+  const [isEditCustomerModalOpen, setIsEditCustomerModalOpen] = useState(false);
+  const [savingCustomerEdit, setSavingCustomerEdit] = useState(false);
+  const [editCustomerForm, setEditCustomerForm] = useState({
+    name: "",
+    email: "",
+    mobile: "",
+    status: "active",
+  });
+
+  const handleOpenEditCustomer = (c: any) => {
+    setEditCustomerForm({
+      name: c.name || "",
+      email: c.email || "",
+      mobile: c.mobile || "",
+      status: c.status || "active",
+    });
+    setIsEditCustomerModalOpen(true);
+  };
+
+  const handleSaveCustomerEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const targetId = selectedCustomerId || customerDetail?.customer?.id;
+    if (!targetId) return;
+    setSavingCustomerEdit(true);
+    try {
+      const res = await adminApi.updateCustomer(targetId, editCustomerForm);
+      if (res && res.success) {
+        toast.success(`Customer "${editCustomerForm.name}" updated successfully!`);
+        setIsEditCustomerModalOpen(false);
+        openCustomerProfile(targetId);
+        fetchCustomers();
+      }
+    } catch (err: any) {
+      toast.error(err.message || "Failed to update customer");
+    } finally {
+      setSavingCustomerEdit(false);
+    }
+  };
+
   const fetchCustomers = async () => {
     setLoading(true);
     try {
@@ -268,6 +308,15 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
           <button
             onClick={(e) => {
               e.stopPropagation();
+              handleOpenEditCustomer(c);
+            }}
+            className="admin-padding-inline-2-5-0b914 admin-padding-block-1-5-ec009 admin-font-size-xs-35909 admin-font-bold-69450 admin-text-color-slate-700-6cb40 admin-dark-text-slate-200-7b1a9 admin-hover-bg-slate-100-34d54 admin-dark-hover-bg-slate-800-16ce4 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-300-35496 admin-cursor-pointer-34516"
+          >
+            ✏️ Edit
+          </button>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
               openCustomerProfile(c.id, false);
             }}
             className="admin-padding-inline-3-0e17f admin-padding-block-1-5-ec009 admin-font-size-xs-35909 admin-font-bold-69450 admin-background-6c2bd9-ccb16 admin-hover-bg-5b21b6-2e747 admin-text-color-white-72a4c admin-border-radius-lg-5f22e admin-box-shadow-2xs-ea11c admin-transition-colors-ceb69 admin-cursor-pointer-34516"
@@ -353,6 +402,13 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
 
           {/* Quick Contact & Action Buttons */}
           <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-2-77a2a admin-flex-wrap-1eb5c">
+            <button
+              type="button"
+              onClick={() => handleOpenEditCustomer(cust)}
+              className="admin-padding-inline-3-0e17f admin-padding-block-1-5-ec009 admin-background-slate-100-34d54 admin-dark-bg-slate-800-16ce4 admin-text-color-slate-800-c6979 admin-dark-text-slate-200-7b1a9 admin-border-ca6bc admin-border-slate-300-35496 admin-border-radius-lg-5f22e admin-font-bold-69450 admin-font-size-xs-35909 admin-cursor-pointer-34516"
+            >
+              ✏️ Edit Customer
+            </button>
             {cust.mobile && (
               <>
                 <a
