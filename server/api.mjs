@@ -1,10 +1,17 @@
 import { createServer } from "node:http";
 import crypto from "node:crypto";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import bcrypt from "bcryptjs";
-import { generateOtp, sendOtpEmail, sendSellerApplicationSubmittedEmail } from "./email-service.mjs";
 import { supabase, supabaseAdmin } from "./supabase.mjs";
+import {
+  generateOtp,
+  sendOtpEmail,
+  sendSellerApplicationSubmittedEmail,
+  sendCustomerOrderPlacedEmail,
+  sendCustomerOrderStatusEmail,
+  sendSellerNewOrderAlertEmail,
+  sendAdminAlertEmail,
+} from "./email-service.mjs";
 import { database as sqliteDb } from "./database.mjs";
 import { handleAdminRoutes } from "./admin-routes.mjs";
 import { handleRiderRoutes } from "./rider-routes.mjs";
@@ -1448,6 +1455,29 @@ const server = createServer(async (request, response) => {
         description: desc,
         timestamp: Date.now(),
       });
+
+      // Send Customer Order Status Notification Email
+      try {
+        let custEmail = null;
+        let custName = "Customer";
+        if (order.delivery_address_snapshot) {
+          try {
+            const snap = typeof order.delivery_address_snapshot === "string" ? JSON.parse(order.delivery_address_snapshot) : order.delivery_address_snapshot;
+            custEmail = snap.email;
+            custName = snap.name || custName;
+          } catch {}
+        }
+        if (!custEmail && order.user_id) {
+          const uRow = sqliteDb.prepare("SELECT email, name FROM users WHERE id = ?").get(order.user_id);
+          custEmail = uRow?.email;
+          custName = uRow?.name || custName;
+        }
+        if (custEmail && custEmail.includes("@")) {
+          sendCustomerOrderStatusEmail(custEmail, custName, order, orderStatus, { reason: note || desc || "" }).catch(() => {});
+        }
+      } catch (emErr) {
+        console.warn("[SELLER STATUS EMAIL ERROR]", emErr?.message);
+      }
 
       return send(response, 200, {
         success: true,
@@ -3058,6 +3088,48 @@ const server = createServer(async (request, response) => {
           status: "pending_seller_confirmation",
           timestamp: Date.now(),
         });
+
+        // 1. Customer Order Confirmation Email
+        try {
+          const custEmail = deliveryAddress.email || (sqliteDb.prepare("SELECT email FROM users WHERE id = ?").get(dbUserId)?.email);
+          if (custEmail && custEmail.includes("@")) {
+            sendCustomerOrderPlacedEmail(
+              custEmail,
+              deliveryAddress.name || "Customer",
+              { id: orderId, order_number: orderNumber, shop_name: finalShopName, total, items_total: itemsTotal, delivery_fee: deliveryFee, payment_method: paymentMethod, estimated_delivery: estimatedDelivery },
+              sanitizedItems
+            ).catch((e) => console.warn("[ORDER CONFIRMATION EMAIL ERROR]", e?.message));
+          }
+        } catch (e) {
+          console.warn("[CUSTOMER ORDER EMAIL DISPATCH ERROR]", e?.message);
+        }
+
+        // 2. Seller New Order Notification Email
+        try {
+          const sellerEmail = shopRow?.seller_id ? sqliteDb.prepare("SELECT email, name FROM sellers WHERE id = ?").get(shopRow.seller_id)?.email : null;
+          if (sellerEmail && sellerEmail.includes("@")) {
+            sendSellerNewOrderAlertEmail(
+              sellerEmail,
+              shopRow?.name || "Merchant",
+              { id: orderId, order_number: orderNumber, total, payment_method: paymentMethod },
+              sanitizedItems
+            ).catch((e) => console.warn("[SELLER ORDER ALERT ERROR]", e?.message));
+          }
+        } catch (e) {
+          console.warn("[SELLER ORDER ALERT DISPATCH ERROR]", e?.message);
+        }
+
+        // 3. Admin Order Security Alert
+        try {
+          sendAdminAlertEmail("new_order", `New Order #${orderNumber} (${finalShopName})`, {
+            order_id: orderId,
+            order_number: orderNumber,
+            shop: finalShopName,
+            amount: `₹${total}`,
+            payment: paymentMethod,
+            customer: deliveryAddress.name || "Customer",
+          }).catch(() => {});
+        } catch {}
 
         const created = sqliteDb.prepare("SELECT * FROM orders WHERE id = ?").get(orderId);
         created.items = sqliteDb.prepare("SELECT * FROM order_items WHERE order_id = ?").all(orderId);

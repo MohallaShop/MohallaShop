@@ -250,12 +250,9 @@ export const RiderDashboard: React.FC<RiderDashboardProps> = ({
                 <span className="text-[10px] font-black uppercase tracking-wider text-purple-300">
                   Hex Finding Zone · H3 Res-8
                 </span>
-                <span className="bg-amber-400 text-slate-950 font-black text-[9px] px-1.5 py-0.2 rounded uppercase">
-                  Surge +₹15
-                </span>
               </div>
               <h3 className="font-extrabold text-sm text-white">
-                Morena Central Market Cluster
+                {rider.city} Service Cluster
               </h3>
             </div>
           </div>
@@ -273,7 +270,7 @@ export const RiderDashboard: React.FC<RiderDashboardProps> = ({
           <div className="flex items-center gap-1.5">
             <MapPin className="w-3.5 h-3.5 text-amber-400 shrink-0" />
             <span className="truncate">
-              GPS: ±{gpsStatus.accuracy || 6}m (Morena)
+              {gpsStatus.accuracy ? `GPS: ±${gpsStatus.accuracy}m` : "GPS: locating…"} ({rider.city})
             </span>
           </div>
           <div className="flex items-center justify-end gap-1 font-mono text-[10px] text-purple-300">
@@ -336,7 +333,11 @@ export const RiderDashboard: React.FC<RiderDashboardProps> = ({
             ₹{rider.today_earned || 0}
           </p>
           <span className="text-[10px] text-emerald-600 font-bold mt-0.5 block">
-            +₹45–₹85 / trip
+            {rider.completed_orders_count > 0
+              ? `₹${Math.round(rider.total_earned / rider.completed_orders_count)} avg / trip`
+              : offers.length > 0
+                ? `₹${Math.min(...offers.map((o) => o.payoutAmount))}–₹${Math.max(...offers.map((o) => o.payoutAmount))} / trip`
+                : "No completed trips yet"}
           </span>
         </div>
 

@@ -106,7 +106,7 @@ export const RiderAuth: React.FC<RiderAuthProps> = ({ onAuthenticated }) => {
           </span>
         </h1>
         <p className="text-sm text-purple-200/80 mt-1">
-          Deliver quick happiness in Morena & earn up to ₹25,000/month
+          Deliver quick happiness in your neighbourhood. Paid per delivery, UPI payouts daily.
         </p>
       </div>
 

@@ -24,6 +24,8 @@ import {
   fetchActiveDelivery,
   updateRiderLocation,
   toggleRiderOnline,
+  logoutRider,
+  getRiderPortalRoute,
 } from "@/lib/riderApi";
 import { RiderAuth } from "./RiderAuth";
 import { RiderDashboard } from "./RiderDashboard";
@@ -32,6 +34,7 @@ import { RiderActiveDelivery } from "./RiderActiveDelivery";
 import { RiderEarnings } from "./RiderEarnings";
 import { RiderProfile } from "./RiderProfile";
 import { RiderKycOnboarding } from "./RiderKycOnboarding";
+import { RiderSuspended } from "./RiderSuspended";
 
 export interface RiderPortalAppProps {
   isDedicatedHost?: boolean;
@@ -78,10 +81,6 @@ export const RiderPortalApp: React.FC<RiderPortalAppProps> = ({
         setRider(res.rider);
         if (res.activeDelivery) {
           setActiveDelivery(res.activeDelivery);
-        }
-        // If brand new rider and KYC is pending, recommend KYC view
-        if (res.rider.kyc_status === "pending" && res.rider.onboarding_step < 4) {
-          setShowKycView(true);
         }
       } else {
         setRider(null);
@@ -205,17 +204,41 @@ export const RiderPortalApp: React.FC<RiderPortalAppProps> = ({
     return (
       <RiderAuth
         onAuthenticated={(newRider) => {
+          // Status routing is derived from backend fields on the next render.
           setRider(newRider);
-          if (newRider.kyc_status === "pending") {
-            setShowKycView(true);
-          }
+          // Pull the full profile so document status is real, not just the auth payload.
+          void loadProfile();
         }}
       />
     );
   }
 
-  // Full KYC Onboarding Screen
-  if (showKycView) {
+  const route = getRiderPortalRoute(rider);
+
+  // Suspended / blocked account
+  if (route === "suspended") {
+    return (
+      <RiderSuspended
+        rider={rider}
+        refreshing={isFetching}
+        onRefresh={async () => {
+          await loadProfile();
+        }}
+        onLogout={async () => {
+          await logoutRider();
+          setRider(null);
+        }}
+      />
+    );
+  }
+
+  // Registration / review / rejected — locked until the backend reports kyc_status = approved
+  if (route !== "dashboard" || showKycView) {
+    const statusCopy: Record<string, string> = {
+      onboarding: "Complete your partner registration",
+      under_review: "Application under review",
+      rejected: "Correction required",
+    };
     return (
       <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between font-sans">
         <header className="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex items-center justify-between">
@@ -227,23 +250,39 @@ export const RiderPortalApp: React.FC<RiderPortalAppProps> = ({
               <h1 className="text-sm font-black text-white leading-none">
                 Mohalla<span className="text-amber-400">Rider</span>
               </h1>
-              <p className="text-[10px] text-slate-400 font-semibold">Partner Registration</p>
+              <p className="text-[10px] text-slate-400 font-semibold">{statusCopy[route] || "Partner Registration"}</p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => setShowKycView(false)}
-            className="text-xs font-bold text-amber-400 hover:underline px-3 py-1.5"
-          >
-            Go to Dashboard
-          </button>
+          {route === "dashboard" ? (
+            <button
+              type="button"
+              onClick={() => setShowKycView(false)}
+              className="text-xs font-bold text-amber-400 hover:underline px-3 py-1.5"
+            >
+              Back to Dashboard
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={async () => {
+                await logoutRider();
+                setRider(null);
+              }}
+              className="text-xs font-bold text-slate-400 hover:text-white px-3 py-1.5"
+            >
+              Log out
+            </button>
+          )}
         </header>
 
         <main className="flex-1 overflow-y-auto">
           <RiderKycOnboarding
             rider={rider}
             onUpdateRider={(updated) => setRider(updated)}
-            onKycCompleted={() => setShowKycView(false)}
+            onKycCompleted={async () => {
+              setShowKycView(false);
+              await loadProfile();
+            }}
           />
         </main>
       </div>

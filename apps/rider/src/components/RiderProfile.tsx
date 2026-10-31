@@ -161,19 +161,25 @@ export const RiderProfile: React.FC<RiderProfileProps> = ({
           </span>
         </div>
 
-        {/* 4 Document Status Rows */}
+        {/* 4 Document Status Rows — derived from the URLs stored on the rider record */}
         <div className="space-y-2 text-xs">
           <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60">
             <span className="text-slate-600 dark:text-slate-400">Aadhaar Card (Govt ID)</span>
-            <span className="text-emerald-600 dark:text-emerald-400 font-bold text-[11px]">✓ Submitted</span>
+            <span className={`font-bold text-[11px] ${rider.id_card_front_url ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600"}`}>
+              {rider.id_card_front_url ? "✓ Uploaded" : "Not uploaded"}
+            </span>
           </div>
           <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60">
             <span className="text-slate-600 dark:text-slate-400">Driving License ({rider.driving_license_number || "DL"})</span>
-            <span className="text-emerald-600 dark:text-emerald-400 font-bold text-[11px]">✓ Verified</span>
+            <span className={`font-bold text-[11px] ${rider.driving_license_url ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600"}`}>
+              {rider.driving_license_url ? "✓ Uploaded" : "Not uploaded"}
+            </span>
           </div>
           <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60">
             <span className="text-slate-600 dark:text-slate-400">Vehicle RC Smart Card</span>
-            <span className="text-emerald-600 dark:text-emerald-400 font-bold text-[11px]">✓ Verified</span>
+            <span className={`font-bold text-[11px] ${rider.rc_document_url ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600"}`}>
+              {rider.rc_document_url ? "✓ Uploaded" : "Not uploaded"}
+            </span>
           </div>
           <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60">
             <span className="text-slate-600 dark:text-slate-400">Payout Destination</span>

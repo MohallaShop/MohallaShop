@@ -7,6 +7,7 @@ import {
   sendSellerApprovedEmail,
   sendSellerChangesRequestedEmail,
   sendSellerRejectedEmail,
+  sendRiderApprovedEmail,
 } from "./email-service.mjs";
 import {
   testGSCConnection,
@@ -2121,6 +2122,10 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
 
       logAuditAction(currentAdmin, "RIDER_KYC_APPROVED", "RIDER", riderId, rider, { kyc_status: "approved" }, "KYC verified and approved", ipAddress);
       broadcastRealtimeEvent("rider_kyc_approved", { riderId });
+
+      if (rider.email && rider.email.includes("@")) {
+        sendRiderApprovedEmail(rider.email, rider.name).catch((e) => console.warn("[RIDER APPROVAL EMAIL ERROR]", e?.message));
+      }
 
       return send(response, 200, {
         success: true,

@@ -82,6 +82,22 @@ function getHeaders(): Record<string, string> {
   return headers;
 }
 
+// ─── STATUS GATING ───────────────────────────────────────────────────────────
+
+export type RiderPortalRoute = "dashboard" | "onboarding" | "under_review" | "rejected" | "suspended";
+
+// delivery_partners.status / kyc_status come from the backend on every /rider/me call;
+// the frontend never decides approval on its own.
+export function getRiderPortalRoute(rider: Rider): RiderPortalRoute {
+  const status = (rider.status || "").toLowerCase();
+  if (status === "suspended" || status === "blocked" || status === "inactive") return "suspended";
+  const kyc = (rider.kyc_status || "pending").toLowerCase();
+  if (kyc === "approved") return "dashboard";
+  if (kyc === "rejected") return "rejected";
+  if (kyc === "under_review") return "under_review";
+  return "onboarding";
+}
+
 // ─── AUTHENTICATION ──────────────────────────────────────────────────────────
 
 export async function sendRiderOtp(phone: string): Promise<{ success: boolean; message: string; devOtp?: string; error?: string }> {

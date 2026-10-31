@@ -2,6 +2,10 @@ import crypto from "node:crypto";
 import * as h3 from "h3-js";
 import { database as db } from "./database.mjs";
 import { broadcastRealtimeEvent } from "./api.mjs";
+import {
+  sendCustomerOrderStatusEmail,
+  sendRiderDeliveryAssignedEmail,
+} from "./email-service.mjs";
 
 // In-memory session store: token -> { riderId, phone, expiresAt }
 const sessionStore = new Map();
@@ -187,8 +191,14 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
       db.prepare("DELETE FROM rider_otps WHERE phone = ?").run(phone);
     } catch { }
 
-    // Find or create rider in delivery_partners
-    let rider = db.prepare("SELECT * FROM delivery_partners WHERE phone = ? OR phone = ?").get(phone, `+91${phone}`);
+    // Find or create rider in delivery_partners.
+    // Stored phones are mixed format ("9826011122", "+91 98260 11122", "+919826011122"),
+    // so match on the last 10 digits instead of the raw column (prevents duplicate registrations).
+    const normalizedPhone = (value) => String(value || "").replace(/[^0-9]/g, "").slice(-10);
+    let rider =
+      db.prepare("SELECT * FROM delivery_partners WHERE phone LIKE ? ORDER BY id ASC")
+        .all(`%${phone.slice(-4)}`)
+        .find((row) => normalizedPhone(row.phone) === phone) || null;
 
     let isNewRider = false;
     if (!rider) {
@@ -748,6 +758,38 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
     logRiderAudit("OFFER_ACCEPTED", rider.id, rider.id, { orderId });
     broadcastRealtimeEvent("order_assigned", { orderId, riderId: rider.id, riderName: rider.name });
 
+    // Send notifications to Customer & Rider
+    try {
+      const orderRow = db.prepare("SELECT * FROM orders WHERE id = ?").get(orderId);
+      if (orderRow) {
+        // Customer Email
+        let custEmail = null;
+        let custName = "Customer";
+        if (orderRow.delivery_address_snapshot) {
+          try {
+            const snap = typeof orderRow.delivery_address_snapshot === "string" ? JSON.parse(orderRow.delivery_address_snapshot) : orderRow.delivery_address_snapshot;
+            custEmail = snap.email;
+            custName = snap.name || custName;
+          } catch {}
+        }
+        if (!custEmail && orderRow.user_id) {
+          const uRow = db.prepare("SELECT email, name FROM users WHERE id = ?").get(orderRow.user_id);
+          custEmail = uRow?.email;
+          custName = uRow?.name || custName;
+        }
+        if (custEmail && custEmail.includes("@")) {
+          sendCustomerOrderStatusEmail(custEmail, custName, orderRow, "out_for_delivery", { deliveryOtp }).catch(() => {});
+        }
+
+        // Rider Email
+        if (rider.email && rider.email.includes("@")) {
+          sendRiderDeliveryAssignedEmail(rider.email, rider.name, orderRow).catch(() => {});
+        }
+      }
+    } catch (e) {
+      console.warn("[RIDER ACCEPT EMAIL ERROR]", e?.message);
+    }
+
     return send(response, 200, {
       success: true,
       message: "Order accepted successfully! Proceed to pickup location.",
@@ -942,6 +984,32 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
       deliverTx();
       logRiderAudit("ORDER_DELIVERED", rider.id, rider.id, { orderId, earningCredited });
       broadcastRealtimeEvent("order_delivered", { orderId, riderId: rider.id });
+
+      // Send Customer Delivery Completed Email
+      try {
+        const orderRow = db.prepare("SELECT * FROM orders WHERE id = ?").get(orderId);
+        if (orderRow) {
+          let custEmail = null;
+          let custName = "Customer";
+          if (orderRow.delivery_address_snapshot) {
+            try {
+              const snap = typeof orderRow.delivery_address_snapshot === "string" ? JSON.parse(orderRow.delivery_address_snapshot) : orderRow.delivery_address_snapshot;
+              custEmail = snap.email;
+              custName = snap.name || custName;
+            } catch {}
+          }
+          if (!custEmail && orderRow.user_id) {
+            const uRow = db.prepare("SELECT email, name FROM users WHERE id = ?").get(orderRow.user_id);
+            custEmail = uRow?.email;
+            custName = uRow?.name || custName;
+          }
+          if (custEmail && custEmail.includes("@")) {
+            sendCustomerOrderStatusEmail(custEmail, custName, orderRow, "delivered").catch(() => {});
+          }
+        }
+      } catch (e) {
+        console.warn("[DELIVERY EMAIL ERROR]", e?.message);
+      }
 
       return send(response, 200, {
         success: true,
