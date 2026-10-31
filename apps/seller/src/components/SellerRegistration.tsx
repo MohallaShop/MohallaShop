@@ -5,7 +5,6 @@ import {
   submitSellerApplication,
   uploadSellerDocument,
   getStoredRegistrationSession,
-  setStoredRegistrationSession,
   sendSellerRegistrationOtp,
   verifySellerOtp,
 } from "@/lib/sellerApi";
@@ -58,7 +57,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
   onSuccess,
   onExit,
 }) => {
-  // 9-Step Onboarding Workflow matching Image 1
+  // 5-Step Streamlined Workflow
   const [currentStep, setCurrentStep] = useState<number>(1);
   const [regSession, setRegSession] = useState(() => getStoredRegistrationSession());
 
@@ -153,6 +152,91 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
     }
   };
 
+  // Step Mandatory Completion Checkers (Only turn green when mandatory fields are filled)
+  const isStep1Done = Boolean(
+    formData.full_name.trim().length >= 2 &&
+    (formData.mobile.trim().length >= 10 || formData.email.trim().includes("@")) &&
+    (formData.whatsappType !== "different" || formData.whatsappNumber.trim().length >= 10)
+  );
+
+  const isStep2Done = Boolean(
+    formData.store_name.trim().length >= 2 &&
+    Boolean(formData.category) &&
+    Boolean(formData.shop_type) &&
+    Boolean(formData.opening_time.trim()) &&
+    Boolean(formData.closing_time.trim())
+  );
+
+  const isStep3Done = Boolean(
+    formData.address.trim().length >= 3 &&
+    /^\d{6}$/.test(formData.pincode.trim()) &&
+    formData.city.trim().length > 0 &&
+    formData.state.trim().length > 0
+  );
+
+  const isStep4Done = Boolean(
+    /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(formData.pan_number.trim().toUpperCase()) &&
+    (formData.business_entity_type === "sole_proprietorship" || formData.business_legal_name.trim().length > 0) &&
+    (!formData.hasGstin || /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(formData.gstin.trim().toUpperCase())) &&
+    (!FOOD_CATEGORIES.has(formData.category) || /^\d{14}$/.test(formData.fssai_number.trim())) &&
+    (formData.category !== "Pharmacy & Medical" || formData.drug_license_number.trim().length > 0) &&
+    (formData.payoutType === "bank"
+      ? Boolean(
+          formData.bank_name.trim().length > 0 &&
+          formData.account_number.trim().length >= 8 &&
+          formData.account_number.trim() === formData.confirm_account_number.trim() &&
+          /^[A-Z]{4}0[A-Z0-9]{6}$/.test(formData.ifsc_code.trim().toUpperCase()) &&
+          formData.account_holder.trim().length > 0
+        )
+      : Boolean(formData.upi_id.trim().includes("@") && formData.upi_id.trim().length >= 5))
+  );
+
+  const isStep5Done = Boolean(
+    formData.agreedToTerms &&
+    isStep1Done &&
+    isStep2Done &&
+    isStep3Done &&
+    isStep4Done
+  );
+
+  // 5 Streamlined Options matching User Request
+  const stepsList = [
+    {
+      step: 1,
+      title: "Basic & Owner Details",
+      desc: "Owner name & verified contact",
+      done: isStep1Done,
+    },
+    {
+      step: 2,
+      title: "Store Profile & Operations",
+      desc: "Category, timings & storefront photo",
+      done: isStep2Done,
+    },
+    {
+      step: 3,
+      title: "Store Location & Address",
+      desc: "Pickup address, area & PIN code",
+      done: isStep3Done,
+    },
+    {
+      step: 4,
+      title: "KYC, Tax & Bank Payouts",
+      desc: "PAN, licenses & settlement account",
+      done: isStep4Done,
+    },
+    {
+      step: 5,
+      title: "Review & Final Submit",
+      desc: "Merchant agreement & verification",
+      done: isStep5Done,
+    },
+  ];
+
+  // Calculate overall completed progress percentage
+  const completedStepsCount = [isStep1Done, isStep2Done, isStep3Done, isStep4Done, isStep5Done].filter(Boolean).length;
+  const progressPercent = Math.round((completedStepsCount / 5) * 100);
+
   // Validation function per step
   const validateStep = (stepNumber: number): boolean => {
     const errs: Record<string, string> = {};
@@ -168,11 +252,14 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
     } else if (stepNumber === 2) {
       if (!formData.store_name.trim()) errs.store_name = "Shop name is required";
       if (!formData.category) errs.category = "Please select a shop category";
+      if (!formData.opening_time.trim()) errs.opening_time = "Opening time is required";
+      if (!formData.closing_time.trim()) errs.closing_time = "Closing time is required";
     } else if (stepNumber === 3) {
       if (!formData.address.trim()) errs.address = "Shop physical address is required";
       if (!/^\d{6}$/.test(formData.pincode.trim())) {
         errs.pincode = "Enter a valid 6-digit PIN code (e.g. 476001)";
       }
+      if (!formData.city.trim()) errs.city = "City name is required";
     } else if (stepNumber === 4) {
       const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
       const cleanPan = formData.pan_number.trim().toUpperCase();
@@ -181,30 +268,33 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
       } else if (!panRegex.test(cleanPan)) {
         errs.pan_number = "Enter a valid 10-character PAN (e.g. ABCDE1234F)";
       }
-    } else if (stepNumber === 5) {
+
       if (
         formData.business_entity_type !== "sole_proprietorship" &&
         !formData.business_legal_name.trim()
       ) {
         errs.business_legal_name = "Registered legal business name is required";
       }
-      if (formData.hasGstin && !formData.gstin.trim()) {
-        errs.gstin = "Enter your GSTIN if your business is GST registered";
-      } else if (formData.hasGstin) {
+
+      if (formData.hasGstin) {
         const gstinRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
-        if (!gstinRegex.test(formData.gstin.trim().toUpperCase())) {
+        if (!formData.gstin.trim()) {
+          errs.gstin = "Enter your GSTIN if registered";
+        } else if (!gstinRegex.test(formData.gstin.trim().toUpperCase())) {
           errs.gstin = "Enter a valid 15-character GSTIN (e.g. 23AAAAA0000A1Z5)";
         }
       }
+
       if (FOOD_CATEGORIES.has(formData.category)) {
         if (!/^\d{14}$/.test(formData.fssai_number.trim())) {
           errs.fssai_number = "Enter the 14-digit FSSAI registration or licence number";
         }
       }
+
       if (formData.category === "Pharmacy & Medical" && !formData.drug_license_number.trim()) {
         errs.drug_license_number = "Retail drug licence number is required for pharmacies";
       }
-    } else if (stepNumber === 6) {
+
       if (formData.payoutType === "bank") {
         if (!formData.bank_name.trim()) errs.bank_name = "Bank name is required";
         if (!formData.account_number.trim()) errs.account_number = "Account number is required";
@@ -221,6 +311,10 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
         if (!formData.upi_id.trim() || !formData.upi_id.includes("@")) {
           errs.upi_id = "Please enter a valid UPI ID (e.g. merchant@okhdfcbank)";
         }
+      }
+    } else if (stepNumber === 5) {
+      if (!formData.agreedToTerms) {
+        errs.agreedToTerms = "Please accept the merchant partner terms and conditions to proceed.";
       }
     }
 
@@ -288,7 +382,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
 
   // Submit Final Application
   const handleSubmitApplication = async () => {
-    if (!formData.agreedToTerms) {
+    if (!validateStep(5)) {
       setSubmitError("Please accept the merchant partner terms and conditions to proceed.");
       return;
     }
@@ -324,7 +418,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
         ifsc_code: formData.payoutType === "bank" ? formData.ifsc_code.trim().toUpperCase() : "",
         account_holder: formData.payoutType === "bank" ? formData.account_holder.trim() : formData.full_name.trim(),
         upi_id: formData.payoutType === "upi" ? formData.upi_id.trim() : "",
-        step_progress: 9,
+        step_progress: 5,
       };
 
       const saved = await saveSellerApplication(payload);
@@ -420,16 +514,6 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
           mobile: isEmail ? prev.mobile : reverifyIdentifier.replace(/\D/g, "").slice(-10),
           email: isEmail ? reverifyIdentifier.trim().toLowerCase() : prev.email,
         }));
-        if (res.registrationToken) {
-          setRegSession({
-            token: res.registrationToken,
-            verifiedMobile: isEmail ? undefined : reverifyIdentifier.replace(/\D/g, "").slice(-10),
-            verifiedEmail: isEmail ? reverifyIdentifier.trim().toLowerCase() : undefined,
-            verifiedIdentifier: reverifyIdentifier.trim(),
-            sellerId: res.seller?.id || formData.id,
-            expiresAt: res.expiresAt || (Date.now() + 30 * 60 * 1000),
-          });
-        }
         setShowReverifyModal(false);
         setReverifyStep("identifier");
         setReverifyOtp("");
@@ -442,76 +526,6 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
       setReverifyLoading(false);
     }
   };
-
-  // 9-Step List matching Image 1
-  const stepsList = [
-    {
-      step: 1,
-      title: "Basic Information",
-      desc: "Owner & contact details",
-      done: Boolean(formData.full_name.trim() && (formData.mobile.trim() || formData.email.trim())),
-    },
-    {
-      step: 2,
-      title: "Shop Details",
-      desc: "Name, category & type",
-      done: Boolean(formData.store_name.trim() && formData.category && formData.shop_type),
-    },
-    {
-      step: 3,
-      title: "Location & Address",
-      desc: "Map pin & exact address",
-      done: Boolean(formData.address.trim() && /^\d{6}$/.test(formData.pincode.trim())),
-    },
-    {
-      step: 4,
-      title: "Identity Verification",
-      desc: "Aadhaar & PAN upload",
-      done: Boolean(/^[A-Z]{5}\d{4}[A-Z]$/.test(formData.pan_number.trim().toUpperCase())),
-    },
-    {
-      step: 5,
-      title: "Business & Tax",
-      desc: "GSTIN & FSSAI license",
-      done: Boolean(
-        (formData.business_entity_type === "sole_proprietorship" || formData.business_legal_name.trim()) &&
-        (!formData.hasGstin || /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(formData.gstin.trim().toUpperCase())) &&
-        (!FOOD_CATEGORIES.has(formData.category) || /^\d{14}$/.test(formData.fssai_number.trim())) &&
-        (formData.category !== "Pharmacy & Medical" || formData.drug_license_number.trim())
-      ),
-    },
-    {
-      step: 6,
-      title: "Bank & Payouts",
-      desc: "Account & UPI for payouts",
-      done: Boolean(
-        formData.payoutType === "bank"
-          ? formData.bank_name.trim() &&
-            formData.account_number.trim() &&
-            formData.account_number === formData.confirm_account_number &&
-            formData.ifsc_code.trim().length === 11
-          : formData.upi_id.trim() && formData.upi_id.includes("@")
-      ),
-    },
-    {
-      step: 7,
-      title: "Store Operations",
-      desc: "Timings & order settings",
-      done: Boolean(formData.opening_time && formData.closing_time),
-    },
-    {
-      step: 8,
-      title: "Store Photos",
-      desc: "Shop front & branding",
-      done: Boolean(formData.storePhotoUrl),
-    },
-    {
-      step: 9,
-      title: "Review & Submit",
-      desc: "Final review & agreement",
-      done: Boolean(formData.agreedToTerms),
-    },
-  ];
 
   // Submission Success Screen
   if (submittedSeller) {
@@ -564,7 +578,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
 
   return (
     <div className="seller-registration-shell min-h-screen w-full bg-[#F8FAFC] text-[#0F172A] font-sans antialiased flex flex-col lg:flex-row overflow-x-hidden">
-      {/* ── DESKTOP 9-STEP SIDEBAR (MATCHING IMAGE 1 & IMAGE 3) ── */}
+      {/* ── DESKTOP 5-STEP SIDEBAR (WITH LOGO & TOP DETAILS, NO VERTICAL LINE) ── */}
       <aside
         className="seller-registration-sidebar hidden lg:flex w-80 xl:w-88 min-h-screen text-white p-6 sm:p-7 flex-col justify-between shrink-0 shadow-2xl lg:sticky lg:top-0 lg:h-screen overflow-y-auto"
         style={{
@@ -572,11 +586,24 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
         }}
       >
         <div className="space-y-5">
-          {/* Header matching Image 1: ONBOARDING */}
-          <div className="flex items-center justify-between pb-1">
-            <h2 className="text-xs font-black tracking-widest text-purple-200 uppercase">
-              ONBOARDING
-            </h2>
+          {/* MohallaShop Branding & Logo */}
+          <div className="flex items-center justify-between pb-1 border-b border-white/10">
+            <div className="flex items-center gap-3">
+              <img
+                src="/mohallashop.jpg"
+                alt="MohallaShop"
+                className="w-10 h-10 rounded-2xl object-cover border border-white/20 shadow-md shrink-0"
+              />
+              <div>
+                <span className="font-black text-base text-white tracking-tight block">
+                  MohallaShop
+                </span>
+                <span className="text-[11px] text-purple-300 font-semibold flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  Seller Onboarding Portal
+                </span>
+              </div>
+            </div>
             <button
               type="button"
               onClick={onExit}
@@ -586,35 +613,84 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
             </button>
           </div>
 
-          {/* 9-Step Timeline with continuous vertical connector line */}
-          <nav className="relative space-y-1.5 py-1">
-            {/* Continuous vertical connector line */}
-            <div
-              className="absolute left-[24px] top-4 bottom-5 w-[1.5px] z-0 pointer-events-none"
-              style={{ background: "rgba(192, 132, 252, 0.35)" }}
-            />
+          {/* Registration Progress Indicator */}
+          <div className="bg-white/5 border border-white/10 rounded-2xl p-4 backdrop-blur-xs space-y-2">
+            <div className="flex items-center justify-between text-xs font-bold text-white">
+              <span>Registration Progress</span>
+              <span className="text-purple-300 font-extrabold">{progressPercent}%</span>
+            </div>
+            <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-gradient-to-r from-purple-500 to-indigo-400 transition-all duration-300 rounded-full"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
+            <div className="flex items-center justify-between text-[11px] text-purple-200/80 pt-0.5 font-medium">
+              <span>Step {currentStep} of 5</span>
+              <span className="text-purple-300 truncate font-semibold ml-2">
+                {stepsList[currentStep - 1]?.title}
+              </span>
+            </div>
+          </div>
 
+          {/* Verified Contact Card in Sidebar */}
+          {(formData.mobile || formData.email) && (
+            <div className="p-3 rounded-2xl bg-emerald-950/40 border border-emerald-500/30 text-emerald-200 flex items-center justify-between text-xs">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-emerald-400 text-sm">🛡️</span>
+                <div className="truncate">
+                  <div className="text-[9px] text-emerald-300 font-semibold uppercase tracking-wide">
+                    Verified Contact
+                  </div>
+                  <div className="font-mono text-xs font-bold text-white truncate">
+                    {formData.mobile ? `+91 ${formData.mobile}` : formData.email}
+                  </div>
+                </div>
+              </div>
+              <span className="text-[9px] font-extrabold text-emerald-400 bg-emerald-900/60 border border-emerald-500/30 px-2 py-0.5 rounded-full shrink-0">
+                OTP Verified
+              </span>
+            </div>
+          )}
+
+          {/* 5-Step List Navigation (NO VERTICAL LINE, TURNS GREEN ONLY WHEN MANDATORY COMPLETED) */}
+          <nav className="space-y-2 py-1">
             {stepsList.map((s) => {
               const isActive = currentStep === s.step;
               const isDone = s.done;
 
-              // Active step: White pill card matching Image 1
+              // Active step: White pill card
               if (isActive) {
                 return (
                   <button
                     key={s.step}
                     type="button"
                     onClick={() => goToStep(s.step)}
-                    className="relative z-10 w-full text-left p-3 rounded-3xl bg-white text-slate-900 shadow-xl flex items-center gap-3 transition-all cursor-pointer border border-white"
+                    className="w-full text-left p-3 rounded-2xl bg-white text-slate-900 shadow-xl flex items-center gap-3 transition-all cursor-pointer border border-white"
                   >
-                    <div className="w-7 h-7 rounded-full bg-[#5B21F5] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-sm">
-                      {s.step}
+                    <div
+                      className={`w-7 h-7 rounded-full flex items-center justify-center font-black text-xs shrink-0 shadow-sm ${
+                        isDone ? "bg-[#10b981] text-white" : "bg-[#5B21F5] text-white"
+                      }`}
+                    >
+                      {isDone ? "✓" : s.step}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h4 className="text-xs font-black text-[#2e0854] truncate">
-                        {s.title}
-                      </h4>
-                      <p className="text-[10px] text-purple-700 font-semibold truncate mt-0.5">
+                      <div className="flex items-center justify-between gap-1">
+                        <h4 className="text-xs font-black text-[#2e0854] truncate">
+                          {s.title}
+                        </h4>
+                        {isDone ? (
+                          <span className="text-[9px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded-md shrink-0">
+                            Filled
+                          </span>
+                        ) : (
+                          <span className="text-[9px] font-bold text-purple-700 bg-purple-100 px-1.5 py-0.5 rounded-md shrink-0">
+                            Active
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[10px] text-purple-700 font-medium truncate mt-0.5">
                         {s.desc}
                       </p>
                     </div>
@@ -622,22 +698,27 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                 );
               }
 
-              // Completed step: Green checkmark badge matching Image 1
+              // Completed step: GREEN badge only when all mandatory fields are valid
               if (isDone) {
                 return (
                   <button
                     key={s.step}
                     type="button"
                     onClick={() => goToStep(s.step)}
-                    className="relative z-10 w-full text-left p-2.5 rounded-2xl bg-white/5 hover:bg-white/10 flex items-center gap-3 transition-all cursor-pointer group"
+                    className="w-full text-left p-2.5 rounded-2xl bg-white/5 hover:bg-white/10 flex items-center gap-3 transition-all cursor-pointer group"
                   >
                     <div className="w-7 h-7 rounded-full bg-[#10b981] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-sm">
                       ✓
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h4 className="text-xs font-bold text-white group-hover:text-purple-100 truncate">
-                        {s.title}
-                      </h4>
+                      <div className="flex items-center justify-between gap-1">
+                        <h4 className="text-xs font-bold text-white group-hover:text-purple-100 truncate">
+                          {s.title}
+                        </h4>
+                        <span className="text-[9px] font-bold text-emerald-300 bg-emerald-900/60 border border-emerald-500/40 px-1.5 py-0.5 rounded-md shrink-0">
+                          Complete
+                        </span>
+                      </div>
                       <p className="text-[10px] text-purple-200/70 truncate mt-0.5">
                         {s.desc}
                       </p>
@@ -646,21 +727,26 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                 );
               }
 
-              // Inactive/Pending step matching Image 1
+              // Inactive/Pending step: NOT green (shows step number)
               return (
                 <button
                   key={s.step}
                   type="button"
                   onClick={() => goToStep(s.step)}
-                  className="relative z-10 w-full text-left p-2.5 rounded-2xl bg-white/5 hover:bg-white/10 flex items-center gap-3 transition-all cursor-pointer group"
+                  className="w-full text-left p-2.5 rounded-2xl bg-white/5 hover:bg-white/10 flex items-center gap-3 transition-all cursor-pointer group"
                 >
                   <div className="w-7 h-7 rounded-full bg-white/10 border border-white/20 text-white flex items-center justify-center font-bold text-xs shrink-0">
                     {s.step}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h4 className="text-xs font-bold text-white/90 group-hover:text-white truncate">
-                      {s.title}
-                    </h4>
+                    <div className="flex items-center justify-between gap-1">
+                      <h4 className="text-xs font-bold text-white/90 group-hover:text-white truncate">
+                        {s.title}
+                      </h4>
+                      <span className="text-[9px] font-medium text-slate-400 shrink-0">
+                        Pending
+                      </span>
+                    </div>
                     <p className="text-[10px] text-purple-200/60 truncate mt-0.5">
                       {s.desc}
                     </p>
@@ -671,8 +757,8 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
           </nav>
         </div>
 
-        {/* Assistance Widget matching Image 3 */}
-        <div className="pt-4 mt-auto border-t border-white/10">
+        {/* Assistance Widget at bottom */}
+        <div className="pt-4 mt-auto border-t border-white/10 space-y-2">
           <button
             type="button"
             onClick={() => setShowSupportModal(true)}
@@ -688,6 +774,13 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
               </div>
             </div>
             <span className="text-purple-300 text-lg font-bold pr-1">›</span>
+          </button>
+          <button
+            type="button"
+            onClick={onExit}
+            className="w-full py-2 rounded-xl text-purple-300 hover:text-white text-[11px] font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            ← Exit to Seller Home
           </button>
         </div>
       </aside>
@@ -718,7 +811,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                   Seller Registration
                 </span>
                 <span className="text-[10px] text-purple-600 font-bold">
-                  Step {currentStep} of 9: {stepsList[currentStep - 1]?.title}
+                  Step {currentStep} of 5: {stepsList[currentStep - 1]?.title}
                 </span>
               </div>
             </div>
@@ -736,36 +829,64 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
         <div className="w-full h-1.5 bg-slate-100 rounded-full mt-3 overflow-hidden">
           <div
             className="h-full bg-gradient-to-r from-[#5B21F5] to-purple-500 transition-all duration-300 rounded-full"
-            style={{ width: `${(currentStep / 9) * 100}%` }}
+            style={{ width: `${(currentStep / 5) * 100}%` }}
           />
         </div>
       </header>
 
-      {/* ── MAIN REGISTRATION WORKSPACE (FULL WIDTH FLUSH AGAINST SIDEBAR, FIXING IMAGE 4) ── */}
+      {/* ── MAIN REGISTRATION WORKSPACE ── */}
       <main
         ref={workspaceRef}
         className="seller-registration-workspace flex-1 w-full p-4 sm:p-6 lg:p-8 flex flex-col justify-between"
       >
         <div className="w-full space-y-6">
-          {/* Header Bar */}
+          {/* Header Bar with Details, Save Status and Support */}
           <div className="hidden lg:flex items-center justify-between border-b border-slate-200/80 pb-4">
             <div>
+              <div className="flex items-center gap-2 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                <span>Seller Onboarding</span>
+                <span>•</span>
+                <span className="font-mono text-purple-600">Draft #MS-REG-{formData.pincode || "476001"}</span>
+              </div>
               <h1 className="text-xl font-black text-slate-900 tracking-tight">
-                Step {currentStep} of 9: {stepsList[currentStep - 1]?.title}
+                Step {currentStep} of 5: {stepsList[currentStep - 1]?.title}
               </h1>
               <p className="text-xs text-slate-500 mt-0.5">
                 {stepsList[currentStep - 1]?.desc}
               </p>
             </div>
-            {isAutoSaving && (
-              <span className="text-[11px] text-purple-600 font-bold flex items-center gap-1.5 animate-pulse">
-                <span className="w-2 h-2 rounded-full bg-purple-600"></span>
-                Auto-saving draft...
-              </span>
-            )}
+
+            <div className="flex items-center gap-4">
+              {isAutoSaving ? (
+                <span className="text-[11px] text-purple-600 font-bold flex items-center gap-1.5 animate-pulse bg-purple-50 px-3 py-1.5 rounded-full border border-purple-200">
+                  <span className="w-2 h-2 rounded-full bg-purple-600"></span>
+                  Auto-saving draft...
+                </span>
+              ) : (
+                <span className="text-[11px] text-emerald-700 font-bold flex items-center gap-1.5 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  Draft Saved
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowSupportModal(true)}
+                className="text-xs font-bold text-[#5B21F5] hover:text-[#4C1D95] bg-[#5B21F5]/10 hover:bg-[#5B21F5]/15 px-3 py-1.5 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5"
+              >
+                <span>📞</span>
+                <span>Support</span>
+              </button>
+              <button
+                type="button"
+                onClick={onExit}
+                className="text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+              >
+                Exit
+              </button>
+            </div>
           </div>
 
-          {/* ── STEP 1: BASIC INFORMATION ── */}
+          {/* ── STEP 1: BASIC & OWNER DETAILS ── */}
           {currentStep === 1 && (
             <div className="space-y-5 animate-in fade-in duration-150">
               {/* Verified Identity Card */}
@@ -838,13 +959,13 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                 </div>
               </div>
 
-              {/* Owner Name & WhatsApp preferences */}
+              {/* Owner Information */}
               <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-4">
                 <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
                   <span className="text-xl">👤</span>
                   <div>
-                    <h3 className="font-black text-sm text-slate-900">Owner Information</h3>
-                    <p className="text-[11px] text-slate-500">Legal proprietor or authorized signatory</p>
+                    <h3 className="font-black text-sm text-slate-900">Owner & Contact Information</h3>
+                    <p className="text-[11px] text-slate-500">Legal proprietor or authorized signatory details</p>
                   </div>
                 </div>
 
@@ -907,33 +1028,37 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-[#5B21F5]"
                       />
                     )}
+                    {fieldErrors.whatsappNumber && (
+                      <p className="text-[10px] text-rose-600 mt-1">{fieldErrors.whatsappNumber}</p>
+                    )}
                   </div>
                 </div>
               </div>
 
-              {/* Bottom Continue Action */}
+              {/* Action Buttons */}
               <div className="flex items-center justify-end gap-3 pt-2">
                 <button
                   type="button"
                   onClick={() => goToStep(2)}
                   className="px-8 py-3.5 rounded-2xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-extrabold text-xs shadow-md shadow-[#5B21F5]/25 transition-all cursor-pointer flex items-center gap-2"
                 >
-                  <span>Continue to Shop Details</span>
+                  <span>Continue to Store Profile & Operations</span>
                   <span>→</span>
                 </button>
               </div>
             </div>
           )}
 
-          {/* ── STEP 2: SHOP DETAILS ── */}
+          {/* ── STEP 2: STORE PROFILE & OPERATIONS ── */}
           {currentStep === 2 && (
             <div className="space-y-5 animate-in fade-in duration-150">
+              {/* Store Profile */}
               <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-4">
                 <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
                   <span className="text-xl">🏪</span>
                   <div>
-                    <h3 className="font-black text-sm text-slate-900">Shop Profile</h3>
-                    <p className="text-[11px] text-slate-500">Shop details shown to local customers</p>
+                    <h3 className="font-black text-sm text-slate-900">Shop Profile & Categorization</h3>
+                    <p className="text-[11px] text-slate-500">Details displayed to nearby customers on MohallaShop</p>
                   </div>
                 </div>
 
@@ -1016,6 +1141,119 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                 </div>
               </div>
 
+              {/* Operating Timings & Preferences */}
+              <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-4">
+                <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+                  <span className="text-xl">⏰</span>
+                  <div>
+                    <h3 className="font-black text-sm text-slate-900">Operating Timings & Delivery Options</h3>
+                    <p className="text-[11px] text-slate-500">Configure your daily store hours and instant delivery preference</p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-xs font-bold text-slate-800 block mb-1">
+                      Store Opening Time *
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.opening_time}
+                      onChange={(e) => setFormData({ ...formData, opening_time: e.target.value })}
+                      placeholder="08:00 AM"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-[#5B21F5]"
+                    />
+                    {fieldErrors.opening_time && (
+                      <p className="text-[10px] text-rose-600 mt-1">{fieldErrors.opening_time}</p>
+                    )}
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-slate-800 block mb-1">
+                      Store Closing Time *
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.closing_time}
+                      onChange={(e) => setFormData({ ...formData, closing_time: e.target.value })}
+                      placeholder="10:00 PM"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-[#5B21F5]"
+                    />
+                    {fieldErrors.closing_time && (
+                      <p className="text-[10px] text-rose-600 mt-1">{fieldErrors.closing_time}</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-purple-50/60 border border-purple-200 flex items-center justify-between gap-3 mt-2">
+                  <div>
+                    <div className="text-xs font-bold text-purple-950">
+                      ⚡ 30-Minute Instant Delivery Enabled
+                    </div>
+                    <div className="text-[11px] text-purple-700 mt-0.5">
+                      Nearby riders will be dispatched automatically once you pack and mark an order ready.
+                    </div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={formData.instant_delivery}
+                    onChange={(e) => setFormData({ ...formData, instant_delivery: e.target.checked })}
+                    className="w-5 h-5 rounded text-[#5B21F5] cursor-pointer"
+                  />
+                </div>
+              </div>
+
+              {/* Storefront Photo Upload */}
+              <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-4">
+                <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+                  <span className="text-xl">📸</span>
+                  <div>
+                    <h3 className="font-black text-sm text-slate-900">Shop Front / Signboard Photo</h3>
+                    <p className="text-[11px] text-slate-500">Helps delivery riders and customers locate your store easily</p>
+                  </div>
+                </div>
+
+                <div className="p-6 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50 hover:bg-slate-50 text-center transition-all">
+                  {formData.storePhotoUrl ? (
+                    <div className="space-y-3">
+                      <img
+                        src={formData.storePhotoUrl}
+                        alt="Storefront Preview"
+                        className="w-48 h-32 object-cover rounded-2xl mx-auto border border-slate-200 shadow-sm"
+                      />
+                      <div className="flex items-center justify-center gap-3">
+                        <span className="text-xs font-bold text-emerald-600">✓ Photo Attached</span>
+                        <button
+                          type="button"
+                          onClick={() => setFormData({ ...formData, storePhotoUrl: "" })}
+                          className="text-xs text-rose-600 font-bold hover:underline"
+                        >
+                          Change Photo
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <label className="cursor-pointer block">
+                      <span className="text-3xl block mb-2">🏪</span>
+                      <span className="text-xs font-bold text-[#5B21F5] hover:underline">
+                        Upload Shop Front / Signboard Photo
+                      </span>
+                      <span className="text-[10px] text-slate-400 block mt-1">
+                        High resolution JPG or PNG showing shop signage
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) handleDocUpload("storefront", file);
+                        }}
+                      />
+                    </label>
+                  )}
+                </div>
+              </div>
+
               {/* Action Buttons */}
               <div className="flex items-center justify-between gap-3 pt-2">
                 <button
@@ -1030,22 +1268,22 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                   onClick={() => goToStep(3)}
                   className="px-8 py-3.5 rounded-2xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-extrabold text-xs shadow-md shadow-[#5B21F5]/25 transition-all cursor-pointer flex items-center gap-2"
                 >
-                  <span>Continue to Location & Address</span>
+                  <span>Continue to Store Location & Address</span>
                   <span>→</span>
                 </button>
               </div>
             </div>
           )}
 
-          {/* ── STEP 3: LOCATION & ADDRESS ── */}
+          {/* ── STEP 3: STORE LOCATION & ADDRESS ── */}
           {currentStep === 3 && (
             <div className="space-y-5 animate-in fade-in duration-150">
               <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-4">
                 <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
                   <span className="text-xl">📍</span>
                   <div>
-                    <h3 className="font-black text-sm text-slate-900">Physical Store Location</h3>
-                    <p className="text-[11px] text-slate-500">Address where riders will pick up local deliveries</p>
+                    <h3 className="font-black text-sm text-slate-900">Physical Store Pickup Address</h3>
+                    <p className="text-[11px] text-slate-500">Address where riders will pick up local customer deliveries</p>
                   </div>
                 </div>
 
@@ -1077,13 +1315,13 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                         type="text"
                         value={formData.area}
                         onChange={(e) => setFormData({ ...formData, area: e.target.value })}
-                        placeholder="e.g. Station Road"
+                        placeholder="e.g. Station Road, Mahavirpura"
                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-[#5B21F5]"
                       />
                     </div>
                     <div>
                       <label className="text-[11px] font-bold text-slate-700 block mb-1">
-                        City
+                        City *
                       </label>
                       <input
                         type="text"
@@ -1092,6 +1330,9 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                         placeholder="City (Morena)"
                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-[#5B21F5]"
                       />
+                      {fieldErrors.city && (
+                        <p className="text-[10px] text-rose-600 mt-1">{fieldErrors.city}</p>
+                      )}
                     </div>
                     <div>
                       <label className="text-[11px] font-bold text-slate-700 block mb-1">
@@ -1114,6 +1355,16 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                       )}
                     </div>
                   </div>
+
+                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3 mt-2 text-xs text-slate-600">
+                    <span className="text-xl shrink-0">🛵</span>
+                    <div>
+                      <div className="font-bold text-slate-800">Hyperlocal Coverage Notice</div>
+                      <div className="text-[11px] text-slate-500">
+                        Deliveries from this store will be served to customers within 10 km radius of {formData.city || "Morena"} ({formData.pincode || "476001"}).
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -1124,33 +1375,75 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                   onClick={() => goToStep(2)}
                   className="px-6 py-3 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50 transition-colors cursor-pointer"
                 >
-                  ← Back to Shop Details
+                  ← Back to Store Profile
                 </button>
                 <button
                   type="button"
                   onClick={() => goToStep(4)}
                   className="px-8 py-3.5 rounded-2xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-extrabold text-xs shadow-md shadow-[#5B21F5]/25 transition-all cursor-pointer flex items-center gap-2"
                 >
-                  <span>Continue to Identity Verification</span>
+                  <span>Continue to KYC, Tax & Bank Payouts</span>
                   <span>→</span>
                 </button>
               </div>
             </div>
           )}
 
-          {/* ── STEP 4: IDENTITY VERIFICATION ── */}
+          {/* ── STEP 4: KYC, TAX & BANK PAYOUTS ── */}
           {currentStep === 4 && (
             <div className="space-y-5 animate-in fade-in duration-150">
+              {/* Business Entity & PAN Details */}
               <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-4">
                 <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
                   <span className="text-xl">🪪</span>
                   <div>
-                    <h3 className="font-black text-sm text-slate-900">Identity & Tax Proof</h3>
-                    <p className="text-[11px] text-slate-500">Government-verified PAN details</p>
+                    <h3 className="font-black text-sm text-slate-900">Business Constitution & PAN Verification</h3>
+                    <p className="text-[11px] text-slate-500">Government identity and business entity compliance</p>
                   </div>
                 </div>
 
                 <div className="space-y-4">
+                  <div>
+                    <label className="text-xs font-bold text-slate-800 block mb-1">
+                      Business Constitution *
+                    </label>
+                    <select
+                      value={formData.business_entity_type}
+                      onChange={(e) =>
+                        setFormData({ ...formData, business_entity_type: e.target.value })
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-[#5B21F5]"
+                    >
+                      {BUSINESS_ENTITY_TYPES.map((t) => (
+                        <option key={t.value} value={t.value}>
+                          {t.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {formData.business_entity_type !== "sole_proprietorship" && (
+                    <div>
+                      <label className="text-xs font-bold text-slate-800 block mb-1">
+                        Registered Legal Entity Name *
+                      </label>
+                      <input
+                        type="text"
+                        value={formData.business_legal_name}
+                        onChange={(e) =>
+                          setFormData({ ...formData, business_legal_name: e.target.value })
+                        }
+                        placeholder="e.g. Sharma FMCG Ventures Pvt Ltd"
+                        className={`w-full px-3.5 py-2.5 rounded-xl border text-xs text-slate-900 focus:outline-none focus:border-[#5B21F5] ${
+                          fieldErrors.business_legal_name ? "border-rose-400 bg-rose-50/30" : "border-slate-200"
+                        }`}
+                      />
+                      {fieldErrors.business_legal_name && (
+                        <p className="text-[10px] text-rose-600 mt-1">{fieldErrors.business_legal_name}</p>
+                      )}
+                    </div>
+                  )}
+
                   <div>
                     <label className="text-xs font-bold text-slate-800 block mb-1">
                       PAN Card Number *
@@ -1168,7 +1461,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                       }`}
                     />
                     <p className="text-[10px] text-slate-400 mt-1">
-                      Use the proprietor&apos;s PAN for a sole proprietorship; otherwise use the entity&apos;s PAN.
+                      Proprietor PAN for sole proprietorship; otherwise entity PAN.
                     </p>
                     {fieldErrors.pan_number && (
                       <p className="text-[10px] text-rose-600 mt-1">{fieldErrors.pan_number}</p>
@@ -1219,83 +1512,19 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                 </div>
               </div>
 
-              {/* Action Buttons */}
-              <div className="flex items-center justify-between gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => goToStep(3)}
-                  className="px-6 py-3 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50 transition-colors cursor-pointer"
-                >
-                  ← Back to Location & Address
-                </button>
-                <button
-                  type="button"
-                  onClick={() => goToStep(5)}
-                  className="px-8 py-3.5 rounded-2xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-extrabold text-xs shadow-md shadow-[#5B21F5]/25 transition-all cursor-pointer flex items-center gap-2"
-                >
-                  <span>Continue to Business & Tax</span>
-                  <span>→</span>
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* ── STEP 5: BUSINESS & TAX ── */}
-          {currentStep === 5 && (
-            <div className="space-y-5 animate-in fade-in duration-150">
+              {/* Tax & Licenses */}
               <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-4">
                 <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
                   <span className="text-xl">📄</span>
                   <div>
-                    <h3 className="font-black text-sm text-slate-900">Business & Licenses</h3>
-                    <p className="text-[11px] text-slate-500">Legal business entity, GSTIN and compliance licenses</p>
+                    <h3 className="font-black text-sm text-slate-900">Tax & Category Licenses</h3>
+                    <p className="text-[11px] text-slate-500">GSTIN registration and statutory compliance licences</p>
                   </div>
                 </div>
 
                 <div className="space-y-4">
-                  <div>
-                    <label className="text-xs font-bold text-slate-800 block mb-1">
-                      Business Constitution *
-                    </label>
-                    <select
-                      value={formData.business_entity_type}
-                      onChange={(e) =>
-                        setFormData({ ...formData, business_entity_type: e.target.value })
-                      }
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-[#5B21F5]"
-                    >
-                      {BUSINESS_ENTITY_TYPES.map((t) => (
-                        <option key={t.value} value={t.value}>
-                          {t.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {formData.business_entity_type !== "sole_proprietorship" && (
-                    <div>
-                      <label className="text-xs font-bold text-slate-800 block mb-1">
-                        Registered Legal Entity Name *
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.business_legal_name}
-                        onChange={(e) =>
-                          setFormData({ ...formData, business_legal_name: e.target.value })
-                        }
-                        placeholder="e.g. Sharma FMCG Ventures Pvt Ltd"
-                        className={`w-full px-3.5 py-2.5 rounded-xl border text-xs text-slate-900 focus:outline-none focus:border-[#5B21F5] ${
-                          fieldErrors.business_legal_name ? "border-rose-400 bg-rose-50/30" : "border-slate-200"
-                        }`}
-                      />
-                      {fieldErrors.business_legal_name && (
-                        <p className="text-[10px] text-rose-600 mt-1">{fieldErrors.business_legal_name}</p>
-                      )}
-                    </div>
-                  )}
-
                   {/* GSTIN Toggle */}
-                  <div className="pt-2 border-t border-slate-100 space-y-2">
+                  <div className="space-y-2">
                     <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-800">
                       <input
                         type="checkbox"
@@ -1366,47 +1595,43 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                         onChange={(e) =>
                           setFormData({ ...formData, drug_license_number: e.target.value })
                         }
-                        placeholder="Enter the drug licence number"
+                        placeholder="Enter the pharmacy drug licence number"
                         className={`w-full px-3.5 py-2.5 rounded-xl border text-xs text-slate-900 focus:outline-none focus:border-[#5B21F5] ${
                           fieldErrors.drug_license_number ? "border-rose-400 bg-rose-50/30" : "border-slate-200"
                         }`}
                       />
+                      {fieldErrors.drug_license_number && (
+                        <p className="text-[10px] text-rose-600 mt-1">{fieldErrors.drug_license_number}</p>
+                      )}
                     </div>
                   )}
+
+                  <div>
+                    <label className="text-xs font-bold text-slate-800 block mb-1">
+                      State / Local Trade Licence (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={100}
+                      value={formData.local_license_number}
+                      onChange={(e) =>
+                        setFormData({ ...formData, local_license_number: e.target.value })
+                      }
+                      placeholder="Registration or licence number (if applicable)"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-[#5B21F5]"
+                    />
+                  </div>
                 </div>
               </div>
 
-              {/* Action Buttons */}
-              <div className="flex items-center justify-between gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => goToStep(4)}
-                  className="px-6 py-3 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50 transition-colors cursor-pointer"
-                >
-                  ← Back to Identity Verification
-                </button>
-                <button
-                  type="button"
-                  onClick={() => goToStep(6)}
-                  className="px-8 py-3.5 rounded-2xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-extrabold text-xs shadow-md shadow-[#5B21F5]/25 transition-all cursor-pointer flex items-center gap-2"
-                >
-                  <span>Continue to Bank & Payouts</span>
-                  <span>→</span>
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* ── STEP 6: BANK & PAYOUTS ── */}
-          {currentStep === 6 && (
-            <div className="space-y-5 animate-in fade-in duration-150">
+              {/* Settlement Payout Method */}
               <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-4">
                 <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
                   <span className="text-xl">💳</span>
                   <div>
                     <h3 className="font-black text-sm text-slate-900">Payout & Settlement Method</h3>
                     <p className="text-[11px] text-slate-500">
-                      Where customer order earnings will be deposited daily
+                      Where customer order earnings will be deposited directly
                     </p>
                   </div>
                 </div>
@@ -1491,23 +1716,40 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                         )}
                       </div>
                     </div>
-                    <div>
-                      <label className="text-xs font-bold text-slate-800 block mb-1">
-                        Bank IFSC Code *
-                      </label>
-                      <input
-                        type="text"
-                        maxLength={11}
-                        value={formData.ifsc_code}
-                        onChange={(e) =>
-                          setFormData({ ...formData, ifsc_code: e.target.value.toUpperCase() })
-                        }
-                        placeholder="e.g. SBIN0001234"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-[#5B21F5]"
-                      />
-                      {fieldErrors.ifsc_code && (
-                        <p className="text-[10px] text-rose-600 mt-1">{fieldErrors.ifsc_code}</p>
-                      )}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-xs font-bold text-slate-800 block mb-1">
+                          Bank IFSC Code *
+                        </label>
+                        <input
+                          type="text"
+                          maxLength={11}
+                          value={formData.ifsc_code}
+                          onChange={(e) =>
+                            setFormData({ ...formData, ifsc_code: e.target.value.toUpperCase() })
+                          }
+                          placeholder="e.g. SBIN0001234"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-[#5B21F5]"
+                        />
+                        {fieldErrors.ifsc_code && (
+                          <p className="text-[10px] text-rose-600 mt-1">{fieldErrors.ifsc_code}</p>
+                        )}
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold text-slate-800 block mb-1">
+                          Account Holder Name *
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.account_holder}
+                          onChange={(e) => setFormData({ ...formData, account_holder: e.target.value })}
+                          placeholder="Name as per passbook"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-[#5B21F5]"
+                        />
+                        {fieldErrors.account_holder && (
+                          <p className="text-[10px] text-rose-600 mt-1">{fieldErrors.account_holder}</p>
+                        )}
+                      </div>
                     </div>
                   </div>
                 ) : (
@@ -1535,167 +1777,14 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
               <div className="flex items-center justify-between gap-3 pt-2">
                 <button
                   type="button"
+                  onClick={() => goToStep(3)}
+                  className="px-6 py-3 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50 transition-colors cursor-pointer"
+                >
+                  ← Back to Location & Address
+                </button>
+                <button
+                  type="button"
                   onClick={() => goToStep(5)}
-                  className="px-6 py-3 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50 transition-colors cursor-pointer"
-                >
-                  ← Back to Business & Tax
-                </button>
-                <button
-                  type="button"
-                  onClick={() => goToStep(7)}
-                  className="px-8 py-3.5 rounded-2xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-extrabold text-xs shadow-md shadow-[#5B21F5]/25 transition-all cursor-pointer flex items-center gap-2"
-                >
-                  <span>Continue to Store Operations</span>
-                  <span>→</span>
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* ── STEP 7: STORE OPERATIONS ── */}
-          {currentStep === 7 && (
-            <div className="space-y-5 animate-in fade-in duration-150">
-              <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-4">
-                <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-                  <span className="text-xl">⏰</span>
-                  <div>
-                    <h3 className="font-black text-sm text-slate-900">Operating Timings & Settings</h3>
-                    <p className="text-[11px] text-slate-500">Configure your daily store hours and delivery preferences</p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-xs font-bold text-slate-800 block mb-1">
-                      Store Opening Time
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.opening_time}
-                      onChange={(e) => setFormData({ ...formData, opening_time: e.target.value })}
-                      placeholder="08:00 AM"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-[#5B21F5]"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs font-bold text-slate-800 block mb-1">
-                      Store Closing Time
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.closing_time}
-                      onChange={(e) => setFormData({ ...formData, closing_time: e.target.value })}
-                      placeholder="10:00 PM"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-[#5B21F5]"
-                    />
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-purple-50/60 border border-purple-200 flex items-center justify-between gap-3 mt-2">
-                  <div>
-                    <div className="text-xs font-bold text-purple-950">
-                      ⚡ 30-Minute Instant Delivery Enabled
-                    </div>
-                    <div className="text-[11px] text-purple-700 mt-0.5">
-                      Nearby riders will be dispatched automatically once you pack and mark an order ready.
-                    </div>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={formData.instant_delivery}
-                    onChange={(e) => setFormData({ ...formData, instant_delivery: e.target.checked })}
-                    className="w-5 h-5 rounded text-[#5B21F5] cursor-pointer"
-                  />
-                </div>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex items-center justify-between gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => goToStep(6)}
-                  className="px-6 py-3 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50 transition-colors cursor-pointer"
-                >
-                  ← Back to Bank & Payouts
-                </button>
-                <button
-                  type="button"
-                  onClick={() => goToStep(8)}
-                  className="px-8 py-3.5 rounded-2xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-extrabold text-xs shadow-md shadow-[#5B21F5]/25 transition-all cursor-pointer flex items-center gap-2"
-                >
-                  <span>Continue to Store Photos</span>
-                  <span>→</span>
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* ── STEP 8: STORE PHOTOS ── */}
-          {currentStep === 8 && (
-            <div className="space-y-5 animate-in fade-in duration-150">
-              <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-4">
-                <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-                  <span className="text-xl">📸</span>
-                  <div>
-                    <h3 className="font-black text-sm text-slate-900">Shop Front & Branding</h3>
-                    <p className="text-[11px] text-slate-500">Upload storefront photo to help customers & delivery riders find your shop</p>
-                  </div>
-                </div>
-
-                <div className="p-6 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50 hover:bg-slate-50 text-center transition-all">
-                  {formData.storePhotoUrl ? (
-                    <div className="space-y-3">
-                      <img
-                        src={formData.storePhotoUrl}
-                        alt="Storefront Preview"
-                        className="w-48 h-32 object-cover rounded-2xl mx-auto border border-slate-200 shadow-sm"
-                      />
-                      <div className="flex items-center justify-center gap-3">
-                        <span className="text-xs font-bold text-emerald-600">✓ Photo Attached</span>
-                        <button
-                          type="button"
-                          onClick={() => setFormData({ ...formData, storePhotoUrl: "" })}
-                          className="text-xs text-rose-600 font-bold hover:underline"
-                        >
-                          Change Photo
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <label className="cursor-pointer block">
-                      <span className="text-3xl block mb-2">🏪</span>
-                      <span className="text-xs font-bold text-[#5B21F5] hover:underline">
-                        Upload Shop Front / Signboard Photo
-                      </span>
-                      <span className="text-[10px] text-slate-400 block mt-1">
-                        High resolution JPG or PNG showing shop signage
-                      </span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (file) handleDocUpload("storefront", file);
-                        }}
-                      />
-                    </label>
-                  )}
-                </div>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex items-center justify-between gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => goToStep(7)}
-                  className="px-6 py-3 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50 transition-colors cursor-pointer"
-                >
-                  ← Back to Store Operations
-                </button>
-                <button
-                  type="button"
-                  onClick={() => goToStep(9)}
                   className="px-8 py-3.5 rounded-2xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-extrabold text-xs shadow-md shadow-[#5B21F5]/25 transition-all cursor-pointer flex items-center gap-2"
                 >
                   <span>Continue to Review & Submit</span>
@@ -1705,8 +1794,8 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
             </div>
           )}
 
-          {/* ── STEP 9: REVIEW & SUBMIT APPLICATION ── */}
-          {currentStep === 9 && (
+          {/* ── STEP 5: REVIEW & FINAL SUBMIT ── */}
+          {currentStep === 5 && (
             <div className="space-y-5 animate-in fade-in duration-150">
               {submitError && (
                 <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-bold flex items-center gap-2">
@@ -1719,46 +1808,55 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
               <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-xl">🏪</span>
-                    <h3 className="font-black text-sm text-slate-900">Application Summary</h3>
+                    <span className="text-xl">📋</span>
+                    <h3 className="font-black text-sm text-slate-900">Application Review Summary</h3>
                   </div>
-                  <span className="text-[10px] font-bold text-purple-600 bg-purple-50 px-2.5 py-1 rounded-full">
-                    9 of 9 Steps Completed
+                  <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 border border-emerald-300 px-2.5 py-1 rounded-full">
+                    5 of 5 Sections Prepared
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
-                  <div className="p-3 rounded-xl bg-slate-50">
+                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
                     <span className="text-[10px] font-bold text-slate-400 block uppercase">
-                      Owner & Shop
+                      1. Owner & Shop
                     </span>
                     <span className="font-bold text-slate-800 block mt-0.5">{formData.full_name}</span>
                     <span className="text-slate-600 text-[11px] block">{formData.store_name} ({formData.category})</span>
+                    <span className="text-[10px] text-purple-600 font-semibold block mt-1">
+                      Type: {SHOP_TYPES.find((s) => s.id === formData.shop_type)?.title || formData.shop_type}
+                    </span>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-slate-50">
+                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
                     <span className="text-[10px] font-bold text-slate-400 block uppercase">
-                      Contact Details
+                      2. Verified Contact
                     </span>
                     <span className="font-mono font-bold text-slate-800 block mt-0.5">
                       +91 {formData.mobile}
                     </span>
                     <span className="text-slate-600 text-[11px] block">{formData.email || "No email"}</span>
+                    <span className="text-[10px] text-emerald-600 font-semibold block mt-1">
+                      WhatsApp: {formData.whatsappType === "same" ? "Same as mobile" : formData.whatsappNumber}
+                    </span>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-slate-50">
+                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
                     <span className="text-[10px] font-bold text-slate-400 block uppercase">
-                      Location & PIN
+                      3. Store Location
                     </span>
                     <span className="font-bold text-slate-800 block mt-0.5">
                       {formData.address}
                     </span>
                     <span className="text-slate-600 text-[11px] block">{formData.city} - {formData.pincode}</span>
+                    <span className="text-[10px] text-slate-500 font-semibold block mt-1">
+                      State: {formData.state}
+                    </span>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-slate-50">
+                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
                     <span className="text-[10px] font-bold text-slate-400 block uppercase">
-                      Identity & Tax
+                      4. KYC & Business
                     </span>
                     <span className="font-mono font-bold text-slate-800 block mt-0.5">
                       PAN: {formData.pan_number || "Pending"}
@@ -1766,11 +1864,16 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                     <span className="text-slate-600 text-[11px] block">
                       GSTIN: {formData.hasGstin ? formData.gstin : "Unregistered"}
                     </span>
+                    {FOOD_CATEGORIES.has(formData.category) && (
+                      <span className="text-[10px] text-slate-600 font-mono block mt-1">
+                        FSSAI: {formData.fssai_number}
+                      </span>
+                    )}
                   </div>
 
-                  <div className="p-3 rounded-xl bg-slate-50">
+                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
                     <span className="text-[10px] font-bold text-slate-400 block uppercase">
-                      Payout Method
+                      5. Payout Details
                     </span>
                     <span className="font-bold text-slate-800 block mt-0.5">
                       {formData.payoutType === "bank" ? "Direct Bank Account" : "Instant UPI"}
@@ -1782,9 +1885,9 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                     </span>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-slate-50">
+                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
                     <span className="text-[10px] font-bold text-slate-400 block uppercase">
-                      Operations
+                      Operations & Timings
                     </span>
                     <span className="font-bold text-slate-800 block mt-0.5">
                       {formData.opening_time} – {formData.closing_time}
@@ -1812,16 +1915,19 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                     <strong className="text-[#5B21F5]">Hyperlocal Delivery Code of Conduct</strong>.
                   </span>
                 </label>
+                {fieldErrors.agreedToTerms && (
+                  <p className="text-[10px] text-rose-600 font-bold">{fieldErrors.agreedToTerms}</p>
+                )}
               </div>
 
               {/* Action Buttons */}
               <div className="flex items-center justify-between gap-3 pt-2">
                 <button
                   type="button"
-                  onClick={() => goToStep(8)}
+                  onClick={() => goToStep(4)}
                   className="px-6 py-3 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50 transition-colors cursor-pointer"
                 >
-                  ← Back to Store Photos
+                  ← Back to KYC & Payouts
                 </button>
                 <button
                   type="button"
@@ -1844,53 +1950,51 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
         </div>
       </main>
 
-      {/* ── SELLER ASSISTANCE MODAL (OPENED FROM IMAGE 3 WIDGET) ── */}
+      {/* ── SELLER ASSISTANCE MODAL ── */}
       {showSupportModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <span className="text-2xl">🎧</span>
-                <h3 className="font-black text-base text-slate-900">Seller Support Desk</h3>
+                <span className="text-xl">🎧</span>
+                <h3 className="font-black text-sm text-slate-900">Merchant Support</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowSupportModal(false)}
-                className="w-7 h-7 rounded-full bg-slate-100 text-slate-500 font-bold hover:bg-slate-200 flex items-center justify-center cursor-pointer"
+                className="text-slate-400 hover:text-slate-700 text-lg font-bold"
               >
                 ✕
               </button>
             </div>
-            <p className="text-xs text-slate-600">
-              Our merchant onboarding team in Morena is ready to assist you with KYC documentation, catalogue creation, and instant daily payouts.
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Our merchant onboarding team in Morena is ready to assist you at every step of registration.
             </p>
-            <div className="space-y-2 pt-1">
+            <div className="space-y-2 text-xs">
               <a
-                href="tel:+916263266817"
-                className="flex items-center justify-between p-3 rounded-2xl bg-purple-50 border border-purple-200 text-purple-900 text-xs font-bold hover:bg-purple-100 transition-colors"
+                href="tel:+919179944321"
+                className="p-3 rounded-2xl bg-purple-50 border border-purple-200 text-purple-900 font-bold flex items-center gap-3 hover:bg-purple-100 transition-colors"
               >
-                <div className="flex items-center gap-2">
-                  <span>📞</span>
-                  <span>Direct Helpline</span>
-                </div>
-                <span className="font-mono text-purple-700">+91 6263266817</span>
+                <span>📞</span>
+                <span>Call Helpline: +91 91799 44321</span>
               </a>
               <a
-                href="https://wa.me/916263266817?text=Hi%20MohallaShop%20Team%2C%20I%20need%20help%20with%20seller%20registration"
+                href="https://wa.me/919179944321?text=Hello%20MohallaShop%20Team%2C%20I%20need%20help%20with%20seller%20registration"
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center justify-between p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold hover:bg-emerald-100 transition-colors"
+                className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold flex items-center gap-3 hover:bg-emerald-100 transition-colors"
               >
-                <div className="flex items-center gap-2">
-                  <span>💬</span>
-                  <span>WhatsApp Chat</span>
-                </div>
-                <span className="font-mono text-emerald-700">+91 6263266817</span>
+                <span>💬</span>
+                <span>WhatsApp Onboarding Support</span>
               </a>
             </div>
-            <div className="pt-2 text-center text-[10px] text-slate-400">
-              Support hours: 08:00 AM – 10:00 PM IST (All 7 Days)
-            </div>
+            <button
+              type="button"
+              onClick={() => setShowSupportModal(false)}
+              className="w-full py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50 transition-colors"
+            >
+              Close
+            </button>
           </div>
         </div>
       )}
@@ -1898,68 +2002,80 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
       {/* ── RE-VERIFICATION MODAL ── */}
       {showReverifyModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
-            <h3 className="font-black text-sm text-slate-900">
-              {reverifyStep === "identifier" ? "Re-verify Business Contact" : "Enter Verification Code"}
-            </h3>
+          <div className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="font-black text-sm text-slate-900">
+                {reverifyStep === "identifier" ? "Re-verify Business Contact" : "Enter Verification Code"}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowReverifyModal(false)}
+                className="text-slate-400 hover:text-slate-700 text-lg font-bold"
+              >
+                ✕
+              </button>
+            </div>
+
             {reverifyError && (
-              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-bold">
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
                 {reverifyError}
               </div>
             )}
+
             {reverifyStep === "identifier" ? (
               <div className="space-y-3">
+                <p className="text-xs text-slate-500">
+                  Enter your 10-digit mobile number or email to receive a verification code.
+                </p>
                 <input
                   type="text"
                   value={reverifyIdentifier}
                   onChange={(e) => setReverifyIdentifier(e.target.value)}
-                  placeholder="Enter 10-digit mobile or email"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold"
+                  placeholder="Mobile number or email"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-[#5B21F5]"
                 />
-                <div className="flex justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowReverifyModal(false)}
-                    className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    disabled={reverifyLoading}
-                    onClick={handleSendReverifyOtp}
-                    className="px-5 py-2 rounded-xl bg-[#5B21F5] text-white text-xs font-bold cursor-pointer"
-                  >
-                    {reverifyLoading ? "Sending..." : "Send OTP"}
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  disabled={reverifyLoading}
+                  onClick={handleSendReverifyOtp}
+                  className="w-full py-3 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white text-xs font-bold shadow-sm transition-all"
+                >
+                  {reverifyLoading ? "Sending OTP..." : "Send Verification Code"}
+                </button>
               </div>
             ) : (
               <div className="space-y-3">
+                <p className="text-xs text-slate-500">
+                  Enter the 4-digit OTP sent to <strong className="text-slate-800">{reverifyIdentifier}</strong>.
+                </p>
                 <input
                   type="text"
-                  value={reverifyOtp}
                   maxLength={6}
+                  value={reverifyOtp}
                   onChange={(e) => setReverifyOtp(e.target.value.replace(/\D/g, ""))}
-                  placeholder="Enter 4-digit code"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono font-bold text-center tracking-widest"
+                  placeholder="Enter OTP"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-center font-mono font-bold tracking-widest text-slate-900 focus:outline-none focus:border-[#5B21F5]"
                 />
-                <div className="flex justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setReverifyStep("identifier")}
-                    className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600"
-                  >
-                    Back
-                  </button>
-                  <button
-                    type="button"
-                    disabled={reverifyLoading}
-                    onClick={handleConfirmReverifyOtp}
-                    className="px-5 py-2 rounded-xl bg-[#5B21F5] text-white text-xs font-bold cursor-pointer"
-                  >
-                    {reverifyLoading ? "Verifying..." : "Verify & Continue"}
-                  </button>
+                <button
+                  type="button"
+                  disabled={reverifyLoading}
+                  onClick={handleConfirmReverifyOtp}
+                  className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-all"
+                >
+                  {reverifyLoading ? "Verifying..." : "Confirm & Save Contact"}
+                </button>
+                <div className="text-center pt-1">
+                  {reverifyCountdown > 0 ? (
+                    <span className="text-[11px] text-slate-400">Resend OTP in {reverifyCountdown}s</span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleSendReverifyOtp}
+                      className="text-[11px] font-bold text-[#5B21F5] hover:underline"
+                    >
+                      Resend Code
+                    </button>
+                  )}
                 </div>
               </div>
             )}
