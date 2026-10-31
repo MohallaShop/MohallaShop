@@ -1,4 +1,5 @@
 import React from "react";
+import "./components.css";
 
 export type AddToCartButtonProps = {
   cartQty: number;
@@ -20,15 +21,12 @@ export function AddToCartButton({
     onAdd(e);
   };
 
-  const sizeClasses =
-    size === "sm"
-      ? "text-[11px] h-7 px-2.5"
-      : "text-xs h-7 sm:h-8 px-3 sm:px-3.5";
+  const sizeClass = size === "sm" ? "add-to-cart--small" : "add-to-cart--medium";
 
   if (cartQty > 0) {
     return (
       <div
-        className={`w-full bg-[#6C2BD9] text-white font-bold rounded-full flex items-center justify-between shadow-xs transition-all duration-200 select-none overflow-hidden ${sizeClasses} ${className}`}
+        className={`add-to-cart-stepper ${sizeClass} ${className}`}
       >
         <button
           type="button"
@@ -36,12 +34,12 @@ export function AddToCartButton({
             e.stopPropagation();
             onRemove();
           }}
-          className="w-6 h-full flex items-center justify-center hover:bg-white/20 active:scale-90 transition-transform cursor-pointer text-sm font-black"
+          className="add-to-cart-stepper-control"
           aria-label="Decrease quantity"
         >
           −
         </button>
-        <span className="stepper-count text-xs font-black px-1 min-w-[18px] text-center">
+        <span className="stepper-count">
           {cartQty}
         </span>
         <button
@@ -50,7 +48,7 @@ export function AddToCartButton({
             e.stopPropagation();
             onAdd(e);
           }}
-          className="w-6 h-full flex items-center justify-center hover:bg-white/20 active:scale-90 transition-transform cursor-pointer text-sm font-black"
+          className="add-to-cart-stepper-control"
           aria-label="Increase quantity"
         >
           +
@@ -63,11 +61,11 @@ export function AddToCartButton({
     <button
       type="button"
       onClick={handleAddClick}
-      className={`btn-add-morph btn-add-morph-default w-full font-bold rounded-full flex items-center justify-center gap-1 bg-[#E9DFFF]/70 hover:bg-[#E9DFFF] text-[#6C2BD9] hover:text-[#5B21B6] border border-[#E8DFFF] transition-all duration-200 active:scale-95 shadow-2xs cursor-pointer select-none ${sizeClasses} ${className}`}
+      className={`add-to-cart-button ${sizeClass} ${className}`}
       aria-label="Add to Cart"
     >
-      <span className="text-sm leading-none font-black text-[#6C2BD9]">+</span>
-      <span className="font-display tracking-wide">Add</span>
+      <span className="add-to-cart-button-icon">+</span>
+      <span className="add-to-cart-button-label">Add</span>
     </button>
   );
 }

@@ -1,5 +1,6 @@
 import React from "react";
 import { ArrowLeft } from "lucide-react";
+import "./components.css";
 
 export type BackButtonProps = {
   onClick: () => void;
@@ -12,10 +13,10 @@ export function BackButton({ onClick, label = "Back", className = "" }: BackButt
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors active:scale-95 cursor-pointer ${className}`}
+      className={`back-button ${className}`}
       aria-label={label}
     >
-      <ArrowLeft className="w-3.5 h-3.5" />
+      <ArrowLeft className="back-button-icon" />
       <span>{label}</span>
     </button>
   );
