@@ -318,7 +318,7 @@ export const HomeCategoriesSection: React.FC<HomeCategoriesSectionProps> = ({
                 aria-label={cat.name}
               >
                 {/* Clean Floating Category Icon without background box */}
-                <div className="w-full aspect-square flex items-center justify-center relative group-hover:-translate-y-1 transition-transform duration-200 p-0.5 sm:p-1">
+                <div className="w-full aspect-square flex items-center justify-center relative transition-transform duration-200 p-0.5 sm:p-1">
                   <img
                     src={cat.img}
                     alt={cat.name}
