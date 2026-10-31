@@ -744,7 +744,7 @@ export default function OrderTrackingPage({
     ) && isShopConfirmed;
 
   return (
-    <div className="w-full min-h-screen bg-[#F4F5F8] pt-[48px] sm:pt-[72px] pb-24 shadow-sm relative text-[#1A1A2E] animate-fade-in">
+    <div className="w-full min-h-screen bg-[#F4F5F8] pt-[48px] sm:pt-[72px] lg:pt-[88px] pb-24 shadow-sm relative text-[#1A1A2E] animate-fade-in">
       {/* ─── TOAST NOTIFICATIONS ─────────────────────────────────────────── */}
       {actionNotice && (
         <div className="fixed top-16 sm:top-20 left-1/2 -translate-x-1/2 z-50 p-2.5 sm:p-3 rounded-2xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-2 shadow-xl animate-fade-in max-w-[90vw]">
