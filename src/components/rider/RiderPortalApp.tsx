@@ -244,12 +244,14 @@ export const RiderPortalApp: React.FC<RiderPortalAppProps> = ({
       <div className="riderriderportalapp__layout-003">
         <header className="riderriderportalapp__header-001">
           <div className="riderriderportalapp__layout-004">
-            <div className="riderriderportalapp__layout-005">
-              <Bike className="riderriderportalapp__bike-002" />
-            </div>
+            <img
+              src="/mohallashop.jpg"
+              alt="MohallaShop Logo"
+              className="w-9 h-9 rounded-xl object-cover ring-1 ring-emerald-500/30"
+            />
             <div>
               <h1 className="riderriderportalapp__heading-002">
-                Mohalla<span className="riderriderportalapp__text-001">Rider</span>
+                Mohalla<span className="riderriderportalapp__text-001">Shop</span> Rider
               </h1>
               <p className="riderriderportalapp__copy-002">{statusCopy[route] || "Partner Registration"}</p>
             </div>
@@ -332,13 +334,15 @@ export const RiderPortalApp: React.FC<RiderPortalAppProps> = ({
         <div className="riderriderportalapp__layout-009">
           {/* Brand & Partner info */}
           <div className="riderriderportalapp__layout-004">
-            <div className="riderriderportalapp__layout-010">
-              <Bike className="riderriderportalapp__bike-002" />
-            </div>
+            <img
+              src="/mohallashop.jpg"
+              alt="MohallaShop Logo"
+              className="w-9 h-9 rounded-xl object-cover ring-1 ring-emerald-500/30"
+            />
             <div>
               <div className="riderriderportalapp__layout-011">
                 <span className="riderriderportalapp__text-002">
-                  Mohalla<span className="riderriderportalapp__text-001">Rider</span>
+                  Mohalla<span className="riderriderportalapp__text-001">Shop</span> Rider
                 </span>
                 <span className="riderriderportalapp__text-003 py-0.2">
                   Partner
