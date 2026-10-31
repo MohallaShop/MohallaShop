@@ -45,7 +45,7 @@ export const RiderSuspended: React.FC<RiderSuspendedProps> = ({
           <div className="mt-4 p-3 rounded-2xl bg-[#F6F4FF] border border-[#E7E2FA] text-left text-xs space-y-1.5">
             <div className="flex justify-between">
               <span className="text-[#6B5AA6]">Registered mobile</span>
-              <span className="font-mono font-bold">+91 {rider.phone}</span>
+              <span className="font-mono font-bold">+91 {rider.phone.replace(/[^0-9]/g, "").slice(-10)}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-[#6B5AA6]">City</span>

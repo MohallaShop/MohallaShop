@@ -37,9 +37,10 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
   onUpdateRider,
   onKycCompleted,
 }) => {
-  // If already under_review or approved, default to review step (step 6)
+  // Review/decision states open on step 6 so the rider sees the admin verdict first
+  // (rejected riders need the reason before they can re-upload anything).
   const initialStep =
-    rider.kyc_status === "approved" || rider.kyc_status === "under_review"
+    rider.kyc_status === "approved" || rider.kyc_status === "under_review" || rider.kyc_status === "rejected"
       ? 6
       : Math.min(Math.max(rider.onboarding_step || 1, 1), 5);
 

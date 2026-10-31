@@ -112,7 +112,7 @@ export const RiderProfile: React.FC<RiderProfileProps> = ({
                 <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
               )}
             </div>
-            <p className="text-xs text-slate-500 font-mono">+91 {rider.phone}</p>
+            <p className="text-xs text-slate-500 font-mono">+91 {rider.phone.replace(/[^0-9]/g, "").slice(-10)}</p>
             <div className="flex items-center gap-2 mt-1">
               <span className="text-[10px] font-bold bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 px-2 py-0.5 rounded-md uppercase">
                 {rider.vehicle_type} ({rider.vehicle_number || "Verified"})
