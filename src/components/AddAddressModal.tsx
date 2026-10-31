@@ -3,6 +3,8 @@ import { createPortal } from "react-dom";
 import type { Address, User } from "@/types";
 import { DeliveryLocationMap } from "./DeliveryLocationMap";
 import {
+  getCurrentDevicePosition,
+  getGeolocationErrorMessage,
   getDetailedLocationFromCoords,
   searchAddressSuggestions,
   cleanDuplicateAddressText,
@@ -67,7 +69,10 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
   const [city, setCity] = useState("");
   const [areaStreet, setAreaStreet] = useState("");
   const [completeAddress, setCompleteAddress] = useState("");
+  const [apartment, setApartment] = useState("");
+  const [floor, setFloor] = useState("");
   const [landmark, setLandmark] = useState("");
+  const [deliveryInstructions, setDeliveryInstructions] = useState("");
   const [googleMapLocation, setGoogleMapLocation] = useState("");
   const [showGoogleMapPicker, setShowGoogleMapPicker] = useState(false);
   const [pincode, setPincode] = useState("");
@@ -81,7 +86,6 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
   // Status
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const watchIdRef = useRef<number | null>(null);
 
   // Keyboard navigation & focus management refs
   const houseInputRef = useRef<HTMLInputElement | null>(null);
@@ -93,13 +97,7 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
 
   // Initialize or reset when modal opens
   useEffect(() => {
-    if (!isOpen) {
-      if (watchIdRef.current !== null) {
-        navigator.geolocation?.clearWatch(watchIdRef.current);
-        watchIdRef.current = null;
-      }
-      return;
-    }
+    if (!isOpen) return;
 
     if (editingAddress) {
       // Prefill for editing with deduplication
@@ -114,6 +112,9 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
       // Clean house / complete address
       const cleanHouse = cleanDuplicateAddressText(editingAddress.complete_address || editingAddress.house || "");
       setCompleteAddress(cleanHouse);
+      setApartment(editingAddress.apartment || "");
+      setFloor(editingAddress.floor || "");
+      setDeliveryInstructions(editingAddress.delivery_instructions || "");
 
       // Clean area and street without duplicating
       let rawArea = "";
@@ -140,8 +141,8 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
       setIsDefault(Boolean(editingAddress.is_default || editingAddress.isDefault));
       const existingMapLink = editingAddress.map_link || editingAddress.maps_link || "";
       setGoogleMapLocation(existingMapLink);
-      setShowGoogleMapPicker(Boolean(existingMapLink || (editingAddress.latitude && editingAddress.longitude)));
-      if (editingAddress.latitude && editingAddress.longitude) {
+      setShowGoogleMapPicker(Boolean(existingMapLink || (editingAddress.latitude != null && editingAddress.longitude != null)));
+      if (editingAddress.latitude != null && editingAddress.longitude != null) {
         setSelectedCoords({ lat: editingAddress.latitude, lon: editingAddress.longitude });
       }
     } else {
@@ -149,11 +150,16 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
       setReceiverName(user?.name || "");
       setReceiverPhone(user?.mobile || "");
       setCompleteAddress("");
+      setApartment("");
+      setFloor("");
       setAreaStreet("");
       setCity("");
       setState("");
       setPincode("");
       setLandmark("");
+      setDeliveryInstructions("");
+      setCurrentGps(null);
+      setSelectedCoords(null);
       setGoogleMapLocation("");
       setShowGoogleMapPicker(false);
       setTag("Home");
@@ -166,44 +172,28 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
   /**
    * Real Device GPS detection with maximumAge: 0
    */
-  const handleDetectLiveLocation = () => {
-    if (!navigator.geolocation) return;
-
-    if (watchIdRef.current !== null) {
-      navigator.geolocation.clearWatch(watchIdRef.current);
-      watchIdRef.current = null;
-    }
-
+  const handleDetectLiveLocation = async () => {
     setIsDetectingGps(true);
     setFormError("");
-
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        setIsDetectingGps(false);
-        const lat = pos.coords.latitude;
-        const lon = pos.coords.longitude;
-        const accuracy = pos.coords.accuracy;
-
-        setCurrentGps({ lat, lon, accuracy });
-        setSelectedCoords({ lat, lon });
-
-        if (accuracy > 100) {
-          setGpsAccuracyNotice(`Location is approximate (±${Math.round(accuracy)}m). Pan map to fine-tune.`);
-        } else {
-          setGpsAccuracyNotice(`GPS Accuracy: ±${Math.round(accuracy)}m`);
-        }
-
-        // Reverse geocode
-        try {
-          const detailed = await getDetailedLocationFromCoords(lat, lon, accuracy);
-          updateFormFromGeocode(detailed, false);
-        } catch {}
-      },
-      () => {
-        setIsDetectingGps(false);
-      },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-    );
+    try {
+      const position = await getCurrentDevicePosition();
+      const { latitude: lat, longitude: lon, accuracy } = position.coords;
+      setCurrentGps({ lat, lon, accuracy });
+      setSelectedCoords({ lat, lon });
+      setShowGoogleMapPicker(true);
+      setGpsAccuracyNotice(
+        accuracy > 150
+          ? `Approximate position (±${Math.round(accuracy)} m). Pan the map to correct the pin.`
+          : `Device reported ±${Math.round(accuracy)} m accuracy. Confirm the pin before saving.`,
+      );
+      const detailed = await getDetailedLocationFromCoords(lat, lon, accuracy);
+      updateFormFromGeocode(detailed, false);
+      setFormError("");
+    } catch (error) {
+      setFormError(getGeolocationErrorMessage(error));
+    } finally {
+      setIsDetectingGps(false);
+    }
   };
 
   /**
@@ -232,7 +222,9 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
     try {
       const detailed = await getDetailedLocationFromCoords(lat, lon);
       updateFormFromGeocode(detailed, false);
-    } catch {}
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : "Could not resolve this map location.");
+    }
   };
 
   /**
@@ -250,8 +242,9 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
       const results = await searchAddressSuggestions(query);
       setSuggestions(results);
       setShowDropdown(true);
-    } catch {
+    } catch (error) {
       setSuggestions([]);
+      setFormError(error instanceof Error ? error.message : "Location search failed.");
     } finally {
       setIsSearching(false);
     }
@@ -260,8 +253,9 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
   const handleSelectSuggestion = (sug: LocationSuggestion) => {
     setShowDropdown(false);
     setSearchQuery(sug.title);
-    if (sug.lat && sug.lon) {
+    if (typeof sug.lat === "number" && typeof sug.lon === "number") {
       setSelectedCoords({ lat: sug.lat, lon: sug.lon });
+      setShowGoogleMapPicker(true);
       updateFormFromGeocode(sug);
     }
   };
@@ -285,11 +279,19 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
       setFormError("Please enter Area, Street, or Locality.");
       return;
     }
+    if (!city.trim() || !state.trim() || !/^\d{6}$/.test(pincode.trim())) {
+      setFormError("Enter the city, state, and a valid 6-digit PIN code.");
+      return;
+    }
+    if (!selectedCoords) {
+      setFormError("Search for a place or set the delivery pin on the map.");
+      return;
+    }
     if (!receiverName.trim()) {
       setFormError("Please enter receiver's name.");
       return;
     }
-    if (!receiverPhone.trim() || receiverPhone.trim().length < 10) {
+    if (!/^[6-9]\d{9}$/.test(receiverPhone.trim())) {
       setFormError("Please enter a valid 10-digit phone number.");
       return;
     }
@@ -299,12 +301,19 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
     const cleanHouse = cleanDuplicateAddressText(completeAddress.trim());
     const cleanArea = cleanDuplicateAddressText(areaStreet.trim()) || detectedAddressTitle || "Local Area";
 
-    const fullFormatted = [
+    const formattedHouse = [
       cleanHouse,
+      apartment.trim(),
+      floor.trim(),
+    ]
+      .filter(Boolean)
+      .join(", ");
+    const fullFormatted = [
+      formattedHouse,
       cleanArea,
-      city.trim() || "Morena",
-      state.trim() || "Madhya Pradesh",
-      pincode.trim() || "476001",
+      city.trim(),
+      state.trim(),
+      pincode.trim(),
     ]
       .filter(Boolean)
       .join(", ");
@@ -320,13 +329,16 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
       receiver_name: receiverName.trim(),
       receiver_phone: receiverPhone.trim(),
       house: cleanHouse,
-      complete_address: cleanHouse,
+      apartment: apartment.trim(),
+      floor: floor.trim(),
+      complete_address: formattedHouse,
       street: cleanArea,
       area: cleanArea,
-      city: city.trim() || "Morena",
-      state: state.trim() || "Madhya Pradesh",
-      pincode: pincode.trim() || "476001",
+      city: city.trim(),
+      state: state.trim(),
+      pincode: pincode.trim(),
       landmark: landmark.trim(),
+      delivery_instructions: deliveryInstructions.trim(),
       map_link: mapLink,
       maps_link: mapLink,
       latitude: selectedCoords?.lat ?? null,
@@ -339,8 +351,8 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
     try {
       await onSaveAddress(payload);
       onClose();
-    } catch (err: any) {
-      setFormError(err.message || "Failed to save address. Please try again.");
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "Failed to save address. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -500,10 +512,11 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                     <div className="addaddressmodal__grid-001">
                       {/* House / Flat No. */}
                       <div>
-                        <label className="addaddressmodal__field-label-001">
+                        <label htmlFor="address-house" className="addaddressmodal__field-label-001">
                           House / Flat / Floor No. & Building <span className="addaddressmodal__text-004">*</span>
                         </label>
                         <input
+                          id="address-house"
                           ref={houseInputRef}
                           type="text"
                           required
@@ -520,7 +533,7 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                           }}
                           enterKeyHint="next"
                           autoComplete="address-line1"
-                          placeholder="e.g. Flat 402, Shivam Enclave, 3rd Floor"
+                          placeholder="House, flat or building number"
                           className="addaddressmodal__form-field-002"
                           style={{ userSelect: "text", WebkitUserSelect: "text" }}
                         />
@@ -528,10 +541,11 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
 
                       {/* Area / Locality / Street */}
                       <div>
-                        <label className="addaddressmodal__field-label-001">
+                        <label htmlFor="address-area" className="addaddressmodal__field-label-001">
                           Area, Street, Locality <span className="addaddressmodal__text-004">*</span>
                         </label>
                         <input
+                          id="address-area"
                           ref={areaInputRef}
                           type="text"
                           required
@@ -548,19 +562,97 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                           }}
                           enterKeyHint="next"
                           autoComplete="address-level2"
-                          placeholder="e.g. 20/649 Tranch Road, Dattpura"
+                          placeholder="Street and area"
                           className="addaddressmodal__form-field-002"
                           style={{ userSelect: "text", WebkitUserSelect: "text" }}
                         />
                       </div>
                     </div>
 
+                    <div className="addaddressmodal__grid-001">
+                      <div>
+                        <label htmlFor="address-apartment" className="addaddressmodal__field-label-001">Apartment / Society</label>
+                        <input
+                          id="address-apartment"
+                          type="text"
+                          value={apartment}
+                          onChange={(e) => setApartment(e.target.value)}
+                          autoComplete="address-line2"
+                          placeholder="Apartment or society name"
+                          className="addaddressmodal__form-field-002"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="address-floor" className="addaddressmodal__field-label-001">Floor</label>
+                        <input
+                          id="address-floor"
+                          type="text"
+                          value={floor}
+                          onChange={(e) => setFloor(e.target.value)}
+                          placeholder="Floor or level"
+                          className="addaddressmodal__form-field-002"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="addaddressmodal__grid-001">
+                      <div>
+                        <label htmlFor="address-city" className="addaddressmodal__field-label-001">
+                          City <span className="addaddressmodal__text-004">*</span>
+                        </label>
+                        <input
+                          id="address-city"
+                          type="text"
+                          required
+                          value={city}
+                          onChange={(e) => setCity(e.target.value)}
+                          autoComplete="address-level2"
+                          placeholder="City"
+                          className="addaddressmodal__form-field-002"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="address-state" className="addaddressmodal__field-label-001">
+                          State <span className="addaddressmodal__text-004">*</span>
+                        </label>
+                        <input
+                          id="address-state"
+                          type="text"
+                          required
+                          value={state}
+                          onChange={(e) => setState(e.target.value)}
+                          autoComplete="address-level1"
+                          placeholder="State"
+                          className="addaddressmodal__form-field-002"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="address-pincode" className="addaddressmodal__field-label-001">
+                          PIN code <span className="addaddressmodal__text-004">*</span>
+                        </label>
+                        <input
+                          id="address-pincode"
+                          type="text"
+                          inputMode="numeric"
+                          autoComplete="postal-code"
+                          maxLength={6}
+                          pattern="[0-9]{6}"
+                          required
+                          value={pincode}
+                          onChange={(e) => setPincode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                          placeholder="6-digit PIN"
+                          className="addaddressmodal__form-field-002"
+                        />
+                      </div>
+                    </div>
+
                     {/* Landmark (Optional) */}
                     <div>
-                      <label className="addaddressmodal__field-label-002">
+                      <label htmlFor="address-landmark" className="addaddressmodal__field-label-002">
                         Landmark <span className="addaddressmodal__text-005">(Optional)</span>
                       </label>
                       <input
+                        id="address-landmark"
                         ref={landmarkInputRef}
                         type="text"
                         value={landmark}
@@ -572,9 +664,24 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                           }
                         }}
                         enterKeyHint="next"
-                        placeholder="e.g. Near Jain Temple, Opposite Water Tank"
+                        placeholder="Nearby landmark"
                         className="addaddressmodal__form-field-002"
                         style={{ userSelect: "text", WebkitUserSelect: "text" }}
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="address-instructions" className="addaddressmodal__field-label-002">
+                        Additional delivery instructions <span className="addaddressmodal__text-005">(Optional)</span>
+                      </label>
+                      <textarea
+                        id="address-instructions"
+                        value={deliveryInstructions}
+                        onChange={(e) => setDeliveryInstructions(e.target.value)}
+                        maxLength={300}
+                        rows={2}
+                        placeholder="Gate, entry or drop-off instructions"
+                        className="addaddressmodal__form-field-002"
                       />
                     </div>
 
@@ -650,10 +757,11 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                       {/* Receiver Name and Phone Inputs */}
                       <div className="addaddressmodal__grid-002">
                         <div>
-                          <label className="addaddressmodal__field-label-006">
+                          <label htmlFor="address-receiver-name" className="addaddressmodal__field-label-006">
                             Receiver's Name <span className="addaddressmodal__text-004">*</span>
                           </label>
                           <input
+                            id="address-receiver-name"
                             ref={receiverNameInputRef}
                             type="text"
                             required
@@ -677,10 +785,11 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                         </div>
 
                         <div>
-                          <label className="addaddressmodal__field-label-006">
+                          <label htmlFor="address-receiver-phone" className="addaddressmodal__field-label-006">
                             Receiver's Contact Number <span className="addaddressmodal__text-004">*</span>
                           </label>
                           <input
+                            id="address-receiver-phone"
                             ref={receiverPhoneInputRef}
                             type="tel"
                             required
