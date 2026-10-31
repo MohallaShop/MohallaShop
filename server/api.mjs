@@ -315,6 +315,33 @@ const server = createServer(async (request, response) => {
       if (handled !== false) return;
     }
 
+    // ─── PUBLIC PLATFORM SETTINGS & CONFIG ────────────────────────────────────
+    if (request.method === "GET" && (url.pathname === "/api/config" || url.pathname === "/api/platform-settings")) {
+      try {
+        const rows = sqliteDb.prepare("SELECT key, value, group_name FROM platform_settings").all();
+        const settings = {};
+        for (const r of rows) {
+          settings[r.key] = r.value;
+        }
+        return send(response, 200, {
+          success: true,
+          settings,
+          support_phone: settings.support_phone || "+91 6263266817",
+          support_email: settings.support_email || "MohallaShop2026@gmail.com",
+          support_whatsapp: settings.support_whatsapp || "+91 6263266817",
+          support_hours: settings.support_hours || "9:00 AM – 9:00 PM (Daily)",
+          support_address: settings.support_address || "Jiwaji Ganj / Station Road, Morena, MP - 476001",
+          platform_name: settings.platform_name || "MohallaShop",
+          platform_tagline: settings.platform_tagline || "Aapki Apni Dukaan, Instant Delivery",
+          platform_fee_inr: Number(settings.platform_fee_inr || 5),
+          min_order_amount_default: Number(settings.min_order_amount_default || 99),
+          seller_commission_pct: Number(settings.seller_commission_pct || 5.0),
+        });
+      } catch (err) {
+        return send(response, 500, { success: false, error: err.message });
+      }
+    }
+
     // Health Check
     if (request.method === "GET" && url.pathname === "/api/health") {
       return send(response, 200, {

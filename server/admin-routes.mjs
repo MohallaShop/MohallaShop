@@ -409,6 +409,124 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
     });
   }
 
+  // Edit Seller Details (Admin)
+  const sellerEditMatch = path.match(/^\/api\/admin\/sellers\/(\d+)(?:\/edit)?$/);
+  if (sellerEditMatch && (method === "PUT" || method === "POST") && !path.endsWith("/status")) {
+    const sellerId = parseInt(sellerEditMatch[1], 10);
+    const body = await readBody(request);
+    const existingSeller = db.prepare("SELECT * FROM sellers WHERE id = ?").get(sellerId);
+    if (!existingSeller) return send(response, 404, { success: false, error: "Seller not found" });
+
+    const updated = {
+      full_name: (body.full_name !== undefined ? body.full_name : existingSeller.full_name || "").trim(),
+      store_name: (body.store_name !== undefined ? body.store_name : existingSeller.store_name || "").trim(),
+      mobile: (body.mobile !== undefined ? body.mobile : existingSeller.mobile || "").trim(),
+      email: (body.email !== undefined ? body.email : existingSeller.email || "").trim(),
+      category: body.category || existingSeller.category || "Grocery & Staples",
+      description: body.description !== undefined ? body.description : existingSeller.description || "",
+      address: body.address !== undefined ? body.address : existingSeller.address || "",
+      city: body.city !== undefined ? body.city : existingSeller.city || "Morena",
+      state: body.state !== undefined ? body.state : existingSeller.state || "Madhya Pradesh",
+      pincode: body.pincode !== undefined ? body.pincode : existingSeller.pincode || "476001",
+      status: body.status || existingSeller.status || "pending",
+      min_order_amount: body.min_order_amount !== undefined ? Number(body.min_order_amount) : existingSeller.min_order_amount,
+      gstin: body.gstin !== undefined ? body.gstin : existingSeller.gstin || "",
+      pan_number: body.pan_number !== undefined ? body.pan_number : existingSeller.pan_number || "",
+      fssai_number: body.fssai_number !== undefined ? body.fssai_number : existingSeller.fssai_number || "",
+      bank_name: body.bank_name !== undefined ? body.bank_name : existingSeller.bank_name || "",
+      account_number: body.account_number !== undefined ? body.account_number : existingSeller.account_number || "",
+      ifsc_code: body.ifsc_code !== undefined ? body.ifsc_code : existingSeller.ifsc_code || "",
+      account_holder: body.account_holder !== undefined ? body.account_holder : existingSeller.account_holder || "",
+      upi_id: body.upi_id !== undefined ? body.upi_id : existingSeller.upi_id || "",
+      open_time: body.open_time !== undefined ? body.open_time : existingSeller.open_time || "08:00",
+      close_time: body.close_time !== undefined ? body.close_time : existingSeller.close_time || "22:00",
+    };
+
+    db.prepare(`
+      UPDATE sellers SET
+        full_name = ?,
+        store_name = ?,
+        mobile = ?,
+        email = ?,
+        category = ?,
+        description = ?,
+        address = ?,
+        city = ?,
+        state = ?,
+        pincode = ?,
+        status = ?,
+        min_order_amount = ?,
+        gstin = ?,
+        pan_number = ?,
+        fssai_number = ?,
+        bank_name = ?,
+        account_number = ?,
+        ifsc_code = ?,
+        account_holder = ?,
+        upi_id = ?,
+        open_time = ?,
+        close_time = ?,
+        updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `).run(
+      updated.full_name,
+      updated.store_name,
+      updated.mobile,
+      updated.email,
+      updated.category,
+      updated.description,
+      updated.address,
+      updated.city,
+      updated.state,
+      updated.pincode,
+      updated.status,
+      updated.min_order_amount,
+      updated.gstin,
+      updated.pan_number,
+      updated.fssai_number,
+      updated.bank_name,
+      updated.account_number,
+      updated.ifsc_code,
+      updated.account_holder,
+      updated.upi_id,
+      updated.open_time,
+      updated.close_time,
+      sellerId
+    );
+
+    // If store_name or address changed, keep shops table in sync if linked
+    if (existingSeller.shop_id) {
+      try {
+        db.prepare("UPDATE shops SET name = ?, address = ?, city = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").run(
+          updated.store_name,
+          updated.address,
+          updated.city,
+          existingSeller.shop_id
+        );
+      } catch (shopSyncErr) {
+        console.warn("Could not sync shop record:", shopSyncErr?.message);
+      }
+    }
+
+    logAuditAction(
+      currentAdmin,
+      "SELLER_DETAILS_UPDATED",
+      "SELLER",
+      sellerId,
+      existingSeller,
+      updated,
+      body.audit_reason || "Admin edited seller details",
+      ipAddress
+    );
+
+    const savedSeller = db.prepare("SELECT * FROM sellers WHERE id = ?").get(sellerId);
+    return send(response, 200, {
+      success: true,
+      message: `Seller '${updated.store_name}' updated successfully`,
+      seller: savedSeller,
+    });
+  }
+
   // Update Seller Status (Approve, Reject, Suspend, Request Changes)
   const sellerStatusMatch = path.match(/^\/api\/admin\/sellers\/(\d+)\/status$/);
   if (sellerStatusMatch && method === "POST") {
@@ -1113,6 +1231,61 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
     });
   }
 
+  // Edit Customer Details (Admin)
+  const customerEditMatch = path.match(/^\/api\/admin\/customers\/(\d+)(?:\/edit)?$/);
+  if (customerEditMatch && (method === "PUT" || method === "POST") && !path.endsWith("/status") && !path.endsWith("/notes") && !path.endsWith("/privacy-request")) {
+    const customerId = parseInt(customerEditMatch[1], 10);
+    const body = await readBody(request);
+    const existingCustomer = db.prepare("SELECT * FROM users WHERE id = ?").get(customerId);
+    if (!existingCustomer) return send(response, 404, { success: false, error: "Customer not found" });
+
+    const updated = {
+      name: (body.name !== undefined ? body.name : existingCustomer.name || "").trim(),
+      mobile: (body.mobile !== undefined ? body.mobile : existingCustomer.mobile || "").trim(),
+      email: (body.email !== undefined ? body.email : existingCustomer.email || "").trim(),
+      status: body.status || existingCustomer.status || "active",
+      wallet_balance: body.wallet_balance !== undefined ? Number(body.wallet_balance) : existingCustomer.wallet_balance,
+      internal_notes: body.internal_notes !== undefined ? body.internal_notes : existingCustomer.internal_notes || "",
+    };
+
+    db.prepare(`
+      UPDATE users SET
+        name = ?,
+        mobile = ?,
+        email = ?,
+        status = ?,
+        wallet_balance = ?,
+        internal_notes = ?
+      WHERE id = ?
+    `).run(
+      updated.name,
+      updated.mobile,
+      updated.email,
+      updated.status,
+      updated.wallet_balance,
+      updated.internal_notes,
+      customerId
+    );
+
+    logAuditAction(
+      currentAdmin,
+      "CUSTOMER_DETAILS_UPDATED",
+      "CUSTOMER",
+      customerId,
+      existingCustomer,
+      updated,
+      body.audit_reason || "Admin edited customer details",
+      ipAddress
+    );
+
+    const savedCustomer = db.prepare("SELECT * FROM users WHERE id = ?").get(customerId);
+    return send(response, 200, {
+      success: true,
+      message: `Customer account '${updated.name || `#${customerId}`}' updated successfully`,
+      customer: savedCustomer,
+    });
+  }
+
   // Customer Status Update (Suspend, Restore, Flag)
   const customerStatusMatch = path.match(/^\/api\/admin\/customers\/(\d+)\/status$/);
   if (customerStatusMatch && method === "POST") {
@@ -1812,17 +1985,37 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
 
   if (path === "/api/admin/settings" && method === "POST") {
     const body = await readBody(request);
-    const { key, value } = body;
+
+    // Support batch update: { settings: { support_phone: "...", support_email: "..." } }
+    if (body.settings && typeof body.settings === "object") {
+      const upsertStmt = db.prepare(`
+        INSERT INTO platform_settings (key, value, group_name, updated_at, updated_by)
+        VALUES (?, ?, COALESCE((SELECT group_name FROM platform_settings WHERE key = ?), 'general'), CURRENT_TIMESTAMP, ?)
+        ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP, updated_by = excluded.updated_by
+      `);
+
+      for (const [k, v] of Object.entries(body.settings)) {
+        if (k && v !== undefined && v !== null) {
+          upsertStmt.run(k, String(v), k, currentAdmin.name);
+        }
+      }
+
+      logAuditAction(currentAdmin, "BATCH_SETTINGS_UPDATE", "SETTING", "ALL", null, body.settings, "Platform settings batch updated", ipAddress);
+      const allSettings = db.prepare("SELECT * FROM platform_settings ORDER BY group_name ASC, key ASC").all();
+      return send(response, 200, { success: true, message: "All platform settings saved successfully", settings: allSettings });
+    }
+
+    const { key, value, group_name } = body;
     if (!key) return send(response, 400, { error: "Setting key is required" });
 
     db.prepare(`
-      INSERT INTO platform_settings (key, value, updated_at, updated_by)
-      VALUES (?, ?, CURRENT_TIMESTAMP, ?)
-      ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP, updated_by = excluded.updated_by
-    `).run(key, String(value), currentAdmin.name);
+      INSERT INTO platform_settings (key, value, group_name, updated_at, updated_by)
+      VALUES (?, ?, ?, CURRENT_TIMESTAMP, ?)
+      ON CONFLICT(key) DO UPDATE SET value = excluded.value, group_name = COALESCE(excluded.group_name, platform_settings.group_name), updated_at = CURRENT_TIMESTAMP, updated_by = excluded.updated_by
+    `).run(key, String(value), group_name || "general", currentAdmin.name);
 
     logAuditAction(currentAdmin, "SETTING_UPDATE", "SETTING", key, null, { value }, "Platform setting modified", ipAddress);
-    return send(response, 200, { success: true, message: "Setting saved" });
+    return send(response, 200, { success: true, message: `Setting '${key}' saved successfully` });
   }
 
   // 18C. GOOGLE SEARCH CONSOLE & TECHNICAL SEO ROUTES
@@ -2096,6 +2289,78 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
       documents,
       recentDeliveries,
       auditLogs,
+    });
+  }
+
+  // Edit Delivery Partner / Rider Details (Admin)
+  const riderEditMatch = path.match(/^\/api\/admin\/(?:riders|delivery\/partners)\/(\d+)(?:\/edit)?$/);
+  if (riderEditMatch && (method === "PUT" || method === "POST") && !path.endsWith("/kyc") && !path.endsWith("/status")) {
+    const riderId = parseInt(riderEditMatch[1], 10);
+    const body = await readBody(request);
+    const existing = db.prepare("SELECT * FROM delivery_partners WHERE id = ?").get(riderId);
+    if (!existing) return send(response, 404, { success: false, error: "Rider / Delivery partner not found" });
+
+    const updated = {
+      name: (body.name !== undefined ? body.name : existing.name || "").trim(),
+      phone: (body.phone !== undefined ? body.phone : existing.phone || "").trim(),
+      email: (body.email !== undefined ? body.email : existing.email || "").trim(),
+      vehicle_type: (body.vehicle_type || existing.vehicle_type || "bike").toLowerCase(),
+      vehicle_number: (body.vehicle_number !== undefined ? body.vehicle_number : existing.vehicle_number || "").trim().toUpperCase(),
+      city: (body.city !== undefined ? body.city : existing.city || "Morena").trim(),
+      service_pincode: (body.service_pincode !== undefined ? body.service_pincode : existing.service_pincode || "476001").trim(),
+      status: body.status || existing.status || "active",
+      kyc_status: body.kyc_status || existing.kyc_status || "pending",
+      is_online: body.is_online !== undefined ? (body.is_online ? 1 : 0) : existing.is_online,
+      wallet_balance: body.wallet_balance !== undefined ? Number(body.wallet_balance) : existing.wallet_balance,
+    };
+
+    db.prepare(`
+      UPDATE delivery_partners SET
+        name = ?,
+        phone = ?,
+        email = ?,
+        vehicle_type = ?,
+        vehicle_number = ?,
+        city = ?,
+        service_pincode = ?,
+        status = ?,
+        kyc_status = ?,
+        is_online = ?,
+        wallet_balance = ?,
+        updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `).run(
+      updated.name,
+      updated.phone,
+      updated.email,
+      updated.vehicle_type,
+      updated.vehicle_number,
+      updated.city,
+      updated.service_pincode,
+      updated.status,
+      updated.kyc_status,
+      updated.is_online,
+      updated.wallet_balance,
+      riderId
+    );
+
+    logAuditAction(
+      currentAdmin,
+      "RIDER_DETAILS_UPDATED",
+      "RIDER",
+      riderId,
+      existing,
+      updated,
+      body.audit_reason || "Admin edited delivery partner details",
+      ipAddress
+    );
+
+    const savedRider = db.prepare("SELECT * FROM delivery_partners WHERE id = ?").get(riderId);
+    return send(response, 200, {
+      success: true,
+      message: `Delivery partner '${updated.name}' updated successfully`,
+      rider: savedRider,
+      partner: savedRider,
     });
   }
 

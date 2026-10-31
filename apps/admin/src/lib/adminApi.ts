@@ -104,6 +104,12 @@ export const adminApi = {
 
   getSeller: (id: number) => request<any>(`/api/admin/sellers/${id}`),
 
+  updateSeller: (id: number, data: any) =>
+    request<any>(`/api/admin/sellers/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }),
+
   updateSellerStatus: (id: number, status: string, reason?: string) =>
     request<any>(`/api/admin/sellers/${id}/status`, {
       method: "POST",
@@ -210,6 +216,12 @@ export const adminApi = {
 
   getCustomer: (id: number) => request<any>(`/api/admin/customers/${id}`),
 
+  updateCustomer: (id: number, data: any) =>
+    request<any>(`/api/admin/customers/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }),
+
   updateCustomerStatus: (id: number, status: string, reason?: string) =>
     request<any>(`/api/admin/customers/${id}/status`, {
       method: "POST",
@@ -270,6 +282,12 @@ export const adminApi = {
 
   getRiderDetails: (id: number) =>
     request<{ rider: any; documents: any[]; recentDeliveries: any[]; auditLogs: any[] }>(`/api/admin/riders/${id}`),
+
+  updateRider: (id: number, data: any) =>
+    request<any>(`/api/admin/riders/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }),
 
   updateRiderKyc: (id: number, action: "approve" | "reject", reason?: string) =>
     request<any>(`/api/admin/riders/${id}/kyc`, {
@@ -424,6 +442,11 @@ export const adminApi = {
     request<any>("/api/admin/settings", {
       method: "POST",
       body: JSON.stringify({ key, value }),
+    }),
+  saveSettingsBatch: (settings: Record<string, string>) =>
+    request<any>("/api/admin/settings", {
+      method: "POST",
+      body: JSON.stringify({ settings }),
     }),
 
   // Google Search Console & Technical SEO

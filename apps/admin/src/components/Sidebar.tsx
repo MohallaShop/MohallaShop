@@ -1,181 +1,40 @@
 import React, { useState, useEffect } from "react";
 import { useAdminAuth } from "../context/AdminAuthContext";
 
-export interface NavChildItem {
+export interface NavItem {
   id: string;
   name: string;
+  icon: string;
   route: string;
   permission?: string;
   badgeKey?: "sellers" | "support" | "notifications";
 }
 
-export interface NavParentItem {
-  id: string;
-  name: string;
-  icon: string;
-  route?: string;
-  permission?: string;
-  badgeKey?: "sellers" | "support" | "notifications";
-  children?: NavChildItem[];
-}
+export const ADMIN_FLAT_NAV_ITEMS: NavItem[] = [
+  { id: "dashboard", name: "Dashboard", icon: "📊", route: "/dashboard", permission: "dashboard.view" },
+  { id: "orders", name: "Orders & Fulfillment", icon: "🛍️", route: "/orders", permission: "orders.view" },
+  { id: "customers", name: "Customers", icon: "👥", route: "/customers", permission: "customers.view" },
+  { id: "sellers", name: "Sellers & Shops", icon: "🏪", route: "/sellers", permission: "sellers.view", badgeKey: "sellers" },
+  { id: "products", name: "Products", icon: "📦", route: "/products", permission: "products.view" },
+  { id: "categories", name: "Categories", icon: "🗂️", route: "/categories", permission: "categories.view" },
+  { id: "inventory", name: "Inventory", icon: "📋", route: "/inventory", permission: "inventory.view" },
+  { id: "delivery", name: "Delivery & Fleet", icon: "🛵", route: "/delivery", permission: "orders.view" },
+  { id: "payments", name: "Payments & Refunds", icon: "💳", route: "/payments", permission: "payments.view" },
+  { id: "payouts", name: "Merchant Payouts", icon: "💰", route: "/payouts", permission: "payouts.view" },
+  { id: "offers", name: "Offers & Coupons", icon: "🏷️", route: "/offers", permission: "offers.view" },
+  { id: "reviews", name: "Reviews Moderation", icon: "⭐", route: "/reviews", permission: "reviews.view" },
+  { id: "support", name: "Support Tickets", icon: "🎧", route: "/support", permission: "support.view", badgeKey: "support" },
+  { id: "notifications", name: "Broadcast & Alerts", icon: "📢", route: "/notifications", permission: "notifications.view", badgeKey: "notifications" },
+  { id: "analytics", name: "Analytics & Reports", icon: "📈", route: "/analytics", permission: "reports.view" },
+  { id: "seo", name: "Search Console (SEO)", icon: "🔍", route: "/seo", permission: "settings.view" },
+  { id: "admins", name: "Admin Team & Roles", icon: "🛡️", route: "/admins", permission: "admins.view" },
+  { id: "audit", name: "Audit Ledger", icon: "📜", route: "/audit", permission: "audit.view" },
+  { id: "settings", name: "Platform Settings", icon: "⚙️", route: "/settings", permission: "settings.view" },
+];
 
-export interface NavSectionGroup {
-  group: string;
-  items: NavParentItem[];
-}
-
-export const ADMIN_NAV_GROUPS: NavSectionGroup[] = [
-  {
-    group: "OVERVIEW & OPERATIONS",
-    items: [
-      {
-        id: "dashboard_group",
-        name: "Dashboard",
-        icon: "📊",
-        route: "/dashboard",
-        permission: "dashboard.view",
-      },
-      {
-        id: "orders_group",
-        name: "Orders & Fulfillment",
-        icon: "🛍️",
-        route: "/orders",
-        permission: "orders.view",
-      },
-      {
-        id: "customers_group",
-        name: "Customers",
-        icon: "👥",
-        route: "/customers",
-        permission: "customers.view",
-      },
-      {
-        id: "sellers_group",
-        name: "Sellers & Shops",
-        icon: "🏪",
-        route: "/sellers",
-        permission: "sellers.view",
-        badgeKey: "sellers",
-      },
-    ],
-  },
-  {
-    group: "CATALOG & LOGISTICS",
-    items: [
-      {
-        id: "catalog_group",
-        name: "Catalog & Inventory",
-        icon: "📦",
-        route: "/products",
-        permission: "products.view",
-        children: [
-          { id: "cat_products", name: "Products", route: "/products", permission: "products.view" },
-          { id: "cat_categories", name: "Categories", route: "/categories", permission: "categories.view" },
-          { id: "cat_inventory", name: "Inventory", route: "/inventory", permission: "inventory.view" },
-        ],
-      },
-      {
-        id: "delivery_group",
-        name: "Delivery & Fleet",
-        icon: "🛵",
-        route: "/delivery",
-        permission: "orders.view",
-      },
-    ],
-  },
-  {
-    group: "FINANCE & MARKETING",
-    items: [
-      {
-        id: "finance_group",
-        name: "Finance & Payouts",
-        icon: "💳",
-        route: "/payments",
-        permission: "payments.view",
-        children: [
-          { id: "fin_payments", name: "Payments & Refunds", route: "/payments", permission: "payments.view" },
-          { id: "fin_payouts", name: "Merchant Payouts", route: "/payouts", permission: "payouts.view" },
-        ],
-      },
-      {
-        id: "offers_group",
-        name: "Offers & Coupons",
-        icon: "🏷️",
-        route: "/offers",
-        permission: "offers.view",
-      },
-    ],
-  },
-  {
-    group: "COMMUNICATION & MODERATION",
-    items: [
-      {
-        id: "broadcast_group",
-        name: "Broadcast & Alerts",
-        icon: "📢",
-        route: "/notifications",
-        permission: "notifications.view",
-        badgeKey: "notifications",
-      },
-      {
-        id: "reviews_group",
-        name: "Reviews Moderation",
-        icon: "⭐",
-        route: "/reviews",
-        permission: "reviews.view",
-      },
-      {
-        id: "support_group",
-        name: "Support Tickets",
-        icon: "🎧",
-        route: "/support",
-        permission: "support.view",
-        badgeKey: "support",
-      },
-    ],
-  },
-  {
-    group: "INSIGHTS & GOVERNANCE",
-    items: [
-      {
-        id: "insights_group",
-        name: "Analytics & Reports",
-        icon: "📈",
-        route: "/analytics",
-        permission: "reports.view",
-        children: [
-          { id: "ins_analytics", name: "Marketplace Analytics", route: "/analytics", permission: "reports.view" },
-          { id: "ins_reports", name: "Reports Export", route: "/reports", permission: "reports.export" },
-          { id: "ins_seo", name: "Search Console (SEO)", route: "/seo", permission: "settings.view" },
-        ],
-      },
-      {
-        id: "admin_team_group",
-        name: "Admin Team & Roles",
-        icon: "🛡️",
-        route: "/admins",
-        permission: "admins.view",
-        children: [
-          { id: "adm_users", name: "Admin Directory", route: "/admins", permission: "admins.view" },
-          { id: "adm_roles", name: "Roles & RBAC", route: "/roles", permission: "roles.view" },
-        ],
-      },
-      {
-        id: "audit_group",
-        name: "Audit Ledger",
-        icon: "📜",
-        route: "/audit",
-        permission: "audit.view",
-      },
-      {
-        id: "settings_group",
-        name: "Settings",
-        icon: "⚙️",
-        route: "/settings",
-        permission: "settings.view",
-      },
-    ],
-  },
+// Retain legacy export for backward compatibility
+export const ADMIN_NAV_GROUPS = [
+  { group: "All Modules", items: ADMIN_FLAT_NAV_ITEMS }
 ];
 
 export interface SidebarProps {
