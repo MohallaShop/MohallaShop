@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import Database from "better-sqlite3";
+import { DatabaseSync } from "node:sqlite";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const DB_PATH = path.resolve(__dirname, "../mohallashop.db");
-const db = new Database(DB_PATH);
+const DB_PATH = path.resolve(__dirname, "../data/MohallShop.sqlite");
+const db = new DatabaseSync(DB_PATH);
 
 const API_BASE = "http://localhost:8787/api";
 

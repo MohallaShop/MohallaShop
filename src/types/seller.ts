@@ -10,6 +10,13 @@ export interface Seller {
   logo_url?: string;
   cover_url?: string;
   category?: string;
+  business_entity_type?:
+    | "sole_proprietorship"
+    | "partnership"
+    | "llp"
+    | "private_limited"
+    | "other";
+  business_legal_name?: string;
   description?: string;
   address?: string;
   city?: string;
@@ -28,6 +35,8 @@ export interface Seller {
   gstin?: string;
   pan_number?: string;
   fssai_number?: string;
+  drug_license_number?: string;
+  local_license_number?: string;
   open_time?: string;
   close_time?: string;
   weekly_off?: string;

@@ -67,6 +67,43 @@ async function runTests() {
   assert.equal(tamperData.success, false, "Tamper attempt must fail");
   console.log(`✓ Tamper attempt blocked with 403 Forbidden: "${tamperData.error}"`);
 
+  console.log("\n[TEST 5] Rejecting a food seller without an FSSAI number...");
+  const incompleteSaveRes = await fetch(`${API_BASE}/seller/application/save`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-seller-registration-token": regToken,
+    },
+    body: JSON.stringify({
+      sellerId,
+      mobile: testMobile,
+      full_name: "Bhanu Test Partner",
+      store_name: "Bhanu Super Mart",
+      category: "Grocery & Staples",
+      address: "Station Road, Near Gandhi Chowk",
+      city: "Morena",
+      state: "Madhya Pradesh",
+      pincode: "476001",
+      pan_number: "ABCDE1234F",
+    }),
+  });
+  assert.equal(incompleteSaveRes.status, 200, "Incomplete registration draft should still save");
+  const incompleteSubmitRes = await fetch(`${API_BASE}/seller/application/submit`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-seller-registration-token": regToken,
+    },
+    body: JSON.stringify({ sellerId }),
+  });
+  const incompleteSubmitData = await incompleteSubmitRes.json();
+  assert.equal(incompleteSubmitRes.status, 400, "Food seller without FSSAI should not submit");
+  assert.match(incompleteSubmitData.error, /FSSAI/i, "Submission should explain the missing FSSAI number");
+  const stillValidRes = await fetch(
+    `${API_BASE}/seller/session/verify?token=${encodeURIComponent(regToken)}`
+  );
+  assert.equal(stillValidRes.status, 200, "Rejected submission must not consume the registration token");
+
   console.log("\n[TEST 5] Auto-saving valid application draft with bound identity & token...");
   const saveRes = await fetch(`${API_BASE}/seller/application/save`, {
     method: "POST",
@@ -85,6 +122,7 @@ async function runTests() {
       state: "Madhya Pradesh",
       pincode: "476001",
       pan_number: "ABCDE1234F",
+      fssai_number: "10020051000123",
       bank_name: "State Bank of India",
       account_number: "1234567890",
       ifsc_code: "SBIN0001234",

@@ -990,6 +990,8 @@ const server = createServer(async (request, response) => {
         "address", "city", "state", "pincode", "lat", "lng",
         "step_progress", "bank_name", "account_number", "ifsc_code",
         "account_holder", "upi_id", "gstin", "pan_number", "fssai_number",
+        "business_entity_type", "business_legal_name", "drug_license_number",
+        "local_license_number",
         "open_time", "close_time", "is_open", "auto_accept",
         "delivery_radius_km", "min_order_amount"
       ];
@@ -1025,6 +1027,7 @@ const server = createServer(async (request, response) => {
     if (request.method === "POST" && url.pathname === "/api/seller/application/submit") {
       const body = await readBody(request);
       const regToken = request.headers["x-seller-registration-token"] || body.registrationToken;
+      let registrationSessionIsValid = false;
 
       if (regToken) {
         const session = getSellerRegistrationSession(regToken);
@@ -1032,7 +1035,7 @@ const server = createServer(async (request, response) => {
           return send(response, 401, { success: false, error: "Registration session has expired. Please verify OTP again.", sessionExpired: true });
         }
         if (session && session.isValid) {
-          sqliteDb.prepare("UPDATE seller_registration_sessions SET used = 1 WHERE token = ?").run(regToken);
+          registrationSessionIsValid = true;
           if (!body.sellerId && session.seller_id) {
             body.sellerId = session.seller_id;
           }
@@ -1048,6 +1051,50 @@ const server = createServer(async (request, response) => {
       const seller = sqliteDb.prepare("SELECT * FROM sellers WHERE id = ?").get(Number(sellerId));
       if (!seller) {
         return send(response, 404, { success: false, error: "Seller not found." });
+      }
+
+      const foodCategories = new Set([
+        "Grocery",
+        "Grocery & Staples",
+        "Daily Kirana",
+        "Fruits & Vegetables",
+        "Dairy & Fresh Bakery",
+        "Sweets & Snacks",
+        "General Store",
+      ]);
+      const entityTypes = new Set([
+        "sole_proprietorship",
+        "partnership",
+        "llp",
+        "private_limited",
+        "other",
+      ]);
+      const entityType = seller.business_entity_type || "sole_proprietorship";
+
+      if (!entityTypes.has(entityType)) {
+        return send(response, 400, { success: false, error: "Select a valid business constitution." });
+      }
+      if (entityType !== "sole_proprietorship" && !seller.business_legal_name?.trim()) {
+        return send(response, 400, { success: false, error: "Registered legal business name is required." });
+      }
+      if (!/^[A-Z]{5}\d{4}[A-Z]$/.test(String(seller.pan_number || "").trim().toUpperCase())) {
+        return send(response, 400, { success: false, error: "A valid PAN number is required." });
+      }
+      if (seller.gstin && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(String(seller.gstin).trim().toUpperCase())) {
+        return send(response, 400, { success: false, error: "Enter a valid GSTIN or clear the GSTIN field." });
+      }
+      if (foodCategories.has(seller.category) && !/^\d{14}$/.test(String(seller.fssai_number || "").trim())) {
+        return send(response, 400, { success: false, error: "A valid 14-digit FSSAI registration or licence number is required for food businesses." });
+      }
+      if (seller.category === "Pharmacy & Medical" && !seller.drug_license_number?.trim()) {
+        return send(response, 400, { success: false, error: "A retail drug licence number is required for pharmacies." });
+      }
+      if (!/^\d{6}$/.test(String(seller.pincode || "").trim())) {
+        return send(response, 400, { success: false, error: "A valid 6-digit PIN code is required." });
+      }
+
+      if (registrationSessionIsValid) {
+        sqliteDb.prepare("UPDATE seller_registration_sessions SET used = 1 WHERE token = ?").run(regToken);
       }
 
       // Check or create linked shop in shops table

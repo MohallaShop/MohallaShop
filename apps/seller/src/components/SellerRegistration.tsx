@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import type { Seller } from "@/types/seller";
 import {
   saveSellerApplication,
@@ -45,6 +45,23 @@ const SHOP_TYPES = [
   { id: "home", title: "Home-based / Cloud Shop", desc: "Operating from home or residential unit" },
 ];
 
+const FOOD_CATEGORIES = new Set([
+  "Grocery & Staples",
+  "Daily Kirana",
+  "Fruits & Vegetables",
+  "Dairy & Fresh Bakery",
+  "Sweets & Snacks",
+  "General Store",
+]);
+
+const BUSINESS_ENTITY_TYPES = [
+  { value: "sole_proprietorship", label: "Sole proprietorship" },
+  { value: "partnership", label: "Partnership firm" },
+  { value: "llp", label: "Limited liability partnership (LLP)" },
+  { value: "private_limited", label: "Private limited company" },
+  { value: "other", label: "Other registered entity" },
+] as const;
+
 export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
   initialSeller,
   initialIdentifier = "",
@@ -64,6 +81,8 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
     store_name: initialSeller?.store_name || "",
     category: initialSeller?.category || "Grocery & Staples",
     shop_type: (initialSeller as any)?.shop_type || "retail",
+    business_entity_type: initialSeller?.business_entity_type || "sole_proprietorship",
+    business_legal_name: initialSeller?.business_legal_name || "",
     address: initialSeller?.address || "",
     area: (initialSeller as any)?.area || "",
     city: initialSeller?.city || "Morena",
@@ -86,6 +105,8 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
     hasGstin: Boolean(initialSeller?.gstin),
     gstin: initialSeller?.gstin || "",
     fssai_number: initialSeller?.fssai_number || "",
+    drug_license_number: initialSeller?.drug_license_number || "",
+    local_license_number: initialSeller?.local_license_number || "",
     storePhotoUrl: "",
     // Step 2: Payout
     payoutType: (initialSeller?.upi_id && !initialSeller?.account_number) ? "upi" : "bank",
@@ -113,6 +134,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
   const [reverifyLoading, setReverifyLoading] = useState(false);
   const [reverifyError, setReverifyError] = useState<string | null>(null);
   const [reverifyCountdown, setReverifyCountdown] = useState(0);
+  const workspaceRef = useRef<HTMLElement>(null);
 
   // Sync session on mount and ensure identity fields are populated
   useEffect(() => {
@@ -144,7 +166,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
     if (!formData.store_name.trim()) errs.store_name = "Shop name is required";
     if (!formData.category) errs.category = "Please select a shop category";
     if (!formData.address.trim()) errs.address = "Shop physical address is required";
-    if (!formData.pincode.trim() || formData.pincode.length !== 6) {
+    if (!/^\d{6}$/.test(formData.pincode.trim())) {
       errs.pincode = "Enter a valid 6-digit PIN code (e.g. 476001)";
     }
     if (!formData.mobile.trim() && !formData.email.trim()) {
@@ -164,17 +186,36 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
     const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
     const cleanPan = formData.pan_number.trim().toUpperCase();
 
+    if (
+      formData.business_entity_type !== "sole_proprietorship" &&
+      !formData.business_legal_name.trim()
+    ) {
+      errs.business_legal_name = "Registered legal business name is required";
+    }
+
     if (!cleanPan) {
       errs.pan_number = "PAN number is required for business verification";
     } else if (!panRegex.test(cleanPan)) {
       errs.pan_number = "Enter a valid 10-character PAN (e.g. ABCDE1234F)";
     }
 
-    if (formData.hasGstin && formData.gstin.trim()) {
+    if (formData.hasGstin && !formData.gstin.trim()) {
+      errs.gstin = "Enter your GSTIN if your business is GST registered";
+    } else if (formData.hasGstin) {
       const gstinRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
       if (!gstinRegex.test(formData.gstin.trim().toUpperCase())) {
         errs.gstin = "Enter a valid 15-character GSTIN (e.g. 23AAAAA0000A1Z5)";
       }
+    }
+
+    if (FOOD_CATEGORIES.has(formData.category)) {
+      if (!/^\d{14}$/.test(formData.fssai_number.trim())) {
+        errs.fssai_number = "Enter the 14-digit FSSAI registration or licence number";
+      }
+    }
+
+    if (formData.category === "Pharmacy & Medical" && !formData.drug_license_number.trim()) {
+      errs.drug_license_number = "Retail drug licence number is required for pharmacies";
     }
 
     if (formData.payoutType === "bank") {
@@ -208,6 +249,11 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
         full_name: formData.full_name.trim(),
         store_name: formData.store_name.trim(),
         category: formData.category,
+        business_entity_type: formData.business_entity_type,
+        business_legal_name:
+          formData.business_entity_type === "sole_proprietorship"
+            ? ""
+            : formData.business_legal_name.trim(),
         address: `${formData.address.trim()}${formData.area ? `, ${formData.area.trim()}` : ""}`,
         city: formData.city.trim() || "Morena",
         state: formData.state.trim() || "Madhya Pradesh",
@@ -217,6 +263,8 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
         pan_number: formData.pan_number.trim().toUpperCase() || undefined,
         gstin: formData.hasGstin ? formData.gstin.trim().toUpperCase() : undefined,
         fssai_number: formData.fssai_number.trim() || undefined,
+        drug_license_number: formData.drug_license_number.trim() || undefined,
+        local_license_number: formData.local_license_number.trim() || undefined,
         bank_name: formData.payoutType === "bank" ? formData.bank_name.trim() : "UPI Linked",
         account_number: formData.payoutType === "bank" ? formData.account_number.trim() : undefined,
         ifsc_code: formData.payoutType === "bank" ? formData.ifsc_code.trim().toUpperCase() : undefined,
@@ -240,24 +288,32 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
   };
 
   // Navigation handlers
+  const scrollToTop = () => {
+    if (window.innerWidth >= 1024) {
+      workspaceRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
   const handleProceedToStep2 = async () => {
     if (!validateStep1()) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      scrollToTop();
       return;
     }
     await autoSaveDraft();
     setCurrentStep(2);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToTop();
   };
 
   const handleProceedToStep3 = async () => {
     if (!validateStep2()) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      scrollToTop();
       return;
     }
     await autoSaveDraft();
     setCurrentStep(3);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToTop();
   };
 
   // Step 3: Final Submission
@@ -277,6 +333,11 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
         store_name: formData.store_name.trim(),
         display_name: formData.store_name.trim(),
         category: formData.category,
+        business_entity_type: formData.business_entity_type,
+        business_legal_name:
+          formData.business_entity_type === "sole_proprietorship"
+            ? ""
+            : formData.business_legal_name.trim(),
         address: `${formData.address.trim()}${formData.area ? `, ${formData.area.trim()}` : ""}`,
         city: formData.city.trim() || "Morena",
         state: formData.state.trim() || "Madhya Pradesh",
@@ -286,6 +347,8 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
         pan_number: formData.pan_number.trim().toUpperCase(),
         gstin: formData.hasGstin ? formData.gstin.trim() : "",
         fssai_number: formData.fssai_number.trim(),
+        drug_license_number: formData.drug_license_number.trim(),
+        local_license_number: formData.local_license_number.trim(),
         bank_name: formData.payoutType === "bank" ? formData.bank_name.trim() : "UPI Linked",
         account_number: formData.payoutType === "bank" ? formData.account_number.trim() : "",
         ifsc_code: formData.payoutType === "bank" ? formData.ifsc_code.trim().toUpperCase() : "",
@@ -417,12 +480,20 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
     formData.store_name.trim() &&
     formData.category &&
     formData.address.trim() &&
-    formData.pincode.trim().length === 6 &&
+    /^\d{6}$/.test(formData.pincode.trim()) &&
     (formData.mobile.trim() || formData.email.trim())
   );
 
   const isStep2Done = Boolean(
-    formData.pan_number.trim().length === 10 &&
+    /^[A-Z]{5}\d{4}[A-Z]$/.test(formData.pan_number.trim().toUpperCase()) &&
+    (formData.business_entity_type === "sole_proprietorship" ||
+      formData.business_legal_name.trim()) &&
+    (!FOOD_CATEGORIES.has(formData.category) || /^\d{14}$/.test(formData.fssai_number.trim())) &&
+    (formData.category !== "Pharmacy & Medical" || formData.drug_license_number.trim()) &&
+    (!formData.hasGstin ||
+      /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(
+        formData.gstin.trim().toUpperCase()
+      )) &&
     (formData.payoutType === "bank"
       ? formData.bank_name.trim() &&
         formData.account_number.trim() &&
@@ -505,9 +576,9 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
   }
 
   return (
-    <div className="min-h-screen w-full bg-[#F8FAFC] text-[#0F172A] font-sans antialiased flex flex-col lg:flex-row overflow-x-hidden">
+    <div className="seller-registration-shell min-h-screen w-full bg-[#F8FAFC] text-[#0F172A] font-sans antialiased flex flex-col lg:flex-row overflow-x-hidden">
       {/* ── DESKTOP FULL-HEIGHT SIDEBAR (lg:flex) ── */}
-      <aside className="hidden lg:flex w-80 xl:w-88 min-h-screen bg-gradient-to-b from-[#0B0F19] via-[#111827] to-[#1E1B4B] text-white p-6 sm:p-8 flex-col justify-between shrink-0 border-r border-slate-800 shadow-2xl lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
+      <aside className="seller-registration-sidebar hidden lg:flex w-80 xl:w-88 min-h-screen bg-gradient-to-b from-[#0B0F19] via-[#111827] to-[#1E1B4B] text-white p-6 sm:p-8 flex-col justify-between shrink-0 border-r border-slate-800 shadow-2xl lg:sticky lg:top-0 lg:h-screen">
         <div className="space-y-6">
           {/* MohallaShop Branding */}
           <div className="flex items-center gap-3">
@@ -715,7 +786,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
       </header>
 
       {/* ── MAIN REGISTRATION WORKSPACE ── */}
-      <main className="flex-1 w-full min-h-screen p-4 sm:p-6 lg:p-10 flex flex-col justify-between overflow-y-auto max-w-4xl mx-auto">
+      <main ref={workspaceRef} className="seller-registration-workspace flex-1 w-full p-4 sm:p-6 lg:p-10 flex flex-col justify-between max-w-4xl mx-auto">
         <div className="w-full space-y-6">
           {/* Header Bar */}
           <div className="hidden lg:flex items-center justify-between border-b border-slate-200/80 pb-4">
@@ -1058,15 +1129,71 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                   <span className="text-xl">📄</span>
                   <div>
                     <h3 className="font-black text-sm text-slate-900">Business KYC Documents</h3>
-                    <p className="text-[11px] text-slate-500">Government identity verification for merchant onboarding</p>
+                    <p className="text-[11px] text-slate-500">Business identity and applicable licence details</p>
                   </div>
                 </div>
 
                 <div className="space-y-4">
+                  <div>
+                    <label className="text-xs font-bold text-slate-800 block mb-1">
+                      Business constitution *
+                    </label>
+                    <select
+                      value={formData.business_entity_type}
+                      onChange={(e) => {
+                        const entity = BUSINESS_ENTITY_TYPES.find(
+                          (option) => option.value === e.target.value
+                        );
+                        if (entity) {
+                          setFormData((previous) => ({
+                            ...previous,
+                            business_entity_type: entity.value,
+                          }));
+                        }
+                      }}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-[#5B21F5]"
+                    >
+                      {BUSINESS_ENTITY_TYPES.map((entity) => (
+                        <option key={entity.value} value={entity.value}>
+                          {entity.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {formData.business_entity_type !== "sole_proprietorship" && (
+                    <div>
+                      <label className="text-xs font-bold text-slate-800 block mb-1">
+                        Registered legal business name *
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={150}
+                        value={formData.business_legal_name}
+                        onChange={(e) =>
+                          setFormData({ ...formData, business_legal_name: e.target.value })
+                        }
+                        placeholder="Name as shown on PAN / incorporation records"
+                        className={`w-full px-3.5 py-2.5 rounded-xl border text-xs text-slate-900 focus:outline-none focus:border-[#5B21F5] ${
+                          fieldErrors.business_legal_name
+                            ? "border-rose-400 bg-rose-50/30"
+                            : "border-slate-200"
+                        }`}
+                      />
+                      {fieldErrors.business_legal_name && (
+                        <p className="text-[10px] text-rose-600 mt-1">
+                          {fieldErrors.business_legal_name}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
                   {/* PAN Card Number */}
                   <div>
                     <label className="text-xs font-bold text-slate-800 block mb-1">
-                      Business or Owner PAN Card Number *
+                      {formData.business_entity_type === "sole_proprietorship"
+                        ? "Owner PAN Card Number *"
+                        : "Business PAN Card Number *"}
                     </label>
                     <input
                       type="text"
@@ -1080,6 +1207,10 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                         fieldErrors.pan_number ? "border-rose-400 bg-rose-50/30" : "border-slate-200"
                       }`}
                     />
+                    <p className="text-[10px] text-slate-400 mt-1">
+                      Use the proprietor&apos;s PAN for a sole proprietorship; otherwise use the
+                      entity&apos;s PAN.
+                    </p>
                     {fieldErrors.pan_number && (
                       <p className="text-[10px] text-rose-600 mt-1">{fieldErrors.pan_number}</p>
                     )}
@@ -1137,8 +1268,12 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                         onChange={(e) => setFormData({ ...formData, hasGstin: e.target.checked })}
                         className="rounded text-[#5B21F5] focus:ring-[#5B21F5]"
                       />
-                      <span>My business is registered for GST (Optional)</span>
+                      <span>My business is GST registered or required to register</span>
                     </label>
+                    <p className="text-[10px] text-slate-400">
+                      GST registration depends on turnover, activity and other legal conditions.
+                      Enter a GSTIN only if registered or required to register.
+                    </p>
 
                     {formData.hasGstin && (
                       <div className="pl-6 pt-1">
@@ -1161,20 +1296,85 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                     )}
                   </div>
 
-                  {/* FSSAI Registration for food / grocery */}
-                  <div>
+                  {FOOD_CATEGORIES.has(formData.category) && (
+                    <div>
                     <label className="text-xs font-bold text-slate-800 block mb-1">
-                      FSSAI Food License Number (Optional)
+                      FSSAI Registration / Licence Number *
                     </label>
                     <input
                       type="text"
+                      inputMode="numeric"
+                      maxLength={14}
                       value={formData.fssai_number}
-                      onChange={(e) => setFormData({ ...formData, fssai_number: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          fssai_number: e.target.value.replace(/\D/g, "").slice(0, 14),
+                        })
+                      }
                       placeholder="e.g. 10020051000123"
+                      className={`w-full px-3.5 py-2.5 rounded-xl border text-xs text-slate-900 focus:outline-none focus:border-[#5B21F5] ${
+                        fieldErrors.fssai_number
+                          ? "border-rose-400 bg-rose-50/30"
+                          : "border-slate-200"
+                      }`}
+                    />
+                    {fieldErrors.fssai_number && (
+                      <p className="text-[10px] text-rose-600 mt-1">
+                        {fieldErrors.fssai_number}
+                      </p>
+                    )}
+                    <p className="text-[10px] text-slate-400 mt-1">
+                      Required for food businesses. The applicable FSSAI registration or licence
+                      type depends on your business.
+                    </p>
+                    </div>
+                  )}
+
+                  {formData.category === "Pharmacy & Medical" && (
+                    <div>
+                      <label className="text-xs font-bold text-slate-800 block mb-1">
+                        Retail drug licence number *
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={60}
+                        value={formData.drug_license_number}
+                        onChange={(e) =>
+                          setFormData({ ...formData, drug_license_number: e.target.value })
+                        }
+                        placeholder="Enter the licence number issued to your pharmacy"
+                        className={`w-full px-3.5 py-2.5 rounded-xl border text-xs text-slate-900 focus:outline-none focus:border-[#5B21F5] ${
+                          fieldErrors.drug_license_number
+                            ? "border-rose-400 bg-rose-50/30"
+                            : "border-slate-200"
+                        }`}
+                      />
+                      {fieldErrors.drug_license_number && (
+                        <p className="text-[10px] text-rose-600 mt-1">
+                          {fieldErrors.drug_license_number}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="text-xs font-bold text-slate-800 block mb-1">
+                      State / local trade or Shops & Establishments licence (if applicable)
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={100}
+                      value={formData.local_license_number}
+                      onChange={(e) =>
+                        setFormData({ ...formData, local_license_number: e.target.value })
+                      }
+                      placeholder="Registration or licence number"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-[#5B21F5]"
                     />
                     <p className="text-[10px] text-slate-400 mt-1">
-                      Applicable for grocery, dairy, bakery, and packaged food merchants.
+                      Local requirements differ by state and municipality. Provide this if your
+                      business is required to hold one.
                     </p>
                   </div>
                 </div>
@@ -1435,6 +1635,20 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                   </div>
                   <div>
                     <span className="text-[10px] font-bold text-slate-400 block uppercase">
+                      Business constitution
+                    </span>
+                    <span className="font-bold text-slate-800">
+                      {BUSINESS_ENTITY_TYPES.find(
+                        (entity) => entity.value === formData.business_entity_type
+                      )?.label}
+                      {formData.business_entity_type !== "sole_proprietorship" &&
+                      formData.business_legal_name
+                        ? ` · ${formData.business_legal_name}`
+                        : ""}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-bold text-slate-400 block uppercase">
                       Shop Address
                     </span>
                     <span className="font-bold text-slate-800">
@@ -1507,6 +1721,36 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                       {formData.hasGstin ? formData.gstin : "Not Applicable (Unregistered)"}
                     </span>
                   </div>
+                  {FOOD_CATEGORIES.has(formData.category) && (
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-400 block uppercase">
+                        FSSAI Registration / Licence
+                      </span>
+                      <span className="font-mono font-bold text-slate-800">
+                        {formData.fssai_number}
+                      </span>
+                    </div>
+                  )}
+                  {formData.category === "Pharmacy & Medical" && (
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-400 block uppercase">
+                        Retail drug licence
+                      </span>
+                      <span className="font-mono font-bold text-slate-800">
+                        {formData.drug_license_number}
+                      </span>
+                    </div>
+                  )}
+                  {formData.local_license_number && (
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-400 block uppercase">
+                        Local trade / establishment licence
+                      </span>
+                      <span className="font-mono font-bold text-slate-800">
+                        {formData.local_license_number}
+                      </span>
+                    </div>
+                  )}
                   <div>
                     <span className="text-[10px] font-bold text-slate-400 block uppercase">
                       Payout Method

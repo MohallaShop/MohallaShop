@@ -595,6 +595,10 @@ addColumnIfNotExists("users", "status TEXT DEFAULT 'active'");
 addColumnIfNotExists("users", "internal_notes TEXT");
 
 addColumnIfNotExists("sellers", "user_id INTEGER");
+addColumnIfNotExists("sellers", "business_entity_type TEXT DEFAULT 'sole_proprietorship'");
+addColumnIfNotExists("sellers", "business_legal_name TEXT");
+addColumnIfNotExists("sellers", "drug_license_number TEXT");
+addColumnIfNotExists("sellers", "local_license_number TEXT");
 addColumnIfNotExists("shops", "seller_id INTEGER");
 
 addColumnIfNotExists("products", "seller_id INTEGER");
@@ -1586,4 +1590,3 @@ console.log(`MohallShop database initialized: ${databasePath}`);
 console.log(summary);
 
 export { database };
-

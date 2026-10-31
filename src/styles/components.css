@@ -1046,3 +1046,45 @@
     font-size: 0.65rem;
   }
 }
+
+.seller-registration-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.seller-registration-sidebar {
+  display: none;
+}
+
+.seller-registration-workspace {
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+@media (min-width: 1024px) {
+  .seller-registration-shell {
+    height: 100vh;
+    min-height: 0;
+    flex-direction: row;
+    overflow: hidden;
+  }
+
+  .seller-registration-sidebar {
+    display: flex;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .seller-registration-workspace {
+    height: 100vh;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+}
