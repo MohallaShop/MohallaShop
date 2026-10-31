@@ -77,12 +77,12 @@ export const DocumentUploadCard: React.FC<DocumentUploadCardProps> = ({
 
   return (
     <div
-      className={`relative rounded-2xl border-2 transition-all p-4 sm:p-5 ${
+      className={`sellerdocumentuploadcard__container-001 ${
         previewUrl
-          ? "border-[#5B21F5]/40 bg-[#F5F3FF]/50"
+          ? "sellerdocumentuploadcard__container-002"
           : isDragging
-          ? "border-[#5B21F5] bg-[#F5F3FF]"
-          : "border-dashed border-[#CBD5E1] hover:border-[#5B21F5]/60 bg-white"
+          ? "sellerdocumentuploadcard__container-003"
+          : "sellerdocumentuploadcard__container-004"
       }`}
       onDragOver={(e) => {
         e.preventDefault();
@@ -92,48 +92,48 @@ export const DocumentUploadCard: React.FC<DocumentUploadCardProps> = ({
       onDrop={handleDrop}
     >
       {/* Header row */}
-      <div className="flex items-start justify-between gap-3 mb-2">
+      <div className="sellerdocumentuploadcard__layout-001">
         <div>
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <h4 className="font-semibold text-sm sm:text-base text-[#1E1B4B]">
+          <div className="sellerdocumentuploadcard__layout-002">
+            <h4 className="sellerdocumentuploadcard__heading-001">
               {title}
             </h4>
             {required && (
-              <span className="text-red-500 font-bold text-xs" title="Required">
+              <span className="sellerdocumentuploadcard__text-001" title="Required">
                 *
               </span>
             )}
             {/* Info popover button matching Reference Image 3 */}
-            <div className="relative inline-block">
+            <div className="sellerdocumentuploadcard__container-005">
               <button
                 type="button"
                 aria-label="Document info"
                 onClick={() => setShowTooltip(!showTooltip)}
                 onMouseEnter={() => setShowTooltip(true)}
                 onMouseLeave={() => setShowTooltip(false)}
-                className="w-4 h-4 rounded-full bg-[#E0E7FF] text-[#4338CA] hover:bg-[#C7D2FE] flex items-center justify-center text-[10px] font-bold transition-colors cursor-pointer"
+                className="sellerdocumentuploadcard__action-button-001"
               >
                 ⓘ
               </button>
 
               {/* Popover Bubble */}
               {showTooltip && (
-                <div className="absolute z-30 bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-3 bg-[#1E1B4B] text-white text-xs rounded-xl shadow-xl pointer-events-none animate-fadeIn">
-                  <p className="font-medium">
+                <div className="sellerdocumentuploadcard__container-006 animate-fadeIn">
+                  <p className="sellerdocumentuploadcard__copy-001">
                     {infoTooltip ||
                       `Accepted: ${acceptedFormats.join(", ")}. Max size: ${maxSizeMb}MB. Make sure photo/text is clearly visible.`}
                   </p>
-                  <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-[#1E1B4B]" />
+                  <div className="sellerdocumentuploadcard__container-007" />
                 </div>
               )}
             </div>
           </div>
-          <p className="text-xs text-[#64748B] mt-0.5">{description}</p>
+          <p className="sellerdocumentuploadcard__copy-002">{description}</p>
         </div>
 
         {/* Status indicator */}
         {previewUrl && (
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#4C1D95] bg-[#EDE9FE] px-2.5 py-1 rounded-full shrink-0">
+          <span className="sellerdocumentuploadcard__status-badge-001">
             ✓ Uploaded
           </span>
         )}
@@ -149,53 +149,53 @@ export const DocumentUploadCard: React.FC<DocumentUploadCardProps> = ({
             handleFile(e.target.files[0]);
           }
         }}
-        className="hidden"
+        className="sellerdocumentuploadcard__form-field-001"
       />
 
       {/* Content body */}
       {!previewUrl ? (
-        <div className="mt-3 flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="sellerdocumentuploadcard__layout-003">
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-white border border-[#CBD5E1] hover:border-[#5B21F5] text-xs font-semibold text-[#1E1B4B] shadow-xs transition-colors cursor-pointer"
+            className="sellerdocumentuploadcard__action-button-002"
           >
-            <svg className="w-4 h-4 text-[#5B21F5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="sellerdocumentuploadcard__icon-001" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
             </svg>
             Choose File
           </button>
-          <span className="text-xs text-[#94A3B8] italic truncate">
+          <span className="sellerdocumentuploadcard__text-002">
             No file chosen (Drag & drop here)
           </span>
         </div>
       ) : (
-        <div className="mt-3 flex items-center justify-between gap-3 bg-white p-2.5 rounded-xl border border-[#E2E8F0]">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="sellerdocumentuploadcard__card-001">
+          <div className="sellerdocumentuploadcard__layout-004">
             {isPdf ? (
-              <div className="w-10 h-10 rounded-lg bg-[#FEE2E2] text-[#DC2626] font-bold text-xs flex items-center justify-center shrink-0">
+              <div className="sellerdocumentuploadcard__layout-005">
                 PDF
               </div>
             ) : (
               <img
                 src={previewUrl}
                 alt={title}
-                className="w-10 h-10 rounded-lg object-cover border border-[#E2E8F0] shrink-0"
+                className="sellerdocumentuploadcard__image-001"
               />
             )}
-            <div className="min-w-0">
-              <div className="text-xs font-medium text-[#1E1B4B] truncate max-w-[200px] sm:max-w-xs">
+            <div className="sellerdocumentuploadcard__container-008">
+              <div className="sellerdocumentuploadcard__container-009">
                 {fileName || "Document attached"}
               </div>
-              <div className="text-[10px] text-[#64748B]">Ready for verification</div>
+              <div className="sellerdocumentuploadcard__container-010">Ready for verification</div>
             </div>
           </div>
 
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="sellerdocumentuploadcard__layout-006">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="p-1.5 text-xs text-[#4338CA] hover:bg-[#EEF2FF] rounded-lg font-medium transition-colors cursor-pointer"
+              className="sellerdocumentuploadcard__action-button-003"
               title="Replace file"
             >
               Replace
@@ -203,7 +203,7 @@ export const DocumentUploadCard: React.FC<DocumentUploadCardProps> = ({
             <button
               type="button"
               onClick={handleRemove}
-              className="p-1.5 text-xs text-red-600 hover:bg-red-50 rounded-lg font-medium transition-colors cursor-pointer"
+              className="sellerdocumentuploadcard__danger-button-001"
               title="Remove file"
             >
               Remove
@@ -214,7 +214,7 @@ export const DocumentUploadCard: React.FC<DocumentUploadCardProps> = ({
 
       {/* Error message */}
       {error && (
-        <p className="text-xs text-red-600 mt-2 font-medium flex items-center gap-1">
+        <p className="sellerdocumentuploadcard__copy-003">
           <span>⚠️</span> {error}
         </p>
       )}

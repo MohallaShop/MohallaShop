@@ -92,19 +92,19 @@ export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavi
   });
 
   return (
-    <div className="space-y-5 w-full max-w-[1560px]">
+    <div className="sellersellernotifications__container-001">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="sellersellernotifications__layout-001">
         <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-xl font-bold font-display text-[#1E1B4B]">Notification Center</h2>
+          <div className="sellersellernotifications__layout-002">
+            <h2 className="sellersellernotifications__heading-001">Notification Center</h2>
             {unreadCount > 0 && (
-              <span className="px-2 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-bold">
+              <span className="sellersellernotifications__status-badge-001">
                 {unreadCount} Unread
               </span>
             )}
           </div>
-          <p className="text-xs text-[#64748B] mt-0.5">
+          <p className="sellersellernotifications__copy-001">
             Real-time updates on orders, low stock, payments and account status.
           </p>
         </div>
@@ -113,7 +113,7 @@ export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavi
           <button
             type="button"
             onClick={handleMarkAllRead}
-            className="text-xs font-bold text-[#5B21F5] hover:underline cursor-pointer self-start sm:self-auto"
+            className="sellersellernotifications__action-button-001"
           >
             ✓ Mark all as read
           </button>
@@ -121,13 +121,13 @@ export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavi
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex items-center gap-2">
+      <div className="sellersellernotifications__layout-002">
         <button
           type="button"
           onClick={() => setActiveFilter("all")}
-          className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${activeFilter === "all"
-              ? "bg-[#5B21F5] text-white shadow-2xs font-bold"
-              : "bg-white text-[#475569] border border-[#E2E8F0] hover:bg-[#F8FAFC]"
+          className={`sellersellernotifications__action-button-002 ${activeFilter === "all"
+              ? "sellersellernotifications__action-button-003"
+              : "sellersellernotifications__action-button-004"
             }`}
         >
           All Notifications ({notifications.length})
@@ -135,9 +135,9 @@ export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavi
         <button
           type="button"
           onClick={() => setActiveFilter("unread")}
-          className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${activeFilter === "unread"
-              ? "bg-[#5B21F5] text-white shadow-2xs font-bold"
-              : "bg-white text-[#475569] border border-[#E2E8F0] hover:bg-[#F8FAFC]"
+          className={`sellersellernotifications__action-button-002 ${activeFilter === "unread"
+              ? "sellersellernotifications__action-button-003"
+              : "sellersellernotifications__action-button-004"
             }`}
         >
           Unread Only ({unreadCount})
@@ -146,15 +146,15 @@ export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavi
 
       {/* Notifications List */}
       {filtered.length === 0 ? (
-        <div className="p-12 text-center bg-white rounded-3xl border border-[#E2E8F0] shadow-xs">
-          <div className="text-3xl mb-2">🔔</div>
-          <h3 className="font-bold text-sm text-[#1E1B4B]">No notifications right now</h3>
-          <p className="text-xs text-[#64748B] max-w-sm mx-auto mt-1">
+        <div className="sellersellernotifications__card-001">
+          <div className="sellersellernotifications__container-002">🔔</div>
+          <h3 className="sellersellernotifications__heading-002">No notifications right now</h3>
+          <p className="sellersellernotifications__copy-002">
             You&apos;re completely up to date. New notifications will appear here.
           </p>
         </div>
       ) : (
-        <div className="space-y-2.5">
+        <div className="sellersellernotifications__container-003">
           {filtered.map((n) => {
             const iconMap = {
               order: "🛍️",
@@ -167,28 +167,28 @@ export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavi
             return (
               <div
                 key={n.id}
-                className={`p-4 rounded-2xl border transition-all flex items-start justify-between gap-3 ${n.read
-                    ? "bg-white border-[#E2E8F0]"
-                    : "bg-[#F5F3FF] border-[#BBF7D0] shadow-2xs"
+                className={`sellersellernotifications__layout-003 ${n.read
+                    ? "sellersellernotifications__container-004"
+                    : "sellersellernotifications__container-005"
                   }`}
               >
-                <div className="flex items-start gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-center text-lg shrink-0 shadow-2xs">
+                <div className="sellersellernotifications__layout-004">
+                  <div className="sellersellernotifications__card-002">
                     {iconMap[n.type] || "🔔"}
                   </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <h4 className="font-bold text-xs sm:text-sm text-[#1E1B4B] truncate">{n.title}</h4>
+                  <div className="sellersellernotifications__container-006">
+                    <div className="sellersellernotifications__layout-002">
+                      <h4 className="sellersellernotifications__heading-003">{n.title}</h4>
                       {!n.read && (
-                        <span className="w-2 h-2 rounded-full bg-[#5B21F5] shrink-0" />
+                        <span className="sellersellernotifications__status-badge-002" />
                       )}
                     </div>
-                    <p className="text-xs text-[#64748B] mt-0.5 leading-relaxed">{n.message}</p>
-                    <span className="text-[10px] text-[#94A3B8] mt-1 block">{n.timestamp}</span>
+                    <p className="sellersellernotifications__copy-003">{n.message}</p>
+                    <span className="sellersellernotifications__text-001">{n.timestamp}</span>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="sellersellernotifications__layout-005">
                   {n.link_tab && (
                     <button
                       type="button"
@@ -196,7 +196,7 @@ export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavi
                         handleMarkRead(n.id);
                         navigate(n.link_tab!);
                       }}
-                      className="px-3 py-1 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#5B21F5] text-xs font-bold text-[#5B21F5] transition-colors cursor-pointer"
+                      className="sellersellernotifications__action-button-005"
                     >
                       View →
                     </button>
@@ -205,7 +205,7 @@ export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavi
                     <button
                       type="button"
                       onClick={() => handleMarkRead(n.id)}
-                      className="p-1 text-xs text-[#94A3B8] hover:text-[#1E1B4B] cursor-pointer"
+                      className="sellersellernotifications__action-button-006"
                       title="Mark as read"
                     >
                       ✓

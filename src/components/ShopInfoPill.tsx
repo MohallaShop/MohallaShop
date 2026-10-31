@@ -117,21 +117,21 @@ export default function ShopInfoPill({
 
   return (
     <div
-      className={`absolute bottom-1 left-1 right-1 bg-white/95 backdrop-blur-xs rounded-md sm:rounded-lg px-1.5 py-0.5 sm:py-1 flex items-center gap-1 shadow-2xs border border-gray-100/90 leading-none z-10 ${className}`}
+      className={`shopinfopill__layout-001 ${className}`}
     >
       {/* Shop DP Thumbnail + Shop Name */}
-      <div className="flex items-center gap-1 min-w-0 flex-1">
+      <div className="shopinfopill__layout-002">
         <img
           src={info.img}
           alt={info.name}
-          className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-xs sm:rounded-sm object-cover shrink-0 border border-gray-200/70"
+          className="shopinfopill__image-001"
           loading="lazy"
           onError={(e) => {
             (e.currentTarget as HTMLImageElement).src =
               "/images/1542838132-92c53300491e.jpg";
           }}
         />
-        <span className="text-[10px] sm:text-[11px] font-semibold text-[#171329] truncate">
+        <span className="shopinfopill__text-001">
           {info.name}
         </span>
       </div>

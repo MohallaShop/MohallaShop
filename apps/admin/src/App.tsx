@@ -59,14 +59,14 @@ class AdminModuleErrorBoundary extends React.Component<AdminModuleErrorBoundaryP
   render() {
     if (this.state.hasError) {
       return (
-        <div className="p-8 max-w-lg mx-auto my-12 bg-white dark:bg-[#131B2E] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm text-center">
-          <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl mx-auto mb-3 border border-amber-200 dark:border-amber-800">
+        <div className="admin-padding-8-845f5 admin-max-width-lg-61998 admin-margin-inline-auto-0e12d admin-margin-block-12-710be admin-background-white-5e10c admin-dark-bg-131b2e-90728 admin-border-radius-2xl-68f2d admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-box-shadow-sm-438b2 admin-text-color-center-ca6bf">
+          <div className="admin-width-12-e7e37 admin-height-12-508eb admin-border-radius-xl-a217b admin-background-amber-50-67d22 admin-dark-bg-amber-950-14291 admin-text-color-amber-600-47d65 admin-dark-text-amber-400-fd09e admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-center-86843 admin-font-size-xl-d5c9b admin-margin-inline-auto-0e12d admin-margin-bottom-3-1bb88 admin-border-ca6bc admin-border-amber-200-97f24 admin-dark-border-amber-800-a76b7">
             ⚠️
           </div>
-          <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1">
+          <h3 className="admin-font-size-base-4ee73 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-margin-bottom-1-65281">
             Section Load Glitch
           </h3>
-          <p className="text-xs text-slate-500 mb-4">
+          <p className="admin-font-size-xs-35909 admin-text-color-slate-500-30426 admin-margin-bottom-4-da019">
             {this.state.error?.message || "An unexpected error occurred while loading this section."}
           </p>
           <button
@@ -75,7 +75,7 @@ class AdminModuleErrorBoundary extends React.Component<AdminModuleErrorBoundaryP
               this.setState({ hasError: false, error: null });
               this.props.onRetry();
             }}
-            className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors cursor-pointer"
+            className="admin-padding-inline-4-f0fae admin-padding-block-2-03b4d admin-border-radius-lg-5f22e admin-background-emerald-600-0e4e3 admin-hover-bg-emerald-700-5e6d7 admin-text-color-white-72a4c admin-font-size-xs-35909 admin-font-semibold-e83a7 admin-transition-colors-ceb69 admin-cursor-pointer-34516"
           >
             Retry Section
           </button>
@@ -134,12 +134,12 @@ export const App: React.FC = () => {
   // Loading screen
   if (loading) {
     return (
-      <div className="min-h-screen w-screen bg-[#1E1B4B] flex flex-col items-center justify-center p-4">
-        <div className="w-12 h-12 rounded-xl bg-[#5B21F5] flex items-center justify-center text-white font-black text-xl shadow-lg shadow-[#5B21F5]/30 animate-pulse mb-3">
+      <div className="admin-min-height-screen-79334 admin-width-screen-71ec5 admin-background-1e1b4b-71000 admin-display-flex-60fbb admin-flex-col-8ddde admin-align-items-center-3960f admin-justify-content-center-86843 admin-padding-4-8e634">
+        <div className="admin-width-12-e7e37 admin-height-12-508eb admin-border-radius-xl-a217b admin-background-5b21f5-b8efb admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-center-86843 admin-text-color-white-72a4c admin-font-black-7fbb8 admin-font-size-xl-d5c9b admin-box-shadow-lg-06bbb admin-box-shadow-5b21f5-30-45266 admin-animate-pulse-d59b9 admin-margin-bottom-3-1bb88">
           M
         </div>
-        <div className="text-sm font-bold text-white tracking-tight">MohallaShop Admin</div>
-        <div className="text-xs text-purple-300 font-semibold uppercase tracking-widest mt-1">
+        <div className="admin-font-size-sm-fc747 admin-font-bold-69450 admin-text-color-white-72a4c admin-tracking-tight-1d7f2">MohallaShop Admin</div>
+        <div className="admin-font-size-xs-35909 admin-text-color-purple-300-af79f admin-font-semibold-e83a7 admin-uppercase-117ec admin-tracking-widest-08cc9 admin-margin-top-1-b6b02">
           Loading Control Center...
         </div>
       </div>

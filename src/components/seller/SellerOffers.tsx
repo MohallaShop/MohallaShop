@@ -121,14 +121,14 @@ export const SellerOffers: React.FC = () => {
   });
 
   return (
-    <div className="space-y-5 w-full max-w-[1560px]">
+    <div className="sellerselleroffers__container-001">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="sellerselleroffers__layout-001">
         <div>
-          <h2 className="text-xl font-bold font-display text-[#1E1B4B]">
+          <h2 className="sellerselleroffers__heading-001">
             Promotions & Customer Offers ({offers.length})
           </h2>
-          <p className="text-xs text-[#64748B] mt-0.5">
+          <p className="sellerselleroffers__copy-001">
             Create store discounts, category coupons and combos to increase daily order volume.
           </p>
         </div>
@@ -136,22 +136,22 @@ export const SellerOffers: React.FC = () => {
         <button
           type="button"
           onClick={() => setIsCreateModalOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-bold text-xs shadow-md transition-colors cursor-pointer self-start sm:self-auto"
+          className="sellerselleroffers__action-button-001"
         >
           <span>＋</span> Create New Offer
         </button>
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+      <div className="sellerselleroffers__layout-002">
         {(["all", "active", "scheduled", "expired", "disabled"] as const).map((tab) => (
           <button
             key={tab}
             type="button"
             onClick={() => setActiveFilter(tab)}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${activeFilter === tab
-                ? "bg-[#5B21F5] text-white shadow-2xs font-bold"
-                : "bg-white text-[#475569] border border-[#E2E8F0] hover:bg-[#F8FAFC]"
+            className={`sellerselleroffers__action-button-002 ${activeFilter === tab
+                ? "sellerselleroffers__action-button-003"
+                : "sellerselleroffers__action-button-004"
               }`}
           >
             {tab === "all" ? "All Offers" : tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -160,58 +160,58 @@ export const SellerOffers: React.FC = () => {
       </div>
 
       {/* Offers List */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="sellerselleroffers__grid-001">
         {filtered.map((offer) => {
           const isActive = offer.status === "active";
           return (
             <div
               key={offer.id}
-              className={`bg-white rounded-2xl border p-4 sm:p-5 shadow-xs flex flex-col justify-between transition-all ${isActive ? "border-[#E2E8F0] hover:border-[#5B21F5]/50" : "border-gray-200 opacity-70"
+              className={`sellerselleroffers__card-001 ${isActive ? "sellerselleroffers__container-002" : "sellerselleroffers__container-003"
                 }`}
             >
               <div>
-                <div className="flex items-start justify-between gap-2">
-                  <div className="w-10 h-10 rounded-xl bg-[#EDE9FE] text-[#5B21F5] text-xl flex items-center justify-center shrink-0">
+                <div className="sellerselleroffers__layout-003">
+                  <div className="sellerselleroffers__layout-004">
                     🎉
                   </div>
                   <span
-                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${offer.status === "active"
-                        ? "bg-emerald-50 text-emerald-700"
+                    className={`sellerselleroffers__status-badge-001 ${offer.status === "active"
+                        ? "sellerselleroffers__text-001"
                         : offer.status === "disabled"
-                          ? "bg-gray-100 text-gray-600"
-                          : "bg-amber-50 text-amber-700"
+                          ? "sellerselleroffers__text-002"
+                          : "sellerselleroffers__text-003"
                       }`}
                   >
                     {offer.status.toUpperCase()}
                   </span>
                 </div>
 
-                <h3 className="font-bold text-sm text-[#1E1B4B] mt-3">{offer.name}</h3>
+                <h3 className="sellerselleroffers__heading-002">{offer.name}</h3>
 
                 {offer.code && (
-                  <div className="inline-block mt-1 px-2.5 py-0.5 rounded-lg bg-[#EDE9FE] text-[#5B21F5] font-mono font-bold text-xs">
+                  <div className="sellerselleroffers__container-004">
                     {offer.code}
                   </div>
                 )}
 
-                <div className="mt-3 space-y-1 text-xs text-[#64748B]">
-                  <div className="flex justify-between">
+                <div className="sellerselleroffers__container-005">
+                  <div className="sellerselleroffers__layout-005">
                     <span>Discount:</span>
-                    <strong className="text-[#5B21F5]">
+                    <strong className="sellerselleroffers__strong-001">
                       {offer.type === "percentage" ? `${offer.discount_value}% OFF` : `₹${offer.discount_value} OFF`}
                     </strong>
                   </div>
-                  <div className="flex justify-between">
+                  <div className="sellerselleroffers__layout-005">
                     <span>Applicable to:</span>
-                    <span className="font-medium text-[#1E1B4B]">{offer.applicable_to}</span>
+                    <span className="sellerselleroffers__text-004">{offer.applicable_to}</span>
                   </div>
                   {offer.min_order && offer.min_order > 0 ? (
-                    <div className="flex justify-between">
+                    <div className="sellerselleroffers__layout-005">
                       <span>Min Order:</span>
                       <span>₹{offer.min_order}</span>
                     </div>
                   ) : null}
-                  <div className="flex justify-between text-[11px] pt-1 border-t border-[#F1F5F9]">
+                  <div className="sellerselleroffers__layout-006">
                     <span>Valid:</span>
                     <span>{offer.start_date} to {offer.end_date}</span>
                   </div>
@@ -219,13 +219,13 @@ export const SellerOffers: React.FC = () => {
               </div>
 
               {/* Actions */}
-              <div className="mt-4 pt-3 border-t border-[#F1F5F9] flex items-center justify-between">
+              <div className="sellerselleroffers__layout-007">
                 <button
                   type="button"
                   onClick={() => handleToggleStatus(offer.id)}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${isActive
-                      ? "bg-gray-100 hover:bg-gray-200 text-gray-700"
-                      : "bg-[#EDE9FE] hover:bg-[#BBF7D0] text-[#4C1D95]"
+                  className={`sellerselleroffers__action-button-005 ${isActive
+                      ? "sellerselleroffers__action-button-006"
+                      : "sellerselleroffers__action-button-007"
                     }`}
                 >
                   {isActive ? "Pause" : "Activate"}
@@ -234,7 +234,7 @@ export const SellerOffers: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleDelete(offer.id)}
-                  className="p-1 rounded-lg text-red-500 hover:bg-red-50 text-xs cursor-pointer"
+                  className="sellerselleroffers__danger-button-001"
                   title="Delete Offer"
                 >
                   🗑️
@@ -247,25 +247,25 @@ export const SellerOffers: React.FC = () => {
 
       {/* Create Offer Modal */}
       {isCreateModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white rounded-3xl w-full max-w-md shadow-2xl border border-[#E2E8F0] p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
-              <div className="flex items-center gap-2">
-                <span className="text-xl">🎉</span>
-                <h3 className="font-bold text-base text-[#1E1B4B]">Create Store Offer</h3>
+        <div className="sellerselleroffers__overlay-001 animate-fadeIn">
+          <div className="sellerselleroffers__card-002">
+            <div className="sellerselleroffers__layout-008">
+              <div className="sellerselleroffers__layout-009">
+                <span className="sellerselleroffers__text-005">🎉</span>
+                <h3 className="sellerselleroffers__heading-003">Create Store Offer</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsCreateModalOpen(false)}
-                className="w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 text-xs font-bold text-[#64748B] flex items-center justify-center cursor-pointer"
+                className="sellerselleroffers__action-button-008"
               >
                 ✕
               </button>
             </div>
 
-            <form onSubmit={handleCreateOffer} className="space-y-3.5">
+            <form onSubmit={handleCreateOffer} className="sellerselleroffers__form-001">
               <div>
-                <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
+                <label className="sellerselleroffers__field-label-001">
                   Offer Title *
                 </label>
                 <input
@@ -274,13 +274,13 @@ export const SellerOffers: React.FC = () => {
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Weekend Rice Festival 10% Off"
                   required
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
+                  className="sellerselleroffers__form-field-001"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="sellerselleroffers__grid-002">
                 <div>
-                  <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
+                  <label className="sellerselleroffers__field-label-001">
                     Coupon Code (Optional)
                   </label>
                   <input
@@ -288,18 +288,18 @@ export const SellerOffers: React.FC = () => {
                     value={code}
                     onChange={(e) => setCode(e.target.value)}
                     placeholder="e.g. RICE10"
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5] uppercase"
+                    className="sellerselleroffers__form-field-002"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
+                  <label className="sellerselleroffers__field-label-001">
                     Offer Type
                   </label>
                   <select
                     value={type}
                     onChange={(e) => setType(e.target.value as OfferType)}
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#5B21F5]"
+                    className="sellerselleroffers__form-field-003"
                   >
                     <option value="percentage">Percentage (%)</option>
                     <option value="flat">Flat Amount (₹)</option>
@@ -309,9 +309,9 @@ export const SellerOffers: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="sellerselleroffers__grid-002">
                 <div>
-                  <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
+                  <label className="sellerselleroffers__field-label-001">
                     Discount Value *
                   </label>
                   <input
@@ -321,12 +321,12 @@ export const SellerOffers: React.FC = () => {
                     placeholder="10"
                     min="1"
                     required
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5] font-bold text-[#5B21F5]"
+                    className="sellerselleroffers__form-field-004"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
+                  <label className="sellerselleroffers__field-label-001">
                     Min Order (₹)
                   </label>
                   <input
@@ -335,19 +335,19 @@ export const SellerOffers: React.FC = () => {
                     onChange={(e) => setMinOrder(e.target.value)}
                     placeholder="199"
                     min="0"
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
+                    className="sellerselleroffers__form-field-001"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
+                <label className="sellerselleroffers__field-label-001">
                   Applicable Products / Category
                 </label>
                 <select
                   value={applicableTo}
                   onChange={(e) => setApplicableTo(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#5B21F5]"
+                  className="sellerselleroffers__form-field-003"
                 >
                   <option value="All Products">All Store Products</option>
                   <option value="Grocery & Staples">Grocery & Staples</option>
@@ -358,42 +358,42 @@ export const SellerOffers: React.FC = () => {
                 </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="sellerselleroffers__grid-002">
                 <div>
-                  <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
+                  <label className="sellerselleroffers__field-label-001">
                     Start Date
                   </label>
                   <input
                     type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="w-full px-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
+                    className="sellerselleroffers__form-field-005"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
+                  <label className="sellerselleroffers__field-label-001">
                     End Date
                   </label>
                   <input
                     type="date"
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className="w-full px-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
+                    className="sellerselleroffers__form-field-005"
                   />
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[#E2E8F0] flex items-center justify-end gap-2.5">
+              <div className="sellerselleroffers__layout-010">
                 <button
                   type="button"
                   onClick={() => setIsCreateModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-[#64748B] hover:text-[#1E1B4B] cursor-pointer"
+                  className="sellerselleroffers__action-button-009"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-bold text-xs shadow-md transition-all cursor-pointer"
+                  className="sellerselleroffers__action-button-010"
                 >
                   Launch Offer
                 </button>

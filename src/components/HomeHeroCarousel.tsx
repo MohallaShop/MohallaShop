@@ -149,7 +149,7 @@ export const HomeHeroCarousel: React.FC<HomeHeroCarouselProps> = ({
 
   return (
     <section
-      className="hero-carousel-wrapper relative w-full group select-none mt-1 sm:mt-1.5"
+      className="hero-carousel-wrapper homeherocarousel__section-001"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onTouchStart={handleTouchStart}
@@ -159,25 +159,25 @@ export const HomeHeroCarousel: React.FC<HomeHeroCarouselProps> = ({
       aria-label="MohallaShop Hero Banners"
     >
       {/* ─── SLIDES TRACK CONTAINER ─── */}
-      <div className="overflow-hidden rounded-2xl sm:rounded-3xl border border-[#E8DFFF] bg-white shadow-xs">
+      <div className="homeherocarousel__card-001">
         <div
-          className="flex w-full transition-transform duration-700 ease-out"
+          className="homeherocarousel__layout-001"
           style={{ transform: `translateX(-${activeSlide * 100}%)` }}
         >
           {HERO_SLIDES.map((slide, idx) => (
             <article
               key={slide.id}
-              className="w-full flex-shrink-0 relative overflow-hidden cursor-pointer"
+              className="homeherocarousel__article-001"
               role="group"
               aria-roledescription="slide"
               aria-label={`${idx + 1} of ${totalSlides}: ${slide.title}`}
               onClick={() => handleCategoryAction(slide)}
             >
-              <div className="relative w-full aspect-[2.13/1] sm:aspect-[3.7/1] overflow-hidden flex items-center justify-center bg-slate-900">
+              <div className="homeherocarousel__layout-002">
                 <img
                   src={slide.src}
                   alt={slide.alt}
-                  className="w-full h-full object-cover sm:object-fill object-center select-none pointer-events-none"
+                  className="homeherocarousel__image-001"
                   loading={idx === 0 ? "eager" : "lazy"}
                   fetchPriority={idx === 0 ? "high" : "auto"}
                 />
@@ -188,7 +188,7 @@ export const HomeHeroCarousel: React.FC<HomeHeroCarouselProps> = ({
       </div>
 
       {/* ─── PAGINATION PILLS (BOTTOM CENTER) ─── */}
-      <div className="absolute bottom-2.5 sm:bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5 sm:gap-2 z-30 pointer-events-auto">
+      <div className="homeherocarousel__layout-003">
         {HERO_SLIDES.map((slide, idx) => {
           const isCurrent = activeSlide === idx;
           return (
@@ -199,9 +199,9 @@ export const HomeHeroCarousel: React.FC<HomeHeroCarouselProps> = ({
                 e.stopPropagation();
                 goToSlide(idx);
               }}
-              className={`h-1.5 sm:h-2 rounded-full transition-all duration-300 cursor-pointer ${isCurrent
-                  ? "w-6 sm:w-8 bg-white shadow-sm"
-                  : "w-1.5 sm:w-2 bg-white/50 hover:bg-white/80"
+              className={`homeherocarousel__action-button-001 ${isCurrent
+                  ? "homeherocarousel__action-button-002"
+                  : "homeherocarousel__action-button-003"
                 }`}
               aria-label={`Go to slide ${idx + 1}`}
             />

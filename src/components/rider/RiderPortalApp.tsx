@@ -184,16 +184,16 @@ export const RiderPortalApp: React.FC<RiderPortalAppProps> = ({
   // Initial Full Screen Loader
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center text-white px-4 font-sans">
-        <div className="w-16 h-16 rounded-3xl bg-amber-400 text-slate-950 flex items-center justify-center mb-4 shadow-2xl shadow-amber-400/20 animate-bounce">
-          <Bike className="w-9 h-9" />
+      <div className="riderriderportalapp__layout-001">
+        <div className="riderriderportalapp__layout-002">
+          <Bike className="riderriderportalapp__bike-001" />
         </div>
-        <h2 className="text-base font-black tracking-wide text-white">
-          Mohalla<span className="text-amber-400">Rider</span>
+        <h2 className="riderriderportalapp__heading-001">
+          Mohalla<span className="riderriderportalapp__text-001">Rider</span>
         </h2>
-        <p className="text-xs text-slate-400 mt-1">Connecting to fleet dispatch system...</p>
-        <div className="w-32 h-1 bg-slate-800 rounded-full mt-4 overflow-hidden">
-          <div className="w-full h-full bg-gradient-to-r from-amber-400 to-purple-500 animate-pulse" />
+        <p className="riderriderportalapp__copy-001">Connecting to fleet dispatch system...</p>
+        <div className="riderriderportalapp__pill-001">
+          <div className="riderriderportalapp__container-001" />
         </div>
       </div>
     );
@@ -241,24 +241,24 @@ export const RiderPortalApp: React.FC<RiderPortalAppProps> = ({
       rejected: "Correction required",
     };
     return (
-      <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between font-sans">
-        <header className="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-purple-600 text-white flex items-center justify-center font-bold">
-              <Bike className="w-4 h-4" />
+      <div className="riderriderportalapp__layout-003">
+        <header className="riderriderportalapp__header-001">
+          <div className="riderriderportalapp__layout-004">
+            <div className="riderriderportalapp__layout-005">
+              <Bike className="riderriderportalapp__bike-002" />
             </div>
             <div>
-              <h1 className="text-sm font-black text-white leading-none">
-                Mohalla<span className="text-amber-400">Rider</span>
+              <h1 className="riderriderportalapp__heading-002">
+                Mohalla<span className="riderriderportalapp__text-001">Rider</span>
               </h1>
-              <p className="text-[10px] text-slate-400 font-semibold">{statusCopy[route] || "Partner Registration"}</p>
+              <p className="riderriderportalapp__copy-002">{statusCopy[route] || "Partner Registration"}</p>
             </div>
           </div>
           {route === "dashboard" ? (
             <button
               type="button"
               onClick={() => setShowKycView(false)}
-              className="text-xs font-bold text-amber-400 hover:underline px-3 py-1.5"
+              className="riderriderportalapp__action-button-001"
             >
               Back to Dashboard
             </button>
@@ -269,14 +269,14 @@ export const RiderPortalApp: React.FC<RiderPortalAppProps> = ({
                 await logoutRider();
                 setRider(null);
               }}
-              className="text-xs font-bold text-slate-400 hover:text-white px-3 py-1.5"
+              className="riderriderportalapp__action-button-002"
             >
               Log out
             </button>
           )}
         </header>
 
-        <main className="flex-1 overflow-y-auto">
+        <main className="riderriderportalapp__main-001">
           <RiderKycOnboarding
             rider={rider}
             onUpdateRider={(updated) => setRider(updated)}
@@ -293,12 +293,12 @@ export const RiderPortalApp: React.FC<RiderPortalAppProps> = ({
   // Error Recovery Page
   if (globalError) {
     return (
-      <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center text-white px-4 font-sans text-center">
-        <div className="w-16 h-16 rounded-3xl bg-red-500/10 border border-red-500/30 text-red-500 flex items-center justify-center mb-4">
-          <WifiOff className="w-8 h-8" />
+      <div className="riderriderportalapp__layout-006">
+        <div className="riderriderportalapp__layout-007">
+          <WifiOff className="riderriderportalapp__wifioff-001" />
         </div>
-        <h3 className="text-lg font-black text-white">Connection Interrupted</h3>
-        <p className="text-xs text-slate-400 max-w-xs mx-auto mt-1 mb-5">
+        <h3 className="riderriderportalapp__heading-003">Connection Interrupted</h3>
+        <p className="riderriderportalapp__copy-003">
           {globalError}
         </p>
         <button
@@ -307,9 +307,9 @@ export const RiderPortalApp: React.FC<RiderPortalAppProps> = ({
             setGlobalError(null);
             loadProfile();
           }}
-          className="px-6 py-2.5 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-xl text-xs shadow-md transition-all inline-flex items-center gap-1.5"
+          className="riderriderportalapp__primary-button-001"
         >
-          <RefreshCw className="w-3.5 h-3.5" />
+          <RefreshCw className="riderriderportalapp__refreshcw-001" />
           Retry Connection
         </button>
       </div>
@@ -317,47 +317,47 @@ export const RiderPortalApp: React.FC<RiderPortalAppProps> = ({
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans flex flex-col justify-between relative selection:bg-purple-500 selection:text-white">
+    <div className="riderriderportalapp__layout-008">
       {/* ──────────────────────────────────────────────────────────────────────────
           TOP ANIMATED PROGRESS LOADING BAR (NPROGRESS STYLE)
       ────────────────────────────────────────────────────────────────────────── */}
       {isFetching && (
-        <div className="fixed top-0 left-0 right-0 z-50 h-1 bg-gradient-to-r from-amber-400 via-purple-500 to-emerald-400 animate-pulse" />
+        <div className="riderriderportalapp__container-002" />
       )}
 
       {/* ──────────────────────────────────────────────────────────────────────────
           FIXED TOP NAVBAR
       ────────────────────────────────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-2.5">
-        <div className="max-w-md mx-auto flex items-center justify-between">
+      <header className="riderriderportalapp__header-002">
+        <div className="riderriderportalapp__layout-009">
           {/* Brand & Partner info */}
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-400 to-amber-500 text-slate-950 flex items-center justify-center shadow-md shadow-amber-500/20 font-black">
-              <Bike className="w-4 h-4" />
+          <div className="riderriderportalapp__layout-004">
+            <div className="riderriderportalapp__layout-010">
+              <Bike className="riderriderportalapp__bike-002" />
             </div>
             <div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-sm font-black tracking-tight text-white leading-none">
-                  Mohalla<span className="text-amber-400">Rider</span>
+              <div className="riderriderportalapp__layout-011">
+                <span className="riderriderportalapp__text-002">
+                  Mohalla<span className="riderriderportalapp__text-001">Rider</span>
                 </span>
-                <span className="bg-purple-900/60 text-purple-300 border border-purple-700/50 text-[9px] font-black px-1.5 py-0.2 rounded uppercase">
+                <span className="riderriderportalapp__text-003 py-0.2">
                   Partner
                 </span>
               </div>
-              <p className="text-[10px] text-slate-400 font-medium">
+              <p className="riderriderportalapp__copy-004">
                 {rider.city} · {rider.vehicle_type.toUpperCase()}
               </p>
             </div>
           </div>
 
           {/* Quick Status Pill & Refresh */}
-          <div className="flex items-center gap-2">
+          <div className="riderriderportalapp__layout-012">
             <span
-              className={`w-2.5 h-2.5 rounded-full ${
-                rider.is_online ? "bg-emerald-400 animate-pulse" : "bg-slate-500"
+              className={`riderriderportalapp__status-badge-001 ${
+                rider.is_online ? "riderriderportalapp__text-004" : "riderriderportalapp__text-005"
               }`}
             />
-            <span className="text-xs font-bold text-slate-300">
+            <span className="riderriderportalapp__text-006">
               {rider.is_online ? "Online" : "Offline"}
             </span>
 
@@ -365,10 +365,10 @@ export const RiderPortalApp: React.FC<RiderPortalAppProps> = ({
               type="button"
               onClick={refreshData}
               disabled={isFetching}
-              className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors"
+              className="riderriderportalapp__action-button-003"
               title="Refresh Orders"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? "animate-spin text-amber-400" : ""}`} />
+              <RefreshCw className={`riderriderportalapp__refreshcw-002 ${isFetching ? "riderriderportalapp__refreshcw-003" : ""}`} />
             </button>
           </div>
         </div>
@@ -377,7 +377,7 @@ export const RiderPortalApp: React.FC<RiderPortalAppProps> = ({
       {/* ──────────────────────────────────────────────────────────────────────────
           MAIN TAB CONTENT (FIXED CONTAINER, ZERO LAYOUT SHIFT)
       ────────────────────────────────────────────────────────────────────────── */}
-      <main className="flex-1 w-full max-w-md mx-auto overflow-x-hidden">
+      <main className="riderriderportalapp__main-002">
         {currentTab === "dashboard" && (
           <RiderDashboard
             rider={rider}
@@ -436,84 +436,84 @@ export const RiderPortalApp: React.FC<RiderPortalAppProps> = ({
       {/* ──────────────────────────────────────────────────────────────────────────
           MOBILE-FIRST FIXED BOTTOM NAVIGATION BAR
       ────────────────────────────────────────────────────────────────────────── */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-xl border-t border-slate-800 shadow-2xl">
-        <div className="max-w-md mx-auto grid grid-cols-5 h-16 items-center px-1">
+      <nav className="riderriderportalapp__navigation-001">
+        <div className="riderriderportalapp__grid-001">
           {/* Home / Dashboard */}
           <button
             type="button"
             onClick={() => setCurrentTab("dashboard")}
-            className={`flex flex-col items-center justify-center py-1 transition-all ${
+            className={`riderriderportalapp__action-button-004 ${
               currentTab === "dashboard"
-                ? "text-amber-400 font-bold"
-                : "text-slate-400 hover:text-slate-200"
+                ? "riderriderportalapp__action-button-005"
+                : "riderriderportalapp__action-button-006"
             }`}
           >
-            <LayoutDashboard className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px] tracking-tight">Home</span>
+            <LayoutDashboard className="riderriderportalapp__layoutdashboard-001" />
+            <span className="riderriderportalapp__text-007">Home</span>
           </button>
 
           {/* Orders / Marketplace */}
           <button
             type="button"
             onClick={() => setCurrentTab("marketplace")}
-            className={`relative flex flex-col items-center justify-center py-1 transition-all ${
+            className={`riderriderportalapp__action-button-007 ${
               currentTab === "marketplace"
-                ? "text-amber-400 font-bold"
-                : "text-slate-400 hover:text-slate-200"
+                ? "riderriderportalapp__action-button-005"
+                : "riderriderportalapp__action-button-006"
             }`}
           >
             {offers.length > 0 && (
-              <span className="absolute top-0 right-4 w-4 h-4 rounded-full bg-amber-400 text-slate-950 font-black text-[9px] flex items-center justify-center">
+              <span className="riderriderportalapp__status-badge-002">
                 {offers.length}
               </span>
             )}
-            <ShoppingBag className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px] tracking-tight">Orders</span>
+            <ShoppingBag className="riderriderportalapp__shoppingbag-001" />
+            <span className="riderriderportalapp__text-007">Orders</span>
           </button>
 
           {/* Active Trip */}
           <button
             type="button"
             onClick={() => setCurrentTab("active")}
-            className={`relative flex flex-col items-center justify-center py-1 transition-all ${
+            className={`riderriderportalapp__action-button-007 ${
               currentTab === "active"
-                ? "text-amber-400 font-bold"
-                : "text-slate-400 hover:text-slate-200"
+                ? "riderriderportalapp__action-button-005"
+                : "riderriderportalapp__action-button-006"
             }`}
           >
             {activeDelivery && (
-              <span className="absolute top-0 right-4 w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
+              <span className="riderriderportalapp__status-badge-003" />
             )}
-            <Navigation className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px] tracking-tight">Trip</span>
+            <Navigation className="riderriderportalapp__navigation-002" />
+            <span className="riderriderportalapp__text-007">Trip</span>
           </button>
 
           {/* Earnings */}
           <button
             type="button"
             onClick={() => setCurrentTab("earnings")}
-            className={`flex flex-col items-center justify-center py-1 transition-all ${
+            className={`riderriderportalapp__action-button-004 ${
               currentTab === "earnings"
-                ? "text-amber-400 font-bold"
-                : "text-slate-400 hover:text-slate-200"
+                ? "riderriderportalapp__action-button-005"
+                : "riderriderportalapp__action-button-006"
             }`}
           >
-            <Wallet className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px] tracking-tight">Earnings</span>
+            <Wallet className="riderriderportalapp__wallet-001" />
+            <span className="riderriderportalapp__text-007">Earnings</span>
           </button>
 
           {/* Profile */}
           <button
             type="button"
             onClick={() => setCurrentTab("profile")}
-            className={`flex flex-col items-center justify-center py-1 transition-all ${
+            className={`riderriderportalapp__action-button-004 ${
               currentTab === "profile"
-                ? "text-amber-400 font-bold"
-                : "text-slate-400 hover:text-slate-200"
+                ? "riderriderportalapp__action-button-005"
+                : "riderriderportalapp__action-button-006"
             }`}
           >
-            <User className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px] tracking-tight">Profile</span>
+            <User className="riderriderportalapp__user-001" />
+            <span className="riderriderportalapp__text-007">Profile</span>
           </button>
         </div>
       </nav>

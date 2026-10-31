@@ -206,7 +206,7 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
   // If Add/Edit Modal is open inline
   if (isModalOpen) {
     return (
-      <div className="w-full max-w-[1560px] pb-8">
+      <div className="sellersellerproducts__container-001">
         <AddProductModal
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
@@ -220,19 +220,19 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
   }
 
   return (
-    <div className="w-full max-w-[1560px] space-y-4 text-[#0F172A] font-sans">
+    <div className="sellersellerproducts__container-002">
       {/* ── 1. HEADER (Products + Subtitle + Action Buttons - Image 1 Exact) ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="sellersellerproducts__layout-001">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">
+          <h1 className="sellersellerproducts__heading-001">
             Products
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="sellersellerproducts__copy-001">
             Manage your product catalog, add new products and keep your inventory updated.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="sellersellerproducts__layout-002">
           {/* + Add Product Primary Button */}
           <button
             type="button"
@@ -241,38 +241,38 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
               setModalMode("batch");
               setIsModalOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-xs font-bold shadow-md shadow-[#6D28D9]/25 transition-all cursor-pointer"
+            className="sellersellerproducts__action-button-001"
           >
-            <span className="text-sm font-black">＋</span>
+            <span className="sellersellerproducts__text-001">＋</span>
             <span>Add Product</span>
           </button>
         </div>
       </div>
 
       {/* ── 2. PRODUCT SUMMARY CARDS (Dashboard Matched) ── */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
+      <div className="sellersellerproducts__grid-001">
         {/* Card 1: Total Products */}
         <div
           onClick={() => {
             setActiveTab("all");
             setCurrentPage(1);
           }}
-          className={`bg-white p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs flex items-center gap-3 ${
-            activeTab === "all" ? "border-[#5B21F5] ring-2 ring-[#5B21F5]/10 bg-purple-50/20" : "border-purple-200 hover:border-purple-400 hover:ring-2 hover:ring-purple-400/15"
+          className={`sellersellerproducts__card-001 ${
+            activeTab === "all" ? "sellersellerproducts__container-003" : "sellersellerproducts__container-004"
           }`}
           title="Click to view all products"
         >
-          <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center shrink-0">
-            <svg className="w-5 h-5 text-[#5B21F5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="sellersellerproducts__layout-003">
+            <svg className="sellersellerproducts__icon-001" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
             </svg>
           </div>
-          <div className="min-w-0">
-            <div className="text-[11px] font-semibold text-slate-500 leading-none">Total Products</div>
-            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
+          <div className="sellersellerproducts__container-005">
+            <div className="sellersellerproducts__container-006">Total Products</div>
+            <div className="sellersellerproducts__container-007">
               <AnimatedCounter value={totalCount || 123} />
             </div>
-            <div className="text-[10px] font-semibold text-[#5B21F5] mt-0.5 truncate">Across all items</div>
+            <div className="sellersellerproducts__container-008">Across all items</div>
           </div>
         </div>
 
@@ -282,22 +282,22 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
             setActiveTab("active");
             setCurrentPage(1);
           }}
-          className={`bg-white p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs flex items-center gap-3 ${
-            activeTab === "active" ? "border-emerald-500 ring-2 ring-emerald-500/10 bg-emerald-50/20" : "border-emerald-200 hover:border-emerald-400 hover:ring-2 hover:ring-emerald-400/15"
+          className={`sellersellerproducts__card-001 ${
+            activeTab === "active" ? "sellersellerproducts__container-009" : "sellersellerproducts__container-010"
           }`}
           title="Click to filter Active products"
         >
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0">
-            <svg className="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="sellersellerproducts__layout-004">
+            <svg className="sellersellerproducts__icon-002" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <div className="min-w-0">
-            <div className="text-[11px] font-semibold text-slate-500 leading-none">Active Products</div>
-            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
+          <div className="sellersellerproducts__container-005">
+            <div className="sellersellerproducts__container-006">Active Products</div>
+            <div className="sellersellerproducts__container-007">
               <AnimatedCounter value={activeCount} />
             </div>
-            <div className="text-[10px] font-semibold text-emerald-600 mt-0.5 truncate">{inStockPct}% of total</div>
+            <div className="sellersellerproducts__container-011">{inStockPct}% of total</div>
           </div>
         </div>
 
@@ -307,22 +307,22 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
             setActiveTab("low_stock");
             setCurrentPage(1);
           }}
-          className={`bg-white p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs flex items-center gap-3 ${
-            activeTab === "low_stock" ? "border-amber-500 ring-2 ring-amber-500/10 bg-amber-50/20" : "border-amber-200 hover:border-amber-400 hover:ring-2 hover:ring-amber-400/15"
+          className={`sellersellerproducts__card-001 ${
+            activeTab === "low_stock" ? "sellersellerproducts__container-012" : "sellersellerproducts__container-013"
           }`}
           title="Click to filter Low Stock products"
         >
-          <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center shrink-0">
-            <svg className="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="sellersellerproducts__layout-005">
+            <svg className="sellersellerproducts__icon-003" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
           </div>
-          <div className="min-w-0">
-            <div className="text-[11px] font-semibold text-slate-500 leading-none">Low Stock</div>
-            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
+          <div className="sellersellerproducts__container-005">
+            <div className="sellersellerproducts__container-006">Low Stock</div>
+            <div className="sellersellerproducts__container-007">
               <AnimatedCounter value={lowStockCount} />
             </div>
-            <div className="text-[10px] font-semibold text-amber-600 mt-0.5 truncate">{lowStockPct}% of total</div>
+            <div className="sellersellerproducts__container-014">{lowStockPct}% of total</div>
           </div>
         </div>
 
@@ -332,22 +332,22 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
             setActiveTab("out_of_stock");
             setCurrentPage(1);
           }}
-          className={`bg-white p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs flex items-center gap-3 ${
-            activeTab === "out_of_stock" ? "border-rose-500 ring-2 ring-rose-500/10 bg-rose-50/20" : "border-rose-200 hover:border-rose-400 hover:ring-2 hover:ring-rose-400/15"
+          className={`sellersellerproducts__card-001 ${
+            activeTab === "out_of_stock" ? "sellersellerproducts__container-015" : "sellersellerproducts__container-016"
           }`}
           title="Click to filter Out of Stock products"
         >
-          <div className="w-10 h-10 rounded-xl bg-rose-50 flex items-center justify-center shrink-0">
-            <svg className="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="sellersellerproducts__layout-006">
+            <svg className="sellersellerproducts__icon-004" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
-          <div className="min-w-0">
-            <div className="text-[11px] font-semibold text-slate-500 leading-none">Out of Stock</div>
-            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
+          <div className="sellersellerproducts__container-005">
+            <div className="sellersellerproducts__container-006">Out of Stock</div>
+            <div className="sellersellerproducts__container-007">
               <AnimatedCounter value={outOfStockCount} />
             </div>
-            <div className="text-[10px] font-semibold text-rose-600 mt-0.5 truncate">{outOfStockPct}% of total</div>
+            <div className="sellersellerproducts__container-017">{outOfStockPct}% of total</div>
           </div>
         </div>
 
@@ -357,28 +357,28 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
             setActiveTab("inactive");
             setCurrentPage(1);
           }}
-          className={`bg-white p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs flex items-center gap-3 ${
-            activeTab === "inactive" ? "border-blue-500 ring-2 ring-blue-500/10 bg-blue-50/20" : "border-blue-200 hover:border-blue-400 hover:ring-2 hover:ring-blue-400/15"
+          className={`sellersellerproducts__card-001 ${
+            activeTab === "inactive" ? "sellersellerproducts__container-018" : "sellersellerproducts__container-019"
           }`}
           title="Click to filter Inactive products"
         >
-          <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
-            <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="sellersellerproducts__layout-007">
+            <svg className="sellersellerproducts__icon-005" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
-          <div className="min-w-0">
-            <div className="text-[11px] font-semibold text-slate-500 leading-none">Inactive Products</div>
-            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
+          <div className="sellersellerproducts__container-005">
+            <div className="sellersellerproducts__container-006">Inactive Products</div>
+            <div className="sellersellerproducts__container-007">
               <AnimatedCounter value={inactiveCount} />
             </div>
-            <div className="text-[10px] font-semibold text-blue-600 mt-0.5 truncate">{inactivePct}% of total</div>
+            <div className="sellersellerproducts__container-020">{inactivePct}% of total</div>
           </div>
         </div>
       </div>
 
       {/* ── 3. PRODUCT TABS (Only Product Status Tabs, Duplicate Stock Tabs Removed) ── */}
-      <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pt-1">
+      <div className="sellersellerproducts__layout-008">
         {[
           { id: "all", label: "All Products", count: totalCount },
           { id: "active", label: "Active", count: activeCount },
@@ -393,10 +393,10 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
                 setActiveTab(tab.id as ProductTab);
                 setCurrentPage(1);
               }}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+              className={`sellersellerproducts__action-button-002 ${
                 isActive
-                  ? "bg-[#6D28D9] text-white shadow-2xs shadow-purple-900/10"
-                  : "bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-slate-200/80"
+                  ? "sellersellerproducts__primary-button-001"
+                  : "sellersellerproducts__action-button-003"
               }`}
             >
               {tab.label} ({tab.count})
@@ -406,10 +406,10 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
       </div>
 
       {/* ── 4. SEARCH AND FILTERS BAR (Image 1 Exact) ── */}
-      <div className="bg-white p-3 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col md:flex-row items-center justify-between gap-3">
+      <div className="sellersellerproducts__card-002">
         {/* Search Input */}
-        <div className="relative w-full md:w-80 flex items-center">
-          <span className="absolute left-3 text-slate-400 text-xs pointer-events-none">
+        <div className="sellersellerproducts__layout-009">
+          <span className="sellersellerproducts__text-002">
             🔍
           </span>
           <input
@@ -420,22 +420,22 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
               setCurrentPage(1);
             }}
             placeholder="Search products by name, category..."
-            className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white focus:bg-white focus:outline-none focus:border-[#6D28D9] text-slate-900 placeholder-slate-400 transition-all"
+            className="sellersellerproducts__form-field-001"
           />
         </div>
 
         {/* Filters Group */}
-        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto justify-end">
+        <div className="sellersellerproducts__layout-010">
           {/* Category Dropdown */}
-          <div className="flex items-center gap-1.5 text-xs text-slate-500">
-            <span className="font-semibold hidden xl:inline">Category</span>
+          <div className="sellersellerproducts__layout-011">
+            <span className="sellersellerproducts__text-003">Category</span>
             <select
               value={selectedCategory}
               onChange={(e) => {
                 setSelectedCategory(e.target.value);
                 setCurrentPage(1);
               }}
-              className="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-slate-300 focus:outline-none focus:border-[#6D28D9] cursor-pointer"
+              className="sellersellerproducts__form-field-002"
             >
               {categories.map((c) => (
                 <option key={c} value={c}>
@@ -446,15 +446,15 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
           </div>
 
           {/* Status Dropdown */}
-          <div className="flex items-center gap-1.5 text-xs text-slate-500">
-            <span className="font-semibold hidden xl:inline">Status</span>
+          <div className="sellersellerproducts__layout-011">
+            <span className="sellersellerproducts__text-003">Status</span>
             <select
               value={selectedStatus}
               onChange={(e) => {
                 setSelectedStatus(e.target.value);
                 setCurrentPage(1);
               }}
-              className="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-slate-300 focus:outline-none focus:border-[#6D28D9] cursor-pointer"
+              className="sellersellerproducts__form-field-002"
             >
               <option value="All">All Status</option>
               <option value="In Stock">In Stock</option>
@@ -465,12 +465,12 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
           </div>
 
           {/* Sort By Dropdown */}
-          <div className="flex items-center gap-1.5 text-xs text-slate-500">
-            <span className="font-semibold hidden xl:inline">Sort By</span>
+          <div className="sellersellerproducts__layout-011">
+            <span className="sellersellerproducts__text-003">Sort By</span>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-slate-300 focus:outline-none focus:border-[#6D28D9] cursor-pointer"
+              className="sellersellerproducts__form-field-002"
             >
               <option value="newest">Newest First</option>
               <option value="name">Name (A–Z)</option>
@@ -484,10 +484,10 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
           <button
             type="button"
             onClick={() => setShowFilters(!showFilters)}
-            className={`px-3 py-2 rounded-xl border text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+            className={`sellersellerproducts__action-button-004 ${
               showFilters
-                ? "bg-purple-50 text-[#6D28D9] border-[#6D28D9]"
-                : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                ? "sellersellerproducts__primary-button-002"
+                : "sellersellerproducts__action-button-005"
             }`}
           >
             <span>⚡</span>
@@ -497,16 +497,16 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
       </div>
 
       {/* ── 5. PRODUCTS TABLE (Image 1 Exact Columns) ── */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+      <div className="sellersellerproducts__card-003">
         {filteredProducts.length === 0 ? (
-          <div className="p-12 text-center space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-purple-50 text-[#6D28D9] flex items-center justify-center text-2xl mx-auto">
+          <div className="sellersellerproducts__container-021">
+            <div className="sellersellerproducts__layout-012">
               📦
             </div>
-            <h3 className="font-bold text-sm text-slate-800">
+            <h3 className="sellersellerproducts__heading-002">
               No matching products found
             </h3>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto">
+            <p className="sellersellerproducts__copy-002">
               Try adjusting your search criteria, category filters or active tab.
             </p>
             <button
@@ -517,27 +517,27 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
                 setSelectedStatus("All");
                 setActiveTab("all");
               }}
-              className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer"
+              className="sellersellerproducts__action-button-006"
             >
               Reset All Filters
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[#F8FAFC] border-b border-slate-200/80 text-slate-500 font-bold text-[11px] uppercase tracking-wider">
+          <div className="sellersellerproducts__container-022">
+            <table className="sellersellerproducts__table-001">
+              <thead className="sellersellerproducts__thead-001">
                 <tr>
-                  <th className="py-3 px-3.5">Product</th>
-                  <th className="py-3 px-3">Category</th>
-                  <th className="py-3 px-3">Price</th>
-                  <th className="py-3 px-3">Stock</th>
-                  <th className="py-3 px-3">Status</th>
-                  <th className="py-3 px-3">Views</th>
-                  <th className="py-3 px-3">Orders</th>
-                  <th className="py-3 px-3 text-right">Actions</th>
+                  <th className="sellersellerproducts__th-001">Product</th>
+                  <th className="sellersellerproducts__th-002">Category</th>
+                  <th className="sellersellerproducts__th-002">Price</th>
+                  <th className="sellersellerproducts__th-002">Stock</th>
+                  <th className="sellersellerproducts__th-002">Status</th>
+                  <th className="sellersellerproducts__th-002">Views</th>
+                  <th className="sellersellerproducts__th-002">Orders</th>
+                  <th className="sellersellerproducts__th-003">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="sellersellerproducts__tbody-001">
                 {paginatedProducts.map((p, idx) => {
                   const isInactive = p.status === "inactive";
                   const isOutOfStock = (p.stock || 0) <= 0 && !isInactive;
@@ -553,25 +553,25 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
                   return (
                     <tr
                       key={p.id}
-                      className="hover:bg-[#F8FAFC]/70 transition-colors"
+                      className="sellersellerproducts__tr-001"
                     >
                       {/* Product (Thumbnail + Name + SKU) */}
-                      <td className="py-3 px-3.5">
-                        <div className="flex items-center gap-3">
+                      <td className="sellersellerproducts__td-001">
+                        <div className="sellersellerproducts__layout-013">
                           <img
                             src={p.image_url || "/images/1542838132-92c53300491e.jpg"}
                             alt={p.name}
-                            className="w-10 h-10 object-cover rounded-xl border border-slate-200/80 shrink-0 bg-slate-50"
+                            className="sellersellerproducts__image-001"
                             onError={(e) => {
                               (e.target as HTMLImageElement).src =
                                 "/images/1542838132-92c53300491e.jpg";
                             }}
                           />
-                          <div className="min-w-0">
-                            <h4 className="font-bold text-slate-900 truncate max-w-xs sm:max-w-sm">
+                          <div className="sellersellerproducts__container-005">
+                            <h4 className="sellersellerproducts__heading-003">
                               {p.name}
                             </h4>
-                            <div className="text-[10px] text-slate-400 font-medium">
+                            <div className="sellersellerproducts__container-023">
                               SKU: {p.sku || `TOM00${(idx % 9) + 1}`}
                             </div>
                           </div>
@@ -579,33 +579,33 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
                       </td>
 
                       {/* Category */}
-                      <td className="py-3 px-3 text-slate-600 font-medium whitespace-nowrap">
+                      <td className="sellersellerproducts__td-002">
                         {p.category || "Fruits & Vegetables"}
                       </td>
 
                       {/* Price (Bold Selling Price + MRP) */}
-                      <td className="py-3 px-3 whitespace-nowrap">
-                        <div className="font-black text-slate-900">₹{p.price}</div>
+                      <td className="sellersellerproducts__td-003">
+                        <div className="sellersellerproducts__container-024">₹{p.price}</div>
                         {p.old_price && p.old_price > p.price ? (
-                          <div className="text-[10px] text-slate-400 line-through">
+                          <div className="sellersellerproducts__container-025">
                             MRP ₹{p.old_price}
                           </div>
                         ) : (
-                          <div className="text-[10px] text-slate-400">
+                          <div className="sellersellerproducts__container-026">
                             MRP ₹{p.price + 8}
                           </div>
                         )}
                       </td>
 
                       {/* Stock */}
-                      <td className="py-3 px-3 whitespace-nowrap">
+                      <td className="sellersellerproducts__td-003">
                         <span
-                          className={`font-semibold ${
+                          className={`sellersellerproducts__text-004 ${
                             isOutOfStock
-                              ? "text-rose-600 font-bold"
+                              ? "sellersellerproducts__text-005"
                               : isLowStock
-                              ? "text-amber-600 font-bold"
-                              : "text-slate-800"
+                              ? "sellersellerproducts__text-006"
+                              : "sellersellerproducts__text-007"
                           }`}
                         >
                           {p.stock ?? 0} {p.unit || "kg"}
@@ -613,43 +613,43 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
                       </td>
 
                       {/* Status Badge */}
-                      <td className="py-3 px-3 whitespace-nowrap">
+                      <td className="sellersellerproducts__td-003">
                         {isInactive ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                          <span className="sellersellerproducts__text-008">
                             <span>⏸️</span>
                             <span>Inactive</span>
                           </span>
                         ) : isOutOfStock ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200/80">
+                          <span className="sellersellerproducts__text-009">
                             <span>🛑</span>
                             <span>Out of Stock</span>
                           </span>
                         ) : isLowStock ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/80">
+                          <span className="sellersellerproducts__text-010">
                             <span>⚠️</span>
                             <span>Low Stock</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                          <span className="sellersellerproducts__text-011">
+                            <span className="sellersellerproducts__status-badge-001" />
                             <span>In Stock</span>
                           </span>
                         )}
                       </td>
 
                       {/* Views */}
-                      <td className="py-3 px-3 text-slate-600 font-medium">
+                      <td className="sellersellerproducts__td-004">
                         {viewsCount}
                       </td>
 
                       {/* Orders */}
-                      <td className="py-3 px-3 text-slate-600 font-medium">
+                      <td className="sellersellerproducts__td-004">
                         {ordersCount}
                       </td>
 
                       {/* Actions */}
-                      <td className="py-3 px-3 text-right whitespace-nowrap relative">
-                        <div className="inline-flex items-center gap-1 justify-end">
+                      <td className="sellersellerproducts__td-005">
+                        <div className="sellersellerproducts__layout-014">
                           {/* Edit Pencil */}
                           <button
                             type="button"
@@ -659,7 +659,7 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
                               setIsModalOpen(true);
                             }}
                             title="Edit Product"
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-[#6D28D9] hover:bg-purple-50 transition-colors cursor-pointer"
+                            className="sellersellerproducts__primary-button-003"
                           >
                             ✏️
                           </button>
@@ -669,13 +669,13 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
                             type="button"
                             onClick={() => handleDuplicate(p)}
                             title="Duplicate Product"
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-[#6D28D9] hover:bg-purple-50 transition-colors cursor-pointer"
+                            className="sellersellerproducts__primary-button-003"
                           >
                             📋
                           </button>
 
                           {/* 3-Dots More Menu */}
-                          <div className="relative inline-block text-left">
+                          <div className="sellersellerproducts__container-027">
                             <button
                               type="button"
                               onClick={() =>
@@ -684,18 +684,18 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
                                 )
                               }
                               title="More options"
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
+                              className="sellersellerproducts__action-button-007"
                             >
                               ⋮
                             </button>
 
                             {/* Popup dropdown */}
                             {openActionMenuId === p.id && (
-                              <div className="absolute right-0 mt-1 w-44 bg-white rounded-xl shadow-xl border border-slate-100 z-30 py-1.5 text-left text-xs font-semibold">
+                              <div className="sellersellerproducts__card-004">
                                 <button
                                   type="button"
                                   onClick={() => handleToggleStatus(p)}
-                                  className="w-full px-3 py-1.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2 cursor-pointer"
+                                  className="sellersellerproducts__action-button-008"
                                 >
                                   <span>{isInactive ? "🟢" : "⏸️"}</span>
                                   <span>
@@ -705,16 +705,16 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => handleMarkOutOfStock(p)}
-                                  className="w-full px-3 py-1.5 hover:bg-slate-50 text-amber-700 flex items-center gap-2 cursor-pointer"
+                                  className="sellersellerproducts__action-button-009"
                                 >
                                   <span>⚠️</span>
                                   <span>Mark Out of Stock</span>
                                 </button>
-                                <div className="border-t border-slate-100 my-1" />
+                                <div className="sellersellerproducts__container-028" />
                                 <button
                                   type="button"
                                   onClick={() => handleDelete(p.id)}
-                                  className="w-full px-3 py-1.5 hover:bg-rose-50 text-rose-600 flex items-center gap-2 cursor-pointer"
+                                  className="sellersellerproducts__danger-button-001"
                                 >
                                   <span>🗑️</span>
                                   <span>Delete Product</span>
@@ -733,18 +733,18 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
         )}
 
         {/* ── 6. PAGINATION FOOTER (Image 1 Exact) ── */}
-        <div className="px-4 py-3 bg-white border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+        <div className="sellersellerproducts__layout-015">
           <div>
-            <span className="font-semibold text-slate-700">
+            <span className="sellersellerproducts__text-012">
               Showing {filteredProducts.length > 0 ? startIndex + 1 : 0} -{" "}
               {Math.min(startIndex + pageSize, filteredProducts.length)} of{" "}
               {filteredProducts.length} items
             </span>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="sellersellerproducts__layout-016">
             {/* Rows per page */}
-            <div className="flex items-center gap-2">
+            <div className="sellersellerproducts__layout-017">
               <span>Rows per page:</span>
               <select
                 value={pageSize}
@@ -752,7 +752,7 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
                   setPageSize(Number(e.target.value));
                   setCurrentPage(1);
                 }}
-                className="px-2 py-1 rounded-lg border border-slate-200 bg-white font-semibold text-slate-700 cursor-pointer focus:outline-none focus:border-[#6D28D9]"
+                className="sellersellerproducts__form-field-003"
               >
                 <option value={10}>10</option>
                 <option value={20}>20</option>
@@ -771,13 +771,13 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
             </div>
 
             {/* Pagination Controls */}
-            <div className="flex items-center gap-1">
+            <div className="sellersellerproducts__layout-018">
               {/* Previous */}
               <button
                 type="button"
                 disabled={currentSafePage <= 1}
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                className="w-7 h-7 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+                className="sellersellerproducts__action-button-010"
               >
                 ‹
               </button>
@@ -789,10 +789,10 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
                     key={pg}
                     type="button"
                     onClick={() => setCurrentPage(pg)}
-                    className={`w-7 h-7 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    className={`sellersellerproducts__action-button-011 ${
                       currentSafePage === pg
-                        ? "bg-[#6D28D9] text-white shadow-2xs"
-                        : "text-slate-600 hover:bg-slate-100"
+                        ? "sellersellerproducts__action-button-012"
+                        : "sellersellerproducts__action-button-013"
                     }`}
                   >
                     {pg}
@@ -805,7 +805,7 @@ export const SellerProducts: React.FC<SellerProductsProps> = ({
                 type="button"
                 disabled={currentSafePage >= totalPages}
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                className="w-7 h-7 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+                className="sellersellerproducts__action-button-010"
               >
                 ›
               </button>

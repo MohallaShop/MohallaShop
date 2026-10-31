@@ -51,25 +51,25 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150"
+      className="admin-confirm-dialog__layout-15678db"
       role="dialog"
       aria-modal="true"
     >
       <div
-        className="w-full max-w-md bg-white dark:bg-[#131B2E] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150 text-slate-900 dark:text-white"
+        className="admin-confirm-dialog__panel-c6c7d83"
         style={{ width: "calc(100% - 24px)", maxWidth: "460px" }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between">
+        <div className="admin-confirm-dialog__layout-8c644c2">
           <div>
-            <h3 className={`text-base font-bold ${isDangerous ? "text-rose-600 dark:text-rose-400" : "text-slate-900 dark:text-white"}`}>
+            <h3 className={`admin-confirm-dialog__heading-fcfde0c ${isDangerous ? "admin-confirm-dialog__heading-1b11774" : "admin-confirm-dialog__heading-26d3c50"}`}>
               {title}
             </h3>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{message}</p>
+            <p className="admin-confirm-dialog__body-text-53c505b">{message}</p>
           </div>
           <button
             onClick={handleClose}
-            className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-white text-sm transition-colors cursor-pointer shrink-0"
+            className="admin-confirm-dialog__action-976d846"
             aria-label="Close dialog"
           >
             ✕
@@ -77,9 +77,9 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
         </div>
 
         {requireReason && (
-          <div className="p-4 sm:p-5 bg-slate-50 dark:bg-slate-900/50 border-b border-slate-100 dark:border-slate-800">
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase tracking-wider">
-              Reason <span className="text-rose-600">*</span>
+          <div className="admin-confirm-dialog__section-44b32c4">
+            <label className="admin-confirm-dialog__field-label-4f39a79">
+              Reason <span className="admin-confirm-dialog__text-61297ea">*</span>
             </label>
             <textarea
               rows={3}
@@ -89,18 +89,18 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                 if (error) setError("");
               }}
               placeholder={reasonPlaceholder}
-              className="w-full p-2.5 text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-purple-600 transition-all text-slate-800 dark:text-slate-100 placeholder-slate-400"
+              className="admin-confirm-dialog__field-fe1a5bf"
             />
-            {error && <p className="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">{error}</p>}
+            {error && <p className="admin-confirm-dialog__body-text-095423d">{error}</p>}
           </div>
         )}
 
-        <div className="p-4 bg-white dark:bg-[#131B2E] flex items-center justify-end gap-2.5">
+        <div className="admin-confirm-dialog__layout-69ff370">
           <button
             type="button"
             onClick={handleClose}
             disabled={loading}
-            className="px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg border border-slate-300 dark:border-slate-700 transition-colors cursor-pointer disabled:opacity-50"
+            className="admin-confirm-dialog__action-bb2d2e7"
           >
             {cancelLabel}
           </button>
@@ -108,10 +108,10 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             type="button"
             onClick={handleConfirm}
             disabled={loading}
-            className={`px-4 py-2 text-xs font-bold text-white rounded-lg transition-all cursor-pointer disabled:opacity-50 shadow-xs ${
+            className={`admin-confirm-dialog__action-2118ce9 ${
               isDangerous
-                ? "bg-rose-600 hover:bg-rose-700 active:bg-rose-800"
-                : "bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800"
+                ? "admin-confirm-dialog__action-be9529b"
+                : "admin-confirm-dialog__action-c418462"
             }`}
           >
             {loading ? "Processing..." : confirmLabel}

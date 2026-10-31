@@ -383,34 +383,34 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
   };
 
   return (
-    <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E8DFFF] p-2.5 sm:p-4 shadow-2xs my-2 sm:my-3 animate-slide-up">
+    <div className="mixedproductthemeshowcase__card-001 animate-slide-up">
       {/* ─── SECTION HEADER ─── */}
-      <div className="flex items-center justify-between mb-2 sm:mb-2.5">
-        <div className="flex items-center gap-1.5 sm:gap-2">
+      <div className="mixedproductthemeshowcase__layout-001">
+        <div className="mixedproductthemeshowcase__layout-002">
           {/* Compact Icon Badge */}
-          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-[#EDE9FE] text-[#6C2BD9] font-black flex items-center justify-center text-xs sm:text-sm shadow-2xs shrink-0">
+          <div className="mixedproductthemeshowcase__layout-003">
             ✨
           </div>
           <div>
-            <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
+            <h3 className="mixedproductthemeshowcase__heading-001">
               Featured Deals & Daily Savers
             </h3>
-            <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
+            <p className="mixedproductthemeshowcase__copy-001">
               Handpicked savings on fresh vegetables, dairy & daily essentials
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="mixedproductthemeshowcase__layout-002">
           {/* Desktop Left/Right Navigation Arrows */}
-          <div className="hidden sm:flex items-center gap-1">
+          <div className="mixedproductthemeshowcase__container-001">
             <button
               type="button"
               onClick={() => scroll("left")}
               aria-label="Scroll left"
-              className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#EDE9FE] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
+              className="mixedproductthemeshowcase__action-button-001"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="mixedproductthemeshowcase__icon-001">
                 <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
@@ -418,9 +418,9 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
               type="button"
               onClick={() => scroll("right")}
               aria-label="Scroll right"
-              className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#EDE9FE] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
+              className="mixedproductthemeshowcase__action-button-001"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="mixedproductthemeshowcase__icon-001">
                 <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
@@ -437,7 +437,7 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                   })
                 : onViewAllDeals?.()
             }
-            className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5 shrink-0"
+            className="mixedproductthemeshowcase__action-button-002"
           >
             <span>See all</span>
             <span>→</span>
@@ -448,7 +448,7 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
       {/* ─── HORIZONTALLY SCROLLABLE CAROUSEL (Compact height matching Image 2) ─── */}
       <div
         ref={scrollContainerRef}
-        className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory scroll-smooth pt-1.5 pb-2 -mx-1 px-1"
+        className="mixedproductthemeshowcase__layout-004"
         style={{ scrollbarWidth: "none" }}
       >
         {filteredPacks.map((pack) => {
@@ -458,7 +458,7 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
           return (
             <div
               key={pack.id}
-              className="flex gap-2 sm:gap-2.5 flex-shrink-0 snap-start items-stretch"
+              className="mixedproductthemeshowcase__layout-005"
             >
               {/* ── 1. FEATURED HERO ITEM (Unified layout matching small cards) ── */}
               <div
@@ -476,13 +476,13 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                     qty: "1 pack",
                   });
                 }}
-                className={`w-[110px] sm:w-[124px] md:w-[136px] flex-shrink-0 snap-start rounded-xl sm:rounded-2xl p-1.5 sm:p-2 flex flex-col justify-between relative overflow-hidden shadow-2xs border ${pack.bigCard.bgClass} ${pack.bigCard.borderClass} group hover-lift transition-all ${onSelectProduct ? "cursor-pointer" : ""}`}
+                className={`mixedproductthemeshowcase__layout-006 ${pack.bigCard.bgClass} ${pack.bigCard.borderClass} mixedproductthemeshowcase__container-002 hover-lift ${onSelectProduct ? "mixedproductthemeshowcase__container-003" : ""}`}
               >
                 <div>
                   {/* Top Bar: Discount Badge + Wishlist */}
-                  <div className="flex items-center justify-between mb-0.5">
+                  <div className="mixedproductthemeshowcase__layout-007">
                     {pack.bigCard.off ? (
-                      <span className={`text-[7px] sm:text-[7.5px] font-black px-1.5 py-0.5 rounded shadow-2xs ${pack.bigCard.badgeClass}`}>
+                      <span className={`mixedproductthemeshowcase__text-001 ${pack.bigCard.badgeClass}`}>
                         {pack.bigCard.off}
                       </span>
                     ) : (
@@ -492,7 +492,7 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                     <button
                       type="button"
                       onClick={(e) => toggleFavorite(pack.bigCard.name, e)}
-                      className="w-4.5 h-4.5 rounded-full bg-white/90 hover:bg-white text-gray-500 hover:text-red-500 flex items-center justify-center text-[8.5px] shadow-2xs transition-colors cursor-pointer"
+                      className="mixedproductthemeshowcase__danger-button-001"
                       title="Add to wishlist"
                     >
                       {isBigFav ? "❤️" : "♡"}
@@ -500,16 +500,16 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                   </div>
 
                   {/* Product Visual Display - Image with Shop Pill (Top) */}
-                  <div className="h-[72px] sm:h-[80px] w-full rounded-lg sm:rounded-xl overflow-hidden bg-white/80 mb-1 flex items-center justify-center p-1 border border-black/5 relative">
+                  <div className="mixedproductthemeshowcase__layout-008">
                     <img
                       src={pack.bigCard.img}
                       alt={pack.bigCard.name}
-                      className="h-full w-full object-contain drop-shadow-xs group-hover:scale-105 transition-transform duration-200"
+                      className="mixedproductthemeshowcase__image-001"
                       loading="lazy"
                     />
                     {pack.bigCard.shop && (
-                      <div className="absolute bottom-0.5 left-0.5 right-0.5 z-10 bg-white/90 backdrop-blur-xs rounded px-1 py-0.5 flex items-center gap-0.5 shadow-2xs border border-black/5">
-                        <span className="text-[6.5px] font-extrabold text-[#171329] truncate">
+                      <div className="mixedproductthemeshowcase__layout-009">
+                        <span className="mixedproductthemeshowcase__text-002">
                           {pack.bigCard.shop}
                         </span>
                       </div>
@@ -517,22 +517,22 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                   </div>
 
                   {/* Title & Subtitle (Below Image) */}
-                  <h4 className="font-display font-extrabold text-[#0F172A] text-[9.5px] sm:text-[10.5px] leading-tight truncate px-0.5">
+                  <h4 className="mixedproductthemeshowcase__heading-002">
                     {pack.bigCard.name}
                   </h4>
-                  <p className="text-[7.5px] sm:text-[8px] text-[#64748B] leading-tight truncate mt-0.5 px-0.5">
+                  <p className="mixedproductthemeshowcase__copy-002">
                     {pack.bigCard.subtitle}
                   </p>
                 </div>
 
                 {/* Bottom Row: Price + Add Button */}
                 <div>
-                  <div className="flex items-baseline gap-1 mb-1 px-0.5">
-                    <span className="text-[10.5px] sm:text-[11.5px] font-black text-[#0F172A]">
+                  <div className="mixedproductthemeshowcase__layout-010">
+                    <span className="mixedproductthemeshowcase__text-003">
                       ₹{pack.bigCard.price}
                     </span>
                     {pack.bigCard.old && (
-                      <span className="text-[8px] text-[#94A3B8] line-through font-medium">
+                      <span className="mixedproductthemeshowcase__text-004">
                         {pack.bigCard.old}
                       </span>
                     )}
@@ -553,21 +553,21 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                           e
                         )
                       }
-                      className="w-full h-6 sm:h-6.5 rounded-lg bg-[#6C2BD9] hover:bg-[#5B21B6] text-white font-bold text-[9px] sm:text-[9.5px] shadow-2xs transition-all flex items-center justify-center gap-1 active:scale-95 cursor-pointer"
+                      className="mixedproductthemeshowcase__action-button-003"
                     >
                       <span>+ Add to Cart</span>
                     </button>
                   ) : (
-                    <div className="flex items-center justify-between bg-[#6C2BD9] text-white rounded-lg h-6 sm:h-6.5 px-1.5 shadow-2xs">
+                    <div className="mixedproductthemeshowcase__layout-011">
                       <button
                         type="button"
                         onClick={() => onRemove(pack.bigCard.name)}
-                        className="w-4.5 h-4.5 flex items-center justify-center font-black text-xs hover:bg-black/15 rounded cursor-pointer"
+                        className="mixedproductthemeshowcase__action-button-004"
                         aria-label="Decrease quantity"
                       >
                         −
                       </button>
-                      <span className="font-extrabold text-[9px] sm:text-[9.5px] px-1">{bigQty}</span>
+                      <span className="mixedproductthemeshowcase__text-005">{bigQty}</span>
                       <button
                         type="button"
                         onClick={(e) =>
@@ -582,7 +582,7 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                             e
                           )
                         }
-                        className="w-4.5 h-4.5 flex items-center justify-center font-black text-xs hover:bg-black/15 rounded cursor-pointer"
+                        className="mixedproductthemeshowcase__action-button-004"
                         aria-label="Increase quantity"
                       >
                         +
@@ -614,13 +614,13 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                         qty: "1 pack",
                       });
                     }}
-                    className={`w-[106px] sm:w-[118px] md:w-[128px] flex-shrink-0 snap-start bg-white rounded-xl sm:rounded-2xl border border-[#D8C7FB] hover:border-[#6C2BD9]/50 p-1.5 sm:p-2 flex flex-col justify-between shadow-2xs hover-lift transition-all group ${onSelectProduct ? "cursor-pointer" : ""}`}
+                    className={`mixedproductthemeshowcase__card-002 hover-lift ${onSelectProduct ? "mixedproductthemeshowcase__container-003" : ""}`}
                   >
                     <div>
                       {/* Top: Discount Pill + Wishlist Heart */}
-                      <div className="flex items-center justify-between mb-0.5">
+                      <div className="mixedproductthemeshowcase__layout-007">
                         {item.off ? (
-                          <span className="bg-[#6C2BD9] text-white text-[7px] sm:text-[7.5px] font-black px-1.5 py-0.5 rounded shadow-2xs">
+                          <span className="mixedproductthemeshowcase__text-006">
                             {item.off}
                           </span>
                         ) : (
@@ -630,7 +630,7 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                         <button
                           type="button"
                           onClick={(e) => toggleFavorite(item.name, e)}
-                          className="w-4.5 h-4.5 rounded-full bg-white/90 hover:bg-white text-gray-400 hover:text-red-500 flex items-center justify-center text-[8.5px] shadow-2xs transition-colors cursor-pointer"
+                          className="mixedproductthemeshowcase__danger-button-002"
                           title="Add to wishlist"
                         >
                           {isFav ? "❤️" : "♡"}
@@ -638,33 +638,33 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                       </div>
 
                       {/* Product Image + Shop Pill overlay - Compact Height */}
-                      <div className="h-[72px] sm:h-[80px] w-full rounded-lg sm:rounded-xl overflow-hidden bg-[#FAF8FF] mb-1 flex items-center justify-center p-1 border border-black/5 relative">
+                      <div className="mixedproductthemeshowcase__layout-012">
                         <img
                           src={item.img}
                           alt={item.name}
-                          className="h-full w-full object-contain group-hover:scale-105 transition-transform duration-200"
+                          className="mixedproductthemeshowcase__image-002"
                           loading="lazy"
                         />
                         {/* Shop Pill at bottom of image matching Image 2 */}
-                        <div className="absolute bottom-0.5 left-0.5 right-0.5 z-10 bg-white/90 backdrop-blur-xs rounded px-1 py-0.5 flex items-center gap-0.5 shadow-2xs border border-black/5">
-                          <span className="text-[6.5px] font-extrabold text-[#171329] truncate">
+                        <div className="mixedproductthemeshowcase__layout-009">
+                          <span className="mixedproductthemeshowcase__text-002">
                             {item.shop}
                           </span>
                         </div>
                       </div>
 
                       {/* Name */}
-                      <div className="font-bold text-[#171329] text-[9.5px] sm:text-[10.5px] leading-tight truncate px-0.5">
+                      <div className="mixedproductthemeshowcase__container-004">
                         {item.name}
                       </div>
 
                       {/* Price Row */}
-                      <div className="flex items-baseline gap-1 my-0.5 px-0.5">
-                        <span className="text-[10.5px] sm:text-[11.5px] font-black text-[#171329]">
+                      <div className="mixedproductthemeshowcase__layout-013">
+                        <span className="mixedproductthemeshowcase__text-007">
                           ₹{item.price}
                         </span>
                         {item.old && (
-                          <span className="text-[7.5px] sm:text-[8px] text-gray-400 line-through font-medium">
+                          <span className="mixedproductthemeshowcase__text-008">
                             {item.old}
                           </span>
                         )}
@@ -672,7 +672,7 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                     </div>
 
                     {/* Add Button */}
-                    <div className="w-full">
+                    <div className="mixedproductthemeshowcase__container-005">
                       {qty === 0 ? (
                         <button
                           type="button"
@@ -688,20 +688,20 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                               e
                             )
                           }
-                          className="w-full h-6 sm:h-6.5 rounded-lg bg-[#F5F3FF] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white font-bold text-[9px] sm:text-[9.5px] border border-[#DDD6FE] hover:border-transparent transition-all flex items-center justify-center gap-1 cursor-pointer active:scale-95"
+                          className="mixedproductthemeshowcase__action-button-005"
                         >
                           <span>+ Add</span>
                         </button>
                       ) : (
-                        <div className="flex items-center justify-between bg-[#6C2BD9] text-white rounded-lg h-6 sm:h-6.5 px-1.5 shadow-2xs">
+                        <div className="mixedproductthemeshowcase__layout-011">
                           <button
                             type="button"
                             onClick={() => onRemove(item.name)}
-                            className="w-4.5 h-4.5 flex items-center justify-center font-black text-xs hover:bg-black/15 rounded cursor-pointer"
+                            className="mixedproductthemeshowcase__action-button-004"
                           >
                             −
                           </button>
-                          <span className="font-extrabold text-[9px] sm:text-[9.5px]">{qty}</span>
+                          <span className="mixedproductthemeshowcase__text-009">{qty}</span>
                           <button
                             type="button"
                             onClick={(e) =>
@@ -716,7 +716,7 @@ export const MixedProductThemeShowcase: React.FC<MixedProductThemeShowcaseProps>
                                 e
                               )
                             }
-                            className="w-4.5 h-4.5 flex items-center justify-center font-black text-xs hover:bg-black/15 rounded cursor-pointer"
+                            className="mixedproductthemeshowcase__action-button-004"
                           >
                             +
                           </button>

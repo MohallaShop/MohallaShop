@@ -1683,7 +1683,7 @@ export default function HomeShowcases({
       {/* SINGLE HORIZONTAL CAROUSEL: Shop Card at start, followed by rich products */}
       <div
         ref={scrollRef}
-        className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2.5 -mt-2 pb-2.5 -mx-1 px-1 scroll-smooth"
+        className="homeshowcases__layout-001"
         style={{ scrollbarWidth: "none" }}
       >
         {/* Shop Card at start of row */}
@@ -1711,7 +1711,7 @@ export default function HomeShowcases({
   const showHousehold = showAll || sectionGroup === "household";
 
   return (
-    <div className="space-y-4 sm:space-y-5 my-2">
+    <div className="homeshowcases__container-001">
       {/* 1. COMBO OFFERS BANNER */}
       {showPromo && (
         <div
@@ -1719,14 +1719,14 @@ export default function HomeShowcases({
             if (onOpenComboOffers) onOpenComboOffers();
             else onViewAllDeals?.();
           }}
-          className="rounded-2xl bg-[#FFF4E5] border border-[#FDE68A] hover:border-[#F59E0B] p-3 sm:p-4.5 relative overflow-hidden flex items-center justify-between shadow-xs cursor-pointer transition-all active:scale-[0.99]"
+          className="homeshowcases__layout-002"
         >
-          <div className="z-10 max-w-[62%]">
-            <h3 className="font-display font-black text-[#5C1D06] text-sm sm:text-base md:text-lg leading-tight">
+          <div className="homeshowcases__container-002">
+            <h3 className="homeshowcases__heading-001">
               Combo Offers<br />
-              <span className="text-[#872A08]">Save More Everyday</span>
+              <span className="homeshowcases__text-001">Save More Everyday</span>
             </h3>
-            <p className="text-[9px] sm:text-[10.5px] text-[#9A3412] mt-0.5 mb-2.5 leading-tight">
+            <p className="homeshowcases__copy-001">
               Daily essentials at special combo prices from neighborhood shops
             </p>
             <button
@@ -1736,7 +1736,7 @@ export default function HomeShowcases({
                 if (onOpenComboOffers) onOpenComboOffers();
                 else onViewAllDeals?.();
               }}
-              className="bg-[#9A3412] hover:bg-[#7C2D12] text-white text-[10px] sm:text-[11px] font-extrabold px-3.5 py-1.5 sm:py-2 rounded-xl shadow-xs transition-colors flex items-center gap-1 cursor-pointer active:scale-95"
+              className="homeshowcases__action-button-001"
             >
               <span>Shop Combos</span>
               <span>→</span>
@@ -1744,18 +1744,18 @@ export default function HomeShowcases({
           </div>
 
           {/* Circular Starburst Badge */}
-          <div className="absolute right-[33%] sm:right-[35%] top-2 sm:top-3 z-10 w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-[#EF4444] text-white flex flex-col items-center justify-center text-center font-black shadow-md border-2 border-dashed border-white">
-            <span className="text-[6px] sm:text-[7px] leading-tight">UP TO</span>
-            <span className="text-[10px] sm:text-[12px] leading-none">30%</span>
-            <span className="text-[6px] sm:text-[7px] leading-tight">OFF</span>
+          <div className="homeshowcases__pill-001">
+            <span className="homeshowcases__text-002">UP TO</span>
+            <span className="homeshowcases__text-003">30%</span>
+            <span className="homeshowcases__text-002">OFF</span>
           </div>
 
           {/* Poster Style Basket Graphic */}
-          <div className="w-[36%] max-w-[150px] flex items-center justify-center">
+          <div className="homeshowcases__layout-003">
             <img
               src="/images/combo-basket.jpg"
               alt="Combo Offers"
-              className="w-full h-auto object-contain drop-shadow-md rounded-xl"
+              className="homeshowcases__image-001"
             />
           </div>
         </div>
@@ -1765,19 +1765,19 @@ export default function HomeShowcases({
       {showBestsellersNearby && bestsellers.length > 0 && (
         <section
           aria-label="Mohalla Top Picks"
-          className="rounded-2xl sm:rounded-3xl p-1 sm:p-2 my-2 sm:my-3 space-y-2 animate-slide-up"
+          className="homeshowcases__section-001 animate-slide-up"
         >
           {/* Header */}
-          <div className="flex items-center justify-between mb-1.5 pb-1.5 border-b border-slate-100 px-0.5">
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
+          <div className="homeshowcases__layout-004">
+            <div className="homeshowcases__layout-005">
+              <div className="homeshowcases__layout-006">
                 👑
               </div>
               <div>
-                <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
+                <h3 className="homeshowcases__heading-002">
                   {isFiltered ? `${cleanCat.charAt(0).toUpperCase() + cleanCat.slice(1)} Top Picks` : "Mohalla Top Picks"}
                 </h3>
-                <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
+                <p className="homeshowcases__copy-002">
                   Most loved products in your neighborhood
                 </p>
               </div>
@@ -1793,14 +1793,14 @@ export default function HomeShowcases({
                     })
                   : onViewAllDeals?.()
               }
-              className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
+              className="homeshowcases__action-button-002"
             >
               <span>See all</span>
               <span>→</span>
             </button>
           </div>
 
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-6 2xl:grid-cols-8 gap-1.5 sm:gap-2.5 md:gap-3">
+          <div className="homeshowcases__grid-001">
             {bestsellers.slice(0, 18).map((item, index) =>
               renderProductCard(item, false, true, index >= 9, `bestseller-${item.name}-${index}`)
             )}
@@ -1825,33 +1825,33 @@ export default function HomeShowcases({
       {showGrocery && vegItems.length > 0 && (
         <section
           aria-label="Fresh Vegetables"
-          className="rounded-2xl sm:rounded-3xl bg-[#F1F7EF] border border-[#DCFCE7] p-3 sm:p-4.5 my-2 sm:my-3 shadow-2xs space-y-2 animate-slide-up"
+          className="homeshowcases__section-002 animate-slide-up"
         >
-          <div className="flex items-center justify-between mb-1.5 pb-1.5 border-b border-[#DCFCE7]/80 px-0.5">
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-[#DCFCE7] text-[#166534] flex items-center justify-center text-xs sm:text-sm shadow-2xs">
+          <div className="homeshowcases__layout-007">
+            <div className="homeshowcases__layout-005">
+              <div className="homeshowcases__layout-008">
                 🍃
               </div>
               <div>
-                <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
+                <h3 className="homeshowcases__heading-002">
                   Fresh Vegetables
                 </h3>
-                <p className="text-[8.5px] sm:text-[9.5px] text-[#166534]/80 leading-none mt-0.5 font-medium">
+                <p className="homeshowcases__copy-003">
                   Direct from Local Farms & Vendors
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="homeshowcases__layout-005">
               {/* Desktop Left/Right Navigation Arrows */}
-              <div className="hidden sm:flex items-center gap-1">
+              <div className="homeshowcases__container-003">
                 <button
                   type="button"
                   onClick={() => scrollCarousel(vegScrollRef, "left")}
                   aria-label="Scroll left"
-                  className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-white text-[#166534] hover:bg-[#166534] hover:text-white border border-[#DCFCE7] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                  className="homeshowcases__action-button-003"
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="homeshowcases__icon-001">
                     <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </button>
@@ -1859,9 +1859,9 @@ export default function HomeShowcases({
                   type="button"
                   onClick={() => scrollCarousel(vegScrollRef, "right")}
                   aria-label="Scroll right"
-                  className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-white text-[#166534] hover:bg-[#166534] hover:text-white border border-[#DCFCE7] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                  className="homeshowcases__action-button-003"
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="homeshowcases__icon-001">
                     <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </button>
@@ -1878,7 +1878,7 @@ export default function HomeShowcases({
                       })
                     : onViewAllDeals?.()
                 }
-                className="text-[10.5px] sm:text-xs text-[#166534] font-black hover:underline cursor-pointer flex items-center gap-0.5"
+                className="homeshowcases__action-button-004"
               >
                 <span>See all</span>
                 <span>→</span>
@@ -1889,7 +1889,7 @@ export default function HomeShowcases({
           {/* Product Carousel */}
           <div
             ref={vegScrollRef}
-            className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2.5 -mt-2 pb-2.5 -mx-1 px-1 scroll-smooth"
+            className="homeshowcases__layout-001"
             style={{ scrollbarWidth: "none" }}
           >
             {vegItems.map((item, idx) => renderProductCard(item, false, false, false, `veg-${item.name}-${idx}`))}
@@ -1903,31 +1903,31 @@ export default function HomeShowcases({
       {/* 7. QUICK NEEDS */}
       {showSnacks && quickItems.length > 0 && (
         <div className="animate-slide-up">
-          <div className="flex items-center justify-between mb-2 sm:mb-2.5">
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
+          <div className="homeshowcases__layout-009">
+            <div className="homeshowcases__layout-005">
+              <div className="homeshowcases__layout-006">
                 ⚡
               </div>
               <div>
-                <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
+                <h3 className="homeshowcases__heading-002">
                   Quick Needs
                 </h3>
-                <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
+                <p className="homeshowcases__copy-002">
                   Everyday essentials, delivered in 15–30 min
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="homeshowcases__layout-005">
               {/* Desktop Left/Right Navigation Arrows */}
-              <div className="hidden sm:flex items-center gap-1">
+              <div className="homeshowcases__container-003">
                 <button
                   type="button"
                   onClick={() => scrollCarousel(quickNeedsScrollRef, "left")}
                   aria-label="Scroll left"
-                  className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                  className="homeshowcases__action-button-005"
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="homeshowcases__icon-001">
                     <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </button>
@@ -1935,9 +1935,9 @@ export default function HomeShowcases({
                   type="button"
                   onClick={() => scrollCarousel(quickNeedsScrollRef, "right")}
                   aria-label="Scroll right"
-                  className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                  className="homeshowcases__action-button-005"
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="homeshowcases__icon-001">
                     <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </button>
@@ -1954,7 +1954,7 @@ export default function HomeShowcases({
                       })
                     : onViewAllDeals?.()
                 }
-                className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
+                className="homeshowcases__action-button-002"
               >
                 <span>See all</span>
                 <span>→</span>
@@ -1965,7 +1965,7 @@ export default function HomeShowcases({
           {/* Product Carousel */}
           <div
             ref={quickNeedsScrollRef}
-            className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2.5 -mt-2 pb-2.5 -mx-1 px-1 scroll-smooth"
+            className="homeshowcases__layout-001"
             style={{ scrollbarWidth: "none" }}
           >
             {quickItems.map((item, idx) => renderProductCard(item, false, false, false, `quick-${item.name}-${idx}`))}
@@ -1979,31 +1979,31 @@ export default function HomeShowcases({
       {/* 9. SEASONAL PICKS */}
       {showSnacks && seasonalItems.length > 0 && (
         <div className="animate-slide-up">
-          <div className="flex items-center justify-between mb-2 sm:mb-2.5">
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-[#EDE9FE] text-[#6C2BD9] flex items-center justify-center text-xs sm:text-sm shadow-2xs">
+          <div className="homeshowcases__layout-009">
+            <div className="homeshowcases__layout-005">
+              <div className="homeshowcases__layout-010">
                 🍃
               </div>
               <div>
-                <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
+                <h3 className="homeshowcases__heading-002">
                   Seasonal Picks
                 </h3>
-                <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
+                <p className="homeshowcases__copy-002">
                   Fresh seasonal fruits & harvests
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="homeshowcases__layout-005">
               {/* Desktop Left/Right Navigation Arrows */}
-              <div className="hidden sm:flex items-center gap-1">
+              <div className="homeshowcases__container-003">
                 <button
                   type="button"
                   onClick={() => scrollCarousel(seasonalScrollRef, "left")}
                   aria-label="Scroll left"
-                  className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                  className="homeshowcases__action-button-005"
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="homeshowcases__icon-001">
                     <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </button>
@@ -2011,9 +2011,9 @@ export default function HomeShowcases({
                   type="button"
                   onClick={() => scrollCarousel(seasonalScrollRef, "right")}
                   aria-label="Scroll right"
-                  className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                  className="homeshowcases__action-button-005"
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="homeshowcases__icon-001">
                     <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </button>
@@ -2030,7 +2030,7 @@ export default function HomeShowcases({
                       })
                     : onViewAllDeals?.()
                 }
-                className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
+                className="homeshowcases__action-button-002"
               >
                 <span>See all</span>
                 <span>→</span>
@@ -2041,7 +2041,7 @@ export default function HomeShowcases({
           {/* Product Carousel */}
           <div
             ref={seasonalScrollRef}
-            className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2.5 -mt-2 pb-2.5 -mx-1 px-1 scroll-smooth"
+            className="homeshowcases__layout-001"
             style={{ scrollbarWidth: "none" }}
           >
             {seasonalItems.map((item, idx) => renderProductCard(item, false, false, false, `seasonal-${item.name}-${idx}`))}
@@ -2053,7 +2053,7 @@ export default function HomeShowcases({
       {showHousehold && dnDeals.length > 0 && (
         <section
           aria-label="Household & Daily Essentials"
-          className="rounded-2xl sm:rounded-3xl bg-[#EDF8F2] border border-[#D1FAE5] p-3 sm:p-4.5 my-2 sm:my-3 shadow-2xs animate-slide-up"
+          className="homeshowcases__section-003 animate-slide-up"
         >
           {renderShopShowcase(dailyNeedsShop, dnDeals, "Everyday Picks from Daily Needs", dailyNeedsScrollRef)}
         </section>
@@ -2063,33 +2063,33 @@ export default function HomeShowcases({
       {showSnacks && snackItems.length > 0 && (
         <section
           aria-label="Snacks & Drinks"
-          className="rounded-2xl sm:rounded-3xl bg-[#FFF4ED] border border-[#FED7AA]/80 p-3 sm:p-4.5 my-2 sm:my-3 shadow-2xs space-y-2 animate-slide-up"
+          className="homeshowcases__section-004 animate-slide-up"
         >
-          <div className="flex items-center justify-between mb-1.5 pb-1.5 border-b border-[#FED7AA]/80 px-0.5">
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-[#FFEDD5] text-[#C2410C] flex items-center justify-center text-xs sm:text-sm shadow-2xs">
+          <div className="homeshowcases__layout-011">
+            <div className="homeshowcases__layout-005">
+              <div className="homeshowcases__layout-012">
                 🍟
               </div>
               <div>
-                <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
+                <h3 className="homeshowcases__heading-002">
                   Snacks & Munchies
                 </h3>
-                <p className="text-[8.5px] sm:text-[9.5px] text-[#C2410C]/80 leading-none mt-0.5 font-medium">
+                <p className="homeshowcases__copy-004">
                   Crispy bites, noodles & tea-time favorites
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="homeshowcases__layout-005">
               {/* Desktop Left/Right Navigation Arrows */}
-              <div className="hidden sm:flex items-center gap-1">
+              <div className="homeshowcases__container-003">
                 <button
                   type="button"
                   onClick={() => scrollCarousel(snacksScrollRef, "left")}
                   aria-label="Scroll left"
-                  className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-white hover:bg-[#FFEDD5] text-[#C2410C] border border-[#FED7AA] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                  className="homeshowcases__action-button-006"
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="homeshowcases__icon-001">
                     <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </button>
@@ -2097,9 +2097,9 @@ export default function HomeShowcases({
                   type="button"
                   onClick={() => scrollCarousel(snacksScrollRef, "right")}
                   aria-label="Scroll right"
-                  className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-white hover:bg-[#FFEDD5] text-[#C2410C] border border-[#FED7AA] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                  className="homeshowcases__action-button-006"
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="homeshowcases__icon-001">
                     <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </button>
@@ -2116,7 +2116,7 @@ export default function HomeShowcases({
                       })
                     : onViewAllDeals?.()
                 }
-                className="text-[10.5px] sm:text-xs text-[#C2410C] font-black hover:underline cursor-pointer flex items-center gap-0.5"
+                className="homeshowcases__action-button-007"
               >
                 <span>See all</span>
                 <span>→</span>
@@ -2127,7 +2127,7 @@ export default function HomeShowcases({
           {/* Product Carousel */}
           <div
             ref={snacksScrollRef}
-            className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2.5 -mt-2 pb-2.5 -mx-1 px-1 scroll-smooth"
+            className="homeshowcases__layout-001"
             style={{ scrollbarWidth: "none" }}
           >
             {snackItems.map((item, idx) => renderProductCard(item, false, false, false, `snacks-${item.name}-${idx}`))}
@@ -2138,31 +2138,31 @@ export default function HomeShowcases({
       {/* 12. DAIRY & BREAKFAST ESSENTIALS */}
       {showGrocery && dairyItems.length > 0 && (
         <div className="animate-slide-up">
-          <div className="flex items-center justify-between mb-2 sm:mb-2.5">
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-blue-500/15 text-blue-600 flex items-center justify-center text-xs sm:text-sm shadow-2xs">
+          <div className="homeshowcases__layout-009">
+            <div className="homeshowcases__layout-005">
+              <div className="homeshowcases__layout-013">
                 🥛
               </div>
               <div>
-                <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
+                <h3 className="homeshowcases__heading-002">
                   Dairy & Breakfast
                 </h3>
-                <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
+                <p className="homeshowcases__copy-002">
                   Start your morning fresh with milk, bread & eggs
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="homeshowcases__layout-005">
               {/* Desktop Left/Right Navigation Arrows */}
-              <div className="hidden sm:flex items-center gap-1">
+              <div className="homeshowcases__container-003">
                 <button
                   type="button"
                   onClick={() => scrollCarousel(dairyScrollRef, "left")}
                   aria-label="Scroll left"
-                  className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                  className="homeshowcases__action-button-005"
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="homeshowcases__icon-001">
                     <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </button>
@@ -2170,9 +2170,9 @@ export default function HomeShowcases({
                   type="button"
                   onClick={() => scrollCarousel(dairyScrollRef, "right")}
                   aria-label="Scroll right"
-                  className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                  className="homeshowcases__action-button-005"
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="homeshowcases__icon-001">
                     <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </button>
@@ -2189,7 +2189,7 @@ export default function HomeShowcases({
                       })
                     : onViewAllDeals?.()
                 }
-                className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
+                className="homeshowcases__action-button-002"
               >
                 <span>See all</span>
                 <span>→</span>
@@ -2200,7 +2200,7 @@ export default function HomeShowcases({
           {/* Product Carousel */}
           <div
             ref={dairyScrollRef}
-            className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2.5 -mt-2 pb-2.5 -mx-1 px-1 scroll-smooth"
+            className="homeshowcases__layout-001"
             style={{ scrollbarWidth: "none" }}
           >
             {dairyItems.map((item, idx) => renderProductCard(item, false, false, false, `dairy-${item.name}-${idx}`))}
@@ -2212,7 +2212,7 @@ export default function HomeShowcases({
       {showBeauty && medDeals.length > 0 && (
         <section
           aria-label="Personal Care & Health Deals"
-          className="-mx-3 sm:-mx-6 lg:-mx-8 px-3 sm:px-6 lg:px-8 py-3.5 bg-[#F5F1FF] border-y border-[#EDE9FE] rounded-none border-x-0 my-3 animate-slide-up"
+          className="homeshowcases__section-005 animate-slide-up"
         >
           {renderShopShowcase(medplusShop, medDeals, "Pharmacy Deals • MedPlus", medplusScrollRef)}
         </section>
@@ -2220,19 +2220,19 @@ export default function HomeShowcases({
 
       {/* 14. EMPTY STATE (IF NO ITEMS MATCH) */}
       {(showHousehold || showAll) && isFiltered && totalVisibleItems === 0 && (
-        <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E8DFFF] p-6 text-center shadow-2xs my-4 animate-fade-in">
-          <div className="text-3xl mb-2">🔍</div>
-          <h4 className="font-display font-black text-sm sm:text-base text-[#171329] mb-1">
+        <div className="homeshowcases__card-001 animate-fade-in">
+          <div className="homeshowcases__container-004">🔍</div>
+          <h4 className="homeshowcases__heading-003">
             No products found in {categoryLabel?.replace(/\n/g, " ").trim()}
           </h4>
-          <p className="text-xs text-[#6B6580] mb-4">
+          <p className="homeshowcases__copy-005">
             Try browsing other categories or view all products.
           </p>
           {onResetCategory && (
             <button
               type="button"
               onClick={onResetCategory}
-              className="bg-[#6C2BD9] hover:bg-[#5B21B6] text-white text-xs font-bold px-4 py-2 rounded-xl transition-all shadow-xs cursor-pointer"
+              className="homeshowcases__action-button-008"
             >
               Show All Products
             </button>

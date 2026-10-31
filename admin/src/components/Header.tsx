@@ -56,15 +56,15 @@ export const Header: React.FC<HeaderProps> = ({
   const adminRoleLabel = user?.role ? ROLE_LABELS[user.role] || user.role : "Super Admin";
 
   return (
-    <header className="h-14 sm:h-16 bg-white dark:bg-[#0F172A] border-b border-[#ECEEF3] dark:border-slate-800 px-3 sm:px-6 flex items-center justify-between admin-header-shadow shrink-0 z-20 transition-colors duration-200">
+    <header className="admin-header__header-295da57 admin-header-shadow">
       {/* Left side: Mobile Menu Button + Search Input */}
-      <div className="flex items-center gap-2 sm:gap-4 flex-1 min-w-0 max-w-xl">
+      <div className="admin-header__layout-f8bc4d8">
         <button
           onClick={onOpenMobileMenu}
-          className="md:hidden w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-purple-50 dark:bg-slate-800 hover:bg-purple-100 text-[#4A148C] dark:text-purple-300 flex items-center justify-center cursor-pointer transition-colors"
+          className="admin-header__action-36e4a2a"
           aria-label="Open mobile menu"
         >
-          <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="admin-header__icon-2a38f50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
@@ -72,41 +72,41 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Clean Modern Rounded Search Field */}
         <div
           onClick={onOpenGlobalSearch}
-          className="min-w-0 flex-1 flex items-center gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-[#F4F5F9] dark:bg-slate-800/70 hover:bg-[#EBEEF5] dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/70 rounded-xl text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 cursor-pointer transition-all shadow-xs"
+          className="admin-header__layout-ee90628"
           title="Search sellers, orders, products, customers... (Ctrl+K / ⌘K)"
         >
-          <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="admin-header__icon-ce08796" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
-          <span className="truncate flex-1 text-slate-500 dark:text-slate-400 text-[11px] sm:text-xs">
+          <span className="admin-header__text-c3092ce">
             Search sellers, orders, products, customers...
           </span>
-          <kbd className="hidden sm:inline text-[10px] font-mono px-1.5 py-0.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded text-slate-400 dark:text-slate-500 shadow-2xs">
+          <kbd className="admin-header__kbd-4047082">
             ⌘K
           </kbd>
         </div>
       </div>
 
       {/* Right side: Theme Switcher (Left of Notifications) + Notifications + User Profile */}
-      <div className="flex items-center gap-1.5 sm:gap-3 shrink-0 ml-1.5 sm:ml-3">
+      <div className="admin-header__layout-ff9845b">
         {/* ── THEME SWITCHER (1-Click Toggle with Smooth 200ms Transition) ── */}
-        <div className="relative" ref={themeRef}>
+        <div className="admin-header__section-8aba0c4" ref={themeRef}>
           <button
             onClick={() => toggleTheme()}
             onContextMenu={(e) => {
               e.preventDefault();
               setShowThemeMenu(!showThemeMenu);
             }}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F4F5F9] dark:bg-slate-800 hover:bg-[#EBEEF5] dark:hover:bg-slate-700/80 border border-slate-200/80 dark:border-slate-700/70 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-all duration-200 cursor-pointer active:scale-95"
+            className="admin-header__action-95d752b"
             title={resolvedTheme === "dark" ? "Dark Mode is ON (Click to switch to Light)" : "Dark Mode is OFF (Click to switch to Dark)"}
             aria-label="Toggle dark mode"
           >
             {resolvedTheme === "dark" ? (
-              <svg className="w-4 h-4 text-amber-400 transition-transform duration-200" fill="currentColor" viewBox="0 0 20 20">
+              <svg className="admin-header__icon-a50b7b1" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
               </svg>
             ) : (
-              <svg className="w-4 h-4 text-amber-500 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="admin-header__icon-2b7c3e7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
               </svg>
             )}
@@ -114,8 +114,8 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Optional Theme Selection Dropdown */}
           {showThemeMenu && (
-            <div className="absolute right-0 mt-2 w-44 bg-white dark:bg-[#1E293B] rounded-xl border border-slate-200 dark:border-slate-700 shadow-xl overflow-hidden z-50 p-1.5 animate-in fade-in zoom-in-95 duration-150">
-              <div className="px-2.5 py-1.5 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+            <div className="admin-header__panel-e33b379">
+              <div className="admin-header__section-96aa939">
                 Theme Preference
               </div>
 
@@ -125,17 +125,17 @@ export const Header: React.FC<HeaderProps> = ({
                   setTheme("light");
                   setShowThemeMenu(false);
                 }}
-                className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                className={`admin-header__action-15ec9c1 ${
                   theme === "light"
-                    ? "bg-purple-50 dark:bg-purple-950/50 text-[#5B21B6] dark:text-purple-300 font-semibold"
-                    : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    ? "admin-header__action-c875a95"
+                    : "admin-header__action-b8fde7a"
                 }`}
               >
-                <div className="flex items-center gap-2">
-                  <span className="text-amber-500 text-sm">☀️</span>
+                <div className="admin-header__layout-28aa624">
+                  <span className="admin-header__text-83c77c5">☀️</span>
                   <span>Light</span>
                 </div>
-                {theme === "light" && <span className="text-[#5B21B6] dark:text-purple-400 text-xs">✓</span>}
+                {theme === "light" && <span className="admin-header__text-c261b2e">✓</span>}
               </button>
 
               {/* Dark Mode Option */}
@@ -144,17 +144,17 @@ export const Header: React.FC<HeaderProps> = ({
                   setTheme("dark");
                   setShowThemeMenu(false);
                 }}
-                className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                className={`admin-header__action-15ec9c1 ${
                   theme === "dark"
-                    ? "bg-purple-50 dark:bg-purple-950/50 text-[#5B21B6] dark:text-purple-300 font-semibold"
-                    : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    ? "admin-header__action-c875a95"
+                    : "admin-header__action-b8fde7a"
                 }`}
               >
-                <div className="flex items-center gap-2">
-                  <span className="text-indigo-400 text-sm">🌙</span>
+                <div className="admin-header__layout-28aa624">
+                  <span className="admin-header__text-3d00123">🌙</span>
                   <span>Dark</span>
                 </div>
-                {theme === "dark" && <span className="text-[#5B21B6] dark:text-purple-400 text-xs">✓</span>}
+                {theme === "dark" && <span className="admin-header__text-c261b2e">✓</span>}
               </button>
 
               {/* System Default Option */}
@@ -163,38 +163,38 @@ export const Header: React.FC<HeaderProps> = ({
                   setTheme("system");
                   setShowThemeMenu(false);
                 }}
-                className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                className={`admin-header__action-15ec9c1 ${
                   theme === "system"
-                    ? "bg-purple-50 dark:bg-purple-950/50 text-[#5B21B6] dark:text-purple-300 font-semibold"
-                    : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    ? "admin-header__action-c875a95"
+                    : "admin-header__action-b8fde7a"
                 }`}
               >
-                <div className="flex items-center gap-2">
-                  <span className="text-slate-400 text-sm">💻</span>
+                <div className="admin-header__layout-28aa624">
+                  <span className="admin-header__text-b10ea13">💻</span>
                   <span>System (Default)</span>
                 </div>
-                {theme === "system" && <span className="text-[#5B21B6] dark:text-purple-400 text-xs">✓</span>}
+                {theme === "system" && <span className="admin-header__text-c261b2e">✓</span>}
               </button>
             </div>
           )}
         </div>
 
         {/* ── NOTIFICATIONS BELL ── */}
-        <div className="relative" ref={notifRef}>
+        <div className="admin-header__section-8aba0c4" ref={notifRef}>
           <button
             onClick={() => {
               setShowNotifications(!showNotifications);
               setShowThemeMenu(false);
               setShowUserMenu(false);
             }}
-            className="w-9 h-9 rounded-xl bg-[#F4F5F9] dark:bg-slate-800 hover:bg-[#EBEEF5] dark:hover:bg-slate-700/80 border border-slate-200/80 dark:border-slate-700/70 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors cursor-pointer relative"
+            className="admin-header__action-e67313c"
             aria-label="Notifications"
           >
-            <svg className="w-4 h-4 text-slate-600 dark:text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="admin-header__icon-b1dbf7d" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
             </svg>
             {unreadNotificationCount > 0 && (
-              <span className="absolute -top-1 -right-1 w-4 h-4 bg-rose-500 text-white rounded-full text-[10px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-slate-900 shadow-xs">
+              <span className="admin-header__badge-85c4bf7">
                 {unreadNotificationCount > 9 ? "9+" : unreadNotificationCount}
               </span>
             )}
@@ -202,24 +202,24 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Notifications Dropdown */}
           {showNotifications && (
-            <div className="absolute right-0 mt-2 w-80 bg-white dark:bg-[#1E293B] rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xl overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-150">
-              <div className="p-3.5 border-b border-slate-100 dark:border-slate-700/80 flex items-center justify-between bg-slate-50 dark:bg-slate-800/60">
-                <span className="text-xs font-bold text-slate-900 dark:text-white">Notifications</span>
+            <div className="admin-header__panel-05e2906">
+              <div className="admin-header__layout-5192cdf">
+                <span className="admin-header__text-60a7314">Notifications</span>
                 {onNavigate && (
                   <button
                     onClick={() => {
                       setShowNotifications(false);
                       onNavigate("/notifications");
                     }}
-                    className="text-[11px] text-[#5B21B6] dark:text-purple-400 hover:underline font-semibold cursor-pointer"
+                    className="admin-header__action-5f752b4"
                   >
                     View all
                   </button>
                 )}
               </div>
-              <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+              <div className="admin-header__section-2180817">
                 {notifications.length === 0 ? (
-                  <div className="p-6 text-center text-xs text-slate-400 dark:text-slate-500">
+                  <div className="admin-header__section-b650ee1">
                     No recent notifications
                   </div>
                 ) : (
@@ -230,15 +230,15 @@ export const Header: React.FC<HeaderProps> = ({
                         if (onNotificationClick) onNotificationClick(n);
                         setShowNotifications(false);
                       }}
-                      className={`p-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer text-xs transition-colors ${
-                        !n.is_read ? "bg-purple-50/50 dark:bg-purple-950/20" : ""
+                      className={`admin-header__section-81ef7c0 ${
+                        !n.is_read ? "admin-header__section-4e9ccfe" : ""
                       }`}
                     >
-                      <div className="font-semibold text-slate-800 dark:text-slate-100">{n.title}</div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">
+                      <div className="admin-header__section-45fb0c2">{n.title}</div>
+                      <div className="admin-header__section-208cc6f">
                         {n.message}
                       </div>
-                      <div className="text-[10px] text-slate-400 dark:text-slate-500 mt-1">
+                      <div className="admin-header__section-cd0f37a">
                         {new Date(n.created_at).toLocaleTimeString([], {
                           hour: "2-digit",
                           minute: "2-digit",
@@ -253,51 +253,51 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Divider */}
-        <div className="w-px h-6 bg-slate-200 dark:bg-slate-700/80 mx-1 hidden sm:block" />
+        <div className="admin-header__section-1edac97" />
 
         {/* ── ADMIN PROFILE PILL (B / Dynamic Name / Dynamic Role / ▼) ── */}
-        <div className="relative" ref={userRef}>
+        <div className="admin-header__section-8aba0c4" ref={userRef}>
           <button
             onClick={() => {
               setShowUserMenu(!showUserMenu);
               setShowThemeMenu(false);
               setShowNotifications(false);
             }}
-            className="flex items-center gap-2.5 p-1 sm:pr-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/80 rounded-xl transition-colors cursor-pointer border border-transparent hover:border-slate-200 dark:hover:border-slate-700/70"
+            className="admin-header__action-a5cc8c5"
           >
             {/* Avatar circle */}
-            <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#4A148C] to-[#7B2CBF] text-white font-bold text-sm flex items-center justify-center shadow-xs ring-2 ring-purple-200 dark:ring-purple-900/50">
+            <div className="admin-header__badge-dd71382">
               {adminInitial}
             </div>
 
             {/* Dynamic Name & Role */}
-            <div className="text-left hidden md:block">
-              <div className="text-xs font-bold text-slate-900 dark:text-white leading-tight">
+            <div className="admin-header__section-df8c275">
+              <div className="admin-header__section-68a39b1">
                 {adminDisplayName}
               </div>
-              <div className="text-[10px] text-slate-500 dark:text-purple-300 font-medium">
+              <div className="admin-header__section-6ecc01a">
                 {adminRoleLabel}
               </div>
             </div>
 
             {/* Chevron icon */}
-            <svg className="w-3.5 h-3.5 text-slate-400 shrink-0 hidden sm:inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="admin-header__icon-851b5a3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
             </svg>
           </button>
 
           {/* User Menu Dropdown */}
           {showUserMenu && (
-            <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-[#1E293B] rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xl overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-150">
-              <div className="p-3.5 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/50">
-                <div className="text-xs font-bold text-slate-900 dark:text-white">{adminDisplayName}</div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">{user?.email}</div>
-                <div className="mt-2 inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950/80 text-[#5B21B6] dark:text-purple-300 border border-purple-200 dark:border-purple-800">
+            <div className="admin-header__panel-b73207b">
+              <div className="admin-header__section-b63f72e">
+                <div className="admin-header__section-b783282">{adminDisplayName}</div>
+                <div className="admin-header__section-3e84bff">{user?.email}</div>
+                <div className="admin-header__badge-4fd4057">
                   {adminRoleLabel.toUpperCase()}
                 </div>
               </div>
 
-              <div className="p-1.5 space-y-0.5">
+              <div className="admin-header__section-6ea04aa">
                 {onNavigate && (
                   <>
                     <button
@@ -305,7 +305,7 @@ export const Header: React.FC<HeaderProps> = ({
                         setShowUserMenu(false);
                         onNavigate("/settings");
                       }}
-                      className="w-full text-left px-3 py-2 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg flex items-center gap-2.5 cursor-pointer font-medium"
+                      className="admin-header__action-dd1258e"
                     >
                       <span>⚙️</span> Platform Settings
                     </button>
@@ -314,7 +314,7 @@ export const Header: React.FC<HeaderProps> = ({
                         setShowUserMenu(false);
                         onNavigate("/audit");
                       }}
-                      className="w-full text-left px-3 py-2 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg flex items-center gap-2.5 cursor-pointer font-medium"
+                      className="admin-header__action-dd1258e"
                     >
                       <span>📜</span> System Audit Logs
                     </button>
@@ -325,7 +325,7 @@ export const Header: React.FC<HeaderProps> = ({
                     setShowUserMenu(false);
                     logout();
                   }}
-                  className="w-full text-left px-3 py-2 text-xs text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg flex items-center gap-2.5 cursor-pointer font-semibold"
+                  className="admin-header__action-f0e9bc4"
                 >
                   <span>🚪</span> Sign Out
                 </button>

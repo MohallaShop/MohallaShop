@@ -149,29 +149,29 @@ export const RiderDashboard: React.FC<RiderDashboardProps> = ({
   const currentHexCell = gpsStatus.h3Cell || rider.h3_index || "886194204ffffff";
 
   return (
-    <div className="max-w-md mx-auto px-4 py-3 w-full space-y-4 pb-20">
+    <div className="riderriderdashboard__container-001">
       {/* ──────────────────────────────────────────────────────────────────────────
           AVAILABILITY & SHIFT STATUS HEADER
       ────────────────────────────────────────────────────────────────────────── */}
       <div
-        className={`p-4 rounded-3xl border transition-all shadow-md ${
+        className={`riderriderdashboard__container-002 ${
           rider.is_online
-            ? "bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white border-emerald-500 shadow-emerald-700/20"
-            : "bg-slate-900 text-white border-slate-800 shadow-slate-950/40"
+            ? "riderriderdashboard__container-003"
+            : "riderriderdashboard__container-004"
         }`}
       >
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
+        <div className="riderriderdashboard__layout-001">
+          <div className="riderriderdashboard__layout-002">
             <span
-              className={`w-3 h-3 rounded-full ${
-                rider.is_online ? "bg-emerald-300 animate-ping" : "bg-slate-500"
+              className={`riderriderdashboard__status-badge-001 ${
+                rider.is_online ? "riderriderdashboard__text-001" : "riderriderdashboard__text-002"
               }`}
             />
             <div>
-              <p className="text-[10px] font-black uppercase tracking-wider text-emerald-200">
+              <p className="riderriderdashboard__copy-001">
                 {rider.is_online ? "Duty Status: ONLINE" : "Duty Status: OFFLINE"}
               </p>
-              <h2 className="text-base font-black leading-tight">
+              <h2 className="riderriderdashboard__heading-001">
                 {rider.is_online ? "Receiving Nearby Orders" : "You are Currently Off-Duty"}
               </h2>
             </div>
@@ -187,16 +187,16 @@ export const RiderDashboard: React.FC<RiderDashboardProps> = ({
                 handleToggleOnline(true);
               }
             }}
-            className={`px-3.5 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all transform active:scale-95 shadow-md ${
+            className={`riderriderdashboard__action-button-001 ${
               rider.is_online
-                ? "bg-white text-emerald-800 hover:bg-emerald-50"
-                : "bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 hover:from-amber-300 hover:to-amber-400"
+                ? "riderriderdashboard__success-button-001"
+                : "riderriderdashboard__action-button-002"
             }`}
           >
             {togglingOnline ? (
-              <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+              <RefreshCw className="riderriderdashboard__refreshcw-001" />
             ) : (
-              <Power className="w-3.5 h-3.5" />
+              <Power className="riderriderdashboard__power-001" />
             )}
             <span>{rider.is_online ? "Go Offline" : "Go Online"}</span>
           </button>
@@ -204,22 +204,22 @@ export const RiderDashboard: React.FC<RiderDashboardProps> = ({
 
         {/* Offline Confirmation Warning Modal */}
         {showOfflineConfirm && (
-          <div className="mt-3 pt-3 border-t border-white/20 text-xs text-white/90 space-y-2">
-            <p className="font-semibold text-amber-200">
+          <div className="riderriderdashboard__container-005">
+            <p className="riderriderdashboard__copy-002">
               ⚠️ Warning: Going offline pauses incoming delivery alerts and daily bonus progress. Confirm?
             </p>
-            <div className="flex gap-2">
+            <div className="riderriderdashboard__layout-003">
               <button
                 type="button"
                 onClick={() => setShowOfflineConfirm(false)}
-                className="px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-lg text-xs font-bold"
+                className="riderriderdashboard__action-button-003"
               >
                 Stay Online
               </button>
               <button
                 type="button"
                 onClick={() => handleToggleOnline(false)}
-                className="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white rounded-lg text-xs font-bold"
+                className="riderriderdashboard__danger-button-001"
               >
                 Yes, Go Offline
               </button>
@@ -229,8 +229,8 @@ export const RiderDashboard: React.FC<RiderDashboardProps> = ({
       </div>
 
       {toggleError && (
-        <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-2xl flex items-center gap-2 text-xs text-red-600 dark:text-red-400">
-          <AlertCircle className="w-4 h-4 shrink-0" />
+        <div className="riderriderdashboard__layout-004">
+          <AlertCircle className="riderriderdashboard__alertcircle-001" />
           <span>{toggleError}</span>
         </div>
       )}
@@ -239,43 +239,43 @@ export const RiderDashboard: React.FC<RiderDashboardProps> = ({
           HEXAGONAL FINDING SYSTEM ZONE BADGE (H3 RESOLUTION 8)
           *Preserves and showcases the H3 Hexagonal geospatial system*
       ────────────────────────────────────────────────────────────────────────── */}
-      <div className="bg-gradient-to-br from-purple-950/80 via-slate-900 to-indigo-950/80 border border-purple-500/30 rounded-3xl p-4 text-white shadow-md relative overflow-hidden">
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-purple-600/30 border border-purple-500/50 flex items-center justify-center text-amber-400 shrink-0">
-              <Hexagon className="w-6 h-6 animate-pulse" />
+      <div className="riderriderdashboard__container-006">
+        <div className="riderriderdashboard__layout-005">
+          <div className="riderriderdashboard__layout-002">
+            <div className="riderriderdashboard__layout-006">
+              <Hexagon className="riderriderdashboard__hexagon-001" />
             </div>
             <div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-black uppercase tracking-wider text-purple-300">
+              <div className="riderriderdashboard__layout-007">
+                <span className="riderriderdashboard__text-003">
                   Hex Finding Zone · H3 Res-8
                 </span>
               </div>
-              <h3 className="font-extrabold text-sm text-white">
+              <h3 className="riderriderdashboard__heading-002">
                 {rider.city} Service Cluster
               </h3>
             </div>
           </div>
 
-          <div className="text-right">
-            <span className="inline-flex items-center gap-1 text-[10px] text-emerald-400 font-bold bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full">
-              <Radio className="w-3 h-3 animate-ping" />
+          <div className="riderriderdashboard__container-007">
+            <span className="riderriderdashboard__status-badge-002">
+              <Radio className="riderriderdashboard__radio-001" />
               Live Ping
             </span>
           </div>
         </div>
 
         {/* H3 Cell Index & GPS Coordinates */}
-        <div className="mt-3 pt-2.5 border-t border-purple-500/20 grid grid-cols-2 gap-2 text-[11px] text-purple-200/80">
-          <div className="flex items-center gap-1.5">
-            <MapPin className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-            <span className="truncate">
+        <div className="riderriderdashboard__grid-001">
+          <div className="riderriderdashboard__layout-007">
+            <MapPin className="riderriderdashboard__mappin-001" />
+            <span className="riderriderdashboard__text-004">
               {gpsStatus.accuracy ? `GPS: ±${gpsStatus.accuracy}m` : "GPS: locating…"} ({rider.city})
             </span>
           </div>
-          <div className="flex items-center justify-end gap-1 font-mono text-[10px] text-purple-300">
+          <div className="riderriderdashboard__layout-008">
             <span>Cell:</span>
-            <code className="bg-purple-900/60 px-1.5 py-0.5 rounded border border-purple-700/50">
+            <code className="riderriderdashboard__code-001">
               {currentHexCell.slice(0, 11)}…
             </code>
           </div>
@@ -286,21 +286,21 @@ export const RiderDashboard: React.FC<RiderDashboardProps> = ({
           ACTIVE TRIP IN PROGRESS BANNER
       ────────────────────────────────────────────────────────────────────────── */}
       {activeDelivery && (
-        <div className="p-4 bg-gradient-to-r from-purple-700 via-indigo-700 to-purple-800 text-white rounded-3xl shadow-xl shadow-purple-950/40 border border-purple-400/30 space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="bg-amber-400 text-slate-950 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
-              <Bike className="w-3.5 h-3.5" /> Trip Active
+        <div className="riderriderdashboard__container-008">
+          <div className="riderriderdashboard__layout-001">
+            <span className="riderriderdashboard__status-badge-003">
+              <Bike className="riderriderdashboard__bike-001" /> Trip Active
             </span>
-            <span className="text-xs font-mono font-bold text-purple-200">
+            <span className="riderriderdashboard__text-005">
               #{activeDelivery.order_number}
             </span>
           </div>
 
           <div>
-            <h4 className="font-extrabold text-sm text-white">
+            <h4 className="riderriderdashboard__heading-003">
               {activeDelivery.status.replace(/_/g, " ")}
             </h4>
-            <p className="text-xs text-purple-200 mt-0.5">
+            <p className="riderriderdashboard__copy-003">
               {activeDelivery.isPickupPhase
                 ? `Collect from: ${activeDelivery.shop_name}`
                 : `Delivering to: ${activeDelivery.customer_name}`}
@@ -310,9 +310,9 @@ export const RiderDashboard: React.FC<RiderDashboardProps> = ({
           <button
             type="button"
             onClick={() => onNavigateTab("active")}
-            className="w-full mt-2 py-2.5 bg-white text-purple-950 hover:bg-purple-50 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-md transition-all"
+            className="riderriderdashboard__primary-button-001"
           >
-            Open Active Trip Screen <ArrowRight className="w-3.5 h-3.5" />
+            Open Active Trip Screen <ArrowRight className="riderriderdashboard__arrowright-001" />
           </button>
         </div>
       )}
@@ -320,19 +320,19 @@ export const RiderDashboard: React.FC<RiderDashboardProps> = ({
       {/* ──────────────────────────────────────────────────────────────────────────
           TODAY'S SHIFT METRICS GRID
       ────────────────────────────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="riderriderdashboard__grid-002">
         {/* Today's Earnings */}
-        <div className="p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm">
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-[11px] font-semibold text-slate-500">Today's Pay</span>
-            <div className="w-6 h-6 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
-              <TrendingUp className="w-3.5 h-3.5" />
+        <div className="riderriderdashboard__card-001">
+          <div className="riderriderdashboard__layout-009">
+            <span className="riderriderdashboard__text-006">Today's Pay</span>
+            <div className="riderriderdashboard__pill-001">
+              <TrendingUp className="riderriderdashboard__trendingup-001" />
             </div>
           </div>
-          <p className="text-xl font-black text-slate-900 dark:text-white">
+          <p className="riderriderdashboard__copy-004">
             ₹{rider.today_earned || 0}
           </p>
-          <span className="text-[10px] text-emerald-600 font-bold mt-0.5 block">
+          <span className="riderriderdashboard__text-007">
             {rider.completed_orders_count > 0
               ? `₹${Math.round(rider.total_earned / rider.completed_orders_count)} avg / trip`
               : offers.length > 0
@@ -342,36 +342,36 @@ export const RiderDashboard: React.FC<RiderDashboardProps> = ({
         </div>
 
         {/* Completed Trips */}
-        <div className="p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm">
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-[11px] font-semibold text-slate-500">Trips Done</span>
-            <div className="w-6 h-6 rounded-full bg-purple-500/10 text-purple-600 flex items-center justify-center">
-              <Package className="w-3.5 h-3.5" />
+        <div className="riderriderdashboard__card-001">
+          <div className="riderriderdashboard__layout-009">
+            <span className="riderriderdashboard__text-006">Trips Done</span>
+            <div className="riderriderdashboard__pill-002">
+              <Package className="riderriderdashboard__package-001" />
             </div>
           </div>
-          <p className="text-xl font-black text-slate-900 dark:text-white">
+          <p className="riderriderdashboard__copy-004">
             {rider.completed_orders_count || 0}
           </p>
-          <span className="text-[10px] text-slate-500 font-semibold mt-0.5 block">
+          <span className="riderriderdashboard__text-008">
             ★ {rider.rating.toFixed(2)} Rating
           </span>
         </div>
 
         {/* Wallet Balance */}
-        <div className="p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm">
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-[11px] font-semibold text-slate-500">Wallet</span>
-            <div className="w-6 h-6 rounded-full bg-amber-500/10 text-amber-600 flex items-center justify-center">
-              <Wallet className="w-3.5 h-3.5" />
+        <div className="riderriderdashboard__card-001">
+          <div className="riderriderdashboard__layout-009">
+            <span className="riderriderdashboard__text-006">Wallet</span>
+            <div className="riderriderdashboard__pill-003">
+              <Wallet className="riderriderdashboard__wallet-001" />
             </div>
           </div>
-          <p className="text-xl font-black text-slate-900 dark:text-white">
+          <p className="riderriderdashboard__copy-004">
             ₹{rider.wallet_balance || 0}
           </p>
           <button
             type="button"
             onClick={() => onNavigateTab("earnings")}
-            className="text-[10px] text-purple-600 dark:text-purple-400 font-bold hover:underline mt-0.5 inline-block"
+            className="riderriderdashboard__primary-button-002"
           >
             Withdraw to UPI →
           </button>
@@ -380,20 +380,20 @@ export const RiderDashboard: React.FC<RiderDashboardProps> = ({
         {/* Orders in Marketplace */}
         <div
           onClick={() => onNavigateTab("marketplace")}
-          className="p-3.5 bg-gradient-to-br from-amber-50 to-orange-50 dark:from-slate-800 dark:to-slate-900 border border-amber-200 dark:border-slate-700 rounded-3xl shadow-sm cursor-pointer hover:border-amber-400 transition-all"
+          className="riderriderdashboard__container-009"
         >
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-[11px] font-semibold text-amber-900 dark:text-amber-300">
+          <div className="riderriderdashboard__layout-009">
+            <span className="riderriderdashboard__text-009">
               Nearby Orders
             </span>
-            <span className="w-5 h-5 rounded-full bg-amber-500 text-slate-950 font-black text-[10px] flex items-center justify-center">
+            <span className="riderriderdashboard__status-badge-004">
               {offers.length}
             </span>
           </div>
-          <p className="text-xl font-black text-slate-900 dark:text-white">
+          <p className="riderriderdashboard__copy-004">
             {offers.length > 0 ? `${offers.length} Ready` : "Scanning"}
           </p>
-          <span className="text-[10px] text-amber-700 dark:text-amber-400 font-semibold mt-0.5 block">
+          <span className="riderriderdashboard__text-010">
             View available →
           </span>
         </div>
@@ -402,28 +402,28 @@ export const RiderDashboard: React.FC<RiderDashboardProps> = ({
       {/* ──────────────────────────────────────────────────────────────────────────
           DAILY INCENTIVE TARGET PROGRESS
       ────────────────────────────────────────────────────────────────────────── */}
-      <div className="p-4 bg-slate-900 text-white rounded-3xl border border-slate-800 shadow-md">
-        <div className="flex items-center justify-between mb-1">
-          <div className="flex items-center gap-1.5">
-            <Sparkles className="w-4 h-4 text-amber-400" />
-            <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">
+      <div className="riderriderdashboard__container-010">
+        <div className="riderriderdashboard__layout-009">
+          <div className="riderriderdashboard__layout-007">
+            <Sparkles className="riderriderdashboard__sparkles-001" />
+            <span className="riderriderdashboard__text-011">
               Daily Target Bonus
             </span>
           </div>
-          <span className="text-xs font-black text-amber-400">+₹150 Extra</span>
+          <span className="riderriderdashboard__text-012">+₹150 Extra</span>
         </div>
-        <p className="text-xs font-semibold text-slate-300">
+        <p className="riderriderdashboard__copy-005">
           Complete 5 deliveries today to earn ₹150 daily cash incentive.
         </p>
 
         {/* Progress Bar */}
-        <div className="w-full bg-slate-800 rounded-full h-2 mt-2.5 overflow-hidden">
+        <div className="riderriderdashboard__pill-004">
           <div
-            className="bg-gradient-to-r from-amber-400 to-amber-500 h-full rounded-full transition-all"
+            className="riderriderdashboard__pill-005"
             style={{ width: `${Math.min(100, (rider.completed_orders_count / 5) * 100)}%` }}
           />
         </div>
-        <div className="flex justify-between items-center text-[10px] text-slate-400 mt-1.5">
+        <div className="riderriderdashboard__layout-010">
           <span>{Math.min(5, rider.completed_orders_count)} of 5 completed</span>
           <span>{Math.max(0, 5 - rider.completed_orders_count)} more needed</span>
         </div>
@@ -432,13 +432,13 @@ export const RiderDashboard: React.FC<RiderDashboardProps> = ({
       {/* ──────────────────────────────────────────────────────────────────────────
           EMERGENCY SOS ALERT BUTTON
       ────────────────────────────────────────────────────────────────────────── */}
-      <div className="pt-1">
+      <div className="riderriderdashboard__container-011">
         <button
           type="button"
           onClick={handleSos}
-          className="w-full py-2.5 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
+          className="riderriderdashboard__danger-button-002"
         >
-          <AlertCircle className="w-4 h-4" />
+          <AlertCircle className="riderriderdashboard__alertcircle-002" />
           <span>Emergency Assistance / SOS Incident Broadcast</span>
         </button>
       </div>
@@ -447,71 +447,71 @@ export const RiderDashboard: React.FC<RiderDashboardProps> = ({
           INCOMING ORDER DISPATCH MODAL (BLINKIT / ZOMATO SOUND & TIMER MODAL)
       ────────────────────────────────────────────────────────────────────────── */}
       {incomingOffer && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-end sm:items-center justify-center p-3 animate-fade-in">
-          <div className="bg-white dark:bg-slate-900 border-2 border-amber-400 rounded-3xl p-5 max-w-sm w-full space-y-3.5 shadow-2xl relative overflow-hidden animate-slide-up">
+        <div className="riderriderdashboard__overlay-001 animate-fade-in">
+          <div className="riderriderdashboard__container-012 animate-slide-up">
             {/* Top alert chime & timer */}
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping" />
-                <span className="text-xs font-black text-amber-600 dark:text-amber-400 uppercase tracking-wider">
+            <div className="riderriderdashboard__layout-011">
+              <div className="riderriderdashboard__layout-012">
+                <span className="riderriderdashboard__status-badge-005" />
+                <span className="riderriderdashboard__text-013">
                   New Order Dispatch
                 </span>
               </div>
-              <div className="w-8 h-8 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-mono font-black text-xs flex items-center justify-center border border-amber-500/30">
+              <div className="riderriderdashboard__pill-006">
                 {offerCountdown}s
               </div>
             </div>
 
             {/* Payout & Order Number */}
-            <div className="flex items-center justify-between">
+            <div className="riderriderdashboard__layout-001">
               <div>
-                <span className="text-[10px] text-slate-500 block">Guaranteed Payout</span>
-                <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
+                <span className="riderriderdashboard__text-014">Guaranteed Payout</span>
+                <span className="riderriderdashboard__text-015">
                   ₹{incomingOffer.payoutAmount}
                 </span>
               </div>
-              <div className="text-right">
-                <span className="text-xs font-mono font-bold text-slate-400">
+              <div className="riderriderdashboard__container-007">
+                <span className="riderriderdashboard__text-016">
                   #{incomingOffer.orderNumber}
                 </span>
-                <span className="text-[10px] text-slate-500 block">
+                <span className="riderriderdashboard__text-014">
                   {incomingOffer.paymentMethod.toUpperCase()} · ₹{incomingOffer.orderTotal}
                 </span>
               </div>
             </div>
 
             {/* Route Distance Details */}
-            <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-2xl space-y-2 text-xs">
-              <div className="flex items-start gap-2">
-                <span className="w-2 h-2 rounded-full bg-purple-500 mt-1 shrink-0" />
+            <div className="riderriderdashboard__container-013">
+              <div className="riderriderdashboard__layout-013">
+                <span className="riderriderdashboard__status-badge-006" />
                 <div>
-                  <p className="font-bold text-slate-900 dark:text-white leading-tight">
+                  <p className="riderriderdashboard__copy-006">
                     {incomingOffer.shopName}
                   </p>
-                  <p className="text-[10px] text-slate-500 truncate">{incomingOffer.shopAddress}</p>
+                  <p className="riderriderdashboard__copy-007">{incomingOffer.shopAddress}</p>
                 </div>
               </div>
-              <div className="flex items-start gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 mt-1 shrink-0" />
+              <div className="riderriderdashboard__layout-013">
+                <span className="riderriderdashboard__status-badge-007" />
                 <div>
-                  <p className="font-bold text-slate-900 dark:text-white leading-tight">
+                  <p className="riderriderdashboard__copy-006">
                     {incomingOffer.customerName}
                   </p>
-                  <p className="text-[10px] text-slate-500 truncate">{incomingOffer.customerAddress}</p>
+                  <p className="riderriderdashboard__copy-007">{incomingOffer.customerAddress}</p>
                 </div>
               </div>
-              <div className="pt-1.5 border-t border-slate-200 dark:border-slate-700 flex justify-between text-[11px] text-slate-600 dark:text-slate-400 font-semibold">
+              <div className="riderriderdashboard__layout-014">
                 <span>Trip: {incomingOffer.totalDistanceKm} km</span>
                 <span>Est Time: ~{incomingOffer.estTravelTimeMins} mins</span>
               </div>
             </div>
 
             {/* Accept / Decline Action Buttons */}
-            <div className="flex gap-2 pt-1">
+            <div className="riderriderdashboard__layout-015">
               <button
                 type="button"
                 onClick={handleDeclineIncomingOffer}
-                className="w-1/3 py-3 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold rounded-2xl text-xs hover:bg-slate-200 transition-all"
+                className="riderriderdashboard__action-button-004"
               >
                 Decline
               </button>
@@ -519,13 +519,13 @@ export const RiderDashboard: React.FC<RiderDashboardProps> = ({
                 type="button"
                 disabled={acceptingOffer}
                 onClick={handleAcceptIncomingOffer}
-                className="w-2/3 py-3 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black rounded-2xl text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-600/30 transition-all transform active:scale-95"
+                className="riderriderdashboard__success-button-002"
               >
                 {acceptingOffer ? (
-                  <RefreshCw className="w-4 h-4 animate-spin" />
+                  <RefreshCw className="riderriderdashboard__refreshcw-002" />
                 ) : (
                   <>
-                    <CheckCircle2 className="w-4 h-4" />
+                    <CheckCircle2 className="riderriderdashboard__checkcircle2-001" />
                     <span>ACCEPT (स्वीकार करें)</span>
                   </>
                 )}

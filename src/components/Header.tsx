@@ -143,8 +143,8 @@ export default function Header({
   return (
     <header
       ref={headerRef}
-      className={`app-header overflow-hidden will-change-transform ${
-        shouldHide ? "-translate-y-full opacity-0 pointer-events-none" : "translate-y-0 opacity-100"
+      className={`app-header header__header-001 ${
+        shouldHide ? "header__header-002" : "header__header-003"
       } ${className || ""}`}
       style={{
         ...style,
@@ -193,12 +193,12 @@ export default function Header({
       </div>
 
       {/* ── CONSISTENT, STABLE HEADER: Top Row (Logo, Location, Actions) + Mobile Row 2 Search ── */}
-      <div className="header-top-row relative z-10">
+      <div className="header-top-row header__container-001">
             {/* LEFT: Desktop Logo + Delivery Info | Mobile: Delivery Info Only (No Duplicate Logo) */}
-            <div className="header-left-col flex items-center gap-2 sm:gap-3 flex-shrink-0">
+            <div className="header-left-col header__layout-001">
               {view === "cart" || view === "payment" ? (
                 /* CART & PAYMENT COMPACT HOME + LOCATION HEADER WITH BACK ON LEFT */
-                <div className="header-cart-nav-location flex items-center gap-1 sm:gap-1.5">
+                <div className="header-cart-nav-location header__layout-002">
                   {onBack && (
                     <BackButton onClick={onBack} />
                   )}
@@ -235,7 +235,7 @@ export default function Header({
 
                   {/* Brand Logo: ONLY ON HOME PAGE */}
                   <div
-                    className="header-brand-wrap flex items-center gap-2 cursor-pointer"
+                    className="header-brand-wrap header__layout-003"
                     onClick={onHomeClick}
                     title="MohallaShop Home"
                   >
@@ -251,7 +251,7 @@ export default function Header({
                   </div>
 
                   {/* Vertical divider on desktop between Logo and Location */}
-                  <div className="h-6 w-px bg-purple-200/80 hidden md:block" />
+                  <div className="header__container-002" />
 
                   {/* Delivery Location */}
                   <HeaderLocation
@@ -267,7 +267,7 @@ export default function Header({
                 <>
                   {/* Exactly one functional Back Button on the header */}
                   {onBack && (
-                    <BackButton onClick={onBack} className="mr-0.5" />
+                    <BackButton onClick={onBack} className="header__backbutton-001" />
                   )}
 
                   {/* Delivery Location without large brand logo */}

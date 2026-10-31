@@ -172,10 +172,10 @@ export default function ProductVariantModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
+    <div className="productvariantmodal__overlay-001">
       {/* Semi-transparent dark backdrop */}
       <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+        className="productvariantmodal__overlay-002 animate-in fade-in"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -185,54 +185,54 @@ export default function ProductVariantModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="variant-modal-title"
-        className="relative z-10 w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden border border-slate-100 animate-in slide-in-from-bottom-8 duration-200 flex flex-col max-h-[90vh]"
+        className="productvariantmodal__card-001 animate-in slide-in-from-bottom-8"
       >
         {/* Mobile Pull Drag Bar */}
-        <div className="pt-2.5 pb-1 sm:hidden flex justify-center">
-          <div className="w-12 h-1.5 bg-slate-200 rounded-full" />
+        <div className="productvariantmodal__layout-001">
+          <div className="productvariantmodal__pill-001" />
         </div>
 
         {/* ─── 1. TOP HEADER: Product Info, Price, Close ─── */}
-        <div className="p-4 sm:p-5 border-b border-slate-100 flex items-start justify-between gap-3 bg-gradient-to-b from-purple-50/40 to-white">
-          <div className="flex items-center gap-3 min-w-0 flex-1">
+        <div className="productvariantmodal__layout-002">
+          <div className="productvariantmodal__layout-003">
             {/* Product Image Thumbnail */}
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border border-slate-200 overflow-hidden flex items-center justify-center flex-shrink-0 shadow-2xs relative">
+            <div className="productvariantmodal__card-002">
               {product.img ? (
                 <img
                   src={product.img}
                   alt={product.name}
-                  className="w-full h-full object-cover"
+                  className="productvariantmodal__image-001"
                 />
               ) : (
-                <span className="text-2xl">{product.emoji || "🛍️"}</span>
+                <span className="productvariantmodal__text-001">{product.emoji || "🛍️"}</span>
               )}
               {hasDiscount && (
-                <span className="absolute bottom-0 inset-x-0 bg-emerald-600 text-white text-[9px] font-black py-0.5 text-center leading-none">
+                <span className="productvariantmodal__text-002">
                   {discountPercent}% OFF
                 </span>
               )}
             </div>
 
             {/* Product Name & Current Pricing */}
-            <div className="min-w-0 flex-1">
+            <div className="productvariantmodal__container-001">
               {product.shop && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#6C2BD9] uppercase tracking-wide bg-[#F4EEFF] px-2 py-0.5 rounded-full mb-1">
+                <span className="productvariantmodal__status-badge-001">
                   <span>🏪</span>
-                  <span className="truncate max-w-[180px]">{product.shop}</span>
+                  <span className="productvariantmodal__text-003">{product.shop}</span>
                 </span>
               )}
               <h2
                 id="variant-modal-title"
-                className="font-display font-black text-sm sm:text-base text-[#1A1A2E] leading-tight line-clamp-2"
+                className="productvariantmodal__heading-001"
               >
                 {product.name}
               </h2>
-              <div className="flex items-baseline gap-2 mt-1">
-                <span className="text-base sm:text-lg font-black text-[#6C2BD9]">
+              <div className="productvariantmodal__layout-004">
+                <span className="productvariantmodal__text-004">
                   ₹{currentPrice}
                 </span>
                 {hasDiscount && (
-                  <span className="text-xs text-slate-400 line-through font-medium">
+                  <span className="productvariantmodal__text-005">
                     ₹{currentMrp}
                   </span>
                 )}
@@ -244,7 +244,7 @@ export default function ProductVariantModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors cursor-pointer flex-shrink-0 text-sm font-bold active:scale-95"
+            className="productvariantmodal__action-button-001"
             aria-label="Close variant selector"
           >
             ✕
@@ -252,22 +252,22 @@ export default function ProductVariantModal({
         </div>
 
         {/* ─── 2. MIDDLE CONTENT: Size and Colour Option Buttons ─── */}
-        <div className="p-4 sm:p-5 overflow-y-auto space-y-4 sm:space-y-5 flex-1">
+        <div className="productvariantmodal__container-002">
           {/* SIZE SELECTION BUTTONS */}
           {sizeOptions.length > 0 && (
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-black text-[#1A1A2E] tracking-tight uppercase flex items-center gap-1.5">
+              <div className="productvariantmodal__layout-005">
+                <span className="productvariantmodal__text-006">
                   <span>📏</span>
                   <span>Select Size / Pack</span>
                 </span>
                 {activeSize && (
-                  <span className="text-[11px] font-bold text-[#6C2BD9]">
+                  <span className="productvariantmodal__text-007">
                     Selected: {activeSize.name}
                   </span>
                 )}
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <div className="productvariantmodal__grid-001">
                 {sizeOptions.map((s) => {
                   const isSelected = s.id === selectedSizeId;
                   return (
@@ -275,28 +275,28 @@ export default function ProductVariantModal({
                       key={s.id}
                       type="button"
                       onClick={() => setSelectedSizeId(s.id || "")}
-                      className={`px-3 py-2.5 rounded-xl text-left transition-all border cursor-pointer select-none relative flex flex-col justify-between ${
+                      className={`productvariantmodal__action-button-002 ${
                         isSelected
-                          ? "border-2 border-[#6C2BD9] bg-[#F4EEFF] text-[#6C2BD9] shadow-xs"
-                          : "border-slate-200 bg-white hover:border-purple-200 hover:bg-slate-50 text-slate-700"
+                          ? "productvariantmodal__action-button-003"
+                          : "productvariantmodal__primary-button-001"
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-1 w-full">
-                        <span className="text-xs font-bold leading-tight truncate">
+                      <div className="productvariantmodal__layout-006">
+                        <span className="productvariantmodal__text-008">
                           {s.name}
                         </span>
                         {isSelected && (
-                          <span className="w-4 h-4 rounded-full bg-[#6C2BD9] text-white flex items-center justify-center text-[10px] font-black shrink-0">
+                          <span className="productvariantmodal__status-badge-002">
                             ✓
                           </span>
                         )}
                       </div>
-                      <div className="flex items-baseline gap-1 mt-1">
-                        <span className="text-xs font-black text-[#1A1A2E]">
+                      <div className="productvariantmodal__layout-007">
+                        <span className="productvariantmodal__text-009">
                           ₹{s.price ?? product.price}
                         </span>
                         {s.mrp && s.mrp > (s.price ?? product.price) && (
-                          <span className="text-[10px] text-slate-400 line-through">
+                          <span className="productvariantmodal__text-010">
                             ₹{s.mrp}
                           </span>
                         )}
@@ -311,18 +311,18 @@ export default function ProductVariantModal({
           {/* COLOUR SELECTION BUTTONS */}
           {colorOptions.length > 0 && (
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-black text-[#1A1A2E] tracking-tight uppercase flex items-center gap-1.5">
+              <div className="productvariantmodal__layout-005">
+                <span className="productvariantmodal__text-006">
                   <span>🎨</span>
                   <span>Select Colour</span>
                 </span>
                 {activeColor && (
-                  <span className="text-[11px] font-bold text-[#6C2BD9]">
+                  <span className="productvariantmodal__text-007">
                     {activeColor.name}
                   </span>
                 )}
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="productvariantmodal__layout-008">
                 {colorOptions.map((c) => {
                   const isSelected = c.id === selectedColorId;
                   return (
@@ -330,20 +330,20 @@ export default function ProductVariantModal({
                       key={c.id}
                       type="button"
                       onClick={() => setSelectedColorId(c.id || "")}
-                      className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer select-none ${
+                      className={`productvariantmodal__action-button-004 ${
                         isSelected
-                          ? "border-2 border-[#6C2BD9] bg-[#F4EEFF] text-[#6C2BD9] shadow-xs"
-                          : "border-slate-200 bg-white hover:border-purple-200 hover:bg-slate-50 text-slate-700"
+                          ? "productvariantmodal__action-button-003"
+                          : "productvariantmodal__primary-button-001"
                       }`}
                     >
                       {/* Colour Dot Swatch */}
                       <span
-                        className="w-3.5 h-3.5 rounded-full border border-black/15 shadow-2xs shrink-0"
+                        className="productvariantmodal__status-badge-003"
                         style={{ backgroundColor: c.colorCode || "#6C2BD9" }}
                       />
                       <span>{c.name}</span>
                       {isSelected && (
-                        <span className="text-[11px] font-black text-[#6C2BD9]">✓</span>
+                        <span className="productvariantmodal__text-011">✓</span>
                       )}
                     </button>
                   );
@@ -354,25 +354,25 @@ export default function ProductVariantModal({
         </div>
 
         {/* ─── 3. BOTTOM FOOTER: Quantity Stepper & Add to Cart Button ─── */}
-        <div className="p-4 sm:p-5 border-t border-slate-100 bg-white flex items-center gap-3">
+        <div className="productvariantmodal__layout-009">
           {/* Quantity Stepper */}
-          <div className="flex items-center bg-slate-100 rounded-2xl p-1 border border-slate-200 shrink-0">
+          <div className="productvariantmodal__layout-010">
             <button
               type="button"
               onClick={() => setQty((prev) => Math.max(1, prev - 1))}
               disabled={qty <= 1}
-              className="w-8 h-8 rounded-xl bg-white hover:bg-slate-50 disabled:opacity-40 text-slate-700 flex items-center justify-center font-black text-sm transition-all cursor-pointer disabled:cursor-not-allowed shadow-2xs active:scale-95"
+              className="productvariantmodal__action-button-005"
               aria-label="Decrease quantity"
             >
               −
             </button>
-            <span className="w-8 text-center text-xs font-black text-[#1A1A2E]">
+            <span className="productvariantmodal__text-012">
               {qty}
             </span>
             <button
               type="button"
               onClick={() => setQty((prev) => Math.min(20, prev + 1))}
-              className="w-8 h-8 rounded-xl bg-white hover:bg-slate-50 text-slate-700 flex items-center justify-center font-black text-sm transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="productvariantmodal__action-button-006"
               aria-label="Increase quantity"
             >
               +
@@ -383,13 +383,13 @@ export default function ProductVariantModal({
           <button
             type="button"
             onClick={handleConfirm}
-            className="flex-1 bg-[#6C2BD9] hover:bg-[#5B21B6] active:scale-[0.98] text-white font-extrabold text-sm sm:text-base py-3 px-4 rounded-2xl shadow-md shadow-purple-600/20 transition-all flex items-center justify-between cursor-pointer"
+            className="productvariantmodal__primary-button-002"
           >
-            <span className="flex items-center gap-1.5">
+            <span className="productvariantmodal__text-013">
               <span>🛒</span>
               <span>Add to Cart</span>
             </span>
-            <span className="bg-white/20 px-2 py-0.5 rounded-lg text-xs sm:text-sm font-black">
+            <span className="productvariantmodal__text-014">
               ₹{currentPrice * qty}
             </span>
           </button>

@@ -41,27 +41,27 @@ export const SelectAddressModal: React.FC<SelectAddressModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[600] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
+    <div className="selectaddressmodal__overlay-001 animate-fade-in">
       {/* Backdrop */}
-      <div className="fixed inset-0" onClick={onClose} />
+      <div className="selectaddressmodal__overlay-002" onClick={onClose} />
 
       {/* Modal / Bottom Sheet Content */}
-      <div className="relative w-full max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden z-10 max-h-[90vh] flex flex-col animate-slide-up">
+      <div className="selectaddressmodal__layout-001 animate-slide-up">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-[#E4E0F5] flex items-center justify-between bg-white sticky top-0 z-20">
+        <div className="selectaddressmodal__layout-002">
           <div>
-            <h3 className="text-base sm:text-lg font-extrabold text-[#1A1A2E] flex items-center gap-2">
+            <h3 className="selectaddressmodal__heading-001">
               <span>📍</span>
               <span>Select delivery location</span>
             </h3>
-            <p className="text-xs text-[#7C6FA0] mt-0.5">
+            <p className="selectaddressmodal__copy-001">
               Choose from your saved addresses or add a new location
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-[#F4F1FF] hover:bg-[#EBE6FD] text-[#5B21F5] flex items-center justify-center font-bold text-sm transition-colors cursor-pointer"
+            className="selectaddressmodal__action-button-001"
             aria-label="Close"
           >
             ✕
@@ -69,15 +69,15 @@ export const SelectAddressModal: React.FC<SelectAddressModalProps> = ({
         </div>
 
         {/* Scrollable Body */}
-        <div className="p-5 overflow-y-auto space-y-4 flex-1">
+        <div className="selectaddressmodal__container-001">
           {/* Action Row: Full-width Add New Address Button */}
           <div>
             <button
               type="button"
               onClick={onAddNewAddress}
-              className="w-full flex items-center justify-center gap-2.5 px-4 py-3.5 bg-[#5B21F5] hover:bg-[#4A17D4] active:scale-[0.98] text-white font-extrabold text-sm rounded-2xl transition-all shadow-md shadow-[#5B21F5]/25 cursor-pointer"
+              className="selectaddressmodal__action-button-002"
             >
-              <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-base font-black">
+              <span className="selectaddressmodal__status-badge-001">
                 +
               </span>
               <span>Add new address</span>
@@ -85,34 +85,34 @@ export const SelectAddressModal: React.FC<SelectAddressModalProps> = ({
           </div>
 
           {/* Saved Addresses Section */}
-          <div className="pt-2">
-            <div className="flex items-center justify-between mb-2.5">
-              <span className="text-xs font-bold text-[#1A1A2E] uppercase tracking-wider">
+          <div className="selectaddressmodal__container-002">
+            <div className="selectaddressmodal__layout-003">
+              <span className="selectaddressmodal__text-001">
                 Your saved addresses
               </span>
-              <span className="text-[11px] text-[#7C6FA0] font-medium">
+              <span className="selectaddressmodal__text-002">
                 {addresses.length} saved
               </span>
             </div>
 
             {addresses.length === 0 ? (
-              <div className="text-center py-8 px-4 bg-[#FAF9FF] rounded-2xl border border-dashed border-[#D4CEF2]">
-                <div className="text-4xl mb-2">🏠</div>
-                <h4 className="text-sm font-bold text-[#1A1A2E]">No saved addresses</h4>
-                <p className="text-xs text-[#7C6FA0] mt-1 max-w-xs mx-auto">
+              <div className="selectaddressmodal__container-003">
+                <div className="selectaddressmodal__container-004">🏠</div>
+                <h4 className="selectaddressmodal__heading-002">No saved addresses</h4>
+                <p className="selectaddressmodal__copy-002">
                   You haven't added any delivery addresses yet. Add an address with exact doorstep map pin to start ordering.
                 </p>
                 <button
                   type="button"
                   onClick={onAddNewAddress}
-                  className="mt-4 px-5 py-2.5 bg-[#5B21F5] hover:bg-[#4A17D4] text-white font-bold text-xs rounded-xl shadow-md transition-all cursor-pointer inline-flex items-center gap-2"
+                  className="selectaddressmodal__action-button-003"
                 >
                   <span>+</span>
                   <span>Add Your First Address</span>
                 </button>
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="selectaddressmodal__container-005">
                 {addresses.map((addr) => {
                   const isSelected = selectedAddressId === addr.id;
                   const displayTag = addr.tag || "Home";
@@ -122,21 +122,21 @@ export const SelectAddressModal: React.FC<SelectAddressModalProps> = ({
                     <div
                       key={addr.id}
                       onClick={() => onSelectAddress(addr)}
-                      className={`relative p-3.5 sm:p-4 rounded-2xl border-2 transition-all cursor-pointer text-left ${
+                      className={`selectaddressmodal__container-006 ${
                         isSelected
-                          ? "border-[#5B21F5] bg-[#FAF9FF] shadow-sm"
-                          : "border-[#E4E0F5] bg-white hover:border-[#5B21F5]/40 hover:bg-[#FAF9FF]"
+                          ? "selectaddressmodal__container-007"
+                          : "selectaddressmodal__container-008"
                       }`}
                     >
                       {/* Top Bar: Tag & Actions */}
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <span className="text-lg">{getTagEmoji(displayTag)}</span>
-                          <span className="text-sm font-extrabold text-[#1A1A2E]">
+                      <div className="selectaddressmodal__layout-004">
+                        <div className="selectaddressmodal__layout-005">
+                          <span className="selectaddressmodal__text-003">{getTagEmoji(displayTag)}</span>
+                          <span className="selectaddressmodal__text-004">
                             {displayTag}
                           </span>
                           {isSelected && (
-                            <span className="px-2 py-0.5 rounded-full bg-[#5B21F5] text-white text-[10px] font-extrabold uppercase tracking-wider">
+                            <span className="selectaddressmodal__status-badge-002">
                               Delivering Here
                             </span>
                           )}
@@ -144,13 +144,13 @@ export const SelectAddressModal: React.FC<SelectAddressModalProps> = ({
 
                         {/* Edit & Delete Action Buttons */}
                         <div
-                          className="flex items-center gap-1.5"
+                          className="selectaddressmodal__layout-006"
                           onClick={(e) => e.stopPropagation()}
                         >
                           <button
                             type="button"
                             onClick={() => onEditAddress(addr)}
-                            className="text-xs text-[#5B21F5] hover:bg-[#F4F1FF] px-2 py-1 rounded-lg font-bold transition-colors cursor-pointer"
+                            className="selectaddressmodal__action-button-004"
                             title="Edit Address"
                           >
                             Edit
@@ -163,7 +163,7 @@ export const SelectAddressModal: React.FC<SelectAddressModalProps> = ({
                                   onDeleteAddress(addr.id!);
                                 }
                               }}
-                              className="text-xs text-rose-500 hover:bg-rose-50 px-2 py-1 rounded-lg font-bold transition-colors cursor-pointer"
+                              className="selectaddressmodal__danger-button-001"
                               title="Delete Address"
                             >
                               Delete
@@ -173,15 +173,15 @@ export const SelectAddressModal: React.FC<SelectAddressModalProps> = ({
                       </div>
 
                       {/* Address Text */}
-                      <p className="text-xs text-[#4A4560] font-medium mt-1.5 leading-relaxed">
+                      <p className="selectaddressmodal__copy-003">
                         {fullAddress}
                       </p>
 
                       {/* Receiver & Phone */}
-                      <div className="mt-2.5 pt-2 border-t border-black/5 flex items-center justify-between text-[11px] text-[#7C6FA0]">
-                        <div className="flex items-center gap-1.5">
+                      <div className="selectaddressmodal__layout-007">
+                        <div className="selectaddressmodal__layout-006">
                           <span>👤</span>
-                          <span className="font-semibold text-[#1A1A2E]">
+                          <span className="selectaddressmodal__text-005">
                             {addr.receiver_name || addr.name || "Receiver"}
                           </span>
                           {(addr.receiver_phone || addr.phone) && (
@@ -191,7 +191,7 @@ export const SelectAddressModal: React.FC<SelectAddressModalProps> = ({
 
                         {/* GPS Coordinates Badge if available */}
                         {(addr.latitude || addr.longitude) && (
-                          <span className="inline-flex items-center gap-1 text-[10px] text-[#5B21F5] font-bold bg-[#EDE9FE] px-2 py-0.5 rounded-md">
+                          <span className="selectaddressmodal__text-006">
                             <span>🛰️</span>
                             <span>GPS Pin Set</span>
                           </span>

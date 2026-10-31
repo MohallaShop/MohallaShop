@@ -66,10 +66,10 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({ initialFilter }) =
   };
 
   return (
-    <div className="space-y-3 sm:space-y-4">
+    <div className="admin-vertical-space-3-6ed54 admin-sm-space-y-4-9e77d">
       <div>
         <h2 className="admin-heading">Central Inventory Monitor</h2>
-        <p className="admin-desc mt-0.5">
+        <p className="admin-desc admin-margin-top-0-5-15e1b">
           Real-time stock levels, depletion warnings, and operational stock adjustments across all merchants.
         </p>
       </div>
@@ -114,46 +114,46 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({ initialFilter }) =
         ]}
       />
 
-      <div className="admin-card overflow-hidden">
+      <div className="admin-card admin-overflow-hidden-2cd02">
         {loading ? (
-          <div className="p-8 text-center text-xs text-slate-400">Loading stock monitors...</div>
+          <div className="admin-padding-8-845f5 admin-text-color-center-ca6bf admin-font-size-xs-35909 admin-text-color-slate-400-8d44c">Loading stock monitors...</div>
         ) : inventory.length === 0 ? (
-          <div className="p-12 text-center text-xs text-slate-400">No inventory records found.</div>
+          <div className="admin-padding-12-16a58 admin-text-color-center-ca6bf admin-font-size-xs-35909 admin-text-color-slate-400-8d44c">No inventory records found.</div>
         ) : (
           <>
             {/* Mobile View */}
-            <div className="block md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="admin-display-block-0214b admin-md-hidden-e477a admin-divide-y-fa6ac admin-divide-slate-100-dd26e admin-dark-divide-slate-800-40a18">
               {inventory.map((item) => (
-                <div key={item.id} className="p-2 sm:p-2.5 space-y-1.5 hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0 flex-1">
-                      <div className="font-bold text-slate-900 dark:text-white text-[11.5px] leading-tight truncate">
+                <div key={item.id} className="admin-padding-2-7660b admin-sm-p-2-5-5b444 admin-vertical-space-1-5-5a250 admin-hover-bg-slate-50-50-c63a0 admin-dark-hover-bg-slate-800-40-b1c92">
+                  <div className="admin-display-flex-60fbb admin-align-items-start-60541 admin-justify-content-between-8ef22 admin-gap-2-77a2a">
+                    <div className="admin-min-width-0-7e0b7 admin-flex-1-36e57">
+                      <div className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-font-size-11-5px-4563c admin-leading-tight-e9fad admin-truncate-f283e">
                         {item.name}
                       </div>
-                      <div className="text-[9px] text-slate-500 dark:text-slate-400 truncate mt-0.5 leading-tight">
+                      <div className="admin-font-size-9px-e0988 admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027 admin-truncate-f283e admin-margin-top-0-5-15e1b admin-leading-tight-e9fad">
                         {item.shop_name} · {item.category}
                       </div>
                     </div>
                     <span
-                      className={`font-bold px-1.5 py-0.5 rounded text-[9px] shrink-0 ${
+                      className={`admin-font-bold-69450 admin-padding-inline-1-5-45d82 admin-padding-block-0-5-46560 admin-border-radius-07389 admin-font-size-9px-e0988 admin-shrink-0-012fb ${
                         item.stock === 0
-                          ? "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900/60"
+                          ? "admin-background-rose-50-0759a admin-dark-bg-rose-950-40-363d8 admin-text-color-rose-700-b5442 admin-dark-text-rose-300-4947b admin-border-ca6bc admin-border-rose-200-959f4 admin-dark-border-rose-900-60-b5ef6"
                           : item.stock <= 10
-                          ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900/60"
-                          : "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900/60"
+                          ? "admin-background-amber-50-67d22 admin-dark-bg-amber-950-40-2c252 admin-text-color-amber-700-85d79 admin-dark-text-amber-300-c2f75 admin-border-ca6bc admin-border-amber-200-97f24 admin-dark-border-amber-900-60-24502"
+                          : "admin-background-emerald-50-d01e7 admin-dark-bg-emerald-950-40-c6772 admin-text-color-emerald-700-cf2c3 admin-dark-text-emerald-300-97840 admin-border-ca6bc admin-border-emerald-200-5d261 admin-dark-border-emerald-900-60-a379e"
                       }`}
                     >
                       {item.stock === 0 ? "Out of Stock" : `${item.stock} in stock`}
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between text-[10px] pt-1 border-t border-slate-100 dark:border-slate-800">
-                    <div className="text-slate-600 dark:text-slate-300">
-                      Price: <strong className="text-slate-900 dark:text-slate-100 font-bold">₹{item.price}</strong>
+                  <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22 admin-font-size-10px-1dc57 admin-padding-top-1-6b7d6 admin-border-t-b950d admin-border-slate-100-e4888 admin-dark-border-slate-800-2072c">
+                    <div className="admin-text-color-slate-600-2d6fb admin-dark-text-slate-300-ca110">
+                      Price: <strong className="admin-text-color-slate-900-f5f13 admin-dark-text-slate-100-e1d41 admin-font-bold-69450">₹{item.price}</strong>
                     </div>
                     <button
                       onClick={() => handleOpenAdjust(item)}
-                      className="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold rounded text-[9.5px] transition-colors cursor-pointer border border-slate-200 dark:border-slate-700"
+                      className="admin-padding-inline-2-d5eab admin-padding-block-0-5-46560 admin-background-slate-100-34d54 admin-dark-bg-slate-800-16ce4 admin-hover-bg-slate-200-70656 admin-dark-hover-bg-slate-700-dff06 admin-text-color-slate-800-c6979 admin-dark-text-slate-200-7b1a9 admin-font-semibold-e83a7 admin-border-radius-07389 admin-font-size-9-5px-0a1f8 admin-transition-colors-ceb69 admin-cursor-pointer-34516 admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7"
                     >
                       Adjust ±
                     </button>
@@ -163,48 +163,48 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({ initialFilter }) =
             </div>
 
             {/* Desktop Table View */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
+            <div className="admin-display-none-99d72 admin-md-block-9d60b admin-overflow-x-auto-1384f">
+              <table className="admin-width-full-6da6a admin-text-color-left-2eba0 admin-font-size-xs-35909 admin-border-collapse-4583f">
                 <thead>
-                  <tr className="bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[10.5px]">
-                    <th className="px-3.5 py-2.5">Product Name</th>
-                    <th className="px-3.5 py-2.5">Merchant Store</th>
-                    <th className="px-3.5 py-2.5">Category</th>
-                    <th className="px-3.5 py-2.5">Price</th>
-                    <th className="px-3.5 py-2.5">Current Stock</th>
-                    <th className="px-3.5 py-2.5">Status</th>
-                    <th className="px-3.5 py-2.5 text-right">Adjustment</th>
+                  <tr className="admin-background-slate-50-f97e9 admin-dark-bg-slate-900-80-96db0 admin-border-b-65fdb admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027 admin-font-semibold-e83a7 admin-uppercase-117ec admin-tracking-wider-09ace admin-font-size-10-5px-b486a">
+                    <th className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">Product Name</th>
+                    <th className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">Merchant Store</th>
+                    <th className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">Category</th>
+                    <th className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">Price</th>
+                    <th className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">Current Stock</th>
+                    <th className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">Status</th>
+                    <th className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5 admin-text-color-right-308fc">Adjustment</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 bg-white dark:bg-[#131B2E]">
+                <tbody className="admin-divide-y-fa6ac admin-divide-slate-100-dd26e admin-dark-divide-slate-800-60-8c28e admin-background-white-5e10c admin-dark-bg-131b2e-90728">
                   {inventory.map((item) => (
-                    <tr key={item.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
-                      <td className="px-3.5 py-2.5 font-bold text-slate-900 dark:text-white">{item.name}</td>
-                      <td className="px-3.5 py-2.5 font-medium text-slate-700 dark:text-slate-300">{item.shop_name}</td>
-                      <td className="px-3.5 py-2.5 text-slate-500 dark:text-slate-400">{item.category}</td>
-                      <td className="px-3.5 py-2.5 font-semibold text-slate-900 dark:text-slate-100">₹{item.price}</td>
-                      <td className="px-3.5 py-2.5">
+                    <tr key={item.id} className="admin-hover-bg-slate-50-70-94624 admin-dark-hover-bg-slate-800-40-b1c92 admin-transition-colors-ceb69">
+                      <td className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">{item.name}</td>
+                      <td className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5 admin-font-medium-2689f admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110">{item.shop_name}</td>
+                      <td className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5 admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027">{item.category}</td>
+                      <td className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5 admin-font-semibold-e83a7 admin-text-color-slate-900-f5f13 admin-dark-text-slate-100-e1d41">₹{item.price}</td>
+                      <td className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">
                         <span
-                          className={`font-bold px-2 py-0.5 rounded text-xs inline-block ${
+                          className={`admin-font-bold-69450 admin-padding-inline-2-d5eab admin-padding-block-0-5-46560 admin-border-radius-07389 admin-font-size-xs-35909 admin-display-inline-block-bb0c4 ${
                             item.stock === 0
-                              ? "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900/60"
+                              ? "admin-background-rose-50-0759a admin-dark-bg-rose-950-40-363d8 admin-text-color-rose-700-b5442 admin-dark-text-rose-300-4947b admin-border-ca6bc admin-border-rose-200-959f4 admin-dark-border-rose-900-60-b5ef6"
                               : item.stock <= 10
-                              ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900/60"
-                              : "text-slate-900 dark:text-slate-100"
+                              ? "admin-background-amber-50-67d22 admin-dark-bg-amber-950-40-2c252 admin-text-color-amber-700-85d79 admin-dark-text-amber-300-c2f75 admin-border-ca6bc admin-border-amber-200-97f24 admin-dark-border-amber-900-60-24502"
+                              : "admin-text-color-slate-900-f5f13 admin-dark-text-slate-100-e1d41"
                           }`}
                         >
                           {item.stock === 0 ? "Out of Stock" : `${item.stock} in stock`}
                         </span>
                       </td>
-                      <td className="px-3.5 py-2.5">
-                        <span className="text-[11px] font-medium capitalize text-slate-600 dark:text-slate-400">
+                      <td className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">
+                        <span className="admin-font-size-11px-d058c admin-font-medium-2689f admin-capitalize-d01a3 admin-text-color-slate-600-2d6fb admin-dark-text-slate-400-cc027">
                           {item.status || "published"}
                         </span>
                       </td>
-                      <td className="px-3.5 py-2.5 text-right">
+                      <td className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5 admin-text-color-right-308fc">
                         <button
                           onClick={() => handleOpenAdjust(item)}
-                          className="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold rounded text-xs transition-colors cursor-pointer border border-slate-200 dark:border-slate-700"
+                          className="admin-padding-inline-2-5-0b914 admin-padding-block-1-660d2 admin-background-slate-100-34d54 admin-dark-bg-slate-800-16ce4 admin-hover-bg-slate-200-70656 admin-dark-hover-bg-slate-700-dff06 admin-text-color-slate-800-c6979 admin-dark-text-slate-200-7b1a9 admin-font-semibold-e83a7 admin-border-radius-07389 admin-font-size-xs-35909 admin-transition-colors-ceb69 admin-cursor-pointer-34516 admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7"
                         >
                           Adjust ±
                         </button>
@@ -220,26 +220,26 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({ initialFilter }) =
 
       {/* Adjust Modal */}
       {adjustItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="w-full max-w-md bg-white rounded-lg border border-slate-200 shadow-2xl p-5 space-y-4">
-            <div className="flex items-start justify-between border-b border-slate-100 pb-3">
+        <div className="admin-fixed-7bc55 admin-inset-0-7b7df admin-z-50-181b2 admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-center-86843 admin-padding-4-8e634 admin-background-slate-900-60-17b6d admin-backdrop-blur-xs-1839a">
+          <div className="admin-width-full-6da6a admin-max-width-md-9794a admin-background-white-5e10c admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-box-shadow-2xl-14e46 admin-padding-5-c07e5 admin-vertical-space-4-3e7ce">
+            <div className="admin-display-flex-60fbb admin-align-items-start-60541 admin-justify-content-between-8ef22 admin-border-b-65fdb admin-border-slate-100-e4888 admin-padding-bottom-3-7fcf9">
               <div>
-                <h3 className="font-bold text-slate-900 text-sm">Adjust Stock Level</h3>
-                <p className="text-xs text-slate-500 mt-0.5">{adjustItem.name} ({adjustItem.shop_name})</p>
+                <h3 className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-font-size-sm-fc747">Adjust Stock Level</h3>
+                <p className="admin-font-size-xs-35909 admin-text-color-slate-500-30426 admin-margin-top-0-5-15e1b">{adjustItem.name} ({adjustItem.shop_name})</p>
               </div>
-              <button onClick={() => setAdjustItem(null)} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setAdjustItem(null)} className="admin-text-color-slate-400-8d44c admin-hover-text-slate-600-51506">
                 ✕
               </button>
             </div>
 
-            <form onSubmit={handleSaveAdjust} className="space-y-3 text-xs">
-              <div className="p-3 bg-slate-50 rounded-lg flex items-center justify-between">
-                <span className="text-slate-600">Current Stock:</span>
-                <span className="text-base font-bold text-slate-900">{adjustItem.stock}</span>
+            <form onSubmit={handleSaveAdjust} className="admin-vertical-space-3-6ed54 admin-font-size-xs-35909">
+              <div className="admin-padding-3-eb6e8 admin-background-slate-50-f97e9 admin-border-radius-lg-5f22e admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22">
+                <span className="admin-text-color-slate-600-2d6fb">Current Stock:</span>
+                <span className="admin-font-size-base-4ee73 admin-font-bold-69450 admin-text-color-slate-900-f5f13">{adjustItem.stock}</span>
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">
+                <label className="admin-display-block-0214b admin-font-semibold-e83a7 admin-text-color-slate-700-bcbca admin-margin-bottom-1-65281">
                   Adjustment Units (+ to add, - to deduct) *
                 </label>
                 <input
@@ -248,15 +248,15 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({ initialFilter }) =
                   onChange={(e) => setAdjustAmount(Number(e.target.value))}
                   required
                   placeholder="+5 or -2"
-                  className="w-full p-2 bg-slate-50 border border-slate-200 rounded font-bold text-slate-900"
+                  className="admin-width-full-6da6a admin-padding-2-7660b admin-background-slate-50-f97e9 admin-border-ca6bc admin-border-slate-200-52f4d admin-border-radius-07389 admin-font-bold-69450 admin-text-color-slate-900-f5f13"
                 />
-                <div className="mt-1 text-[11px] text-slate-500">
+                <div className="admin-margin-top-1-b6b02 admin-font-size-11px-d058c admin-text-color-slate-500-30426">
                   New Resulting Stock: <strong>{Math.max(0, adjustItem.stock + adjustAmount)}</strong>
                 </div>
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">
+                <label className="admin-display-block-0214b admin-font-semibold-e83a7 admin-text-color-slate-700-bcbca admin-margin-bottom-1-65281">
                   Reason for Adjustment *
                 </label>
                 <input
@@ -265,21 +265,21 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({ initialFilter }) =
                   onChange={(e) => setAdjustReason(e.target.value)}
                   required
                   placeholder="e.g. Physical inventory count correction, damaged stock"
-                  className="w-full p-2 bg-slate-50 border border-slate-200 rounded text-slate-900"
+                  className="admin-width-full-6da6a admin-padding-2-7660b admin-background-slate-50-f97e9 admin-border-ca6bc admin-border-slate-200-52f4d admin-border-radius-07389 admin-text-color-slate-900-f5f13"
                 />
               </div>
 
-              <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">
+              <div className="admin-padding-top-3-ce335 admin-border-t-b950d admin-border-slate-100-e4888 admin-display-flex-60fbb admin-justify-content-end-77c08 admin-gap-2-77a2a">
                 <button
                   type="button"
                   onClick={() => setAdjustItem(null)}
-                  className="px-3 py-1.5 bg-slate-100 text-slate-700 rounded font-medium"
+                  className="admin-padding-inline-3-0e17f admin-padding-block-1-5-ec009 admin-background-slate-100-34d54 admin-text-color-slate-700-bcbca admin-border-radius-07389 admin-font-medium-2689f"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 bg-emerald-600 text-white rounded font-bold hover:bg-emerald-700 shadow-xs"
+                  className="admin-padding-inline-4-f0fae admin-padding-block-1-5-ec009 admin-background-emerald-600-0e4e3 admin-text-color-white-72a4c admin-border-radius-07389 admin-font-bold-69450 admin-hover-bg-emerald-700-5e6d7 admin-box-shadow-xs-cef5b"
                 >
                   Save Stock Adjustment
                 </button>

@@ -121,14 +121,14 @@ export const SellerOffers: React.FC = () => {
   });
 
   return (
-    <div className="space-y-5 w-full max-w-[1560px]">
+    <div className="seller-spacing-space-y-5 seller-sizing-w-full seller-sizing-max-w-1560px">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="seller-layout-flex seller-layout-flex-col seller-sm-layout-flex-row seller-sm-layout-items-center seller-layout-justify-between seller-spacing-gap-3">
         <div>
-          <h2 className="text-xl font-bold font-display text-[#1E1B4B]">
+          <h2 className="seller-color-text-xl seller-type-font-bold seller-type-font-display seller-color-text-1e1b4b">
             Promotions & Customer Offers ({offers.length})
           </h2>
-          <p className="text-xs text-[#64748B] mt-0.5">
+          <p className="seller-type-text-xs seller-color-text-64748b seller-spacing-mt-0-5">
             Create store discounts, category coupons and combos to increase daily order volume.
           </p>
         </div>
@@ -136,22 +136,22 @@ export const SellerOffers: React.FC = () => {
         <button
           type="button"
           onClick={() => setIsCreateModalOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-bold text-xs shadow-md transition-colors cursor-pointer self-start sm:self-auto"
+          className="seller-layout-inline-flex seller-layout-items-center seller-spacing-gap-2 seller-spacing-px-4 seller-spacing-py-2-5 seller-surface-rounded-xl seller-type-bg-5b21f5 seller-hover-type-bg-4c1d95 seller-color-text-white seller-type-font-bold seller-type-text-xs seller-surface-shadow-md seller-interaction-transition-colors seller-interaction-cursor-pointer seller-layout-self-start seller-sm-layout-self-auto"
         >
           <span>＋</span> Create New Offer
         </button>
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+      <div className="seller-layout-flex seller-layout-items-center seller-spacing-gap-2 seller-layout-overflow-x-auto seller-spacing-pb-1 seller-utility-scrollbar-none">
         {(["all", "active", "scheduled", "expired", "disabled"] as const).map((tab) => (
           <button
             key={tab}
             type="button"
             onClick={() => setActiveFilter(tab)}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${activeFilter === tab
-                ? "bg-[#5B21F5] text-white shadow-2xs font-bold"
-                : "bg-white text-[#475569] border border-[#E2E8F0] hover:bg-[#F8FAFC]"
+            className={`seller-spacing-px-3-5 seller-spacing-py-1-5 seller-surface-rounded-xl seller-type-text-xs seller-type-font-semibold seller-type-whitespace-nowrap seller-interaction-transition-all seller-interaction-cursor-pointer ${activeFilter === tab
+                ? "seller-type-bg-5b21f5 seller-color-text-white seller-surface-shadow-2xs seller-type-font-bold"
+                : "seller-type-bg-white seller-color-text-475569 seller-surface-border seller-color-border-e2e8f0 seller-hover-type-bg-f8fafc"
               }`}
           >
             {tab === "all" ? "All Offers" : tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -160,58 +160,58 @@ export const SellerOffers: React.FC = () => {
       </div>
 
       {/* Offers List */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="seller-layout-grid seller-layout-grid-cols-1 seller-md-layout-grid-cols-2 seller-lg-layout-grid-cols-3 seller-spacing-gap-4">
         {filtered.map((offer) => {
           const isActive = offer.status === "active";
           return (
             <div
               key={offer.id}
-              className={`bg-white rounded-2xl border p-4 sm:p-5 shadow-xs flex flex-col justify-between transition-all ${isActive ? "border-[#E2E8F0] hover:border-[#5B21F5]/50" : "border-gray-200 opacity-70"
+              className={`seller-type-bg-white seller-surface-rounded-2xl seller-surface-border seller-spacing-p-4 seller-sm-spacing-p-5 seller-surface-shadow-xs seller-layout-flex seller-layout-flex-col seller-layout-justify-between seller-interaction-transition-all ${isActive ? "seller-color-border-e2e8f0 seller-hover-color-border-5b21f5-50" : "seller-color-border-gray-200 seller-effect-opacity-70"
                 }`}
             >
               <div>
-                <div className="flex items-start justify-between gap-2">
-                  <div className="w-10 h-10 rounded-xl bg-[#EDE9FE] text-[#5B21F5] text-xl flex items-center justify-center shrink-0">
+                <div className="seller-layout-flex seller-layout-items-start seller-layout-justify-between seller-spacing-gap-2">
+                  <div className="seller-sizing-w-10 seller-sizing-h-10 seller-surface-rounded-xl seller-type-bg-ede9fe seller-color-text-5b21f5 seller-color-text-xl seller-layout-flex seller-layout-items-center seller-layout-justify-center seller-layout-shrink-0">
                     🎉
                   </div>
                   <span
-                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${offer.status === "active"
-                        ? "bg-emerald-50 text-emerald-700"
+                    className={`seller-spacing-px-2-5 seller-spacing-py-0-5 seller-surface-rounded-full seller-color-text-10px seller-type-font-bold ${offer.status === "active"
+                        ? "seller-type-bg-emerald-50 seller-color-text-emerald-700"
                         : offer.status === "disabled"
-                          ? "bg-gray-100 text-gray-600"
-                          : "bg-amber-50 text-amber-700"
+                          ? "seller-type-bg-gray-100 seller-color-text-gray-600"
+                          : "seller-type-bg-amber-50 seller-color-text-amber-700"
                       }`}
                   >
                     {offer.status.toUpperCase()}
                   </span>
                 </div>
 
-                <h3 className="font-bold text-sm text-[#1E1B4B] mt-3">{offer.name}</h3>
+                <h3 className="seller-type-font-bold seller-type-text-sm seller-color-text-1e1b4b seller-spacing-mt-3">{offer.name}</h3>
 
                 {offer.code && (
-                  <div className="inline-block mt-1 px-2.5 py-0.5 rounded-lg bg-[#EDE9FE] text-[#5B21F5] font-mono font-bold text-xs">
+                  <div className="seller-layout-inline-block seller-spacing-mt-1 seller-spacing-px-2-5 seller-spacing-py-0-5 seller-surface-rounded-lg seller-type-bg-ede9fe seller-color-text-5b21f5 seller-type-font-mono seller-type-font-bold seller-type-text-xs">
                     {offer.code}
                   </div>
                 )}
 
-                <div className="mt-3 space-y-1 text-xs text-[#64748B]">
-                  <div className="flex justify-between">
+                <div className="seller-spacing-mt-3 seller-spacing-space-y-1 seller-type-text-xs seller-color-text-64748b">
+                  <div className="seller-layout-flex seller-layout-justify-between">
                     <span>Discount:</span>
-                    <strong className="text-[#5B21F5]">
+                    <strong className="seller-color-text-5b21f5">
                       {offer.type === "percentage" ? `${offer.discount_value}% OFF` : `₹${offer.discount_value} OFF`}
                     </strong>
                   </div>
-                  <div className="flex justify-between">
+                  <div className="seller-layout-flex seller-layout-justify-between">
                     <span>Applicable to:</span>
-                    <span className="font-medium text-[#1E1B4B]">{offer.applicable_to}</span>
+                    <span className="seller-type-font-medium seller-color-text-1e1b4b">{offer.applicable_to}</span>
                   </div>
                   {offer.min_order && offer.min_order > 0 ? (
-                    <div className="flex justify-between">
+                    <div className="seller-layout-flex seller-layout-justify-between">
                       <span>Min Order:</span>
                       <span>₹{offer.min_order}</span>
                     </div>
                   ) : null}
-                  <div className="flex justify-between text-[11px] pt-1 border-t border-[#F1F5F9]">
+                  <div className="seller-layout-flex seller-layout-justify-between seller-color-text-11px seller-spacing-pt-1 seller-color-border-t seller-color-border-f1f5f9">
                     <span>Valid:</span>
                     <span>{offer.start_date} to {offer.end_date}</span>
                   </div>
@@ -219,13 +219,13 @@ export const SellerOffers: React.FC = () => {
               </div>
 
               {/* Actions */}
-              <div className="mt-4 pt-3 border-t border-[#F1F5F9] flex items-center justify-between">
+              <div className="seller-spacing-mt-4 seller-spacing-pt-3 seller-color-border-t seller-color-border-f1f5f9 seller-layout-flex seller-layout-items-center seller-layout-justify-between">
                 <button
                   type="button"
                   onClick={() => handleToggleStatus(offer.id)}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${isActive
-                      ? "bg-gray-100 hover:bg-gray-200 text-gray-700"
-                      : "bg-[#EDE9FE] hover:bg-[#BBF7D0] text-[#4C1D95]"
+                  className={`seller-spacing-px-3 seller-spacing-py-1 seller-surface-rounded-lg seller-type-text-xs seller-type-font-bold seller-interaction-transition-colors seller-interaction-cursor-pointer ${isActive
+                      ? "seller-type-bg-gray-100 seller-hover-type-bg-gray-200 seller-color-text-gray-700"
+                      : "seller-type-bg-ede9fe seller-hover-type-bg-bbf7d0 seller-color-text-4c1d95"
                     }`}
                 >
                   {isActive ? "Pause" : "Activate"}
@@ -234,7 +234,7 @@ export const SellerOffers: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleDelete(offer.id)}
-                  className="p-1 rounded-lg text-red-500 hover:bg-red-50 text-xs cursor-pointer"
+                  className="seller-spacing-p-1 seller-surface-rounded-lg seller-color-text-red-500 seller-hover-type-bg-red-50 seller-type-text-xs seller-interaction-cursor-pointer"
                   title="Delete Offer"
                 >
                   🗑️
@@ -247,25 +247,25 @@ export const SellerOffers: React.FC = () => {
 
       {/* Create Offer Modal */}
       {isCreateModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white rounded-3xl w-full max-w-md shadow-2xl border border-[#E2E8F0] p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
-              <div className="flex items-center gap-2">
-                <span className="text-xl">🎉</span>
-                <h3 className="font-bold text-base text-[#1E1B4B]">Create Store Offer</h3>
+        <div className="seller-layout-fixed seller-layout-inset-0 seller-layout-z-50 seller-layout-flex seller-layout-items-center seller-layout-justify-center seller-spacing-p-4 seller-type-bg-black-60 seller-effect-backdrop-blur-xs seller-animation-fade-in-36626c">
+          <div className="seller-type-bg-white seller-surface-rounded-3xl seller-sizing-w-full seller-sizing-max-w-md seller-surface-shadow-2xl seller-surface-border seller-color-border-e2e8f0 seller-spacing-p-6 seller-spacing-space-y-4 seller-sizing-max-h-90vh seller-layout-overflow-y-auto">
+            <div className="seller-layout-flex seller-layout-items-center seller-layout-justify-between seller-spacing-pb-3 seller-color-border-b seller-color-border-e2e8f0">
+              <div className="seller-layout-flex seller-layout-items-center seller-spacing-gap-2">
+                <span className="seller-color-text-xl">🎉</span>
+                <h3 className="seller-type-font-bold seller-type-text-base seller-color-text-1e1b4b">Create Store Offer</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsCreateModalOpen(false)}
-                className="w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 text-xs font-bold text-[#64748B] flex items-center justify-center cursor-pointer"
+                className="seller-sizing-w-7 seller-sizing-h-7 seller-surface-rounded-full seller-type-bg-gray-100 seller-hover-type-bg-gray-200 seller-type-text-xs seller-type-font-bold seller-color-text-64748b seller-layout-flex seller-layout-items-center seller-layout-justify-center seller-interaction-cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
-            <form onSubmit={handleCreateOffer} className="space-y-3.5">
+            <form onSubmit={handleCreateOffer} className="seller-spacing-space-y-3-5">
               <div>
-                <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
+                <label className="seller-type-text-xs seller-type-font-bold seller-color-text-1e1b4b seller-layout-block seller-spacing-mb-1">
                   Offer Title *
                 </label>
                 <input
@@ -274,13 +274,13 @@ export const SellerOffers: React.FC = () => {
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Weekend Rice Festival 10% Off"
                   required
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
+                  className="seller-sizing-w-full seller-spacing-px-3 seller-spacing-py-2 seller-type-text-xs seller-surface-rounded-xl seller-surface-border seller-color-border-cbd5e1 seller-focus-surface-outline-none seller-focus-color-border-5b21f5"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="seller-layout-grid seller-layout-grid-cols-2 seller-spacing-gap-3">
                 <div>
-                  <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
+                  <label className="seller-type-text-xs seller-type-font-bold seller-color-text-1e1b4b seller-layout-block seller-spacing-mb-1">
                     Coupon Code (Optional)
                   </label>
                   <input
@@ -288,18 +288,18 @@ export const SellerOffers: React.FC = () => {
                     value={code}
                     onChange={(e) => setCode(e.target.value)}
                     placeholder="e.g. RICE10"
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5] uppercase"
+                    className="seller-sizing-w-full seller-spacing-px-3 seller-spacing-py-2 seller-type-text-xs seller-surface-rounded-xl seller-surface-border seller-color-border-cbd5e1 seller-focus-surface-outline-none seller-focus-color-border-5b21f5 seller-type-uppercase"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
+                  <label className="seller-type-text-xs seller-type-font-bold seller-color-text-1e1b4b seller-layout-block seller-spacing-mb-1">
                     Offer Type
                   </label>
                   <select
                     value={type}
                     onChange={(e) => setType(e.target.value as OfferType)}
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#5B21F5]"
+                    className="seller-sizing-w-full seller-spacing-px-3 seller-spacing-py-2 seller-type-text-xs seller-surface-rounded-xl seller-surface-border seller-color-border-cbd5e1 seller-type-bg-white seller-focus-surface-outline-none seller-focus-color-border-5b21f5"
                   >
                     <option value="percentage">Percentage (%)</option>
                     <option value="flat">Flat Amount (₹)</option>
@@ -309,9 +309,9 @@ export const SellerOffers: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="seller-layout-grid seller-layout-grid-cols-2 seller-spacing-gap-3">
                 <div>
-                  <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
+                  <label className="seller-type-text-xs seller-type-font-bold seller-color-text-1e1b4b seller-layout-block seller-spacing-mb-1">
                     Discount Value *
                   </label>
                   <input
@@ -321,12 +321,12 @@ export const SellerOffers: React.FC = () => {
                     placeholder="10"
                     min="1"
                     required
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5] font-bold text-[#5B21F5]"
+                    className="seller-sizing-w-full seller-spacing-px-3 seller-spacing-py-2 seller-type-text-xs seller-surface-rounded-xl seller-surface-border seller-color-border-cbd5e1 seller-focus-surface-outline-none seller-focus-color-border-5b21f5 seller-type-font-bold seller-color-text-5b21f5"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
+                  <label className="seller-type-text-xs seller-type-font-bold seller-color-text-1e1b4b seller-layout-block seller-spacing-mb-1">
                     Min Order (₹)
                   </label>
                   <input
@@ -335,19 +335,19 @@ export const SellerOffers: React.FC = () => {
                     onChange={(e) => setMinOrder(e.target.value)}
                     placeholder="199"
                     min="0"
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
+                    className="seller-sizing-w-full seller-spacing-px-3 seller-spacing-py-2 seller-type-text-xs seller-surface-rounded-xl seller-surface-border seller-color-border-cbd5e1 seller-focus-surface-outline-none seller-focus-color-border-5b21f5"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
+                <label className="seller-type-text-xs seller-type-font-bold seller-color-text-1e1b4b seller-layout-block seller-spacing-mb-1">
                   Applicable Products / Category
                 </label>
                 <select
                   value={applicableTo}
                   onChange={(e) => setApplicableTo(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#5B21F5]"
+                  className="seller-sizing-w-full seller-spacing-px-3 seller-spacing-py-2 seller-type-text-xs seller-surface-rounded-xl seller-surface-border seller-color-border-cbd5e1 seller-type-bg-white seller-focus-surface-outline-none seller-focus-color-border-5b21f5"
                 >
                   <option value="All Products">All Store Products</option>
                   <option value="Grocery & Staples">Grocery & Staples</option>
@@ -358,42 +358,42 @@ export const SellerOffers: React.FC = () => {
                 </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="seller-layout-grid seller-layout-grid-cols-2 seller-spacing-gap-3">
                 <div>
-                  <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
+                  <label className="seller-type-text-xs seller-type-font-bold seller-color-text-1e1b4b seller-layout-block seller-spacing-mb-1">
                     Start Date
                   </label>
                   <input
                     type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="w-full px-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
+                    className="seller-sizing-w-full seller-spacing-px-3 seller-spacing-py-1-5 seller-type-text-xs seller-surface-rounded-xl seller-surface-border seller-color-border-cbd5e1 seller-focus-surface-outline-none seller-focus-color-border-5b21f5"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
+                  <label className="seller-type-text-xs seller-type-font-bold seller-color-text-1e1b4b seller-layout-block seller-spacing-mb-1">
                     End Date
                   </label>
                   <input
                     type="date"
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className="w-full px-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
+                    className="seller-sizing-w-full seller-spacing-px-3 seller-spacing-py-1-5 seller-type-text-xs seller-surface-rounded-xl seller-surface-border seller-color-border-cbd5e1 seller-focus-surface-outline-none seller-focus-color-border-5b21f5"
                   />
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[#E2E8F0] flex items-center justify-end gap-2.5">
+              <div className="seller-spacing-pt-3 seller-color-border-t seller-color-border-e2e8f0 seller-layout-flex seller-layout-items-center seller-layout-justify-end seller-spacing-gap-2-5">
                 <button
                   type="button"
                   onClick={() => setIsCreateModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-[#64748B] hover:text-[#1E1B4B] cursor-pointer"
+                  className="seller-spacing-px-4 seller-spacing-py-2 seller-type-text-xs seller-type-font-semibold seller-color-text-64748b seller-hover-color-text-1e1b4b seller-interaction-cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-bold text-xs shadow-md transition-all cursor-pointer"
+                  className="seller-spacing-px-5 seller-spacing-py-2-5 seller-surface-rounded-xl seller-type-bg-5b21f5 seller-hover-type-bg-4c1d95 seller-color-text-white seller-type-font-bold seller-type-text-xs seller-surface-shadow-md seller-interaction-transition-all seller-interaction-cursor-pointer"
                 >
                   Launch Offer
                 </button>

@@ -185,36 +185,36 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({
   }, [dateRange]);
 
   return (
-    <div className="w-full space-y-4 text-[#0F172A] font-sans antialiased pb-12">
+    <div className="sellersellerearnings__container-001">
       {/* ── 1. PAGE HEADER (Image 2 Exact) ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="sellersellerearnings__layout-001">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">
+          <h1 className="sellersellerearnings__heading-001">
             Earnings &amp; Payouts
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="sellersellerearnings__copy-001">
             Track your sales, earnings and settlement payments.
           </p>
         </div>
 
         {/* Date Range Selector Pill with Dropdown */}
-        <div className="relative">
+        <div className="sellersellerearnings__container-002">
           <button
             type="button"
             onClick={() => setIsDateDropdownOpen(!isDateDropdownOpen)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 shadow-2xs hover:border-purple-300 text-xs font-bold text-slate-700 transition-all cursor-pointer"
+            className="sellersellerearnings__primary-button-001"
           >
-            <svg className="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="sellersellerearnings__icon-001" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
             <span>{dateLabel}</span>
-            <svg className="w-3.5 h-3.5 text-slate-400 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="sellersellerearnings__icon-002" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
             </svg>
           </button>
 
           {isDateDropdownOpen && (
-            <div className="absolute right-0 mt-1.5 w-56 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-40 animate-fadeIn text-xs">
+            <div className="sellersellerearnings__card-001 animate-fadeIn">
               {[
                 { id: "week", label: "This Week" },
                 { id: "month", label: "This Month (01 - 30 Apr)" },
@@ -228,12 +228,12 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({
                     setDateRange(opt.id as DateRange);
                     setIsDateDropdownOpen(false);
                   }}
-                  className={`w-full text-left px-4 py-2 hover:bg-purple-50 transition-colors flex items-center justify-between cursor-pointer ${
-                    dateRange === opt.id ? "text-[#5B21F5] font-bold bg-purple-50/50" : "text-slate-700"
+                  className={`sellersellerearnings__primary-button-002 ${
+                    dateRange === opt.id ? "sellersellerearnings__primary-button-003" : "sellersellerearnings__action-button-001"
                   }`}
                 >
                   <span>{opt.label}</span>
-                  {dateRange === opt.id && <span className="text-[#5B21F5]">✓</span>}
+                  {dateRange === opt.id && <span className="sellersellerearnings__text-001">✓</span>}
                 </button>
               ))}
             </div>
@@ -242,26 +242,26 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({
       </div>
 
       {/* ── 2. FIVE SUMMARY CARDS IN ONE ROW (Image 2 Exact) ── */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5">
+      <div className="sellersellerearnings__grid-001">
         {/* Card 1 — Today's Sales */}
         <button
           type="button"
           onClick={() => jumpToTab("recent")}
-          className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs hover:border-purple-400 transition-all flex items-center gap-3 text-left cursor-pointer"
+          className="sellersellerearnings__primary-button-004"
         >
-          <div className="w-10 h-10 rounded-xl bg-purple-100 text-[#6D28D9] flex items-center justify-center shrink-0">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="sellersellerearnings__layout-002">
+            <svg className="sellersellerearnings__icon-003" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
             </svg>
           </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[11px] font-semibold text-slate-500 leading-none">Today&apos;s Sales</div>
-            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
+          <div className="sellersellerearnings__container-003">
+            <div className="sellersellerearnings__container-004">Today&apos;s Sales</div>
+            <div className="sellersellerearnings__container-005">
               <AnimatedCounter value={todaySalesVal} prefix="₹" />
             </div>
-            <div className="flex items-end justify-between gap-1 mt-0.5">
-              <span className="text-[10px] font-bold text-emerald-600 truncate">↑ 18% vs yesterday</span>
-              <svg viewBox="0 0 60 20" className="w-10 h-4 text-[#7C3AED] shrink-0" preserveAspectRatio="none">
+            <div className="sellersellerearnings__layout-003">
+              <span className="sellersellerearnings__text-002">↑ 18% vs yesterday</span>
+              <svg viewBox="0 0 60 20" className="sellersellerearnings__icon-004" preserveAspectRatio="none">
                 <path d="M0 18 Q15 19, 30 11 T60 3 L60 20 L0 20 Z" fill="currentColor" opacity="0.15" />
                 <path d="M0 18 Q15 19, 30 11 T60 3" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
               </svg>
@@ -273,21 +273,21 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({
         <button
           type="button"
           onClick={() => onNavigateTab?.("orders")}
-          className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs hover:border-emerald-400 transition-all flex items-center gap-3 text-left cursor-pointer"
+          className="sellersellerearnings__success-button-001"
         >
-          <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="sellersellerearnings__layout-004">
+            <svg className="sellersellerearnings__icon-003" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
             </svg>
           </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[11px] font-semibold text-slate-500 leading-none">Today&apos;s Orders</div>
-            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
+          <div className="sellersellerearnings__container-003">
+            <div className="sellersellerearnings__container-004">Today&apos;s Orders</div>
+            <div className="sellersellerearnings__container-005">
               <AnimatedCounter value={todayOrdersVal} />
             </div>
-            <div className="flex items-end justify-between gap-1 mt-0.5">
-              <span className="text-[10px] font-bold text-emerald-600 truncate">↑ 2 new</span>
-              <svg viewBox="0 0 60 20" className="w-10 h-4 text-emerald-500 shrink-0" preserveAspectRatio="none">
+            <div className="sellersellerearnings__layout-003">
+              <span className="sellersellerearnings__text-002">↑ 2 new</span>
+              <svg viewBox="0 0 60 20" className="sellersellerearnings__icon-005" preserveAspectRatio="none">
                 <path d="M0 18 Q15 19, 30 11 T60 3 L60 20 L0 20 Z" fill="currentColor" opacity="0.15" />
                 <path d="M0 18 Q15 19, 30 11 T60 3" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
               </svg>
@@ -299,21 +299,21 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({
         <button
           type="button"
           onClick={() => jumpToTab("recent")}
-          className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs hover:border-amber-400 transition-all flex items-center gap-3 text-left cursor-pointer"
+          className="sellersellerearnings__action-button-002"
         >
-          <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="sellersellerearnings__layout-005">
+            <svg className="sellersellerearnings__icon-003" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
             </svg>
           </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[11px] font-semibold text-slate-500 leading-none">Total Sales</div>
-            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
+          <div className="sellersellerearnings__container-003">
+            <div className="sellersellerearnings__container-004">Total Sales</div>
+            <div className="sellersellerearnings__container-005">
               <AnimatedCounter value={totalSalesVal} prefix="₹" />
             </div>
-            <div className="flex items-end justify-between gap-1 mt-0.5">
-              <span className="text-[10px] font-bold text-emerald-600 truncate">↑ 12% this month</span>
-              <svg viewBox="0 0 60 20" className="w-10 h-4 text-amber-500 shrink-0" preserveAspectRatio="none">
+            <div className="sellersellerearnings__layout-003">
+              <span className="sellersellerearnings__text-002">↑ 12% this month</span>
+              <svg viewBox="0 0 60 20" className="sellersellerearnings__icon-006" preserveAspectRatio="none">
                 <path d="M0 18 Q15 19, 30 11 T60 3 L60 20 L0 20 Z" fill="currentColor" opacity="0.15" />
                 <path d="M0 18 Q15 19, 30 11 T60 3" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
               </svg>
@@ -325,21 +325,21 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({
         <button
           type="button"
           onClick={() => jumpToTab("settlement")}
-          className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs hover:border-blue-400 transition-all flex items-center gap-3 text-left cursor-pointer"
+          className="sellersellerearnings__action-button-003"
         >
-          <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="sellersellerearnings__layout-006">
+            <svg className="sellersellerearnings__icon-003" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[11px] font-semibold text-slate-500 leading-none">Pending Settlement</div>
-            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
+          <div className="sellersellerearnings__container-003">
+            <div className="sellersellerearnings__container-004">Pending Settlement</div>
+            <div className="sellersellerearnings__container-005">
               <AnimatedCounter value={pendingSettlementVal} prefix="₹" />
             </div>
-            <div className="flex items-end justify-between gap-1 mt-0.5">
-              <span className="text-[10px] font-bold text-amber-600 truncate">Will transfer in 7 days</span>
-              <svg viewBox="0 0 60 20" className="w-10 h-4 text-blue-500 shrink-0" preserveAspectRatio="none">
+            <div className="sellersellerearnings__layout-003">
+              <span className="sellersellerearnings__text-003">Will transfer in 7 days</span>
+              <svg viewBox="0 0 60 20" className="sellersellerearnings__icon-007" preserveAspectRatio="none">
                 <path d="M0 18 Q15 19, 30 11 T60 3 L60 20 L0 20 Z" fill="currentColor" opacity="0.15" />
                 <path d="M0 18 Q15 19, 30 11 T60 3" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
               </svg>
@@ -351,21 +351,21 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({
         <button
           type="button"
           onClick={() => jumpToTab("payouts")}
-          className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xs hover:border-rose-400 transition-all flex items-center gap-3 text-left cursor-pointer"
+          className="sellersellerearnings__danger-button-001"
         >
-          <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="sellersellerearnings__layout-007">
+            <svg className="sellersellerearnings__icon-003" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" />
             </svg>
           </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[11px] font-semibold text-slate-500 leading-none">Total Payouts</div>
-            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
+          <div className="sellersellerearnings__container-003">
+            <div className="sellersellerearnings__container-004">Total Payouts</div>
+            <div className="sellersellerearnings__container-005">
               <AnimatedCounter value={totalPayoutsVal} prefix="₹" />
             </div>
-            <div className="flex items-end justify-between gap-1 mt-0.5">
-              <span className="text-[10px] font-semibold text-slate-400 truncate">12 transfers completed</span>
-              <svg viewBox="0 0 60 20" className="w-10 h-4 text-rose-500 shrink-0" preserveAspectRatio="none">
+            <div className="sellersellerearnings__layout-003">
+              <span className="sellersellerearnings__text-004">12 transfers completed</span>
+              <svg viewBox="0 0 60 20" className="sellersellerearnings__icon-008" preserveAspectRatio="none">
                 <path d="M0 18 Q15 19, 30 11 T60 3 L60 20 L0 20 Z" fill="currentColor" opacity="0.15" />
                 <path d="M0 18 Q15 19, 30 11 T60 3" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
               </svg>
@@ -375,37 +375,37 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({
       </div>
 
       {/* ── 3. MIDDLE SECTION: DUAL BAR CHART (55%) + PAYOUT TIMELINE (45%) ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+      <div className="sellersellerearnings__grid-002">
         {/* Left: Sales & Earnings Overview (approx 55% -> col-span-7) */}
-        <div className="lg:col-span-7 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col justify-between space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="sellersellerearnings__card-002">
+          <div className="sellersellerearnings__layout-008">
             <div>
-              <h3 className="font-extrabold text-base text-slate-900 tracking-tight">
+              <h3 className="sellersellerearnings__heading-002">
                 Sales &amp; Earnings Overview
               </h3>
-              <div className="flex items-center gap-3 mt-1 text-[11px] font-semibold text-slate-500">
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#6D28D9]" />
+              <div className="sellersellerearnings__layout-009">
+                <span className="sellersellerearnings__text-005">
+                  <span className="sellersellerearnings__status-badge-001" />
                   <span>Sales</span>
                 </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#C4B5FD]" />
+                <span className="sellersellerearnings__text-005">
+                  <span className="sellersellerearnings__status-badge-002" />
                   <span>Earnings</span>
                 </span>
               </div>
             </div>
 
             {/* Time Filter Pills: This Week / Month / Year */}
-            <div className="flex items-center bg-slate-100 p-0.5 rounded-xl text-xs font-bold shrink-0">
+            <div className="sellersellerearnings__layout-010">
               {(["week", "month", "year"] as const).map((period) => (
                 <button
                   key={period}
                   type="button"
                   onClick={() => setOverviewPeriod(period)}
-                  className={`px-3 py-1 rounded-lg transition-all cursor-pointer capitalize ${
+                  className={`sellersellerearnings__action-button-004 ${
                     overviewPeriod === period
-                      ? "bg-[#5B21F5] text-white shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "sellersellerearnings__action-button-005"
+                      : "sellersellerearnings__action-button-006"
                   }`}
                 >
                   {period === "week" ? "This Week" : period === "month" ? "This Month" : "This Year"}
@@ -415,10 +415,10 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({
           </div>
 
           {/* Gradient Bar Chart with Y-axis and highlight on today's bar */}
-          <div className="relative pt-6 pb-2">
-            <div className="flex gap-2 sm:gap-3 pl-8">
+          <div className="sellersellerearnings__container-006">
+            <div className="sellersellerearnings__layout-011">
               {/* Y-Axis Labels */}
-              <div className="absolute left-0 top-6 bottom-7 w-7 flex flex-col justify-between text-[10px] text-slate-400 font-semibold pointer-events-none">
+              <div className="sellersellerearnings__layout-012">
                 <span>12k</span>
                 <span>9k</span>
                 <span>6k</span>
@@ -427,11 +427,11 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({
               </div>
 
               {/* Grid lines + Bars */}
-              <div className="relative flex-1 h-[190px] flex items-end justify-between gap-2 sm:gap-4 border-b border-slate-200">
+              <div className="sellersellerearnings__layout-013">
                 {/* Horizontal guidelines */}
-                <div className="absolute inset-0 flex flex-col justify-between pointer-events-none">
+                <div className="sellersellerearnings__positioned-layer-001">
                   {[0, 1, 2, 3].map((i) => (
-                    <div key={i} className="border-b border-slate-100" />
+                    <div key={i} className="sellersellerearnings__container-007" />
                   ))}
                   <div />
                 </div>
@@ -446,28 +446,28 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({
                       onMouseEnter={() => setHoveredDay(d.day)}
                       onMouseLeave={() => setHoveredDay(null)}
                       onFocus={() => setHoveredDay(d.day)}
-                      className="relative z-10 flex flex-col items-center justify-end h-full group cursor-pointer"
+                      className="sellersellerearnings__layout-014"
                       style={{ width: "100%" }}
                       tabIndex={0}
                     >
                       {/* Tooltip for hovered / today's bar */}
                       {isActive && (
                         <div
-                          className="absolute z-30 bg-[#0F172A] text-white px-2.5 py-1.5 rounded-lg text-[10px] shadow-xl whitespace-nowrap animate-fadeIn"
+                          className="sellersellerearnings__container-008 animate-fadeIn"
                           style={{ bottom: barPx + 8 }}
                         >
-                          <div className="font-black">₹{d.sales.toLocaleString("en-IN")}</div>
-                          <div className="text-[9px] text-slate-300">{d.day}</div>
-                          <div className="w-2 h-2 bg-[#0F172A] rotate-45 mx-auto -mb-2.5 mt-1" />
+                          <div className="sellersellerearnings__container-009">₹{d.sales.toLocaleString("en-IN")}</div>
+                          <div className="sellersellerearnings__container-010">{d.day}</div>
+                          <div className="sellersellerearnings__container-011" />
                         </div>
                       )}
 
                       {/* Bar */}
                       <div
-                        className={`w-full max-w-[38px] rounded-t-md transition-all duration-300 ${
+                        className={`sellersellerearnings__container-012 ${
                           isActive
-                            ? "bg-gradient-to-t from-[#A78BFA] to-[#5B21F5] ring-1 ring-[#5B21F5]/30"
-                            : "bg-gradient-to-t from-[#EDE9FE] to-[#8B5CF6] group-hover:from-[#C4B5FD] group-hover:to-[#7C3AED]"
+                            ? "sellersellerearnings__container-013"
+                            : "sellersellerearnings__container-014"
                         }`}
                         style={{ height: `${barPx}px` }}
                       />
@@ -478,16 +478,16 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({
             </div>
 
             {/* Day Labels */}
-            <div className="flex pl-8 mt-1.5">
-              <div className="w-7" />
-              <div className="flex-1 flex justify-between gap-2 sm:gap-4">
+            <div className="sellersellerearnings__layout-015">
+              <div className="sellersellerearnings__container-015" />
+              <div className="sellersellerearnings__layout-016">
                 {chartData.map((d) => (
                   <span
                     key={d.day}
-                    className={`flex-1 text-center text-[10px] font-bold ${
+                    className={`sellersellerearnings__text-006 ${
                       (hoveredDay ? hoveredDay === d.day : d.highlight)
-                        ? "text-slate-900"
-                        : "text-slate-500"
+                        ? "sellersellerearnings__text-007"
+                        : "sellersellerearnings__text-008"
                     }`}
                   >
                     {d.day}
@@ -499,79 +499,79 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({
         </div>
 
         {/* Right: Payout Timeline (approx 45% -> col-span-5) */}
-        <div className="lg:col-span-5 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col justify-between space-y-4">
-          <div className="flex items-center justify-between pb-1 border-b border-slate-100">
-            <h3 className="font-extrabold text-base text-slate-900 tracking-tight">
+        <div className="sellersellerearnings__card-003">
+          <div className="sellersellerearnings__layout-017">
+            <h3 className="sellersellerearnings__heading-002">
               Payout Timeline
             </h3>
           </div>
 
           {/* 4-Stage Horizontal Settlement Stepper */}
-          <div className="py-2">
-            <div className="relative flex items-start justify-between">
+          <div className="sellersellerearnings__container-016">
+            <div className="sellersellerearnings__layout-018">
               {/* Connecting Background Line */}
-              <div className="absolute top-4 left-6 right-6 h-0.5 bg-slate-200 -z-0" />
+              <div className="sellersellerearnings__container-017" />
 
               {/* Stage 1: Order Delivered */}
-              <div className="flex flex-col items-center text-center relative z-10 w-1/4">
-                <div className="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-xs ring-4 ring-white shadow-xs">
+              <div className="sellersellerearnings__layout-019">
+                <div className="sellersellerearnings__pill-001">
                   ✓
                 </div>
-                <div className="text-[11px] font-bold text-slate-900 mt-2 leading-tight">Order Delivered</div>
-                <div className="text-[10px] text-slate-500 mt-0.5">20 Apr</div>
-                <div className="text-[10px] font-bold text-slate-900 mt-0.5">₹8,450</div>
+                <div className="sellersellerearnings__container-018">Order Delivered</div>
+                <div className="sellersellerearnings__container-019">20 Apr</div>
+                <div className="sellersellerearnings__container-020">₹8,450</div>
               </div>
 
               {/* Stage 2: Settlement Eligible */}
-              <div className="flex flex-col items-center text-center relative z-10 w-1/4">
-                <div className="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-xs ring-4 ring-white shadow-xs">
+              <div className="sellersellerearnings__layout-019">
+                <div className="sellersellerearnings__pill-001">
                   ✓
                 </div>
-                <div className="text-[11px] font-bold text-slate-900 mt-2 leading-tight">Settlement Eligible</div>
-                <div className="text-[10px] text-slate-500 mt-0.5">22 Apr</div>
-                <div className="text-[10px] font-bold text-slate-900 mt-0.5">₹8,450</div>
+                <div className="sellersellerearnings__container-018">Settlement Eligible</div>
+                <div className="sellersellerearnings__container-019">22 Apr</div>
+                <div className="sellersellerearnings__container-020">₹8,450</div>
               </div>
 
               {/* Stage 3: Transfer to Bank (Active) */}
-              <div className="flex flex-col items-center text-center relative z-10 w-1/4">
-                <div className="w-8 h-8 rounded-full bg-[#5B21F5] text-white flex items-center justify-center font-bold text-xs ring-4 ring-white shadow-xs animate-pulse">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="sellersellerearnings__layout-019">
+                <div className="sellersellerearnings__pill-002">
+                  <svg className="sellersellerearnings__icon-009" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" />
                   </svg>
                 </div>
-                <div className="text-[11px] font-bold text-[#5B21F5] mt-2 leading-tight">Transfer to Bank</div>
-                <div className="text-[10px] text-slate-500 mt-0.5">29 Apr</div>
-                <div className="text-[10px] font-bold text-[#5B21F5] mt-0.5">₹8,450</div>
-                <span className="text-[9px] font-semibold text-amber-600">In 7 days</span>
+                <div className="sellersellerearnings__container-021">Transfer to Bank</div>
+                <div className="sellersellerearnings__container-019">29 Apr</div>
+                <div className="sellersellerearnings__container-022">₹8,450</div>
+                <span className="sellersellerearnings__text-009">In 7 days</span>
               </div>
 
               {/* Stage 4: Completed */}
-              <div className="flex flex-col items-center text-center relative z-10 w-1/4 opacity-60">
-                <div className="w-8 h-8 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center font-bold text-xs ring-4 ring-white">
+              <div className="sellersellerearnings__layout-020">
+                <div className="sellersellerearnings__pill-003">
                   ★
                 </div>
-                <div className="text-[11px] font-bold text-slate-700 mt-2 leading-tight">Completed</div>
-                <div className="text-[10px] text-slate-400 mt-0.5">-</div>
+                <div className="sellersellerearnings__container-023">Completed</div>
+                <div className="sellersellerearnings__container-024">-</div>
               </div>
             </div>
           </div>
 
           {/* Information Banner (Image 2 Exact) */}
-          <div className="p-3.5 rounded-2xl bg-purple-50/70 border border-purple-200 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-purple-200/80 text-[#5B21F5] flex items-center justify-center shrink-0">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="sellersellerearnings__layout-021">
+            <div className="sellersellerearnings__layout-022">
+              <div className="sellersellerearnings__layout-023">
+                <svg className="sellersellerearnings__icon-009" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
-              <p className="text-[11px] text-purple-900 font-semibold leading-relaxed">
+              <p className="sellersellerearnings__copy-002">
                 Your earnings are transferred to your bank account <strong>7 days</strong> after order delivery.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setShowLearnMoreModal(true)}
-              className="px-3 py-1.5 rounded-xl bg-white text-[#5B21F5] hover:bg-purple-100/60 border border-purple-200 text-xs font-bold shrink-0 transition-colors cursor-pointer"
+              className="sellersellerearnings__primary-button-005"
             >
               Learn More
             </button>
@@ -580,77 +580,77 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({
       </div>
 
       {/* ── 4. AVAILABLE PAYOUT & BANK SUMMARY STRIP (Image 2 Exact) ── */}
-      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-2xs">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+      <div className="sellersellerearnings__card-004">
+        <div className="sellersellerearnings__grid-003">
           {/* Section 1: Available for Next Payout */}
-          <div className="flex items-center gap-3.5 pt-2 sm:pt-0">
-            <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg shrink-0">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="sellersellerearnings__layout-024">
+            <div className="sellersellerearnings__layout-025">
+              <svg className="sellersellerearnings__icon-003" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
             <div>
-              <span className="text-[11px] font-semibold text-slate-500 block leading-tight">
+              <span className="sellersellerearnings__text-010">
                 Available for Next Payout
               </span>
-              <div className="text-xl font-black text-slate-900 tracking-tight mt-0.5">
+              <div className="sellersellerearnings__container-025">
                 ₹{nextPayoutVal.toLocaleString()}
               </div>
-              <span className="text-[10px] text-slate-500 font-medium flex items-center gap-1 mt-0.5">
+              <span className="sellersellerearnings__text-011">
                 <span>From 15 delivered orders</span>
-                <span className="text-slate-400" title="Delivered and settlement matured">ⓘ</span>
+                <span className="sellersellerearnings__text-012" title="Delivered and settlement matured">ⓘ</span>
               </span>
             </div>
           </div>
 
           {/* Section 2: Next Payout Date */}
-          <div className="flex items-center gap-3.5 pt-3 sm:pt-0 sm:pl-4">
-            <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-lg shrink-0">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="sellersellerearnings__layout-026">
+            <div className="sellersellerearnings__layout-027">
+              <svg className="sellersellerearnings__icon-003" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
             </div>
             <div>
-              <span className="text-[11px] font-semibold text-slate-500 block leading-tight">
+              <span className="sellersellerearnings__text-010">
                 Next Payout Date
               </span>
-              <div className="text-lg font-black text-slate-900 tracking-tight mt-0.5">
+              <div className="sellersellerearnings__container-026">
                 29 Apr 2024
               </div>
-              <span className="text-[10px] text-blue-600 font-semibold mt-0.5 block">
+              <span className="sellersellerearnings__text-013">
                 In 7 days
               </span>
             </div>
           </div>
 
           {/* Section 3: Bank Account */}
-          <div className="flex items-center gap-3.5 pt-3 sm:pt-0 sm:pl-4">
-            <div className="w-10 h-10 rounded-xl bg-purple-100 text-[#5B21F5] flex items-center justify-center text-lg shrink-0">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="sellersellerearnings__layout-026">
+            <div className="sellersellerearnings__layout-028">
+              <svg className="sellersellerearnings__icon-003" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" />
               </svg>
             </div>
             <div>
-              <span className="text-[11px] font-semibold text-slate-500 block leading-tight">
+              <span className="sellersellerearnings__text-010">
                 Bank Account
               </span>
-              <div className="text-base font-black text-slate-900 tracking-tight mt-0.5">
+              <div className="sellersellerearnings__container-027">
                 {maskedAccount}
               </div>
-              <span className="text-[10px] text-slate-500 font-medium truncate max-w-[150px] block mt-0.5">
+              <span className="sellersellerearnings__text-014">
                 {bankName}
               </span>
             </div>
           </div>
 
           {/* Section 4: Manage Bank Details Button */}
-          <div className="flex items-center justify-start sm:justify-end pt-3 sm:pt-0 sm:pl-4">
+          <div className="sellersellerearnings__layout-029">
             <button
               type="button"
               onClick={() => onNavigateTab && onNavigateTab("settings")}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-purple-200 bg-white hover:bg-purple-50 text-[#5B21F5] text-xs font-bold transition-all shadow-2xs cursor-pointer"
+              className="sellersellerearnings__primary-button-006"
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="sellersellerearnings__icon-009" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
@@ -661,9 +661,9 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({
       </div>
 
       {/* ── 5. TRANSACTIONS & PAYOUT HISTORY CARD (Image 2 Exact) ── */}
-      <div id="earnings-transactions" className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden scroll-mt-24">
+      <div id="earnings-transactions" className="sellersellerearnings__card-005">
         {/* Tab Strip */}
-        <div className="p-3 sm:p-4 border-b border-slate-100 flex items-center gap-2 overflow-x-auto scrollbar-none">
+        <div className="sellersellerearnings__layout-030">
           {[
             { id: "recent", label: "Recent Transactions" },
             { id: "payouts", label: "Payout History" },
@@ -679,10 +679,10 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({
                   setActiveTab(tab.id as EarningTab);
                   setCurrentPage(1);
                 }}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                className={`sellersellerearnings__action-button-007 ${
                   isActive
-                    ? "bg-[#5B21F5] text-white shadow-xs"
-                    : "bg-slate-100 text-slate-600 hover:text-slate-900 hover:bg-slate-200"
+                    ? "sellersellerearnings__action-button-005"
+                    : "sellersellerearnings__action-button-008"
                 }`}
               >
                 {tab.label}
@@ -693,63 +693,63 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({
 
         {/* Tab 1: Recent Transactions */}
         {activeTab === "recent" && (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[#F8FAFC] border-b border-slate-200/80 text-slate-500 font-bold text-[11px] uppercase tracking-wider">
+          <div className="sellersellerearnings__container-028">
+            <table className="sellersellerearnings__table-001">
+              <thead className="sellersellerearnings__thead-001">
                 <tr>
-                  <th className="py-3 px-4">Date</th>
-                  <th className="py-3 px-4">Type</th>
-                  <th className="py-3 px-4">Description</th>
-                  <th className="py-3 px-4">Order ID</th>
-                  <th className="py-3 px-4">Amount</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+                  <th className="sellersellerearnings__th-001">Date</th>
+                  <th className="sellersellerearnings__th-001">Type</th>
+                  <th className="sellersellerearnings__th-001">Description</th>
+                  <th className="sellersellerearnings__th-001">Order ID</th>
+                  <th className="sellersellerearnings__th-001">Amount</th>
+                  <th className="sellersellerearnings__th-001">Status</th>
+                  <th className="sellersellerearnings__th-002">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="sellersellerearnings__tbody-001">
                 {paginatedTransactions.map((tx) => (
-                  <tr key={tx.id} className="hover:bg-[#F8FAFC]/70 transition-colors">
-                    <td className="py-3 px-4 font-medium text-slate-600 whitespace-nowrap">
+                  <tr key={tx.id} className="sellersellerearnings__tr-001">
+                    <td className="sellersellerearnings__td-001">
                       {tx.date}
                     </td>
-                    <td className="py-3 px-4 font-semibold whitespace-nowrap">
-                      <span className={`inline-flex items-center gap-1 ${
-                        tx.amount >= 0 ? "text-emerald-600" : "text-rose-600"
+                    <td className="sellersellerearnings__td-002">
+                      <span className={`sellersellerearnings__text-015 ${
+                        tx.amount >= 0 ? "sellersellerearnings__text-016" : "sellersellerearnings__text-017"
                       }`}>
                         <span>{tx.amount >= 0 ? "↑" : "⊖"}</span>
                         <span>{tx.type}</span>
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-slate-700 font-medium">
+                    <td className="sellersellerearnings__td-003">
                       {tx.description}
                     </td>
-                    <td className="py-3 px-4">
-                      <span className="font-mono font-bold text-slate-900 hover:text-[#5B21F5] cursor-pointer">
+                    <td className="sellersellerearnings__td-004">
+                      <span className="sellersellerearnings__text-018">
                         {tx.orderId}
                       </span>
                     </td>
-                    <td className="py-3 px-4 font-black">
-                      <span className={tx.amount >= 0 ? "text-slate-900" : "text-rose-600"}>
+                    <td className="sellersellerearnings__td-005">
+                      <span className={tx.amount >= 0 ? "sellersellerearnings__text-007" : "sellersellerearnings__text-017"}>
                         {tx.amount >= 0 ? `₹${tx.amount}` : `-₹${Math.abs(tx.amount)}`}
                       </span>
                     </td>
-                    <td className="py-3 px-4">
+                    <td className="sellersellerearnings__td-004">
                       <span
-                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                        className={`sellersellerearnings__status-badge-003 ${
                           tx.status === "Pending Settlement"
-                            ? "bg-amber-100 text-amber-800"
+                            ? "sellersellerearnings__text-019"
                             : tx.status === "Transferred"
-                            ? "bg-emerald-100 text-emerald-800"
-                            : "bg-slate-100 text-slate-700"
+                            ? "sellersellerearnings__text-020"
+                            : "sellersellerearnings__text-021"
                         }`}
                       >
                         {tx.status}
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-right">
+                    <td className="sellersellerearnings__td-006">
                       <button
                         type="button"
-                        className="text-slate-400 hover:text-slate-700 p-1 rounded-lg cursor-pointer"
+                        className="sellersellerearnings__action-button-009"
                         title="View transaction details"
                       >
                         ⋮
@@ -764,28 +764,28 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({
 
         {/* Tab 2: Payout History */}
         {activeTab === "payouts" && (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[#F8FAFC] border-b border-slate-200/80 text-slate-500 font-bold text-[11px] uppercase tracking-wider">
+          <div className="sellersellerearnings__container-028">
+            <table className="sellersellerearnings__table-001">
+              <thead className="sellersellerearnings__thead-001">
                 <tr>
-                  <th className="py-3 px-4">Payout Ref</th>
-                  <th className="py-3 px-4">Date</th>
-                  <th className="py-3 px-4">Amount</th>
-                  <th className="py-3 px-4">Bank Destination</th>
-                  <th className="py-3 px-4">UTR Reference</th>
-                  <th className="py-3 px-4">Status</th>
+                  <th className="sellersellerearnings__th-001">Payout Ref</th>
+                  <th className="sellersellerearnings__th-001">Date</th>
+                  <th className="sellersellerearnings__th-001">Amount</th>
+                  <th className="sellersellerearnings__th-001">Bank Destination</th>
+                  <th className="sellersellerearnings__th-001">UTR Reference</th>
+                  <th className="sellersellerearnings__th-001">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="sellersellerearnings__tbody-001">
                 {payoutHistory.map((po) => (
-                  <tr key={po.ref} className="hover:bg-[#F8FAFC]/70 transition-colors">
-                    <td className="py-3 px-4 font-mono font-bold text-[#5B21F5]">{po.ref}</td>
-                    <td className="py-3 px-4 text-slate-600">{po.date}</td>
-                    <td className="py-3 px-4 font-black text-slate-900">₹{po.amount.toLocaleString()}</td>
-                    <td className="py-3 px-4 text-slate-700">{po.account}</td>
-                    <td className="py-3 px-4 font-mono text-slate-500 text-[11px]">{po.utr}</td>
-                    <td className="py-3 px-4">
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                  <tr key={po.ref} className="sellersellerearnings__tr-001">
+                    <td className="sellersellerearnings__td-007">{po.ref}</td>
+                    <td className="sellersellerearnings__td-008">{po.date}</td>
+                    <td className="sellersellerearnings__td-009">₹{po.amount.toLocaleString()}</td>
+                    <td className="sellersellerearnings__td-010">{po.account}</td>
+                    <td className="sellersellerearnings__td-011">{po.utr}</td>
+                    <td className="sellersellerearnings__td-004">
+                      <span className="sellersellerearnings__status-badge-004">
                         ✓ {po.status}
                       </span>
                     </td>
@@ -798,31 +798,31 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({
 
         {/* Tab 3: Settlement Details */}
         {activeTab === "settlement" && (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[#F8FAFC] border-b border-slate-200/80 text-slate-500 font-bold text-[11px] uppercase tracking-wider">
+          <div className="sellersellerearnings__container-028">
+            <table className="sellersellerearnings__table-001">
+              <thead className="sellersellerearnings__thead-001">
                 <tr>
-                  <th className="py-3 px-4">Cycle Period</th>
-                  <th className="py-3 px-4">Gross Sales</th>
-                  <th className="py-3 px-4">Platform Fee (0%)</th>
-                  <th className="py-3 px-4">TDS/TCS (1%)</th>
-                  <th className="py-3 px-4">Net Settlement</th>
-                  <th className="py-3 px-4">Payout Date</th>
-                  <th className="py-3 px-4">Status</th>
+                  <th className="sellersellerearnings__th-001">Cycle Period</th>
+                  <th className="sellersellerearnings__th-001">Gross Sales</th>
+                  <th className="sellersellerearnings__th-001">Platform Fee (0%)</th>
+                  <th className="sellersellerearnings__th-001">TDS/TCS (1%)</th>
+                  <th className="sellersellerearnings__th-001">Net Settlement</th>
+                  <th className="sellersellerearnings__th-001">Payout Date</th>
+                  <th className="sellersellerearnings__th-001">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="sellersellerearnings__tbody-001">
                 {settlementDetails.map((st, i) => (
-                  <tr key={i} className="hover:bg-[#F8FAFC]/70 transition-colors">
-                    <td className="py-3 px-4 font-bold text-slate-900">{st.period}</td>
-                    <td className="py-3 px-4 font-medium text-slate-700">₹{st.gross.toLocaleString()}</td>
-                    <td className="py-3 px-4 text-emerald-600 font-bold">₹0 (0% Promo)</td>
-                    <td className="py-3 px-4 text-slate-500">₹{st.tax}</td>
-                    <td className="py-3 px-4 font-black text-slate-900">₹{st.net.toLocaleString()}</td>
-                    <td className="py-3 px-4 text-slate-600">{st.expectedDate}</td>
-                    <td className="py-3 px-4">
-                      <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                        st.status === "Settled" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
+                  <tr key={i} className="sellersellerearnings__tr-001">
+                    <td className="sellersellerearnings__td-012">{st.period}</td>
+                    <td className="sellersellerearnings__td-013">₹{st.gross.toLocaleString()}</td>
+                    <td className="sellersellerearnings__td-014">₹0 (0% Promo)</td>
+                    <td className="sellersellerearnings__td-015">₹{st.tax}</td>
+                    <td className="sellersellerearnings__td-009">₹{st.net.toLocaleString()}</td>
+                    <td className="sellersellerearnings__td-008">{st.expectedDate}</td>
+                    <td className="sellersellerearnings__td-004">
+                      <span className={`sellersellerearnings__status-badge-003 ${
+                        st.status === "Settled" ? "sellersellerearnings__text-020" : "sellersellerearnings__text-019"
                       }`}>
                         {st.status}
                       </span>
@@ -836,33 +836,33 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({
 
         {/* Tab 4: Order Wise Earnings */}
         {activeTab === "order_wise" && (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[#F8FAFC] border-b border-slate-200/80 text-slate-500 font-bold text-[11px] uppercase tracking-wider">
+          <div className="sellersellerearnings__container-028">
+            <table className="sellersellerearnings__table-001">
+              <thead className="sellersellerearnings__thead-001">
                 <tr>
-                  <th className="py-3 px-4">Order ID</th>
-                  <th className="py-3 px-4">Items Total</th>
-                  <th className="py-3 px-4">Commission</th>
-                  <th className="py-3 px-4">Payment Method</th>
-                  <th className="py-3 px-4">Seller Earning</th>
-                  <th className="py-3 px-4">Settlement Status</th>
+                  <th className="sellersellerearnings__th-001">Order ID</th>
+                  <th className="sellersellerearnings__th-001">Items Total</th>
+                  <th className="sellersellerearnings__th-001">Commission</th>
+                  <th className="sellersellerearnings__th-001">Payment Method</th>
+                  <th className="sellersellerearnings__th-001">Seller Earning</th>
+                  <th className="sellersellerearnings__th-001">Settlement Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="sellersellerearnings__tbody-001">
                 {[
                   { id: "#MS00124", total: 240, method: "UPI Online", earning: 240, status: "Eligible for next cycle" },
                   { id: "#MS00123", total: 450, method: "UPI Online", earning: 450, status: "Eligible for next cycle" },
                   { id: "#MS00122", total: 280, method: "Cash on Delivery", earning: 280, status: "Eligible for next cycle" },
                   { id: "#MS00121", total: 98, method: "UPI Online", earning: 98, status: "Settled in Bank" },
                 ].map((row) => (
-                  <tr key={row.id} className="hover:bg-[#F8FAFC]/70 transition-colors">
-                    <td className="py-3 px-4 font-mono font-bold text-slate-900">{row.id}</td>
-                    <td className="py-3 px-4 text-slate-700">₹{row.total}</td>
-                    <td className="py-3 px-4 text-emerald-600 font-bold">₹0 (0% Fee)</td>
-                    <td className="py-3 px-4 text-slate-600">{row.method}</td>
-                    <td className="py-3 px-4 font-black text-slate-900">₹{row.earning}</td>
-                    <td className="py-3 px-4">
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-[#5B21F5]">
+                  <tr key={row.id} className="sellersellerearnings__tr-001">
+                    <td className="sellersellerearnings__td-016">{row.id}</td>
+                    <td className="sellersellerearnings__td-010">₹{row.total}</td>
+                    <td className="sellersellerearnings__td-014">₹0 (0% Fee)</td>
+                    <td className="sellersellerearnings__td-008">{row.method}</td>
+                    <td className="sellersellerearnings__td-009">₹{row.earning}</td>
+                    <td className="sellersellerearnings__td-004">
+                      <span className="sellersellerearnings__status-badge-005">
                         {row.status}
                       </span>
                     </td>
@@ -874,14 +874,14 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({
         )}
 
         {/* Pagination Controls */}
-        <div className="p-3 sm:p-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+        <div className="sellersellerearnings__layout-031">
           <span>Showing page {currentPage} of {totalPages}</span>
-          <div className="flex items-center gap-1.5">
+          <div className="sellersellerearnings__layout-032">
             <button
               type="button"
               disabled={currentPage <= 1}
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              className="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+              className="sellersellerearnings__action-button-010"
             >
               Previous
             </button>
@@ -889,7 +889,7 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({
               type="button"
               disabled={currentPage >= totalPages}
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              className="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+              className="sellersellerearnings__action-button-010"
             >
               Next
             </button>
@@ -899,23 +899,23 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({
 
       {/* ── 6. LEARN MORE MODAL (Settlement Policy) ── */}
       {showLearnMoreModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white rounded-3xl w-full max-w-lg shadow-2xl border border-slate-200 p-6 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <div className="flex items-center gap-2">
-                <span className="text-xl">🏦</span>
-                <h3 className="font-bold text-sm text-slate-900">MohallaShop Settlement Policy</h3>
+        <div className="sellersellerearnings__overlay-001 animate-fadeIn">
+          <div className="sellersellerearnings__card-006">
+            <div className="sellersellerearnings__layout-033">
+              <div className="sellersellerearnings__layout-034">
+                <span className="sellersellerearnings__text-022">🏦</span>
+                <h3 className="sellersellerearnings__heading-003">MohallaShop Settlement Policy</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowLearnMoreModal(false)}
-                className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-600 flex items-center justify-center cursor-pointer"
+                className="sellersellerearnings__action-button-011"
               >
                 ✕
               </button>
             </div>
 
-            <div className="space-y-3 text-xs text-slate-600 leading-relaxed">
+            <div className="sellersellerearnings__container-029">
               <p>
                 <strong>1. 7-Day Order Matured Cycle:</strong> Every order delivered to a customer undergoes a 7-day customer satisfaction and return resolution window.
               </p>
@@ -930,11 +930,11 @@ export const SellerEarnings: React.FC<SellerEarningsProps> = ({
               </p>
             </div>
 
-            <div className="pt-2 flex justify-end">
+            <div className="sellersellerearnings__layout-035">
               <button
                 type="button"
                 onClick={() => setShowLearnMoreModal(false)}
-                className="px-5 py-2 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-bold text-xs shadow-xs cursor-pointer"
+                className="sellersellerearnings__action-button-012"
               >
                 Got It
               </button>

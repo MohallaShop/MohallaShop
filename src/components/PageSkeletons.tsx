@@ -2,64 +2,64 @@ import React from "react";
 
 export function ShopSkeleton() {
   return (
-    <div className="w-full animate-fade-in pointer-events-none select-none">
+    <div className="pageskeletons__container-001 animate-fade-in">
       {/* Fake shop hero banner */}
-      <div className="relative h-28 sm:h-44 md:h-48 rounded-xl sm:rounded-2xl overflow-hidden mb-0 skeleton-shimmer" />
+      <div className="pageskeletons__container-002 skeleton-shimmer" />
 
       {/* Fake shop info card */}
-      <div className="bg-white rounded-xl sm:rounded-2xl border border-[#E4E0F5] p-3 sm:p-5 mb-3 sm:mb-4 -mt-3 sm:-mt-6 relative mx-0 shadow-sm sm:shadow-md">
-        <div className="flex items-start gap-3 sm:gap-4">
+      <div className="pageskeletons__card-001">
+        <div className="pageskeletons__layout-001">
           {/* Fake shop DP */}
-          <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl skeleton-shimmer border-2 border-white shadow flex-shrink-0 -mt-6 sm:-mt-8" />
-          <div className="flex-1 space-y-2">
-            <div className="flex items-start justify-between gap-2">
-              <div className="space-y-1.5 w-2/3">
-                <div className="h-5 sm:h-6 w-44 rounded-lg skeleton-shimmer" />
-                <div className="flex items-center gap-2">
-                  <div className="h-3.5 w-16 rounded-md skeleton-shimmer" />
-                  <div className="h-3.5 w-14 rounded-md skeleton-shimmer" />
-                  <div className="h-3.5 w-20 rounded-md skeleton-shimmer" />
+          <div className="pageskeletons__container-003 skeleton-shimmer" />
+          <div className="pageskeletons__container-004">
+            <div className="pageskeletons__layout-002">
+              <div className="pageskeletons__container-005">
+                <div className="pageskeletons__container-006 skeleton-shimmer" />
+                <div className="pageskeletons__layout-003">
+                  <div className="pageskeletons__container-007 skeleton-shimmer" />
+                  <div className="pageskeletons__container-008 skeleton-shimmer" />
+                  <div className="pageskeletons__container-009 skeleton-shimmer" />
                 </div>
               </div>
-              <div className="h-5 sm:h-6 w-24 rounded-lg skeleton-shimmer flex-shrink-0" />
+              <div className="pageskeletons__container-010 skeleton-shimmer" />
             </div>
-            <div className="h-4 w-28 rounded-full skeleton-shimmer mt-2" />
+            <div className="pageskeletons__pill-001 skeleton-shimmer" />
           </div>
         </div>
       </div>
 
       {/* Fake category tabs */}
-      <div className="flex gap-2 overflow-hidden pb-2 mb-4">
+      <div className="pageskeletons__layout-004">
         {[70, 85, 95, 80, 90].map((w, i) => (
           <div
             key={i}
-            className="h-8 rounded-full skeleton-shimmer flex-shrink-0"
+            className="pageskeletons__pill-002 skeleton-shimmer"
             style={{ width: `${w}px` }}
           />
         ))}
       </div>
 
       {/* Fake Section Heading */}
-      <div className="flex items-center justify-between mb-3">
-        <div className="h-5 w-32 rounded-lg skeleton-shimmer" />
-        <div className="h-4 w-16 rounded-lg skeleton-shimmer" />
+      <div className="pageskeletons__layout-005">
+        <div className="pageskeletons__container-011 skeleton-shimmer" />
+        <div className="pageskeletons__container-012 skeleton-shimmer" />
       </div>
 
       {/* Fake Product Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-4">
+      <div className="pageskeletons__grid-001">
         {[1, 2, 3, 4, 5, 6].map((idx) => (
           <div
             key={idx}
-            className="bg-white rounded-xl sm:rounded-2xl border border-[#E4E0F5] p-2.5 sm:p-3 shadow-xs space-y-2.5"
+            className="pageskeletons__card-002"
           >
-            <div className="h-24 sm:h-32 rounded-xl skeleton-shimmer w-full" />
-            <div className="space-y-1.5">
-              <div className="h-3 w-16 rounded skeleton-shimmer" />
-              <div className="h-4 w-4/5 rounded skeleton-shimmer" />
+            <div className="pageskeletons__container-013 skeleton-shimmer" />
+            <div className="pageskeletons__container-014">
+              <div className="pageskeletons__container-015 skeleton-shimmer" />
+              <div className="pageskeletons__container-016 skeleton-shimmer" />
             </div>
-            <div className="flex items-center justify-between pt-1">
-              <div className="h-4 w-12 rounded skeleton-shimmer" />
-              <div className="h-7 w-16 rounded-lg skeleton-shimmer" />
+            <div className="pageskeletons__layout-006">
+              <div className="pageskeletons__container-017 skeleton-shimmer" />
+              <div className="pageskeletons__container-018 skeleton-shimmer" />
             </div>
           </div>
         ))}
@@ -70,40 +70,40 @@ export function ShopSkeleton() {
 
 export function AccountSkeleton() {
   return (
-    <div className="max-w-4xl mx-auto space-y-4 animate-fade-in pointer-events-none select-none">
+    <div className="pageskeletons__container-019 animate-fade-in">
       {/* Fake customer profile card */}
-      <div className="bg-white rounded-2xl border border-[#E4E0F5] p-4 sm:p-5 shadow-xs">
-        <div className="flex items-center gap-3 sm:gap-4">
-          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl skeleton-shimmer flex-shrink-0" />
-          <div className="space-y-2 flex-1">
-            <div className="h-6 w-48 rounded-lg skeleton-shimmer" />
-            <div className="h-4 w-32 rounded-md skeleton-shimmer" />
+      <div className="pageskeletons__card-003">
+        <div className="pageskeletons__layout-007">
+          <div className="pageskeletons__container-020 skeleton-shimmer" />
+          <div className="pageskeletons__container-021">
+            <div className="pageskeletons__container-022 skeleton-shimmer" />
+            <div className="pageskeletons__container-023 skeleton-shimmer" />
           </div>
         </div>
       </div>
 
       {/* Fake quick action pills */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+      <div className="pageskeletons__grid-002">
         {[1, 2, 3, 4].map((i) => (
           <div
             key={i}
-            className="h-16 bg-white rounded-xl border border-[#E4E0F5] p-3 skeleton-shimmer"
+            className="pageskeletons__card-004 skeleton-shimmer"
           />
         ))}
       </div>
 
       {/* Fake settings list */}
-      <div className="bg-white rounded-2xl border border-[#E4E0F5] overflow-hidden divide-y divide-[#F0EEFF]">
+      <div className="pageskeletons__card-005">
         {[1, 2, 3, 4, 5].map((i) => (
-          <div key={i} className="p-3.5 sm:p-4 flex items-center justify-between">
-            <div className="flex items-center gap-3 w-3/4">
-              <div className="w-9 h-9 rounded-xl skeleton-shimmer flex-shrink-0" />
-              <div className="space-y-1.5 flex-1">
-                <div className="h-4 w-36 rounded skeleton-shimmer" />
-                <div className="h-3 w-56 rounded skeleton-shimmer" />
+          <div key={i} className="pageskeletons__layout-008">
+            <div className="pageskeletons__layout-009">
+              <div className="pageskeletons__container-024 skeleton-shimmer" />
+              <div className="pageskeletons__container-025">
+                <div className="pageskeletons__container-026 skeleton-shimmer" />
+                <div className="pageskeletons__container-027 skeleton-shimmer" />
               </div>
             </div>
-            <div className="h-4 w-4 rounded-full skeleton-shimmer" />
+            <div className="pageskeletons__pill-003 skeleton-shimmer" />
           </div>
         ))}
       </div>
@@ -113,28 +113,28 @@ export function AccountSkeleton() {
 
 export function AllShopsSkeleton() {
   return (
-    <div className="max-w-6xl mx-auto space-y-4 animate-fade-in pointer-events-none select-none">
+    <div className="pageskeletons__container-028 animate-fade-in">
       {/* Fake header box */}
-      <div className="bg-white rounded-2xl border border-[#E4E0F5] p-4 sm:p-6 space-y-3">
-        <div className="h-6 w-48 rounded-lg skeleton-shimmer" />
-        <div className="h-4 w-72 rounded skeleton-shimmer" />
-        <div className="h-10 w-full rounded-xl skeleton-shimmer mt-2" />
+      <div className="pageskeletons__card-006">
+        <div className="pageskeletons__container-022 skeleton-shimmer" />
+        <div className="pageskeletons__container-029 skeleton-shimmer" />
+        <div className="pageskeletons__container-030 skeleton-shimmer" />
       </div>
 
       {/* Fake shop cards list */}
-      <div className="space-y-3">
+      <div className="pageskeletons__container-031">
         {[1, 2, 3, 4].map((i) => (
           <div
             key={i}
-            className="bg-white rounded-2xl border border-[#E4E0F5] p-3.5 sm:p-5 flex items-center gap-3.5 sm:gap-4"
+            className="pageskeletons__card-007"
           >
-            <div className="w-18 h-18 sm:w-24 sm:h-24 rounded-2xl skeleton-shimmer flex-shrink-0" />
-            <div className="flex-1 space-y-2">
-              <div className="h-5 w-44 rounded skeleton-shimmer" />
-              <div className="flex items-center gap-2">
-                <div className="h-3.5 w-16 rounded skeleton-shimmer" />
-                <div className="h-3.5 w-20 rounded skeleton-shimmer" />
-                <div className="h-3.5 w-24 rounded skeleton-shimmer" />
+            <div className="pageskeletons__container-032 skeleton-shimmer" />
+            <div className="pageskeletons__container-004">
+              <div className="pageskeletons__container-033 skeleton-shimmer" />
+              <div className="pageskeletons__layout-003">
+                <div className="pageskeletons__container-034 skeleton-shimmer" />
+                <div className="pageskeletons__container-035 skeleton-shimmer" />
+                <div className="pageskeletons__container-036 skeleton-shimmer" />
               </div>
             </div>
           </div>
@@ -146,22 +146,22 @@ export function AllShopsSkeleton() {
 
 export function SearchSkeleton() {
   return (
-    <div className="min-h-[70vh] space-y-4 animate-fade-in pointer-events-none select-none">
-      <div className="bg-white rounded-2xl border border-[#E4E0F5] p-3 sm:p-4 space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="h-5 w-48 rounded skeleton-shimmer" />
-          <div className="h-5 w-24 rounded skeleton-shimmer" />
+    <div className="pageskeletons__container-037 animate-fade-in">
+      <div className="pageskeletons__card-008">
+        <div className="pageskeletons__layout-010">
+          <div className="pageskeletons__container-038 skeleton-shimmer" />
+          <div className="pageskeletons__container-039 skeleton-shimmer" />
         </div>
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="pageskeletons__grid-003">
         {[1, 2, 3, 4, 5, 6].map((i) => (
           <div
             key={i}
-            className="bg-white rounded-xl border border-[#E4E0F5] p-3 space-y-2"
+            className="pageskeletons__card-009"
           >
-            <div className="h-28 rounded-lg skeleton-shimmer" />
-            <div className="h-4 w-3/4 rounded skeleton-shimmer" />
-            <div className="h-4 w-1/2 rounded skeleton-shimmer" />
+            <div className="pageskeletons__container-040 skeleton-shimmer" />
+            <div className="pageskeletons__container-041 skeleton-shimmer" />
+            <div className="pageskeletons__container-042 skeleton-shimmer" />
           </div>
         ))}
       </div>
@@ -171,57 +171,57 @@ export function SearchSkeleton() {
 
 export function CartSkeleton() {
   return (
-    <div className="max-w-4xl mx-auto space-y-4 animate-fade-in pointer-events-none select-none py-2">
+    <div className="pageskeletons__container-043 animate-fade-in">
       {/* Fake Header Row */}
-      <div className="flex items-center justify-between">
-        <div className="h-6 w-36 rounded-lg skeleton-shimmer" />
-        <div className="h-5 w-24 rounded-full skeleton-shimmer" />
+      <div className="pageskeletons__layout-010">
+        <div className="pageskeletons__container-044 skeleton-shimmer" />
+        <div className="pageskeletons__pill-004 skeleton-shimmer" />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div className="pageskeletons__grid-004">
         {/* Fake Cart Items List */}
-        <div className="lg:col-span-7 space-y-3">
+        <div className="pageskeletons__container-045">
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="bg-white rounded-2xl border border-[#E4E0F5] p-3.5 sm:p-4 flex items-center gap-3.5"
+              className="pageskeletons__card-010"
             >
-              <div className="w-16 h-16 rounded-xl skeleton-shimmer flex-shrink-0" />
-              <div className="flex-1 space-y-2">
-                <div className="h-4 w-40 rounded skeleton-shimmer" />
-                <div className="h-3.5 w-20 rounded skeleton-shimmer" />
+              <div className="pageskeletons__container-046 skeleton-shimmer" />
+              <div className="pageskeletons__container-004">
+                <div className="pageskeletons__container-047 skeleton-shimmer" />
+                <div className="pageskeletons__container-035 skeleton-shimmer" />
               </div>
-              <div className="h-8 w-20 rounded-lg skeleton-shimmer flex-shrink-0" />
+              <div className="pageskeletons__container-048 skeleton-shimmer" />
             </div>
           ))}
 
           {/* Fake Delivery Slot Banner */}
-          <div className="h-16 bg-white rounded-2xl border border-[#E4E0F5] p-4 skeleton-shimmer" />
+          <div className="pageskeletons__card-011 skeleton-shimmer" />
         </div>
 
         {/* Fake Bill Summary Sidebar */}
-        <div className="lg:col-span-5 space-y-3">
-          <div className="bg-white rounded-2xl border border-[#E4E0F5] p-4 sm:p-5 space-y-3">
-            <div className="h-5 w-32 rounded skeleton-shimmer" />
-            <div className="space-y-2 pt-2 border-t border-[#F0EEFF]">
-              <div className="flex justify-between">
-                <div className="h-3.5 w-24 rounded skeleton-shimmer" />
-                <div className="h-3.5 w-16 rounded skeleton-shimmer" />
+        <div className="pageskeletons__container-049">
+          <div className="pageskeletons__card-012">
+            <div className="pageskeletons__container-050 skeleton-shimmer" />
+            <div className="pageskeletons__container-051">
+              <div className="pageskeletons__layout-011">
+                <div className="pageskeletons__container-036 skeleton-shimmer" />
+                <div className="pageskeletons__container-034 skeleton-shimmer" />
               </div>
-              <div className="flex justify-between">
-                <div className="h-3.5 w-28 rounded skeleton-shimmer" />
-                <div className="h-3.5 w-12 rounded skeleton-shimmer" />
+              <div className="pageskeletons__layout-011">
+                <div className="pageskeletons__container-052 skeleton-shimmer" />
+                <div className="pageskeletons__container-053 skeleton-shimmer" />
               </div>
-              <div className="flex justify-between">
-                <div className="h-3.5 w-20 rounded skeleton-shimmer" />
-                <div className="h-3.5 w-14 rounded skeleton-shimmer" />
+              <div className="pageskeletons__layout-011">
+                <div className="pageskeletons__container-035 skeleton-shimmer" />
+                <div className="pageskeletons__container-054 skeleton-shimmer" />
               </div>
-              <div className="flex justify-between pt-2 border-t border-[#F0EEFF]">
-                <div className="h-5 w-28 rounded skeleton-shimmer" />
-                <div className="h-5 w-20 rounded skeleton-shimmer" />
+              <div className="pageskeletons__layout-012">
+                <div className="pageskeletons__container-055 skeleton-shimmer" />
+                <div className="pageskeletons__container-056 skeleton-shimmer" />
               </div>
             </div>
-            <div className="h-12 rounded-xl skeleton-shimmer w-full mt-3" />
+            <div className="pageskeletons__container-057 skeleton-shimmer" />
           </div>
         </div>
       </div>
@@ -231,38 +231,38 @@ export function CartSkeleton() {
 
 export function OrderDetailsSkeleton() {
   return (
-    <div className="max-w-3xl mx-auto space-y-4 animate-fade-in pointer-events-none select-none py-2">
+    <div className="pageskeletons__container-058 animate-fade-in">
       {/* Fake Order Status Card */}
-      <div className="bg-white rounded-3xl border border-[#E4E0F5] p-5 sm:p-6 space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="space-y-1.5">
-            <div className="h-6 w-48 rounded skeleton-shimmer" />
-            <div className="h-3.5 w-32 rounded skeleton-shimmer" />
+      <div className="pageskeletons__card-013">
+        <div className="pageskeletons__layout-010">
+          <div className="pageskeletons__container-014">
+            <div className="pageskeletons__container-059 skeleton-shimmer" />
+            <div className="pageskeletons__container-060 skeleton-shimmer" />
           </div>
-          <div className="h-7 w-24 rounded-full skeleton-shimmer" />
+          <div className="pageskeletons__pill-005 skeleton-shimmer" />
         </div>
         {/* Fake Timeline */}
-        <div className="flex items-center justify-between pt-4">
+        <div className="pageskeletons__layout-013">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="flex flex-col items-center gap-1.5">
-              <div className="w-8 h-8 rounded-full skeleton-shimmer" />
-              <div className="h-3 w-14 rounded skeleton-shimmer" />
+            <div key={i} className="pageskeletons__layout-014">
+              <div className="pageskeletons__pill-006 skeleton-shimmer" />
+              <div className="pageskeletons__container-061 skeleton-shimmer" />
             </div>
           ))}
         </div>
       </div>
 
       {/* Fake Items Card */}
-      <div className="bg-white rounded-2xl border border-[#E4E0F5] p-4 space-y-3">
-        <div className="h-5 w-32 rounded skeleton-shimmer" />
-        <div className="space-y-2">
+      <div className="pageskeletons__card-014">
+        <div className="pageskeletons__container-050 skeleton-shimmer" />
+        <div className="pageskeletons__container-062">
           {[1, 2].map((i) => (
-            <div key={i} className="flex items-center justify-between py-2 border-b border-[#F0EEFF] last:border-b-0">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg skeleton-shimmer" />
-                <div className="h-4 w-36 rounded skeleton-shimmer" />
+            <div key={i} className="pageskeletons__layout-015">
+              <div className="pageskeletons__layout-016">
+                <div className="pageskeletons__container-063 skeleton-shimmer" />
+                <div className="pageskeletons__container-026 skeleton-shimmer" />
               </div>
-              <div className="h-4 w-16 rounded skeleton-shimmer" />
+              <div className="pageskeletons__container-064 skeleton-shimmer" />
             </div>
           ))}
         </div>
@@ -273,14 +273,14 @@ export function OrderDetailsSkeleton() {
 
 export function GenericPageSkeleton() {
   return (
-    <div className="max-w-5xl mx-auto space-y-5 animate-fade-in pointer-events-none select-none py-4 px-2">
-      <div className="h-8 w-56 rounded-xl skeleton-shimmer" />
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+    <div className="pageskeletons__container-065 animate-fade-in">
+      <div className="pageskeletons__container-066 skeleton-shimmer" />
+      <div className="pageskeletons__grid-005">
         {[1, 2, 3, 4, 5, 6].map((i) => (
-          <div key={i} className="bg-white rounded-2xl border border-[#E4E0F5] p-4 space-y-3">
-            <div className="h-32 rounded-xl skeleton-shimmer w-full" />
-            <div className="h-4 w-3/4 rounded skeleton-shimmer" />
-            <div className="h-3.5 w-1/2 rounded skeleton-shimmer" />
+          <div key={i} className="pageskeletons__card-014">
+            <div className="pageskeletons__container-067 skeleton-shimmer" />
+            <div className="pageskeletons__container-041 skeleton-shimmer" />
+            <div className="pageskeletons__container-068 skeleton-shimmer" />
           </div>
         ))}
       </div>
@@ -295,81 +295,81 @@ export function GenericPageSkeleton() {
  */
 export function HomePageSkeleton({ includeHeader = true }: { includeHeader?: boolean }) {
   return (
-    <div className="w-full min-h-screen bg-transparent animate-fade-in pointer-events-none select-none flex flex-col">
+    <div className="pageskeletons__layout-017 animate-fade-in">
       {/* ── 1. HEADER SKELETON (1:1 with MohallaShop Header & Lavender Theme) ── */}
       {includeHeader && (
-        <header className="w-full bg-gradient-to-b from-[#EDE5FF] via-[#F3ECFF] to-[#EDE5FF] border-b border-[#6C2BD9]/10 relative z-30 overflow-hidden shadow-2xs">
+        <header className="pageskeletons__header-001">
           {/* Mobile Top Row (< 768px) */}
-          <div className="md:hidden flex items-center justify-between px-3 h-[50px]">
+          <div className="pageskeletons__layout-018">
             {/* Delivery Location Block */}
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg skeleton-shimmer shrink-0" />
-              <div className="flex flex-col gap-1">
-                <div className="h-3 w-24 rounded-md skeleton-shimmer" />
-                <div className="h-2 w-32 rounded-md skeleton-shimmer" />
+            <div className="pageskeletons__layout-003">
+              <div className="pageskeletons__container-069 skeleton-shimmer" />
+              <div className="pageskeletons__layout-019">
+                <div className="pageskeletons__container-070 skeleton-shimmer" />
+                <div className="pageskeletons__container-071 skeleton-shimmer" />
               </div>
             </div>
             {/* Actions: Cart + Avatar */}
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-xl skeleton-shimmer" />
-              <div className="w-8 h-8 rounded-full skeleton-shimmer" />
+            <div className="pageskeletons__layout-020">
+              <div className="pageskeletons__container-072 skeleton-shimmer" />
+              <div className="pageskeletons__pill-006 skeleton-shimmer" />
             </div>
           </div>
 
           {/* Mobile Search Row (< 768px) */}
-          <div className="md:hidden px-3 pb-2.5">
-            <div className="h-9.5 w-full bg-white/90 border border-[#E2E8F0] rounded-xl px-3 flex items-center justify-between shadow-2xs">
-              <div className="flex items-center gap-2 flex-1">
-                <div className="w-4 h-4 rounded-full skeleton-shimmer shrink-0" />
-                <div className="h-3 w-36 rounded skeleton-shimmer" />
+          <div className="pageskeletons__container-073">
+            <div className="pageskeletons__layout-021">
+              <div className="pageskeletons__layout-022">
+                <div className="pageskeletons__pill-007 skeleton-shimmer" />
+                <div className="pageskeletons__container-074 skeleton-shimmer" />
               </div>
-              <div className="w-7 h-7 rounded-lg skeleton-shimmer shrink-0" />
+              <div className="pageskeletons__container-069 skeleton-shimmer" />
             </div>
           </div>
 
           {/* Desktop Single-Row Header (>= 768px) */}
-          <div className="hidden md:flex items-center justify-between px-6 h-[60px] max-w-7xl mx-auto w-full gap-4">
+          <div className="pageskeletons__container-075">
             {/* Left: Brand Logo + Divider + Location */}
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg skeleton-shimmer shrink-0" />
-                <div className="h-5 w-24 rounded-md skeleton-shimmer hidden lg:block" />
+            <div className="pageskeletons__layout-016">
+              <div className="pageskeletons__layout-003">
+                <div className="pageskeletons__container-076 skeleton-shimmer" />
+                <div className="pageskeletons__container-077 skeleton-shimmer" />
               </div>
-              <div className="h-6 w-px bg-purple-200/80" />
-              <div className="flex flex-col gap-1">
-                <div className="h-3.5 w-28 rounded-md skeleton-shimmer" />
-                <div className="h-2.5 w-36 rounded-md skeleton-shimmer" />
+              <div className="pageskeletons__container-078" />
+              <div className="pageskeletons__layout-019">
+                <div className="pageskeletons__container-079 skeleton-shimmer" />
+                <div className="pageskeletons__container-080 skeleton-shimmer" />
               </div>
             </div>
 
             {/* Center: Search Bar */}
-            <div className="flex-1 max-w-xl">
-              <div className="h-10 w-full bg-white/90 border border-[#E2E8F0] rounded-xl px-3.5 flex items-center justify-between shadow-2xs">
-                <div className="flex items-center gap-2.5 flex-1">
-                  <div className="w-4 h-4 rounded-full skeleton-shimmer shrink-0" />
-                  <div className="h-3.5 w-48 rounded skeleton-shimmer" />
+            <div className="pageskeletons__container-081">
+              <div className="pageskeletons__layout-023">
+                <div className="pageskeletons__layout-024">
+                  <div className="pageskeletons__pill-007 skeleton-shimmer" />
+                  <div className="pageskeletons__container-082 skeleton-shimmer" />
                 </div>
-                <div className="w-8 h-8 rounded-lg skeleton-shimmer shrink-0" />
+                <div className="pageskeletons__container-076 skeleton-shimmer" />
               </div>
             </div>
 
             {/* Right: Cart + Avatar + User text */}
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl skeleton-shimmer" />
-              <div className="flex items-center gap-2">
-                <div className="w-9 h-9 rounded-full skeleton-shimmer" />
-                <div className="h-3.5 w-16 rounded-md skeleton-shimmer hidden lg:block" />
+            <div className="pageskeletons__layout-016">
+              <div className="pageskeletons__container-083 skeleton-shimmer" />
+              <div className="pageskeletons__layout-003">
+                <div className="pageskeletons__pill-008 skeleton-shimmer" />
+                <div className="pageskeletons__container-084 skeleton-shimmer" />
               </div>
             </div>
           </div>
 
           {/* Category Navigation Bar Skeleton (Compact Strip) */}
-          <div className="w-full border-t border-purple-200/40 py-1.5 px-3 md:px-6">
-            <div className="flex items-center gap-2.5 sm:gap-3 md:gap-4 overflow-hidden max-w-7xl mx-auto">
+          <div className="pageskeletons__container-085">
+            <div className="pageskeletons__layout-025">
               {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => (
-                <div key={i} className="flex flex-col items-center gap-1 shrink-0">
-                  <div className="w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-xl skeleton-shimmer" />
-                  <div className="h-2 w-8 sm:w-10 rounded skeleton-shimmer" />
+                <div key={i} className="pageskeletons__layout-026">
+                  <div className="pageskeletons__container-086 skeleton-shimmer" />
+                  <div className="pageskeletons__container-087 skeleton-shimmer" />
                 </div>
               ))}
             </div>
@@ -378,67 +378,67 @@ export function HomePageSkeleton({ includeHeader = true }: { includeHeader?: boo
       )}
 
       {/* ── 2. MAIN FEED BODY SKELETON ── */}
-      <main className="w-full flex-1 max-w-7xl mx-auto px-2.5 sm:px-4 md:px-6 py-3 space-y-5 sm:space-y-6">
+      <main className="pageskeletons__main-001">
         {/* Hero Banner Skeleton */}
-        <div className="w-full h-32 sm:h-44 md:h-52 rounded-2xl bg-white border border-[#E8DFFF] p-4 flex items-center justify-between shadow-xs overflow-hidden relative">
-          <div className="space-y-2.5 sm:space-y-3 z-10 w-2/3">
-            <div className="h-2.5 w-20 rounded-full skeleton-shimmer" />
-            <div className="h-5 sm:h-7 w-48 sm:w-64 rounded-lg skeleton-shimmer" />
-            <div className="h-3 sm:h-4 w-36 sm:w-48 rounded-md skeleton-shimmer" />
-            <div className="h-7 sm:h-8 w-24 sm:w-32 rounded-xl skeleton-shimmer mt-2" />
+        <div className="pageskeletons__card-015">
+          <div className="pageskeletons__container-088">
+            <div className="pageskeletons__pill-009 skeleton-shimmer" />
+            <div className="pageskeletons__container-089 skeleton-shimmer" />
+            <div className="pageskeletons__container-090 skeleton-shimmer" />
+            <div className="pageskeletons__container-091 skeleton-shimmer" />
           </div>
-          <div className="w-24 h-24 sm:w-36 sm:h-36 rounded-2xl skeleton-shimmer shrink-0" />
+          <div className="pageskeletons__container-092 skeleton-shimmer" />
         </div>
 
         {/* Section 1: Nearby Shops Carousel Skeleton */}
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between px-0.5">
-            <div className="flex items-center gap-2">
-              <div className="w-5 h-5 rounded-md skeleton-shimmer" />
-              <div className="h-4 sm:h-5 w-32 sm:w-40 rounded-lg skeleton-shimmer" />
+        <div className="pageskeletons__container-093">
+          <div className="pageskeletons__layout-027">
+            <div className="pageskeletons__layout-003">
+              <div className="pageskeletons__container-094 skeleton-shimmer" />
+              <div className="pageskeletons__container-095 skeleton-shimmer" />
             </div>
-            <div className="h-3.5 w-14 rounded-md skeleton-shimmer" />
+            <div className="pageskeletons__container-008 skeleton-shimmer" />
           </div>
-          <div className="flex items-center gap-2.5 sm:gap-3.5 overflow-hidden pb-1">
+          <div className="pageskeletons__layout-028">
             {[1, 2, 3, 4, 5].map((i) => (
               <div
                 key={i}
-                className="w-[145px] sm:w-[170px] md:w-[190px] shrink-0 bg-white rounded-xl sm:rounded-2xl border border-[#E8DFFF] p-2 sm:p-2.5 space-y-2 shadow-2xs"
+                className="pageskeletons__card-016"
               >
-                <div className="h-18 sm:h-22 rounded-lg sm:rounded-xl skeleton-shimmer w-full" />
-                <div className="space-y-1">
-                  <div className="h-3.5 w-4/5 rounded skeleton-shimmer" />
-                  <div className="h-2.5 w-2/3 rounded skeleton-shimmer" />
+                <div className="pageskeletons__container-096 skeleton-shimmer" />
+                <div className="pageskeletons__container-097">
+                  <div className="pageskeletons__container-098 skeleton-shimmer" />
+                  <div className="pageskeletons__container-099 skeleton-shimmer" />
                 </div>
-                <div className="h-2 w-3/4 rounded-full skeleton-shimmer" />
+                <div className="pageskeletons__pill-010 skeleton-shimmer" />
               </div>
             ))}
           </div>
         </div>
 
         {/* Section 2: Top Deals / Featured Products Carousel Skeleton */}
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between px-0.5">
-            <div className="flex items-center gap-2">
-              <div className="w-5 h-5 rounded-md skeleton-shimmer" />
-              <div className="h-4 sm:h-5 w-36 sm:w-44 rounded-lg skeleton-shimmer" />
+        <div className="pageskeletons__container-093">
+          <div className="pageskeletons__layout-027">
+            <div className="pageskeletons__layout-003">
+              <div className="pageskeletons__container-094 skeleton-shimmer" />
+              <div className="pageskeletons__container-100 skeleton-shimmer" />
             </div>
-            <div className="h-3.5 w-14 rounded-md skeleton-shimmer" />
+            <div className="pageskeletons__container-008 skeleton-shimmer" />
           </div>
-          <div className="flex items-center gap-2.5 sm:gap-3.5 overflow-hidden pb-1">
+          <div className="pageskeletons__layout-028">
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <div
                 key={i}
-                className="w-[135px] sm:w-[155px] md:w-[175px] shrink-0 bg-white rounded-xl sm:rounded-2xl border border-[#E8DFFF] p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs space-y-2"
+                className="pageskeletons__card-017"
               >
-                <div className="h-22 sm:h-26 rounded-lg sm:rounded-xl skeleton-shimmer w-full" />
-                <div className="space-y-1">
-                  <div className="h-3 w-full rounded skeleton-shimmer" />
-                  <div className="h-2.5 w-14 rounded skeleton-shimmer" />
+                <div className="pageskeletons__container-101 skeleton-shimmer" />
+                <div className="pageskeletons__container-097">
+                  <div className="pageskeletons__container-102 skeleton-shimmer" />
+                  <div className="pageskeletons__container-103 skeleton-shimmer" />
                 </div>
-                <div className="flex items-center justify-between pt-1">
-                  <div className="h-4 w-10 rounded skeleton-shimmer" />
-                  <div className="h-6.5 w-14 rounded-lg skeleton-shimmer" />
+                <div className="pageskeletons__layout-006">
+                  <div className="pageskeletons__container-104 skeleton-shimmer" />
+                  <div className="pageskeletons__container-105 skeleton-shimmer" />
                 </div>
               </div>
             ))}
@@ -446,28 +446,28 @@ export function HomePageSkeleton({ includeHeader = true }: { includeHeader?: boo
         </div>
 
         {/* Section 3: Fresh Fruits & Vegetables Carousel Skeleton */}
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between px-0.5">
-            <div className="flex items-center gap-2">
-              <div className="w-5 h-5 rounded-md skeleton-shimmer" />
-              <div className="h-4 sm:h-5 w-36 sm:w-48 rounded-lg skeleton-shimmer" />
+        <div className="pageskeletons__container-093">
+          <div className="pageskeletons__layout-027">
+            <div className="pageskeletons__layout-003">
+              <div className="pageskeletons__container-094 skeleton-shimmer" />
+              <div className="pageskeletons__container-106 skeleton-shimmer" />
             </div>
-            <div className="h-3.5 w-14 rounded-md skeleton-shimmer" />
+            <div className="pageskeletons__container-008 skeleton-shimmer" />
           </div>
-          <div className="flex items-center gap-2.5 sm:gap-3.5 overflow-hidden pb-1">
+          <div className="pageskeletons__layout-028">
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <div
                 key={i}
-                className="w-[135px] sm:w-[155px] md:w-[175px] shrink-0 bg-white rounded-xl sm:rounded-2xl border border-[#E8DFFF] p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs space-y-2"
+                className="pageskeletons__card-017"
               >
-                <div className="h-22 sm:h-26 rounded-lg sm:rounded-xl skeleton-shimmer w-full" />
-                <div className="space-y-1">
-                  <div className="h-3 w-full rounded skeleton-shimmer" />
-                  <div className="h-2.5 w-14 rounded skeleton-shimmer" />
+                <div className="pageskeletons__container-101 skeleton-shimmer" />
+                <div className="pageskeletons__container-097">
+                  <div className="pageskeletons__container-102 skeleton-shimmer" />
+                  <div className="pageskeletons__container-103 skeleton-shimmer" />
                 </div>
-                <div className="flex items-center justify-between pt-1">
-                  <div className="h-4 w-10 rounded skeleton-shimmer" />
-                  <div className="h-6.5 w-14 rounded-lg skeleton-shimmer" />
+                <div className="pageskeletons__layout-006">
+                  <div className="pageskeletons__container-104 skeleton-shimmer" />
+                  <div className="pageskeletons__container-105 skeleton-shimmer" />
                 </div>
               </div>
             ))}
@@ -476,11 +476,11 @@ export function HomePageSkeleton({ includeHeader = true }: { includeHeader?: boo
       </main>
 
       {/* ── 3. MOBILE BOTTOM NAVIGATION BAR SKELETON (< 768px) ── */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 h-14 bg-white/95 border-t border-[#E8DFFF] flex items-center justify-around z-30 px-2 shadow-sm">
+      <div className="pageskeletons__layout-029">
         {[1, 2, 3, 4, 5].map((i) => (
-          <div key={i} className="flex flex-col items-center gap-1">
-            <div className="w-5 h-5 rounded-md skeleton-shimmer" />
-            <div className="h-2 w-8 rounded skeleton-shimmer" />
+          <div key={i} className="pageskeletons__layout-030">
+            <div className="pageskeletons__container-094 skeleton-shimmer" />
+            <div className="pageskeletons__container-107 skeleton-shimmer" />
           </div>
         ))}
       </div>
@@ -492,63 +492,63 @@ export const FullPageSkeleton = HomePageSkeleton;
 
 export function SellerPortalSkeleton() {
   return (
-    <div className="w-full space-y-4 animate-fade-in pointer-events-none select-none">
+    <div className="pageskeletons__container-108 animate-fade-in">
       {/* Top Header Shimmer */}
-      <div className="flex items-center justify-between gap-3 bg-white px-4 py-3 rounded-2xl border border-slate-200/80 shadow-2xs">
-        <div className="h-8 w-72 rounded-xl skeleton-shimmer" />
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full skeleton-shimmer" />
-          <div className="w-36 h-8 rounded-full skeleton-shimmer" />
+      <div className="pageskeletons__card-018">
+        <div className="pageskeletons__container-109 skeleton-shimmer" />
+        <div className="pageskeletons__layout-016">
+          <div className="pageskeletons__pill-006 skeleton-shimmer" />
+          <div className="pageskeletons__pill-011 skeleton-shimmer" />
         </div>
       </div>
 
       {/* 5 Summary Metric Cards Shimmer */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+      <div className="pageskeletons__grid-006">
         {[1, 2, 3, 4, 5].map((i) => (
           <div
             key={i}
-            className="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-3"
+            className="pageskeletons__card-019"
           >
-            <div className="flex items-center justify-between">
-              <div className="w-8 h-8 rounded-xl skeleton-shimmer" />
-              <div className="w-16 h-4 rounded-md skeleton-shimmer" />
+            <div className="pageskeletons__layout-010">
+              <div className="pageskeletons__container-110 skeleton-shimmer" />
+              <div className="pageskeletons__container-111 skeleton-shimmer" />
             </div>
-            <div className="space-y-1.5">
-              <div className="h-3 w-20 rounded skeleton-shimmer" />
-              <div className="h-6 w-24 rounded-lg skeleton-shimmer" />
+            <div className="pageskeletons__container-014">
+              <div className="pageskeletons__container-112 skeleton-shimmer" />
+              <div className="pageskeletons__container-113 skeleton-shimmer" />
             </div>
-            <div className="h-3 w-full rounded skeleton-shimmer" />
+            <div className="pageskeletons__container-102 skeleton-shimmer" />
           </div>
         ))}
       </div>
 
       {/* Tab Filter Pills Shimmer */}
-      <div className="flex items-center gap-2 overflow-hidden pb-1">
+      <div className="pageskeletons__layout-031">
         {[90, 80, 85, 95, 100].map((w, i) => (
           <div
             key={i}
-            className="h-8 rounded-xl skeleton-shimmer"
+            className="pageskeletons__container-114 skeleton-shimmer"
             style={{ width: `${w}px` }}
           />
         ))}
       </div>
 
       {/* Main Table / Grid Content Shimmer */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-4 space-y-3">
-        <div className="h-9 w-full rounded-xl skeleton-shimmer mb-4" />
+      <div className="pageskeletons__card-020">
+        <div className="pageskeletons__container-115 skeleton-shimmer" />
         {[1, 2, 3, 4, 5, 6].map((i) => (
-          <div key={i} className="flex items-center justify-between py-2.5 border-b border-slate-100 gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg skeleton-shimmer shrink-0" />
-              <div className="space-y-1">
-                <div className="h-3.5 w-32 rounded skeleton-shimmer" />
-                <div className="h-2.5 w-20 rounded skeleton-shimmer" />
+          <div key={i} className="pageskeletons__layout-032">
+            <div className="pageskeletons__layout-016">
+              <div className="pageskeletons__container-076 skeleton-shimmer" />
+              <div className="pageskeletons__container-097">
+                <div className="pageskeletons__container-060 skeleton-shimmer" />
+                <div className="pageskeletons__container-116 skeleton-shimmer" />
               </div>
             </div>
-            <div className="h-4 w-16 rounded skeleton-shimmer" />
-            <div className="h-5 w-20 rounded-full skeleton-shimmer" />
-            <div className="h-4 w-12 rounded skeleton-shimmer" />
-            <div className="h-6 w-16 rounded-lg skeleton-shimmer" />
+            <div className="pageskeletons__container-064 skeleton-shimmer" />
+            <div className="pageskeletons__pill-012 skeleton-shimmer" />
+            <div className="pageskeletons__container-017 skeleton-shimmer" />
+            <div className="pageskeletons__container-117 skeleton-shimmer" />
           </div>
         ))}
       </div>

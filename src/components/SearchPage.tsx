@@ -88,20 +88,20 @@ function ShopCardRow({
   return (
     <div
       onClick={() => onSelectShop(shop)}
-      className="bg-white rounded-2xl border border-[#EBE7F5] hover:border-[#6C2BD9]/50 hover:bg-[#FAF9FF]/40 p-2 min-[360px]:p-2 sm:p-2.5 transition-all cursor-pointer group shadow-2xs hover:shadow-xs flex items-center gap-2 min-[360px]:gap-2.5 sm:gap-3.5 relative overflow-hidden min-h-[70px] min-[360px]:min-h-[74px] sm:min-h-[78px]"
+      className="searchpage__card-001"
     >
       {/* 1. LEFT: Shop Image (~52-56px on mobile) with overlay tag */}
-      <div className="w-[52px] h-[52px] min-[360px]:w-[56px] min-[360px]:h-[56px] sm:w-[64px] sm:h-[64px] rounded-xl overflow-hidden shrink-0 relative border border-black/5 bg-[#F6F4FB]">
+      <div className="searchpage__container-001">
         {/* Top banner overlay with shop name matching reference */}
-        <div className="absolute top-0 inset-x-0 bg-black/65 backdrop-blur-2xs py-0.5 px-0.5 text-center z-10">
-          <span className="text-[6.5px] min-[360px]:text-[7px] sm:text-[7.5px] font-bold text-white tracking-tight truncate block leading-tight">
+        <div className="searchpage__container-002 backdrop-blur-2xs">
+          <span className="searchpage__text-001">
             {shortOverlayName}
           </span>
         </div>
         <img
           src={shop.img || "/images/1655522060985-6769176edff7.jpg"}
           alt={shop.name}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+          className="searchpage__image-001"
           loading="lazy"
           onError={(e) => {
             (e.currentTarget as HTMLImageElement).src =
@@ -111,26 +111,26 @@ function ShopCardRow({
       </div>
 
       {/* 2. CENTER: Shop Information (flex: 1 min-w-0, ~198px wide on 360px screens) */}
-      <div className="min-w-0 flex-1 flex flex-col justify-between self-stretch py-0.5 overflow-hidden">
+      <div className="searchpage__layout-001">
         {/* Row 1: Shop Name - Full name visible on 1 line */}
-        <div className="min-w-0">
-          <h4 className="font-display font-bold text-[#171329] text-[12px] min-[360px]:text-[12.5px] min-[400px]:text-[13px] leading-tight group-hover:text-[#6C2BD9] transition-colors truncate">
+        <div className="searchpage__container-003">
+          <h4 className="searchpage__heading-001">
             {shop.name}
           </h4>
         </div>
 
         {/* Row 2: Category Badge (7-8px) */}
-        <div className="flex items-center gap-1.5 min-w-0">
+        <div className="searchpage__layout-002">
           <span
-            className={`text-[7px] min-[360px]:text-[7.5px] font-bold px-1.5 py-0.5 rounded-full shrink-0 whitespace-nowrap leading-none ${
+            className={`searchpage__status-badge-001 ${
               shop.tag?.toLowerCase().includes("grocer")
-                ? "bg-[#DCFCE7] text-[#15803D]"
+                ? "searchpage__text-002"
                 : shop.tag?.toLowerCase().includes("produce") ||
                   shop.tag?.toLowerCase().includes("fresh")
-                ? "bg-[#EDE9FE] text-[#6C2BD9]"
+                ? "searchpage__text-003"
                 : shop.tag?.toLowerCase().includes("pharm")
-                ? "bg-[#EDE9FE] text-[#6C2BD9]"
-                : "bg-[#EDE9FE] text-[#6C2BD9]"
+                ? "searchpage__text-003"
+                : "searchpage__text-003"
             }`}
           >
             {shop.tag || "Local Shop"}
@@ -138,27 +138,27 @@ function ShopCardRow({
         </div>
 
         {/* Row 3: Rating (8-9px) + Free Delivery Threshold (8-9px) */}
-        <div className="flex items-center gap-1.5 min-w-0 text-[8px] min-[360px]:text-[8.5px] leading-none whitespace-nowrap">
-          <span className="flex items-center gap-0.5 shrink-0">
+        <div className="searchpage__layout-003">
+          <span className="searchpage__text-004">
             <span>⭐</span>
-            <span className="font-bold text-[#171329]">{shop.rating}</span>
-            <span className="text-[#6B6580]">({reviewsCount})</span>
+            <span className="searchpage__text-005">{shop.rating}</span>
+            <span className="searchpage__text-006">({reviewsCount})</span>
           </span>
-          <span className="text-[#D1D5DB] shrink-0">·</span>
-          <span className="font-semibold text-[#15803D] flex items-center gap-0.5 truncate">
-            <span className="shrink-0">🚚</span>
-            <span className="truncate">Free delivery above {freeDeliveryThreshold}</span>
+          <span className="searchpage__text-007">·</span>
+          <span className="searchpage__text-008">
+            <span className="searchpage__text-009">🚚</span>
+            <span className="searchpage__text-010">Free delivery above {freeDeliveryThreshold}</span>
           </span>
         </div>
       </div>
 
       {/* 3. RIGHT: Delivery Time (Top) & Distance (Bottom) */}
-      <div className="flex flex-col items-end justify-center self-stretch shrink-0 py-0.5 gap-1 text-right">
-        <span className="text-[9.5px] min-[360px]:text-[10px] font-bold text-[#6C2BD9] bg-purple-50 px-1.5 py-0.5 rounded-md flex items-center gap-0.5 border border-purple-100 whitespace-nowrap">
+      <div className="searchpage__layout-004">
+        <span className="searchpage__text-011">
           <span>🕒</span>
           <span>{shop.time || "15–25 min"}</span>
         </span>
-        <span className="text-[9px] min-[360px]:text-[9.5px] font-bold text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded-md flex items-center gap-0.5 border border-amber-200/60 whitespace-nowrap">
+        <span className="searchpage__text-012">
           <span>📍</span>
           <span>{cleanDist}</span>
         </span>
@@ -250,39 +250,39 @@ export default function SearchPage({
   };
 
   return (
-    <div className="animate-in fade-in duration-200 pb-4 sm:pb-6 w-full px-0 sm:px-1">
+    <div className="animate-in fade-in searchpage__container-004">
       {/* Accessible Page H1 for Crawlers & Screen Readers */}
-      <h1 className="sr-only">
+      <h1 className="searchpage__heading-002">
         {cleanQuery ? `Search Results for "${cleanQuery}" | MohallaShop` : "Search Local Stores & Products | MohallaShop"}
       </h1>
 
       {/* ─── 1. CATEGORY / FILTER CHIP AREA (Below Search Bar with proper breathing room) ─── */}
-      <div className="pt-1.5 pb-2 px-0.5">
+      <div className="searchpage__container-005">
         {selectedCategory ? (
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] text-[#7C6FA0] font-medium">Filtered by:</span>
+          <div className="searchpage__layout-005">
+            <div className="searchpage__layout-006">
+              <span className="searchpage__text-013">Filtered by:</span>
               <button
                 type="button"
                 onClick={() => handleCategoryChange(null)}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#EDE9FE] text-[#5B21F5] border border-[#DDD6FE] hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition-all cursor-pointer shadow-2xs group"
+                className="searchpage__danger-button-001"
                 aria-label={`Remove ${selectedCategory} filter`}
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] inline-block shrink-0" />
+                <span className="searchpage__status-badge-002" />
                 <span>{selectedCategory}</span>
-                <span className="text-[11px] font-black text-[#6C2BD9] group-hover:text-rose-600">✕</span>
+                <span className="searchpage__text-014">✕</span>
               </button>
             </div>
             <button
               type="button"
               onClick={() => handleCategoryChange(null)}
-              className="text-[11px] font-semibold text-[#7C6FA0] hover:text-[#5B21F5] cursor-pointer"
+              className="searchpage__action-button-001"
             >
               Show all
             </button>
           </div>
         ) : (
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <div className="searchpage__layout-007 no-scrollbar">
             {QUICK_FILTER_CHIPS.map((cat) => (
               <button
                 key={cat.id}
@@ -291,10 +291,10 @@ export default function SearchPage({
                   if (cat.id === "all") handleCategoryChange(null);
                   else handleCategoryChange(cat.id);
                 }}
-                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 transition-all cursor-pointer flex items-center gap-1 leading-none ${
+                className={`searchpage__action-button-002 ${
                   (cat.id === "all" && !selectedCategory) || selectedCategory === cat.id
-                    ? "bg-[#6C2BD9] text-white shadow-2xs font-bold"
-                    : "bg-[#FAF9FF] text-[#5B21F5] border border-[#DDD6FE] hover:bg-[#EDE9FE]"
+                    ? "searchpage__action-button-003"
+                    : "searchpage__action-button-004"
                 }`}
               >
                 <span>{cat.emoji}</span>
@@ -307,48 +307,48 @@ export default function SearchPage({
 
       {/* ─── 2. DEFAULT VIEW (When no query is typed): Popular Searches (Top) → Search by Local Shops ─── */}
       {!cleanQuery && (
-        <div className="space-y-3 min-[360px]:space-y-3.5 sm:space-y-4">
+        <div className="searchpage__container-006">
           {/* 1. Popular Searches (Placed at TOP, compact, clear and well-adjusted) */}
-          <div className="bg-white rounded-xl border border-[#EDE8F8] p-2 min-[360px]:p-2.5 sm:p-3 shadow-2xs">
-            <div className="flex items-center justify-between mb-1.5 px-0.5">
-              <div className="flex items-center gap-1.5">
-                <span className="text-[11px] min-[360px]:text-[12px] text-amber-500 leading-none">⚡</span>
-                <h3 className="text-[11px] min-[360px]:text-[11.5px] sm:text-xs font-bold text-[#171329] tracking-tight">
+          <div className="searchpage__card-002">
+            <div className="searchpage__layout-008">
+              <div className="searchpage__layout-009">
+                <span className="searchpage__text-015">⚡</span>
+                <h3 className="searchpage__heading-003">
                   Popular Searches
                 </h3>
               </div>
-              <span className="text-[9px] min-[360px]:text-[9.5px] text-[#7C6FA0] font-medium">
+              <span className="searchpage__text-016">
                 Trending
               </span>
             </div>
 
-            <div className="flex flex-wrap gap-1 min-[360px]:gap-1.5">
+            <div className="searchpage__layout-010">
               {POPULAR_SEARCHES.map((item) => (
                 <button
                   key={item.term}
                   type="button"
                   onClick={() => onQueryChange(item.term)}
-                  className="inline-flex items-center gap-1 px-2 min-[360px]:px-2.5 py-1 rounded-full text-[10px] min-[360px]:text-[10.5px] sm:text-[11px] font-medium bg-[#FAF9FF] hover:bg-[#EDE8FE] text-[#5B21F5] border border-[#E3DEF5] hover:border-[#C4B5FD] transition-all cursor-pointer active:scale-95 leading-none"
+                  className="searchpage__action-button-005"
                 >
-                  <span className="text-[10.5px] min-[360px]:text-[11px] shrink-0">{item.emoji}</span>
-                  <span className="truncate">{item.label}</span>
+                  <span className="searchpage__text-017">{item.emoji}</span>
+                  <span className="searchpage__text-010">{item.label}</span>
                 </button>
               ))}
             </div>
           </div>
 
           {/* 2. Search by Local Shops (Directly below Popular Searches) */}
-          <div className="space-y-2">
+          <div className="searchpage__container-007">
             {/* Section Header */}
-            <div className="flex items-center gap-2 px-0.5">
-              <div className="w-7 h-7 min-[360px]:w-8 min-[360px]:h-8 rounded-xl bg-[#EDE9FE] text-[#6C2BD9] flex items-center justify-center text-sm min-[360px]:text-base shadow-2xs shrink-0">
+            <div className="searchpage__layout-011">
+              <div className="searchpage__layout-012">
                 🏪
               </div>
-              <div className="min-w-0">
-                <h3 className="font-display font-black text-[#171329] text-[13.5px] min-[360px]:text-[14.5px] sm:text-base tracking-tight leading-tight">
+              <div className="searchpage__container-003">
+                <h3 className="searchpage__heading-004">
                   Search by Local Shops
                 </h3>
-                <p className="text-[9.5px] min-[360px]:text-[10px] sm:text-[11px] text-[#6B6580] mt-0.5 leading-none">
+                <p className="searchpage__copy-001">
                   Find trusted shops near you
                 </p>
               </div>
@@ -356,7 +356,7 @@ export default function SearchPage({
 
             {/* Shop Cards List */}
             {matchedShops.length > 0 ? (
-              <div className="flex flex-col gap-2 sm:gap-2.5">
+              <div className="searchpage__layout-013">
                 {matchedShops.map((shop) => (
                   <ShopCardRow
                     key={shop.name}
@@ -366,14 +366,14 @@ export default function SearchPage({
                 ))}
               </div>
             ) : (
-              <div className="bg-white rounded-2xl border border-[#EBE7F5] p-6 text-center shadow-2xs">
-                <p className="text-xs text-[#7C6FA0] mb-2">
+              <div className="searchpage__card-003">
+                <p className="searchpage__copy-002">
                   No shops found in &ldquo;{selectedCategory}&rdquo;
                 </p>
                 <button
                   type="button"
                   onClick={() => handleCategoryChange(null)}
-                  className="px-3 py-1 bg-[#6C2BD9] text-white text-xs font-bold rounded-lg cursor-pointer"
+                  className="searchpage__action-button-006"
                 >
                   View All Shops
                 </button>
@@ -385,21 +385,21 @@ export default function SearchPage({
 
       {/* ─── 3. WHEN SEARCH HAS NO RESULTS ─── */}
       {cleanQuery && totalResults === 0 && (
-        <div className="bg-white rounded-2xl border border-[#E4E0F5] p-6 sm:p-10 text-center shadow-xs">
-          <div className="text-4xl sm:text-5xl mb-3">🔍</div>
-          <h3 className="text-base sm:text-lg font-bold text-[#1A1A2E] mb-1">
+        <div className="searchpage__card-004">
+          <div className="searchpage__container-008">🔍</div>
+          <h3 className="searchpage__heading-005">
             No results found for &ldquo;{query}&rdquo;
           </h3>
-          <p className="text-xs sm:text-sm text-[#7C6FA0] max-w-md mx-auto mb-5">
+          <p className="searchpage__copy-003">
             We couldn&apos;t find any products, shops, or categories matching your search. Try different keywords like &ldquo;milk&rdquo;, &ldquo;tomato&rdquo;, or &ldquo;kirana&rdquo;.
           </p>
-          <div className="flex flex-wrap justify-center gap-1.5 sm:gap-2">
+          <div className="searchpage__layout-014">
             {["Amul Milk", "Tomato", "Potato", "Atta", "Pharmacy", "Fresh Bazaar"].map((term) => (
               <button
                 key={term}
                 type="button"
                 onClick={() => onQueryChange(term)}
-                className="px-3 py-1.5 bg-[#F0EEFF] text-[#5B21F5] text-xs font-bold rounded-xl hover:bg-[#E0DAFE] transition-colors"
+                className="searchpage__action-button-007"
               >
                 Try &ldquo;{term}&rdquo;
               </button>
@@ -410,16 +410,16 @@ export default function SearchPage({
 
       {/* ─── 4. SEARCH RESULTS DISPLAY (When query is active) ─── */}
       {cleanQuery && totalResults > 0 && (
-        <div className="space-y-4">
+        <div className="searchpage__container-009">
           {/* Quick Result Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <div className="searchpage__layout-007 no-scrollbar">
             <button
               type="button"
               onClick={() => setActiveTab("all")}
-              className={`px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
+              className={`searchpage__action-button-008 ${
                 activeTab === "all"
-                  ? "bg-[#6C2BD9] text-white shadow-2xs"
-                  : "bg-white text-[#6B6580] border border-[#E4E0F5]"
+                  ? "searchpage__action-button-009"
+                  : "searchpage__action-button-010"
               }`}
             >
               All ({totalResults})
@@ -428,10 +428,10 @@ export default function SearchPage({
               <button
                 type="button"
                 onClick={() => setActiveTab("shops")}
-                className={`px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
+                className={`searchpage__action-button-008 ${
                   activeTab === "shops"
-                    ? "bg-[#6C2BD9] text-white shadow-2xs"
-                    : "bg-white text-[#6B6580] border border-[#E4E0F5]"
+                    ? "searchpage__action-button-009"
+                    : "searchpage__action-button-010"
                 }`}
               >
                 Shops ({matchedShops.length})
@@ -441,10 +441,10 @@ export default function SearchPage({
               <button
                 type="button"
                 onClick={() => setActiveTab("products")}
-                className={`px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
+                className={`searchpage__action-button-008 ${
                   activeTab === "products"
-                    ? "bg-[#6C2BD9] text-white shadow-2xs"
-                    : "bg-white text-[#6B6580] border border-[#E4E0F5]"
+                    ? "searchpage__action-button-009"
+                    : "searchpage__action-button-010"
                 }`}
               >
                 Products ({matchedProducts.length})
@@ -454,10 +454,10 @@ export default function SearchPage({
               <button
                 type="button"
                 onClick={() => setActiveTab("categories")}
-                className={`px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
+                className={`searchpage__action-button-008 ${
                   activeTab === "categories"
-                    ? "bg-[#6C2BD9] text-white shadow-2xs"
-                    : "bg-white text-[#6B6580] border border-[#E4E0F5]"
+                    ? "searchpage__action-button-009"
+                    : "searchpage__action-button-010"
                 }`}
               >
                 Categories ({matchedCategories.length})
@@ -467,13 +467,13 @@ export default function SearchPage({
 
           {/* SECTION: MATCHED SHOPS (Using the exact same compact ShopCardRow) */}
           {(activeTab === "all" || activeTab === "shops") && matchedShops.length > 0 && (
-            <div className="space-y-2">
-              <div className="flex items-center justify-between px-0.5">
-                <h3 className="text-xs sm:text-sm font-bold text-[#1A1A2E] uppercase tracking-wider flex items-center gap-1.5">
+            <div className="searchpage__container-007">
+              <div className="searchpage__layout-015">
+                <h3 className="searchpage__heading-006">
                   <span>🏪</span> Local Shops ({matchedShops.length})
                 </h3>
               </div>
-              <div className="flex flex-col gap-2 sm:gap-2.5">
+              <div className="searchpage__layout-013">
                 {matchedShops.map((shop) => (
                   <ShopCardRow
                     key={shop.name}
@@ -487,12 +487,12 @@ export default function SearchPage({
 
           {/* SECTION: MATCHED PRODUCTS */}
           {(activeTab === "all" || activeTab === "products") && matchedProducts.length > 0 && (
-            <div className="bg-white rounded-2xl border border-[#E4E0F5] p-3 sm:p-4 shadow-xs">
-              <div className="flex items-center justify-between mb-2.5">
-                <h3 className="text-xs sm:text-sm font-bold text-[#1A1A2E] uppercase tracking-wider flex items-center gap-1.5">
+            <div className="searchpage__card-005">
+              <div className="searchpage__layout-016">
+                <h3 className="searchpage__heading-006">
                   <span>📦</span> Products ({matchedProducts.length})
                 </h3>
-                <span className="text-[11px] text-[#7C6FA0]">
+                <span className="searchpage__text-018">
                   Tap to add or view shop
                 </span>
               </div>
@@ -524,13 +524,13 @@ export default function SearchPage({
 
           {/* SECTION: MATCHED CATEGORIES */}
           {(activeTab === "all" || activeTab === "categories") && matchedCategories.length > 0 && (
-            <div className="bg-white rounded-2xl border border-[#E4E0F5] p-3 sm:p-4 shadow-xs">
-              <div className="flex items-center justify-between mb-2.5">
-                <h3 className="text-xs sm:text-sm font-bold text-[#1A1A2E] uppercase tracking-wider flex items-center gap-1.5">
+            <div className="searchpage__card-005">
+              <div className="searchpage__layout-016">
+                <h3 className="searchpage__heading-006">
                   <span>🏷️</span> Categories ({matchedCategories.length})
                 </h3>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="searchpage__layout-017">
                 {matchedCategories.map((cat, idx) => (
                   <button
                     key={idx}
@@ -539,11 +539,11 @@ export default function SearchPage({
                       const clean = cat.label.replace(/\n/g, " ");
                       onQueryChange(clean);
                     }}
-                    className="flex items-center gap-2 px-3 py-1.5 bg-[#FAF9FF] hover:bg-[#EDE9FE] border border-[#DDD6FE] rounded-xl text-xs font-bold text-[#5B21F5] transition-all hover-lift"
+                    className="searchpage__action-button-011 hover-lift"
                   >
-                    <span className="text-base">{cat.emoji}</span>
+                    <span className="searchpage__text-019">{cat.emoji}</span>
                     <span>{cat.label.replace(/\n/g, " ")}</span>
-                    <span className="text-xs text-[#7C3AED]">→</span>
+                    <span className="searchpage__text-020">→</span>
                   </button>
                 ))}
               </div>

@@ -26,7 +26,7 @@ export default function ProductCardImage({
         />
       ) : (
         <div className="product-fallback-box">
-          <span className="product-fallback-emoji leading-none mb-1">
+          <span className="product-fallback-emoji productcardimage__text-001">
             {emoji || "🛍️"}
           </span>
           <span className="product-fallback-name">{alt}</span>

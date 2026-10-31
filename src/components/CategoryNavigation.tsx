@@ -180,15 +180,15 @@ export default function CategoryNavigation({
   return (
     <nav
       aria-label="Category Navigation"
-      className={`w-full overflow-hidden select-none relative group/nav ${className}`}
+      className={`categorynavigation__navigation-001 group/nav ${className}`}
     >
-      <div className="w-full">
+      <div className="categorynavigation__container-001">
         <div
           ref={scrollRef}
-          className="w-full overflow-x-auto py-1 sm:py-1.5 scroll-smooth select-none flex"
+          className="categorynavigation__layout-001"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
-          <div className="flex items-start justify-start gap-1.5 sm:gap-3 min-w-max mx-auto px-2.5 sm:px-4 md:px-6">
+          <div className="categorynavigation__layout-002">
             {TOP_NAV_CATEGORIES.map((cat) => {
               const isActive = selectedCategory === cat.id;
 
@@ -198,26 +198,26 @@ export default function CategoryNavigation({
                   data-cat-id={cat.id}
                   type="button"
                   onClick={() => handleClick(cat)}
-                  className="w-[58px] sm:w-[74px] md:w-[78px] flex flex-col items-center justify-start flex-shrink-0 cursor-pointer focus:outline-none transition-transform active:scale-95 group"
+                  className="categorynavigation__action-button-001"
                   title={`Filter by ${cat.label}`}
                 >
                   {/* Rounded-Square Image Thumbnail */}
                   <div
-                    className={`w-[42px] h-[42px] sm:w-[50px] sm:h-[50px] md:w-[54px] md:h-[54px] rounded-xl flex items-center justify-center p-1 relative overflow-hidden transition-all duration-150 ${
+                    className={`categorynavigation__layout-003 ${
                       isActive
-                        ? "bg-[#F5F0FF] border-[1.8px] border-[#6C2BD9] shadow-xs scale-105"
-                        : "bg-white border border-[#EDE9F6] hover:border-[#6C2BD9]/50 hover:bg-[#FAF9FF] shadow-2xs group-hover:scale-102"
+                        ? "categorynavigation__container-002"
+                        : "categorynavigation__container-003"
                     }`}
                   >
                     {cat.iconType === "dots" ? (
-                      <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-md sm:rounded-lg bg-[#F3EEFF] text-[#6C2BD9] flex items-center justify-center font-black text-[10px] sm:text-xs">
+                      <div className="categorynavigation__layout-004">
                         •••
                       </div>
                     ) : cat.image ? (
                       <img
                         src={cat.image}
                         alt={cat.label}
-                        className="w-full h-full object-contain rounded-lg group-hover:scale-105 transition-transform duration-200"
+                        className="categorynavigation__image-001"
                         loading="lazy"
                         onError={(e) => {
                           e.currentTarget.style.display = "none";
@@ -231,17 +231,17 @@ export default function CategoryNavigation({
                         }}
                       />
                     ) : (
-                      <span className="text-sm sm:text-lg">{cat.fallbackEmoji}</span>
+                      <span className="categorynavigation__text-001">{cat.fallbackEmoji}</span>
                     )}
                   </div>
 
                   {/* Category Label directly below thumbnail - Wraps cleanly in 2 lines, no cut-off ellipsis */}
-                  <div className="w-full min-h-[22px] sm:min-h-[26px] flex items-center justify-center px-0.5 mt-1">
+                  <div className="categorynavigation__layout-005">
                     <span
-                      className={`text-[9.5px] sm:text-[11px] text-center leading-[1.15] line-clamp-2 transition-colors tracking-tight ${
+                      className={`categorynavigation__text-002 ${
                         isActive
-                          ? "font-bold text-[#6C2BD9]"
-                          : "font-semibold text-[#1E1B4B] group-hover:text-[#6C2BD9]"
+                          ? "categorynavigation__text-003"
+                          : "categorynavigation__text-004"
                       }`}
                     >
                       {cat.label}
@@ -250,9 +250,9 @@ export default function CategoryNavigation({
 
                   {/* Active Indicator Underline */}
                   {isActive ? (
-                    <div className="w-4 sm:w-6 h-[2px] bg-[#6C2BD9] rounded-full mx-auto mt-0.5 shadow-xs" />
+                    <div className="categorynavigation__pill-001" />
                   ) : (
-                    <div className="h-[2px] mt-0.5" />
+                    <div className="categorynavigation__container-004" />
                   )}
                 </button>
               );

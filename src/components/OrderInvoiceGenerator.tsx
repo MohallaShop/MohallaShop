@@ -114,7 +114,7 @@ export default function OrderInvoiceGenerator({ order, onClose }: OrderInvoiceGe
   const isPaid = order.payment_status === "paid";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto animate-fade-in print:p-0 print:m-0 print:bg-white print:static print:overflow-visible">
+    <div className="orderinvoicegenerator__overlay-001 animate-fade-in">
       {/* Print Specific CSS to Isolate Document Sheet & Normalize A4 Margins */}
       <style>{`
         @media print {
@@ -154,29 +154,29 @@ export default function OrderInvoiceGenerator({ order, onClose }: OrderInvoiceGe
       `}</style>
 
       {/* Container Dialog */}
-      <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[96vh] overflow-y-auto shadow-2xl border border-[#CBD5E1] flex flex-col relative print:max-w-none print:max-h-none print:shadow-none print:border-none print:rounded-none print:overflow-visible">
+      <div className="orderinvoicegenerator__card-001">
 
         {/* Sticky Action Bar (Hidden on Print) */}
-        <div className="sticky top-0 z-20 bg-[#F8FAFC] border-b border-[#E2E8F0] px-4 py-3 flex items-center justify-between gap-3 no-print flex-wrap">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center font-bold text-xs">
+        <div className="orderinvoicegenerator__layout-001 no-print">
+          <div className="orderinvoicegenerator__layout-002">
+            <div className="orderinvoicegenerator__layout-003">
               📄
             </div>
             <div>
-              <span className="font-bold text-xs sm:text-sm text-[#0F172A] block leading-tight">
+              <span className="orderinvoicegenerator__text-001">
                 Tax Invoice & Cash Memo
               </span>
-              <span className="text-[11px] text-[#64748B]">
+              <span className="orderinvoicegenerator__text-002">
                 Official Retail Bill • Order #{orderNumber}
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="orderinvoicegenerator__layout-004">
             <button
               type="button"
               onClick={handlePrint}
-              className="px-4 py-2 bg-gradient-to-r from-[#7C3AED] to-[#5B21F5] hover:from-[#6D28D9] hover:to-[#4C1D95] text-white font-bold text-xs rounded-xl shadow-md shadow-[#5B21F5]/25 flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+              className="orderinvoicegenerator__action-button-001"
             >
               <span>🖨️</span>
               <span>Print / Download PDF</span>
@@ -184,7 +184,7 @@ export default function OrderInvoiceGenerator({ order, onClose }: OrderInvoiceGe
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-2 bg-white hover:bg-[#F1F5F9] text-[#334155] font-semibold text-xs rounded-xl border border-[#CBD5E1] transition-colors cursor-pointer"
+              className="orderinvoicegenerator__action-button-002"
             >
               ✕ Close
             </button>
@@ -194,85 +194,85 @@ export default function OrderInvoiceGenerator({ order, onClose }: OrderInvoiceGe
         {/* Printable Document Sheet (A4 Proportion) */}
         <div
           id="order-invoice-sheet"
-          className="p-6 sm:p-9 bg-white text-[#0F172A] text-[11px] sm:text-xs font-sans leading-relaxed print:p-0"
+          className="orderinvoicegenerator__container-001"
         >
           {/* 1. Header Bar: Brand Logo, Document Title & Invoice Meta */}
-          <div className="flex justify-between items-start border-b-2 border-[#0F172A] pb-4 mb-4">
-            <div className="flex items-center gap-3">
+          <div className="orderinvoicegenerator__layout-005">
+            <div className="orderinvoicegenerator__layout-006">
               <img
                 src={logoImg}
                 alt="MohallaShop"
-                className="w-12 h-12 rounded-xl object-cover border border-[#E2E8F0] shadow-xs"
+                className="orderinvoicegenerator__image-001"
               />
               <div>
-                <h1 className="text-xl sm:text-2xl font-black font-display tracking-tight text-[#0F172A] leading-tight">
+                <h1 className="orderinvoicegenerator__heading-001">
                   MohallaShop
                 </h1>
-                <p className="text-[10px] uppercase font-bold tracking-wider text-[#5B21F5]">
+                <p className="orderinvoicegenerator__copy-001">
                   Local Hyperlocal Fast-Commerce Platform
                 </p>
-                <p className="text-[10px] text-[#64748B]">
+                <p className="orderinvoicegenerator__copy-002">
                   Tax Invoice / Bill of Supply / Retail Cash Memo
                 </p>
               </div>
             </div>
 
-            <div className="text-right">
+            <div className="orderinvoicegenerator__container-002">
               {/* Payment Stamp Badge */}
-              <div className={`inline-block px-3 py-1 rounded-md text-[10px] font-black uppercase tracking-wider mb-1.5 ${isPaid ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-amber-100 text-amber-800 border border-amber-300"
+              <div className={`orderinvoicegenerator__container-003 ${isPaid ? "orderinvoicegenerator__container-004" : "orderinvoicegenerator__container-005"
                 }`}>
                 {isPaid ? "✓ PAID ONLINE" : "COLLECT AT DELIVERY (COD)"}
               </div>
-              <div className="font-mono text-[10px] font-bold text-[#0F172A]">
+              <div className="orderinvoicegenerator__container-006">
                 Invoice #{invoiceNumber}
               </div>
-              <div className="text-[10px] text-[#64748B]">
+              <div className="orderinvoicegenerator__container-007">
                 Date: {formattedOrderDate}
               </div>
             </div>
           </div>
 
           {/* 2. Top Grid: Sold By & Invoice Meta */}
-          <div className="grid grid-cols-2 gap-4 pb-4 border-b border-[#E2E8F0] mb-4 text-[11px]">
+          <div className="orderinvoicegenerator__grid-001">
             {/* Seller / Fulfillment Partner Info */}
-            <div className="space-y-0.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] block mb-1">
+            <div className="orderinvoicegenerator__container-008">
+              <span className="orderinvoicegenerator__text-003">
                 Fulfillment Store (Sold By):
               </span>
-              <p className="font-bold text-sm text-[#0F172A]">
+              <p className="orderinvoicegenerator__copy-003">
                 {order.shop_name || "Mohalla Kirana & Daily Store"}
               </p>
-              <p className="text-[#334155]">
+              <p className="orderinvoicegenerator__copy-004">
                 {order.shop_address || "Main Market, Station Road, Morena"}
               </p>
-              <p className="text-[#334155]">Morena, Madhya Pradesh – 476001</p>
-              <p className="text-[#64748B] pt-0.5">
+              <p className="orderinvoicegenerator__copy-004">Morena, Madhya Pradesh – 476001</p>
+              <p className="orderinvoicegenerator__copy-005">
                 Place of Supply: Morena (State Code 23 - MP)
               </p>
-              <p className="text-[#64748B]">
+              <p className="orderinvoicegenerator__copy-006">
                 Support: Mohallashop2026@gmail.com
               </p>
             </div>
 
             {/* Order & Tax Meta Info */}
-            <div className="text-right space-y-1">
+            <div className="orderinvoicegenerator__container-009">
               <div>
-                <span className="text-[#64748B]">Order Reference: </span>
-                <span className="font-bold font-mono text-[#5B21F5]">{orderNumber}</span>
+                <span className="orderinvoicegenerator__text-004">Order Reference: </span>
+                <span className="orderinvoicegenerator__text-005">{orderNumber}</span>
               </div>
               <div>
-                <span className="text-[#64748B]">Order Date & Time: </span>
-                <span className="font-semibold text-[#0F172A]">{formattedOrderDate}, {formattedOrderTime}</span>
+                <span className="orderinvoicegenerator__text-004">Order Date & Time: </span>
+                <span className="orderinvoicegenerator__text-006">{formattedOrderDate}, {formattedOrderTime}</span>
               </div>
               <div>
-                <span className="text-[#64748B]">Payment Mode: </span>
-                <span className="font-bold uppercase text-[#0F172A]">
+                <span className="orderinvoicegenerator__text-004">Payment Mode: </span>
+                <span className="orderinvoicegenerator__text-007">
                   {order.payment_method === "cod" ? "Cash on Delivery" : order.payment_method}
                 </span>
               </div>
               <div>
-                <span className="text-[#64748B]">Delivery Type: </span>
-                <span className="font-semibold text-[#0F172A]">
+                <span className="orderinvoicegenerator__text-004">Delivery Type: </span>
+                <span className="orderinvoicegenerator__text-006">
                   {order.delivery_status === "pickup" ? "Store Self Pickup" : "Doorstep Express Delivery"}
                 </span>
               </div>
@@ -280,46 +280,46 @@ export default function OrderInvoiceGenerator({ order, onClose }: OrderInvoiceGe
           </div>
 
           {/* 3. Customer Address Block (Deduplicated & Cleaned) */}
-          <div className="grid grid-cols-2 gap-4 pb-4 border-b border-[#E2E8F0] mb-4">
-            <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#5B21F5] block mb-1">
+          <div className="orderinvoicegenerator__grid-002">
+            <div className="orderinvoicegenerator__container-010">
+              <span className="orderinvoicegenerator__text-008">
                 Billed To:
               </span>
-              <p className="font-bold text-xs text-[#0F172A]">{recipientAddr.name}</p>
+              <p className="orderinvoicegenerator__copy-007">{recipientAddr.name}</p>
               {recipientAddr.lines.map((line, idx) => (
-                <p key={idx} className="text-[#334155]">{line}</p>
+                <p key={idx} className="orderinvoicegenerator__copy-004">{line}</p>
               ))}
               {recipientAddr.phone && (
-                <p className="text-[#0F172A] font-semibold pt-1">Phone: +91 {recipientAddr.phone}</p>
+                <p className="orderinvoicegenerator__copy-008">Phone: +91 {recipientAddr.phone}</p>
               )}
             </div>
 
-            <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#5B21F5] block mb-1">
+            <div className="orderinvoicegenerator__container-010">
+              <span className="orderinvoicegenerator__text-008">
                 Delivered / Shipped To:
               </span>
-              <p className="font-bold text-xs text-[#0F172A]">{recipientAddr.name}</p>
+              <p className="orderinvoicegenerator__copy-007">{recipientAddr.name}</p>
               {recipientAddr.lines.map((line, idx) => (
-                <p key={idx} className="text-[#334155]">{line}</p>
+                <p key={idx} className="orderinvoicegenerator__copy-004">{line}</p>
               ))}
-              <p className="text-[#15803D] font-bold text-[10px] pt-1">
+              <p className="orderinvoicegenerator__copy-009">
                 Status: {order.order_status?.toUpperCase() || "CONFIRMED"}
               </p>
             </div>
           </div>
 
           {/* 4. Itemized Product Table */}
-          <div className="mb-4 overflow-x-auto">
-            <table className="w-full border-collapse border border-[#D5D9D9] text-[11px]">
+          <div className="orderinvoicegenerator__container-011">
+            <table className="orderinvoicegenerator__table-001">
               <thead>
-                <tr className="bg-[#F0F2F2] text-[#0F1111] font-bold text-center border-b border-[#D5D9D9]">
-                  <th className="p-2 border-r border-[#D5D9D9] w-8">SI No.</th>
-                  <th className="p-2 border-r border-[#D5D9D9] text-left">Description of Goods</th>
-                  <th className="p-2 border-r border-[#D5D9D9] w-16">HSN/SAC</th>
-                  <th className="p-2 border-r border-[#D5D9D9] w-12">Qty</th>
-                  <th className="p-2 border-r border-[#D5D9D9] text-right w-16">Gross (₹)</th>
-                  <th className="p-2 border-r border-[#D5D9D9] text-right w-14">Tax (CGST+SGST)</th>
-                  <th className="p-2 text-right w-20">Total (₹)</th>
+                <tr className="orderinvoicegenerator__tr-001">
+                  <th className="orderinvoicegenerator__th-001">SI No.</th>
+                  <th className="orderinvoicegenerator__th-002">Description of Goods</th>
+                  <th className="orderinvoicegenerator__th-003">HSN/SAC</th>
+                  <th className="orderinvoicegenerator__th-004">Qty</th>
+                  <th className="orderinvoicegenerator__th-005">Gross (₹)</th>
+                  <th className="orderinvoicegenerator__th-006">Tax (CGST+SGST)</th>
+                  <th className="orderinvoicegenerator__th-007">Total (₹)</th>
                 </tr>
               </thead>
               <tbody>
@@ -328,29 +328,29 @@ export default function OrderInvoiceGenerator({ order, onClose }: OrderInvoiceGe
                   const itemTotal = item.price * qty;
                   const hsn = 190500 + ((index * 17) % 99);
                   return (
-                    <tr key={index} className="border-b border-[#E7E7E7] hover:bg-[#FAFAFA]">
-                      <td className="p-2 border-r border-[#D5D9D9] text-center font-medium">
+                    <tr key={index} className="orderinvoicegenerator__tr-002">
+                      <td className="orderinvoicegenerator__td-001">
                         {index + 1}
                       </td>
-                      <td className="p-2 border-r border-[#D5D9D9] text-left font-medium text-black">
-                        <div className="font-bold">{item.product_name || item.name}</div>
-                        <div className="text-[10px] text-[#565959]">
+                      <td className="orderinvoicegenerator__td-002">
+                        <div className="orderinvoicegenerator__container-012">{item.product_name || item.name}</div>
+                        <div className="orderinvoicegenerator__container-013">
                           Fulfilled by {order.shop_name || "Mohalla Kirana"} • Fresh Stock
                         </div>
                       </td>
-                      <td className="p-2 border-r border-[#D5D9D9] text-center font-mono text-[#565959]">
+                      <td className="orderinvoicegenerator__td-003">
                         {hsn}
                       </td>
-                      <td className="p-2 border-r border-[#D5D9D9] text-center font-bold">
+                      <td className="orderinvoicegenerator__td-004">
                         {qty}
                       </td>
-                      <td className="p-2 border-r border-[#D5D9D9] text-right font-medium">
+                      <td className="orderinvoicegenerator__td-005">
                         ₹{item.price.toFixed(2)}
                       </td>
-                      <td className="p-2 border-r border-[#D5D9D9] text-right text-[#565959]">
+                      <td className="orderinvoicegenerator__td-006">
                         ₹0.00 (0%)
                       </td>
-                      <td className="p-2 text-right font-bold text-black">
+                      <td className="orderinvoicegenerator__td-007">
                         ₹{itemTotal.toFixed(2)}
                       </td>
                     </tr>
@@ -358,52 +358,52 @@ export default function OrderInvoiceGenerator({ order, onClose }: OrderInvoiceGe
                 })}
 
                 {/* Delivery Fee row */}
-                <tr className="border-b border-[#E2E8F0]">
-                  <td className="p-2 border-r border-[#CBD5E1] text-center text-[#64748B]">{items.length + 1}</td>
-                  <td className="p-2 border-r border-[#CBD5E1] font-medium text-left text-[#0F172A]">
+                <tr className="orderinvoicegenerator__tr-003">
+                  <td className="orderinvoicegenerator__td-008">{items.length + 1}</td>
+                  <td className="orderinvoicegenerator__td-009">
                     Order Delivery & Fulfillment Charge
                   </td>
-                  <td className="p-2 border-r border-[#CBD5E1] text-center font-mono text-[#64748B]">996813</td>
-                  <td className="p-2 border-r border-[#CBD5E1] text-center font-bold">1</td>
-                  <td className="p-2 border-r border-[#CBD5E1] text-right font-medium">
+                  <td className="orderinvoicegenerator__td-010">996813</td>
+                  <td className="orderinvoicegenerator__td-011">1</td>
+                  <td className="orderinvoicegenerator__td-012">
                     ₹{order.delivery_fee.toFixed(2)}
                   </td>
-                  <td className="p-2 border-r border-[#CBD5E1] text-right text-[#64748B]">₹0.00</td>
-                  <td className="p-2 text-right font-bold text-[#0F172A]">
+                  <td className="orderinvoicegenerator__td-013">₹0.00</td>
+                  <td className="orderinvoicegenerator__td-014">
                     {order.delivery_fee === 0 ? "FREE" : `₹${order.delivery_fee.toFixed(2)}`}
                   </td>
                 </tr>
 
                 {/* Packaging Fee row */}
-                <tr className="border-b border-[#E2E8F0]">
-                  <td className="p-2 border-r border-[#CBD5E1] text-center text-[#64748B]">{items.length + 2}</td>
-                  <td className="p-2 border-r border-[#CBD5E1] font-medium text-left text-[#0F172A]">
+                <tr className="orderinvoicegenerator__tr-003">
+                  <td className="orderinvoicegenerator__td-008">{items.length + 2}</td>
+                  <td className="orderinvoicegenerator__td-009">
                     Safe Packaging & Bagging
                   </td>
-                  <td className="p-2 border-r border-[#CBD5E1] text-center font-mono text-[#64748B]">998539</td>
-                  <td className="p-2 border-r border-[#CBD5E1] text-center font-bold">1</td>
-                  <td className="p-2 border-r border-[#CBD5E1] text-right font-medium">
+                  <td className="orderinvoicegenerator__td-010">998539</td>
+                  <td className="orderinvoicegenerator__td-011">1</td>
+                  <td className="orderinvoicegenerator__td-012">
                     ₹{order.packaging_fee.toFixed(2)}
                   </td>
-                  <td className="p-2 border-r border-[#CBD5E1] text-right text-[#64748B]">₹0.00</td>
-                  <td className="p-2 text-right font-bold text-[#0F172A]">
+                  <td className="orderinvoicegenerator__td-013">₹0.00</td>
+                  <td className="orderinvoicegenerator__td-014">
                     ₹{order.packaging_fee.toFixed(2)}
                   </td>
                 </tr>
 
                 {/* Platform Fee row */}
-                <tr className="border-b border-[#CBD5E1]">
-                  <td className="p-2 border-r border-[#CBD5E1] text-center text-[#64748B]">{items.length + 3}</td>
-                  <td className="p-2 border-r border-[#CBD5E1] font-medium text-left text-[#0F172A]">
+                <tr className="orderinvoicegenerator__tr-004">
+                  <td className="orderinvoicegenerator__td-008">{items.length + 3}</td>
+                  <td className="orderinvoicegenerator__td-009">
                     Platform Convenience & Infrastructure Fee
                   </td>
-                  <td className="p-2 border-r border-[#CBD5E1] text-center font-mono text-[#64748B]">998314</td>
-                  <td className="p-2 border-r border-[#CBD5E1] text-center font-bold">1</td>
-                  <td className="p-2 border-r border-[#CBD5E1] text-right font-medium">
+                  <td className="orderinvoicegenerator__td-010">998314</td>
+                  <td className="orderinvoicegenerator__td-011">1</td>
+                  <td className="orderinvoicegenerator__td-012">
                     ₹{order.platform_fee.toFixed(2)}
                   </td>
-                  <td className="p-2 border-r border-[#CBD5E1] text-right text-[#64748B]">₹0.00</td>
-                  <td className="p-2 text-right font-bold text-[#0F172A]">
+                  <td className="orderinvoicegenerator__td-013">₹0.00</td>
+                  <td className="orderinvoicegenerator__td-014">
                     ₹{order.platform_fee.toFixed(2)}
                   </td>
                 </tr>
@@ -412,91 +412,91 @@ export default function OrderInvoiceGenerator({ order, onClose }: OrderInvoiceGe
           </div>
 
           {/* 5. Summary and Amount In Words Grid */}
-          <div className="grid grid-cols-2 gap-4 pb-4 border-b border-[#D5D9D9] mb-4">
+          <div className="orderinvoicegenerator__grid-003">
             {/* Left: Amount in Words & Payment details */}
-            <div className="space-y-2">
+            <div className="orderinvoicegenerator__container-014">
               <div>
-                <span className="text-[10px] text-[#565959] uppercase tracking-wider block font-bold">
+                <span className="orderinvoicegenerator__text-009">
                   Amount in Words:
                 </span>
-                <span className="font-bold text-black text-xs">
+                <span className="orderinvoicegenerator__text-010">
                   {amountInWords}
                 </span>
               </div>
 
-              <div className="bg-[#F7FAFA] p-2.5 rounded-lg border border-[#E7E7E7] space-y-1">
-                <div className="font-bold text-[11px] text-[#0F1111]">
+              <div className="orderinvoicegenerator__container-015">
+                <div className="orderinvoicegenerator__container-016">
                   Payment Transaction Information
                 </div>
-                <div className="text-[11px] text-[#333]">
-                  Method: <span className="font-bold uppercase">{order.payment_method === "cod" ? "Cash on Delivery (COD)" : order.payment_method}</span>
+                <div className="orderinvoicegenerator__container-017">
+                  Method: <span className="orderinvoicegenerator__text-011">{order.payment_method === "cod" ? "Cash on Delivery (COD)" : order.payment_method}</span>
                 </div>
-                <div className="text-[11px] text-[#333]">
-                  Status: <span className="font-bold text-[#007600]">{order.payment_status === "paid" ? "PAID ONLINE" : "COLLECT AT DOORSTEP"}</span>
+                <div className="orderinvoicegenerator__container-017">
+                  Status: <span className="orderinvoicegenerator__text-012">{order.payment_status === "paid" ? "PAID ONLINE" : "COLLECT AT DOORSTEP"}</span>
                 </div>
-                <div className="text-[10px] text-[#565959] font-mono">
+                <div className="orderinvoicegenerator__container-018">
                   Txn Ref: TXN-MM-{order.id}-{orderDateObj.getTime().toString().slice(-6)}
                 </div>
               </div>
             </div>
 
             {/* Right: Bill Totals Breakdown */}
-            <div className="space-y-1.5 text-right">
-              <div className="flex justify-between">
-                <span className="text-[#565959]">Items Subtotal:</span>
-                <span className="font-medium text-black">₹{order.items_total.toFixed(2)}</span>
+            <div className="orderinvoicegenerator__container-019">
+              <div className="orderinvoicegenerator__layout-007">
+                <span className="orderinvoicegenerator__text-013">Items Subtotal:</span>
+                <span className="orderinvoicegenerator__text-014">₹{order.items_total.toFixed(2)}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-[#565959]">Delivery Partner Fee:</span>
-                <span className="font-medium text-black">
+              <div className="orderinvoicegenerator__layout-007">
+                <span className="orderinvoicegenerator__text-013">Delivery Partner Fee:</span>
+                <span className="orderinvoicegenerator__text-014">
                   {order.delivery_fee === 0 ? "₹0.00 (FREE)" : `₹${order.delivery_fee.toFixed(2)}`}
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-[#565959]">Packaging & Bag:</span>
-                <span className="font-medium text-black">₹{order.packaging_fee.toFixed(2)}</span>
+              <div className="orderinvoicegenerator__layout-007">
+                <span className="orderinvoicegenerator__text-013">Packaging & Bag:</span>
+                <span className="orderinvoicegenerator__text-014">₹{order.packaging_fee.toFixed(2)}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-[#565959]">Platform Support Fee:</span>
-                <span className="font-medium text-black">₹{order.platform_fee.toFixed(2)}</span>
+              <div className="orderinvoicegenerator__layout-007">
+                <span className="orderinvoicegenerator__text-013">Platform Support Fee:</span>
+                <span className="orderinvoicegenerator__text-014">₹{order.platform_fee.toFixed(2)}</span>
               </div>
               {order.discount > 0 && (
-                <div className="flex justify-between text-[#007600] font-bold">
+                <div className="orderinvoicegenerator__layout-008">
                   <span>Discount Savings:</span>
                   <span>-₹{order.discount.toFixed(2)}</span>
                 </div>
               )}
-              <div className="border-t-2 border-black pt-1.5 flex justify-between items-center text-sm font-bold text-black">
+              <div className="orderinvoicegenerator__layout-009">
                 <span>Grand Total:</span>
-                <span className="text-base font-black">₹{order.total.toFixed(2)}</span>
+                <span className="orderinvoicegenerator__text-015">₹{order.total.toFixed(2)}</span>
               </div>
             </div>
           </div>
 
           {/* 6. Footer: Declarations & Authorized Signatory */}
-          <div className="grid grid-cols-2 gap-4 items-end pt-2">
-            <div className="text-[10px] text-[#565959] space-y-1">
-              <p className="font-bold text-black">Declaration & Terms:</p>
+          <div className="orderinvoicegenerator__grid-004">
+            <div className="orderinvoicegenerator__container-020">
+              <p className="orderinvoicegenerator__copy-010">Declaration & Terms:</p>
               <p>
                 1. We declare that this invoice shows the actual price of the goods described and all particulars are true and correct.
               </p>
               <p>
                 2. Grocery & daily essentials are covered under MohallShop 24-hour instant doorstep replacement or refund guarantee.
               </p>
-              <p className="font-bold text-black">
+              <p className="orderinvoicegenerator__copy-010">
                 * This is a computer generated invoice and does not require a physical signature.
               </p>
             </div>
 
-            <div className="text-right flex flex-col items-end">
-              <div className="border border-[#D5D9D9] p-3 rounded-lg bg-[#FAF9FF] text-center w-52">
-                <div className="text-[10px] text-[#565959]">For MohallShop Technologies Pvt. Ltd.</div>
+            <div className="orderinvoicegenerator__layout-010">
+              <div className="orderinvoicegenerator__container-021">
+                <div className="orderinvoicegenerator__container-013">For MohallShop Technologies Pvt. Ltd.</div>
                 {/* Stamp graphic representation */}
-                <div className="my-1.5 py-1 px-2 border border-dashed border-[#5B21F5] rounded text-[10px] font-bold text-[#5B21F5] uppercase tracking-wider bg-white">
+                <div className="orderinvoicegenerator__card-002">
                   ✓ Digitally Signed & Verified
                 </div>
-                <div className="text-[10px] font-bold text-black">Authorized Signatory</div>
-                <div className="text-[9px] text-[#565959]">Morena Regional Hub (395, Singhal Basti)</div>
+                <div className="orderinvoicegenerator__container-022">Authorized Signatory</div>
+                <div className="orderinvoicegenerator__container-023">Morena Regional Hub (395, Singhal Basti)</div>
               </div>
             </div>
           </div>

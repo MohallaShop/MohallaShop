@@ -447,9 +447,9 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
       header: "Zone & Locality",
       render: (z) => (
         <div>
-          <div className="font-bold text-slate-900 dark:text-white leading-tight">{z.name}</div>
-          <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-            {z.area}, {z.city} — <span className="font-mono font-semibold">{z.pincode}</span>
+          <div className="admin-delivery-page__section-57ab311">{z.name}</div>
+          <div className="admin-delivery-page__section-fc187a7">
+            {z.area}, {z.city} — <span className="admin-delivery-page__text-020e8c4">{z.pincode}</span>
           </div>
         </div>
       ),
@@ -457,18 +457,18 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
     {
       key: "delivery_fee",
       header: "Delivery Fee",
-      render: (z) => <span className="font-bold text-slate-900 dark:text-white">₹{z.delivery_fee}</span>,
+      render: (z) => <span className="admin-delivery-page__text-f94606c">₹{z.delivery_fee}</span>,
     },
     {
       key: "min_order",
       header: "Min Order",
-      render: (z) => <span className="font-medium text-slate-700 dark:text-slate-300">₹{z.min_order}</span>,
+      render: (z) => <span className="admin-delivery-page__text-3e3495e">₹{z.min_order}</span>,
     },
     {
       key: "estimated_time",
       header: "ETA SLA",
       render: (z) => (
-        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-purple-50 dark:bg-purple-950/40 text-[#6C2BD9] dark:text-purple-300 border border-purple-200 dark:border-purple-800">
+        <span className="admin-delivery-page__badge-67a6bfd">
           ⏱️ {z.estimated_time}
         </span>
       ),
@@ -483,16 +483,16 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
       header: "Actions",
       align: "right",
       render: (z) => (
-        <div className="flex items-center justify-end gap-1.5">
+        <div className="admin-delivery-page__layout-c782862">
           <button
             onClick={() => handleOpenEditZone(z)}
-            className="px-2.5 py-1 text-xs font-bold text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/40 rounded border border-purple-200 dark:border-purple-800 cursor-pointer"
+            className="admin-delivery-page__action-bfa25e8"
           >
             Edit
           </button>
           <button
             onClick={() => handlePromptDeleteZone(z)}
-            className="px-2.5 py-1 text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded border border-rose-200 dark:border-rose-800 cursor-pointer"
+            className="admin-delivery-page__action-4d2c03e"
           >
             Delete
           </button>
@@ -506,23 +506,23 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
       key: "name",
       header: "Rider Name & Phone",
       render: (p) => (
-        <div className="flex items-center gap-2.5">
-          <div className="relative">
-            <div className="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-black text-xs flex items-center justify-center shrink-0 border border-emerald-200 dark:border-emerald-800">
+        <div className="admin-delivery-page__layout-0e64940">
+          <div className="admin-delivery-page__section-bb2940b">
+            <div className="admin-delivery-page__badge-dc42915">
               {p.name ? p.name.charAt(0).toUpperCase() : "R"}
             </div>
             <span
-              className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border border-white dark:border-slate-900 ${
-                p.is_online ? "bg-emerald-500" : "bg-slate-400"
+              className={`admin-delivery-page__badge-04d8846 ${
+                p.is_online ? "admin-delivery-page__text-9aac203" : "admin-delivery-page__text-649f3ea"
               }`}
             />
           </div>
           <div>
-            <div className="font-bold text-slate-900 dark:text-white leading-tight flex items-center gap-1.5">
+            <div className="admin-delivery-page__layout-ac14697">
               <span>{p.name}</span>
-              {p.kyc_status === "approved" && <span title="KYC Approved" className="text-emerald-500">✓</span>}
+              {p.kyc_status === "approved" && <span title="KYC Approved" className="admin-delivery-page__text-c1642f8">✓</span>}
             </div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">{p.phone}</div>
+            <div className="admin-delivery-page__section-cf820f4">{p.phone}</div>
           </div>
         </div>
       ),
@@ -532,14 +532,14 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
       header: "Vehicle & Index",
       render: (p) => (
         <div>
-          <span className="capitalize font-semibold text-slate-800 dark:text-slate-200">
+          <span className="admin-delivery-page__text-bb9fd1f">
             {p.vehicle_type}
           </span>
           {p.vehicle_number && (
-            <div className="text-[11px] font-mono text-slate-500">{p.vehicle_number}</div>
+            <div className="admin-delivery-page__section-806da7f">{p.vehicle_number}</div>
           )}
           {p.h3_index && (
-            <div className="text-[9px] font-mono text-purple-600 dark:text-purple-400">
+            <div className="admin-delivery-page__section-2575e52">
               H3: {p.h3_index.slice(0, 10)}…
             </div>
           )}
@@ -551,12 +551,12 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
       header: "KYC Status",
       render: (p) => (
         <span
-          className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+          className={`admin-delivery-page__badge-20b2c96 ${
             p.kyc_status === "approved"
-              ? "bg-emerald-500/10 text-emerald-600"
+              ? "admin-delivery-page__text-1808070"
               : p.kyc_status === "rejected"
-              ? "bg-red-500/10 text-red-600"
-              : "bg-amber-500/10 text-amber-600"
+              ? "admin-delivery-page__text-bdb378d"
+              : "admin-delivery-page__text-4f01540"
           }`}
         >
           {p.kyc_status || "pending"}
@@ -568,10 +568,10 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
       header: "Trips & Rating",
       render: (p) => (
         <div>
-          <span className="text-xs font-bold text-slate-900 dark:text-white">
+          <span className="admin-delivery-page__text-179633a">
             ★ {(p.rating || 4.9).toFixed(2)}
           </span>
-          <div className="text-[10px] text-slate-500">
+          <div className="admin-delivery-page__section-9b2b749">
             {p.active_orders_count || 0} active / {p.completed_orders_count || 0} done
           </div>
         </div>
@@ -581,7 +581,7 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
       key: "wallet_balance",
       header: "Wallet Balance",
       render: (p) => (
-        <span className="font-bold text-slate-900 dark:text-white text-xs">
+        <span className="admin-delivery-page__text-179633a">
           ₹{p.wallet_balance || 0}
         </span>
       ),
@@ -596,19 +596,19 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
       header: "Actions",
       align: "right",
       render: (p) => (
-        <div className="flex items-center justify-end gap-1.5">
+        <div className="admin-delivery-page__layout-c782862">
           <button
             onClick={() => handleViewRiderDetails(p.id)}
-            className="px-2.5 py-1 text-xs font-bold text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/40 rounded border border-purple-200 dark:border-purple-800 cursor-pointer"
+            className="admin-delivery-page__action-bfa25e8"
           >
             Review Docs →
           </button>
           <button
             onClick={() => handleToggleSuspendRider(p.id, p.status)}
-            className={`px-2 py-1 text-xs font-bold rounded border cursor-pointer ${
+            className={`admin-delivery-page__action-ca7b0de ${
               p.status === "suspended"
-                ? "text-emerald-600 border-emerald-300 hover:bg-emerald-50"
-                : "text-rose-600 border-rose-300 hover:bg-rose-50"
+                ? "admin-delivery-page__action-acc0b91"
+                : "admin-delivery-page__action-76607a7"
             }`}
           >
             {p.status === "suspended" ? "Unsuspend" : "Suspend"}
@@ -621,20 +621,20 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
   const onlineCount = partners.filter((p) => p.is_online).length;
 
   return (
-    <div className="space-y-3 sm:space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+    <div className="admin-delivery-page__section-74cc372">
+      <div className="admin-delivery-page__layout-f81e2c6">
         <div>
           <h2 className="admin-heading">Delivery Fleet Operations & Partner Management</h2>
-          <p className="admin-desc mt-0.5">
+          <p className="admin-delivery-page__body-text-eac8861 admin-desc">
             Uber H3 location index matching, rider KYC verifications, manual and automatic order dispatches, and daily payouts.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="admin-delivery-page__layout-412a848">
           {activeTab === "zones" && (
             <button
               onClick={handleOpenCreateZone}
-              className="admin-btn-action bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-[11px] font-bold transition-colors cursor-pointer shadow-xs"
+              className="admin-delivery-page__action-0d5324e admin-btn-action"
             >
               + Add Delivery Zone
             </button>
@@ -642,7 +642,7 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
           {activeTab === "partners" && (
             <button
               onClick={handleOpenCreatePartner}
-              className="admin-btn-action bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-[11px] font-bold transition-colors cursor-pointer shadow-xs"
+              className="admin-delivery-page__action-0d5324e admin-btn-action"
             >
               + Enrol Partner Directly
             </button>
@@ -651,36 +651,36 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
       </div>
 
       {/* Overview Metric Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-        <div className="admin-card p-3">
-          <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Total Fleet</span>
-          <div className="text-xl font-black text-slate-900 dark:text-white mt-1">{partners.length}</div>
-          <span className="text-[10px] text-purple-600 dark:text-purple-400 font-semibold">{onlineCount} Online Now</span>
+      <div className="admin-delivery-page__layout-9958827">
+        <div className="admin-delivery-page__section-62b1ccf admin-card">
+          <span className="admin-delivery-page__text-b9f7be8">Total Fleet</span>
+          <div className="admin-delivery-page__section-6b3516c">{partners.length}</div>
+          <span className="admin-delivery-page__text-46d635f">{onlineCount} Online Now</span>
         </div>
-        <div className="admin-card p-3">
-          <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Pending KYC</span>
-          <div className="text-xl font-black text-amber-500 mt-1">{pendingKycRiders.length}</div>
-          <span className="text-[10px] text-slate-500 font-medium">Awaiting Review</span>
+        <div className="admin-delivery-page__section-62b1ccf admin-card">
+          <span className="admin-delivery-page__text-b9f7be8">Pending KYC</span>
+          <div className="admin-delivery-page__section-ddcc6ab">{pendingKycRiders.length}</div>
+          <span className="admin-delivery-page__text-d89b252">Awaiting Review</span>
         </div>
-        <div className="admin-card p-3">
-          <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Live Deliveries</span>
-          <div className="text-xl font-black text-blue-600 dark:text-blue-400 mt-1">{assignments.length}</div>
-          <span className="text-[10px] text-slate-400 font-medium">In Transit / Ready</span>
+        <div className="admin-delivery-page__section-62b1ccf admin-card">
+          <span className="admin-delivery-page__text-b9f7be8">Live Deliveries</span>
+          <div className="admin-delivery-page__section-52b71f8">{assignments.length}</div>
+          <span className="admin-delivery-page__text-e74acda">In Transit / Ready</span>
         </div>
-        <div className="admin-card p-3">
-          <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Pending Payouts</span>
-          <div className="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-1">{payouts.filter((p) => p.status === "pending").length}</div>
-          <span className="text-[10px] text-slate-500 font-medium">Withdrawal Requests</span>
+        <div className="admin-delivery-page__section-62b1ccf admin-card">
+          <span className="admin-delivery-page__text-b9f7be8">Pending Payouts</span>
+          <div className="admin-delivery-page__section-7b0a563">{payouts.filter((p) => p.status === "pending").length}</div>
+          <span className="admin-delivery-page__text-d89b252">Withdrawal Requests</span>
         </div>
-        <div className="admin-card p-3">
-          <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Service Zones</span>
-          <div className="text-xl font-black text-slate-900 dark:text-white mt-1">{zones.length}</div>
-          <span className="text-[10px] text-emerald-600 font-semibold">Morena Hubs</span>
+        <div className="admin-delivery-page__section-62b1ccf admin-card">
+          <span className="admin-delivery-page__text-b9f7be8">Service Zones</span>
+          <div className="admin-delivery-page__section-6b3516c">{zones.length}</div>
+          <span className="admin-delivery-page__text-4912d06">Morena Hubs</span>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-1.5 border-b border-slate-200 dark:border-slate-800 pt-1 overflow-x-auto">
+      <div className="admin-delivery-page__layout-7cf2fee">
         {[
           { id: "partners", label: `Delivery Fleet (${partners.length})`, icon: "🛵" },
           { id: "kyc", label: `KYC Approvals (${pendingKycRiders.length})`, icon: "📋" },
@@ -692,10 +692,10 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
             key={tab.id}
             type="button"
             onClick={() => setActiveTab(tab.id as any)}
-            className={`px-3.5 py-2 rounded-t-lg font-extrabold text-xs transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
+            className={`admin-delivery-page__action-737e1a3 ${
               activeTab === tab.id
-                ? "bg-white dark:bg-[#131B2E] text-[#6C2BD9] dark:text-purple-400 border-t-2 border-[#6C2BD9] shadow-2xs"
-                : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                ? "admin-delivery-page__action-5221f8b"
+                : "admin-delivery-page__action-dc56410"
             }`}
           >
             <span>{tab.icon}</span>
@@ -706,7 +706,7 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
 
       {/* TAB 1: FLEET DIRECTORY */}
       {activeTab === "partners" && (
-        <div className="space-y-3">
+        <div className="admin-delivery-page__section-5539ba3">
           <FilterBar
             searchQuery={partnerSearch}
             onSearchChange={setPartnerSearch}
@@ -734,50 +734,50 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
 
       {/* TAB 2: PENDING KYC QUEUE */}
       {activeTab === "kyc" && (
-        <div className="space-y-3">
+        <div className="admin-delivery-page__section-5539ba3">
           {pendingKycRiders.length === 0 ? (
-            <div className="admin-card p-12 text-center text-xs text-slate-400">
-              <div className="text-3xl mb-2">🎉</div>
-              <h4 className="font-bold text-slate-800 dark:text-slate-200 text-sm">All Rider KYCs Processed!</h4>
-              <p className="text-[11px] text-slate-500 mt-1">There are no pending documents waiting for admin review right now.</p>
+            <div className="admin-delivery-page__section-3fff139 admin-card">
+              <div className="admin-delivery-page__section-ba8f088">🎉</div>
+              <h4 className="admin-delivery-page__heading-5bca96f">All Rider KYCs Processed!</h4>
+              <p className="admin-delivery-page__body-text-377ca18">There are no pending documents waiting for admin review right now.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="admin-delivery-page__layout-f087d66">
               {pendingKycRiders.map((rider) => (
-                <div key={rider.id} className="admin-card p-4 space-y-3">
-                  <div className="flex items-center justify-between">
+                <div key={rider.id} className="admin-delivery-page__section-f97b21f admin-card">
+                  <div className="admin-delivery-page__layout-b3eb810">
                     <div>
-                      <h4 className="font-bold text-slate-900 dark:text-white text-sm">{rider.name}</h4>
-                      <p className="text-[11px] font-mono text-slate-500">+91 {rider.phone}</p>
+                      <h4 className="admin-delivery-page__heading-f1f0d74">{rider.name}</h4>
+                      <p className="admin-delivery-page__body-text-f1615c5">+91 {rider.phone}</p>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-600 uppercase">
+                    <span className="admin-delivery-page__badge-86e0a61">
                       {rider.kyc_status}
                     </span>
                   </div>
 
-                  <div className="text-xs text-slate-600 dark:text-slate-400 space-y-1 bg-slate-50 dark:bg-slate-800/50 p-2.5 rounded-xl">
+                  <div className="admin-delivery-page__panel-27a19ff">
                     <p>Vehicle: <strong>{rider.vehicle_type?.toUpperCase()} ({rider.vehicle_number || "Not given"})</strong></p>
                     <p>Driving Licence: <strong>{rider.driving_license_number || "Not provided"}</strong></p>
                     <p>Payout Method: <strong>{rider.upi_id || rider.bank_account_number || "Not provided"}</strong></p>
                   </div>
 
-                  <div className="flex items-center gap-2 pt-1">
+                  <div className="admin-delivery-page__layout-f055bfa">
                     <button
                       onClick={() => handleViewRiderDetails(rider.id)}
-                      className="w-1/3 py-2 text-xs font-bold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/40 rounded-xl hover:bg-purple-100"
+                      className="admin-delivery-page__action-fc1fae2"
                     >
                       View Uploads
                     </button>
                     <button
                       onClick={() => handleApproveKyc(rider.id, rider.name)}
                       disabled={processingKycId === rider.id}
-                      className="w-1/3 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-xl shadow-xs"
+                      className="admin-delivery-page__action-9766e74"
                     >
                       {processingKycId === rider.id ? "Approving..." : "Approve ✓"}
                     </button>
                     <button
                       onClick={() => handleOpenRejectKycModal(rider.id)}
-                      className="w-1/3 py-2 text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 rounded-xl hover:bg-rose-100"
+                      className="admin-delivery-page__action-0985520"
                     >
                       Reject ✕
                     </button>
@@ -791,63 +791,63 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
 
       {/* TAB 3: LIVE DISPATCHES & PROXIMITY ASSIGNMENT */}
       {activeTab === "assignments" && (
-        <div className="space-y-3">
-          <div className="admin-card overflow-hidden">
+        <div className="admin-delivery-page__section-5539ba3">
+          <div className="admin-delivery-page__section-51e4878 admin-card">
             {loadingAssignments ? (
-              <div className="p-8 text-center text-xs text-slate-400">Loading active dispatches...</div>
+              <div className="admin-delivery-page__section-a8574b2">Loading active dispatches...</div>
             ) : assignments.length === 0 ? (
-              <div className="p-12 text-center text-xs text-slate-400">
-                <div className="text-3xl mb-2">🛵</div>
-                <h4 className="font-bold text-slate-800 dark:text-slate-200 text-xs">No Active Dispatches</h4>
-                <p className="text-[11px] text-slate-400 mt-1">All orders fulfilled or no orders in transit.</p>
+              <div className="admin-delivery-page__section-3fff139">
+                <div className="admin-delivery-page__section-ba8f088">🛵</div>
+                <h4 className="admin-delivery-page__heading-56f8715">No Active Dispatches</h4>
+                <p className="admin-delivery-page__body-text-78eb530">All orders fulfilled or no orders in transit.</p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
+              <div className="admin-delivery-page__section-fad1f42">
+                <table className="admin-delivery-page__table-dfefcc1">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/40 text-[10px] font-bold text-slate-500 uppercase">
-                      <th className="px-3.5 py-2.5">Order ID</th>
-                      <th className="px-3.5 py-2.5">Merchant</th>
-                      <th className="px-3.5 py-2.5">Customer & Phone</th>
-                      <th className="px-3.5 py-2.5">Assigned Rider</th>
-                      <th className="px-3.5 py-2.5">Delivery OTP</th>
-                      <th className="px-3.5 py-2.5">Status</th>
-                      <th className="px-3.5 py-2.5 text-right">Dispatch Action</th>
+                    <tr className="admin-delivery-page__row-884bb00">
+                      <th className="admin-delivery-page__column-heading-63fc2f7">Order ID</th>
+                      <th className="admin-delivery-page__column-heading-63fc2f7">Merchant</th>
+                      <th className="admin-delivery-page__column-heading-63fc2f7">Customer & Phone</th>
+                      <th className="admin-delivery-page__column-heading-63fc2f7">Assigned Rider</th>
+                      <th className="admin-delivery-page__column-heading-63fc2f7">Delivery OTP</th>
+                      <th className="admin-delivery-page__column-heading-63fc2f7">Status</th>
+                      <th className="admin-delivery-page__column-heading-2b6b213">Dispatch Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="admin-delivery-page__tbody-03931f2">
                     {assignments.map((ord) => (
-                      <tr key={ord.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
-                        <td className="px-3.5 py-2.5 font-mono font-bold text-slate-900 dark:text-white text-[11px]">
+                      <tr key={ord.id} className="admin-delivery-page__row-ad46417">
+                        <td className="admin-delivery-page__cell-4993d37">
                           {ord.order_number || `#${ord.id}`}
                         </td>
-                        <td className="px-3.5 py-2.5 font-medium text-slate-700 dark:text-slate-300">
+                        <td className="admin-delivery-page__cell-0b1e6f4">
                           {ord.shop_name}
                         </td>
-                        <td className="px-3.5 py-2.5">
-                          <div className="font-bold text-slate-900 dark:text-white">{ord.customer_name || "Customer"}</div>
-                          <div className="text-[10px] font-mono text-slate-500">{ord.customer_phone || "—"}</div>
+                        <td className="admin-delivery-page__cell-a83d97f">
+                          <div className="admin-delivery-page__section-b63981e">{ord.customer_name || "Customer"}</div>
+                          <div className="admin-delivery-page__section-4c08efa">{ord.customer_phone || "—"}</div>
                         </td>
-                        <td className="px-3.5 py-2.5">
+                        <td className="admin-delivery-page__cell-a83d97f">
                           {ord.rider_name ? (
                             <div>
-                              <div className="font-bold text-slate-900 dark:text-white">{ord.rider_name}</div>
-                              <div className="text-[10px] font-mono text-slate-500">{ord.rider_phone}</div>
+                              <div className="admin-delivery-page__section-b63981e">{ord.rider_name}</div>
+                              <div className="admin-delivery-page__section-4c08efa">{ord.rider_phone}</div>
                             </div>
                           ) : (
-                            <span className="text-amber-600 font-bold text-[11px]">Unassigned</span>
+                            <span className="admin-delivery-page__text-8455b9f">Unassigned</span>
                           )}
                         </td>
-                        <td className="px-3.5 py-2.5 font-mono font-bold text-purple-600 dark:text-purple-400">
+                        <td className="admin-delivery-page__cell-4ebaf5a">
                           {ord.delivery_otp || "—"}
                         </td>
-                        <td className="px-3.5 py-2.5">
+                        <td className="admin-delivery-page__cell-a83d97f">
                           <StatusBadge status={ord.delivery_status || ord.order_status} size="sm" />
                         </td>
-                        <td className="px-3.5 py-2.5 text-right">
+                        <td className="admin-delivery-page__cell-63c6f5d">
                           <button
                             onClick={() => handleOpenDispatchModal(ord)}
-                            className="px-2.5 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 rounded border border-emerald-300 dark:border-emerald-800 cursor-pointer"
+                            className="admin-delivery-page__action-11b3fde"
                           >
                             {ord.rider_name ? "Reassign →" : "Assign Rider →"}
                           </button>
@@ -864,57 +864,57 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
 
       {/* TAB 4: RIDER PAYOUTS QUEUE */}
       {activeTab === "payouts" && (
-        <div className="space-y-3">
-          <div className="admin-card overflow-hidden">
+        <div className="admin-delivery-page__section-5539ba3">
+          <div className="admin-delivery-page__section-51e4878 admin-card">
             {loadingPayouts ? (
-              <div className="p-8 text-center text-xs text-slate-400">Loading payout records...</div>
+              <div className="admin-delivery-page__section-a8574b2">Loading payout records...</div>
             ) : payouts.length === 0 ? (
-              <div className="p-12 text-center text-xs text-slate-400">
-                <h4 className="font-bold text-slate-800 dark:text-slate-200 text-xs">No Payout Requests</h4>
-                <p className="text-[11px] text-slate-400 mt-1">No withdrawals requested by riders yet.</p>
+              <div className="admin-delivery-page__section-3fff139">
+                <h4 className="admin-delivery-page__heading-56f8715">No Payout Requests</h4>
+                <p className="admin-delivery-page__body-text-78eb530">No withdrawals requested by riders yet.</p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
+              <div className="admin-delivery-page__section-fad1f42">
+                <table className="admin-delivery-page__table-dfefcc1">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/40 text-[10px] font-bold text-slate-500 uppercase">
-                      <th className="px-3.5 py-2.5">Payout Reference</th>
-                      <th className="px-3.5 py-2.5">Rider Details</th>
-                      <th className="px-3.5 py-2.5">Amount</th>
-                      <th className="px-3.5 py-2.5">Method & Account Snapshot</th>
-                      <th className="px-3.5 py-2.5">Status</th>
-                      <th className="px-3.5 py-2.5 text-right">Actions</th>
+                    <tr className="admin-delivery-page__row-884bb00">
+                      <th className="admin-delivery-page__column-heading-63fc2f7">Payout Reference</th>
+                      <th className="admin-delivery-page__column-heading-63fc2f7">Rider Details</th>
+                      <th className="admin-delivery-page__column-heading-63fc2f7">Amount</th>
+                      <th className="admin-delivery-page__column-heading-63fc2f7">Method & Account Snapshot</th>
+                      <th className="admin-delivery-page__column-heading-63fc2f7">Status</th>
+                      <th className="admin-delivery-page__column-heading-2b6b213">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="admin-delivery-page__tbody-03931f2">
                     {payouts.map((p) => (
-                      <tr key={p.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
-                        <td className="px-3.5 py-2.5 font-mono font-bold text-slate-900 dark:text-white">
+                      <tr key={p.id} className="admin-delivery-page__row-ad46417">
+                        <td className="admin-delivery-page__cell-3de0a4a">
                           {p.payout_number}
                         </td>
-                        <td className="px-3.5 py-2.5">
-                          <div className="font-bold text-slate-900 dark:text-white">{p.rider_name}</div>
-                          <div className="text-[10px] font-mono text-slate-500">{p.rider_phone}</div>
+                        <td className="admin-delivery-page__cell-a83d97f">
+                          <div className="admin-delivery-page__section-b63981e">{p.rider_name}</div>
+                          <div className="admin-delivery-page__section-4c08efa">{p.rider_phone}</div>
                         </td>
-                        <td className="px-3.5 py-2.5 font-bold text-slate-900 dark:text-white">
+                        <td className="admin-delivery-page__cell-7e5c9a3">
                           ₹{p.amount}
                         </td>
-                        <td className="px-3.5 py-2.5 font-mono text-[11px] text-slate-600 dark:text-slate-400 max-w-xs truncate">
+                        <td className="admin-delivery-page__cell-1b6d765">
                           {p.account_details_snapshot || p.method}
                         </td>
-                        <td className="px-3.5 py-2.5">
+                        <td className="admin-delivery-page__cell-a83d97f">
                           <StatusBadge status={p.status} size="sm" />
                         </td>
-                        <td className="px-3.5 py-2.5 text-right">
+                        <td className="admin-delivery-page__cell-63c6f5d">
                           {p.status === "pending" ? (
                             <button
                               onClick={() => handleOpenPayoutModal(p)}
-                              className="px-2.5 py-1 text-xs font-bold text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/40 rounded border border-purple-200 dark:border-purple-800 cursor-pointer"
+                              className="admin-delivery-page__action-bfa25e8"
                             >
                               Process Transfer →
                             </button>
                           ) : (
-                            <span className="text-slate-400 text-[11px]">Settled</span>
+                            <span className="admin-delivery-page__text-9e0aeea">Settled</span>
                           )}
                         </td>
                       </tr>
@@ -929,7 +929,7 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
 
       {/* TAB 5: SERVICE ZONES */}
       {activeTab === "zones" && (
-        <div className="space-y-3">
+        <div className="admin-delivery-page__section-5539ba3">
           <FilterBar
             searchQuery={zoneSearch}
             onSearchChange={setZoneSearch}
@@ -957,30 +957,30 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
 
       {/* MODAL: Reject Rider KYC with mandatory reason */}
       {kycRejectModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#131B2E] w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl p-5 text-xs space-y-3">
-            <h3 className="font-bold text-sm text-slate-900 dark:text-white">Reject Rider KYC Application</h3>
-            <p className="text-slate-500">Provide an exact reason so the partner can correct and resubmit valid documents:</p>
-            <form onSubmit={handleConfirmRejectKyc} className="space-y-3">
+        <div className="admin-delivery-page__layout-2ee9300">
+          <div className="admin-delivery-page__panel-dc0d690">
+            <h3 className="admin-delivery-page__heading-f1f0d74">Reject Rider KYC Application</h3>
+            <p className="admin-delivery-page__body-text-d6fa3b3">Provide an exact reason so the partner can correct and resubmit valid documents:</p>
+            <form onSubmit={handleConfirmRejectKyc} className="admin-delivery-page__form-342355c">
               <textarea
                 required
                 rows={3}
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
                 placeholder="e.g. Driving licence photo blurred. Please upload clear photo showing validity date."
-                className="w-full text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600"
+                className="admin-delivery-page__field-120470a"
               />
-              <div className="flex gap-2 justify-end">
+              <div className="admin-delivery-page__layout-c33f7bc">
                 <button
                   type="button"
                   onClick={() => setKycRejectModalOpen(false)}
-                  className="px-3 py-1.5 rounded-lg border text-slate-600 font-bold"
+                  className="admin-delivery-page__action-c812cd6"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 rounded-lg bg-rose-600 text-white font-bold"
+                  className="admin-delivery-page__action-8be4c2c"
                 >
                   Confirm Rejection
                 </button>
@@ -995,36 +995,36 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
         isOpen={riderDrawerOpen}
         onClose={() => setRiderDrawerOpen(false)}
         title="Delivery Partner Fleet Dossier"
-        widthClass="max-w-3xl"
+        widthClass="admin-delivery-page__drawer-width-a801d0a"
       >
         {loadingDetails ? (
-          <div className="p-8 text-center text-xs text-slate-400">Loading rider profile & documents...</div>
+          <div className="admin-delivery-page__section-a8574b2">Loading rider profile & documents...</div>
         ) : riderDetails?.rider ? (
-          <div className="space-y-5 text-xs">
+          <div className="admin-delivery-page__section-572a5fe">
             {/* Header Details */}
-            <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-2xl space-y-2">
-              <div className="flex items-center justify-between">
+            <div className="admin-delivery-page__panel-a82cae3">
+              <div className="admin-delivery-page__layout-b3eb810">
                 <div>
-                  <h3 className="font-black text-slate-900 dark:text-white text-base">
+                  <h3 className="admin-delivery-page__heading-76a58d9">
                     {riderDetails.rider.name}
                   </h3>
-                  <p className="font-mono text-slate-500">+91 {riderDetails.rider.phone}</p>
+                  <p className="admin-delivery-page__body-text-4043570">+91 {riderDetails.rider.phone}</p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="admin-delivery-page__layout-412a848">
                   <span
-                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                    className={`admin-delivery-page__badge-7b4b8d5 ${
                       riderDetails.rider.kyc_status === "approved"
-                        ? "bg-emerald-500/10 text-emerald-600"
-                        : "bg-amber-500/10 text-amber-600"
+                        ? "admin-delivery-page__text-1808070"
+                        : "admin-delivery-page__text-4f01540"
                     }`}
                   >
                     KYC: {riderDetails.rider.kyc_status}
                   </span>
                   <span
-                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                    className={`admin-delivery-page__badge-7b4b8d5 ${
                       riderDetails.rider.is_online
-                        ? "bg-emerald-500 text-white"
-                        : "bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300"
+                        ? "admin-delivery-page__text-b2aacb7"
+                        : "admin-delivery-page__text-3eaea6c"
                     }`}
                   >
                     {riderDetails.rider.is_online ? "Online" : "Offline"}
@@ -1032,22 +1032,22 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200 dark:border-slate-700 text-[11px]">
+              <div className="admin-delivery-page__layout-ae9ee9c">
                 <div>
-                  <span className="text-slate-400">Vehicle:</span>
-                  <p className="font-bold text-slate-800 dark:text-slate-200 uppercase">
+                  <span className="admin-delivery-page__text-745e966">Vehicle:</span>
+                  <p className="admin-delivery-page__body-text-2a4784f">
                     {riderDetails.rider.vehicle_type} ({riderDetails.rider.vehicle_number || "None"})
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-400">Wallet Balance:</span>
-                  <p className="font-bold text-slate-800 dark:text-slate-200">
+                  <span className="admin-delivery-page__text-745e966">Wallet Balance:</span>
+                  <p className="admin-delivery-page__body-text-36da377">
                     ₹{riderDetails.rider.wallet_balance || 0}
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-400">Rating & Trips:</span>
-                  <p className="font-bold text-slate-800 dark:text-slate-200">
+                  <span className="admin-delivery-page__text-745e966">Rating & Trips:</span>
+                  <p className="admin-delivery-page__body-text-36da377">
                     ★ {riderDetails.rider.rating || 4.9} ({riderDetails.rider.completed_orders_count || 0} trips)
                   </p>
                 </div>
@@ -1056,23 +1056,23 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
 
             {/* KYC Documents Review */}
             <div>
-              <h4 className="font-bold text-sm text-slate-900 dark:text-white mb-2">
+              <h4 className="admin-delivery-page__heading-2e3cf5a">
                 Uploaded Identity Proofs ({riderDetails.documents?.length || 0})
               </h4>
               {riderDetails.documents?.length === 0 ? (
-                <p className="text-slate-400 italic">No document uploads found for this partner.</p>
+                <p className="admin-delivery-page__body-text-c4a7402">No document uploads found for this partner.</p>
               ) : (
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="admin-delivery-page__layout-3b60c4e">
                   {riderDetails.documents?.map((doc: any) => (
                     <div
                       key={doc.id}
-                      className="p-3 border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900 space-y-1.5"
+                      className="admin-delivery-page__panel-d34b331"
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-slate-800 dark:text-slate-200 capitalize">
+                      <div className="admin-delivery-page__layout-b3eb810">
+                        <span className="admin-delivery-page__text-ebebbac">
                           {doc.doc_type?.replace(/_/g, " ")}
                         </span>
-                        <span className="text-[10px] font-bold uppercase text-purple-600">
+                        <span className="admin-delivery-page__text-6ccaec5">
                           {doc.status}
                         </span>
                       </div>
@@ -1080,7 +1080,7 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
                         href={doc.file_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[11px] text-purple-600 hover:underline block truncate"
+                        className="admin-delivery-page__link-e65f47b"
                       >
                         🔗 View Uploaded File
                       </a>
@@ -1091,16 +1091,16 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
             </div>
 
             {/* Action Bar */}
-            <div className="flex gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+            <div className="admin-delivery-page__layout-087c858">
               <button
                 onClick={() => handleApproveKyc(riderDetails.rider.id, riderDetails.rider.name)}
-                className="w-1/2 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs shadow-md"
+                className="admin-delivery-page__action-2a0a7e2"
               >
                 Approve KYC
               </button>
               <button
                 onClick={() => handleOpenRejectKycModal(riderDetails.rider.id)}
-                className="w-1/2 py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl text-xs shadow-md"
+                className="admin-delivery-page__action-4cc16d8"
               >
                 Reject KYC
               </button>
@@ -1111,53 +1111,53 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
 
       {/* MODAL: H3 Proximity Order Dispatch */}
       {dispatchModalOpen && dispatchOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#131B2E] w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl p-5 text-xs space-y-3">
-            <div className="flex items-center justify-between border-b pb-2">
+        <div className="admin-delivery-page__layout-2ee9300">
+          <div className="admin-delivery-page__panel-81d3a96">
+            <div className="admin-delivery-page__layout-6b07cab">
               <div>
-                <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+                <h3 className="admin-delivery-page__heading-f1f0d74">
                   Dispatch Order #{dispatchOrder.order_number || dispatchOrder.id}
                 </h3>
-                <p className="text-slate-500">
+                <p className="admin-delivery-page__body-text-d6fa3b3">
                   Pickup: {dispatchOrder.shop_name} · Drop: {dispatchOrder.customer_name}
                 </p>
               </div>
-              <button onClick={() => setDispatchModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setDispatchModalOpen(false)} className="admin-delivery-page__action-dc9be6d">
                 ✕
               </button>
             </div>
 
             <div>
-              <p className="font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+              <p className="admin-delivery-page__body-text-c11c579">
                 Online Riders Ranked by H3 Hexagonal Proximity:
               </p>
               {loadingCandidates ? (
-                <div className="p-6 text-center text-slate-400">Searching active GPS rings...</div>
+                <div className="admin-delivery-page__section-5782c26">Searching active GPS rings...</div>
               ) : availableCandidates.length === 0 ? (
-                <div className="p-6 text-center text-slate-400 italic">
+                <div className="admin-delivery-page__section-8c477da">
                   No online KYC-approved riders found nearby in Morena.
                 </div>
               ) : (
-                <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-60 overflow-y-auto">
+                <div className="admin-delivery-page__section-1cb981f">
                   {availableCandidates.map((c) => (
-                    <div key={c.id} className="py-2.5 flex items-center justify-between">
+                    <div key={c.id} className="admin-delivery-page__layout-8ee6103">
                       <div>
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-slate-900 dark:text-white">{c.name}</span>
+                        <div className="admin-delivery-page__layout-5f4c36e">
+                          <span className="admin-delivery-page__text-f94606c">{c.name}</span>
                           {c.inHexagonalCluster && (
-                            <span className="bg-purple-100 text-purple-700 text-[9px] font-black px-1.5 py-0.2 rounded">
+                            <span className="admin-delivery-page__text-3bdb794">
                               H3 CLUSTER
                             </span>
                           )}
                         </div>
-                        <p className="text-[10px] text-slate-500">
+                        <p className="admin-delivery-page__body-text-262174d">
                           {c.distanceToPickupKm} km from store · ★ {c.rating} · {c.active_orders_count} orders active
                         </p>
                       </div>
                       <button
                         onClick={() => handleConfirmAssign(c.id, c.name)}
                         disabled={assigningRiderId === c.id}
-                        className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-xs"
+                        className="admin-delivery-page__action-e45b1d5"
                       >
                         {assigningRiderId === c.id ? "Assigning..." : "Assign Order"}
                       </button>
@@ -1172,38 +1172,38 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
 
       {/* MODAL: Process Payout */}
       {payoutActionModalOpen && selectedPayout && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#131B2E] w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl p-5 text-xs space-y-3">
-            <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+        <div className="admin-delivery-page__layout-2ee9300">
+          <div className="admin-delivery-page__panel-403ab3b">
+            <h3 className="admin-delivery-page__heading-f1f0d74">
               Process Payout #{selectedPayout.payout_number}
             </h3>
-            <p className="text-slate-500">
+            <p className="admin-delivery-page__body-text-d6fa3b3">
               Rider: <strong>{selectedPayout.rider_name}</strong> · Amount: <strong>₹{selectedPayout.amount}</strong>
             </p>
 
-            <div className="space-y-3">
+            <div className="admin-delivery-page__section-5539ba3">
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                <label className="admin-delivery-page__field-label-67ae558">
                   Bank / IMPS Transaction Reference
                 </label>
                 <input
                   type="text"
                   value={payoutTxRef}
                   onChange={(e) => setPayoutTxRef(e.target.value)}
-                  className="w-full text-xs p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-mono"
+                  className="admin-delivery-page__field-f7fca0c"
                 />
               </div>
 
-              <div className="flex gap-2 pt-2">
+              <div className="admin-delivery-page__layout-d1d7d9b">
                 <button
                   onClick={() => handleConfirmPayoutAction("reject")}
-                  className="w-1/2 py-2 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl text-xs"
+                  className="admin-delivery-page__action-6f72572"
                 >
                   Reject & Refund
                 </button>
                 <button
                   onClick={() => handleConfirmPayoutAction("complete")}
-                  className="w-1/2 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs"
+                  className="admin-delivery-page__action-8d85709"
                 >
                   Mark Completed
                 </button>
@@ -1215,20 +1215,20 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
 
       {/* Zone Create / Edit Modal */}
       {zoneModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#131B2E] w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden text-xs">
-            <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-              <h3 className="font-bold text-slate-900 dark:text-white text-sm">
+        <div className="admin-delivery-page__layout-2ee9300">
+          <div className="admin-delivery-page__panel-5e0e233">
+            <div className="admin-delivery-page__layout-8576349">
+              <h3 className="admin-delivery-page__heading-f1f0d74">
                 {selectedZone ? "Edit Delivery Zone" : "Configure New Delivery Zone"}
               </h3>
-              <button onClick={() => setZoneModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setZoneModalOpen(false)} className="admin-delivery-page__action-dc9be6d">
                 ✕
               </button>
             </div>
 
-            <form onSubmit={handleSaveZone} className="p-4 space-y-3">
+            <form onSubmit={handleSaveZone} className="admin-delivery-page__form-2707890">
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="admin-delivery-page__field-label-4783741">
                   Zone / Cluster Name *
                 </label>
                 <input
@@ -1237,79 +1237,79 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
                   value={zoneForm.name}
                   onChange={(e) => setZoneForm({ ...zoneForm, name: e.target.value })}
                   placeholder="e.g. Civil Lines & Collectorate"
-                  className="w-full text-xs p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900"
+                  className="admin-delivery-page__field-08e1ec0"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="admin-delivery-page__layout-3b60c4e">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Pincode *</label>
+                  <label className="admin-delivery-page__field-label-4783741">Pincode *</label>
                   <input
                     type="text"
                     required
                     value={zoneForm.pincode}
                     onChange={(e) => setZoneForm({ ...zoneForm, pincode: e.target.value })}
-                    className="w-full text-xs p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-mono"
+                    className="admin-delivery-page__field-f7fca0c"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">City *</label>
+                  <label className="admin-delivery-page__field-label-4783741">City *</label>
                   <input
                     type="text"
                     required
                     value={zoneForm.city}
                     onChange={(e) => setZoneForm({ ...zoneForm, city: e.target.value })}
-                    className="w-full text-xs p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900"
+                    className="admin-delivery-page__field-08e1ec0"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Area Landmarks *</label>
+                <label className="admin-delivery-page__field-label-4783741">Area Landmarks *</label>
                 <input
                   type="text"
                   required
                   value={zoneForm.area}
                   onChange={(e) => setZoneForm({ ...zoneForm, area: e.target.value })}
-                  className="w-full text-xs p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900"
+                  className="admin-delivery-page__field-08e1ec0"
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className="admin-delivery-page__layout-4517f19">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Delivery Fee (₹)</label>
+                  <label className="admin-delivery-page__field-label-4783741">Delivery Fee (₹)</label>
                   <input
                     type="number"
                     value={zoneForm.delivery_fee}
                     onChange={(e) => setZoneForm({ ...zoneForm, delivery_fee: Number(e.target.value) })}
-                    className="w-full text-xs p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900"
+                    className="admin-delivery-page__field-08e1ec0"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Min Order (₹)</label>
+                  <label className="admin-delivery-page__field-label-4783741">Min Order (₹)</label>
                   <input
                     type="number"
                     value={zoneForm.min_order}
                     onChange={(e) => setZoneForm({ ...zoneForm, min_order: Number(e.target.value) })}
-                    className="w-full text-xs p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900"
+                    className="admin-delivery-page__field-08e1ec0"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">ETA SLA</label>
+                  <label className="admin-delivery-page__field-label-4783741">ETA SLA</label>
                   <input
                     type="text"
                     value={zoneForm.estimated_time}
                     onChange={(e) => setZoneForm({ ...zoneForm, estimated_time: e.target.value })}
-                    className="w-full text-xs p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900"
+                    className="admin-delivery-page__field-08e1ec0"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                <button type="button" onClick={() => setZoneModalOpen(false)} className="px-3.5 py-1.5 rounded-lg border text-slate-600 font-bold">
+              <div className="admin-delivery-page__layout-b630788">
+                <button type="button" onClick={() => setZoneModalOpen(false)} className="admin-delivery-page__action-1338988">
                   Cancel
                 </button>
-                <button type="submit" className="px-4 py-1.5 rounded-lg bg-emerald-600 text-white font-bold shadow-xs">
+                <button type="submit" className="admin-delivery-page__action-ed2dfc1">
                   Save Zone
                 </button>
               </div>
@@ -1320,49 +1320,49 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
 
       {/* Partner Enrol Modal */}
       {partnerModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#131B2E] w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden text-xs">
-            <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-              <h3 className="font-bold text-slate-900 dark:text-white text-sm">
+        <div className="admin-delivery-page__layout-2ee9300">
+          <div className="admin-delivery-page__panel-a62c4c7">
+            <div className="admin-delivery-page__layout-8576349">
+              <h3 className="admin-delivery-page__heading-f1f0d74">
                 {selectedPartner ? "Edit Partner Fleet Member" : "Enrol Delivery Partner Directly"}
               </h3>
-              <button onClick={() => setPartnerModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setPartnerModalOpen(false)} className="admin-delivery-page__action-dc9be6d">
                 ✕
               </button>
             </div>
 
-            <form onSubmit={handleSavePartner} className="p-4 space-y-3">
+            <form onSubmit={handleSavePartner} className="admin-delivery-page__form-2707890">
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Rider Full Name *</label>
+                <label className="admin-delivery-page__field-label-4783741">Rider Full Name *</label>
                 <input
                   type="text"
                   required
                   value={partnerForm.name}
                   onChange={(e) => setPartnerForm({ ...partnerForm, name: e.target.value })}
                   placeholder="e.g. Ramesh Kumar"
-                  className="w-full text-xs p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900"
+                  className="admin-delivery-page__field-08e1ec0"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Mobile Number (10 digits) *</label>
+                <label className="admin-delivery-page__field-label-4783741">Mobile Number (10 digits) *</label>
                 <input
                   type="tel"
                   required
                   value={partnerForm.phone}
                   onChange={(e) => setPartnerForm({ ...partnerForm, phone: e.target.value })}
                   placeholder="9826012345"
-                  className="w-full text-xs p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-mono"
+                  className="admin-delivery-page__field-f7fca0c"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="admin-delivery-page__layout-3b60c4e">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Vehicle Type</label>
+                  <label className="admin-delivery-page__field-label-4783741">Vehicle Type</label>
                   <select
                     value={partnerForm.vehicle_type}
                     onChange={(e) => setPartnerForm({ ...partnerForm, vehicle_type: e.target.value })}
-                    className="w-full text-xs p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900"
+                    className="admin-delivery-page__field-08e1ec0"
                   >
                     <option value="bike">Motorcycle</option>
                     <option value="scooter">Scooter</option>
@@ -1371,22 +1371,22 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Vehicle Number</label>
+                  <label className="admin-delivery-page__field-label-4783741">Vehicle Number</label>
                   <input
                     type="text"
                     value={partnerForm.vehicle_number}
                     onChange={(e) => setPartnerForm({ ...partnerForm, vehicle_number: e.target.value.toUpperCase() })}
                     placeholder="MP 06 AB 1234"
-                    className="w-full text-xs p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-mono"
+                    className="admin-delivery-page__field-f7fca0c"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                <button type="button" onClick={() => setPartnerModalOpen(false)} className="px-3.5 py-1.5 rounded-lg border text-slate-600 font-bold">
+              <div className="admin-delivery-page__layout-b630788">
+                <button type="button" onClick={() => setPartnerModalOpen(false)} className="admin-delivery-page__action-1338988">
                   Cancel
                 </button>
-                <button type="submit" className="px-4 py-1.5 rounded-lg bg-emerald-600 text-white font-bold shadow-xs">
+                <button type="submit" className="admin-delivery-page__action-ed2dfc1">
                   Save Partner
                 </button>
               </div>

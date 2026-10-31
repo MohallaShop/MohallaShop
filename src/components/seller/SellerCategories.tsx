@@ -225,30 +225,30 @@ export const SellerCategories: React.FC<SellerCategoriesProps> = ({
   };
 
   return (
-    <div className="space-y-4 w-full max-w-[1560px]">
+    <div className="sellersellercategories__container-001">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="sellersellercategories__layout-001">
         <div>
-          <h2 className="text-xl font-bold font-display text-[#1E1B4B]">
+          <h2 className="sellersellercategories__heading-001">
             Categories Management
           </h2>
-          <p className="text-xs text-[#64748B] mt-0.5">
+          <p className="sellersellercategories__copy-001">
             Compact taxonomy management. Request custom categories with automated policy verification.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="sellersellercategories__layout-002">
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#5B21F5] border border-purple-200 font-bold text-xs transition-colors cursor-pointer"
+            className="sellersellercategories__primary-button-001"
           >
             <span>+</span> Add Custom Category
           </button>
           <button
             type="button"
             onClick={() => onNavigateTab("products")}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-bold text-xs shadow-xs transition-colors cursor-pointer"
+            className="sellersellercategories__action-button-001"
           >
             <span>🏷️</span> Products ({safeProducts.length})
           </button>
@@ -256,51 +256,51 @@ export const SellerCategories: React.FC<SellerCategoriesProps> = ({
       </div>
 
       {/* Search & Stats Bar */}
-      <div className="bg-white p-3 rounded-2xl border border-[#E2E8F0] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="relative w-full sm:w-80">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8] text-xs">🔍</span>
+      <div className="sellersellercategories__card-001">
+        <div className="sellersellercategories__container-002">
+          <span className="sellersellercategories__text-001">🔍</span>
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search categories or subcategories..."
-            className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
+            className="sellersellercategories__form-field-001"
           />
         </div>
 
-        <div className="text-xs text-[#64748B] flex items-center gap-3">
-          <span>Global: <strong className="text-[#1E1B4B]">{GLOBAL_CATEGORIES.length}</strong></span>
-          <span>Custom: <strong className="text-[#5B21F5]">{customCategories.length}</strong></span>
-          <span>Mapped: <strong className="text-emerald-600">{categoriesWithCounts.filter((c) => c.productCount > 0).length}</strong></span>
+        <div className="sellersellercategories__layout-003">
+          <span>Global: <strong className="sellersellercategories__strong-001">{GLOBAL_CATEGORIES.length}</strong></span>
+          <span>Custom: <strong className="sellersellercategories__strong-002">{customCategories.length}</strong></span>
+          <span>Mapped: <strong className="sellersellercategories__strong-003">{categoriesWithCounts.filter((c) => c.productCount > 0).length}</strong></span>
         </div>
       </div>
 
       {/* Custom Categories Section if any */}
       {customCategories.length > 0 && (
-        <div className="space-y-2">
-          <div className="text-xs font-bold text-[#1E1B4B] uppercase tracking-wider">
+        <div className="sellersellercategories__container-003">
+          <div className="sellersellercategories__container-004">
             Your Custom Category Requests
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="sellersellercategories__grid-001">
             {customCategories.map((cat) => (
               <div
                 key={cat.id}
-                className="bg-white rounded-xl border border-purple-100 p-3 shadow-xs flex items-center justify-between gap-2"
+                className="sellersellercategories__card-002"
               >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-xs text-[#1E1B4B] truncate">{cat.name}</span>
+                <div className="sellersellercategories__container-005">
+                  <div className="sellersellercategories__layout-002">
+                    <span className="sellersellercategories__text-002">{cat.name}</span>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      className={`sellersellercategories__status-badge-001 ${
                         cat.status === "verified"
-                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                          : "bg-amber-50 text-amber-700 border border-amber-200"
+                          ? "sellersellercategories__text-003"
+                          : "sellersellercategories__text-004"
                       }`}
                     >
                       {cat.status === "verified" ? "✓ Verified" : "⏳ Reviewing"}
                     </span>
                   </div>
-                  <div className="text-[11px] text-[#64748B] truncate mt-0.5">
+                  <div className="sellersellercategories__container-006">
                     {cat.department} • Requested {cat.requestedAt}
                   </div>
                 </div>
@@ -311,31 +311,31 @@ export const SellerCategories: React.FC<SellerCategoriesProps> = ({
       )}
 
       {/* Category Grid - Compact Professional 3-column Layout */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="sellersellercategories__grid-001">
         {filtered.map((cat) => (
           <div
             key={cat.id}
-            className="bg-white rounded-xl border border-[#E2E8F0] p-3.5 shadow-xs hover:border-[#5B21F5]/40 transition-all flex flex-col justify-between"
+            className="sellersellercategories__card-003"
           >
             <div>
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center text-base shrink-0">
+              <div className="sellersellercategories__layout-004">
+                <div className="sellersellercategories__layout-005">
+                  <div className="sellersellercategories__layout-006">
                     {cat.icon}
                   </div>
-                  <div className="min-w-0">
-                    <h3 className="font-bold text-xs text-[#1E1B4B] truncate">{cat.name}</h3>
-                    <p className="text-[10px] text-[#64748B] truncate mt-0.5">
+                  <div className="sellersellercategories__container-005">
+                    <h3 className="sellersellercategories__heading-002">{cat.name}</h3>
+                    <p className="sellersellercategories__copy-002">
                       {cat.subcategories.join(", ")}
                     </p>
                   </div>
                 </div>
 
                 <span
-                  className={`px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${
+                  className={`sellersellercategories__text-005 ${
                     cat.productCount > 0
-                      ? "bg-purple-50 text-purple-700 border border-purple-200"
-                      : "bg-[#F1F5F9] text-[#64748B]"
+                      ? "sellersellercategories__text-006"
+                      : "sellersellercategories__text-007"
                   }`}
                 >
                   {cat.productCount} Items
@@ -343,8 +343,8 @@ export const SellerCategories: React.FC<SellerCategoriesProps> = ({
               </div>
             </div>
 
-            <div className="mt-2.5 pt-2 border-t border-[#F1F5F9] flex items-center justify-between text-xs">
-              <span className="text-[10px] text-[#94A3B8]">
+            <div className="sellersellercategories__layout-007">
+              <span className="sellersellercategories__text-008">
                 {cat.productCount > 0 ? "Active in customer shop" : "No live items"}
               </span>
 
@@ -354,7 +354,7 @@ export const SellerCategories: React.FC<SellerCategoriesProps> = ({
                   onSelectCategory?.(cat.name);
                   onNavigateTab("products");
                 }}
-                className="text-[#5B21F5] font-bold text-[11px] hover:underline cursor-pointer flex items-center gap-1"
+                className="sellersellercategories__action-button-002"
               >
                 <span>View Products</span>
                 <span>→</span>
@@ -367,27 +367,27 @@ export const SellerCategories: React.FC<SellerCategoriesProps> = ({
       {/* Request Custom Category Modal */}
       {isModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn"
+          className="sellersellercategories__overlay-001 animate-fadeIn"
           onClick={() => setIsModalOpen(false)}
         >
           <div
-            className="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-[#E2E8F0] p-5 space-y-4"
+            className="sellersellercategories__card-004"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-2 border-b border-[#E2E8F0]">
-              <h3 className="font-bold text-sm text-[#1E1B4B]">Request New Category</h3>
+            <div className="sellersellercategories__layout-008">
+              <h3 className="sellersellercategories__heading-003">Request New Category</h3>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 text-xs font-bold text-[#64748B] flex items-center justify-center cursor-pointer"
+                className="sellersellercategories__action-button-003"
               >
                 ✕
               </button>
             </div>
 
-            <form onSubmit={handleRequestCategory} className="space-y-3.5">
+            <form onSubmit={handleRequestCategory} className="sellersellercategories__form-001">
               <div>
-                <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
+                <label className="sellersellercategories__field-label-001">
                   Category Name *
                 </label>
                 <input
@@ -396,18 +396,18 @@ export const SellerCategories: React.FC<SellerCategoriesProps> = ({
                   placeholder="e.g. Organic Herbal Teas, Fresh Pooja Flowers"
                   value={customName}
                   onChange={(e) => setCustomName(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
+                  className="sellersellercategories__form-field-002"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
+                <label className="sellersellercategories__field-label-001">
                   Parent Department *
                 </label>
                 <select
                   value={customDept}
                   onChange={(e) => setCustomDept(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#5B21F5]"
+                  className="sellersellercategories__form-field-003"
                 >
                   {GLOBAL_CATEGORIES.map((c) => (
                     <option key={c.id} value={c.name}>{c.name}</option>
@@ -416,7 +416,7 @@ export const SellerCategories: React.FC<SellerCategoriesProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
+                <label className="sellersellercategories__field-label-001">
                   Sample Product Name (for AI Suitability Check)
                 </label>
                 <input
@@ -424,39 +424,39 @@ export const SellerCategories: React.FC<SellerCategoriesProps> = ({
                   placeholder="e.g. Organic Lemongrass Tea 100g"
                   value={sampleProduct}
                   onChange={(e) => setSampleProduct(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
+                  className="sellersellercategories__form-field-002"
                 />
-                <p className="text-[10px] text-[#64748B] mt-1">
+                <p className="sellersellercategories__copy-003">
                   Our system verifies that products listed under this category are authentic and customer-safe.
                 </p>
               </div>
 
               {verificationFeedback && (
                 <div
-                  className={`p-3 rounded-xl text-xs font-medium ${
+                  className={`sellersellercategories__container-007 ${
                     verificationFeedback.status === "success"
-                      ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                      ? "sellersellercategories__container-008"
                       : verificationFeedback.status === "pending"
-                      ? "bg-amber-50 text-amber-800 border border-amber-200"
-                      : "bg-rose-50 text-rose-800 border border-rose-200"
+                      ? "sellersellercategories__container-009"
+                      : "sellersellercategories__container-010"
                   }`}
                 >
                   {verificationFeedback.message}
                 </div>
               )}
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E2E8F0]">
+              <div className="sellersellercategories__layout-009">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-3.5 py-1.5 rounded-xl border border-[#CBD5E1] text-xs font-semibold text-[#475569] hover:bg-gray-50 cursor-pointer"
+                  className="sellersellercategories__action-button-004"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isVerifying}
-                  className="px-4 py-1.5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-60"
+                  className="sellersellercategories__action-button-005"
                 >
                   {isVerifying ? "Verifying..." : "Verify & Add"}
                 </button>

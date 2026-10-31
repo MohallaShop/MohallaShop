@@ -287,42 +287,42 @@ export const HomeCategoriesSection: React.FC<HomeCategoriesSectionProps> = ({
   return (
     <section
       aria-label="Category Discovery"
-      className="w-full my-3 sm:my-5 select-none"
+      className="homecategoriessection__section-001"
     >
       {groupsToRender.map((group) => (
-        <div key={group.id} className="mb-4 sm:mb-6 last:mb-1">
+        <div key={group.id} className="homecategoriessection__container-001">
           {/* Group Heading: Clean, bold, natural (No outer box/card) */}
           {!hideHeading && (
-            <h2 className="font-display font-black text-base sm:text-lg md:text-xl text-[#0F172A] tracking-tight mb-2.5 sm:mb-3.5 px-0.5">
+            <h2 className="homecategoriessection__heading-001">
               {group.title}
             </h2>
           )}
 
           {/* Blinkit-inspired 4-column mobile grid, expands to 7/8 columns on desktop */}
           <div
-            className={`grid grid-cols-4 ${
+            className={`homecategoriessection__grid-001 ${
               group.categories.length === 7
-                ? "sm:grid-cols-4 md:grid-cols-7"
+                ? "homecategoriessection__container-002"
                 : group.categories.length === 4
-                ? "sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-8"
-                : "sm:grid-cols-4 md:grid-cols-8"
-            } gap-x-2.5 sm:gap-x-4 gap-y-3 sm:gap-y-4`}
+                ? "homecategoriessection__container-003"
+                : "homecategoriessection__container-004"
+            } homecategoriessection__container-005`}
           >
             {group.categories.map((cat) => (
               <button
                 key={cat.id}
                 type="button"
                 onClick={() => onSelectCategory({ ...cat, groupTitle: group.title })}
-                className="flex flex-col items-center group cursor-pointer active:scale-95 transition-transform text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5B21F5] rounded-2xl"
+                className="homecategoriessection__action-button-001"
                 title={`Explore ${cat.name}`}
                 aria-label={cat.name}
               >
                 {/* Clean Floating Category Icon without background box */}
-                <div className="w-full aspect-square flex items-center justify-center relative transition-transform duration-200 p-0.5 sm:p-1">
+                <div className="homecategoriessection__layout-001">
                   <img
                     src={cat.img}
                     alt={cat.name}
-                    className="w-full h-full object-contain filter drop-shadow-xs group-hover:scale-105 transition-transform duration-200"
+                    className="homecategoriessection__image-001"
                     loading="lazy"
                     onError={(e) => {
                       const target = e.currentTarget;
@@ -339,7 +339,7 @@ export const HomeCategoriesSection: React.FC<HomeCategoriesSectionProps> = ({
                 </div>
 
                 {/* Category Label Below Tile */}
-                <span className="text-[11px] sm:text-xs font-semibold text-[#1E293B] text-center leading-[1.2] mt-1.5 line-clamp-2 px-0.5 group-hover:text-[#5B21F5] transition-colors">
+                <span className="homecategoriessection__text-001">
                   {cat.name}
                 </span>
               </button>

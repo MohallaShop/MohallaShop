@@ -15,7 +15,7 @@ export default function CartIcon({
     <img
       src="/cart-basket.png"
       alt={alt}
-      className={`inline-block object-contain select-none transition-transform group-hover:scale-110 active:scale-95 ${className}`}
+      className={`carticon__image-001 ${className}`}
       style={size ? { width: size, height: size } : undefined}
       loading="eager"
       draggable={false}

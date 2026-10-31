@@ -129,22 +129,22 @@ export default function CouponSection({
   if (appliedCoupon) {
     const discount = calculateCouponDiscount(appliedCoupon, cartTotal, deliveryFee);
     return (
-      <div className="bg-gradient-to-r from-[#F0FDF4] to-[#ECFDF5] border border-[#86EFAC] rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 shadow-xs relative overflow-hidden transition-all animate-fade-in">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-[#DCFCE7] border border-[#86EFAC] flex items-center justify-center text-lg flex-shrink-0 shadow-2xs">
+      <div className="couponsection__container-001 animate-fade-in">
+        <div className="couponsection__layout-001">
+          <div className="couponsection__layout-002">
+            <div className="couponsection__layout-003">
               🎉
             </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="font-black text-[#15803D] text-xs sm:text-sm tracking-wide font-mono bg-white px-2 py-0.5 rounded-md border border-[#86EFAC] shadow-2xs">
+            <div className="couponsection__container-002">
+              <div className="couponsection__layout-004">
+                <span className="couponsection__text-001">
                   {appliedCoupon.code}
                 </span>
-                <span className="text-[11px] font-bold text-[#16A34A]">
+                <span className="couponsection__text-002">
                   Applied!
                 </span>
               </div>
-              <p className="text-[11px] sm:text-xs text-[#166534] font-medium mt-0.5">
+              <p className="couponsection__copy-001">
                 {appliedCoupon.discountType === "free_delivery"
                   ? "Free delivery unlocked on this order!"
                   : `You're saving ₹${discount} with this coupon!`}
@@ -155,7 +155,7 @@ export default function CouponSection({
           <button
             type="button"
             onClick={onRemoveCoupon}
-            className="text-xs font-bold text-rose-600 hover:text-rose-700 bg-white hover:bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-xl transition-all cursor-pointer flex-shrink-0 shadow-2xs active:scale-95"
+            className="couponsection__danger-button-001"
             title="Remove applied coupon"
           >
             Remove
@@ -167,18 +167,18 @@ export default function CouponSection({
 
   // Default State: Apply Coupon Input + Popular Offers
   return (
-    <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E4E0F5] p-3.5 sm:p-5 shadow-xs transition-all space-y-3">
+    <div className="couponsection__card-001">
       {/* Header */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="w-7 h-7 rounded-lg bg-[#FAF9FF] border border-[#E4E0F5] flex items-center justify-center text-sm shadow-2xs shrink-0">
+      <div className="couponsection__layout-005">
+        <div className="couponsection__layout-006">
+          <span className="couponsection__text-003">
             🎟️
           </span>
-          <div className="min-w-0">
-            <h3 className="text-xs sm:text-sm font-black text-[#1A1A2E] tracking-tight truncate">
+          <div className="couponsection__container-002">
+            <h3 className="couponsection__heading-001">
               Apply Coupons
             </h3>
-            <p className="text-[10px] sm:text-[11px] text-[#7C6FA0] truncate">
+            <p className="couponsection__copy-002">
               Avail promo codes & instant discounts
             </p>
           </div>
@@ -187,10 +187,10 @@ export default function CouponSection({
         <button
           type="button"
           onClick={() => setShowAllCoupons(!showAllCoupons)}
-          className="text-[11px] sm:text-xs font-bold text-[#5B21F5] hover:text-[#4A17D4] transition-colors cursor-pointer flex items-center gap-1 shrink-0 whitespace-nowrap bg-[#EDE9FE]/50 hover:bg-[#EDE9FE] px-2 py-1 rounded-lg"
+          className="couponsection__action-button-001"
         >
           <span>{showAllCoupons ? "Hide offers" : "View all (4)"}</span>
-          <span className="text-[10px] leading-none">{showAllCoupons ? "▲" : "▼"}</span>
+          <span className="couponsection__text-004">{showAllCoupons ? "▲" : "▼"}</span>
         </button>
       </div>
 
@@ -200,9 +200,9 @@ export default function CouponSection({
           e.preventDefault();
           handleApplyCode();
         }}
-        className="relative flex items-center gap-2"
+        className="couponsection__form-001"
       >
-        <div className="relative flex-1">
+        <div className="couponsection__container-003">
           <input
             type="text"
             value={inputCode}
@@ -211,14 +211,14 @@ export default function CouponSection({
               if (errorMsg) setErrorMsg("");
             }}
             placeholder="Enter coupon code (e.g. MOHALLA50)"
-            className="w-full bg-[#FAF9FF] border border-[#D4CEF2] focus:border-[#5B21F5] focus:bg-white focus:outline-none rounded-xl px-3 sm:px-3.5 py-2.5 text-xs sm:text-sm font-semibold uppercase tracking-wider text-[#1A1A2E] placeholder:normal-case placeholder:tracking-normal placeholder:font-normal placeholder:text-[#9E93BE] transition-all"
+            className="couponsection__form-field-001"
           />
         </div>
 
         <button
           type="submit"
           disabled={!inputCode.trim()}
-          className="bg-[#5B21F5] disabled:bg-[#D4CEF2] hover:bg-[#4A17D4] text-white font-extrabold text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-xl transition-all cursor-pointer disabled:cursor-not-allowed shadow-sm shadow-[#5B21F5]/20 active:scale-95 flex-shrink-0"
+          className="couponsection__action-button-002"
         >
           APPLY
         </button>
@@ -226,7 +226,7 @@ export default function CouponSection({
 
       {/* Error Message */}
       {errorMsg && (
-        <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-rose-600 font-semibold bg-rose-50 border border-rose-200 px-2.5 py-1.5 rounded-lg animate-fade-in">
+        <div className="couponsection__layout-007 animate-fade-in">
           <span>⚠️</span>
           <span>{errorMsg}</span>
         </div>
@@ -234,7 +234,7 @@ export default function CouponSection({
 
       {/* Quick Pills (When collapsed) */}
       {!showAllCoupons && (
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar pt-1">
+        <div className="couponsection__layout-008 no-scrollbar">
           {AVAILABLE_COUPONS.slice(0, 3).map((coupon) => {
             const isEligible = cartTotal >= coupon.minOrder;
             return (
@@ -242,10 +242,10 @@ export default function CouponSection({
                 key={coupon.code}
                 type="button"
                 onClick={() => handleApplyCode(coupon.code)}
-                className={`flex-shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition-all cursor-pointer shadow-2xs active:scale-95 ${
+                className={`couponsection__action-button-003 ${
                   isEligible
-                    ? "bg-[#FAF9FF] hover:bg-[#F0EEFF] text-[#5B21F5] border-[#D4CEF2]"
-                    : "bg-gray-50 text-gray-400 border-gray-200 opacity-70"
+                    ? "couponsection__action-button-004"
+                    : "couponsection__action-button-005"
                 }`}
                 title={
                   isEligible
@@ -253,8 +253,8 @@ export default function CouponSection({
                     : `Add ₹${coupon.minOrder - cartTotal} more to unlock`
                 }
               >
-                <span className="font-mono">{coupon.code}</span>
-                <span className="text-[9.5px] bg-[#EDE9FE] text-[#5B21F5] px-1 py-0.2 rounded font-black">
+                <span className="couponsection__text-005">{coupon.code}</span>
+                <span className="couponsection__text-006 py-0.2">
                   {coupon.badge}
                 </span>
               </button>
@@ -265,33 +265,33 @@ export default function CouponSection({
 
       {/* Expanded Coupons List (When user clicks 'View all') */}
       {showAllCoupons && (
-        <div className="pt-2 space-y-2 border-t border-[#F0EEFF] animate-fade-in">
+        <div className="couponsection__container-004 animate-fade-in">
           {AVAILABLE_COUPONS.map((coupon) => {
             const isEligible = cartTotal >= coupon.minOrder;
             const diff = coupon.minOrder - cartTotal;
             return (
               <div
                 key={coupon.code}
-                className={`p-2.5 sm:p-3 rounded-xl border transition-all flex items-center justify-between gap-3 ${
+                className={`couponsection__layout-009 ${
                   isEligible
-                    ? "bg-[#FAF9FF] border-[#E4E0F5] hover:border-[#5B21F5]"
-                    : "bg-gray-50/70 border-gray-200/80"
+                    ? "couponsection__container-005"
+                    : "couponsection__container-006"
                 }`}
               >
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono font-black text-xs text-[#1A1A2E] bg-white px-2 py-0.5 rounded border border-[#E4E0F5] shadow-2xs">
+                <div className="couponsection__container-007">
+                  <div className="couponsection__layout-004">
+                    <span className="couponsection__text-007">
                       {coupon.code}
                     </span>
-                    <span className="text-[9.5px] font-bold bg-[#DCFCE7] text-[#15803D] px-1.5 py-0.2 rounded">
+                    <span className="couponsection__text-008 py-0.2">
                       {coupon.title}
                     </span>
                   </div>
-                  <p className="text-[10.5px] sm:text-[11px] text-[#524B66] mt-1 line-clamp-1">
+                  <p className="couponsection__copy-003">
                     {coupon.description}
                   </p>
                   {!isEligible && (
-                    <p className="text-[10px] text-amber-600 font-semibold mt-0.5">
+                    <p className="couponsection__copy-004">
                       Add ₹{diff} more to unlock this coupon
                     </p>
                   )}
@@ -301,10 +301,10 @@ export default function CouponSection({
                   type="button"
                   disabled={!isEligible}
                   onClick={() => handleApplyCode(coupon.code)}
-                  className={`text-xs font-black px-3 py-1.5 rounded-lg transition-all cursor-pointer flex-shrink-0 shadow-2xs ${
+                  className={`couponsection__action-button-006 ${
                     isEligible
-                      ? "bg-[#5B21F5] hover:bg-[#4A17D4] text-white active:scale-95"
-                      : "bg-gray-200 text-gray-400 cursor-not-allowed"
+                      ? "couponsection__action-button-007"
+                      : "couponsection__action-button-008"
                   }`}
                 >
                   APPLY

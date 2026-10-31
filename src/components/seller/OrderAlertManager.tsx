@@ -198,99 +198,99 @@ export const OrderAlertManager: React.FC<OrderAlertManagerProps> = ({
         const { itemsCount, summaryText, customer, orderNum, total } = getOrderSummary(incomingAlert);
 
         return (
-          <div className="fixed inset-0 z-50 flex flex-col justify-between items-center bg-gradient-to-b from-[#240A50] via-[#1A0538] to-[#0E0320] text-white p-6 sm:p-8 animate-in fade-in duration-200 select-none">
+          <div className="sellerorderalertmanager__overlay-001 animate-in fade-in">
             {/* Top Branding Header */}
-            <div className="w-full flex items-center justify-between text-white/80">
-              <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-lg bg-white/20 flex items-center justify-center text-xs font-black">
+            <div className="sellerorderalertmanager__layout-001">
+              <div className="sellerorderalertmanager__layout-002">
+                <div className="sellerorderalertmanager__layout-003">
                   M
                 </div>
-                <span className="text-xs font-bold tracking-wider uppercase text-purple-200">
+                <span className="sellerorderalertmanager__text-001">
                   MohallaShop Merchant
                 </span>
               </div>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold animate-pulse">
+              <span className="sellerorderalertmanager__status-badge-001">
                 LIVE ORDER
               </span>
             </div>
 
             {/* Center: Concentric Ringing Indicator & Shop Avatar */}
-            <div className="flex flex-col items-center justify-center my-auto text-center space-y-4">
-              <div className="relative flex items-center justify-center">
+            <div className="sellerorderalertmanager__layout-004">
+              <div className="sellerorderalertmanager__layout-005">
                 {/* Concentric Pulsing Wave Rings */}
-                <div className="absolute w-44 h-44 rounded-full bg-purple-500/10 animate-ping duration-1000" />
-                <div className="absolute w-36 h-36 rounded-full bg-purple-500/20 animate-pulse duration-700" />
-                <div className="relative w-24 h-24 rounded-full bg-gradient-to-tr from-[#6C2BD9] to-[#9333EA] p-1 shadow-2xl shadow-purple-600/50">
+                <div className="sellerorderalertmanager__pill-001" />
+                <div className="sellerorderalertmanager__pill-002" />
+                <div className="sellerorderalertmanager__pill-003">
                   <img
                     src={shopLogo}
                     alt={shopName}
-                    className="w-full h-full object-cover rounded-full border-2 border-white/60"
+                    className="sellerorderalertmanager__image-001"
                   />
                 </div>
               </div>
 
               <div>
-                <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                <h2 className="sellerorderalertmanager__heading-001">
                   New Order
                 </h2>
-                <div className="text-sm font-extrabold text-purple-300 mt-1">
+                <div className="sellerorderalertmanager__container-001">
                   {orderNum}
                 </div>
-                <div className="text-xl sm:text-2xl font-bold text-white mt-1">
+                <div className="sellerorderalertmanager__container-002">
                   ₹{total} • {itemsCount} {itemsCount > 1 ? "Items" : "Item"}
                 </div>
-                <div className="text-xs text-purple-200/90 mt-1">
-                  From <strong className="text-white">{customer}</strong>
+                <div className="sellerorderalertmanager__container-003">
+                  From <strong className="sellerorderalertmanager__strong-001">{customer}</strong>
                 </div>
-                <div className="text-[11px] text-purple-300/70 mt-0.5">
+                <div className="sellerorderalertmanager__container-004">
                   {summaryText}
                 </div>
               </div>
 
               {/* Sound Wave Bars Animation */}
-              <div className="flex items-center justify-center gap-1.5 h-8 pt-2">
+              <div className="sellerorderalertmanager__layout-006">
                 {[14, 24, 32, 18, 28, 36, 20, 32, 16, 26, 34, 18].map((h, i) => (
                   <span
                     key={i}
                     style={{ height: `${h}px` }}
-                    className="w-1 bg-purple-400 rounded-full animate-pulse"
+                    className="sellerorderalertmanager__status-badge-002"
                   />
                 ))}
               </div>
             </div>
 
             {/* Bottom Actions: Ignore (Red) & View Order (Green) */}
-            <div className="w-full max-w-xs flex items-center justify-around gap-6 pb-4">
+            <div className="sellerorderalertmanager__layout-007">
               {/* Ignore Button */}
-              <div className="flex flex-col items-center gap-2">
+              <div className="sellerorderalertmanager__layout-008">
                 <button
                   type="button"
                   onClick={() => handleIgnoreRingAlert(incomingAlert)}
-                  className="w-16 h-16 rounded-full bg-[#EF4444] hover:bg-[#DC2626] text-white flex items-center justify-center shadow-lg shadow-red-500/30 transition-transform active:scale-95 cursor-pointer"
+                  className="sellerorderalertmanager__danger-button-001"
                   title="Ignore Ringing"
                   aria-label="Ignore"
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.6} className="w-7 h-7">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.6} className="sellerorderalertmanager__icon-001">
                     <path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </button>
-                <span className="text-xs font-bold text-white/90">Ignore</span>
+                <span className="sellerorderalertmanager__text-002">Ignore</span>
               </div>
 
               {/* View Order Button */}
-              <div className="flex flex-col items-center gap-2">
+              <div className="sellerorderalertmanager__layout-008">
                 <button
                   type="button"
                   onClick={() => handleViewFromRingAlert(incomingAlert)}
-                  className="w-16 h-16 rounded-full bg-[#10B981] hover:bg-[#059669] text-white flex items-center justify-center shadow-lg shadow-emerald-500/30 transition-transform active:scale-95 cursor-pointer"
+                  className="sellerorderalertmanager__success-button-001"
                   title="View Order"
                   aria-label="View Order"
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.8} className="w-7 h-7">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.8} className="sellerorderalertmanager__icon-001">
                     <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </button>
-                <span className="text-xs font-bold text-white">View Order</span>
+                <span className="sellerorderalertmanager__text-003">View Order</span>
               </div>
             </div>
           </div>
@@ -305,50 +305,50 @@ export const OrderAlertManager: React.FC<OrderAlertManagerProps> = ({
 
         return (
           <div
-            className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-2xs p-3 sm:p-4 animate-in fade-in duration-150"
+            className="sellerorderalertmanager__overlay-002 backdrop-blur-2xs animate-in fade-in"
             onClick={handleDismissBottomSheet}
           >
             <div
-              className="bg-white rounded-3xl w-full max-w-sm shadow-2xl border border-[#E2E8F0] p-5 sm:p-6 text-center space-y-3 relative animate-in slide-in-from-bottom duration-200"
+              className="sellerorderalertmanager__card-001 animate-in slide-in-from-bottom"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Drag handle */}
-              <div className="w-10 h-1 bg-gray-300 rounded-full mx-auto -mt-2 mb-2" />
+              <div className="sellerorderalertmanager__pill-004" />
 
               {/* Close Button Top-Right */}
               <button
                 type="button"
                 onClick={handleDismissBottomSheet}
-                className="absolute top-3.5 right-3.5 w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 text-xs font-bold text-[#64748B] flex items-center justify-center cursor-pointer transition-colors"
+                className="sellerorderalertmanager__action-button-001"
                 title="Dismiss"
               >
                 ✕
               </button>
 
               {/* Golden Ringing Bell Icon */}
-              <div className="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 mx-auto flex items-center justify-center text-3xl shadow-sm animate-bounce duration-700">
+              <div className="sellerorderalertmanager__layout-009">
                 🔔
               </div>
 
               {/* Title & Order Details */}
               <div>
-                <h3 className="font-extrabold text-base sm:text-lg text-[#1E1B4B]">
+                <h3 className="sellerorderalertmanager__heading-002">
                   New Order Received!
                 </h3>
-                <div className="text-xs font-bold text-[#5B21F5] mt-1">
+                <div className="sellerorderalertmanager__container-005">
                   {orderNum} • ₹{total}
                 </div>
-                <div className="text-xs text-[#64748B] mt-0.5">
+                <div className="sellerorderalertmanager__container-006">
                   {itemsCount} {itemsCount > 1 ? "Items" : "Item"} • From {customer}
                 </div>
               </div>
 
               {/* Action Button: View Order */}
-              <div className="pt-2">
+              <div className="sellerorderalertmanager__container-007">
                 <button
                   type="button"
                   onClick={() => handleViewFromBottomSheet(bottomSheetOrder)}
-                  className="w-full py-3 rounded-2xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-extrabold text-sm shadow-md shadow-[#5B21F5]/25 transition-all cursor-pointer"
+                  className="sellerorderalertmanager__action-button-002"
                 >
                   View Order
                 </button>

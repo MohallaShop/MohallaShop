@@ -19,7 +19,7 @@ export const Drawer: React.FC<DrawerProps> = ({
   children,
   footer,
   badge,
-  widthClass = "max-w-2xl sm:max-w-3xl",
+  widthClass = "admin-drawer__drawer-width-ab162e7",
 }) => {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -34,31 +34,31 @@ export const Drawer: React.FC<DrawerProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true">
+    <div className="admin-drawer__section-cf4125e" role="dialog" aria-modal="true">
       {/* Backdrop without harsh blur - clean dimmed overlay */}
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-slate-900/40 transition-opacity animate-in fade-in duration-200"
+        className="admin-drawer__section-5738414"
         aria-hidden="true"
       />
 
       {/* Slide-over panel */}
-      <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 sm:pl-6">
+      <div className="admin-drawer__layout-3300b63">
         <div
-          className={`w-screen ${widthClass} bg-white dark:bg-[#131B2E] border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col animate-in slide-in-from-right duration-250`}
+          className={`admin-drawer__section-2b37e8b ${widthClass} admin-drawer__layout-906668c`}
         >
           {/* Header */}
-          <div className="p-3.5 sm:p-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B2E] flex items-center justify-between shrink-0">
-            <div className="min-w-0 flex-1 pr-3">
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">{title}</h3>
+          <div className="admin-drawer__layout-c2c0ed6">
+            <div className="admin-drawer__section-845af76">
+              <div className="admin-drawer__layout-8ff9141">
+                <h3 className="admin-drawer__heading-0cbce75">{title}</h3>
                 {badge && <div>{badge}</div>}
               </div>
-              {subtitle && <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 truncate">{subtitle}</p>}
+              {subtitle && <p className="admin-drawer__body-text-3c69eea">{subtitle}</p>}
             </div>
             <button
               onClick={onClose}
-              className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 text-xs transition-colors cursor-pointer shrink-0"
+              className="admin-drawer__action-0dae546"
               aria-label="Close panel"
             >
               ✕
@@ -66,13 +66,13 @@ export const Drawer: React.FC<DrawerProps> = ({
           </div>
 
           {/* Scrollable Content Body */}
-          <div className="flex-1 overflow-y-auto p-3 sm:p-4.5 bg-slate-50/50 dark:bg-[#0B0F19]/50">
+          <div className="admin-drawer__section-e67d50c">
             {children}
           </div>
 
           {/* Optional Footer */}
           {footer && (
-            <div className="p-3 sm:p-3.5 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B2E] shrink-0 flex items-center justify-end gap-2">
+            <div className="admin-drawer__layout-d0a6f55">
               {footer}
             </div>
           )}

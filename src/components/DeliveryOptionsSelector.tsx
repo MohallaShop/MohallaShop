@@ -122,35 +122,35 @@ export default function DeliveryOptionsSelector({
   }, [delivery, dateType, customDate, selectedSlot, isCustomTime, customTime]);
 
   return (
-    <div className="bg-white rounded-none border-y border-x-0 sm:border sm:rounded-none border-[#E4E0F5] -mx-3 sm:mx-0 p-3.5 sm:p-4 shadow-none sm:shadow-2xs">
+    <div className="deliveryoptionsselector__container-001">
       {/* Header: ⚡ DELIVERY OPTIONS + [Superfast 10-15 Min Delivery] (Matching Reference Image 1) */}
-      <div className="flex items-center justify-between gap-2 mb-2.5">
-        <div className="flex items-center gap-1.5 text-xs sm:text-[13px] font-extrabold text-[#1A1A2E] tracking-tight">
-          <span className="text-amber-500">⚡</span>
+      <div className="deliveryoptionsselector__layout-001">
+        <div className="deliveryoptionsselector__layout-002">
+          <span className="deliveryoptionsselector__text-001">⚡</span>
           <span>DELIVERY OPTIONS</span>
         </div>
-        <span className="text-[10px] sm:text-[11px] font-bold bg-[#DCFCE7] text-[#15803D] px-2.5 py-0.5 rounded-full whitespace-nowrap">
+        <span className="deliveryoptionsselector__status-badge-001">
           Superfast 10–15 Min Delivery
         </span>
       </div>
 
       {/* 3 Compact Options Grid */}
-      <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+      <div className="deliveryoptionsselector__grid-001">
         {/* Instant */}
         <button
           type="button"
           onClick={() => setDelivery("instant")}
-          className={`flex flex-col items-center justify-center py-2 px-1.5 sm:py-2.5 sm:px-2 rounded-xl sm:rounded-2xl border-[1.5px] transition-all text-center cursor-pointer ${
+          className={`deliveryoptionsselector__action-button-001 ${
             delivery === "instant"
-              ? "border-[#059669] bg-[#F0FDF4] shadow-xs"
-              : "border-[#E4E0F5] bg-white hover:border-[#059669]/40 text-[#1A1A2E]"
+              ? "deliveryoptionsselector__action-button-002"
+              : "deliveryoptionsselector__action-button-003"
           }`}
         >
-          <span className="text-base sm:text-lg mb-0.5">⚡</span>
-          <span className="text-[11.5px] sm:text-xs font-bold leading-tight text-[#1A1A2E]">Instant</span>
+          <span className="deliveryoptionsselector__text-002">⚡</span>
+          <span className="deliveryoptionsselector__text-003">Instant</span>
           <span
-            className={`text-[9.5px] sm:text-[10px] mt-0.5 leading-tight font-semibold ${
-              delivery === "instant" ? "text-[#15803D]" : "text-[#7C6FA0]"
+            className={`deliveryoptionsselector__text-004 ${
+              delivery === "instant" ? "deliveryoptionsselector__text-005" : "deliveryoptionsselector__text-006"
             }`}
           >
             10–15 mins
@@ -161,15 +161,15 @@ export default function DeliveryOptionsSelector({
         <button
           type="button"
           onClick={() => setDelivery("schedule")}
-          className={`flex flex-col items-center justify-center py-2 px-1.5 sm:py-2.5 sm:px-2 rounded-xl sm:rounded-2xl border-[1.5px] transition-all text-center cursor-pointer ${
+          className={`deliveryoptionsselector__action-button-001 ${
             delivery === "schedule"
-              ? "border-[#5B21F5] bg-[#F4F1FF] text-[#5B21F5] shadow-xs"
-              : "border-[#E4E0F5] bg-white hover:border-[#5B21F5]/40 text-[#1A1A2E]"
+              ? "deliveryoptionsselector__action-button-004"
+              : "deliveryoptionsselector__action-button-005"
           }`}
         >
-          <span className="text-base sm:text-lg mb-0.5">⏱️</span>
-          <span className="text-[11.5px] sm:text-xs font-bold leading-tight">Schedule</span>
-          <span className="text-[9.5px] sm:text-[10px] text-[#7C6FA0] mt-0.5 leading-tight">
+          <span className="deliveryoptionsselector__text-002">⏱️</span>
+          <span className="deliveryoptionsselector__text-007">Schedule</span>
+          <span className="deliveryoptionsselector__text-008">
             Select slot
           </span>
         </button>
@@ -178,15 +178,15 @@ export default function DeliveryOptionsSelector({
         <button
           type="button"
           onClick={() => setDelivery("pickup")}
-          className={`flex flex-col items-center justify-center py-2 px-1.5 sm:py-2.5 sm:px-2 rounded-xl sm:rounded-2xl border-[1.5px] transition-all text-center cursor-pointer ${
+          className={`deliveryoptionsselector__action-button-001 ${
             delivery === "pickup"
-              ? "border-[#5B21F5] bg-[#F4F1FF] text-[#5B21F5] shadow-xs"
-              : "border-[#E4E0F5] bg-white hover:border-[#5B21F5]/40 text-[#1A1A2E]"
+              ? "deliveryoptionsselector__action-button-004"
+              : "deliveryoptionsselector__action-button-005"
           }`}
         >
-          <span className="text-base sm:text-lg mb-0.5">🏪</span>
-          <span className="text-[11.5px] sm:text-xs font-bold leading-tight">Self Pickup</span>
-          <span className="text-[9.5px] sm:text-[10px] text-[#7C6FA0] mt-0.5 leading-tight">
+          <span className="deliveryoptionsselector__text-002">🏪</span>
+          <span className="deliveryoptionsselector__text-007">Self Pickup</span>
+          <span className="deliveryoptionsselector__text-008">
             Choose time
           </span>
         </button>
@@ -194,23 +194,23 @@ export default function DeliveryOptionsSelector({
 
       {/* Instant Info Banner (Reduced font size and compact padding as requested) */}
       {delivery === "instant" && (
-        <div className="mt-2 bg-[#F0FDF4] border border-[#BBF7D0] rounded-lg px-2.5 py-1.5 flex items-center gap-1.5 text-[10px] leading-tight text-[#166534] animate-fade-in">
-          <span className="text-xs sm:text-sm flex-shrink-0">🚀</span>
+        <div className="deliveryoptionsselector__layout-003 animate-fade-in">
+          <span className="deliveryoptionsselector__text-009">🚀</span>
           <div>
-            <span className="font-bold text-[#15803D] mr-1">Superfast 10–15 Min Delivery:</span>
-            <span className="text-[#166534]">Assigned rider dispatches from store immediately.</span>
+            <span className="deliveryoptionsselector__text-010">Superfast 10–15 Min Delivery:</span>
+            <span className="deliveryoptionsselector__text-011">Assigned rider dispatches from store immediately.</span>
           </div>
         </div>
       )}
 
       {/* Self Pickup Store Notice (Reduced font size and compact padding) */}
       {delivery === "pickup" && (
-        <div className="mt-2 bg-[#EFF6FF] border border-[#BFDBFE] rounded-lg px-2.5 py-1.5 text-[10px] leading-tight text-[#1E40AF] animate-fade-in">
-          <div className="flex items-center gap-1.5 font-bold mb-0.5">
-            <span className="text-xs">📍</span>
+        <div className="deliveryoptionsselector__container-002 animate-fade-in">
+          <div className="deliveryoptionsselector__layout-004">
+            <span className="deliveryoptionsselector__text-012">📍</span>
             <span>Pickup Point: {shopName}</span>
           </div>
-          <p className="text-[9.5px] text-[#3B82F6] ml-4">
+          <p className="deliveryoptionsselector__copy-001">
             Zero delivery charges. Head to store counter and show order number once packed.
           </p>
         </div>
@@ -218,38 +218,38 @@ export default function DeliveryOptionsSelector({
 
       {/* Schedule Delivery & Self Pickup Date & Time Picker */}
       {(delivery === "schedule" || delivery === "pickup") && (
-        <div className="mt-3.5 pt-3.5 border-t border-[#E4E0F5] animate-slide-up space-y-3.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#1A1A2E] flex items-center gap-1.5">
+        <div className="deliveryoptionsselector__container-003 animate-slide-up">
+          <div className="deliveryoptionsselector__layout-005">
+            <span className="deliveryoptionsselector__text-013">
               <span>📅</span>{" "}
               {delivery === "pickup"
                 ? "Select Store Pickup Date & Time Slot"
                 : "Select Delivery Date & Time Slot"}
             </span>
-            <span className="text-[10px] font-bold text-[#5B21F5] bg-[#EDE9FE] px-2.5 py-0.5 rounded-full">
+            <span className="deliveryoptionsselector__status-badge-002">
               {delivery === "pickup" ? "Pickup Slot" : "Scheduled Slot"}
             </span>
           </div>
 
           {/* Date Selection */}
           <div>
-            <div className="text-[11px] font-semibold text-[#64748B] mb-1.5">
+            <div className="deliveryoptionsselector__container-004">
               Choose Date
             </div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="deliveryoptionsselector__grid-002">
               <button
                 type="button"
                 onClick={() => setDateType("today")}
-                className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all text-center cursor-pointer ${
+                className={`deliveryoptionsselector__action-button-006 ${
                   dateType === "today"
-                    ? "border-[#5B21F5] bg-[#5B21F5] text-white shadow-xs"
-                    : "border-[#E4E0F5] bg-white text-[#1A1A2E] hover:border-[#5B21F5]/40"
+                    ? "deliveryoptionsselector__action-button-007"
+                    : "deliveryoptionsselector__action-button-008"
                 }`}
               >
                 <div>Today</div>
                 <div
-                  className={`text-[10px] ${
-                    dateType === "today" ? "text-white/85" : "text-[#7C6FA0]"
+                  className={`deliveryoptionsselector__container-005 ${
+                    dateType === "today" ? "deliveryoptionsselector__container-006" : "deliveryoptionsselector__container-007"
                   }`}
                 >
                   {todayStr}
@@ -259,16 +259,16 @@ export default function DeliveryOptionsSelector({
               <button
                 type="button"
                 onClick={() => setDateType("tomorrow")}
-                className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all text-center cursor-pointer ${
+                className={`deliveryoptionsselector__action-button-006 ${
                   dateType === "tomorrow"
-                    ? "border-[#5B21F5] bg-[#5B21F5] text-white shadow-xs"
-                    : "border-[#E4E0F5] bg-white text-[#1A1A2E] hover:border-[#5B21F5]/40"
+                    ? "deliveryoptionsselector__action-button-007"
+                    : "deliveryoptionsselector__action-button-008"
                 }`}
               >
                 <div>Tomorrow</div>
                 <div
-                  className={`text-[10px] ${
-                    dateType === "tomorrow" ? "text-white/85" : "text-[#7C6FA0]"
+                  className={`deliveryoptionsselector__container-005 ${
+                    dateType === "tomorrow" ? "deliveryoptionsselector__container-006" : "deliveryoptionsselector__container-007"
                   }`}
                 >
                   {tomorrowStr}
@@ -278,28 +278,28 @@ export default function DeliveryOptionsSelector({
               <button
                 type="button"
                 onClick={handleDayAfterClick}
-                className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all text-center cursor-pointer relative ${
+                className={`deliveryoptionsselector__action-button-009 ${
                   dateType === "dayAfter"
-                    ? "border-[#5B21F5] bg-[#5B21F5] text-white shadow-xs"
-                    : "border-[#E4E0F5] bg-white text-[#1A1A2E] hover:border-[#5B21F5]/40"
+                    ? "deliveryoptionsselector__action-button-007"
+                    : "deliveryoptionsselector__action-button-008"
                 }`}
                 title="Click to select date from calendar"
               >
-                <div className="flex items-center justify-center gap-1.5">
+                <div className="deliveryoptionsselector__layout-006">
                   <span>Day After</span>
                   <span
-                    className={`inline-flex items-center justify-center w-4 h-4 rounded text-[10px] ${
+                    className={`deliveryoptionsselector__text-014 ${
                       dateType === "dayAfter"
-                        ? "bg-white/20 text-white"
-                        : "bg-[#EDE9FE] text-[#5B21F5]"
+                        ? "deliveryoptionsselector__text-015"
+                        : "deliveryoptionsselector__text-016"
                     }`}
                   >
                     📅
                   </span>
                 </div>
                 <div
-                  className={`text-[10px] ${
-                    dateType === "dayAfter" ? "text-white/85" : "text-[#7C6FA0]"
+                  className={`deliveryoptionsselector__container-005 ${
+                    dateType === "dayAfter" ? "deliveryoptionsselector__container-006" : "deliveryoptionsselector__container-007"
                   }`}
                 >
                   {customDate && customDate !== dayAfterIso
@@ -318,7 +318,7 @@ export default function DeliveryOptionsSelector({
                     setDateType("dayAfter");
                   }
                 }}
-                className="sr-only"
+                className="deliveryoptionsselector__form-field-001"
                 tabIndex={-1}
                 aria-hidden="true"
               />
@@ -327,10 +327,10 @@ export default function DeliveryOptionsSelector({
 
           {/* Time Slots */}
           <div>
-            <div className="text-[11px] font-semibold text-[#64748B] mb-1.5">
+            <div className="deliveryoptionsselector__container-004">
               Choose Time Slot
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+            <div className="deliveryoptionsselector__grid-003">
               {TIME_SLOTS.map((slot) => {
                 const isSelected = !isCustomTime && selectedSlot === slot;
                 return (
@@ -341,10 +341,10 @@ export default function DeliveryOptionsSelector({
                       setSelectedSlot(slot);
                       setIsCustomTime(false);
                     }}
-                    className={`py-2 px-2 rounded-xl text-[11px] border transition-all cursor-pointer ${
+                    className={`deliveryoptionsselector__action-button-010 ${
                       isSelected
-                        ? "border-[#5B21F5] bg-[#EDE9FE] text-[#5B21F5] font-bold shadow-xs"
-                        : "border-[#E4E0F5] bg-white text-[#475569] hover:border-[#5B21F5]/40"
+                        ? "deliveryoptionsselector__action-button-011"
+                        : "deliveryoptionsselector__action-button-012"
                     }`}
                   >
                     {slot}
@@ -355,13 +355,13 @@ export default function DeliveryOptionsSelector({
               {/* Custom Time */}
               <div
                 onClick={() => setIsCustomTime(true)}
-                className={`py-1.5 px-2 rounded-xl border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                className={`deliveryoptionsselector__layout-007 ${
                   isCustomTime
-                    ? "border-[#5B21F5] bg-[#EDE9FE]"
-                    : "border-[#E4E0F5] bg-white hover:border-[#5B21F5]/40"
+                    ? "deliveryoptionsselector__container-008"
+                    : "deliveryoptionsselector__container-009"
                 }`}
               >
-                <span className="text-[10px] text-[#64748B]">Custom:</span>
+                <span className="deliveryoptionsselector__text-017">Custom:</span>
                 <input
                   type="time"
                   value={customTime}
@@ -369,22 +369,22 @@ export default function DeliveryOptionsSelector({
                     setCustomTime(e.target.value);
                     setIsCustomTime(true);
                   }}
-                  className="text-xs bg-transparent focus:outline-none font-bold text-[#5B21F5] w-20 cursor-pointer"
+                  className="deliveryoptionsselector__form-field-002"
                 />
               </div>
             </div>
           </div>
 
           {/* Confirmation timing bar */}
-          <div className="bg-[#F8F6FF] rounded-xl p-3 border border-[#EDE9FE] flex items-center gap-2.5 text-xs text-[#1A1A2E]">
-            <span className="text-base">🕒</span>
-            <div className="flex-1">
-              <span className="text-[#64748B] text-[10px] block">
+          <div className="deliveryoptionsselector__layout-008">
+            <span className="deliveryoptionsselector__text-018">🕒</span>
+            <div className="deliveryoptionsselector__container-010">
+              <span className="deliveryoptionsselector__text-019">
                 {delivery === "pickup"
                   ? "Store Pickup Timing:"
                   : "Scheduled Delivery Timing:"}
               </span>
-              <span className="font-bold text-[#5B21F5]">
+              <span className="deliveryoptionsselector__text-020">
                 {getEffectiveDateLabel()} • {getEffectiveTimeLabel()}
               </span>
             </div>

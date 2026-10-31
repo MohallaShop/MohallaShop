@@ -28,7 +28,7 @@ export default function HeaderSearchBar({
           strokeWidth={2.2}
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="w-4 h-4"
+          className="headersearchbar__icon-001"
         >
           <circle cx="11" cy="11" r="7" />
           <line x1="21" y1="21" x2="16.65" y2="16.65" />
@@ -52,7 +52,7 @@ export default function HeaderSearchBar({
         }
       />
 
-      <div className="header-search-actions flex items-center gap-1">
+      <div className="header-search-actions headersearchbar__layout-001">
         {searchQuery && (
           <button
             type="button"
@@ -78,7 +78,7 @@ export default function HeaderSearchBar({
               onActivate();
             }
           }}
-          className="header-search-submit-btn flex items-center justify-center bg-[#6C2BD9] hover:bg-[#5B21F5] text-white transition-all active:scale-95 shadow-2xs"
+          className="header-search-submit-btn headersearchbar__action-button-001"
           title="Order by Voice (Bolkar Order Karein)"
           aria-label="Order by Voice"
         >
@@ -89,7 +89,7 @@ export default function HeaderSearchBar({
             strokeWidth={2.3}
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="w-4 h-4"
+            className="headersearchbar__icon-001"
           >
             <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
             <path d="M19 10v2a7 7 0 0 1-14 0v-2" />

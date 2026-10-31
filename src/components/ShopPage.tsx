@@ -321,19 +321,19 @@ export default function ShopPage({
 }: ShopPageProps) {
   if (!propShop) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-6 text-center">
-        <div className="w-16 h-16 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center mb-4">
-          <span className="text-3xl">🏪</span>
+      <div className="shoppage__layout-001">
+        <div className="shoppage__pill-001">
+          <span className="shoppage__text-001">🏪</span>
         </div>
-        <h2 className="text-xl font-black text-slate-900 dark:text-white">Shop Not Found</h2>
-        <p className="text-xs text-slate-500 max-w-xs mt-1 mb-5">
+        <h2 className="shoppage__heading-001">Shop Not Found</h2>
+        <p className="shoppage__copy-001">
           The requested store could not be found or has moved. Browse all verified shops in Morena.
         </p>
         {onBack && (
           <button
             type="button"
             onClick={onBack}
-            className="px-5 py-2.5 bg-[#6C2BD9] text-white font-bold text-xs rounded-xl shadow-md cursor-pointer"
+            className="shoppage__action-button-001"
             title="Back to Home"
           >
             Back to Home
@@ -605,119 +605,119 @@ export default function ShopPage({
   };
 
   return (
-    <div className="w-full bg-[#F1F5F9] min-h-screen pb-6 sm:pb-8 text-[#0F172A] select-none font-sans">
+    <div className="shoppage__container-001">
       {/* ==================================================================== */}
       {/* 1. STORE PROFILE (TOP VIEW) - HERO BANNER & STORE HEADER (Image 1) */}
       {/* ==================================================================== */}
-      <div className="relative w-full">
+      <div className="shoppage__container-002">
         {/* Hero Banner Image */}
-        <div className="relative w-full h-[200px] min-[380px]:h-[220px] sm:h-[260px] md:h-[300px] bg-slate-900 overflow-hidden">
+        <div className="shoppage__container-003">
           <img
             src={shop.img || "/images/1542838132-92c53300491e.jpg"}
             alt={shop.name}
-            className="w-full h-full object-cover brightness-95"
+            className="shoppage__image-001"
             loading="eager"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20 pointer-events-none" />
+          <div className="shoppage__positioned-layer-001" />
 
 
           {/* Floating Wishlist Heart Button (Top Right) */}
           <button
             type="button"
             onClick={() => setIsFavorite((prev) => !prev)}
-            className="absolute top-3.5 right-3.5 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 backdrop-blur-md shadow-md flex items-center justify-center text-gray-800 hover:bg-white active:scale-90 transition-all cursor-pointer border border-black/5"
+            className="shoppage__action-button-002"
             title={isFavorite ? "Remove from favorite stores" : "Add to favorite stores"}
             aria-label="Favorite store"
           >
-            <span className={`text-base sm:text-lg ${isFavorite ? "text-red-500" : "text-gray-700"}`}>
+            <span className={`shoppage__text-002 ${isFavorite ? "shoppage__text-003" : "shoppage__text-004"}`}>
               {isFavorite ? "❤️" : "♡"}
             </span>
           </button>
 
           {/* Banner Tag Overlay Matching Image 1 */}
-          <div className="absolute top-3.5 left-1/2 -translate-x-1/2 z-10 px-3 py-1 rounded-full bg-emerald-950/40 backdrop-blur-md border border-emerald-400/30 text-emerald-100 text-[10px] sm:text-xs font-semibold tracking-wide whitespace-nowrap">
+          <div className="shoppage__pill-002">
             🌿 Fresh & Healthy For a Better Tomorrow
           </div>
         </div>
 
         {/* Store Info Container (White Sheet Curving Up Over Hero - Full Width on Desktop) */}
-        <div className="relative bg-white rounded-t-3xl -mt-6 sm:-mt-8 z-20 px-3.5 sm:px-6 md:px-8 pt-3 pb-3 border-t border-slate-100 shadow-sm w-full">
+        <div className="shoppage__container-004">
           {/* Top Row: Store Avatar Logo on LEFT, Store Details beside it on RIGHT */}
-          <div className="flex items-start gap-3">
+          <div className="shoppage__layout-002">
             {/* Circular Store Avatar Logo (Overlapping banner slightly on Left) */}
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white shadow-md p-1 border-2 border-white flex flex-col items-center justify-center -mt-9 sm:-mt-11 overflow-hidden shrink-0">
-              <div className="w-full h-full rounded-full bg-[#ECFDF5] border border-emerald-200 flex flex-col items-center justify-center text-emerald-700">
-                <span className="text-xl sm:text-2xl leading-none">🌿</span>
-                <span className="text-[7.5px] sm:text-[9px] font-black tracking-tight leading-tight mt-0.5">
+            <div className="shoppage__pill-003">
+              <div className="shoppage__pill-004">
+                <span className="shoppage__text-005">🌿</span>
+                <span className="shoppage__text-006">
                   {shop.name.slice(0, 9)}
                 </span>
               </div>
             </div>
 
             {/* Store Details beside avatar */}
-            <div className="flex-1 min-w-0 pt-0.5">
-              <h1 className="font-display font-black text-lg sm:text-xl md:text-2xl text-[#0F172A] tracking-tight leading-tight truncate">
+            <div className="shoppage__container-005">
+              <h1 className="shoppage__heading-002">
                 {shop.name}
               </h1>
 
               {/* Rating line: ★ 4.5 (200+) | Open | 11.5 km */}
-              <div className="flex items-center gap-1.5 sm:gap-2 mt-1 text-xs font-semibold flex-wrap">
-                <div className="flex items-center gap-1 text-[#0F172A]">
-                  <span className="text-amber-500 font-black">★</span>
-                  <span className="font-bold">{displayRating}</span>
-                  <span className="text-slate-400 font-normal">({displayReviewsCount})</span>
+              <div className="shoppage__layout-003">
+                <div className="shoppage__layout-004">
+                  <span className="shoppage__text-007">★</span>
+                  <span className="shoppage__text-008">{displayRating}</span>
+                  <span className="shoppage__text-009">({displayReviewsCount})</span>
                 </div>
-                <span className="text-slate-300 font-light">|</span>
-                <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full">
+                <span className="shoppage__text-010">|</span>
+                <span className="shoppage__status-badge-001">
                   Open
                 </span>
-                <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full ml-auto">
+                <span className="shoppage__status-badge-002">
                   {shop.dist || "11.5 km"}
                 </span>
               </div>
 
               {/* Address */}
-              <p className="text-[11px] sm:text-xs text-slate-500 font-medium mt-1 truncate">
+              <p className="shoppage__copy-002">
                 📍 {shop.address || "RGXC+CVW, Dhanbad"}
               </p>
             </div>
           </div>
 
           {/* 3 Quick Action Buttons: Call, Directions, Share in Full Width Row with high contrast & professional icons */}
-          <div className="grid grid-cols-3 gap-2 sm:gap-3 w-full mt-3.5">
+          <div className="shoppage__grid-001">
             <button
               type="button"
               onClick={handleCall}
-              className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl bg-white border border-emerald-300 hover:border-emerald-400 hover:bg-emerald-50/50 shadow-2xs active:scale-95 text-xs font-bold text-slate-800 transition-all cursor-pointer group"
+              className="shoppage__success-button-001"
             >
-              <div className="w-6 h-6 rounded-lg bg-emerald-100/80 text-emerald-700 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
+              <div className="shoppage__layout-005">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="shoppage__icon-001">
                   <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
                 </svg>
               </div>
-              <span className="truncate">Call Store</span>
+              <span className="shoppage__text-011">Call Store</span>
             </button>
 
             <button
               type="button"
               onClick={handleDirections}
-              className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl bg-white border border-blue-300 hover:border-blue-400 hover:bg-blue-50/50 shadow-2xs active:scale-95 text-xs font-bold text-slate-800 transition-all cursor-pointer group"
+              className="shoppage__action-button-003"
             >
-              <div className="w-6 h-6 rounded-lg bg-blue-100/80 text-blue-700 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
+              <div className="shoppage__layout-006">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="shoppage__icon-001">
                   <polygon points="3 11 22 2 13 21 11 13 3 11" />
                 </svg>
               </div>
-              <span className="truncate">Directions</span>
+              <span className="shoppage__text-011">Directions</span>
             </button>
 
             <button
               type="button"
               onClick={handleShare}
-              className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl bg-white border border-purple-300 hover:border-purple-400 hover:bg-purple-50/50 shadow-2xs active:scale-95 text-xs font-bold text-slate-800 transition-all cursor-pointer group"
+              className="shoppage__primary-button-001"
             >
-              <div className="w-6 h-6 rounded-lg bg-purple-100/80 text-purple-700 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
+              <div className="shoppage__layout-007">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="shoppage__icon-001">
                   <circle cx="18" cy="5" r="3" />
                   <circle cx="6" cy="12" r="3" />
                   <circle cx="18" cy="19" r="3" />
@@ -725,48 +725,48 @@ export default function ShopPage({
                   <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
                 </svg>
               </div>
-              <span className="truncate">Share</span>
+              <span className="shoppage__text-011">Share</span>
             </button>
           </div>
 
           {/* Delivery Time & Free Delivery Offer Bar with Crisp Icons */}
-          <div className="bg-gradient-to-r from-emerald-50/90 via-teal-50/70 to-emerald-50/90 border border-emerald-200/80 rounded-2xl p-2.5 sm:p-3 mt-3 flex items-center justify-between shadow-xs">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+          <div className="shoppage__layout-008">
+            <div className="shoppage__layout-009">
+              <div className="shoppage__layout-010">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="shoppage__icon-002">
                   <circle cx="12" cy="12" r="10" />
                   <polyline points="12 6 12 12 16 14" />
                 </svg>
               </div>
               <div>
-                <span className="font-extrabold text-[#0F172A] text-xs sm:text-[13px] leading-tight block">
+                <span className="shoppage__text-012">
                   {shop.time || "15–30 min"}
                 </span>
-                <span className="text-[10px] text-emerald-800 font-semibold leading-none block mt-0.5">
+                <span className="shoppage__text-013">
                   Express Delivery
                 </span>
               </div>
             </div>
-            <div className="h-6 w-px bg-emerald-200/80" />
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0 border border-emerald-300/60">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+            <div className="shoppage__container-006" />
+            <div className="shoppage__layout-011">
+              <div className="shoppage__layout-012">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="shoppage__icon-002">
                   <rect x="1" y="3" width="15" height="13" />
                   <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
                   <circle cx="5.5" cy="18.5" r="2.5" />
                   <circle cx="18.5" cy="18.5" r="2.5" />
                 </svg>
               </div>
-              <span className="font-extrabold text-emerald-800 text-xs sm:text-[13px] leading-tight">
+              <span className="shoppage__text-014">
                 Free delivery above {shop.min || "₹99"}
               </span>
             </div>
           </div>
 
           {/* In-Store Search Bar with Clean SVG Search & Mic Icons */}
-          <div className="relative w-full mt-3">
-            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+          <div className="shoppage__container-007">
+            <span className="shoppage__text-015">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="shoppage__icon-002">
                 <circle cx="11" cy="11" r="8" />
                 <line x1="21" y1="21" x2="16.65" y2="16.65" />
               </svg>
@@ -776,13 +776,13 @@ export default function ShopPage({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={`Search products in ${shop.name}...`}
-              className="w-full bg-[#F8FAFC] border border-slate-200/90 focus:border-[#6C2BD9] focus:bg-white rounded-full pl-9 pr-10 py-2.5 text-xs text-[#0F172A] placeholder-slate-400 outline-none transition-all shadow-2xs font-medium"
+              className="shoppage__form-field-001"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-9 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs p-1 cursor-pointer"
+                className="shoppage__action-button-004"
               >
                 ✕
               </button>
@@ -790,10 +790,10 @@ export default function ShopPage({
             <button
               type="button"
               onClick={() => setShowVoiceModal(true)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-purple-600 cursor-pointer p-1"
+              className="shoppage__primary-button-002"
               title="Voice search products"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="shoppage__icon-002">
                 <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
                 <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
                 <line x1="12" y1="19" x2="12" y2="23" />
@@ -804,7 +804,7 @@ export default function ShopPage({
 
           {/* Horizontally Scrollable Category Filter Pills */}
           <div
-            className="flex items-center gap-2 overflow-x-auto py-2.5 -mx-1 px-1 scroll-smooth select-none mt-1"
+            className="shoppage__layout-013"
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           >
             {filterCategories.map((pill) => {
@@ -814,9 +814,9 @@ export default function ShopPage({
                   key={pill}
                   type="button"
                   onClick={() => setActivePill(pill)}
-                  className={`flex-shrink-0 px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer active:scale-95 whitespace-nowrap ${isSelected
-                      ? "bg-[#6C2BD9] text-white shadow-xs"
-                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  className={`shoppage__action-button-005 ${isSelected
+                      ? "shoppage__action-button-006"
+                      : "shoppage__action-button-007"
                     }`}
                 >
                   {pill}
@@ -828,14 +828,14 @@ export default function ShopPage({
       </div>
 
       {/* Main Content Sections Container - Full Width Professional Grid on Desktop */}
-      <div className="px-3.5 sm:px-6 md:px-8 w-full space-y-4 sm:space-y-6 mt-3">
+      <div className="shoppage__container-008">
         {/* ==================================================================== */}
         {/* 2. STORE PROFILE - "ALL PRODUCTS" RESPONSIVE GRID */}
         {/* ==================================================================== */}
-        <section id="shop-products-grid" aria-label="All Store Products" className="mt-1 scroll-mt-24">
+        <section id="shop-products-grid" aria-label="All Store Products" className="shoppage__section-001">
           {/* Header: All Products | See All > */}
-          <div className="flex items-center justify-between mb-2.5 px-0.5">
-            <h2 className="font-display font-black text-[#0F172A] text-sm sm:text-base tracking-tight">
+          <div className="shoppage__layout-014">
+            <h2 className="shoppage__heading-003">
               All Products
             </h2>
             <button
@@ -853,7 +853,7 @@ export default function ShopPage({
                   scrollToProducts();
                 }
               }}
-              className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-0.5 cursor-pointer active:scale-95 transition-transform"
+              className="shoppage__action-button-008"
               title={`View all products from ${shop.name}`}
             >
               <span>See All</span>
@@ -862,7 +862,7 @@ export default function ShopPage({
           </div>
 
           {/* Product Cards Grid: Full-Width Responsive (2 col mobile, 4-6 col desktop) */}
-          <div className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-3.5">
+          <div className="shoppage__grid-002">
             {filteredProducts.map((p) => {
               const qty = getQty(p.name);
               const isFav = wishlistItems.includes(p.name);
@@ -875,12 +875,12 @@ export default function ShopPage({
                     if (!onSelectProduct) return;
                     onSelectProduct({ ...p, emoji: p.emoji || "🛍️", shop: shop.name });
                   }}
-                  className={`bg-white rounded-2xl border border-[#D8C7FB] hover:border-[#6C2BD9]/40 p-2 sm:p-2.5 flex flex-col shadow-xs hover:shadow-md transition-all relative group ${onSelectProduct ? "cursor-pointer" : ""}`}
+                  className={`shoppage__card-001 ${onSelectProduct ? "shoppage__container-009" : ""}`}
                 >
                   {/* Product Image with overlay badges + ADD button */}
-                  <div className="relative rounded-xl overflow-hidden aspect-square bg-[#F8FAFC] border border-slate-100">
+                  <div className="shoppage__container-010">
                     {p.off && (
-                      <span className="absolute top-1.5 left-1.5 z-10 bg-gradient-to-r from-[#6C2BD9] to-[#8B5CF6] text-white text-[7.5px] sm:text-[8px] font-extrabold px-1.5 py-0.5 rounded-md shadow-2xs leading-none">
+                      <span className="shoppage__text-016">
                         {p.off}
                       </span>
                     )}
@@ -888,7 +888,7 @@ export default function ShopPage({
                     <button
                       type="button"
                       onClick={(e) => toggleProductFav(p.name, e)}
-                      className="absolute top-1.5 right-1.5 z-10 w-5 h-5 rounded-full bg-white/95 hover:bg-white text-gray-400 hover:text-red-500 flex items-center justify-center text-[9px] shadow-2xs transition-colors cursor-pointer border border-black/5"
+                      className="shoppage__danger-button-001"
                       title="Add to wishlist"
                     >
                       {isFav ? "❤️" : "♡"}
@@ -897,7 +897,7 @@ export default function ShopPage({
                     <img
                       src={p.img}
                       alt={p.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="shoppage__image-002"
                       loading="lazy"
                       onError={(e) => {
                         e.currentTarget.style.display = "none";
@@ -912,11 +912,11 @@ export default function ShopPage({
                     />
 
                     {/* ADD button overlapping image bottom-right (image-style) */}
-                    <div className="absolute bottom-1 right-1 z-10 w-[64px] sm:w-[72px]">
+                    <div className="shoppage__container-011">
                       <AddToCartButton
                         cartQty={qty}
                         size="sm"
-                        className="h-6.5 sm:h-7 text-[10px] sm:text-[10.5px] font-black rounded-lg shadow-sm"
+                        className="shoppage__addtocartbutton-001"
                         onAdd={(e) =>
                           onAdd(
                             {
@@ -937,27 +937,27 @@ export default function ShopPage({
                   </div>
 
                   {/* Price + discount + name (compact image-style block) */}
-                  <div className="mt-2 px-0.5">
-                    <div className="flex items-baseline gap-1 min-w-0">
-                      <span className="text-sm sm:text-[15px] font-black text-[#0F172A] leading-none">
+                  <div className="shoppage__container-012">
+                    <div className="shoppage__layout-015">
+                      <span className="shoppage__text-017">
                         ₹{p.price}
                       </span>
                       {p.old && (
-                        <span className="text-[10px] sm:text-[11px] text-slate-400 line-through leading-none font-medium">
+                        <span className="shoppage__text-018">
                           {p.old}
                         </span>
                       )}
                     </div>
                     {p.off && (
-                      <div className="text-[9px] sm:text-[10px] font-bold text-emerald-600 mt-0.5 leading-tight">
+                      <div className="shoppage__container-013">
                         {p.off} on MRP
                       </div>
                     )}
-                    <div className="text-[11px] sm:text-[12px] font-bold text-[#0F172A] leading-tight line-clamp-2 mt-0.5">
+                    <div className="shoppage__container-014">
                       {p.name}
                     </div>
                     {p.qty && (
-                      <div className="text-[9px] sm:text-[10px] text-slate-500 font-medium truncate mt-0.5">
+                      <div className="shoppage__container-015">
                         {p.qty}
                       </div>
                     )}
@@ -971,12 +971,12 @@ export default function ShopPage({
         {/* ==================================================================== */}
         {/* Promotional Banner: Fresh Deals On Daily Essentials (Image 2) */}
         {/* ==================================================================== */}
-        <div className="rounded-3xl bg-gradient-to-r from-[#EDE9FE] to-[#F5F3FF] border border-[#DDD6FE] p-4 sm:p-5 flex items-center justify-between shadow-2xs relative overflow-hidden">
-          <div className="max-w-[62%] z-10">
-            <h3 className="font-display font-black text-[#4C1D95] text-sm sm:text-base leading-tight">
+        <div className="shoppage__layout-016">
+          <div className="shoppage__container-016">
+            <h3 className="shoppage__heading-004">
               Fresh Deals
               <br />
-              <span className="text-[#6D28D9]">On Daily Essentials</span>
+              <span className="shoppage__text-019">On Daily Essentials</span>
             </h3>
             <button
               type="button"
@@ -993,17 +993,17 @@ export default function ShopPage({
                   scrollToProducts();
                 }
               }}
-              className="mt-2.5 bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-[10px] sm:text-[11px] font-bold px-3.5 py-1.5 rounded-xl shadow-xs transition-colors flex items-center gap-1 active:scale-95 cursor-pointer"
+              className="shoppage__action-button-009"
             >
               <span>Shop Now</span>
               <span>→</span>
             </button>
           </div>
-          <div className="w-[36%] max-w-[120px] flex items-center justify-center">
+          <div className="shoppage__layout-017">
             <img
               src="/categories/home-fruits-basket.jpg"
               alt="Fresh Deals"
-              className="w-full h-auto object-contain rounded-xl drop-shadow-sm"
+              className="shoppage__image-003"
               loading="lazy"
             />
           </div>
@@ -1014,14 +1014,14 @@ export default function ShopPage({
         {/* ==================================================================== */}
         <section
           aria-label="Store Categories"
-          className="bg-white rounded-3xl border border-[#E8DFFF] p-3.5 sm:p-5 shadow-2xs"
+          className="shoppage__card-002"
         >
-          <div className="flex items-center justify-between mb-3 px-0.5">
+          <div className="shoppage__layout-018">
             <div>
-              <h2 className="font-display font-black text-[#0F172A] text-sm sm:text-base tracking-tight">
+              <h2 className="shoppage__heading-003">
                 Store Categories
               </h2>
-              <p className="text-[10px] sm:text-[11px] text-slate-500 font-medium">
+              <p className="shoppage__copy-003">
                 Shop by aisle at {shop.name}
               </p>
             </div>
@@ -1039,14 +1039,14 @@ export default function ShopPage({
                   scrollToProducts();
                 }
               }}
-              className="text-[10px] sm:text-[11px] font-bold text-[#6C2BD9] bg-[#F3EDFF] border border-[#D8C7FB] px-2.5 py-1 rounded-full hover:bg-[#EDE9FE] active:scale-95 transition-all cursor-pointer flex items-center gap-0.5"
+              className="shoppage__action-button-010"
             >
               <span>See All</span>
               <span>›</span>
             </button>
           </div>
 
-          <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 sm:gap-3">
+          <div className="shoppage__grid-003">
             {storeCategoriesData.map((cat) => {
               const isActive = activePill === cat.query;
               return (
@@ -1057,29 +1057,29 @@ export default function ShopPage({
                     setActivePill(cat.query);
                     scrollToProducts();
                   }}
-                  className={`group flex flex-col items-center justify-center text-center p-2 rounded-2xl border transition-all cursor-pointer active:scale-95 ${
+                  className={`shoppage__action-button-011 ${
                     isActive
-                      ? "bg-[#F3EDFF] border-[#6C2BD9] shadow-xs"
-                      : "bg-white border-[#E8DFFF] hover:border-[#6C2BD9]/40 hover:bg-[#FAF8FF]"
+                      ? "shoppage__action-button-012"
+                      : "shoppage__action-button-013"
                   }`}
                 >
                   <div
-                    className={`w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center p-2 mb-1.5 overflow-hidden border transition-transform group-hover:scale-105 ${
+                    className={`shoppage__pill-005 ${
                       isActive
-                        ? "bg-white border-[#D8C7FB]"
-                        : "bg-gradient-to-br from-[#F3EDFF] to-[#EDE9FE] border-[#E8DFFF]"
+                        ? "shoppage__container-017"
+                        : "shoppage__container-018"
                     }`}
                   >
                     <img
                       src={cat.img}
                       alt={cat.label}
-                      className="w-full h-full object-contain"
+                      className="shoppage__image-004"
                       loading="lazy"
                     />
                   </div>
                   <span
-                    className={`text-[10px] sm:text-[11px] font-bold leading-tight line-clamp-2 transition-colors ${
-                      isActive ? "text-[#6C2BD9]" : "text-[#0F172A] group-hover:text-[#6C2BD9]"
+                    className={`shoppage__text-020 ${
+                      isActive ? "shoppage__text-021" : "shoppage__text-022"
                     }`}
                   >
                     {cat.label}
@@ -1093,17 +1093,17 @@ export default function ShopPage({
         {/* ==================================================================== */}
         {/* 3. STORE PROFILE (LOWER VIEW) - STORE HIGHLIGHTS (Image 3) */}
         {/* ==================================================================== */}
-        <section aria-label="Store Highlights" className="bg-white rounded-3xl border border-slate-100 p-4 sm:p-5 shadow-2xs">
-          <h2 className="font-display font-black text-[#0F172A] text-sm sm:text-base tracking-tight mb-3">
+        <section aria-label="Store Highlights" className="shoppage__card-003">
+          <h2 className="shoppage__heading-005">
             Store Highlights
           </h2>
-          <div className="grid grid-cols-4 gap-2 sm:gap-3 text-center">
+          <div className="shoppage__grid-004">
             {storeHighlights.map((hl) => (
-              <div key={hl.title} className="flex flex-col items-center justify-center">
-                <div className="w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-[#EDE9FE] border border-[#DDD6FE] text-[#6D28D9] flex items-center justify-center text-base sm:text-lg shadow-2xs mb-1.5 font-black">
+              <div key={hl.title} className="shoppage__layout-019">
+                <div className="shoppage__pill-006">
                   {hl.icon}
                 </div>
-                <span className="font-bold text-[#0F172A] text-[10px] sm:text-[11px] leading-tight">
+                <span className="shoppage__text-023">
                   {hl.title}
                 </span>
               </div>
@@ -1114,12 +1114,12 @@ export default function ShopPage({
         {/* ==================================================================== */}
         {/* Farm Fresh Green Banner (Image 3) */}
         {/* ==================================================================== */}
-        <div className="rounded-3xl bg-gradient-to-r from-[#DCFCE7] to-[#F0FDF4] border border-[#BBF7D0] p-4 sm:p-5 flex items-center justify-between shadow-2xs relative overflow-hidden">
-          <div className="max-w-[64%] z-10">
-            <span className="text-[9px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full inline-block mb-1">
+        <div className="shoppage__layout-020">
+          <div className="shoppage__container-019">
+            <span className="shoppage__status-badge-003">
               100% fresh • Direct from farmers
             </span>
-            <h3 className="font-display font-black text-[#14532D] text-sm sm:text-base leading-tight">
+            <h3 className="shoppage__heading-006">
               Farm Fresh Fruits & Vegetables
             </h3>
             <button
@@ -1128,17 +1128,17 @@ export default function ShopPage({
                 setActivePill("Fruits & Vegetables");
                 scrollToProducts();
               }}
-              className="mt-2.5 bg-[#15803D] hover:bg-[#166534] text-white text-[10px] sm:text-[11px] font-bold px-3.5 py-1.5 rounded-xl shadow-xs transition-colors flex items-center gap-1 active:scale-95 cursor-pointer"
+              className="shoppage__action-button-014"
             >
               <span>Shop Now</span>
               <span>→</span>
             </button>
           </div>
-          <div className="w-[34%] max-w-[120px] flex items-center justify-center">
+          <div className="shoppage__layout-021">
             <img
               src="/categories/home-fruits-basket.jpg"
               alt="Farm Fresh"
-              className="w-full h-auto object-contain rounded-xl drop-shadow-sm"
+              className="shoppage__image-003"
               loading="lazy"
             />
           </div>
@@ -1148,8 +1148,8 @@ export default function ShopPage({
         {/* Top Selling Products (Horizontal Carousel) (Image 3) */}
         {/* ==================================================================== */}
         <section aria-label="Top Selling Products">
-          <div className="flex items-center justify-between mb-2.5 px-0.5">
-            <h2 className="font-display font-black text-[#0F172A] text-sm sm:text-base tracking-tight">
+          <div className="shoppage__layout-014">
+            <h2 className="shoppage__heading-003">
               Top Selling Products
             </h2>
             <button
@@ -1167,7 +1167,7 @@ export default function ShopPage({
                   scrollToProducts();
                 }
               }}
-              className="text-xs font-bold text-blue-600 hover:text-blue-700 cursor-pointer flex items-center gap-0.5 active:scale-95 transition-transform"
+              className="shoppage__action-button-015"
             >
               <span>See All</span>
               <span>›</span>
@@ -1176,7 +1176,7 @@ export default function ShopPage({
 
           <div
             ref={topSellingScrollRef}
-            className="flex gap-2.5 sm:gap-3.5 overflow-x-auto py-1 -mx-1 px-1 scroll-smooth select-none"
+            className="shoppage__layout-022"
             style={{ scrollbarWidth: "none" }}
           >
             {topSellingProducts.map((p) => {
@@ -1184,13 +1184,13 @@ export default function ShopPage({
               return (
                 <div
                   key={`top-selling-${p.name}`}
-                  className="w-[126px] sm:w-[145px] flex-shrink-0 bg-white rounded-2xl border border-slate-100 hover:border-[#6C2BD9]/40 p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs hover:shadow-xs transition-all relative group"
+                  className="shoppage__card-004"
                 >
-                  <div className="relative w-full aspect-square rounded-xl bg-[#FAF8FF] border border-black/5 flex items-center justify-center mb-1.5 overflow-hidden">
+                  <div className="shoppage__layout-023">
                     <img
                       src={p.img}
                       alt={p.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                      className="shoppage__image-005"
                       loading="lazy"
                       onError={(e) => {
                         e.currentTarget.style.display = "none";
@@ -1204,16 +1204,16 @@ export default function ShopPage({
                       }}
                     />
                   </div>
-                  <h4 className="font-bold text-[#171329] text-[11px] sm:text-xs leading-tight truncate">
+                  <h4 className="shoppage__heading-007">
                     {p.name}
                   </h4>
-                  <div className="flex items-center justify-between mt-1.5 pt-1 border-t border-slate-50 gap-1">
-                    <span className="font-black text-xs text-[#0F172A]">₹{p.price}</span>
-                    <div className="shrink-0 w-16 sm:w-18">
+                  <div className="shoppage__layout-024">
+                    <span className="shoppage__text-024">₹{p.price}</span>
+                    <div className="shoppage__container-020">
                       <AddToCartButton
                         cartQty={qty}
                         size="sm"
-                        className="h-6.5 text-[10px] font-bold rounded-lg"
+                        className="shoppage__addtocartbutton-002"
                         onAdd={(e) =>
                           onAdd(
                             {
@@ -1239,14 +1239,14 @@ export default function ShopPage({
         {/* ==================================================================== */}
         {/* About FreshMart & Details Table (Image 3) */}
         {/* ==================================================================== */}
-        <section aria-label="About Store" className="bg-white rounded-3xl border border-slate-100 p-4 sm:p-5 shadow-2xs">
-          <h2 className="font-display font-black text-[#0F172A] text-sm sm:text-base tracking-tight mb-2">
+        <section aria-label="About Store" className="shoppage__card-003">
+          <h2 className="shoppage__heading-008">
             About {shop.name}
           </h2>
-          <p className="text-xs text-slate-600 leading-relaxed font-normal">
+          <p className="shoppage__copy-004">
             {shop.name} is your neighbourhood grocery store offering fresh fruits, vegetables, dairy, and daily essentials at best prices. We ensure quality products with fast delivery.
             {isAboutExpanded && (
-              <span className="block mt-1.5 text-slate-500">
+              <span className="shoppage__text-025">
                 All products are sourced daily and carefully inspected for freshness. Our local riders ensure guaranteed prompt doorstep delivery across your locality.
               </span>
             )}
@@ -1254,32 +1254,32 @@ export default function ShopPage({
           <button
             type="button"
             onClick={() => setIsAboutExpanded((prev) => !prev)}
-            className="text-xs font-bold text-blue-600 hover:text-blue-700 mt-1 cursor-pointer"
+            className="shoppage__action-button-016"
           >
             {isAboutExpanded ? "Read Less ▴" : "Read More ▾"}
           </button>
 
           {/* Details Table matching Image 3 */}
-          <div className="mt-4 pt-3 border-t border-slate-100 space-y-2 text-xs">
-            <div className="flex items-center justify-between text-slate-600">
-              <span className="font-medium text-slate-500">Minimum Order</span>
-              <span className="font-bold text-[#0F172A]">{shop.min || "₹99"}</span>
+          <div className="shoppage__container-021">
+            <div className="shoppage__layout-025">
+              <span className="shoppage__text-026">Minimum Order</span>
+              <span className="shoppage__text-027">{shop.min || "₹99"}</span>
             </div>
-            <div className="flex items-center justify-between text-slate-600">
-              <span className="font-medium text-slate-500">Delivery Time</span>
-              <span className="font-bold text-[#0F172A]">{shop.time || "15–30 min"}</span>
+            <div className="shoppage__layout-025">
+              <span className="shoppage__text-026">Delivery Time</span>
+              <span className="shoppage__text-027">{shop.time || "15–30 min"}</span>
             </div>
-            <div className="flex items-center justify-between text-slate-600">
-              <span className="font-medium text-slate-500">Delivery Charge</span>
-              <span className="font-bold text-[#0F172A]">₹20 (Free above {shop.min || "₹99"})</span>
+            <div className="shoppage__layout-025">
+              <span className="shoppage__text-026">Delivery Charge</span>
+              <span className="shoppage__text-027">₹20 (Free above {shop.min || "₹99"})</span>
             </div>
-            <div className="flex items-center justify-between text-slate-600">
-              <span className="font-medium text-slate-500">Store Timing</span>
-              <span className="font-bold text-[#0F172A]">8:00 AM – 10:00 PM</span>
+            <div className="shoppage__layout-025">
+              <span className="shoppage__text-026">Store Timing</span>
+              <span className="shoppage__text-027">8:00 AM – 10:00 PM</span>
             </div>
-            <div className="flex items-center justify-between text-slate-600">
-              <span className="font-medium text-slate-500">Payment Methods</span>
-              <span className="font-bold text-[#0F172A]">COD, UPI, Cards, Wallet</span>
+            <div className="shoppage__layout-025">
+              <span className="shoppage__text-026">Payment Methods</span>
+              <span className="shoppage__text-027">COD, UPI, Cards, Wallet</span>
             </div>
           </div>
         </section>
@@ -1287,48 +1287,48 @@ export default function ShopPage({
         {/* ==================================================================== */}
         {/* 4. STORE PROFILE (BOTTOM VIEW) - CUSTOMER REVIEWS (Image 4) */}
         {/* ==================================================================== */}
-        <section aria-label="Customer Reviews" className="bg-white rounded-3xl border border-slate-100 p-4 sm:p-5 shadow-2xs">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="font-display font-black text-[#0F172A] text-sm sm:text-base tracking-tight">
+        <section aria-label="Customer Reviews" className="shoppage__card-003">
+          <div className="shoppage__layout-026">
+            <h2 className="shoppage__heading-003">
               Customer Reviews
             </h2>
             <button
               type="button"
               onClick={() => setShowAllReviews((prev) => !prev)}
-              className="text-xs font-bold text-blue-600 hover:text-blue-700 cursor-pointer flex items-center gap-0.5 active:scale-95 transition-transform"
+              className="shoppage__action-button-015"
             >
               <span>{showAllReviews ? "Show Less ▴" : "See All ›"}</span>
             </button>
           </div>
 
-          <div className="space-y-3">
+          <div className="shoppage__container-022">
             {(showAllReviews ? reviewsList : reviewsList.slice(0, 3)).map((rev) => (
-              <div key={rev.id || rev.name} className="pb-3 border-b border-slate-100 last:border-b-0 last:pb-0">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-full bg-slate-200 text-slate-700 font-black text-xs flex items-center justify-center shrink-0">
+              <div key={rev.id || rev.name} className="shoppage__container-023">
+                <div className="shoppage__layout-027">
+                  <div className="shoppage__layout-011">
+                    <div className="shoppage__pill-007">
                       {rev.avatar || "C"}
                     </div>
                     <div>
-                      <div className="flex items-center gap-1.5">
-                        <h4 className="font-bold text-xs text-[#0F172A] leading-tight">
+                      <div className="shoppage__layout-028">
+                        <h4 className="shoppage__heading-009">
                           {rev.name}
                         </h4>
                         {rev.isVerifiedBuyer && (
-                          <span className="bg-emerald-50 text-emerald-700 text-[8.5px] font-bold px-1.5 py-0.2 rounded-full border border-emerald-200">
+                          <span className="shoppage__status-badge-004 py-0.2">
                             Verified Buyer
                           </span>
                         )}
                       </div>
-                      <div className="flex items-center gap-1 text-[10px] text-amber-500">
+                      <div className="shoppage__layout-029">
                         {"★".repeat(rev.rating)}
-                        <span className="text-slate-400 font-normal ml-1">{rev.time}</span>
+                        <span className="shoppage__text-028">{rev.time}</span>
                       </div>
                     </div>
                   </div>
-                  <span className="text-slate-300 text-xs">•••</span>
+                  <span className="shoppage__text-029">•••</span>
                 </div>
-                <p className="text-xs text-slate-600 mt-1.5 leading-snug pl-9">
+                <p className="shoppage__copy-005">
                   {rev.comment}
                 </p>
               </div>
@@ -1339,7 +1339,7 @@ export default function ShopPage({
           <button
             type="button"
             onClick={handleOpenReviewModal}
-            className="w-full mt-4 py-2.5 rounded-2xl border border-[#6C2BD9] text-[#6C2BD9] hover:bg-purple-50 active:scale-[0.99] transition-all font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+            className="shoppage__primary-button-003"
           >
             <span>✏️</span>
             <span>Write a Review</span>
@@ -1349,9 +1349,9 @@ export default function ShopPage({
         {/* ==================================================================== */}
         {/* Similar Stores Nearby (Image 4) */}
         {/* ==================================================================== */}
-        <section aria-label="Similar Stores Nearby" className="space-y-2.5">
-          <div className="flex items-center justify-between px-0.5">
-            <h2 className="font-display font-black text-[#0F172A] text-sm sm:text-base tracking-tight">
+        <section aria-label="Similar Stores Nearby" className="shoppage__section-002">
+          <div className="shoppage__layout-030">
+            <h2 className="shoppage__heading-003">
               Similar Stores Nearby
             </h2>
             <button
@@ -1361,48 +1361,48 @@ export default function ShopPage({
                   onViewAllShops();
                 }
               }}
-              className="text-xs font-bold text-blue-600 hover:text-blue-700 cursor-pointer flex items-center gap-0.5 active:scale-95 transition-transform"
+              className="shoppage__action-button-015"
             >
               <span>See All</span>
               <span>›</span>
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
+          <div className="shoppage__grid-005">
             {similarStores.map((st) => (
               <div
                 key={st.name}
                 onClick={() => onSelectShop && onSelectShop(st as any)}
-                className="bg-white rounded-2xl border border-slate-100 hover:border-slate-200 p-3 flex items-center justify-between shadow-2xs hover:shadow-xs transition-all cursor-pointer active:scale-[0.99]"
+                className="shoppage__card-005"
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-12 h-12 rounded-xl bg-slate-100 overflow-hidden flex-shrink-0 border border-slate-200/60">
+                <div className="shoppage__layout-031">
+                  <div className="shoppage__container-024">
                     <img
                       src={st.img || "/images/1698466632366-09fa1d925de6.jpg"}
                       alt={st.name}
-                      className="w-full h-full object-cover"
+                      className="shoppage__image-006"
                       loading="lazy"
                     />
                   </div>
-                  <div className="min-w-0">
-                    <h4 className="font-bold text-xs sm:text-[13px] text-[#0F172A] truncate leading-tight">
+                  <div className="shoppage__container-025">
+                    <h4 className="shoppage__heading-010">
                       {st.name}
                     </h4>
-                    <div className="flex items-center gap-1.5 text-[10.5px] mt-0.5">
-                      <span className="text-amber-500 font-black">★</span>
-                      <span className="font-bold text-slate-800">{st.rating || "4.5"}</span>
-                      <span className="text-slate-400">({(st as any).reviewsCount || (st as any).reviews_count || "200+"})</span>
-                      <span className="text-slate-300">•</span>
-                      <span className="text-emerald-700 bg-emerald-50 font-bold px-1.5 py-0.2 rounded text-[9px]">
+                    <div className="shoppage__layout-032">
+                      <span className="shoppage__text-007">★</span>
+                      <span className="shoppage__text-030">{st.rating || "4.5"}</span>
+                      <span className="shoppage__text-031">({(st as any).reviewsCount || (st as any).reviews_count || "200+"})</span>
+                      <span className="shoppage__text-032">•</span>
+                      <span className="shoppage__text-033 py-0.2">
                         Open
                       </span>
                     </div>
-                    <div className="flex items-center gap-1 text-[10px] text-slate-400 mt-0.5 truncate">
+                    <div className="shoppage__layout-033">
                       <span>🕒 {st.time || "15–25 min"}</span>
                       <span>•</span>
                       <span>{st.dist || "0.5 km"}</span>
                     </div>
-                    <div className="text-[10px] text-emerald-700 font-semibold mt-0.5">
+                    <div className="shoppage__container-026">
                       🚚 Free delivery above {st.min || "₹99"}
                     </div>
                   </div>
@@ -1410,7 +1410,7 @@ export default function ShopPage({
 
                 <button
                   type="button"
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-red-500 cursor-pointer"
+                  className="shoppage__danger-button-002"
                   onClick={(e) => e.stopPropagation()}
                 >
                   ♡
@@ -1423,12 +1423,12 @@ export default function ShopPage({
         {/* ==================================================================== */}
         {/* Bottom Promo Banner: Big Savings On Daily Essentials (Image 4) */}
         {/* ==================================================================== */}
-        <div className="rounded-3xl bg-gradient-to-r from-[#DBEAFE] via-[#E0E7FF] to-[#EDE9FE] border border-blue-200 p-4 sm:p-5 flex items-center justify-between shadow-2xs relative overflow-hidden">
-          <div className="max-w-[62%] z-10">
-            <h3 className="font-display font-black text-[#1E3A8A] text-sm sm:text-base leading-tight">
+        <div className="shoppage__layout-034">
+          <div className="shoppage__container-016">
+            <h3 className="shoppage__heading-011">
               Big Savings
               <br />
-              <span className="text-[#3730A3]">On Daily Essentials</span>
+              <span className="shoppage__text-034">On Daily Essentials</span>
             </h3>
             <button
               type="button"
@@ -1445,17 +1445,17 @@ export default function ShopPage({
                   scrollToProducts();
                 }
               }}
-              className="mt-2.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[10px] sm:text-[11px] font-bold px-3.5 py-1.5 rounded-xl shadow-xs transition-colors flex items-center gap-1 active:scale-95 cursor-pointer"
+              className="shoppage__action-button-017"
             >
               <span>Shop Now</span>
               <span>→</span>
             </button>
           </div>
-          <div className="w-[36%] max-w-[120px] flex items-center justify-center">
+          <div className="shoppage__layout-017">
             <img
               src="/categories/home-atta-dal.jpg"
               alt="Big Savings"
-              className="w-full h-auto object-contain rounded-xl drop-shadow-sm"
+              className="shoppage__image-003"
               loading="lazy"
             />
           </div>
@@ -1466,24 +1466,24 @@ export default function ShopPage({
       {/* 5. VERIFICATION MODAL: ONLY CUSTOMERS WHO ORDERED CAN REVIEW */}
       {/* ==================================================================== */}
       {showOrderRequiredModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
-          <div className="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl border border-slate-100 text-center animate-scale-up">
-            <div className="w-12 h-12 rounded-full bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center text-2xl mx-auto mb-3">
+        <div className="shoppage__overlay-001 animate-fade-in">
+          <div className="shoppage__card-006 animate-scale-up">
+            <div className="shoppage__pill-008">
               🔒
             </div>
-            <h3 className="font-display font-black text-[#0F172A] text-base leading-snug">
+            <h3 className="shoppage__heading-012">
               Verified Customers Only
             </h3>
-            <p className="text-xs text-slate-500 mt-2 leading-relaxed px-2">
-              To ensure genuine, honest ratings, only customers who have placed an order with <strong className="text-slate-800">{shop.name}</strong> can submit a review and rating.
+            <p className="shoppage__copy-006">
+              To ensure genuine, honest ratings, only customers who have placed an order with <strong className="shoppage__strong-001">{shop.name}</strong> can submit a review and rating.
             </p>
 
-            <div className="mt-4 pt-3 border-t border-slate-100 space-y-2">
+            <div className="shoppage__container-027">
               {/* Quick simulation button so users/testers can immediately test rating flow */}
               <button
                 type="button"
                 onClick={handleSimulateTestOrder}
-                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#6C2BD9] to-[#8B5CF6] hover:from-[#5B21B6] hover:to-[#7C3AED] text-white font-bold text-xs shadow-xs transition-all cursor-pointer active:scale-95"
+                className="shoppage__action-button-018"
               >
                 ⚡ Simulate Test Order & Write Review
               </button>
@@ -1491,7 +1491,7 @@ export default function ShopPage({
               <button
                 type="button"
                 onClick={() => setShowOrderRequiredModal(false)}
-                className="w-full py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold text-xs hover:bg-slate-50 cursor-pointer"
+                className="shoppage__action-button-019"
               >
                 Close
               </button>
@@ -1504,14 +1504,14 @@ export default function ShopPage({
       {/* 6. WRITE A VERIFIED REVIEW MODAL */}
       {/* ==================================================================== */}
       {isReviewModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
-          <div className="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl border border-slate-100 animate-scale-up">
-            <div className="flex items-center justify-between mb-3">
+        <div className="shoppage__overlay-001 animate-fade-in">
+          <div className="shoppage__card-007 animate-scale-up">
+            <div className="shoppage__layout-026">
               <div>
-                <h3 className="font-display font-black text-[#0F172A] text-sm sm:text-base leading-tight">
+                <h3 className="shoppage__heading-013">
                   Write a Verified Review
                 </h3>
-                <p className="text-[10.5px] text-emerald-600 font-bold mt-0.5 flex items-center gap-1">
+                <p className="shoppage__copy-007">
                   <span>✓</span>
                   <span>Verified Buyer at {shop.name}</span>
                 </p>
@@ -1519,30 +1519,30 @@ export default function ShopPage({
               <button
                 type="button"
                 onClick={() => setIsReviewModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600 p-1 text-sm font-bold cursor-pointer"
+                className="shoppage__action-button-020"
               >
                 ✕
               </button>
             </div>
 
-            <form onSubmit={handleAddReview} className="space-y-3">
+            <form onSubmit={handleAddReview} className="shoppage__form-001">
               {/* Star Rating Selector */}
               <div>
-                <label className="text-xs font-semibold text-slate-500 block mb-1">
+                <label className="shoppage__field-label-001">
                   Your Rating
                 </label>
-                <div className="flex items-center gap-1.5 text-2xl text-amber-400">
+                <div className="shoppage__layout-035">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
                       key={star}
                       type="button"
                       onClick={() => setReviewRating(star)}
-                      className="cursor-pointer transition-transform hover:scale-110 active:scale-95"
+                      className="shoppage__action-button-021"
                     >
                       {star <= reviewRating ? "★" : "☆"}
                     </button>
                   ))}
-                  <span className="text-xs font-bold text-slate-700 ml-1.5">
+                  <span className="shoppage__text-035">
                     {reviewRating} of 5 Stars
                   </span>
                 </div>
@@ -1550,7 +1550,7 @@ export default function ShopPage({
 
               {/* Your Name */}
               <div>
-                <label className="text-xs font-semibold text-slate-500 block mb-1">
+                <label className="shoppage__field-label-001">
                   Your Name
                 </label>
                 <input
@@ -1559,13 +1559,13 @@ export default function ShopPage({
                   value={reviewName}
                   onChange={(e) => setReviewName(e.target.value)}
                   placeholder="e.g. Ramesh Sharma"
-                  className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#6C2BD9]"
+                  className="shoppage__form-field-002"
                 />
               </div>
 
               {/* Your Feedback */}
               <div>
-                <label className="text-xs font-semibold text-slate-500 block mb-1">
+                <label className="shoppage__field-label-001">
                   Your Review
                 </label>
                 <textarea
@@ -1574,13 +1574,13 @@ export default function ShopPage({
                   value={reviewComment}
                   onChange={(e) => setReviewComment(e.target.value)}
                   placeholder="Share details about product freshness, packaging, and delivery speed..."
-                  className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#6C2BD9] resize-none"
+                  className="shoppage__form-field-003"
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full py-2.5 rounded-xl bg-[#6C2BD9] hover:bg-[#5B21B6] text-white font-bold text-xs transition-colors shadow-xs cursor-pointer active:scale-95"
+                className="shoppage__action-button-022"
               >
                 Submit Verified Review
               </button>
@@ -1591,7 +1591,7 @@ export default function ShopPage({
 
       {/* Review Submitted Toast */}
       {reviewSubmittedToast && (
-        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-emerald-600 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 animate-fade-in">
+        <div className="shoppage__pill-009 animate-fade-in">
           <span>✅</span>
           <span>Thank you! Your verified rating & review has been published.</span>
         </div>

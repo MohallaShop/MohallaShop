@@ -115,36 +115,36 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
     : "";
 
   return (
-    <div className="space-y-4 sm:space-y-6 pb-8">
+    <div className="admin-vertical-space-4-3e7ce admin-sm-space-y-6-460c0 admin-padding-bottom-8-e1035">
       {/* ── 1. WELCOME BANNER (Approved MohallaShop Purple Banner) ── */}
-      <div className="relative rounded-2xl bg-gradient-to-r from-[#4A148C] via-[#5E17EB] to-[#7B2CBF] text-white p-4 sm:p-6 md:p-7 shadow-lg shadow-purple-900/15 overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-3.5 sm:gap-5 md:gap-6">
+      <div className="admin-relative-d8997 admin-border-radius-2xl-68f2d admin-background-gradient-to-r-6ae7d admin-from-4a148c-a5d15 admin-via-5e17eb-faaa4 admin-to-7b2cbf-f35c3 admin-text-color-white-72a4c admin-padding-4-8e634 admin-sm-p-6-59c79 admin-md-p-7-02017 admin-box-shadow-lg-06bbb admin-box-shadow-purple-900-15-4912b admin-overflow-hidden-2cd02 admin-display-flex-60fbb admin-flex-col-8ddde admin-md-flex-row-4102d admin-md-items-center-3e625 admin-justify-content-between-8ef22 admin-gap-3-5-ef22b admin-sm-gap-5-2c6c7 admin-md-gap-6-f66f9">
         {/* Subtle decorative background circles */}
-        <div className="absolute -top-12 -left-12 w-48 h-48 rounded-full bg-white/5 pointer-events-none blur-xl" />
-        <div className="absolute -bottom-16 -right-16 w-64 h-64 rounded-full bg-white/10 pointer-events-none blur-2xl" />
+        <div className="admin-absolute-da4db admin-top-12-64a6d admin-left-12-2b3a1 admin-width-48-74b24 admin-height-48-3c8ea admin-border-radius-full-ac204 admin-background-white-5-9f3a0 admin-pointer-events-none-a4326 admin-blur-xl-1acba" />
+        <div className="admin-absolute-da4db admin-bottom-16-958bb admin-right-16-03377 admin-width-64-6ca62 admin-height-64-14ce6 admin-border-radius-full-ac204 admin-background-white-10-793ae admin-pointer-events-none-a4326 admin-blur-2xl-d6fa8" />
 
         {/* Left Side: Welcome greeting & subtitle */}
-        <div className="relative z-10 space-y-1 sm:space-y-2">
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <span className="px-2 py-0.5 rounded-full bg-white/15 text-purple-100 text-[9px] sm:text-[10px] md:text-[11px] font-bold tracking-wider uppercase backdrop-blur-xs">
+        <div className="admin-relative-d8997 admin-z-10-23681 admin-vertical-space-1-da7c3 admin-sm-space-y-2-cca00">
+          <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-1-5-58284 admin-sm-gap-2-81b5d">
+            <span className="admin-padding-inline-2-d5eab admin-padding-block-0-5-46560 admin-border-radius-full-ac204 admin-background-white-15-990f0 admin-text-color-purple-100-a4a71 admin-font-size-9px-e0988 admin-sm-text-10px-aaa34 admin-md-text-11px-c7036 admin-font-bold-69450 admin-tracking-wider-09ace admin-uppercase-117ec admin-backdrop-blur-xs-1839a">
               Live Operations
             </span>
-            <span className="text-purple-200 text-[10px] sm:text-xs">Morena Central Marketplace</span>
+            <span className="admin-text-color-purple-200-345a3 admin-font-size-10px-1dc57 admin-sm-text-xs-87ca8">Morena Central Marketplace</span>
           </div>
 
-          <h2 className="text-[20px] sm:text-2xl md:text-3xl font-extrabold tracking-tight text-white leading-[1.2]">
-            Welcome back, <br className="sm:hidden" />{adminDisplayName}!
+          <h2 className="admin-font-size-20px-f5691 admin-sm-text-2xl-29bf4 admin-md-text-3xl-c5899 admin-font-extrabold-0ce2a admin-tracking-tight-1d7f2 admin-text-color-white-72a4c admin-leading-1-2-67cdc">
+            Welcome back, <br className="admin-sm-hidden-c2ad4" />{adminDisplayName}!
           </h2>
 
-          <p className="text-[10px] sm:text-xs md:text-sm text-purple-100/90 font-medium max-w-xl leading-relaxed line-clamp-2 sm:line-clamp-none">
+          <p className="admin-font-size-10px-1dc57 admin-sm-text-xs-87ca8 admin-md-text-sm-a084a admin-text-color-purple-100-90-0336d admin-font-medium-2689f admin-max-width-xl-9ef2b admin-leading-relaxed-6b189 admin-line-clamp-2-054cb admin-sm-line-clamp-none-5e0c9">
             Everything you need to manage MohallaShop platform sellers, orders, products, and settlements.
           </p>
         </div>
 
         {/* Right Side: Storefront Graphic & Action Button */}
-        <div className="relative z-10 flex items-center gap-3 sm:gap-4 self-start md:self-auto shrink-0 pt-0.5 sm:pt-0">
+        <div className="admin-relative-d8997 admin-z-10-23681 admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-3-1004c admin-sm-gap-4-cdaa0 admin-self-start-5aae0 admin-md-self-auto-9971b admin-shrink-0-012fb admin-padding-top-0-5-087ea admin-sm-pt-0-b83cc">
           {/* Subtle Storefront Illustration */}
-          <div className="hidden lg:flex items-center justify-center w-24 h-20 relative">
-            <svg viewBox="0 0 120 100" className="w-full h-full drop-shadow-md">
+          <div className="admin-display-none-99d72 admin-lg-flex-3eb15 admin-align-items-center-3960f admin-justify-content-center-86843 admin-width-24-69da7 admin-height-20-0a769 admin-relative-d8997">
+            <svg viewBox="0 0 120 100" className="admin-width-full-6da6a admin-height-full-668b2 admin-drop-shadow-md-2f6dc">
               {/* Storefront roof awning */}
               <path d="M15 35 L105 35 L95 15 L25 15 Z" fill="#F3E8FF" />
               <path d="M15 35 Q25 45 35 35 Q45 45 55 35 Q65 45 75 35 Q85 45 95 35 Q105 45 105 35 L105 30 L15 30 Z" fill="#9333EA" />
@@ -167,9 +167,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
           {/* Action button */}
           <button
             onClick={() => onNavigate("/reports")}
-            className="px-3.5 py-2 sm:px-4 sm:py-2.5 bg-white text-[#4A148C] hover:bg-purple-50 font-bold text-[11px] sm:text-xs rounded-xl shadow-md transition-all duration-150 cursor-pointer flex items-center gap-1.5 sm:gap-2 active:scale-95"
+            className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-03b4d admin-sm-px-4-bb7f9 admin-sm-py-2-5-3b283 admin-background-white-5e10c admin-font-size-4a148c-5b724 admin-hover-bg-purple-50-7694d admin-font-bold-69450 admin-font-size-11px-d058c admin-sm-text-xs-87ca8 admin-border-radius-xl-a217b admin-box-shadow-md-febc3 admin-transition-all-0fe7d admin-duration-150-233c0 admin-cursor-pointer-34516 admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-1-5-58284 admin-sm-gap-2-81b5d admin-active-scale-95-fd156"
           >
-            <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#5B21B6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="admin-width-3-5-bf600 admin-height-3-5-7fc7f admin-sm-w-4-3fb15 admin-sm-h-4-c6c01 admin-font-size-5b21b6-7a4fe" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
             <span>Create Report</span>
@@ -178,14 +178,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
       </div>
 
       {/* ── 2. APPROVED ROW OF 5 KPI CARDS (Real Database Data) ── */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3.5 md:gap-4">
+      <div className="admin-display-grid-f3c54 admin-grid-cols-2-8e75e admin-md-grid-cols-3-9a638 admin-lg-grid-cols-5-76125 admin-gap-2-5-7e9a2 admin-sm-gap-3-5-45913 admin-md-gap-4-15121">
         {/* KPI 1: Total Sellers */}
         <KpiCard
           title="Total Sellers"
           value={kpis?.activeSellers ?? 0}
           subtitle="Stores live"
           trend={{ value: "+100%", isPositive: true }}
-          icon={<span className="text-sm sm:text-base lg:text-lg">🏪</span>}
+          icon={<span className="admin-font-size-sm-fc747 admin-sm-text-base-9bcf4 admin-lg-text-lg-31c51">🏪</span>}
           iconBgColor="bg-purple-50 dark:bg-purple-950/60 text-[#5B21B6] dark:text-purple-300 border border-purple-200 dark:border-purple-800/40"
           onClick={() => onNavigate("/sellers")}
         />
@@ -199,7 +199,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             text: (attention?.pendingSellers?.length ?? 0) > 0 ? "Review Req." : "Up to date",
             variant: (attention?.pendingSellers?.length ?? 0) > 0 ? "danger" : "success",
           }}
-          icon={<span className="text-sm sm:text-base lg:text-lg">📋</span>}
+          icon={<span className="admin-font-size-sm-fc747 admin-sm-text-base-9bcf4 admin-lg-text-lg-31c51">📋</span>}
           iconBgColor="bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40"
           onClick={() => onNavigate("/sellers", { status: "under_review" })}
         />
@@ -210,7 +210,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
           value={kpis?.totalProducts ?? 0}
           subtitle="Live catalog"
           trend={{ value: "Active", isPositive: true }}
-          icon={<span className="text-sm sm:text-base lg:text-lg">📦</span>}
+          icon={<span className="admin-font-size-sm-fc747 admin-sm-text-base-9bcf4 admin-lg-text-lg-31c51">📦</span>}
           iconBgColor="bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 border border-sky-200 dark:border-sky-800/40"
           onClick={() => onNavigate("/products")}
         />
@@ -221,7 +221,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
           value={kpis?.totalOrders ?? (kpis?.todayOrders ?? 0)}
           subtitle={`Today: ${kpis?.todayOrders ?? 0}`}
           trend={{ value: "Live", isNeutral: true }}
-          icon={<span className="text-sm sm:text-base lg:text-lg">🛍️</span>}
+          icon={<span className="admin-font-size-sm-fc747 admin-sm-text-base-9bcf4 admin-lg-text-lg-31c51">🛍️</span>}
           iconBgColor="bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800/40"
           onClick={() => onNavigate("/orders")}
         />
@@ -232,36 +232,36 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
           value={`₹${(kpis?.totalRevenue ?? kpis?.todaySales ?? 0).toLocaleString("en-IN")}`}
           subtitle={`Today: ₹${(kpis?.todaySales ?? 0).toLocaleString("en-IN")}`}
           trend={{ value: "Gross GMV", isPositive: true }}
-          icon={<span className="text-sm sm:text-base lg:text-lg">💰</span>}
+          icon={<span className="admin-font-size-sm-fc747 admin-sm-text-base-9bcf4 admin-lg-text-lg-31c51">💰</span>}
           iconBgColor="bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/40"
           onClick={() => onNavigate("/payments")}
-          className="col-span-2 md:col-span-1"
+          className="admin-col-span-2-40efc admin-md-col-span-1-c0b79"
         />
       </div>
 
       {/* ── 3. DUAL CHARTS + QUICK ACTIONS (Approved Layout) ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+      <div className="admin-display-grid-f3c54 admin-grid-cols-1-d7c83 admin-lg-grid-cols-12-6f082 admin-gap-4-0c3bc admin-sm-gap-5-2c6c7">
         {/* Chart 1: Orders Overview (Smooth Purple Line Chart with Lavender Fill) */}
-        <div className="lg:col-span-5 admin-card p-4 sm:p-5 flex flex-col justify-between overflow-hidden">
+        <div className="admin-lg-col-span-5-8474a admin-card admin-padding-4-8e634 admin-sm-p-5-f704b admin-display-flex-60fbb admin-flex-col-8ddde admin-justify-content-between-8ef22 admin-overflow-hidden-2cd02">
           <div>
-            <div className="flex items-center justify-between mb-2">
+            <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22 admin-margin-bottom-2-a77ed">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Orders Overview</h3>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <h3 className="admin-font-size-sm-fc747 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">Orders Overview</h3>
+                <p className="admin-font-size-11px-d058c admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027">
                   Daily orders volume trend
                 </p>
               </div>
 
               {/* Date Filter selector */}
-              <div className="flex items-center gap-1 bg-[#F4F5F9] dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200/80 dark:border-slate-700/60 text-[11px]">
+              <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-1-44ee8 admin-background-f4f5f9-09268 admin-dark-bg-slate-800-16ce4 admin-padding-0-5-de835 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-80-0066d admin-dark-border-slate-700-60-38277 admin-font-size-11px-d058c">
                 {(["7d", "30d", "90d"] as const).map((r) => (
                   <button
                     key={r}
                     onClick={() => setRange(r)}
-                    className={`px-2 py-0.5 rounded-md font-semibold transition-colors cursor-pointer ${
+                    className={`admin-padding-inline-2-d5eab admin-padding-block-0-5-46560 admin-border-radius-md-421ac admin-font-semibold-e83a7 admin-transition-colors-ceb69 admin-cursor-pointer-34516 ${
                       range === r
-                        ? "bg-white dark:bg-purple-900/60 text-[#4A148C] dark:text-purple-300 shadow-2xs"
-                        : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                        ? "admin-background-white-5e10c admin-dark-bg-purple-900-60-27fff admin-font-size-4a148c-5b724 admin-dark-text-purple-300-f5003 admin-box-shadow-2xs-ea11c"
+                        : "admin-text-color-slate-500-30426 admin-hover-text-slate-900-82ef9 admin-dark-hover-text-white-48a4d"
                     }`}
                   >
                     {r.toUpperCase()}
@@ -271,8 +271,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             </div>
 
             {/* SVG Purple Line Chart */}
-            <div className="mt-4 relative w-full h-44 flex flex-col justify-end">
-              <svg viewBox={`0 0 ${svgWidth} ${svgHeight}`} className="w-full h-full overflow-visible">
+            <div className="admin-margin-top-4-0ab86 admin-relative-d8997 admin-width-full-6da6a admin-height-44-54dd2 admin-display-flex-60fbb admin-flex-col-8ddde admin-justify-content-end-77c08">
+              <svg viewBox={`0 0 ${svgWidth} ${svgHeight}`} className="admin-width-full-6da6a admin-height-full-668b2 admin-overflow-visible-5b5e8">
                 <defs>
                   <linearGradient id="purpleAreaGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#7C3AED" stopOpacity="0.25" />
@@ -291,7 +291,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                       x2={svgWidth - paddingX}
                       y2={y}
                       stroke="currentColor"
-                      className="text-slate-100 dark:text-slate-800"
+                      className="admin-text-color-slate-100-fbe16 admin-dark-text-slate-800-3a025"
                       strokeDasharray="4 4"
                       strokeWidth="1"
                     />
@@ -315,21 +315,21 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
 
                 {/* Data Points on Line */}
                 {pointsCoordinates.map((c, i) => (
-                  <g key={i} className="group cursor-pointer">
+                  <g key={i} className="admin-group-64292 admin-cursor-pointer-34516">
                     <circle
                       cx={c.x}
                       cy={c.y}
                       r="4"
-                      className="fill-white dark:fill-slate-900 stroke-[#7C3AED] stroke-2 transition-transform group-hover:scale-125"
+                      className="admin-fill-white-34208 admin-dark-fill-slate-900-d8242 admin-stroke-7c3aed-1ce56 admin-stroke-2-86afd admin-transition-transform-eadef admin-group-hover-scale-125-641e8"
                     />
                   </g>
                 ))}
               </svg>
 
               {/* X-Axis Labels */}
-              <div className="flex justify-between px-2 pt-2 text-[10px] font-medium text-slate-400 dark:text-slate-500">
+              <div className="admin-display-flex-60fbb admin-justify-content-between-8ef22 admin-padding-inline-2-d5eab admin-padding-top-2-f46b6 admin-font-size-10px-1dc57 admin-font-medium-2689f admin-text-color-slate-400-8d44c admin-dark-text-slate-500-15b16">
                 {chartPoints.map((p, i) => (
-                  <span key={i} className="truncate text-center">
+                  <span key={i} className="admin-truncate-f283e admin-text-color-center-ca6bf">
                     {new Date(p.date).toLocaleDateString([], { weekday: "narrow" }) || `D${i + 1}`}
                   </span>
                 ))}
@@ -337,47 +337,47 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             </div>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
-            <span className="text-slate-500 dark:text-slate-400">Total Period Orders:</span>
-            <span className="font-bold text-[#4A148C] dark:text-purple-400">
+          <div className="admin-margin-top-4-0ab86 admin-padding-top-3-ce335 admin-border-t-b950d admin-border-slate-100-e4888 admin-dark-border-slate-800-80-5f0ea admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22 admin-font-size-xs-35909">
+            <span className="admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027">Total Period Orders:</span>
+            <span className="admin-font-bold-69450 admin-font-size-4a148c-5b724 admin-dark-text-purple-400-a7f27">
               {chartPoints.reduce((acc, curr) => acc + curr.orders, 0)} orders
             </span>
           </div>
         </div>
 
         {/* Chart 2: Seller Registrations / Performance (Purple Bar Chart) */}
-        <div className="lg:col-span-4 admin-card p-4 sm:p-5 flex flex-col justify-between overflow-hidden">
+        <div className="admin-lg-col-span-4-74dc6 admin-card admin-padding-4-8e634 admin-sm-p-5-f704b admin-display-flex-60fbb admin-flex-col-8ddde admin-justify-content-between-8ef22 admin-overflow-hidden-2cd02">
           <div>
-            <div className="flex items-center justify-between mb-2">
+            <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22 admin-margin-bottom-2-a77ed">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Seller Registrations</h3>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <h3 className="admin-font-size-sm-fc747 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">Seller Registrations</h3>
+                <p className="admin-font-size-11px-d058c admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027">
                   New merchants & onboarding activity
                 </p>
               </div>
-              <span className="text-[11px] font-semibold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-2 py-0.5 rounded-full border border-purple-200 dark:border-purple-800/40">
+              <span className="admin-font-size-11px-d058c admin-font-semibold-e83a7 admin-text-color-purple-600-14313 admin-dark-text-purple-400-a7f27 admin-background-purple-50-89298 admin-dark-bg-purple-950-60-1bee1 admin-padding-inline-2-d5eab admin-padding-block-0-5-46560 admin-border-radius-full-ac204 admin-border-ca6bc admin-border-purple-200-369fa admin-dark-border-purple-800-40-4f43b">
                 Real-time
               </span>
             </div>
 
             {/* Vertical Purple Bars */}
-            <div className="mt-4 h-44 flex items-end gap-2 pt-4">
+            <div className="admin-margin-top-4-0ab86 admin-height-44-54dd2 admin-display-flex-60fbb admin-align-items-end-6f27f admin-gap-2-77a2a admin-padding-top-4-173fa">
               {chartPoints.map((p, idx) => {
                 const heightPercent = maxOrders > 0 ? Math.max((p.orders / maxOrders) * 100, 12) : 12;
                 return (
-                  <div key={idx} className="flex-1 flex flex-col items-center h-full justify-end group relative">
+                  <div key={idx} className="admin-flex-1-36e57 admin-display-flex-60fbb admin-flex-col-8ddde admin-align-items-center-3960f admin-height-full-668b2 admin-justify-content-end-77c08 admin-group-64292 admin-relative-d8997">
                     {/* Tooltip */}
-                    <div className="absolute -top-8 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-900 text-white text-[10px] font-semibold px-2 py-1 rounded shadow-lg pointer-events-none whitespace-nowrap z-20">
+                    <div className="admin-absolute-da4db admin-top-8-13281 admin-opacity-0-70654 admin-group-hover-opacity-100-181f3 admin-transition-opacity-67d61 admin-background-slate-900-15821 admin-text-color-white-72a4c admin-font-size-10px-1dc57 admin-font-semibold-e83a7 admin-padding-inline-2-d5eab admin-padding-block-1-660d2 admin-border-radius-07389 admin-box-shadow-lg-06bbb admin-pointer-events-none-a4326 admin-whitespace-nowrap-e82ae admin-z-20-14574">
                       {p.orders} onboarded
                     </div>
 
                     {/* Bar */}
                     <div
                       style={{ height: `${heightPercent}%` }}
-                      className="w-full bg-[#7C3AED] hover:bg-[#6D28D9] dark:bg-purple-600 dark:hover:bg-purple-500 rounded-t-lg transition-all cursor-pointer shadow-2xs"
+                      className="admin-width-full-6da6a admin-background-7c3aed-6dda3 admin-hover-bg-6d28d9-5896c admin-dark-bg-purple-600-8262c admin-dark-hover-bg-purple-500-7d1dc admin-border-radius-t-lg-bc0d7 admin-transition-all-0fe7d admin-cursor-pointer-34516 admin-box-shadow-2xs-ea11c"
                     />
 
-                    <span className="text-[10px] text-slate-400 dark:text-slate-500 mt-2 truncate w-full text-center">
+                    <span className="admin-font-size-10px-1dc57 admin-text-color-slate-400-8d44c admin-dark-text-slate-500-15b16 admin-margin-top-2-50d0d admin-truncate-f283e admin-width-full-6da6a admin-text-color-center-ca6bf">
                       {new Date(p.date).toLocaleDateString([], { weekday: "narrow" }) || `${idx + 1}`}
                     </span>
                   </div>
@@ -386,180 +386,180 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             </div>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
-            <span className="text-slate-500 dark:text-slate-400">Active Platform Stores:</span>
-            <span className="font-bold text-[#4A148C] dark:text-purple-400">
+          <div className="admin-margin-top-4-0ab86 admin-padding-top-3-ce335 admin-border-t-b950d admin-border-slate-100-e4888 admin-dark-border-slate-800-80-5f0ea admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22 admin-font-size-xs-35909">
+            <span className="admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027">Active Platform Stores:</span>
+            <span className="admin-font-bold-69450 admin-font-size-4a148c-5b724 admin-dark-text-purple-400-a7f27">
               {kpis?.activeSellers ?? 0} active
             </span>
           </div>
         </div>
 
         {/* Column 3: Quick Actions (Approved SaaS Quick Action Card) */}
-        <div className="lg:col-span-3 admin-card p-4 sm:p-5 flex flex-col justify-between">
+        <div className="admin-lg-col-span-3-9115b admin-card admin-padding-4-8e634 admin-sm-p-5-f704b admin-display-flex-60fbb admin-flex-col-8ddde admin-justify-content-between-8ef22">
           <div>
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Quick Actions</h3>
-              <span className="text-xs text-purple-600 dark:text-purple-400 font-semibold">Shortcuts</span>
+            <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22 admin-margin-bottom-3-1bb88">
+              <h3 className="admin-font-size-sm-fc747 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">Quick Actions</h3>
+              <span className="admin-font-size-xs-35909 admin-text-color-purple-600-14313 admin-dark-text-purple-400-a7f27 admin-font-semibold-e83a7">Shortcuts</span>
             </div>
 
-            <div className="space-y-1.5">
+            <div className="admin-vertical-space-1-5-5a250">
               {/* Action 1: Review Applications */}
               <button
                 onClick={() => onNavigate("/sellers", { status: "under_review" })}
-                className="w-full flex items-center justify-between p-2 rounded-xl hover:bg-purple-50/70 dark:hover:bg-slate-800/80 transition-colors text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer group"
+                className="admin-width-full-6da6a admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22 admin-padding-2-7660b admin-border-radius-xl-a217b admin-hover-bg-purple-50-70-ae978 admin-dark-hover-bg-slate-800-80-a5f94 admin-transition-colors-ceb69 admin-font-size-xs-35909 admin-font-semibold-e83a7 admin-text-color-slate-700-bcbca admin-dark-text-slate-200-7b1a9 admin-cursor-pointer-34516 admin-group-64292"
               >
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-purple-100 dark:bg-purple-950/60 text-[#4A148C] dark:text-purple-300 flex items-center justify-center text-xs">
+                <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-2-5-7e9a2">
+                  <div className="admin-width-7-cbbf9 admin-height-7-d0a52 admin-border-radius-lg-5f22e admin-background-purple-100-e4340 admin-dark-bg-purple-950-60-1bee1 admin-font-size-4a148c-5b724 admin-dark-text-purple-300-f5003 admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-center-86843 admin-font-size-xs-35909">
                     📝
                   </div>
                   <span>Review Applications</span>
                 </div>
                 {(attention?.pendingSellers?.length ?? 0) > 0 ? (
-                  <span className="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold">
+                  <span className="admin-padding-inline-1-5-45d82 admin-padding-block-0-5-46560 admin-border-radius-full-ac204 admin-background-rose-500-45a73 admin-text-color-white-72a4c admin-font-size-10px-1dc57 admin-font-bold-69450">
                     {attention?.pendingSellers?.length}
                   </span>
                 ) : (
-                  <span className="text-slate-400 group-hover:text-purple-600 transition-colors">→</span>
+                  <span className="admin-text-color-slate-400-8d44c admin-group-hover-text-purple-600-80f53 admin-transition-colors-ceb69">→</span>
                 )}
               </button>
 
               {/* Action 2: Add New Seller */}
               <button
                 onClick={() => onNavigate("/sellers")}
-                className="w-full flex items-center justify-between p-2 rounded-xl hover:bg-purple-50/70 dark:hover:bg-slate-800/80 transition-colors text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer group"
+                className="admin-width-full-6da6a admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22 admin-padding-2-7660b admin-border-radius-xl-a217b admin-hover-bg-purple-50-70-ae978 admin-dark-hover-bg-slate-800-80-a5f94 admin-transition-colors-ceb69 admin-font-size-xs-35909 admin-font-semibold-e83a7 admin-text-color-slate-700-bcbca admin-dark-text-slate-200-7b1a9 admin-cursor-pointer-34516 admin-group-64292"
               >
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-xs">
+                <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-2-5-7e9a2">
+                  <div className="admin-width-7-cbbf9 admin-height-7-d0a52 admin-border-radius-lg-5f22e admin-background-emerald-100-4d874 admin-dark-bg-emerald-950-60-c1216 admin-text-color-emerald-700-cf2c3 admin-dark-text-emerald-400-1c641 admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-center-86843 admin-font-size-xs-35909">
                     🏪
                   </div>
                   <span>Add New Seller</span>
                 </div>
-                <span className="text-slate-400 group-hover:text-purple-600 transition-colors">→</span>
+                <span className="admin-text-color-slate-400-8d44c admin-group-hover-text-purple-600-80f53 admin-transition-colors-ceb69">→</span>
               </button>
 
               {/* Action 3: Manage Products */}
               <button
                 onClick={() => onNavigate("/products")}
-                className="w-full flex items-center justify-between p-2 rounded-xl hover:bg-purple-50/70 dark:hover:bg-slate-800/80 transition-colors text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer group"
+                className="admin-width-full-6da6a admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22 admin-padding-2-7660b admin-border-radius-xl-a217b admin-hover-bg-purple-50-70-ae978 admin-dark-hover-bg-slate-800-80-a5f94 admin-transition-colors-ceb69 admin-font-size-xs-35909 admin-font-semibold-e83a7 admin-text-color-slate-700-bcbca admin-dark-text-slate-200-7b1a9 admin-cursor-pointer-34516 admin-group-64292"
               >
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-400 flex items-center justify-center text-xs">
+                <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-2-5-7e9a2">
+                  <div className="admin-width-7-cbbf9 admin-height-7-d0a52 admin-border-radius-lg-5f22e admin-background-sky-100-04dae admin-dark-bg-sky-950-60-a1f24 admin-text-color-sky-700-d2504 admin-dark-text-sky-400-b0f54 admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-center-86843 admin-font-size-xs-35909">
                     📦
                   </div>
                   <span>Manage Products</span>
                 </div>
-                <span className="text-slate-400 group-hover:text-purple-600 transition-colors">→</span>
+                <span className="admin-text-color-slate-400-8d44c admin-group-hover-text-purple-600-80f53 admin-transition-colors-ceb69">→</span>
               </button>
 
               {/* Action 4: View Orders */}
               <button
                 onClick={() => onNavigate("/orders")}
-                className="w-full flex items-center justify-between p-2 rounded-xl hover:bg-purple-50/70 dark:hover:bg-slate-800/80 transition-colors text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer group"
+                className="admin-width-full-6da6a admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22 admin-padding-2-7660b admin-border-radius-xl-a217b admin-hover-bg-purple-50-70-ae978 admin-dark-hover-bg-slate-800-80-a5f94 admin-transition-colors-ceb69 admin-font-size-xs-35909 admin-font-semibold-e83a7 admin-text-color-slate-700-bcbca admin-dark-text-slate-200-7b1a9 admin-cursor-pointer-34516 admin-group-64292"
               >
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 flex items-center justify-center text-xs">
+                <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-2-5-7e9a2">
+                  <div className="admin-width-7-cbbf9 admin-height-7-d0a52 admin-border-radius-lg-5f22e admin-background-amber-100-735dd admin-dark-bg-amber-950-60-febc5 admin-text-color-amber-700-85d79 admin-dark-text-amber-400-fd09e admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-center-86843 admin-font-size-xs-35909">
                     🛍️
                   </div>
                   <span>View Orders</span>
                 </div>
-                <span className="text-slate-400 group-hover:text-purple-600 transition-colors">→</span>
+                <span className="admin-text-color-slate-400-8d44c admin-group-hover-text-purple-600-80f53 admin-transition-colors-ceb69">→</span>
               </button>
 
               {/* Action 5: Process Payouts */}
               <button
                 onClick={() => onNavigate("/payouts")}
-                className="w-full flex items-center justify-between p-2 rounded-xl hover:bg-purple-50/70 dark:hover:bg-slate-800/80 transition-colors text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer group"
+                className="admin-width-full-6da6a admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22 admin-padding-2-7660b admin-border-radius-xl-a217b admin-hover-bg-purple-50-70-ae978 admin-dark-hover-bg-slate-800-80-a5f94 admin-transition-colors-ceb69 admin-font-size-xs-35909 admin-font-semibold-e83a7 admin-text-color-slate-700-bcbca admin-dark-text-slate-200-7b1a9 admin-cursor-pointer-34516 admin-group-64292"
               >
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 flex items-center justify-center text-xs">
+                <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-2-5-7e9a2">
+                  <div className="admin-width-7-cbbf9 admin-height-7-d0a52 admin-border-radius-lg-5f22e admin-background-indigo-100-70a1e admin-dark-bg-indigo-950-60-95af2 admin-text-color-indigo-700-9517f admin-dark-text-indigo-400-fba3f admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-center-86843 admin-font-size-xs-35909">
                     🏦
                   </div>
                   <span>Process Payouts</span>
                 </div>
-                <span className="text-slate-400 group-hover:text-purple-600 transition-colors">→</span>
+                <span className="admin-text-color-slate-400-8d44c admin-group-hover-text-purple-600-80f53 admin-transition-colors-ceb69">→</span>
               </button>
 
               {/* Action 6: View Reports */}
               <button
                 onClick={() => onNavigate("/reports")}
-                className="w-full flex items-center justify-between p-2 rounded-xl hover:bg-purple-50/70 dark:hover:bg-slate-800/80 transition-colors text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer group"
+                className="admin-width-full-6da6a admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22 admin-padding-2-7660b admin-border-radius-xl-a217b admin-hover-bg-purple-50-70-ae978 admin-dark-hover-bg-slate-800-80-a5f94 admin-transition-colors-ceb69 admin-font-size-xs-35909 admin-font-semibold-e83a7 admin-text-color-slate-700-bcbca admin-dark-text-slate-200-7b1a9 admin-cursor-pointer-34516 admin-group-64292"
               >
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 flex items-center justify-center text-xs">
+                <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-2-5-7e9a2">
+                  <div className="admin-width-7-cbbf9 admin-height-7-d0a52 admin-border-radius-lg-5f22e admin-background-rose-100-e0467 admin-dark-bg-rose-950-60-0b0bf admin-text-color-rose-700-b5442 admin-dark-text-rose-400-897de admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-center-86843 admin-font-size-xs-35909">
                     📊
                   </div>
                   <span>View Reports</span>
                 </div>
-                <span className="text-slate-400 group-hover:text-purple-600 transition-colors">→</span>
+                <span className="admin-text-color-slate-400-8d44c admin-group-hover-text-purple-600-80f53 admin-transition-colors-ceb69">→</span>
               </button>
             </div>
           </div>
 
-          <div className="mt-3 pt-2 text-center">
-            <span className="text-[10px] text-slate-400">All actions audited in system log</span>
+          <div className="admin-margin-top-3-eccd1 admin-padding-top-2-f46b6 admin-text-color-center-ca6bf">
+            <span className="admin-font-size-10px-1dc57 admin-text-color-slate-400-8d44c">All actions audited in system log</span>
           </div>
         </div>
       </div>
 
       {/* ── 4. RECENT SELLER APPLICATIONS + SYSTEM ALERTS & SUPPORT ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="admin-display-grid-f3c54 admin-grid-cols-1-d7c83 admin-lg-grid-cols-12-6f082 admin-gap-5-b39e6">
         {/* Left Column: Recent Seller Applications Table (Approved Layout) */}
-        <div className="lg:col-span-8 admin-card overflow-hidden flex flex-col justify-between">
+        <div className="admin-lg-col-span-8-39144 admin-card admin-overflow-hidden-2cd02 admin-display-flex-60fbb admin-flex-col-8ddde admin-justify-content-between-8ef22">
           <div>
-            <div className="p-4 sm:p-5 border-b border-[#ECEEF3] dark:border-slate-800 flex items-center justify-between">
+            <div className="admin-padding-4-8e634 admin-sm-p-5-f704b admin-border-b-65fdb admin-border-eceef3-3aa88 admin-dark-border-slate-800-2072c admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                <h3 className="admin-font-size-sm-fc747 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">
                   Recent Seller Applications
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="admin-font-size-xs-35909 admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027">
                   Direct merchant store registrations submitted for platform onboarding.
                 </p>
               </div>
               <button
                 onClick={() => onNavigate("/sellers")}
-                className="text-xs font-semibold text-[#5B21B6] dark:text-purple-400 hover:underline cursor-pointer"
+                className="admin-font-size-xs-35909 admin-font-semibold-e83a7 admin-font-size-5b21b6-7a4fe admin-dark-text-purple-400-a7f27 admin-hover-underline-f673f admin-cursor-pointer-34516"
               >
                 View all ({kpis?.activeSellers ?? 0}) →
               </button>
             </div>
 
             {/* Table */}
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
+            <div className="admin-overflow-x-auto-1384f">
+              <table className="admin-width-full-6da6a admin-text-color-left-2eba0 admin-font-size-xs-35909 admin-border-collapse-4583f">
                 <thead>
-                  <tr className="bg-[#F8F9FD] dark:bg-slate-800/50 border-b border-[#ECEEF3] dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold text-[10px]">
-                    <th className="px-4 py-3">Store Name</th>
-                    <th className="px-4 py-3">Merchant</th>
-                    <th className="px-4 py-3">Category</th>
-                    <th className="px-4 py-3">Date</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3 text-right">Action</th>
+                  <tr className="admin-background-f8f9fd-ce5f4 admin-dark-bg-slate-800-50-5bc0d admin-border-b-65fdb admin-border-eceef3-3aa88 admin-dark-border-slate-800-2072c admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027 admin-uppercase-117ec admin-tracking-wider-09ace admin-font-semibold-e83a7 admin-font-size-10px-1dc57">
+                    <th className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5">Store Name</th>
+                    <th className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5">Merchant</th>
+                    <th className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5">Category</th>
+                    <th className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5">Date</th>
+                    <th className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5">Status</th>
+                    <th className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5 admin-text-color-right-308fc">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#ECEEF3] dark:divide-slate-800/80 bg-white dark:bg-[#131B2E]">
+                <tbody className="admin-divide-y-fa6ac admin-divide-eceef3-bf84e admin-dark-divide-slate-800-80-2df83 admin-background-white-5e10c admin-dark-bg-131b2e-90728">
                   {/* Priority 1: Attention pending sellers */}
                   {attention?.pendingSellers && attention.pendingSellers.length > 0 ? (
                     attention.pendingSellers.slice(0, 5).map((s) => (
-                      <tr key={s.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
-                        <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">
+                      <tr key={s.id} className="admin-hover-bg-slate-50-80-e13e6 admin-dark-hover-bg-slate-800-50-7eb75 admin-transition-colors-ceb69">
+                        <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5 admin-font-semibold-e83a7 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">
                           {s.store_name}
                         </td>
-                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                        <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5 admin-text-color-slate-600-2d6fb admin-dark-text-slate-300-ca110">
                           {s.full_name}
                         </td>
-                        <td className="px-4 py-3 text-slate-500 dark:text-slate-400">
+                        <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5 admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027">
                           {s.category || "General"}
                         </td>
-                        <td className="px-4 py-3 text-slate-400">
+                        <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5 admin-text-color-slate-400-8d44c">
                           {s.created_at ? new Date(s.created_at).toLocaleDateString([], { month: "short", day: "numeric" }) : "Recent"}
                         </td>
-                        <td className="px-4 py-3">
+                        <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5">
                           <StatusBadge status="under_review" size="sm" />
                         </td>
-                        <td className="px-4 py-3 text-right">
+                        <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5 admin-text-color-right-308fc">
                           <button
                             onClick={() => onNavigate("/sellers", { sellerId: s.id })}
-                            className="px-2.5 py-1 text-xs font-semibold text-[#5B21B6] dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/40 rounded-lg transition-colors cursor-pointer"
+                            className="admin-padding-inline-2-5-0b914 admin-padding-block-1-660d2 admin-font-size-xs-35909 admin-font-semibold-e83a7 admin-font-size-5b21b6-7a4fe admin-dark-text-purple-400-a7f27 admin-hover-bg-purple-50-7694d admin-dark-hover-bg-purple-950-40-c44c5 admin-border-radius-lg-5f22e admin-transition-colors-ceb69 admin-cursor-pointer-34516"
                           >
                             Review →
                           </button>
@@ -568,26 +568,26 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                     ))
                   ) : sellerApplications.length > 0 ? (
                     sellerApplications.slice(0, 5).map((s) => (
-                      <tr key={s.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
-                        <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">
+                      <tr key={s.id} className="admin-hover-bg-slate-50-80-e13e6 admin-dark-hover-bg-slate-800-50-7eb75 admin-transition-colors-ceb69">
+                        <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5 admin-font-semibold-e83a7 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">
                           {s.store_name || s.name}
                         </td>
-                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                        <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5 admin-text-color-slate-600-2d6fb admin-dark-text-slate-300-ca110">
                           {s.full_name || s.owner_name || "Merchant"}
                         </td>
-                        <td className="px-4 py-3 text-slate-500 dark:text-slate-400">
+                        <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5 admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027">
                           {s.category || "Retail"}
                         </td>
-                        <td className="px-4 py-3 text-slate-400">
+                        <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5 admin-text-color-slate-400-8d44c">
                           {s.created_at ? new Date(s.created_at).toLocaleDateString([], { month: "short", day: "numeric" }) : "Recent"}
                         </td>
-                        <td className="px-4 py-3">
+                        <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5">
                           <StatusBadge status={s.status || "active"} size="sm" />
                         </td>
-                        <td className="px-4 py-3 text-right">
+                        <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5 admin-text-color-right-308fc">
                           <button
                             onClick={() => onNavigate("/sellers", { sellerId: s.id })}
-                            className="px-2.5 py-1 text-xs font-semibold text-[#5B21B6] dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/40 rounded-lg transition-colors cursor-pointer"
+                            className="admin-padding-inline-2-5-0b914 admin-padding-block-1-660d2 admin-font-size-xs-35909 admin-font-semibold-e83a7 admin-font-size-5b21b6-7a4fe admin-dark-text-purple-400-a7f27 admin-hover-bg-purple-50-7694d admin-dark-hover-bg-purple-950-40-c44c5 admin-border-radius-lg-5f22e admin-transition-colors-ceb69 admin-cursor-pointer-34516"
                           >
                             Details →
                           </button>
@@ -596,7 +596,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={6} className="px-4 py-8 text-center text-xs text-slate-400">
+                      <td colSpan={6} className="admin-padding-inline-4-f0fae admin-padding-block-8-a1f61 admin-text-color-center-ca6bf admin-font-size-xs-35909 admin-text-color-slate-400-8d44c">
                         No pending seller applications currently. All registrations reviewed.
                       </td>
                     </tr>
@@ -606,49 +606,49 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             </div>
           </div>
 
-          <div className="p-3 border-t border-[#ECEEF3] dark:border-slate-800 bg-[#F8F9FD]/60 dark:bg-slate-800/20 text-center">
-            <span className="text-[11px] text-slate-400">
+          <div className="admin-padding-3-eb6e8 admin-border-t-b950d admin-border-eceef3-3aa88 admin-dark-border-slate-800-2072c admin-background-f8f9fd-60-96cd3 admin-dark-bg-slate-800-20-55f79 admin-text-color-center-ca6bf">
+            <span className="admin-font-size-11px-d058c admin-text-color-slate-400-8d44c">
               Only verified merchants are permitted to publish catalogs on MohallaShop
             </span>
           </div>
         </div>
 
         {/* Right Column: System Alerts & Support Card */}
-        <div className="lg:col-span-4 space-y-4">
+        <div className="admin-lg-col-span-4-74dc6 admin-vertical-space-4-3e7ce">
           {/* System Alerts / Operational Activity */}
-          <div className="admin-card p-4 sm:p-5">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+          <div className="admin-card admin-padding-4-8e634 admin-sm-p-5-f704b">
+            <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22 admin-margin-bottom-3-1bb88">
+              <h3 className="admin-font-size-sm-fc747 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">
                 System Alerts & Activity
               </h3>
               <button
                 onClick={() => onNavigate("/audit")}
-                className="text-xs font-semibold text-[#5B21B6] dark:text-purple-400 hover:underline cursor-pointer"
+                className="admin-font-size-xs-35909 admin-font-semibold-e83a7 admin-font-size-5b21b6-7a4fe admin-dark-text-purple-400-a7f27 admin-hover-underline-f673f admin-cursor-pointer-34516"
               >
                 Audit Log
               </button>
             </div>
 
-            <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+            <div className="admin-divide-y-fa6ac admin-divide-slate-100-dd26e admin-dark-divide-slate-800-80-2df83">
               {recentActivity.length > 0 ? (
                 recentActivity.slice(0, 4).map((log) => (
-                  <div key={log.id} className="py-2.5 flex items-start gap-2.5 text-xs">
-                    <span className="text-base shrink-0 mt-0.5">🔔</span>
-                    <div className="flex-1 min-w-0">
-                      <div className="font-semibold text-slate-800 dark:text-slate-200 truncate">
+                  <div key={log.id} className="admin-padding-block-2-5-e7ee5 admin-display-flex-60fbb admin-align-items-start-60541 admin-gap-2-5-7e9a2 admin-font-size-xs-35909">
+                    <span className="admin-font-size-base-4ee73 admin-shrink-0-012fb admin-margin-top-0-5-15e1b">🔔</span>
+                    <div className="admin-flex-1-36e57 admin-min-width-0-7e0b7">
+                      <div className="admin-font-semibold-e83a7 admin-text-color-slate-800-c6979 admin-dark-text-slate-200-7b1a9 admin-truncate-f283e">
                         {log.admin_name}
                       </div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                      <div className="admin-font-size-11px-d058c admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027 admin-truncate-f283e">
                         {log.action} on {log.target_type} #{log.target_id}
                       </div>
-                      <div className="text-[10px] text-slate-400 mt-0.5">
+                      <div className="admin-font-size-10px-1dc57 admin-text-color-slate-400-8d44c admin-margin-top-0-5-15e1b">
                         {new Date(log.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                       </div>
                     </div>
                   </div>
                 ))
               ) : (
-                <div className="py-6 text-center text-xs text-slate-400">
+                <div className="admin-padding-block-6-94091 admin-text-color-center-ca6bf admin-font-size-xs-35909 admin-text-color-slate-400-8d44c">
                   Platform operating smoothly. No urgent alerts.
                 </div>
               )}
@@ -656,29 +656,29 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
           </div>
 
           {/* Support Card (Approved clean lavender style) */}
-          <div className="rounded-2xl p-5 bg-gradient-to-br from-purple-50 via-white to-purple-50/50 dark:from-[#1E1635] dark:via-[#131B2E] dark:to-[#1E1635] border border-purple-200/80 dark:border-purple-800/40 shadow-xs space-y-3">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/50 text-[#5B21B6] dark:text-purple-300 flex items-center justify-center text-lg shadow-2xs">
+          <div className="admin-border-radius-2xl-68f2d admin-padding-5-c07e5 admin-background-gradient-to-br-39b2e admin-from-purple-50-25d8f admin-via-white-f6435 admin-to-purple-50-50-a1140 admin-dark-from-1e1635-b4db1 admin-dark-via-131b2e-60a0b admin-dark-to-1e1635-e4ba4 admin-border-ca6bc admin-border-purple-200-80-5479f admin-dark-border-purple-800-40-4f43b admin-box-shadow-xs-cef5b admin-vertical-space-3-6ed54">
+            <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-3-1004c">
+              <div className="admin-width-10-d854e admin-height-10-426b8 admin-border-radius-xl-a217b admin-background-purple-100-e4340 admin-dark-bg-purple-900-50-21eaf admin-font-size-5b21b6-7a4fe admin-dark-text-purple-300-f5003 admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-center-86843 admin-font-size-lg-42536 admin-box-shadow-2xs-ea11c">
                 🎧
               </div>
               <div>
-                <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                <h4 className="admin-font-size-xs-35909 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-uppercase-117ec admin-tracking-wider-09ace">
                   Admin Support Desk
                 </h4>
-                <p className="text-[11px] text-slate-500 dark:text-purple-200/80">
+                <p className="admin-font-size-11px-d058c admin-text-color-slate-500-30426 admin-dark-text-purple-200-80-21579">
                   Central assistance for platform operators
                 </p>
               </div>
             </div>
 
-            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="admin-font-size-xs-35909 admin-text-color-slate-600-2d6fb admin-dark-text-slate-300-ca110 admin-leading-relaxed-6b189">
               Have questions regarding merchant approvals, payout settlements, or technical escalations?
             </p>
 
-            <div className="pt-1">
+            <div className="admin-padding-top-1-6b7d6">
               <a
                 href="mailto:mohallashop2026@gmail.com"
-                className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-purple-950/60 hover:bg-purple-50 dark:hover:bg-purple-900/60 border border-purple-200 dark:border-purple-800/60 text-xs font-bold text-[#5B21B6] dark:text-purple-300 transition-colors shadow-2xs"
+                className="admin-width-full-6da6a admin-display-inline-flex-52083 admin-align-items-center-3960f admin-justify-content-center-86843 admin-gap-2-77a2a admin-padding-inline-3-5-e0d9c admin-padding-block-2-03b4d admin-border-radius-xl-a217b admin-background-white-5e10c admin-dark-bg-purple-950-60-1bee1 admin-hover-bg-purple-50-7694d admin-dark-hover-bg-purple-900-60-07c0f admin-border-ca6bc admin-border-purple-200-369fa admin-dark-border-purple-800-60-9b8d3 admin-font-size-xs-35909 admin-font-bold-69450 admin-font-size-5b21b6-7a4fe admin-dark-text-purple-300-f5003 admin-transition-colors-ceb69 admin-box-shadow-2xs-ea11c"
               >
                 <span>✉️</span>
                 <span>mohallashop2026@gmail.com</span>
@@ -689,61 +689,61 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
       </div>
 
       {/* ── 5. RECENT MARKETPLACE ORDERS TABLE (Preserved Real Order Feed) ── */}
-      <div className="admin-card overflow-hidden">
-        <div className="p-4 sm:p-5 border-b border-[#ECEEF3] dark:border-slate-800 flex items-center justify-between">
+      <div className="admin-card admin-overflow-hidden-2cd02">
+        <div className="admin-padding-4-8e634 admin-sm-p-5-f704b admin-border-b-65fdb admin-border-eceef3-3aa88 admin-dark-border-slate-800-2072c admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22">
           <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">Recent Marketplace Orders</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Live stream of customer orders across Morena stores.</p>
+            <h3 className="admin-font-size-sm-fc747 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">Recent Marketplace Orders</h3>
+            <p className="admin-font-size-xs-35909 admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027">Live stream of customer orders across Morena stores.</p>
           </div>
           <button
             onClick={() => onNavigate("/orders")}
-            className="text-xs font-semibold text-[#5B21B6] dark:text-purple-400 hover:underline cursor-pointer"
+            className="admin-font-size-xs-35909 admin-font-semibold-e83a7 admin-font-size-5b21b6-7a4fe admin-dark-text-purple-400-a7f27 admin-hover-underline-f673f admin-cursor-pointer-34516"
           >
             All Orders ({kpis?.totalOrders ?? 0}) →
           </button>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
+        <div className="admin-overflow-x-auto-1384f">
+          <table className="admin-width-full-6da6a admin-text-color-left-2eba0 admin-font-size-xs-35909 admin-border-collapse-4583f">
             <thead>
-              <tr className="bg-[#F8F9FD] dark:bg-slate-800/50 border-b border-[#ECEEF3] dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold text-[10px]">
-                <th className="px-4 py-3">Order Number</th>
-                <th className="px-4 py-3">Store</th>
-                <th className="px-4 py-3">Items</th>
-                <th className="px-4 py-3">Total</th>
-                <th className="px-4 py-3">Payment</th>
-                <th className="px-4 py-3">Order Status</th>
-                <th className="px-4 py-3">Created</th>
-                <th className="px-4 py-3 text-right">Action</th>
+              <tr className="admin-background-f8f9fd-ce5f4 admin-dark-bg-slate-800-50-5bc0d admin-border-b-65fdb admin-border-eceef3-3aa88 admin-dark-border-slate-800-2072c admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027 admin-uppercase-117ec admin-tracking-wider-09ace admin-font-semibold-e83a7 admin-font-size-10px-1dc57">
+                <th className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5">Order Number</th>
+                <th className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5">Store</th>
+                <th className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5">Items</th>
+                <th className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5">Total</th>
+                <th className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5">Payment</th>
+                <th className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5">Order Status</th>
+                <th className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5">Created</th>
+                <th className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5 admin-text-color-right-308fc">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#ECEEF3] dark:divide-slate-800/80 bg-white dark:bg-[#131B2E]">
+            <tbody className="admin-divide-y-fa6ac admin-divide-eceef3-bf84e admin-dark-divide-slate-800-80-2df83 admin-background-white-5e10c admin-dark-bg-131b2e-90728">
               {recentOrders.length > 0 ? (
                 recentOrders.map((o) => (
-                  <tr key={o.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
-                    <td className="px-4 py-3 font-mono font-medium text-slate-900 dark:text-white">
+                  <tr key={o.id} className="admin-hover-bg-slate-50-80-e13e6 admin-dark-hover-bg-slate-800-50-7eb75 admin-transition-colors-ceb69">
+                    <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5 admin-font-mono-0e657 admin-font-medium-2689f admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">
                       {o.order_number}
                     </td>
-                    <td className="px-4 py-3 text-slate-800 dark:text-slate-200 font-medium">{o.shop_name}</td>
-                    <td className="px-4 py-3 text-slate-600 dark:text-slate-400">{o.items_total ? `₹${o.items_total}` : "—"}</td>
-                    <td className="px-4 py-3 font-bold text-slate-900 dark:text-white">₹{o.total}</td>
-                    <td className="px-4 py-3 capitalize">
-                      <span className="text-slate-600 dark:text-slate-300 font-medium">{o.payment_method}</span>
-                      <span className="ml-1 text-[10px] text-slate-400">({o.payment_status})</span>
+                    <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5 admin-text-color-slate-800-c6979 admin-dark-text-slate-200-7b1a9 admin-font-medium-2689f">{o.shop_name}</td>
+                    <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5 admin-text-color-slate-600-2d6fb admin-dark-text-slate-400-cc027">{o.items_total ? `₹${o.items_total}` : "—"}</td>
+                    <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">₹{o.total}</td>
+                    <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5 admin-capitalize-d01a3">
+                      <span className="admin-text-color-slate-600-2d6fb admin-dark-text-slate-300-ca110 admin-font-medium-2689f">{o.payment_method}</span>
+                      <span className="admin-margin-left-1-f58b0 admin-font-size-10px-1dc57 admin-text-color-slate-400-8d44c">({o.payment_status})</span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5">
                       <StatusBadge status={o.order_status} size="sm" />
                     </td>
-                    <td className="px-4 py-3 text-slate-500 dark:text-slate-400">
+                    <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5 admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027">
                       {new Date(o.created_at).toLocaleTimeString([], {
                         hour: "2-digit",
                         minute: "2-digit",
                       })}
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5 admin-text-color-right-308fc">
                       <button
                         onClick={() => handleViewOrder(o)}
-                        className="px-2.5 py-1 text-xs font-semibold text-[#5B21B6] dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/40 rounded-lg border border-purple-200 dark:border-purple-800/50 transition-colors cursor-pointer"
+                        className="admin-padding-inline-2-5-0b914 admin-padding-block-1-660d2 admin-font-size-xs-35909 admin-font-semibold-e83a7 admin-font-size-5b21b6-7a4fe admin-dark-text-purple-400-a7f27 admin-hover-bg-purple-50-7694d admin-dark-hover-bg-purple-950-40-c44c5 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-purple-200-369fa admin-dark-border-purple-800-50-4e46b admin-transition-colors-ceb69 admin-cursor-pointer-34516"
                       >
                         Inspect
                       </button>
@@ -752,7 +752,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-xs text-slate-400">
+                  <td colSpan={8} className="admin-padding-inline-4-f0fae admin-padding-block-8-a1f61 admin-text-color-center-ca6bf admin-font-size-xs-35909 admin-text-color-slate-400-8d44c">
                     No orders recorded for this period.
                   </td>
                 </tr>
@@ -763,9 +763,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
       </div>
 
       {/* ── 6. SUBTLE FOOTER ── */}
-      <footer className="pt-4 border-t border-[#ECEEF3] dark:border-slate-800 text-center text-xs text-slate-400 dark:text-slate-500">
+      <footer className="admin-padding-top-4-173fa admin-border-t-b950d admin-border-eceef3-3aa88 admin-dark-border-slate-800-2072c admin-text-color-center-ca6bf admin-font-size-xs-35909 admin-text-color-slate-400-8d44c admin-dark-text-slate-500-15b16">
         <div>MohallaShop Admin Control Center · Version 1.0.0</div>
-        <div className="text-[11px] mt-0.5">Live Production State · Protected by RBAC & Supabase Auth</div>
+        <div className="admin-font-size-11px-d058c admin-margin-top-0-5-15e1b">Live Production State · Protected by RBAC & Supabase Auth</div>
       </footer>
 
       {/* ── 7. QUICK ORDER INSPECT DRAWER (Preserved Original Functionality) ── */}
@@ -778,61 +778,61 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
         footer={
           <button
             onClick={() => setOrderDrawerOpen(false)}
-            className="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+            className="admin-padding-inline-4-f0fae admin-padding-block-2-03b4d admin-background-slate-100-34d54 admin-dark-bg-slate-800-16ce4 admin-text-color-slate-700-bcbca admin-dark-text-slate-200-7b1a9 admin-font-size-xs-35909 admin-font-semibold-e83a7 admin-border-radius-xl-a217b admin-hover-bg-slate-200-70656 admin-dark-hover-bg-slate-700-dff06 admin-transition-colors-ceb69"
           >
             Close
           </button>
         }
       >
         {selectedOrder && (
-          <div className="space-y-4 text-xs">
-            <div className="bg-white dark:bg-[#131B2E] p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2">
-              <div className="flex justify-between">
-                <span className="text-slate-500 dark:text-slate-400">Store:</span>
-                <span className="font-semibold text-slate-900 dark:text-white">
+          <div className="admin-vertical-space-4-3e7ce admin-font-size-xs-35909">
+            <div className="admin-background-white-5e10c admin-dark-bg-131b2e-90728 admin-padding-4-8e634 admin-border-radius-xl-a217b admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-vertical-space-2-6f7e0">
+              <div className="admin-display-flex-60fbb admin-justify-content-between-8ef22">
+                <span className="admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027">Store:</span>
+                <span className="admin-font-semibold-e83a7 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">
                   {selectedOrder.order?.shop_name || selectedOrder.shop_name}
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500 dark:text-slate-400">Payment:</span>
-                <span className="font-semibold text-slate-900 dark:text-white uppercase">
+              <div className="admin-display-flex-60fbb admin-justify-content-between-8ef22">
+                <span className="admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027">Payment:</span>
+                <span className="admin-font-semibold-e83a7 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-uppercase-117ec">
                   {selectedOrder.order?.payment_method || selectedOrder.payment_method} (
                   {selectedOrder.order?.payment_status || selectedOrder.payment_status})
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500 dark:text-slate-400">Items Total:</span>
-                <span className="font-semibold text-slate-900 dark:text-white">
+              <div className="admin-display-flex-60fbb admin-justify-content-between-8ef22">
+                <span className="admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027">Items Total:</span>
+                <span className="admin-font-semibold-e83a7 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">
                   ₹{selectedOrder.order?.items_total || selectedOrder.items_total || selectedOrder.total}
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500 dark:text-slate-400">Platform Fee:</span>
-                <span className="font-semibold text-slate-900 dark:text-white">
+              <div className="admin-display-flex-60fbb admin-justify-content-between-8ef22">
+                <span className="admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027">Platform Fee:</span>
+                <span className="admin-font-semibold-e83a7 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">
                   ₹{selectedOrder.order?.platform_fee || 5}
                 </span>
               </div>
-              <div className="flex justify-between pt-2 border-t border-slate-100 dark:border-slate-800 font-bold text-sm text-slate-900 dark:text-white">
+              <div className="admin-display-flex-60fbb admin-justify-content-between-8ef22 admin-padding-top-2-f46b6 admin-border-t-b950d admin-border-slate-100-e4888 admin-dark-border-slate-800-2072c admin-font-bold-69450 admin-font-size-sm-fc747 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">
                 <span>Total Amount:</span>
                 <span>₹{selectedOrder.order?.total || selectedOrder.total}</span>
               </div>
             </div>
 
             {selectedOrder.items && selectedOrder.items.length > 0 && (
-              <div className="bg-white dark:bg-[#131B2E] p-4 rounded-xl border border-slate-200 dark:border-slate-800">
-                <h4 className="font-bold text-slate-800 dark:text-slate-200 mb-2 uppercase tracking-wider text-[11px]">
+              <div className="admin-background-white-5e10c admin-dark-bg-131b2e-90728 admin-padding-4-8e634 admin-border-radius-xl-a217b admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c">
+                <h4 className="admin-font-bold-69450 admin-text-color-slate-800-c6979 admin-dark-text-slate-200-7b1a9 admin-margin-bottom-2-a77ed admin-uppercase-117ec admin-tracking-wider-09ace admin-font-size-11px-d058c">
                   Order Items ({selectedOrder.items.length})
                 </h4>
-                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                <div className="admin-divide-y-fa6ac admin-divide-slate-100-dd26e admin-dark-divide-slate-800-40a18">
                   {selectedOrder.items.map((it: any) => (
-                    <div key={it.id} className="py-2 flex items-center justify-between">
+                    <div key={it.id} className="admin-padding-block-2-03b4d admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22">
                       <div>
-                        <div className="font-semibold text-slate-900 dark:text-white">{it.product_name}</div>
-                        <div className="text-slate-400 text-[11px]">
+                        <div className="admin-font-semibold-e83a7 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">{it.product_name}</div>
+                        <div className="admin-text-color-slate-400-8d44c admin-font-size-11px-d058c">
                           Qty: {it.quantity} × ₹{it.price}
                         </div>
                       </div>
-                      <span className="font-bold text-slate-800 dark:text-slate-200">₹{it.total}</span>
+                      <span className="admin-font-bold-69450 admin-text-color-slate-800-c6979 admin-dark-text-slate-200-7b1a9">₹{it.total}</span>
                     </div>
                   ))}
                 </div>
@@ -840,11 +840,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             )}
 
             {selectedOrder.customerAddress && (
-              <div className="bg-white dark:bg-[#131B2E] p-4 rounded-xl border border-slate-200 dark:border-slate-800">
-                <h4 className="font-bold text-slate-800 dark:text-slate-200 mb-2 uppercase tracking-wider text-[11px]">
+              <div className="admin-background-white-5e10c admin-dark-bg-131b2e-90728 admin-padding-4-8e634 admin-border-radius-xl-a217b admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c">
+                <h4 className="admin-font-bold-69450 admin-text-color-slate-800-c6979 admin-dark-text-slate-200-7b1a9 admin-margin-bottom-2-a77ed admin-uppercase-117ec admin-tracking-wider-09ace admin-font-size-11px-d058c">
                   Delivery Address Snapshot
                 </h4>
-                <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                <p className="admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110 admin-leading-relaxed-6b189">
                   <strong>
                     {selectedOrder.customerAddress.name || selectedOrder.customerAddress.receiver_name}
                   </strong>

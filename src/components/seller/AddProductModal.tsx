@@ -390,14 +390,14 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
   };
 
   return (
-    <div className="w-full space-y-5 animate-in fade-in duration-150">
+    <div className="selleraddproductmodal__container-001 animate-in fade-in">
       {/* ── TOP HEADER (CLEAN, MATCHING PRODUCTS CATALOG LAYOUT) ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-transparent">
-        <div className="flex items-center gap-3">
+      <div className="selleraddproductmodal__layout-001">
+        <div className="selleraddproductmodal__layout-002">
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs transition-colors cursor-pointer shadow-2xs shrink-0"
+            className="selleraddproductmodal__action-button-001"
             title="Back to Products"
           >
             <span>←</span>
@@ -405,14 +405,14 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
           </button>
 
           <div>
-            <h2 className="text-xl font-bold font-display text-[#1E1B4B]">
+            <h2 className="selleraddproductmodal__heading-001">
               {mode === "batch"
                 ? "Batch Add Multiple Products"
                 : editProduct
                 ? `Edit: ${editProduct.name}`
                 : "Add New Product"}
             </h2>
-            <p className="text-xs text-[#64748B] mt-0.5">
+            <p className="selleraddproductmodal__copy-001">
               {mode === "batch"
                 ? "Add multiple grocery items with auto image suggestions & submit together"
                 : "Create a single item in your store inventory"}
@@ -422,14 +422,14 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
 
         {/* Mode Switcher Buttons (Matching Products Catalog Header Actions) */}
         {!editProduct && (
-          <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
+          <div className="selleraddproductmodal__layout-003">
             <button
               type="button"
               onClick={() => setMode("single")}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              className={`selleraddproductmodal__action-button-002 ${
                 mode === "single"
-                  ? "bg-[#5B21F5] text-white shadow-xs"
-                  : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+                  ? "selleraddproductmodal__action-button-003"
+                  : "selleraddproductmodal__action-button-004"
               }`}
             >
               <span>＋</span>
@@ -439,16 +439,16 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
             <button
               type="button"
               onClick={() => setMode("batch")}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              className={`selleraddproductmodal__action-button-002 ${
                 mode === "batch"
-                  ? "bg-[#5B21F5] text-white shadow-xs"
-                  : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+                  ? "selleraddproductmodal__action-button-003"
+                  : "selleraddproductmodal__action-button-004"
               }`}
             >
               <span>📋</span>
               <span>Add Multiple Products</span>
               {batchItems.length > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full bg-white text-[#5B21F5] text-[10px] font-black">
+                <span className="selleraddproductmodal__status-badge-001 py-0.2">
                   {batchItems.length}
                 </span>
               )}
@@ -458,24 +458,24 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
       </div>
 
       {/* ── WORKSPACE CONTENT (MATCHING PRODUCTS CATALOG WIDTH & PADDING) ── */}
-      <main className="w-full space-y-6">
+      <main className="selleraddproductmodal__main-001">
         {error && (
-          <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2 shadow-2xs">
+          <div className="selleraddproductmodal__layout-004">
             <span>⚠️</span>
             <span>{error}</span>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="selleraddproductmodal__form-001">
           {/* ─────────────────────────────────────────────────────────────────────────────
               MODE 1: SINGLE PRODUCT FORM (CLEAN WHITE CARD)
           ───────────────────────────────────────────────────────────────────────────── */}
           {mode === "single" && (
-            <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-7 shadow-2xs space-y-5">
+            <div className="selleraddproductmodal__card-001">
               {/* Product Name with Smart Hindi/English Image Suggestion */}
               <div>
-                <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
-                  Product Name * <span className="text-[11px] font-normal text-[#64748B]">(English or Hindi e.g. Tamatar, Aalu, Milk, Maggi)</span>
+                <label className="selleraddproductmodal__field-label-001">
+                  Product Name * <span className="selleraddproductmodal__text-001">(English or Hindi e.g. Tamatar, Aalu, Milk, Maggi)</span>
                 </label>
                 <input
                   type="text"
@@ -483,17 +483,17 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Fresh Tomato 1kg / टमाटर"
                   required
-                  className="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5] bg-white font-medium"
+                  className="selleraddproductmodal__form-field-001"
                 />
 
                 {/* Auto Suggested Images Algorithm (Hindi + English) - Only show when name is entered */}
                 {name.trim().length >= 2 && singleSuggestions.length > 0 && (
-                  <div className="mt-2.5 p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] animate-fadeIn">
-                    <div className="text-[11px] font-bold text-[#475569] mb-2 flex items-center justify-between">
+                  <div className="selleraddproductmodal__container-002 animate-fadeIn">
+                    <div className="selleraddproductmodal__layout-005">
                       <span>Suggested Photos for &ldquo;{name.trim()}&rdquo; (Tap to select):</span>
-                      <span className="text-[10px] text-[#64748B] font-normal">Auto-detected</span>
+                      <span className="selleraddproductmodal__text-002">Auto-detected</span>
                     </div>
-                    <div className="flex items-center gap-2.5 overflow-x-auto pb-1 scrollbar-none">
+                    <div className="selleraddproductmodal__layout-006">
                       {singleSuggestions.map((sug, idx) => {
                         const isSelected = imagePreview === sug.url;
                         return (
@@ -501,24 +501,24 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                             key={idx}
                             type="button"
                             onClick={() => setImagePreview(sug.url)}
-                            className={`relative flex flex-col items-center gap-1 p-1.5 rounded-xl border-2 transition-all cursor-pointer shrink-0 bg-white ${
+                            className={`selleraddproductmodal__action-button-005 ${
                               isSelected
-                                ? "border-[#5B21F5] shadow-xs scale-105"
-                                : "border-[#E2E8F0] hover:border-[#5B21F5]/50"
+                                ? "selleraddproductmodal__action-button-006"
+                                : "selleraddproductmodal__action-button-007"
                             }`}
                           >
-                            <div className="w-16 h-16 rounded-lg overflow-hidden bg-slate-100 flex items-center justify-center">
+                            <div className="selleraddproductmodal__layout-007">
                               <img
                                 src={sug.url}
                                 alt={sug.name}
-                                className="w-full h-full object-cover"
+                                className="selleraddproductmodal__image-001"
                               />
                             </div>
-                            <span className="text-[9.5px] font-semibold text-[#334155] max-w-[68px] truncate text-center">
+                            <span className="selleraddproductmodal__text-003">
                               {sug.name.split(" ")[0]}
                             </span>
                             {isSelected && (
-                              <span className="absolute -top-1 -right-1 w-4 h-4 bg-[#5B21F5] text-white rounded-full flex items-center justify-center text-[9px] font-bold shadow-xs">
+                              <span className="selleraddproductmodal__status-badge-002">
                                 ✓
                               </span>
                             )}
@@ -532,16 +532,16 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
 
               {/* Photo Upload: Camera or Gallery */}
               <div>
-                <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
+                <label className="selleraddproductmodal__field-label-001">
                   Or Upload Your Own Photo
                 </label>
-                <div className="flex items-center gap-3">
+                <div className="selleraddproductmodal__layout-002">
                   <input
                     type="file"
                     ref={galleryInputRef}
                     accept="image/*"
                     onChange={(e) => handlePhotoUpload(e, false)}
-                    className="hidden"
+                    className="selleraddproductmodal__form-field-002"
                   />
                   <input
                     type="file"
@@ -549,30 +549,30 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                     accept="image/*"
                     capture="environment"
                     onChange={(e) => handlePhotoUpload(e, false)}
-                    className="hidden"
+                    className="selleraddproductmodal__form-field-002"
                   />
 
                   <button
                     type="button"
                     onClick={() => galleryInputRef.current?.click()}
-                    className="px-3.5 py-2 rounded-xl bg-[#EDE9FE] text-[#5B21F5] font-bold text-xs hover:bg-[#DDD6FE] transition-colors cursor-pointer flex items-center gap-1.5"
+                    className="selleraddproductmodal__action-button-008"
                   >
                     <span>🖼️</span> Upload Gallery
                   </button>
                   <button
                     type="button"
                     onClick={() => cameraInputRef.current?.click()}
-                    className="px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 font-bold text-xs hover:bg-emerald-100 transition-colors cursor-pointer flex items-center gap-1.5"
+                    className="selleraddproductmodal__success-button-001"
                   >
                     <span>📷</span> Take Photo
                   </button>
 
-                  <div className="flex items-center gap-2 ml-auto">
-                    <span className="text-[11px] text-[#64748B]">Selected:</span>
+                  <div className="selleraddproductmodal__layout-008">
+                    <span className="selleraddproductmodal__text-004">Selected:</span>
                     <img
                       src={imagePreview}
                       alt="Selected"
-                      className="w-9 h-9 object-cover rounded-lg border border-[#E2E8F0]"
+                      className="selleraddproductmodal__image-002"
                     />
                   </div>
                 </div>
@@ -580,13 +580,13 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
 
               {/* Category */}
               <div>
-                <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
+                <label className="selleraddproductmodal__field-label-001">
                   Category *
                 </label>
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#5B21F5]"
+                  className="selleraddproductmodal__form-field-003"
                 >
                   {CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>{cat}</option>
@@ -595,9 +595,9 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
               </div>
 
               {/* Price & MRP */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="selleraddproductmodal__grid-001">
                 <div>
-                  <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
+                  <label className="selleraddproductmodal__field-label-001">
                     Selling Price (₹) *
                   </label>
                   <input
@@ -608,12 +608,12 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                     required
                     min="0"
                     step="0.5"
-                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
+                    className="selleraddproductmodal__form-field-004"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
-                    MRP (₹) <span className="font-normal text-[#64748B]">(Optional)</span>
+                  <label className="selleraddproductmodal__field-label-001">
+                    MRP (₹) <span className="selleraddproductmodal__text-005">(Optional)</span>
                   </label>
                   <input
                     type="number"
@@ -622,15 +622,15 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                     placeholder="e.g. 30"
                     min="0"
                     step="0.5"
-                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
+                    className="selleraddproductmodal__form-field-004"
                   />
                 </div>
               </div>
 
               {/* Stock Quantity & Unit */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="selleraddproductmodal__grid-001">
                 <div>
-                  <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
+                  <label className="selleraddproductmodal__field-label-001">
                     Stock Quantity *
                   </label>
                   <input
@@ -640,17 +640,17 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                     placeholder="100"
                     required
                     min="0"
-                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
+                    className="selleraddproductmodal__form-field-004"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
+                  <label className="selleraddproductmodal__field-label-001">
                     Unit *
                   </label>
                   <select
                     value={unit}
                     onChange={(e) => setUnit(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#5B21F5]"
+                    className="selleraddproductmodal__form-field-003"
                   >
                     {UNITS.map((u) => (
                       <option key={u} value={u}>{u}</option>
@@ -661,43 +661,43 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
 
               {/* Description (Optional) */}
               <div>
-                <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
-                  Description <span className="font-normal text-[#64748B]">(Optional)</span>
+                <label className="selleraddproductmodal__field-label-001">
+                  Description <span className="selleraddproductmodal__text-005">(Optional)</span>
                 </label>
                 <textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Fresh and naturally ripened farm vegetables..."
                   rows={2}
-                  className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
+                  className="selleraddproductmodal__form-field-005"
                 />
               </div>
 
               {/* Status Radio Buttons */}
               <div>
-                <label className="text-xs font-bold text-[#1E1B4B] block mb-1.5">
+                <label className="selleraddproductmodal__field-label-002">
                   Product Status
                 </label>
-                <div className="flex items-center gap-6">
-                  <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-[#1E1B4B]">
+                <div className="selleraddproductmodal__layout-009">
+                  <label className="selleraddproductmodal__field-label-003">
                     <input
                       type="radio"
                       name="status"
                       value="published"
                       checked={status === "published"}
                       onChange={() => setStatus("published")}
-                      className="text-[#5B21F5] focus:ring-[#5B21F5]"
+                      className="selleraddproductmodal__form-field-006"
                     />
                     <span>Active (Available in store)</span>
                   </label>
-                  <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-[#64748B]">
+                  <label className="selleraddproductmodal__field-label-004">
                     <input
                       type="radio"
                       name="status"
                       value="inactive"
                       checked={status === "inactive"}
                       onChange={() => setStatus("inactive")}
-                      className="text-[#5B21F5] focus:ring-[#5B21F5]"
+                      className="selleraddproductmodal__form-field-006"
                     />
                     <span>Inactive (Draft / Hidden)</span>
                   </label>
@@ -710,39 +710,39 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
               MODE 2: ADD MULTIPLE PRODUCTS (REALTIME BATCH LIST + ADD MORE PRODUCT)
           ───────────────────────────────────────────────────────────────────────────── */}
           {mode === "batch" && (
-            <div className="space-y-6">
+            <div className="selleraddproductmodal__container-003">
               {/* LIST OF ENTERED PRODUCTS IN CURRENT BATCH */}
               {batchItems.length > 0 && (
-                <div className="bg-white rounded-2xl border border-[#E2E8F0] p-4 sm:p-5 shadow-2xs space-y-3">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#F1F5F9]">
-                    <span className="text-xs font-bold text-[#1E1B4B]">
+                <div className="selleraddproductmodal__card-002">
+                  <div className="selleraddproductmodal__layout-010">
+                    <span className="selleraddproductmodal__text-006">
                       Entered Products List ({batchItems.length})
                     </span>
-                    <span className="text-[11px] text-emerald-600 font-semibold">
+                    <span className="selleraddproductmodal__text-007">
                       Ready for batch submission
                     </span>
                   </div>
 
-                  <div className="divide-y divide-[#F1F5F9]">
+                  <div className="selleraddproductmodal__container-004">
                     {batchItems.map((item, index) => (
                       <div
                         key={item.id}
-                        className="py-2.5 flex items-center justify-between gap-3 group"
+                        className="selleraddproductmodal__layout-011"
                       >
-                        <div className="flex items-center gap-3 min-w-0">
+                        <div className="selleraddproductmodal__layout-012">
                           <img
                             src={item.imageUrl}
                             alt=""
-                            className="w-11 h-11 object-cover rounded-xl border border-gray-200 shrink-0"
+                            className="selleraddproductmodal__image-003"
                           />
-                          <div className="min-w-0">
-                            <div className="text-xs sm:text-sm font-bold text-[#0F172A] truncate">
+                          <div className="selleraddproductmodal__container-005">
+                            <div className="selleraddproductmodal__container-006">
                               {index + 1}. {item.name}
                             </div>
-                            <div className="text-[11px] text-[#64748B] flex items-center gap-2 mt-0.5">
-                              <span className="font-bold text-emerald-600">₹{item.price}</span>
+                            <div className="selleraddproductmodal__layout-013">
+                              <span className="selleraddproductmodal__text-008">₹{item.price}</span>
                               {Number(item.mrp) > Number(item.price) && (
-                                <span className="line-through text-gray-400">₹{item.mrp}</span>
+                                <span className="selleraddproductmodal__text-009">₹{item.mrp}</span>
                               )}
                               <span>• {item.stock} {item.unit}</span>
                               <span>• {item.category}</span>
@@ -753,7 +753,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                         <button
                           type="button"
                           onClick={() => handleRemoveBatchItem(item.id)}
-                          className="w-8 h-8 rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-100 flex items-center justify-center text-xs transition-colors cursor-pointer shrink-0"
+                          className="selleraddproductmodal__danger-button-001"
                           title="Remove item from batch"
                         >
                           ✕
@@ -765,37 +765,37 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
               )}
 
               {/* INPUT FORM FOR ADDING NEXT PRODUCT */}
-              <div className="bg-white rounded-2xl border-2 border-dashed border-[#C7D2FE] p-4 sm:p-6 shadow-2xs space-y-4">
-                <div className="flex items-center justify-between pb-2 border-b border-[#F1F5F9]">
-                  <span className="text-xs sm:text-sm font-extrabold text-[#5B21F5]">
+              <div className="selleraddproductmodal__container-007">
+                <div className="selleraddproductmodal__layout-010">
+                  <span className="selleraddproductmodal__text-010">
                     ＋ Add New Product Entry #{batchItems.length + 1}
                   </span>
-                  <span className="text-[11px] text-[#64748B]">
+                  <span className="selleraddproductmodal__text-004">
                     Type name & details, then click Add More
                   </span>
                 </div>
 
                 {/* Name with Hindi/English Auto Suggestions */}
                 <div>
-                  <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
-                    Product Name * <span className="text-[11px] font-normal text-[#64748B]">(English or Hindi e.g. Tamatar, Pyaz, Aalu, Milk, Maggi)</span>
+                  <label className="selleraddproductmodal__field-label-001">
+                    Product Name * <span className="selleraddproductmodal__text-001">(English or Hindi e.g. Tamatar, Pyaz, Aalu, Milk, Maggi)</span>
                   </label>
                   <input
                     type="text"
                     value={batchName}
                     onChange={(e) => setBatchName(e.target.value)}
                     placeholder="e.g. Onion 1kg / प्याज / Tomato 1kg"
-                    className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5] font-medium"
+                    className="selleraddproductmodal__form-field-007"
                   />
 
                   {/* Auto-Suggested Images - Only show when batchName has input */}
                   {batchName.trim().length >= 2 && batchSuggestions.length > 0 && (
-                    <div className="mt-2.5 p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] animate-fadeIn">
-                      <div className="text-[11px] font-bold text-[#475569] mb-1.5 flex items-center justify-between">
+                    <div className="selleraddproductmodal__container-002 animate-fadeIn">
+                      <div className="selleraddproductmodal__layout-014">
                         <span>Suggested Photos for &ldquo;{batchName.trim()}&rdquo; (Tap to select):</span>
-                        <span className="text-[10px] text-[#64748B] font-normal">Auto-detected</span>
+                        <span className="selleraddproductmodal__text-002">Auto-detected</span>
                       </div>
-                      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+                      <div className="selleraddproductmodal__layout-015">
                         {batchSuggestions.map((sug, idx) => {
                           const isSelected = batchImage === sug.url;
                           return (
@@ -803,24 +803,24 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                               key={idx}
                               type="button"
                               onClick={() => setBatchImage(sug.url)}
-                              className={`relative flex flex-col items-center gap-1 p-1.5 rounded-xl border-2 transition-all cursor-pointer shrink-0 bg-white ${
+                              className={`selleraddproductmodal__action-button-005 ${
                                 isSelected
-                                  ? "border-[#5B21F5] shadow-xs scale-105"
-                                  : "border-[#E2E8F0] hover:border-[#5B21F5]/50"
+                                  ? "selleraddproductmodal__action-button-006"
+                                  : "selleraddproductmodal__action-button-007"
                               }`}
                             >
-                              <div className="w-14 h-14 rounded-lg overflow-hidden bg-slate-100 flex items-center justify-center">
+                              <div className="selleraddproductmodal__layout-016">
                                 <img
                                   src={sug.url}
                                   alt={sug.name}
-                                  className="w-full h-full object-cover"
+                                  className="selleraddproductmodal__image-001"
                                 />
                               </div>
-                              <span className="text-[9px] font-semibold text-[#334155] max-w-[60px] truncate text-center">
+                              <span className="selleraddproductmodal__text-011">
                                 {sug.name.split(" ")[0]}
                               </span>
                               {isSelected && (
-                                <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-[#5B21F5] text-white rounded-full flex items-center justify-center text-[8px] font-bold">
+                                <span className="selleraddproductmodal__status-badge-003">
                                   ✓
                                 </span>
                               )}
@@ -833,13 +833,13 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                 </div>
 
                 {/* Photo Upload: Camera or Gallery for Batch */}
-                <div className="flex items-center gap-3">
+                <div className="selleraddproductmodal__layout-002">
                   <input
                     type="file"
                     ref={batchGalleryRef}
                     accept="image/*"
                     onChange={(e) => handlePhotoUpload(e, true)}
-                    className="hidden"
+                    className="selleraddproductmodal__form-field-002"
                   />
                   <input
                     type="file"
@@ -847,37 +847,37 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                     accept="image/*"
                     capture="environment"
                     onChange={(e) => handlePhotoUpload(e, true)}
-                    className="hidden"
+                    className="selleraddproductmodal__form-field-002"
                   />
 
                   <button
                     type="button"
                     onClick={() => batchGalleryRef.current?.click()}
-                    className="px-3 py-1.5 rounded-lg bg-[#EDE9FE] text-[#5B21F5] font-bold text-xs hover:bg-[#DDD6FE] transition-colors cursor-pointer"
+                    className="selleraddproductmodal__action-button-009"
                   >
                     🖼️ Upload Gallery
                   </button>
                   <button
                     type="button"
                     onClick={() => batchCameraRef.current?.click()}
-                    className="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-xs hover:bg-emerald-100 transition-colors cursor-pointer"
+                    className="selleraddproductmodal__success-button-002"
                   >
                     📷 Take Photo
                   </button>
-                  <div className="flex items-center gap-1.5 ml-auto">
-                    <span className="text-[10px] text-[#64748B]">Selected:</span>
+                  <div className="selleraddproductmodal__layout-017">
+                    <span className="selleraddproductmodal__text-012">Selected:</span>
                     <img
                       src={batchImage}
                       alt=""
-                      className="w-7 h-7 object-cover rounded-md border border-[#E2E8F0]"
+                      className="selleraddproductmodal__image-004"
                     />
                   </div>
                 </div>
 
                 {/* Price, MRP, Stock, Unit in a 4-Col Grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="selleraddproductmodal__grid-002">
                   <div>
-                    <label className="text-[10px] font-bold text-[#64748B] block mb-0.5">
+                    <label className="selleraddproductmodal__field-label-005">
                       Selling Price (₹) *
                     </label>
                     <input
@@ -885,11 +885,11 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                       value={batchPrice}
                       onChange={(e) => setBatchPrice(e.target.value)}
                       placeholder="e.g. 24"
-                      className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
+                      className="selleraddproductmodal__form-field-008"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-[#64748B] block mb-0.5">
+                    <label className="selleraddproductmodal__field-label-005">
                       MRP (₹) Optional
                     </label>
                     <input
@@ -897,11 +897,11 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                       value={batchMrp}
                       onChange={(e) => setBatchMrp(e.target.value)}
                       placeholder="e.g. 30"
-                      className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
+                      className="selleraddproductmodal__form-field-008"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-[#64748B] block mb-0.5">
+                    <label className="selleraddproductmodal__field-label-005">
                       Stock Quantity *
                     </label>
                     <input
@@ -909,17 +909,17 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                       value={batchStock}
                       onChange={(e) => setBatchStock(e.target.value)}
                       placeholder="100"
-                      className="w-full px-2.5 py-2 text-xs rounded-lg border border-[#CBD5E1] focus:outline-none focus:border-[#5B21F5]"
+                      className="selleraddproductmodal__form-field-008"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-[#64748B] block mb-0.5">
+                    <label className="selleraddproductmodal__field-label-005">
                       Unit *
                     </label>
                     <select
                       value={batchUnit}
                       onChange={(e) => setBatchUnit(e.target.value)}
-                      className="w-full px-2 py-2 text-xs rounded-lg border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#5B21F5]"
+                      className="selleraddproductmodal__form-field-009"
                     >
                       {UNITS.map((u) => (
                         <option key={u} value={u}>{u}</option>
@@ -930,13 +930,13 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
 
                 {/* Category Dropdown */}
                 <div>
-                  <label className="text-[10px] font-bold text-[#64748B] block mb-0.5">
+                  <label className="selleraddproductmodal__field-label-005">
                     Category
                   </label>
                   <select
                     value={batchCategory}
                     onChange={(e) => setBatchCategory(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#5B21F5]"
+                    className="selleraddproductmodal__form-field-010"
                   >
                     {CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>{cat}</option>
@@ -945,11 +945,11 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                 </div>
 
                 {/* + Add to List Button */}
-                <div className="pt-2">
+                <div className="selleraddproductmodal__container-008">
                   <button
                     type="button"
                     onClick={handleAddMoreProduct}
-                    className="w-full py-2.5 rounded-xl border border-[#5B21F5] bg-purple-50/70 hover:bg-purple-100/70 text-[#5B21F5] font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+                    className="selleraddproductmodal__primary-button-001"
                   >
                     <span>＋</span> Add This Product &amp; Add More
                   </button>
@@ -959,11 +959,11 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
           )}
 
           {/* ── BOTTOM STICKY ACTION BAR ── */}
-          <div className="pt-4 border-t border-[#E2E8F0] flex items-center justify-between gap-4">
+          <div className="selleraddproductmodal__layout-018">
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-3 rounded-xl border border-[#CBD5E1] bg-white text-[#475569] font-bold text-xs sm:text-sm hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+              className="selleraddproductmodal__action-button-010"
             >
               Cancel
             </button>
@@ -972,7 +972,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
               <button
                 type="submit"
                 disabled={isSaving || (batchItems.length === 0 && !batchName.trim())}
-                className="flex-1 py-3 px-6 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-extrabold text-xs sm:text-sm shadow-md shadow-[#5B21F5]/25 transition-all cursor-pointer disabled:opacity-50"
+                className="selleraddproductmodal__action-button-011"
               >
                 {isSaving
                   ? "Saving All Products to Store..."
@@ -982,7 +982,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
               <button
                 type="submit"
                 disabled={isSaving}
-                className="flex-1 py-3 px-6 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-extrabold text-xs sm:text-sm shadow-md shadow-[#5B21F5]/25 transition-all cursor-pointer disabled:opacity-50"
+                className="selleraddproductmodal__action-button-011"
               >
                 {isSaving ? "Saving Product..." : editProduct ? "Save Changes" : "Save Product to Store"}
               </button>

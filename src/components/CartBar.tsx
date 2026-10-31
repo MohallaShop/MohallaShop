@@ -138,10 +138,10 @@ export default function CartBar({
       {/* ─── FLOATING CART BUTTON (Compact floating pill matching Image 2 & Blinkit) ─── */}
       <div
         id="floating-cart-anchor"
-        className={`floating-cart-bar fixed z-50 transition-all duration-300 ease-out right-3.5 sm:right-6 left-auto w-auto max-w-fit ${
+        className={`floating-cart-bar cartbar__container-001 ${
           isVisible && !isEffectiveDrawerOpen
-            ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
-            : "opacity-0 translate-y-8 scale-90 pointer-events-none invisible"
+            ? "cartbar__container-002"
+            : "cartbar__container-003"
         }`}
         style={{
           bottom: isProductDetail
@@ -178,39 +178,39 @@ export default function CartBar({
           aria-label={`Shopping cart with ${totalItems} ${
             totalItems === 1 ? "item" : "items"
           }. Tap to ${isDesktop ? "toggle cart preview" : "view cart"}`}
-          className={`bg-[#5B21F5] text-white rounded-full p-1.5 pl-2 pr-2 sm:p-2 sm:pl-2.5 sm:pr-2.5 border border-white/20 inline-flex items-center justify-between gap-2 sm:gap-3 transition-all cursor-pointer select-none active:scale-[0.97] ${
+          className={`cartbar__pill-001 ${
             isBumping && isDesktop ? "cart-bar-bump" : ""
           }`}
         >
           {/* 1. LEFT: Small, rounded product thumbnail */}
-          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white flex items-center justify-center p-0.5 overflow-hidden flex-shrink-0 shadow-xs border border-white/30">
+          <div className="cartbar__card-001">
             {latestItem?.img ? (
               <img
                 src={latestItem.img}
                 alt={latestItem.name}
-                className="w-full h-full object-cover rounded-full"
+                className="cartbar__image-001"
                 loading="lazy"
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-xs">
+              <div className="cartbar__layout-001">
                 {latestItem?.emoji || "🛍️"}
               </div>
             )}
           </div>
 
           {/* 2. CENTER: "View cart" (1st line) + "X items" (2nd line) */}
-          <div className="flex flex-col text-left min-w-0 pr-0.5">
-            <span className="text-white font-extrabold font-display text-[11.5px] sm:text-xs tracking-tight leading-tight whitespace-nowrap">
+          <div className="cartbar__layout-002">
+            <span className="cartbar__text-001">
               View cart
             </span>
-            <span className="text-white/85 text-[9.5px] sm:text-[10.5px] font-semibold leading-tight whitespace-nowrap mt-0.5">
+            <span className="cartbar__text-002">
               {totalItems} {totalItems === 1 ? "item" : "items"}
             </span>
           </div>
 
           {/* 3. RIGHT: Circular button containing right-facing arrow */}
           <div
-            className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#3B11B8]/60 hover:bg-[#3B11B8]/80 text-white flex items-center justify-center flex-shrink-0 shadow-inner transition-transform active:scale-95 border border-white/10"
+            className="cartbar__pill-002"
             aria-hidden="true"
           >
             <svg
@@ -218,7 +218,7 @@ export default function CartBar({
               fill="none"
               stroke="currentColor"
               strokeWidth={2.5}
-              className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white"
+              className="cartbar__icon-001"
             >
               <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
             </svg>

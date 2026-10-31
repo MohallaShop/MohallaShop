@@ -48,7 +48,7 @@ export default function DeliveryStatusBanner({
   return (
     <div
       onClick={handleCardClick}
-      className={`relative w-full rounded-2xl sm:rounded-3xl border border-[#E8DFFF] p-2 sm:p-3 mb-2 sm:mb-2.5 transition-all duration-200 cursor-pointer group select-none overflow-hidden animate-slide-up shadow-2xs hover:shadow-md ${className}`}
+      className={`deliverystatusbanner__container-001 animate-slide-up ${className}`}
       style={{
         background:
           "radial-gradient(circle at 92% 50%, rgba(216, 196, 255, 0.35) 0%, rgba(243, 237, 255, 0.18) 45%, transparent 70%), linear-gradient(135deg, #FFFFFF 0%, #FAF8FF 50%, #FFFFFF 100%)",
@@ -64,7 +64,7 @@ export default function DeliveryStatusBanner({
             e.stopPropagation();
             onClose();
           }}
-          className="absolute top-2 right-2 sm:top-3 sm:right-3 z-20 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#FAF5FF]/90 hover:bg-white border border-[#E8DFFF] flex items-center justify-center text-[#6B6580] hover:text-[#171329] transition-all cursor-pointer shadow-2xs active:scale-90"
+          className="deliverystatusbanner__action-button-001"
           title="Deselect shop"
           aria-label="Close shop card"
         >
@@ -75,7 +75,7 @@ export default function DeliveryStatusBanner({
             strokeWidth={2.4}
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="w-2.5 h-2.5 sm:w-3 sm:h-3"
+            className="deliverystatusbanner__icon-001"
           >
             <line x1="18" y1="6" x2="6" y2="18" />
             <line x1="6" y1="6" x2="18" y2="18" />
@@ -84,36 +84,36 @@ export default function DeliveryStatusBanner({
       )}
 
       {/* COMPACT RESPONSIVE LAYOUT (<640px Mobile & >=640px Desktop) */}
-      <div className="flex items-center justify-between gap-2.5 sm:gap-3.5 pr-6 sm:pr-8">
-        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+      <div className="deliverystatusbanner__layout-001">
+        <div className="deliverystatusbanner__layout-002">
           {/* Shop Avatar */}
-          <div className="relative flex-shrink-0">
+          <div className="deliverystatusbanner__container-002">
             {!imageFailed && rawImage ? (
               <img
                 src={rawImage}
                 alt={shop.name}
                 onError={() => setImageFailed(true)}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover border border-[#E8DFFF] shadow-2xs transition-transform duration-200 group-hover:scale-[1.03]"
+                className="deliverystatusbanner__image-001"
               />
             ) : (
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-[#E8DFFF] bg-[#FAF5FF] flex items-center justify-center text-lg text-[#6C2BD9] flex-shrink-0 shadow-2xs">
+              <div className="deliverystatusbanner__layout-003">
                 🏪
               </div>
             )}
           </div>
 
           {/* Shop Details Column */}
-          <div className="min-w-0 flex-1 text-left">
+          <div className="deliverystatusbanner__container-003">
             {/* Shop Name */}
-            <h2 className="font-display font-black text-xs sm:text-sm text-[#171329] tracking-tight truncate leading-tight group-hover:text-[#6C2BD9] transition-colors">
+            <h2 className="deliverystatusbanner__heading-001">
               {shop.name}
             </h2>
 
             {/* Subtitle Row: Distance, Location & Delivery Time */}
-            <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-[#6B6580] mt-0.5 truncate leading-tight">
-              <span className="font-medium text-[#4B4366]">📍 {distance} · {locationArea}</span>
-              <span className="text-[#D8D0E8] font-light">•</span>
-              <span className="text-[#16A34A] font-extrabold flex items-center gap-0.5">
+            <div className="deliverystatusbanner__layout-004">
+              <span className="deliverystatusbanner__text-001">📍 {distance} · {locationArea}</span>
+              <span className="deliverystatusbanner__text-002">•</span>
+              <span className="deliverystatusbanner__text-003">
                 <span>⚡</span>
                 <span>{deliveryTime}</span>
               </span>

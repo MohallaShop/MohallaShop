@@ -127,17 +127,17 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ initialStatus }) => 
       key: "name",
       header: "Product Details",
       render: (p) => (
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-md bg-slate-100 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
+        <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-3-1004c">
+          <div className="admin-width-9-ae218 admin-height-9-e7a76 admin-border-radius-md-421ac admin-background-slate-100-34d54 admin-border-ca6bc admin-border-slate-200-52f4d admin-overflow-hidden-2cd02 admin-shrink-0-012fb admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-center-86843">
             {p.image_url ? (
-              <img src={p.image_url} alt="" className="w-full h-full object-cover" />
+              <img src={p.image_url} alt="" className="admin-width-full-6da6a admin-height-full-668b2 admin-object-cover-7d85d" />
             ) : (
-              <span className="text-slate-400 text-xs">📦</span>
+              <span className="admin-text-color-slate-400-8d44c admin-font-size-xs-35909">📦</span>
             )}
           </div>
           <div>
-            <div className="font-bold text-slate-900">{p.name}</div>
-            <div className="text-[11px] text-slate-500">{p.shop_name} · {p.category}</div>
+            <div className="admin-font-bold-69450 admin-text-color-slate-900-f5f13">{p.name}</div>
+            <div className="admin-font-size-11px-d058c admin-text-color-slate-500-30426">{p.shop_name} · {p.category}</div>
           </div>
         </div>
       ),
@@ -147,8 +147,8 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ initialStatus }) => 
       header: "Price",
       render: (p) => (
         <div>
-          <span className="font-bold text-slate-900">₹{p.price}</span>
-          {p.old_price && <span className="ml-1 text-slate-400 line-through text-[11px]">₹{p.old_price}</span>}
+          <span className="admin-font-bold-69450 admin-text-color-slate-900-f5f13">₹{p.price}</span>
+          {p.old_price && <span className="admin-margin-left-1-f58b0 admin-text-color-slate-400-8d44c admin-line-through-093ca admin-font-size-11px-d058c">₹{p.old_price}</span>}
         </div>
       ),
     },
@@ -157,8 +157,8 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ initialStatus }) => 
       header: "Stock Level",
       render: (p) => (
         <span
-          className={`font-semibold ${
-            p.stock === 0 ? "text-rose-600 font-bold" : p.stock <= 10 ? "text-amber-600 font-bold" : "text-slate-800"
+          className={`admin-font-semibold-e83a7 ${
+            p.stock === 0 ? "admin-text-color-rose-600-595fc admin-font-bold-69450" : p.stock <= 10 ? "admin-text-color-amber-600-47d65 admin-font-bold-69450" : "admin-text-color-slate-800-c6979"
           }`}
         >
           {p.stock === 0 ? "Out of Stock" : `${p.stock} units`}
@@ -173,31 +173,31 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ initialStatus }) => 
     {
       key: "total_sold",
       header: "Units Sold",
-      render: (p) => <span className="font-medium text-slate-700">{p.total_sold ?? 0}</span>,
+      render: (p) => <span className="admin-font-medium-2689f admin-text-color-slate-700-bcbca">{p.total_sold ?? 0}</span>,
     },
     {
       key: "actions",
       header: "Actions",
       align: "right",
       render: (p) => (
-        <div className="flex items-center justify-end gap-1.5">
+        <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-end-77c08 admin-gap-1-5-58284">
           <button
             onClick={() => handleOpenProduct(p)}
-            className="px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 rounded border border-slate-200 cursor-pointer"
+            className="admin-padding-inline-2-d5eab admin-padding-block-1-660d2 admin-font-size-xs-35909 admin-font-semibold-e83a7 admin-text-color-slate-700-bcbca admin-hover-bg-slate-100-f3653 admin-border-radius-07389 admin-border-ca6bc admin-border-slate-200-52f4d admin-cursor-pointer-34516"
           >
             Edit
           </button>
           {p.status === "published" ? (
             <button
               onClick={() => promptStatusChange(p.id, "unpublished")}
-              className="px-2 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50 rounded border border-rose-200 cursor-pointer"
+              className="admin-padding-inline-2-d5eab admin-padding-block-1-660d2 admin-font-size-xs-35909 admin-font-semibold-e83a7 admin-text-color-rose-700-b5442 admin-hover-bg-rose-50-85cfc admin-border-radius-07389 admin-border-ca6bc admin-border-rose-200-959f4 admin-cursor-pointer-34516"
             >
               Unpublish
             </button>
           ) : (
             <button
               onClick={() => promptStatusChange(p.id, "published")}
-              className="px-2 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 rounded border border-emerald-200 cursor-pointer"
+              className="admin-padding-inline-2-d5eab admin-padding-block-1-660d2 admin-font-size-xs-35909 admin-font-semibold-e83a7 admin-text-color-emerald-700-cf2c3 admin-hover-bg-emerald-50-8d177 admin-border-radius-07389 admin-border-ca6bc admin-border-emerald-200-5d261 admin-cursor-pointer-34516"
             >
               Publish
             </button>
@@ -208,40 +208,40 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ initialStatus }) => 
   ];
 
   const mobileCardRender = (p: AdminProduct) => (
-    <div className="p-2 sm:p-2.5 flex items-center justify-between gap-2.5 hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
-      <div className="flex items-center gap-2.5 min-w-0 flex-1">
-        <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 overflow-hidden shrink-0 flex items-center justify-center text-xs">
+    <div className="admin-padding-2-7660b admin-sm-p-2-5-5b444 admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22 admin-gap-2-5-7e9a2 admin-hover-bg-slate-50-50-c63a0 admin-dark-hover-bg-slate-800-40-b1c92 admin-transition-colors-ceb69">
+      <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-2-5-7e9a2 admin-min-width-0-7e0b7 admin-flex-1-36e57">
+        <div className="admin-width-9-ae218 admin-height-9-e7a76 admin-border-radius-lg-5f22e admin-background-slate-100-34d54 admin-dark-bg-slate-800-16ce4 admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-overflow-hidden-2cd02 admin-shrink-0-012fb admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-center-86843 admin-font-size-xs-35909">
           {p.image_url ? (
-            <img src={p.image_url} alt="" className="w-full h-full object-cover" />
+            <img src={p.image_url} alt="" className="admin-width-full-6da6a admin-height-full-668b2 admin-object-cover-7d85d" />
           ) : (
-            <span className="text-slate-400">📦</span>
+            <span className="admin-text-color-slate-400-8d44c">📦</span>
           )}
         </div>
-        <div className="min-w-0 flex-1">
-          <div className="font-bold text-slate-900 dark:text-white text-[11px] leading-tight truncate">
+        <div className="admin-min-width-0-7e0b7 admin-flex-1-36e57">
+          <div className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-font-size-11px-d058c admin-leading-tight-e9fad admin-truncate-f283e">
             {p.name}
           </div>
-          <div className="text-[8.5px] text-slate-500 dark:text-slate-400 truncate mt-0.5 leading-tight">
+          <div className="admin-font-size-8-5px-68d75 admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027 admin-truncate-f283e admin-margin-top-0-5-15e1b admin-leading-tight-e9fad">
             {p.shop_name} · {p.category}
           </div>
-          <div className="text-[9.5px] text-slate-600 dark:text-slate-300 mt-0.5 leading-tight">
-            <span className="font-bold text-slate-900 dark:text-slate-100">₹{p.price}</span>
-            <span className="mx-1 text-slate-300 dark:text-slate-600">·</span>
-            <span className={p.stock <= 10 ? "text-amber-600 dark:text-amber-400 font-semibold" : "text-slate-500 dark:text-slate-400"}>
+          <div className="admin-font-size-9-5px-0a1f8 admin-text-color-slate-600-2d6fb admin-dark-text-slate-300-ca110 admin-margin-top-0-5-15e1b admin-leading-tight-e9fad">
+            <span className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-slate-100-e1d41">₹{p.price}</span>
+            <span className="admin-margin-inline-1-0da48 admin-text-color-slate-300-02d45 admin-dark-text-slate-600-d8ef3">·</span>
+            <span className={p.stock <= 10 ? "admin-text-color-amber-600-47d65 admin-dark-text-amber-400-fd09e admin-font-semibold-e83a7" : "admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027"}>
               Stock: {p.stock}
             </span>
           </div>
         </div>
       </div>
 
-      <div className="flex flex-col items-end gap-1.5 shrink-0">
+      <div className="admin-display-flex-60fbb admin-flex-col-8ddde admin-align-items-end-6f27f admin-gap-1-5-58284 admin-shrink-0-012fb">
         <StatusBadge status={p.status || "published"} size="sm" />
         <button
           onClick={(e) => {
             e.stopPropagation();
             handleOpenProduct(p);
           }}
-          className="text-[9.5px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+          className="admin-font-size-9-5px-0a1f8 admin-font-semibold-e83a7 admin-text-color-emerald-600-22f3f admin-dark-text-emerald-400-1c641 admin-hover-underline-f673f admin-cursor-pointer-34516"
         >
           Inspect →
         </button>
@@ -250,10 +250,10 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ initialStatus }) => 
   );
 
   return (
-    <div className="space-y-3 sm:space-y-4">
+    <div className="admin-vertical-space-3-6ed54 admin-sm-space-y-4-9e77d">
       <div>
         <h2 className="admin-heading">Product Catalog Management</h2>
-        <p className="admin-desc mt-0.5">
+        <p className="admin-desc admin-margin-top-0-5-15e1b">
           Global product moderation, pricing audit, inventory control, and visibility.
         </p>
       </div>
@@ -347,16 +347,16 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ initialStatus }) => 
         badge={<StatusBadge status={selectedProduct?.status || "published"} />}
         widthClass="max-w-2xl sm:max-w-3xl"
         footer={
-          <div className="flex items-center gap-2">
+          <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-2-77a2a">
             <button
               onClick={() => setDrawerOpen(false)}
-              className="px-3.5 py-2 text-xs text-slate-600 hover:bg-slate-100 rounded border border-slate-200"
+              className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-03b4d admin-font-size-xs-35909 admin-text-color-slate-600-2d6fb admin-hover-bg-slate-100-f3653 admin-border-radius-07389 admin-border-ca6bc admin-border-slate-200-52f4d"
             >
               Cancel
             </button>
             <button
               onClick={handleSaveEdits}
-              className="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded shadow-xs"
+              className="admin-padding-inline-4-f0fae admin-padding-block-2-03b4d admin-font-size-xs-35909 admin-font-bold-69450 admin-text-color-white-72a4c admin-background-emerald-600-0e4e3 admin-hover-bg-emerald-700-5e6d7 admin-border-radius-07389 admin-box-shadow-xs-cef5b"
             >
               Save Changes
             </button>
@@ -364,66 +364,66 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ initialStatus }) => 
         }
       >
         {selectedProduct && (
-          <div className="space-y-4 text-xs">
+          <div className="admin-vertical-space-4-3e7ce admin-font-size-xs-35909">
             {selectedProduct.image_url && (
-              <div className="w-full h-44 rounded-lg overflow-hidden bg-slate-100 border border-slate-200">
-                <img src={selectedProduct.image_url} alt="" className="w-full h-full object-cover" />
+              <div className="admin-width-full-6da6a admin-height-44-54dd2 admin-border-radius-lg-5f22e admin-overflow-hidden-2cd02 admin-background-slate-100-34d54 admin-border-ca6bc admin-border-slate-200-52f4d">
+                <img src={selectedProduct.image_url} alt="" className="admin-width-full-6da6a admin-height-full-668b2 admin-object-cover-7d85d" />
               </div>
             )}
 
-            <div className="bg-white p-4 rounded-lg border border-slate-200 space-y-3">
-              <h4 className="font-bold text-slate-900 uppercase tracking-wider text-[11px]">
+            <div className="admin-background-white-5e10c admin-padding-4-8e634 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-vertical-space-3-6ed54">
+              <h4 className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-uppercase-117ec admin-tracking-wider-09ace admin-font-size-11px-d058c">
                 Product Parameters
               </h4>
-              <div className="space-y-3">
+              <div className="admin-vertical-space-3-6ed54">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                  <label className="admin-display-block-0214b admin-font-size-11px-d058c admin-font-semibold-e83a7 admin-text-color-slate-600-2d6fb admin-margin-bottom-1-65281">
                     Selling Price (₹)
                   </label>
                   <input
                     type="number"
                     value={editPrice}
                     onChange={(e) => setEditPrice(Number(e.target.value))}
-                    className="w-full p-2 bg-slate-50 border border-slate-200 rounded text-slate-900 font-bold"
+                    className="admin-width-full-6da6a admin-padding-2-7660b admin-background-slate-50-f97e9 admin-border-ca6bc admin-border-slate-200-52f4d admin-border-radius-07389 admin-text-color-slate-900-f5f13 admin-font-bold-69450"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                  <label className="admin-display-block-0214b admin-font-size-11px-d058c admin-font-semibold-e83a7 admin-text-color-slate-600-2d6fb admin-margin-bottom-1-65281">
                     Available Stock Quantity
                   </label>
                   <input
                     type="number"
                     value={editStock}
                     onChange={(e) => setEditStock(Number(e.target.value))}
-                    className="w-full p-2 bg-slate-50 border border-slate-200 rounded text-slate-900 font-bold"
+                    className="admin-width-full-6da6a admin-padding-2-7660b admin-background-slate-50-f97e9 admin-border-ca6bc admin-border-slate-200-52f4d admin-border-radius-07389 admin-text-color-slate-900-f5f13 admin-font-bold-69450"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="bg-white p-4 rounded-lg border border-slate-200 space-y-2">
-              <h4 className="font-bold text-slate-900 uppercase tracking-wider text-[11px]">
+            <div className="admin-background-white-5e10c admin-padding-4-8e634 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-vertical-space-2-6f7e0">
+              <h4 className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-uppercase-117ec admin-tracking-wider-09ace admin-font-size-11px-d058c">
                 Moderation Actions
               </h4>
-              <div className="flex items-center gap-2">
+              <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-2-77a2a">
                 {selectedProduct.status === "published" ? (
                   <button
                     onClick={() => promptStatusChange(selectedProduct.id, "unpublished")}
-                    className="flex-1 py-2 bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 font-semibold rounded"
+                    className="admin-flex-1-36e57 admin-padding-block-2-03b4d admin-background-rose-50-0759a admin-text-color-rose-700-b5442 admin-hover-bg-rose-100-c29b4 admin-border-ca6bc admin-border-rose-200-959f4 admin-font-semibold-e83a7 admin-border-radius-07389"
                   >
                     Unpublish from Customer App
                   </button>
                 ) : (
                   <button
                     onClick={() => promptStatusChange(selectedProduct.id, "published")}
-                    className="flex-1 py-2 bg-emerald-600 text-white hover:bg-emerald-700 font-semibold rounded"
+                    className="admin-flex-1-36e57 admin-padding-block-2-03b4d admin-background-emerald-600-0e4e3 admin-text-color-white-72a4c admin-hover-bg-emerald-700-5e6d7 admin-font-semibold-e83a7 admin-border-radius-07389"
                   >
                     Publish to Customer App
                   </button>
                 )}
                 <button
                   onClick={() => promptStatusChange(selectedProduct.id, "archived")}
-                  className="px-3 py-2 bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 font-semibold rounded"
+                  className="admin-padding-inline-3-0e17f admin-padding-block-2-03b4d admin-background-slate-100-34d54 admin-text-color-slate-700-bcbca admin-hover-bg-slate-200-70656 admin-border-ca6bc admin-border-slate-200-52f4d admin-font-semibold-e83a7 admin-border-radius-07389"
                 >
                   Archive
                 </button>

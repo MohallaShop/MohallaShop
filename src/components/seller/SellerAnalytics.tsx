@@ -42,29 +42,29 @@ export const SellerAnalytics: React.FC<SellerAnalyticsProps> = ({
   const repeatPercentage = totalOrders > 0 ? Math.round((repeatCount / totalOrders) * 100) : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="sellerselleranalytics__container-001">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="sellerselleranalytics__layout-001">
         <div>
-          <h2 className="text-xl font-bold font-display text-[#1E1B4B]">
+          <h2 className="sellerselleranalytics__heading-001">
             Store Performance & Growth Analytics
           </h2>
-          <p className="text-xs text-[#64748B] mt-0.5">
+          <p className="sellerselleranalytics__copy-001">
             Real-time data on revenue, order conversion, product turnover and neighborhood loyalty.
           </p>
         </div>
 
         {/* Period Selector */}
-        <div className="flex bg-white p-1 rounded-2xl border border-[#E2E8F0] text-xs font-semibold shadow-xs self-start sm:self-auto">
+        <div className="sellerselleranalytics__card-001">
           {(["week", "month", "year"] as const).map((p) => (
             <button
               key={p}
               type="button"
               onClick={() => setPeriod(p)}
-              className={`px-4 py-1.5 rounded-xl transition-all cursor-pointer ${
+              className={`sellerselleranalytics__action-button-001 ${
                 period === p
-                  ? "bg-[#5B21F5] text-white shadow-2xs font-bold"
-                  : "text-[#64748B] hover:text-[#1E1B4B]"
+                  ? "sellerselleranalytics__action-button-002"
+                  : "sellerselleranalytics__action-button-003"
               }`}
             >
               {p === "week" ? "This Week" : p === "month" ? "This Month" : "This Year"}
@@ -75,96 +75,96 @@ export const SellerAnalytics: React.FC<SellerAnalyticsProps> = ({
 
       {/* 1. SALES METRICS */}
       <div>
-        <h3 className="text-xs font-bold text-[#64748B] uppercase tracking-wider mb-3">
+        <h3 className="sellerselleranalytics__heading-002">
           Sales & Revenue Breakdown
         </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-white p-5 rounded-3xl border border-[#E2E8F0] shadow-xs">
-            <span className="text-xs text-[#64748B]">Total Revenue ({period})</span>
-            <div className="text-3xl font-black font-display text-[#1E1B4B] mt-1">
+        <div className="sellerselleranalytics__grid-001">
+          <div className="sellerselleranalytics__card-002">
+            <span className="sellerselleranalytics__text-001">Total Revenue ({period})</span>
+            <div className="sellerselleranalytics__container-002">
               <AnimatedCounter value={totalSales} prefix="₹" />
             </div>
-            <div className="text-xs font-bold text-[#5B21F5] mt-2 flex items-center gap-1">
+            <div className="sellerselleranalytics__layout-002">
               <span>↗</span> {metrics?.todaySalesGrowth || "+12% vs previous period"}
             </div>
           </div>
 
-          <div className="bg-white p-5 rounded-3xl border border-[#E2E8F0] shadow-xs">
-            <span className="text-xs text-[#64748B]">Average Order Value (AOV)</span>
-            <div className="text-3xl font-black font-display text-[#1E1B4B] mt-1">
+          <div className="sellerselleranalytics__card-002">
+            <span className="sellerselleranalytics__text-001">Average Order Value (AOV)</span>
+            <div className="sellerselleranalytics__container-002">
               <AnimatedCounter value={completedOrders > 0 ? Math.round(totalSales / completedOrders) : 0} prefix="₹" />
             </div>
-            <div className="text-xs text-[#64748B] mt-2">Across {completedOrders} fulfilled orders</div>
+            <div className="sellerselleranalytics__container-003">Across {completedOrders} fulfilled orders</div>
           </div>
 
-          <div className="bg-white p-5 rounded-3xl border border-[#E2E8F0] shadow-xs">
-            <span className="text-xs text-[#64748B]">Commission Saved</span>
-            <div className="text-3xl font-black font-display text-[#5B21F5] mt-1">
+          <div className="sellerselleranalytics__card-002">
+            <span className="sellerselleranalytics__text-001">Commission Saved</span>
+            <div className="sellerselleranalytics__container-004">
               <AnimatedCounter value={Math.round(totalSales * 0.15)} prefix="₹" />
             </div>
-            <div className="text-xs text-[#5B21F5] font-bold mt-2">✓ 0% MohallaShop Promotion</div>
+            <div className="sellerselleranalytics__container-005">✓ 0% MohallaShop Promotion</div>
           </div>
         </div>
       </div>
 
       {/* 2. ORDER FULFILLMENT FUNNEL */}
       <div>
-        <h3 className="text-xs font-bold text-[#64748B] uppercase tracking-wider mb-3">
+        <h3 className="sellerselleranalytics__heading-002">
           Order Status & Conversion
         </h3>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-          <div className="bg-white p-4 rounded-2xl border border-[#E2E8F0] shadow-xs">
-            <span className="text-[11px] text-[#64748B]">Total Orders</span>
-            <div className="text-2xl font-black font-display text-[#1E1B4B] mt-0.5"><AnimatedCounter value={totalOrders} /></div>
-            <div className="text-[10px] text-[#64748B] mt-1">100% incoming</div>
+        <div className="sellerselleranalytics__grid-002">
+          <div className="sellerselleranalytics__card-003">
+            <span className="sellerselleranalytics__text-002">Total Orders</span>
+            <div className="sellerselleranalytics__container-006"><AnimatedCounter value={totalOrders} /></div>
+            <div className="sellerselleranalytics__container-007">100% incoming</div>
           </div>
 
-          <div className="bg-white p-4 rounded-2xl border border-[#E2E8F0] shadow-xs">
-            <span className="text-[11px] text-[#5B21F5] font-semibold">Completed Orders</span>
-            <div className="text-2xl font-black font-display text-[#5B21F5] mt-0.5"><AnimatedCounter value={completedOrders} /></div>
-            <div className="text-[10px] text-[#5B21F5] mt-1">
+          <div className="sellerselleranalytics__card-003">
+            <span className="sellerselleranalytics__text-003">Completed Orders</span>
+            <div className="sellerselleranalytics__container-008"><AnimatedCounter value={completedOrders} /></div>
+            <div className="sellerselleranalytics__container-009">
               {totalOrders > 0 ? `${Math.round((completedOrders / totalOrders) * 100)}% fulfillment rate` : "No orders"}
             </div>
           </div>
 
-          <div className="bg-white p-4 rounded-2xl border border-[#E2E8F0] shadow-xs">
-            <span className="text-[11px] text-red-600 font-semibold">Cancelled Orders</span>
-            <div className="text-2xl font-black font-display text-red-600 mt-0.5"><AnimatedCounter value={cancelledOrders} /></div>
-            <div className="text-[10px] text-[#64748B] mt-1">
+          <div className="sellerselleranalytics__card-003">
+            <span className="sellerselleranalytics__text-004">Cancelled Orders</span>
+            <div className="sellerselleranalytics__container-010"><AnimatedCounter value={cancelledOrders} /></div>
+            <div className="sellerselleranalytics__container-007">
               {totalOrders > 0 ? `${Math.round((cancelledOrders / totalOrders) * 100)}% cancel rate` : "0%"}
             </div>
           </div>
 
-          <div className="bg-white p-4 rounded-2xl border border-[#E2E8F0] shadow-xs">
-            <span className="text-[11px] text-[#64748B]">Returned Items</span>
-            <div className="text-2xl font-black font-display text-[#1E1B4B] mt-0.5"><AnimatedCounter value={returnedOrders} /></div>
-            <div className="text-[10px] text-[#64748B] mt-1">Neighborhood quality guarantee</div>
+          <div className="sellerselleranalytics__card-003">
+            <span className="sellerselleranalytics__text-002">Returned Items</span>
+            <div className="sellerselleranalytics__container-006"><AnimatedCounter value={returnedOrders} /></div>
+            <div className="sellerselleranalytics__container-007">Neighborhood quality guarantee</div>
           </div>
         </div>
       </div>
 
       {/* 3. PRODUCT & INVENTORY VELOCITY */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="sellerselleranalytics__grid-003">
         {/* Top Selling Products */}
-        <div className="bg-white rounded-3xl border border-[#E2E8F0] p-5 sm:p-6 shadow-xs">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-bold text-sm text-[#1E1B4B]">Top Selling Products</h3>
-            <span className="text-xs text-[#5B21F5] font-semibold">High Demand</span>
+        <div className="sellerselleranalytics__card-004">
+          <div className="sellerselleranalytics__layout-003">
+            <h3 className="sellerselleranalytics__heading-003">Top Selling Products</h3>
+            <span className="sellerselleranalytics__text-005">High Demand</span>
           </div>
 
-          <div className="divide-y divide-[#F1F5F9] text-xs">
+          <div className="sellerselleranalytics__container-011">
             {topSelling.map((p, idx) => (
-              <div key={p.id} className="py-2.5 flex items-center justify-between">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="w-5 font-bold text-[#94A3B8]">{idx + 1}.</span>
-                  <div className="min-w-0">
-                    <div className="font-bold text-[#1E1B4B] truncate">{p.name}</div>
-                    <div className="text-[10px] text-[#64748B]">{p.category}</div>
+              <div key={p.id} className="sellerselleranalytics__layout-004">
+                <div className="sellerselleranalytics__layout-005">
+                  <span className="sellerselleranalytics__text-006">{idx + 1}.</span>
+                  <div className="sellerselleranalytics__container-012">
+                    <div className="sellerselleranalytics__container-013">{p.name}</div>
+                    <div className="sellerselleranalytics__container-014">{p.category}</div>
                   </div>
                 </div>
-                <div className="text-right shrink-0">
-                  <div className="font-bold text-[#5B21F5]">₹{p.price}</div>
-                  <div className="text-[10px] text-[#64748B]">{p.stock} in stock</div>
+                <div className="sellerselleranalytics__container-015">
+                  <div className="sellerselleranalytics__container-016">₹{p.price}</div>
+                  <div className="sellerselleranalytics__container-014">{p.stock} in stock</div>
                 </div>
               </div>
             ))}
@@ -172,35 +172,35 @@ export const SellerAnalytics: React.FC<SellerAnalyticsProps> = ({
         </div>
 
         {/* Stock Alert Summary */}
-        <div className="bg-white rounded-3xl border border-[#E2E8F0] p-5 sm:p-6 shadow-xs">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-bold text-sm text-[#1E1B4B]">Stock Health Status</h3>
-            <span className="text-xs text-[#D97706] font-semibold">Restock Needed</span>
+        <div className="sellerselleranalytics__card-004">
+          <div className="sellerselleranalytics__layout-003">
+            <h3 className="sellerselleranalytics__heading-003">Stock Health Status</h3>
+            <span className="sellerselleranalytics__text-007">Restock Needed</span>
           </div>
 
-          <div className="space-y-3">
-            <div className="p-3.5 rounded-2xl bg-[#FEF2F2] border border-[#FEE2E2] flex items-center justify-between">
+          <div className="sellerselleranalytics__container-017">
+            <div className="sellerselleranalytics__layout-006">
               <div>
-                <div className="font-bold text-xs text-red-700">Out of Stock Items</div>
-                <div className="text-[11px] text-red-600">Hidden from customer catalog until restocked</div>
+                <div className="sellerselleranalytics__container-018">Out of Stock Items</div>
+                <div className="sellerselleranalytics__container-019">Hidden from customer catalog until restocked</div>
               </div>
-              <div className="text-xl font-black text-red-600"><AnimatedCounter value={outOfStock.length} /></div>
+              <div className="sellerselleranalytics__container-020"><AnimatedCounter value={outOfStock.length} /></div>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-[#FFFBEB] border border-[#FEF3C7] flex items-center justify-between">
+            <div className="sellerselleranalytics__layout-007">
               <div>
-                <div className="font-bold text-xs text-amber-800">Low Stock Warning</div>
-                <div className="text-[11px] text-amber-700">Stock count below threshold (&lt; 10)</div>
+                <div className="sellerselleranalytics__container-021">Low Stock Warning</div>
+                <div className="sellerselleranalytics__container-022">Stock count below threshold (&lt; 10)</div>
               </div>
-              <div className="text-xl font-black text-amber-700"><AnimatedCounter value={lowStock.length} /></div>
+              <div className="sellerselleranalytics__container-023"><AnimatedCounter value={lowStock.length} /></div>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-[#EDE9FE]/40 border border-[#EDE9FE] flex items-center justify-between">
+            <div className="sellerselleranalytics__layout-008">
               <div>
-                <div className="font-bold text-xs text-[#4C1D95]">Well Stocked Items</div>
-                <div className="text-[11px] text-[#4C1D95]">Healthy inventory velocity</div>
+                <div className="sellerselleranalytics__container-024">Well Stocked Items</div>
+                <div className="sellerselleranalytics__container-025">Healthy inventory velocity</div>
               </div>
-              <div className="text-xl font-black text-[#4C1D95]">
+              <div className="sellerselleranalytics__container-026">
                 <AnimatedCounter value={safeProducts.length - outOfStock.length - lowStock.length} />
               </div>
             </div>
@@ -209,29 +209,29 @@ export const SellerAnalytics: React.FC<SellerAnalyticsProps> = ({
       </div>
 
       {/* 4. CUSTOMER RETENTION */}
-      <div className="bg-white rounded-3xl border border-[#E2E8F0] p-5 sm:p-6 shadow-xs">
-        <div className="flex items-center justify-between mb-4">
+      <div className="sellerselleranalytics__card-004">
+        <div className="sellerselleranalytics__layout-003">
           <div>
-            <h3 className="font-bold text-sm text-[#1E1B4B]">Neighborhood Customer Retention</h3>
-            <p className="text-xs text-[#64748B]">New families vs repeat grocery shoppers</p>
+            <h3 className="sellerselleranalytics__heading-003">Neighborhood Customer Retention</h3>
+            <p className="sellerselleranalytics__copy-002">New families vs repeat grocery shoppers</p>
           </div>
-          <span className="text-xs font-bold text-[#5B21F5]">
+          <span className="sellerselleranalytics__text-008">
             <AnimatedCounter value={repeatPercentage} suffix="%" /> Repeat Rate
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0]">
-            <span className="text-xs text-[#64748B]">Total Unique Customers</span>
-            <div className="text-2xl font-black text-[#1E1B4B] mt-1"><AnimatedCounter value={totalUniqueCustomers} /></div>
+        <div className="sellerselleranalytics__grid-001">
+          <div className="sellerselleranalytics__container-027">
+            <span className="sellerselleranalytics__text-001">Total Unique Customers</span>
+            <div className="sellerselleranalytics__container-028"><AnimatedCounter value={totalUniqueCustomers} /></div>
           </div>
-          <div className="p-4 rounded-2xl bg-[#EDE9FE]/40 border border-[#EDE9FE]">
-            <span className="text-xs text-[#4C1D95]">Repeat Regular Customers</span>
-            <div className="text-2xl font-black text-[#4C1D95] mt-1"><AnimatedCounter value={repeatCount} /></div>
+          <div className="sellerselleranalytics__container-029">
+            <span className="sellerselleranalytics__text-009">Repeat Regular Customers</span>
+            <div className="sellerselleranalytics__container-030"><AnimatedCounter value={repeatCount} /></div>
           </div>
-          <div className="p-4 rounded-2xl bg-[#EDE9FE]/50 border border-[#EDE9FE]">
-            <span className="text-xs text-[#5B21F5]">New Families This {period}</span>
-            <div className="text-2xl font-black text-[#5B21F5] mt-1"><AnimatedCounter value={totalUniqueCustomers} /></div>
+          <div className="sellerselleranalytics__container-031">
+            <span className="sellerselleranalytics__text-010">New Families This {period}</span>
+            <div className="sellerselleranalytics__container-032"><AnimatedCounter value={totalUniqueCustomers} /></div>
           </div>
         </div>
       </div>

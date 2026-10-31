@@ -88,7 +88,7 @@ function SidebarComponent({
       {/* Mobile Backdrop */}
       {expanded && isMobile && (
         <div
-          className="fixed inset-0 z-45 bg-black/40 transition-opacity duration-150"
+          className="sidebar__overlay-001"
           style={{ top: topOffset != null ? `${topOffset}px` : "var(--app-header-height, 64px)" }}
           onClick={onToggle}
           aria-hidden="true"
@@ -110,27 +110,27 @@ function SidebarComponent({
           transition: "transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), width 0.18s cubic-bezier(0.16, 1, 0.3, 1), top 0.2s ease, height 0.2s ease",
           pointerEvents: isMobile && !expanded ? "none" : "auto",
         }}
-        className={`fixed left-0 flex flex-col ${
-          isMobile ? "z-50 shadow-2xl" : "z-35 shadow-xs"
-        } overflow-hidden bg-gradient-to-b from-[#EDE5FF] via-[#F4EEFF] to-[#FAF8FF] border-r border-[#E2D8F9] select-none`}
+        className={`sidebar__sidebar-001 ${
+          isMobile ? "sidebar__sidebar-002" : "sidebar__sidebar-003"
+        } sidebar__sidebar-004`}
       >
         {/* Navigation Items (3-Line Menu at top, followed by Home and other features) */}
-        <nav className="flex-1 pt-2 pb-1.5 overflow-y-auto overflow-x-hidden flex flex-col gap-1 px-1.5">
+        <nav className="sidebar__navigation-001">
           {/* Top 3-line Hamburger Menu Button (replaces position of Home button, sliding Home and other features downwards) */}
           <button
             type="button"
             onClick={onToggle}
-            className={`w-full flex items-center ${
-              expanded ? "justify-start px-3 py-2.5" : "justify-center p-2"
-            } mb-1 rounded-xl text-[#5A4B81] hover:text-[#6C2BD9] hover:bg-white/80 transition-colors cursor-pointer shrink-0`}
+            className={`sidebar__action-button-001 ${
+              expanded ? "sidebar__action-button-002" : "sidebar__action-button-003"
+            } sidebar__action-button-004`}
             title={expanded ? "Collapse menu" : "Menu"}
             aria-label="Toggle navigation menu"
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className="w-5 h-5 shrink-0">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className="sidebar__icon-001">
               <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
             </svg>
             {expanded && (
-              <span className="ml-3 font-bold text-xs text-[#2D2252] tracking-tight truncate">
+              <span className="sidebar__text-001">
                 Menu
               </span>
             )}
@@ -145,48 +145,48 @@ function SidebarComponent({
                 type="button"
                 onClick={() => onNavigate(item.label)}
                 title={!expanded ? item.label : undefined}
-                className={`w-full flex items-center transition-all duration-150 relative group cursor-pointer text-left ${
-                  !expanded ? "justify-center py-0.5" : "px-1 py-0.5"
+                className={`sidebar__action-button-005 ${
+                  !expanded ? "sidebar__action-button-006" : "sidebar__action-button-007"
                 }`}
               >
                 {!expanded ? (
                   /* COLLAPSED ICON BADGE */
                   <div
-                    className={`w-9 h-9 rounded-lg flex items-center justify-center transition-all duration-150 relative ${
+                    className={`sidebar__layout-001 ${
                       isActive
-                        ? "bg-gradient-to-br from-[#6C2BD9] to-[#5B21F5] text-white shadow-md shadow-[#6C2BD9]/35 scale-105"
-                        : "text-[#5A4B81] hover:text-[#6C2BD9] hover:bg-white/90 hover:shadow-2xs group-hover:scale-105"
+                        ? "sidebar__container-001"
+                        : "sidebar__container-002"
                     }`}
                   >
-                    <Icon name={item.icon} className="w-4.5 h-4.5" />
+                    <Icon name={item.icon} className="sidebar__icon-002" />
                     {item.badge && (
-                      <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#EF4444] border-2 border-white ring-1 ring-[#EF4444]/30" />
+                      <span className="sidebar__status-badge-001" />
                     )}
                   </div>
                 ) : (
                   /* EXPANDED ROW */
                   <div
-                    className={`w-full px-2 py-1.5 rounded-lg flex items-center justify-start gap-2 transition-colors ${
+                    className={`sidebar__layout-002 ${
                       isActive
-                        ? "bg-gradient-to-r from-[#6C2BD9] to-[#5B21F5] text-white shadow-xs font-bold"
-                        : "text-[#483B6F] hover:text-[#6C2BD9] hover:bg-white/80"
+                        ? "sidebar__container-003"
+                        : "sidebar__container-004"
                     }`}
                   >
                     <div
-                      className={`w-7 h-7 rounded-md flex items-center justify-center transition-all shrink-0 ${
+                      className={`sidebar__layout-003 ${
                         isActive
-                          ? "bg-white/20 text-white"
-                          : "text-[#6C2BD9] bg-white/80 border border-[#E2D8F9]/80 group-hover:bg-white"
+                          ? "sidebar__container-005"
+                          : "sidebar__container-006"
                       }`}
                     >
-                      <Icon name={item.icon} className="w-4 h-4" />
+                      <Icon name={item.icon} className="sidebar__icon-003" />
                     </div>
 
                     <span
-                      className={`font-display text-[13px] tracking-tight whitespace-nowrap text-left flex-1 truncate ${
+                      className={`sidebar__text-002 ${
                         isActive
-                          ? "font-bold text-white"
-                          : "font-semibold text-[#2D2252] group-hover:text-[#6C2BD9]"
+                          ? "sidebar__text-003"
+                          : "sidebar__text-004"
                       }`}
                     >
                       {item.label}
@@ -194,8 +194,8 @@ function SidebarComponent({
 
                     {item.badge && (
                       <span
-                        className={`text-[8.5px] font-black px-1.5 py-0.5 rounded-full shrink-0 ml-auto ${
-                          isActive ? "bg-white text-[#6C2BD9]" : "bg-[#6C2BD9] text-white"
+                        className={`sidebar__status-badge-002 ${
+                          isActive ? "sidebar__text-005" : "sidebar__text-006"
                         }`}
                       >
                         {item.badge}
@@ -210,12 +210,12 @@ function SidebarComponent({
 
         {/* Bottom subtle brand pill */}
         {expanded && (
-          <div className="p-2 border-t border-[#E2D8F9]/80 mt-auto bg-white/30 backdrop-blur-xs flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse" />
-              <span className="text-[10px] font-bold text-[#5A4B81] tracking-tight">MohallaShop Local</span>
+          <div className="sidebar__layout-004">
+            <div className="sidebar__layout-005">
+              <span className="sidebar__status-badge-003" />
+              <span className="sidebar__text-007">MohallaShop Local</span>
             </div>
-            <span className="text-[9px] font-semibold text-[#8B7BAF]">v1.0</span>
+            <span className="sidebar__text-008">v1.0</span>
           </div>
         )}
       </aside>

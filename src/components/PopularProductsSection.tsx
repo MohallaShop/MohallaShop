@@ -194,7 +194,7 @@ export const PopularProductsSection: React.FC<PopularProductsSectionProps> = ({
   };
 
   return (
-    <div className="space-y-3.5 my-3 animate-slide-up">
+    <div className="popularproductssection__container-001 animate-slide-up">
       {/* ─── 1. MONSOON ESSENTIALS BANNER (From Screenshot 2) ─── */}
       <div
         onClick={() =>
@@ -206,21 +206,21 @@ export const PopularProductsSection: React.FC<PopularProductsSectionProps> = ({
               })
             : onViewAllDeals?.()
         }
-        className="rounded-2xl bg-gradient-to-r from-[#DCEEFF] via-[#BAE6FD] to-[#E2F1FF] border border-[#BAE6FD] p-3.5 sm:p-5 relative overflow-hidden flex items-center justify-between shadow-2xs hover:shadow-xs transition-all cursor-pointer group"
+        className="popularproductssection__layout-001"
       >
-        <div className="z-10 max-w-[65%]">
-          <div className="flex items-center gap-1.5 mb-1">
-            <span className="w-5 h-5 rounded-full bg-[#0284C7] text-white flex items-center justify-center text-[10px]">
+        <div className="popularproductssection__container-002">
+          <div className="popularproductssection__layout-002">
+            <span className="popularproductssection__status-badge-001">
               ☔
             </span>
-            <span className="font-bold text-xs text-[#0369A1] tracking-tight">
+            <span className="popularproductssection__text-001">
               Monsoon Essentials
             </span>
           </div>
-          <h3 className="font-display font-black text-[#0F172A] text-sm sm:text-lg leading-tight">
+          <h3 className="popularproductssection__heading-001">
             Stay Prepared This Season
           </h3>
-          <p className="text-[10px] sm:text-xs text-[#0369A1] font-medium mt-0.5 mb-2.5">
+          <p className="popularproductssection__copy-001">
             Umbrellas, hot beverages, snacks & rainy day essentials
           </p>
           <button
@@ -237,7 +237,7 @@ export const PopularProductsSection: React.FC<PopularProductsSectionProps> = ({
                 onViewAllDeals?.();
               }
             }}
-            className="bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-[10px] sm:text-[11px] font-extrabold px-4 py-1.5 sm:py-2 rounded-xl shadow-xs transition-all flex items-center gap-1 cursor-pointer active:scale-95"
+            className="popularproductssection__action-button-001"
           >
             <span>Shop Now</span>
             <span>→</span>
@@ -245,44 +245,44 @@ export const PopularProductsSection: React.FC<PopularProductsSectionProps> = ({
         </div>
 
         {/* Right Side Visual Text / Badge */}
-        <div className="flex flex-col items-end justify-center z-10 pr-1 sm:pr-4">
-          <div className="font-black text-right text-xs sm:text-base md:text-lg text-[#0369A1] leading-tight tracking-tight uppercase">
-            Rain<br />Ready<br /><span className="text-[#0284C7]">Always</span>
+        <div className="popularproductssection__layout-003">
+          <div className="popularproductssection__container-003">
+            Rain<br />Ready<br /><span className="popularproductssection__text-002">Always</span>
           </div>
-          <span className="text-2xl sm:text-4xl mt-1 drop-shadow-sm group-hover:scale-110 transition-transform">
+          <span className="popularproductssection__text-003">
             ☂️
           </span>
         </div>
       </div>
 
       {/* ─── 2. POPULAR PRODUCTS CAROUSEL (Seamless Section Without Box) ─── */}
-      <div className="space-y-2 pt-1 pb-1">
+      <div className="popularproductssection__container-004">
         {/* Header */}
-        <div className="flex items-center justify-between mb-1.5 pb-1.5 border-b border-gray-100/80">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-sm shadow-2xs border border-amber-200">
+        <div className="popularproductssection__layout-004">
+          <div className="popularproductssection__layout-005">
+            <div className="popularproductssection__layout-006">
               ⭐
             </div>
             <div>
-              <h3 className="font-display font-black text-[#0F172A] text-sm sm:text-base leading-tight tracking-tight">
+              <h3 className="popularproductssection__heading-002">
                 Popular Products
               </h3>
-              <p className="text-[10px] sm:text-xs text-[#64748B] mt-0.5 leading-none">
+              <p className="popularproductssection__copy-002">
                 Fresh essentials at great prices
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="popularproductssection__layout-005">
             {/* Desktop Left/Right Navigation Arrows */}
-            <div className="hidden sm:flex items-center gap-1">
+            <div className="popularproductssection__container-005">
               <button
                 type="button"
                 onClick={() => scroll("left")}
                 aria-label="Scroll left"
-                className="w-7 h-7 flex items-center justify-center rounded-full bg-[#F3E8FF] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E9DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                className="popularproductssection__action-button-002"
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3.5 h-3.5">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="popularproductssection__icon-001">
                   <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </button>
@@ -290,9 +290,9 @@ export const PopularProductsSection: React.FC<PopularProductsSectionProps> = ({
                 type="button"
                 onClick={() => scroll("right")}
                 aria-label="Scroll right"
-                className="w-7 h-7 flex items-center justify-center rounded-full bg-[#F3E8FF] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E9DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                className="popularproductssection__action-button-002"
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3.5 h-3.5">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="popularproductssection__icon-001">
                   <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </button>
@@ -309,7 +309,7 @@ export const PopularProductsSection: React.FC<PopularProductsSectionProps> = ({
                     })
                   : onViewAllDeals?.()
               }
-              className="text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5 shrink-0"
+              className="popularproductssection__action-button-003"
             >
               <span>See all</span>
               <span>→</span>
@@ -320,7 +320,7 @@ export const PopularProductsSection: React.FC<PopularProductsSectionProps> = ({
         {/* Horizontally Scrollable Row */}
         <div
           ref={scrollRef}
-          className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 pt-1 -mx-1 px-1"
+          className="popularproductssection__layout-007"
           style={{ scrollbarWidth: "none" }}
         >
           {filteredItems.map((item, idx) => {

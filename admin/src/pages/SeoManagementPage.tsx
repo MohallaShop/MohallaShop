@@ -158,29 +158,29 @@ export const SeoManagementPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 w-full min-w-0">
+    <div className="admin-seo-management-page__section-a5a2e2c">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="admin-seo-management-page__layout-d16f1a5">
         <div>
-          <h2 className="admin-heading flex items-center gap-2">
+          <h2 className="admin-seo-management-page__heading-acc48b0 admin-heading">
             <span>🌐</span> Google Search Console & Technical SEO
           </h2>
-          <p className="admin-desc mt-0.5">
+          <p className="admin-seo-management-page__body-text-ed95c0e admin-desc">
             Production search indexing controls, Google Cloud service-account integration, and XML sitemaps governance.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="admin-seo-management-page__layout-3b9e02d">
           <button
             onClick={handleRebuildSitemaps}
             disabled={rebuildingSitemap}
-            className="h-9 px-3.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+            className="admin-seo-management-page__action-85b52c3"
           >
             <span>🔄</span> {rebuildingSitemap ? "Rebuilding..." : "Rebuild Sitemaps XML"}
           </button>
           <button
             onClick={handleTestConnection}
             disabled={testingConnection}
-            className="h-9 px-3.5 bg-[#6C2BD9] hover:bg-[#5B21B6] text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+            className="admin-seo-management-page__action-fc796c5"
           >
             <span>⚡</span> {testingConnection ? "Verifying..." : "Test GSC Connection"}
           </button>
@@ -188,44 +188,44 @@ export const SeoManagementPage: React.FC = () => {
       </div>
 
       {/* Grid: GSC Configuration & Status */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <div className="admin-seo-management-page__layout-340f2c2">
         {/* Card 1: GSC Status */}
-        <div className="admin-card p-5 space-y-4 lg:col-span-2">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-            <div className="flex items-center gap-2">
-              <span className="text-xl">🛡️</span>
+        <div className="admin-seo-management-page__section-5be6def admin-card">
+          <div className="admin-seo-management-page__layout-24a87d8">
+            <div className="admin-seo-management-page__layout-3b9e02d">
+              <span className="admin-seo-management-page__text-2f27fe8">🛡️</span>
               <div>
-                <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                <h3 className="admin-seo-management-page__heading-835580e">
                   Google Cloud Service Account
                 </h3>
-                <p className="text-[11px] text-slate-500">Official server-side Search Console API v1</p>
+                <p className="admin-seo-management-page__body-text-6d36420">Official server-side Search Console API v1</p>
               </div>
             </div>
             <span
-              className={`px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wide uppercase ${
+              className={`admin-seo-management-page__badge-22cb8e9 ${
                 seoStatus?.configured
-                  ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800"
-                  : "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 border border-amber-200 dark:border-amber-800"
+                  ? "admin-seo-management-page__text-27cf17c"
+                  : "admin-seo-management-page__text-f7d3b75"
               }`}
             >
               {seoStatus?.configured ? "● Ready in Environment" : "● Setup Required"}
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div className="p-3 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-100 dark:border-slate-800">
-              <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">
+          <div className="admin-seo-management-page__layout-60718cd">
+            <div className="admin-seo-management-page__panel-d10317b">
+              <span className="admin-seo-management-page__text-5814f25">
                 Assigned Service Account
               </span>
-              <span className="font-mono font-semibold text-slate-800 dark:text-slate-200 break-all mt-0.5 block">
+              <span className="admin-seo-management-page__text-d54a761">
                 {seoStatus?.serviceAccount || "mohallashop-seo@mohallashop.iam.gserviceaccount.com"}
               </span>
             </div>
-            <div className="p-3 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-100 dark:border-slate-800">
-              <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">
+            <div className="admin-seo-management-page__panel-d10317b">
+              <span className="admin-seo-management-page__text-5814f25">
                 Target Property URL
               </span>
-              <span className="font-mono font-semibold text-purple-600 dark:text-purple-400 break-all mt-0.5 block">
+              <span className="admin-seo-management-page__text-0dc9163">
                 {seoStatus?.propertyUrl || "https://mohallashop.in/"}
               </span>
             </div>
@@ -234,36 +234,36 @@ export const SeoManagementPage: React.FC = () => {
           {/* Connection Test Feedback Box */}
           {connectionResult && (
             <div
-              className={`p-4 rounded-xl text-xs space-y-2 border ${
+              className={`admin-seo-management-page__section-952cc46 ${
                 connectionResult.success
-                  ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/60 text-emerald-900 dark:text-emerald-200"
-                  : "bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                  ? "admin-seo-management-page__section-826bdd8"
+                  : "admin-seo-management-page__section-b3fbae8"
               }`}
             >
-              <div className="flex items-center justify-between font-bold">
+              <div className="admin-seo-management-page__layout-fbb5a88">
                 <span>
                   {connectionResult.success ? "✔ Connection Test Passed" : "ℹ Connection Status"}
                 </span>
-                <span className="font-mono text-[10px] uppercase">
+                <span className="admin-seo-management-page__text-316ca8e">
                   {connectionResult.configured ? "CONFIGURED" : "PENDING_KEY"}
                 </span>
               </div>
-              <p className="text-[11px] leading-relaxed">
+              <p className="admin-seo-management-page__body-text-a026166">
                 {connectionResult.message || connectionResult.error?.message}
               </p>
               {connectionResult.accessibleProperties && connectionResult.accessibleProperties.length > 0 && (
-                <div className="pt-1">
-                  <span className="font-semibold text-[10px] uppercase block mb-1">
+                <div className="admin-seo-management-page__section-a99fa9a">
+                  <span className="admin-seo-management-page__text-032f1e4">
                     Accessible Search Console Properties:
                   </span>
-                  <div className="space-y-1">
+                  <div className="admin-seo-management-page__section-bdd694b">
                     {connectionResult.accessibleProperties.map((p: any, idx: number) => (
                       <div
                         key={idx}
-                        className="flex items-center justify-between bg-white/70 dark:bg-slate-800/70 px-2 py-1 rounded text-[11px] font-mono"
+                        className="admin-seo-management-page__layout-704933d"
                       >
                         <span>{p.siteUrl}</span>
-                        <span className="text-[10px] font-bold text-emerald-600">{p.permissionLevel}</span>
+                        <span className="admin-seo-management-page__text-205454d">{p.permissionLevel}</span>
                       </div>
                     ))}
                   </div>
@@ -274,11 +274,11 @@ export const SeoManagementPage: React.FC = () => {
 
           {/* Setup Instructions (Shown when credentials not yet loaded in env) */}
           {!seoStatus?.configured && (
-            <div className="p-4 bg-purple-50/60 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/40 rounded-xl space-y-2 text-xs">
-              <h4 className="font-bold text-[#6C2BD9] dark:text-purple-300 flex items-center gap-1.5">
+            <div className="admin-seo-management-page__panel-89fd8af">
+              <h4 className="admin-seo-management-page__heading-aebe75e">
                 <span>📋</span> Exact Setup Instructions:
               </h4>
-              <ol className="list-decimal list-inside space-y-1 text-slate-600 dark:text-slate-400 text-[11px] leading-relaxed">
+              <ol className="admin-seo-management-page__ol-26eb8f3">
                 <li>
                   In <strong>Google Search Console</strong> (search.google.com), open property{" "}
                   <code>https://mohallashop.in/</code>.
@@ -288,7 +288,7 @@ export const SeoManagementPage: React.FC = () => {
                 </li>
                 <li>
                   Add Email:{" "}
-                  <code className="bg-white dark:bg-slate-800 px-1 py-0.5 rounded border border-purple-200 dark:border-purple-800 font-mono text-purple-700 dark:text-purple-300">
+                  <code className="admin-seo-management-page__code-ef0182e">
                     mohallashop-seo@mohallashop.iam.gserviceaccount.com
                   </code>{" "}
                   with Permission: <strong>Owner</strong> or <strong>Full</strong>.
@@ -305,60 +305,60 @@ export const SeoManagementPage: React.FC = () => {
         </div>
 
         {/* Card 2: Core SEO Health Audit */}
-        <div className="admin-card p-5 space-y-3.5">
-          <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
-            <span className="text-xl">🔍</span>
-            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+        <div className="admin-seo-management-page__section-f6a1eee admin-card">
+          <div className="admin-seo-management-page__layout-8b635e5">
+            <span className="admin-seo-management-page__text-2f27fe8">🔍</span>
+            <h3 className="admin-seo-management-page__heading-835580e">
               Technical SEO Governance
             </h3>
           </div>
-          <div className="space-y-2.5 text-xs">
-            <div className="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800">
-              <div className="flex items-center gap-2">
-                <span className="text-emerald-500 font-bold">✔</span>
-                <span className="font-medium text-slate-700 dark:text-slate-300">robots.txt Rules</span>
+          <div className="admin-seo-management-page__section-e7cd1fb">
+            <div className="admin-seo-management-page__layout-8c0be18">
+              <div className="admin-seo-management-page__layout-3b9e02d">
+                <span className="admin-seo-management-page__text-030f4b2">✔</span>
+                <span className="admin-seo-management-page__text-64886b9">robots.txt Rules</span>
               </div>
-              <span className="text-[10px] font-mono bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 px-1.5 py-0.5 rounded font-bold">
+              <span className="admin-seo-management-page__text-3b8a32e">
                 ENFORCED
               </span>
             </div>
 
-            <div className="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800">
-              <div className="flex items-center gap-2">
-                <span className="text-emerald-500 font-bold">✔</span>
-                <span className="font-medium text-slate-700 dark:text-slate-300">Dummy Shop Exclusion</span>
+            <div className="admin-seo-management-page__layout-8c0be18">
+              <div className="admin-seo-management-page__layout-3b9e02d">
+                <span className="admin-seo-management-page__text-030f4b2">✔</span>
+                <span className="admin-seo-management-page__text-64886b9">Dummy Shop Exclusion</span>
               </div>
-              <span className="text-[10px] font-mono bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 px-1.5 py-0.5 rounded font-bold">
+              <span className="admin-seo-management-page__text-3b8a32e">
                 0 MOCKS INDEXED
               </span>
             </div>
 
-            <div className="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800">
-              <div className="flex items-center gap-2">
-                <span className="text-emerald-500 font-bold">✔</span>
-                <span className="font-medium text-slate-700 dark:text-slate-300">Self-Referencing Canonicals</span>
+            <div className="admin-seo-management-page__layout-8c0be18">
+              <div className="admin-seo-management-page__layout-3b9e02d">
+                <span className="admin-seo-management-page__text-030f4b2">✔</span>
+                <span className="admin-seo-management-page__text-64886b9">Self-Referencing Canonicals</span>
               </div>
-              <span className="text-[10px] font-mono bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 px-1.5 py-0.5 rounded font-bold">
+              <span className="admin-seo-management-page__text-3b8a32e">
                 DYNAMIC
               </span>
             </div>
 
-            <div className="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800">
-              <div className="flex items-center gap-2">
-                <span className="text-emerald-500 font-bold">✔</span>
-                <span className="font-medium text-slate-700 dark:text-slate-300">Schema.org Structured Data</span>
+            <div className="admin-seo-management-page__layout-8c0be18">
+              <div className="admin-seo-management-page__layout-3b9e02d">
+                <span className="admin-seo-management-page__text-030f4b2">✔</span>
+                <span className="admin-seo-management-page__text-64886b9">Schema.org Structured Data</span>
               </div>
-              <span className="text-[10px] font-mono bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 px-1.5 py-0.5 rounded font-bold">
+              <span className="admin-seo-management-page__text-3b8a32e">
                 VALIDATED
               </span>
             </div>
 
-            <div className="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800">
-              <div className="flex items-center gap-2">
-                <span className="text-emerald-500 font-bold">✔</span>
-                <span className="font-medium text-slate-700 dark:text-slate-300">Private Pages Noindex</span>
+            <div className="admin-seo-management-page__layout-8c0be18">
+              <div className="admin-seo-management-page__layout-3b9e02d">
+                <span className="admin-seo-management-page__text-030f4b2">✔</span>
+                <span className="admin-seo-management-page__text-64886b9">Private Pages Noindex</span>
               </div>
-              <span className="text-[10px] font-mono bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 px-1.5 py-0.5 rounded font-bold">
+              <span className="admin-seo-management-page__text-3b8a32e">
                 SECURED
               </span>
             </div>
@@ -367,39 +367,39 @@ export const SeoManagementPage: React.FC = () => {
       </div>
 
       {/* Sitemaps Management Section */}
-      <div className="admin-card p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+      <div className="admin-seo-management-page__section-e802fb8 admin-card">
+        <div className="admin-seo-management-page__layout-07dd0f5">
           <div>
-            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+            <h3 className="admin-seo-management-page__heading-2d4e32d">
               <span>🗺️</span> XML Sitemaps & Submission Workflow
             </h3>
-            <p className="text-[11px] text-slate-500 mt-0.5">
+            <p className="admin-seo-management-page__body-text-19a0a0f">
               Production XML sitemaps containing canonical, public indexable marketplace and category pages.
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="admin-seo-management-page__layout-3b9e02d">
             <button
               onClick={handleLoadSitemaps}
               disabled={loadingSitemaps}
-              className="h-8 px-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50"
+              className="admin-seo-management-page__action-173294f"
             >
               {loadingSitemaps ? "Checking..." : "Fetch GSC Sitemaps"}
             </button>
             <button
               onClick={() => handleSubmitSitemap("https://mohallashop.in/sitemap.xml")}
               disabled={submittingSitemap}
-              className="h-8 px-3 bg-[#6C2BD9] hover:bg-[#5B21B6] text-white rounded-lg text-xs font-bold cursor-pointer disabled:opacity-50"
+              className="admin-seo-management-page__action-d5dc992"
             >
               {submittingSitemap ? "Submitting..." : "Submit sitemap.xml to Google"}
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div className="p-3 bg-slate-50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800 rounded-xl space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-800 dark:text-slate-200">Main Marketplace Sitemap</span>
-              <span className="text-[10px] font-bold text-purple-600 bg-purple-50 dark:bg-purple-950/40 px-1.5 py-0.5 rounded">
+        <div className="admin-seo-management-page__layout-fc69eeb">
+          <div className="admin-seo-management-page__panel-b95cc29">
+            <div className="admin-seo-management-page__layout-9775702">
+              <span className="admin-seo-management-page__text-e2978c8">Main Marketplace Sitemap</span>
+              <span className="admin-seo-management-page__text-81b4921">
                 Priority 1.0
               </span>
             </div>
@@ -407,19 +407,19 @@ export const SeoManagementPage: React.FC = () => {
               href="https://mohallashop.in/sitemap.xml"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-purple-600 dark:text-purple-400 font-mono hover:underline block break-all"
+              className="admin-seo-management-page__link-d54fda2"
             >
               https://mohallashop.in/sitemap.xml
             </a>
-            <p className="text-[10px] text-slate-400">
+            <p className="admin-seo-management-page__body-text-7355c5c">
               6 Core Marketplace Routes + 12 High-Value Category Landing Pages + Verified Open Stores.
             </p>
           </div>
 
-          <div className="p-3 bg-slate-50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800 rounded-xl space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-800 dark:text-slate-200">Seller Portal Sitemap</span>
-              <span className="text-[10px] font-bold text-blue-600 bg-blue-50 dark:bg-blue-950/40 px-1.5 py-0.5 rounded">
+          <div className="admin-seo-management-page__panel-b95cc29">
+            <div className="admin-seo-management-page__layout-9775702">
+              <span className="admin-seo-management-page__text-e2978c8">Seller Portal Sitemap</span>
+              <span className="admin-seo-management-page__text-7b0834c">
                 Merchant
               </span>
             </div>
@@ -427,19 +427,19 @@ export const SeoManagementPage: React.FC = () => {
               href="https://seller.mohallashop.in/sitemap-seller.xml"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-blue-600 dark:text-blue-400 font-mono hover:underline block break-all"
+              className="admin-seo-management-page__link-2d3b2ed"
             >
               https://seller.mohallashop.in/sitemap-seller.xml
             </a>
-            <p className="text-[10px] text-slate-400">
+            <p className="admin-seo-management-page__body-text-7355c5c">
               Public seller onboarding intro landing page only. (Auth, register, and dashboard excluded).
             </p>
           </div>
 
-          <div className="p-3 bg-slate-50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800 rounded-xl space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-800 dark:text-slate-200">Partner Rider Sitemap</span>
-              <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded">
+          <div className="admin-seo-management-page__panel-b95cc29">
+            <div className="admin-seo-management-page__layout-9775702">
+              <span className="admin-seo-management-page__text-e2978c8">Partner Rider Sitemap</span>
+              <span className="admin-seo-management-page__text-7be8fc6">
                 Rider Fleet
               </span>
             </div>
@@ -447,43 +447,43 @@ export const SeoManagementPage: React.FC = () => {
               href="https://partner.mohallashop.in/sitemap-partner.xml"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-emerald-600 dark:text-emerald-400 font-mono hover:underline block break-all"
+              className="admin-seo-management-page__link-55cd104"
             >
               https://partner.mohallashop.in/sitemap-partner.xml
             </a>
-            <p className="text-[10px] text-slate-400">
+            <p className="admin-seo-management-page__body-text-7355c5c">
               Public rider delivery fleet intro page only. (Auth, status, and fleet dashboard excluded).
             </p>
           </div>
         </div>
 
         {sitemaps.length > 0 && (
-          <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden mt-3">
-            <table className="w-full text-xs text-left">
-              <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 font-semibold border-b border-slate-200 dark:border-slate-700">
+          <div className="admin-seo-management-page__section-59b8e80">
+            <table className="admin-seo-management-page__table-629db59">
+              <thead className="admin-seo-management-page__thead-75e25c0">
                 <tr>
-                  <th className="p-2.5">Sitemap URL</th>
-                  <th className="p-2.5">Last Submitted</th>
-                  <th className="p-2.5">Last Downloaded</th>
-                  <th className="p-2.5">Status</th>
+                  <th className="admin-seo-management-page__column-heading-55e1d78">Sitemap URL</th>
+                  <th className="admin-seo-management-page__column-heading-55e1d78">Last Submitted</th>
+                  <th className="admin-seo-management-page__column-heading-55e1d78">Last Downloaded</th>
+                  <th className="admin-seo-management-page__column-heading-55e1d78">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="admin-seo-management-page__tbody-8208b35">
                 {sitemaps.map((s, idx) => (
-                  <tr key={idx} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
-                    <td className="p-2.5 font-mono text-purple-600 dark:text-purple-400 break-all">{s.path}</td>
-                    <td className="p-2.5 text-slate-600 dark:text-slate-400">
+                  <tr key={idx} className="admin-seo-management-page__row-cdae95a">
+                    <td className="admin-seo-management-page__cell-0d00645">{s.path}</td>
+                    <td className="admin-seo-management-page__cell-fba29bc">
                       {s.lastSubmitted ? new Date(s.lastSubmitted).toLocaleDateString() : "—"}
                     </td>
-                    <td className="p-2.5 text-slate-600 dark:text-slate-400">
+                    <td className="admin-seo-management-page__cell-fba29bc">
                       {s.lastDownloaded ? new Date(s.lastDownloaded).toLocaleDateString() : "Pending"}
                     </td>
-                    <td className="p-2.5">
+                    <td className="admin-seo-management-page__cell-6d91040">
                       <span
-                        className={`px-1.5 py-0.5 rounded font-bold text-[10px] ${
+                        className={`admin-seo-management-page__text-a0a9dcd ${
                           s.hasErrors
-                            ? "bg-red-50 text-red-600 border border-red-200"
-                            : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            ? "admin-seo-management-page__text-29110f7"
+                            : "admin-seo-management-page__text-8a67cd6"
                         }`}
                       >
                         {s.hasErrors ? `Errors (${s.errorsCount})` : "Success"}
@@ -498,83 +498,83 @@ export const SeoManagementPage: React.FC = () => {
       </div>
 
       {/* URL Inspection Diagnostic Tool */}
-      <div className="admin-card p-5 space-y-4">
+      <div className="admin-seo-management-page__section-e802fb8 admin-card">
         <div>
-          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+          <h3 className="admin-seo-management-page__heading-2d4e32d">
             <span>🔬</span> Google URL Inspection Tool
           </h3>
-          <p className="text-[11px] text-slate-500 mt-0.5">
+          <p className="admin-seo-management-page__body-text-19a0a0f">
             Query Google Search Console index status, crawl verdicts, and canonical evaluation for any public MohallaShop URL.
           </p>
         </div>
 
-        <form onSubmit={handleInspectUrl} className="flex flex-col sm:flex-row gap-2">
+        <form onSubmit={handleInspectUrl} className="admin-seo-management-page__form-adb3d15">
           <input
             type="url"
             value={inspectUrlInput}
             onChange={(e) => setInspectUrlInput(e.target.value)}
             placeholder="https://mohallashop.in/category/fruits-veg"
-            className="flex-1 h-9 px-3 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-mono focus:outline-none focus:ring-1 focus:ring-purple-600"
+            className="admin-seo-management-page__field-48f5fdb"
             required
           />
           <button
             type="submit"
             disabled={inspecting}
-            className="h-9 px-4 bg-[#6C2BD9] hover:bg-[#5B21B6] text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer disabled:opacity-50 shrink-0 flex items-center justify-center gap-1.5"
+            className="admin-seo-management-page__action-6c9191a"
           >
             {inspecting ? "Inspecting with Google..." : "Inspect URL"}
           </button>
         </form>
 
         {inspectionResult && (
-          <div className="p-4 bg-slate-50 dark:bg-slate-900/60 rounded-xl border border-slate-200 dark:border-slate-800 space-y-3 text-xs">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
-              <span className="font-bold text-slate-800 dark:text-slate-200">Inspection Diagnostic Verdict</span>
+          <div className="admin-seo-management-page__panel-9a07c2a">
+            <div className="admin-seo-management-page__layout-8867357">
+              <span className="admin-seo-management-page__text-25d66bb">Inspection Diagnostic Verdict</span>
               <span
-                className={`px-2 py-0.5 rounded font-bold text-[10px] uppercase ${
+                className={`admin-seo-management-page__text-88566ff ${
                   inspectionResult.indexStatus?.verdict === "PASS"
-                    ? "bg-emerald-100 text-emerald-800"
-                    : "bg-amber-100 text-amber-800"
+                    ? "admin-seo-management-page__text-948b517"
+                    : "admin-seo-management-page__text-bfa0283"
                 }`}
               >
                 {inspectionResult.indexStatus?.verdict || "STATUS AVAILABLE"}
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            <div className="admin-seo-management-page__layout-d118c92">
               <div>
-                <span className="text-[10px] text-slate-400 uppercase font-semibold block">Coverage State</span>
-                <span className="font-semibold text-slate-800 dark:text-slate-200">
+                <span className="admin-seo-management-page__text-dcab7e6">Coverage State</span>
+                <span className="admin-seo-management-page__text-257220d">
                   {inspectionResult.indexStatus?.coverageState || "Unknown"}
                 </span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 uppercase font-semibold block">Indexing State</span>
-                <span className="font-semibold text-slate-800 dark:text-slate-200">
+                <span className="admin-seo-management-page__text-dcab7e6">Indexing State</span>
+                <span className="admin-seo-management-page__text-257220d">
                   {inspectionResult.indexStatus?.indexingState || "Submitted and indexed"}
                 </span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 uppercase font-semibold block">Robots.txt State</span>
-                <span className="font-semibold text-slate-800 dark:text-slate-200">
+                <span className="admin-seo-management-page__text-dcab7e6">Robots.txt State</span>
+                <span className="admin-seo-management-page__text-257220d">
                   {inspectionResult.indexStatus?.robotsTxtState || "Allowed"}
                 </span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 uppercase font-semibold block">Google Selected Canonical</span>
-                <span className="font-mono text-[11px] text-purple-600 dark:text-purple-400 break-all">
+                <span className="admin-seo-management-page__text-dcab7e6">Google Selected Canonical</span>
+                <span className="admin-seo-management-page__text-342ff48">
                   {inspectionResult.indexStatus?.googleCanonical || "Matches user-selected canonical"}
                 </span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 uppercase font-semibold block">User Selected Canonical</span>
-                <span className="font-mono text-[11px] text-slate-700 dark:text-slate-300 break-all">
+                <span className="admin-seo-management-page__text-dcab7e6">User Selected Canonical</span>
+                <span className="admin-seo-management-page__text-fb76bd1">
                   {inspectionResult.indexStatus?.userCanonical || inspectUrlInput}
                 </span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 uppercase font-semibold block">Last Crawl Timestamp</span>
-                <span className="text-slate-700 dark:text-slate-300">
+                <span className="admin-seo-management-page__text-dcab7e6">Last Crawl Timestamp</span>
+                <span className="admin-seo-management-page__text-bb8639a">
                   {inspectionResult.indexStatus?.lastCrawlTime
                     ? new Date(inspectionResult.indexStatus.lastCrawlTime).toLocaleString()
                     : "Pending first crawl cycle"}
@@ -586,21 +586,21 @@ export const SeoManagementPage: React.FC = () => {
       </div>
 
       {/* Search Performance Analytics Card */}
-      <div className="admin-card p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+      <div className="admin-seo-management-page__section-e802fb8 admin-card">
+        <div className="admin-seo-management-page__layout-07dd0f5">
           <div>
-            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+            <h3 className="admin-seo-management-page__heading-2d4e32d">
               <span>📈</span> Search Analytics (Google Search Console API)
             </h3>
-            <p className="text-[11px] text-slate-500 mt-0.5">
+            <p className="admin-seo-management-page__body-text-19a0a0f">
               Live impressions, clicks, click-through-rate (CTR), and average search ranking position.
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="admin-seo-management-page__layout-3b9e02d">
             <select
               value={timeRange}
               onChange={(e) => setTimeRange(e.target.value)}
-              className="h-8 px-2.5 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 font-medium cursor-pointer"
+              className="admin-seo-management-page__field-ce26d47"
             >
               <option value="7d">Last 7 Days</option>
               <option value="28d">Last 28 Days</option>
@@ -609,7 +609,7 @@ export const SeoManagementPage: React.FC = () => {
             <button
               onClick={handleLoadAnalytics}
               disabled={loadingAnalytics}
-              className="h-8 px-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50"
+              className="admin-seo-management-page__action-173294f"
             >
               {loadingAnalytics ? "Loading..." : "Fetch Analytics"}
             </button>
@@ -617,58 +617,58 @@ export const SeoManagementPage: React.FC = () => {
         </div>
 
         {analytics?.summary ? (
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="p-3 bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/40 rounded-xl text-center">
-                <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider block">Total Clicks</span>
-                <span className="text-xl font-extrabold text-[#6C2BD9] dark:text-purple-400">
+          <div className="admin-seo-management-page__section-c8360c7">
+            <div className="admin-seo-management-page__layout-41be252">
+              <div className="admin-seo-management-page__panel-58c53e5">
+                <span className="admin-seo-management-page__text-5814f25">Total Clicks</span>
+                <span className="admin-seo-management-page__text-1ad3841">
                   {analytics.summary.totalClicks}
                 </span>
               </div>
-              <div className="p-3 bg-blue-50/50 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900/40 rounded-xl text-center">
-                <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider block">Total Impressions</span>
-                <span className="text-xl font-extrabold text-blue-600 dark:text-blue-400">
+              <div className="admin-seo-management-page__panel-6eba860">
+                <span className="admin-seo-management-page__text-5814f25">Total Impressions</span>
+                <span className="admin-seo-management-page__text-69ab63f">
                   {analytics.summary.totalImpressions}
                 </span>
               </div>
-              <div className="p-3 bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/40 rounded-xl text-center">
-                <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider block">Average CTR</span>
-                <span className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400">
+              <div className="admin-seo-management-page__panel-446d5d2">
+                <span className="admin-seo-management-page__text-5814f25">Average CTR</span>
+                <span className="admin-seo-management-page__text-f07f983">
                   {(analytics.summary.avgCtr * 100).toFixed(1)}%
                 </span>
               </div>
-              <div className="p-3 bg-amber-50/50 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/40 rounded-xl text-center">
-                <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider block">Average Position</span>
-                <span className="text-xl font-extrabold text-amber-600 dark:text-amber-400">
+              <div className="admin-seo-management-page__panel-c8e3b88">
+                <span className="admin-seo-management-page__text-5814f25">Average Position</span>
+                <span className="admin-seo-management-page__text-b4145ad">
                   {analytics.summary.avgPosition > 0 ? analytics.summary.avgPosition : "—"}
                 </span>
               </div>
             </div>
 
             {analytics.rows && analytics.rows.length > 0 && (
-              <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-                <table className="w-full text-xs text-left">
-                  <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 font-semibold border-b border-slate-200 dark:border-slate-700">
+              <div className="admin-seo-management-page__section-59c897e">
+                <table className="admin-seo-management-page__table-629db59">
+                  <thead className="admin-seo-management-page__thead-75e25c0">
                     <tr>
-                      <th className="p-2.5">Top Queries</th>
-                      <th className="p-2.5 text-right">Clicks</th>
-                      <th className="p-2.5 text-right">Impressions</th>
-                      <th className="p-2.5 text-right">CTR</th>
-                      <th className="p-2.5 text-right">Position</th>
+                      <th className="admin-seo-management-page__column-heading-55e1d78">Top Queries</th>
+                      <th className="admin-seo-management-page__column-heading-bf8798d">Clicks</th>
+                      <th className="admin-seo-management-page__column-heading-bf8798d">Impressions</th>
+                      <th className="admin-seo-management-page__column-heading-bf8798d">CTR</th>
+                      <th className="admin-seo-management-page__column-heading-bf8798d">Position</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="admin-seo-management-page__tbody-8208b35">
                     {analytics.rows.map((row: any, i: number) => (
-                      <tr key={i} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
-                        <td className="p-2.5 font-medium text-slate-800 dark:text-slate-200">
+                      <tr key={i} className="admin-seo-management-page__row-cdae95a">
+                        <td className="admin-seo-management-page__cell-f6b3e42">
                           {row.keys ? row.keys.join(" / ") : "—"}
                         </td>
-                        <td className="p-2.5 text-right font-bold text-[#6C2BD9]">{row.clicks}</td>
-                        <td className="p-2.5 text-right text-slate-600 dark:text-slate-400">{row.impressions}</td>
-                        <td className="p-2.5 text-right text-emerald-600 font-semibold">
+                        <td className="admin-seo-management-page__cell-daf7ff5">{row.clicks}</td>
+                        <td className="admin-seo-management-page__cell-d48746a">{row.impressions}</td>
+                        <td className="admin-seo-management-page__cell-a425e64">
                           {(row.ctr * 100).toFixed(1)}%
                         </td>
-                        <td className="p-2.5 text-right text-slate-600 dark:text-slate-400">{row.position}</td>
+                        <td className="admin-seo-management-page__cell-d48746a">{row.position}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -677,7 +677,7 @@ export const SeoManagementPage: React.FC = () => {
             )}
           </div>
         ) : (
-          <div className="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
+          <div className="admin-seo-management-page__section-2114309">
             Click "Fetch Analytics" above to query Google Search Console API for impressions, clicks, and rankings.
           </div>
         )}

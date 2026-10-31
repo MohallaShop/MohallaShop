@@ -64,58 +64,58 @@ export const SupportPage: React.FC<SupportPageProps> = ({ initialStatus }) => {
   };
 
   return (
-    <div className="space-y-3 sm:space-y-4">
+    <div className="admin-support-page__section-b10d3e2">
       <div>
         <h2 className="admin-heading">Support & Escalations Center</h2>
-        <p className="admin-desc mt-0.5">
+        <p className="admin-support-page__body-text-1719cf3 admin-desc">
           Merchant and customer inquiry handling, verification queries, dispute resolution, and operational notes.
         </p>
       </div>
 
-      <div className="admin-card overflow-hidden">
+      <div className="admin-support-page__section-06a6ff7 admin-card">
         {loading ? (
-          <div className="p-8 text-center text-xs text-slate-400">Loading support tickets...</div>
+          <div className="admin-support-page__section-03c4d28">Loading support tickets...</div>
         ) : tickets.length === 0 ? (
-          <div className="p-12 text-center text-xs text-slate-400">No open support tickets.</div>
+          <div className="admin-support-page__section-819d844">No open support tickets.</div>
         ) : (
           <>
             {/* Mobile View */}
-            <div className="block md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="admin-support-page__section-14f1b04">
               {tickets.map((t) => (
                 <div
                   key={t.id}
                   onClick={() => handleOpenTicket(t)}
-                  className="p-2 sm:p-2.5 space-y-1.5 hover:bg-slate-50/50 dark:hover:bg-slate-800/40 cursor-pointer"
+                  className="admin-support-page__section-848b39f"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-mono font-bold text-slate-900 dark:text-white text-[11.5px]">{t.ticket_number}</span>
+                  <div className="admin-support-page__layout-1767a07">
+                    <div className="admin-support-page__section-91cd4a9">
+                      <div className="admin-support-page__layout-47d27d2">
+                        <span className="admin-support-page__text-9e940e3">{t.ticket_number}</span>
                         <span
-                          className={`px-1.5 py-0.2 rounded text-[8.5px] font-bold uppercase ${
+                          className={`admin-support-page__text-a8d7c54 ${
                             t.priority === "critical"
-                              ? "bg-rose-100 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300"
+                              ? "admin-support-page__text-1ebc780"
                               : t.priority === "high"
-                              ? "bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300"
-                              : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
+                              ? "admin-support-page__text-90936cf"
+                              : "admin-support-page__text-56cc8c1"
                           }`}
                         >
                           {t.priority}
                         </span>
                       </div>
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                        {t.requester_name} · <span className="capitalize">{t.requester_type}</span>
+                      <div className="admin-support-page__section-2f0084e">
+                        {t.requester_name} · <span className="admin-support-page__text-cc35a22">{t.requester_type}</span>
                       </div>
                     </div>
                     <StatusBadge status={t.status} size="sm" />
                   </div>
 
-                  <p className="text-[10.5px] text-slate-700 dark:text-slate-300 truncate">
+                  <p className="admin-support-page__body-text-88e7502">
                     {t.subject}
                   </p>
 
-                  <div className="flex items-center justify-between text-[10px] pt-1 border-t border-slate-100 dark:border-slate-800">
-                    <span className="text-[9px] text-slate-400">
+                  <div className="admin-support-page__layout-6fa141f">
+                    <span className="admin-support-page__text-360ec53">
                       {new Date(t.created_at).toLocaleDateString("en-IN", { month: "short", day: "numeric" })}
                     </span>
                     <button
@@ -123,7 +123,7 @@ export const SupportPage: React.FC<SupportPageProps> = ({ initialStatus }) => {
                         e.stopPropagation();
                         handleOpenTicket(t);
                       }}
-                      className="px-2 py-0.5 text-[9.5px] font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 rounded border border-emerald-200 dark:border-emerald-800 cursor-pointer"
+                      className="admin-support-page__action-146a862"
                     >
                       Resolve →
                     </button>
@@ -133,58 +133,58 @@ export const SupportPage: React.FC<SupportPageProps> = ({ initialStatus }) => {
             </div>
 
             {/* Desktop Table View */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
+            <div className="admin-support-page__section-457515b">
+              <table className="admin-support-page__table-8ca3651">
                 <thead>
-                  <tr className="bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[10.5px]">
-                    <th className="px-3.5 py-2.5">Ticket ID</th>
-                    <th className="px-3.5 py-2.5">Requester</th>
-                    <th className="px-3.5 py-2.5">Subject</th>
-                    <th className="px-3.5 py-2.5">Priority</th>
-                    <th className="px-3.5 py-2.5">Status</th>
-                    <th className="px-3.5 py-2.5">Created</th>
-                    <th className="px-3.5 py-2.5 text-right">Actions</th>
+                  <tr className="admin-support-page__row-c099f56">
+                    <th className="admin-support-page__column-heading-1a86512">Ticket ID</th>
+                    <th className="admin-support-page__column-heading-1a86512">Requester</th>
+                    <th className="admin-support-page__column-heading-1a86512">Subject</th>
+                    <th className="admin-support-page__column-heading-1a86512">Priority</th>
+                    <th className="admin-support-page__column-heading-1a86512">Status</th>
+                    <th className="admin-support-page__column-heading-1a86512">Created</th>
+                    <th className="admin-support-page__column-heading-2531705">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 bg-white dark:bg-[#131B2E]">
+                <tbody className="admin-support-page__tbody-d45ccff">
                   {tickets.map((t) => (
                     <tr
                       key={t.id}
                       onClick={() => handleOpenTicket(t)}
-                      className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors cursor-pointer"
+                      className="admin-support-page__row-73658cf"
                     >
-                      <td className="px-3.5 py-2.5 font-mono font-bold text-slate-900 dark:text-white">{t.ticket_number}</td>
-                      <td className="px-3.5 py-2.5">
-                        <div className="font-semibold text-slate-900 dark:text-white">{t.requester_name}</div>
-                        <div className="text-[10px] text-slate-400 capitalize">{t.requester_type}</div>
+                      <td className="admin-support-page__cell-17891e2">{t.ticket_number}</td>
+                      <td className="admin-support-page__cell-75c93b8">
+                        <div className="admin-support-page__section-0483905">{t.requester_name}</div>
+                        <div className="admin-support-page__section-c4f1ac2">{t.requester_type}</div>
                       </td>
-                      <td className="px-3.5 py-2.5 font-medium text-slate-800 dark:text-slate-200 max-w-sm truncate">{t.subject}</td>
-                      <td className="px-3.5 py-2.5">
+                      <td className="admin-support-page__cell-4867401">{t.subject}</td>
+                      <td className="admin-support-page__cell-75c93b8">
                         <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                          className={`admin-support-page__text-f4f9788 ${
                             t.priority === "critical"
-                              ? "bg-rose-100 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300"
+                              ? "admin-support-page__text-1ebc780"
                               : t.priority === "high"
-                              ? "bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300"
-                              : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
+                              ? "admin-support-page__text-90936cf"
+                              : "admin-support-page__text-56cc8c1"
                           }`}
                         >
                           {t.priority}
                         </span>
                       </td>
-                      <td className="px-3.5 py-2.5">
+                      <td className="admin-support-page__cell-75c93b8">
                         <StatusBadge status={t.status} size="sm" />
                       </td>
-                      <td className="px-3.5 py-2.5 text-slate-400">
+                      <td className="admin-support-page__cell-f3695e0">
                         {new Date(t.created_at).toLocaleDateString()}
                       </td>
-                      <td className="px-3.5 py-2.5 text-right">
+                      <td className="admin-support-page__cell-1d5252c">
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
                             handleOpenTicket(t);
                           }}
-                          className="px-2 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 rounded border border-emerald-200 dark:border-emerald-800 cursor-pointer"
+                          className="admin-support-page__action-d506144"
                         >
                           Resolve
                         </button>
@@ -205,18 +205,18 @@ export const SupportPage: React.FC<SupportPageProps> = ({ initialStatus }) => {
         title={selectedTicket?.ticket_number || "Support Ticket"}
         subtitle={`From ${selectedTicket?.requester_name} (${selectedTicket?.requester_type})`}
         badge={<StatusBadge status={selectedTicket?.status || "open"} />}
-        widthClass="max-w-2xl sm:max-w-3xl"
+        widthClass="admin-support-page__drawer-width-558c36a"
         footer={
-          <div className="flex items-center gap-2">
+          <div className="admin-support-page__layout-c5290c6">
             <button
               onClick={() => setDrawerOpen(false)}
-              className="px-3.5 py-2 text-xs text-slate-600 hover:bg-slate-100 rounded border border-slate-200"
+              className="admin-support-page__action-2a45e4a"
             >
               Cancel
             </button>
             <button
               onClick={handleSaveTicket}
-              className="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded shadow-xs"
+              className="admin-support-page__action-7c35117"
             >
               Save Resolution Note
             </button>
@@ -224,27 +224,27 @@ export const SupportPage: React.FC<SupportPageProps> = ({ initialStatus }) => {
         }
       >
         {selectedTicket && (
-          <div className="space-y-4 text-xs">
-            <div className="bg-white p-4 rounded-lg border border-slate-200 space-y-2">
-              <h4 className="font-bold text-slate-900 text-xs">{selectedTicket.subject}</h4>
-              <p className="text-slate-600 leading-relaxed bg-slate-50 p-3 rounded border border-slate-100">
+          <div className="admin-support-page__section-f93ae7c">
+            <div className="admin-support-page__panel-445b2c6">
+              <h4 className="admin-support-page__heading-9c36c1c">{selectedTicket.subject}</h4>
+              <p className="admin-support-page__body-text-09e1191">
                 {selectedTicket.message}
               </p>
-              <div className="text-slate-400 text-[11px] pt-1">
+              <div className="admin-support-page__section-2c382c4">
                 Contact: <strong>{selectedTicket.requester_contact || "Registered profile"}</strong>
               </div>
             </div>
 
-            <div className="bg-white p-4 rounded-lg border border-slate-200 space-y-3">
-              <h4 className="font-bold text-slate-900 uppercase tracking-wider text-[11px]">
+            <div className="admin-support-page__panel-2daad8d">
+              <h4 className="admin-support-page__heading-9e12ee8">
                 Resolution Controls
               </h4>
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Update Ticket Status</label>
+                <label className="admin-support-page__field-label-58bb17c">Update Ticket Status</label>
                 <select
                   value={newStatus}
                   onChange={(e) => setNewStatus(e.target.value)}
-                  className="w-full p-2 bg-slate-50 border border-slate-200 rounded text-slate-900 font-medium"
+                  className="admin-support-page__field-6df880c"
                 >
                   <option value="open">Open</option>
                   <option value="in_progress">In Progress</option>
@@ -255,7 +255,7 @@ export const SupportPage: React.FC<SupportPageProps> = ({ initialStatus }) => {
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">
+                <label className="admin-support-page__field-label-58bb17c">
                   Internal Administrative Note
                 </label>
                 <textarea
@@ -263,7 +263,7 @@ export const SupportPage: React.FC<SupportPageProps> = ({ initialStatus }) => {
                   value={newNotes}
                   onChange={(e) => setNewNotes(e.target.value)}
                   placeholder="Document the resolution or instructions given..."
-                  className="w-full p-2 bg-slate-50 border border-slate-200 rounded text-slate-900"
+                  className="admin-support-page__field-fc88699"
                 />
               </div>
             </div>

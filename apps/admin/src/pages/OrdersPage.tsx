@@ -160,8 +160,8 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
       header: "Order Number",
       render: (o) => (
         <div>
-          <span className="font-mono font-bold text-slate-900 dark:text-white">{o.order_number}</span>
-          <div className="text-[11px] text-slate-400">
+          <span className="admin-font-mono-0e657 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">{o.order_number}</span>
+          <div className="admin-font-size-11px-d058c admin-text-color-slate-400-8d44c">
             {new Date(o.created_at).toLocaleDateString([], { month: "short", day: "numeric" })} ·{" "}
             {new Date(o.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
           </div>
@@ -171,25 +171,25 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
     {
       key: "shop_name",
       header: "Store",
-      render: (o) => <span className="font-medium text-slate-900 dark:text-white">{o.shop_name}</span>,
+      render: (o) => <span className="admin-font-medium-2689f admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">{o.shop_name}</span>,
     },
     {
       key: "items_count",
       header: "Items",
-      render: (o) => <span className="text-slate-600 dark:text-slate-300 font-medium">{o.items_count ?? 1} items</span>,
+      render: (o) => <span className="admin-text-color-slate-600-2d6fb admin-dark-text-slate-300-ca110 admin-font-medium-2689f">{o.items_count ?? 1} items</span>,
     },
     {
       key: "total",
       header: "Total",
-      render: (o) => <span className="font-bold text-slate-900 dark:text-white">₹{o.total}</span>,
+      render: (o) => <span className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">₹{o.total}</span>,
     },
     {
       key: "payment",
       header: "Payment",
       render: (o) => (
         <div>
-          <span className="font-medium uppercase text-slate-800 dark:text-slate-200">{o.payment_method}</span>
-          <span className="ml-1 text-[10px] text-slate-400">({o.payment_status})</span>
+          <span className="admin-font-medium-2689f admin-uppercase-117ec admin-text-color-slate-800-c6979 admin-dark-text-slate-200-7b1a9">{o.payment_method}</span>
+          <span className="admin-margin-left-1-f58b0 admin-font-size-10px-1dc57 admin-text-color-slate-400-8d44c">({o.payment_status})</span>
         </div>
       ),
     },
@@ -208,7 +208,7 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
             e.stopPropagation();
             openOrderDetail(o.id);
           }}
-          className="px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 rounded border border-emerald-200 dark:border-emerald-800 transition-colors cursor-pointer"
+          className="admin-padding-inline-2-5-0b914 admin-padding-block-1-660d2 admin-font-size-xs-35909 admin-font-semibold-e83a7 admin-text-color-emerald-700-cf2c3 admin-dark-text-emerald-400-1c641 admin-hover-bg-emerald-50-8d177 admin-dark-hover-bg-emerald-950-40-2d04c admin-border-radius-07389 admin-border-ca6bc admin-border-emerald-200-5d261 admin-dark-border-emerald-800-1e2c8 admin-transition-colors-ceb69 admin-cursor-pointer-34516"
         >
           View Details
         </button>
@@ -217,33 +217,33 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
   ];
 
   const mobileCardRender = (o: AdminOrder) => (
-    <div className="p-3 space-y-2">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0 flex-1">
-          <div className="font-mono font-bold text-slate-900 dark:text-white text-xs truncate">{o.order_number}</div>
-          <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+    <div className="admin-padding-3-eb6e8 admin-vertical-space-2-6f7e0">
+      <div className="admin-display-flex-60fbb admin-align-items-start-60541 admin-justify-content-between-8ef22 admin-gap-2-77a2a">
+        <div className="admin-min-width-0-7e0b7 admin-flex-1-36e57">
+          <div className="admin-font-mono-0e657 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-font-size-xs-35909 admin-truncate-f283e">{o.order_number}</div>
+          <div className="admin-font-size-10px-1dc57 admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027 admin-truncate-f283e admin-margin-top-0-5-15e1b">
             {o.shop_name} · {new Date(o.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
           </div>
         </div>
         <StatusBadge status={o.order_status} size="sm" />
       </div>
 
-      <div className="flex items-center justify-between text-xs pt-1.5 border-t border-slate-100 dark:border-slate-800">
-        <div className="text-slate-600 dark:text-slate-300">
-          Total: <strong className="text-slate-900 dark:text-slate-100 font-bold">₹{o.total}</strong>
-          <span className="mx-1 text-slate-300 dark:text-slate-600">·</span>
-          <span className="uppercase text-[10px] text-slate-500 dark:text-slate-400 font-semibold">{o.payment_method}</span>
+      <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22 admin-font-size-xs-35909 admin-padding-top-1-5-6874b admin-border-t-b950d admin-border-slate-100-e4888 admin-dark-border-slate-800-2072c">
+        <div className="admin-text-color-slate-600-2d6fb admin-dark-text-slate-300-ca110">
+          Total: <strong className="admin-text-color-slate-900-f5f13 admin-dark-text-slate-100-e1d41 admin-font-bold-69450">₹{o.total}</strong>
+          <span className="admin-margin-inline-1-0da48 admin-text-color-slate-300-02d45 admin-dark-text-slate-600-d8ef3">·</span>
+          <span className="admin-uppercase-117ec admin-font-size-10px-1dc57 admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027 admin-font-semibold-e83a7">{o.payment_method}</span>
         </div>
-        <span className="text-[10px] text-slate-400">{o.items_count ?? 1} items</span>
+        <span className="admin-font-size-10px-1dc57 admin-text-color-slate-400-8d44c">{o.items_count ?? 1} items</span>
       </div>
     </div>
   );
 
   return (
-    <div className="space-y-4">
+    <div className="admin-vertical-space-4-3e7ce">
       <div>
         <h2 className="admin-heading">Orders & Fulfillment Control</h2>
-        <p className="admin-desc mt-0.5">
+        <p className="admin-desc admin-margin-top-0-5-15e1b">
           Live marketplace orders, fulfillment workflows, status overrides, and cancellation audits.
         </p>
       </div>
@@ -317,15 +317,15 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
         title={orderDetail?.order?.order_number || "Order Inspection"}
         subtitle={`Placed at ${new Date(orderDetail?.order?.created_at || Date.now()).toLocaleString()}`}
         badge={<StatusBadge status={orderDetail?.order?.order_status || "placed"} />}
-        widthClass="max-w-3xl lg:max-w-4xl"
+        panelSize="extraWide"
         footer={
-          <div className="flex items-center justify-between w-full">
+          <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22 admin-width-full-6da6a">
             {/* Forward Status Action */}
-            <div className="flex items-center gap-1.5">
+            <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-1-5-58284">
               {currentOrder?.order_status === "placed" && (
                 <button
                   onClick={() => promptStatusChange(currentOrder.id, "accepted")}
-                  className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-bold transition-colors cursor-pointer"
+                  className="admin-padding-inline-3-0e17f admin-padding-block-1-5-ec009 admin-background-emerald-600-0e4e3 admin-hover-bg-emerald-700-5e6d7 admin-text-color-white-72a4c admin-border-radius-07389 admin-font-size-xs-35909 admin-font-bold-69450 admin-transition-colors-ceb69 admin-cursor-pointer-34516"
                 >
                   Accept Order
                 </button>
@@ -333,7 +333,7 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
               {currentOrder?.order_status === "accepted" && (
                 <button
                   onClick={() => promptStatusChange(currentOrder.id, "preparing")}
-                  className="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded text-xs font-bold transition-colors cursor-pointer"
+                  className="admin-padding-inline-3-0e17f admin-padding-block-1-5-ec009 admin-background-sky-600-79a92 admin-hover-bg-sky-700-e5132 admin-text-color-white-72a4c admin-border-radius-07389 admin-font-size-xs-35909 admin-font-bold-69450 admin-transition-colors-ceb69 admin-cursor-pointer-34516"
                 >
                   Mark Preparing
                 </button>
@@ -341,7 +341,7 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
               {currentOrder?.order_status === "preparing" && (
                 <button
                   onClick={() => promptStatusChange(currentOrder.id, "ready")}
-                  className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded text-xs font-bold transition-colors cursor-pointer"
+                  className="admin-padding-inline-3-0e17f admin-padding-block-1-5-ec009 admin-background-amber-600-87e4d admin-hover-bg-amber-700-09d9d admin-text-color-white-72a4c admin-border-radius-07389 admin-font-size-xs-35909 admin-font-bold-69450 admin-transition-colors-ceb69 admin-cursor-pointer-34516"
                 >
                   Mark Ready
                 </button>
@@ -349,7 +349,7 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
               {currentOrder?.order_status === "ready" && (
                 <button
                   onClick={() => promptStatusChange(currentOrder.id, "dispatched")}
-                  className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded text-xs font-bold transition-colors cursor-pointer"
+                  className="admin-padding-inline-3-0e17f admin-padding-block-1-5-ec009 admin-background-purple-600-d4dab admin-hover-bg-purple-700-0def8 admin-text-color-white-72a4c admin-border-radius-07389 admin-font-size-xs-35909 admin-font-bold-69450 admin-transition-colors-ceb69 admin-cursor-pointer-34516"
                 >
                   Dispatch Order
                 </button>
@@ -357,7 +357,7 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
               {currentOrder?.order_status === "dispatched" && (
                 <button
                   onClick={() => promptStatusChange(currentOrder.id, "delivered")}
-                  className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-bold transition-colors cursor-pointer"
+                  className="admin-padding-inline-3-0e17f admin-padding-block-1-5-ec009 admin-background-emerald-600-0e4e3 admin-hover-bg-emerald-700-5e6d7 admin-text-color-white-72a4c admin-border-radius-07389 admin-font-size-xs-35909 admin-font-bold-69450 admin-transition-colors-ceb69 admin-cursor-pointer-34516"
                 >
                   Mark Delivered
                 </button>
@@ -365,11 +365,11 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
             </div>
 
             {/* Consequential Actions */}
-            <div className="flex items-center gap-1.5">
+            <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-1-5-58284">
               {orderDetail?.order?.order_status !== "cancelled" && orderDetail?.order?.order_status !== "delivered" && (
                 <button
                   onClick={() => promptStatusChange(orderDetail!.order.id, "cancelled")}
-                  className="px-3 py-1.5 text-xs font-semibold text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 rounded border border-rose-200 dark:border-rose-800 cursor-pointer"
+                  className="admin-padding-inline-3-0e17f admin-padding-block-1-5-ec009 admin-font-size-xs-35909 admin-font-semibold-e83a7 admin-text-color-rose-700-b5442 admin-dark-text-rose-400-897de admin-background-rose-50-0759a admin-dark-bg-rose-950-40-363d8 admin-hover-bg-rose-100-c29b4 admin-border-radius-07389 admin-border-ca6bc admin-border-rose-200-959f4 admin-dark-border-rose-800-b33ba admin-cursor-pointer-34516"
                 >
                   Cancel Order
                 </button>
@@ -377,7 +377,7 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
               {orderDetail?.order?.order_status !== "refunded" && (
                 <button
                   onClick={() => promptStatusChange(orderDetail!.order.id, "refunded")}
-                  className="px-3 py-1.5 text-xs font-semibold text-amber-800 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 rounded border border-amber-300 dark:border-amber-800 cursor-pointer"
+                  className="admin-padding-inline-3-0e17f admin-padding-block-1-5-ec009 admin-font-size-xs-35909 admin-font-semibold-e83a7 admin-text-color-amber-800-5c623 admin-dark-text-amber-400-fd09e admin-background-amber-50-67d22 admin-dark-bg-amber-950-40-2c252 admin-hover-bg-amber-100-fab25 admin-border-radius-07389 admin-border-ca6bc admin-border-amber-300-06f21 admin-dark-border-amber-800-a76b7 admin-cursor-pointer-34516"
                 >
                   Issue Refund
                 </button>
@@ -387,49 +387,49 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
         }
       >
         {detailLoading ? (
-          <div className="p-8 text-center text-xs text-slate-400">Loading order breakdown...</div>
+          <div className="admin-padding-8-845f5 admin-text-color-center-ca6bf admin-font-size-xs-35909 admin-text-color-slate-400-8d44c">Loading order breakdown...</div>
         ) : orderDetail?.order ? (
-          <div className="space-y-4 text-xs">
+          <div className="admin-vertical-space-4-3e7ce admin-font-size-xs-35909">
             {/* Visual Order Timeline */}
-            <div className="bg-white dark:bg-slate-800/60 p-4 rounded-lg border border-slate-200 dark:border-slate-700">
-              <h4 className="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px] border-b border-slate-100 dark:border-slate-700 pb-2 mb-3">
+            <div className="admin-background-white-5e10c admin-dark-bg-slate-800-60-40905 admin-padding-4-8e634 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7">
+              <h4 className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-uppercase-117ec admin-tracking-wider-09ace admin-font-size-11px-d058c admin-border-b-65fdb admin-border-slate-100-e4888 admin-dark-border-slate-700-30fb7 admin-padding-bottom-2-f4cc5 admin-margin-bottom-3-1bb88">
                 Fulfillment Timeline
               </h4>
 
               {isTerminated ? (
-                <div className="p-3 rounded bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 flex items-center justify-between">
-                  <span className="font-bold text-rose-800 dark:text-rose-300 uppercase tracking-wider text-xs">
+                <div className="admin-padding-3-eb6e8 admin-border-radius-07389 admin-background-rose-50-0759a admin-dark-bg-rose-950-40-363d8 admin-border-ca6bc admin-border-rose-200-959f4 admin-dark-border-rose-800-b33ba admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22">
+                  <span className="admin-font-bold-69450 admin-text-color-rose-800-6699d admin-dark-text-rose-300-4947b admin-uppercase-117ec admin-tracking-wider-09ace admin-font-size-xs-35909">
                     Order {currentOrder.order_status}
                   </span>
-                  <span className="text-[11px] text-rose-600 dark:text-rose-400">
+                  <span className="admin-font-size-11px-d058c admin-text-color-rose-600-595fc admin-dark-text-rose-400-897de">
                     Updated: {new Date(currentOrder.updated_at || currentOrder.created_at).toLocaleTimeString()}
                   </span>
                 </div>
               ) : (
-                <div className="flex items-center justify-between relative px-2">
+                <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22 admin-relative-d8997 admin-padding-inline-2-d5eab">
                   {ORDER_STEPS.map((step, idx) => {
                     const isPassed = idx <= currentStatusIndex;
                     const isCurrent = idx === currentStatusIndex;
                     return (
-                      <div key={step} className="flex flex-col items-center z-10">
+                      <div key={step} className="admin-display-flex-60fbb admin-flex-col-8ddde admin-align-items-center-3960f admin-z-10-23681">
                         <div
-                          className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-[10px] transition-colors ${
+                          className={`admin-width-6-7ec10 admin-height-6-f6fe9 admin-border-radius-full-ac204 admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-center-86843 admin-font-bold-69450 admin-font-size-10px-1dc57 admin-transition-colors-ceb69 ${
                             isCurrent
-                              ? "bg-emerald-600 text-white ring-4 ring-emerald-100 dark:ring-emerald-950"
+                              ? "admin-background-emerald-600-0e4e3 admin-text-color-white-72a4c admin-ring-4-44559 admin-ring-emerald-100-cd7d3 admin-dark-ring-emerald-950-7a35b"
                               : isPassed
-                              ? "bg-emerald-500 text-white"
-                              : "bg-slate-100 dark:bg-slate-700 text-slate-400"
+                              ? "admin-background-emerald-500-1d40a admin-text-color-white-72a4c"
+                              : "admin-background-slate-100-34d54 admin-dark-bg-slate-700-3423e admin-text-color-slate-400-8d44c"
                           }`}
                         >
                           {idx + 1}
                         </div>
                         <span
-                          className={`mt-1.5 text-[9.5px] uppercase font-semibold capitalize text-center ${
+                          className={`admin-margin-top-1-5-aac62 admin-font-size-9-5px-0a1f8 admin-uppercase-117ec admin-font-semibold-e83a7 admin-capitalize-d01a3 admin-text-color-center-ca6bf ${
                             isCurrent
-                              ? "text-emerald-700 dark:text-emerald-400 font-bold"
+                              ? "admin-text-color-emerald-700-cf2c3 admin-dark-text-emerald-400-1c641 admin-font-bold-69450"
                               : isPassed
-                              ? "text-slate-700 dark:text-slate-300"
-                              : "text-slate-400 dark:text-slate-500"
+                              ? "admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110"
+                              : "admin-text-color-slate-400-8d44c admin-dark-text-slate-500-15b16"
                           }`}
                         >
                           {step.replace(/_/g, " ")}
@@ -443,67 +443,67 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
 
             {/* Delivery Dispatch Info if available */}
             {orderDetail.delivery && (
-              <div className="bg-white dark:bg-slate-800/60 p-4 rounded-lg border border-slate-200 dark:border-slate-700 space-y-2">
-                <h4 className="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px] border-b border-slate-100 dark:border-slate-700 pb-2">
+              <div className="admin-background-white-5e10c admin-dark-bg-slate-800-60-40905 admin-padding-4-8e634 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-vertical-space-2-6f7e0">
+                <h4 className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-uppercase-117ec admin-tracking-wider-09ace admin-font-size-11px-d058c admin-border-b-65fdb admin-border-slate-100-e4888 admin-dark-border-slate-700-30fb7 admin-padding-bottom-2-f4cc5">
                   Delivery Fleet Dispatch
                 </h4>
-                <div className="grid grid-cols-2 gap-2 text-slate-700 dark:text-slate-300">
+                <div className="admin-display-grid-f3c54 admin-grid-cols-2-8e75e admin-gap-2-77a2a admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110">
                   <div>
-                    <span className="text-slate-400 text-[10px] block">Assigned Rider</span>
-                    <span className="font-bold text-slate-900 dark:text-white">
+                    <span className="admin-text-color-slate-400-8d44c admin-font-size-10px-1dc57 admin-display-block-0214b">Assigned Rider</span>
+                    <span className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">
                       {orderDetail.delivery.rider_name || "Unassigned"}
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-400 text-[10px] block">Rider Contact</span>
-                    <span className="font-mono text-slate-900 dark:text-white">
+                    <span className="admin-text-color-slate-400-8d44c admin-font-size-10px-1dc57 admin-display-block-0214b">Rider Contact</span>
+                    <span className="admin-font-mono-0e657 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">
                       {orderDetail.delivery.rider_phone || "—"}
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-400 text-[10px] block">Dispatch Status</span>
+                    <span className="admin-text-color-slate-400-8d44c admin-font-size-10px-1dc57 admin-display-block-0214b">Dispatch Status</span>
                     <StatusBadge status={orderDetail.delivery.status || "pending"} size="sm" />
                   </div>
                   <div>
-                    <span className="text-slate-400 text-[10px] block">Estimated Delivery</span>
-                    <span className="text-slate-900 dark:text-white">15-25 minutes</span>
+                    <span className="admin-text-color-slate-400-8d44c admin-font-size-10px-1dc57 admin-display-block-0214b">Estimated Delivery</span>
+                    <span className="admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">15-25 minutes</span>
                   </div>
                 </div>
               </div>
             )}
 
             {/* Store & Pricing summary */}
-            <div className="bg-white dark:bg-slate-800/60 p-4 rounded-lg border border-slate-200 dark:border-slate-700 space-y-2">
-              <h4 className="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px] border-b border-slate-100 dark:border-slate-700 pb-2">
+            <div className="admin-background-white-5e10c admin-dark-bg-slate-800-60-40905 admin-padding-4-8e634 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-vertical-space-2-6f7e0">
+              <h4 className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-uppercase-117ec admin-tracking-wider-09ace admin-font-size-11px-d058c admin-border-b-65fdb admin-border-slate-100-e4888 admin-dark-border-slate-700-30fb7 admin-padding-bottom-2-f4cc5">
                 Order Financial Breakdown
               </h4>
-              <div className="flex justify-between text-slate-600 dark:text-slate-300">
+              <div className="admin-display-flex-60fbb admin-justify-content-between-8ef22 admin-text-color-slate-600-2d6fb admin-dark-text-slate-300-ca110">
                 <span>Fulfillment Store:</span>
-                <span className="font-semibold text-slate-900 dark:text-white">{orderDetail.order.shop_name}</span>
+                <span className="admin-font-semibold-e83a7 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">{orderDetail.order.shop_name}</span>
               </div>
-              <div className="flex justify-between text-slate-600 dark:text-slate-300">
+              <div className="admin-display-flex-60fbb admin-justify-content-between-8ef22 admin-text-color-slate-600-2d6fb admin-dark-text-slate-300-ca110">
                 <span>Payment Method:</span>
-                <span className="font-semibold uppercase text-slate-900 dark:text-white">
+                <span className="admin-font-semibold-e83a7 admin-uppercase-117ec admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">
                   {orderDetail.order.payment_method} ({orderDetail.order.payment_status})
                 </span>
               </div>
-              <div className="flex justify-between text-slate-600 dark:text-slate-300">
+              <div className="admin-display-flex-60fbb admin-justify-content-between-8ef22 admin-text-color-slate-600-2d6fb admin-dark-text-slate-300-ca110">
                 <span>Items Subtotal:</span>
-                <span className="text-slate-900 dark:text-white font-medium">₹{orderDetail.order.items_total}</span>
+                <span className="admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-font-medium-2689f">₹{orderDetail.order.items_total}</span>
               </div>
-              <div className="flex justify-between text-slate-600 dark:text-slate-300">
+              <div className="admin-display-flex-60fbb admin-justify-content-between-8ef22 admin-text-color-slate-600-2d6fb admin-dark-text-slate-300-ca110">
                 <span>Platform Governance Fee:</span>
-                <span className="text-slate-900 dark:text-white font-medium">₹{orderDetail.order.platform_fee || 5}</span>
+                <span className="admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-font-medium-2689f">₹{orderDetail.order.platform_fee || 5}</span>
               </div>
-              <div className="flex justify-between text-slate-600 dark:text-slate-300">
+              <div className="admin-display-flex-60fbb admin-justify-content-between-8ef22 admin-text-color-slate-600-2d6fb admin-dark-text-slate-300-ca110">
                 <span>Packaging & Handling:</span>
-                <span className="text-slate-900 dark:text-white font-medium">₹{orderDetail.order.packaging_fee || 0}</span>
+                <span className="admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-font-medium-2689f">₹{orderDetail.order.packaging_fee || 0}</span>
               </div>
-              <div className="flex justify-between text-slate-600 dark:text-slate-300">
+              <div className="admin-display-flex-60fbb admin-justify-content-between-8ef22 admin-text-color-slate-600-2d6fb admin-dark-text-slate-300-ca110">
                 <span>Discount / Promo:</span>
-                <span className="text-emerald-700 dark:text-emerald-400 font-medium">-₹{orderDetail.order.discount || 0}</span>
+                <span className="admin-text-color-emerald-700-cf2c3 admin-dark-text-emerald-400-1c641 admin-font-medium-2689f">-₹{orderDetail.order.discount || 0}</span>
               </div>
-              <div className="flex justify-between pt-2 border-t border-slate-100 dark:border-slate-700 font-bold text-sm text-slate-900 dark:text-white">
+              <div className="admin-display-flex-60fbb admin-justify-content-between-8ef22 admin-padding-top-2-f46b6 admin-border-t-b950d admin-border-slate-100-e4888 admin-dark-border-slate-700-30fb7 admin-font-bold-69450 admin-font-size-sm-fc747 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">
                 <span>Total Amount Charged:</span>
                 <span>₹{orderDetail.order.total}</span>
               </div>
@@ -511,20 +511,20 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
 
             {/* Line Items */}
             {orderDetail.items && orderDetail.items.length > 0 && (
-              <div className="bg-white dark:bg-slate-800/60 p-4 rounded-lg border border-slate-200 dark:border-slate-700">
-                <h4 className="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px] border-b border-slate-100 dark:border-slate-700 pb-2 mb-2">
+              <div className="admin-background-white-5e10c admin-dark-bg-slate-800-60-40905 admin-padding-4-8e634 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7">
+                <h4 className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-uppercase-117ec admin-tracking-wider-09ace admin-font-size-11px-d058c admin-border-b-65fdb admin-border-slate-100-e4888 admin-dark-border-slate-700-30fb7 admin-padding-bottom-2-f4cc5 admin-margin-bottom-2-a77ed">
                   Line Items ({orderDetail.items.length})
                 </h4>
-                <div className="divide-y divide-slate-100 dark:divide-slate-700">
+                <div className="admin-divide-y-fa6ac admin-divide-slate-100-dd26e admin-dark-divide-slate-700-dd766">
                   {orderDetail.items.map((it) => (
-                    <div key={it.id} className="py-2.5 flex items-center justify-between">
+                    <div key={it.id} className="admin-padding-block-2-5-e7ee5 admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22">
                       <div>
-                        <div className="font-semibold text-slate-900 dark:text-white">{it.product_name}</div>
-                        <div className="text-slate-400 text-[11px]">
+                        <div className="admin-font-semibold-e83a7 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">{it.product_name}</div>
+                        <div className="admin-text-color-slate-400-8d44c admin-font-size-11px-d058c">
                           Quantity: {it.quantity} × ₹{it.price}
                         </div>
                       </div>
-                      <span className="font-bold text-slate-900 dark:text-white">₹{it.total}</span>
+                      <span className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">₹{it.total}</span>
                     </div>
                   ))}
                 </div>
@@ -533,11 +533,11 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
 
             {/* Customer Details & Address Snapshot */}
             {orderDetail.customerAddress && (
-              <div className="bg-white dark:bg-slate-800/60 p-4 rounded-lg border border-slate-200 dark:border-slate-700">
-                <h4 className="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px] border-b border-slate-100 dark:border-slate-700 pb-2 mb-2">
+              <div className="admin-background-white-5e10c admin-dark-bg-slate-800-60-40905 admin-padding-4-8e634 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7">
+                <h4 className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-uppercase-117ec admin-tracking-wider-09ace admin-font-size-11px-d058c admin-border-b-65fdb admin-border-slate-100-e4888 admin-dark-border-slate-700-30fb7 admin-padding-bottom-2-f4cc5 admin-margin-bottom-2-a77ed">
                   Customer & Delivery Location Snapshot
                 </h4>
-                <div className="text-slate-700 dark:text-slate-300 leading-relaxed space-y-1">
+                <div className="admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110 admin-leading-relaxed-6b189 admin-vertical-space-1-da7c3">
                   <div>
                     <strong>Receiver:</strong> {orderDetail.customerAddress.name || orderDetail.customerAddress.receiver_name}
                   </div>
@@ -561,16 +561,16 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
 
             {/* Audit Logs for this order */}
             {orderDetail.auditLogs && orderDetail.auditLogs.length > 0 && (
-              <div className="bg-white dark:bg-slate-800/60 p-4 rounded-lg border border-slate-200 dark:border-slate-700 space-y-2">
-                <h4 className="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px] border-b border-slate-100 dark:border-slate-700 pb-2">
+              <div className="admin-background-white-5e10c admin-dark-bg-slate-800-60-40905 admin-padding-4-8e634 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-vertical-space-2-6f7e0">
+                <h4 className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-uppercase-117ec admin-tracking-wider-09ace admin-font-size-11px-d058c admin-border-b-65fdb admin-border-slate-100-e4888 admin-dark-border-slate-700-30fb7 admin-padding-bottom-2-f4cc5">
                   Admin Action History
                 </h4>
-                <div className="divide-y divide-slate-100 dark:divide-slate-700">
+                <div className="admin-divide-y-fa6ac admin-divide-slate-100-dd26e admin-dark-divide-slate-700-dd766">
                   {orderDetail.auditLogs.map((log) => (
-                    <div key={log.id} className="py-2 text-[11px]">
-                      <div className="font-semibold text-slate-800 dark:text-slate-200">{log.admin_name} — {log.action}</div>
-                      {log.reason && <div className="text-slate-500 italic">&ldquo;{log.reason}&rdquo;</div>}
-                      <div className="text-slate-400 mt-0.5">{new Date(log.created_at).toLocaleString()}</div>
+                    <div key={log.id} className="admin-padding-block-2-03b4d admin-font-size-11px-d058c">
+                      <div className="admin-font-semibold-e83a7 admin-text-color-slate-800-c6979 admin-dark-text-slate-200-7b1a9">{log.admin_name} — {log.action}</div>
+                      {log.reason && <div className="admin-text-color-slate-500-30426 admin-italic-90665">&ldquo;{log.reason}&rdquo;</div>}
+                      <div className="admin-text-color-slate-400-8d44c admin-margin-top-0-5-15e1b">{new Date(log.created_at).toLocaleString()}</div>
                     </div>
                   ))}
                 </div>

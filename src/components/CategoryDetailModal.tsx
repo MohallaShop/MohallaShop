@@ -545,29 +545,29 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[9999] bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200"
+      className="categorydetailmodal__overlay-001 animate-in fade-in"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={`${category.name} Discovery`}
     >
       <div
-        className="w-full sm:max-w-2xl max-h-[92vh] sm:max-h-[85vh] rounded-t-3xl sm:rounded-3xl bg-white flex flex-col shadow-2xl overflow-hidden animate-in slide-in-from-bottom sm:slide-in-from-bottom-0 sm:zoom-in-95 duration-250 border border-[#E2E8F0]"
+        className="categorydetailmodal__card-001 animate-in slide-in-from-bottom sm:slide-in-from-bottom-0 sm:zoom-in-95"
         onClick={(e) => e.stopPropagation()}
       >
         {/* ============================================================ */}
         {/* MODAL HEADER: Blinkit Style with Category Title & ETA        */}
         {/* ============================================================ */}
-        <div className="bg-white border-b border-[#F1F5F9] px-4 py-3 sm:px-6 sm:py-3.5 flex items-center justify-between gap-3 relative z-10">
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <div className="categorydetailmodal__layout-001">
+          <div className="categorydetailmodal__layout-002">
             {/* Category Icon Container */}
             <div
-              className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center flex-shrink-0"
+              className="categorydetailmodal__layout-003"
             >
               <img
                 src={category.img}
                 alt={category.name}
-                className="w-full h-full object-contain filter drop-shadow-2xs"
+                className="categorydetailmodal__image-001 drop-shadow-2xs"
                 onError={(e) => {
                   e.currentTarget.style.display = "none";
                   const p = e.currentTarget.parentElement;
@@ -581,16 +581,16 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
               />
             </div>
 
-            <div className="min-w-0">
-              <h2 className="font-display font-black text-sm sm:text-lg text-[#0F172A] tracking-tight leading-tight truncate">
+            <div className="categorydetailmodal__container-001">
+              <h2 className="categorydetailmodal__heading-001">
                 {category.name}
               </h2>
-              <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] text-[#64748B] mt-0.5">
-                <span className="font-bold text-emerald-600 flex items-center gap-1 whitespace-nowrap">
+              <div className="categorydetailmodal__layout-004">
+                <span className="categorydetailmodal__text-001">
                   <span>⏱</span> 15–25 mins delivery
                 </span>
                 <span>•</span>
-                <span className="truncate whitespace-nowrap">{displayProducts.length} items</span>
+                <span className="categorydetailmodal__text-002">{displayProducts.length} items</span>
               </div>
             </div>
           </div>
@@ -599,7 +599,7 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#334155] hover:text-[#0F172A] flex items-center justify-center font-bold text-sm transition-all cursor-pointer flex-shrink-0 active:scale-90 shadow-2xs"
+            className="categorydetailmodal__action-button-001"
             title="Close modal"
             aria-label="Close modal"
           >
@@ -610,36 +610,36 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
         {/* ============================================================ */}
         {/* SCROLLABLE MODAL BODY: Generous bottom padding to clear sticky footer */}
         {/* ============================================================ */}
-        <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-4 pb-14 sm:pb-8">
+        <div className="categorydetailmodal__container-002">
           {/* 1. LOCAL SHOPS DELIVERING THIS CATEGORY */}
           {relevantShops.length > 0 && (
             <div>
-              <div className="flex items-center justify-between mb-2 px-0.5">
-                <h3 className="font-display font-black text-xs sm:text-sm text-[#0F172A] flex items-center gap-1.5">
+              <div className="categorydetailmodal__layout-005">
+                <h3 className="categorydetailmodal__heading-002">
                   <span>🏪</span>
                   <span>Stores Delivering {category.name}</span>
                 </h3>
-                <span className="text-[11px] text-[#64748B] font-semibold">
+                <span className="categorydetailmodal__text-003">
                   {relevantShops.length} nearby
                 </span>
               </div>
 
               {/* Horizontal Scrollable Store Cards */}
               <div
-                className="flex items-center gap-2.5 overflow-x-auto pb-1.5 -mx-1 px-1 scroll-smooth"
+                className="categorydetailmodal__layout-006"
                 style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
               >
                 {relevantShops.map((shop) => (
                   <div
                     key={`modal-shop-${shop.id}-${shop.name}`}
                     onClick={() => handleShopClick(shop)}
-                    className="w-[145px] sm:w-[170px] flex-shrink-0 bg-white rounded-2xl border border-[#D8C7FB] hover:border-[#5B21F5]/40 p-2 shadow-2xs hover:shadow-xs transition-all cursor-pointer flex flex-col justify-between group active:scale-98"
+                    className="categorydetailmodal__card-002"
                   >
-                    <div className="relative h-16 sm:h-20 rounded-xl overflow-hidden mb-1.5 bg-[#F8FAFC]">
+                    <div className="categorydetailmodal__container-003">
                       <img
                         src={shop.img || "/categories/placeholder.svg"}
                         alt={shop.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                        className="categorydetailmodal__image-002"
                         loading="lazy"
                         onError={(e) => {
                           const target = e.currentTarget;
@@ -648,25 +648,25 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
                           }
                         }}
                       />
-                      <div className="absolute top-1 left-1 bg-white/95 backdrop-blur-xs text-[9px] font-bold text-[#1E293B] px-1.5 py-0.5 rounded-full shadow-2xs">
+                      <div className="categorydetailmodal__pill-001">
                         ⏱ {shop.time || "15 min"}
                       </div>
                     </div>
                     <div>
-                      <h4 className="font-bold text-[11.5px] sm:text-xs text-[#0F172A] truncate group-hover:text-[#5B21F5] transition-colors">
+                      <h4 className="categorydetailmodal__heading-003">
                         {shop.name}
                       </h4>
-                      <div className="flex items-center gap-1.5 text-[10px] text-[#64748B] mt-0.5">
-                        <span className="text-amber-500 font-black">
+                      <div className="categorydetailmodal__layout-007">
+                        <span className="categorydetailmodal__text-004">
                           ★ {shop.rating || "4.8"}
                         </span>
                         <span>•</span>
-                        <span className="truncate">{shop.dist || "0.5 km"}</span>
+                        <span className="categorydetailmodal__text-005">{shop.dist || "0.5 km"}</span>
                       </div>
                     </div>
                     <button
                       type="button"
-                      className="w-full mt-1.5 py-1 rounded-lg bg-[#FAF9FF] border border-[#DDD6FE] text-[#5B21F5] text-[10px] font-bold group-hover:bg-[#5B21F5] group-hover:text-white transition-all text-center"
+                      className="categorydetailmodal__action-button-002"
                     >
                       Visit Store →
                     </button>
@@ -678,15 +678,15 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
 
           {/* 2. 3-COLUMN PRODUCT GRID (Matching Reference Image 3) */}
           <div>
-            <div className="flex items-center justify-between mb-2.5 px-0.5">
-              <h3 className="font-display font-black text-xs sm:text-sm text-[#0F172A] flex items-center gap-1.5">
+            <div className="categorydetailmodal__layout-008">
+              <h3 className="categorydetailmodal__heading-002">
                 <span>🛒</span>
                 <span>Available Products</span>
               </h3>
               <button
                 type="button"
                 onClick={handleSeeAllClick}
-                className="text-[11px] font-bold text-[#5B21F5] hover:underline cursor-pointer flex items-center gap-0.5"
+                className="categorydetailmodal__action-button-003"
               >
                 <span>See all products</span>
                 <span>›</span>
@@ -695,40 +695,40 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
 
             {isLoading && displayProducts.length === 0 ? (
               /* Loading Skeleton */
-              <div className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-4 gap-2 sm:gap-3">
+              <div className="categorydetailmodal__grid-001">
                 {[...Array(6)].map((_, i) => (
                   <div
                     key={i}
-                    className="bg-[#F8FAFC] rounded-2xl p-2 animate-pulse flex flex-col justify-between h-44"
+                    className="categorydetailmodal__layout-009"
                   >
-                    <div className="w-full aspect-square bg-[#E2E8F0] rounded-xl mb-2" />
-                    <div className="h-3 bg-[#E2E8F0] rounded-md w-3/4 mb-1" />
-                    <div className="h-2.5 bg-[#E2E8F0] rounded-md w-1/2 mb-2" />
-                    <div className="h-6 bg-[#E2E8F0] rounded-lg w-full" />
+                    <div className="categorydetailmodal__container-004" />
+                    <div className="categorydetailmodal__container-005" />
+                    <div className="categorydetailmodal__container-006" />
+                    <div className="categorydetailmodal__container-007" />
                   </div>
                 ))}
               </div>
             ) : displayProducts.length === 0 ? (
               /* Empty state */
-              <div className="text-center py-8 px-4 bg-[#F8FAFC] rounded-2xl border border-dashed border-[#CBD5E1]">
-                <div className="text-3xl mb-2">{category.emoji}</div>
-                <h4 className="font-bold text-sm text-[#1E293B]">
+              <div className="categorydetailmodal__container-008">
+                <div className="categorydetailmodal__container-009">{category.emoji}</div>
+                <h4 className="categorydetailmodal__heading-004">
                   No products currently in {category.name}
                 </h4>
-                <p className="text-xs text-[#64748B] mt-1 max-w-xs mx-auto">
+                <p className="categorydetailmodal__copy-001">
                   Local sellers are restocking items for this category. Check back soon or explore other stores!
                 </p>
                 <button
                   type="button"
                   onClick={handleSeeAllClick}
-                  className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#5B21F5] text-white text-xs font-bold hover:bg-[#4A17D4] transition-colors"
+                  className="categorydetailmodal__action-button-004"
                 >
                   Explore All Categories
                 </button>
               </div>
             ) : (
               /* Blinkit Reference 3-Column Grid */
-              <div className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-4 gap-2 sm:gap-3">
+              <div className="categorydetailmodal__grid-001">
                 {displayProducts.map((p) => {
                   const cartMatch = cartItems.find(
                     (c) => c.name.toLowerCase() === p.name.toLowerCase()
@@ -751,19 +751,19 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
                           qty: p.qty,
                         });
                       }}
-                      className={`bg-white rounded-2xl border border-[#E2E8F0] hover:border-[#CBD5E1] p-2 flex flex-col justify-between shadow-2xs hover:shadow-xs transition-all relative group ${onSelectProduct ? "cursor-pointer" : ""}`}
+                      className={`categorydetailmodal__card-003 ${onSelectProduct ? "categorydetailmodal__container-010" : ""}`}
                     >
                       {/* Product Thumbnail */}
-                      <div className="relative w-full aspect-square rounded-xl overflow-hidden bg-[#FBFBFF] mb-1.5 flex items-center justify-center p-1.5 border border-purple-50">
+                      <div className="categorydetailmodal__layout-010">
                         {p.off && (
-                          <div className="absolute top-1 left-1 z-10 px-1.5 py-0.5 rounded-md bg-[#EA580C] text-white text-[8px] font-black leading-none shadow-xs">
+                          <div className="categorydetailmodal__container-011">
                             {p.off}
                           </div>
                         )}
                         <img
                           src={p.img}
                           alt={p.name}
-                          className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
+                          className="categorydetailmodal__image-003"
                           loading="lazy"
                           onError={(e) => {
                             e.currentTarget.style.display = "none";
@@ -779,37 +779,37 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
                         />
                         {/* Shop Pill overlay */}
                         {p.shop && (
-                          <span className="absolute bottom-1 left-1 right-1 bg-white/90 backdrop-blur-xs text-[7.5px] font-bold text-[#475569] px-1 py-0.2 rounded truncate text-center border border-slate-200/50">
+                          <span className="categorydetailmodal__text-006 py-0.2">
                             {p.shop}
                           </span>
                         )}
                       </div>
 
                       {/* Weight / Pack Size */}
-                      <div className="text-[9.5px] text-[#64748B] font-semibold mb-0.5">
+                      <div className="categorydetailmodal__container-012">
                         {p.qty || "1 unit"}
                       </div>
 
                       {/* Product Name */}
-                      <h4 className="font-bold text-[11px] sm:text-xs text-[#0F172A] line-clamp-2 leading-[1.25] min-h-[28px] mb-2">
+                      <h4 className="categorydetailmodal__heading-005">
                         {p.name}
                       </h4>
 
                       {/* Pricing + Add Button Row */}
-                      <div className="flex items-center justify-between gap-1 pt-1.5 border-t border-[#F1F5F9] mt-auto">
-                        <div className="min-w-0">
-                          <div className="font-black text-xs text-[#0F172A] leading-tight">
+                      <div className="categorydetailmodal__layout-011">
+                        <div className="categorydetailmodal__container-001">
+                          <div className="categorydetailmodal__container-013">
                             ₹{p.price}
                           </div>
                           {p.mrp > p.price && (
-                            <div className="text-[9px] text-[#94A3B8] line-through leading-none mt-0.5">
+                            <div className="categorydetailmodal__container-014">
                               ₹{p.mrp}
                             </div>
                           )}
                         </div>
 
                         {/* Working ADD / Stepper Button */}
-                        <div className="w-[56px] sm:w-[64px] flex-shrink-0">
+                        <div className="categorydetailmodal__container-015">
                           <AddToCartButton
                             cartQty={cartQty}
                             size="sm"
@@ -843,14 +843,14 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
         {/* ============================================================ */}
         {/* MODAL FOOTER: Sticky Bottom Bar with Cart or See All         */}
         {/* ============================================================ */}
-        <div className="bg-white border-t border-[#F1F5F9] px-4 py-2.5 sm:px-6 sm:py-3 flex items-center justify-between gap-3 relative z-10 shadow-sm">
+        <div className="categorydetailmodal__layout-012">
           <button
             type="button"
             onClick={handleSeeAllClick}
-            className="px-3.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#6C2BD9] text-xs font-bold transition-all border border-purple-200/60 flex items-center gap-1 cursor-pointer active:scale-95 whitespace-nowrap"
+            className="categorydetailmodal__primary-button-001"
           >
             <span>See All</span>
-            <span className="text-sm font-black leading-none">›</span>
+            <span className="categorydetailmodal__text-007">›</span>
           </button>
 
           {totalCartCount > 0 ? (
@@ -860,7 +860,7 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
                 onClose();
                 onOpenCart?.();
               }}
-              className="bg-gradient-to-r from-[#6C2BD9] to-[#7C3AED] hover:from-[#5B21B6] hover:to-[#6D28D9] text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all shadow-md shadow-purple-950/20 flex items-center gap-2 cursor-pointer active:scale-95 whitespace-nowrap leading-none"
+              className="categorydetailmodal__primary-button-002"
             >
               <span>🛒 View Cart ({totalCartCount})</span>
               <span>•</span>
@@ -870,7 +870,7 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-[#CBD5E1] text-xs font-bold text-[#475569] hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+              className="categorydetailmodal__action-button-005"
             >
               Done
             </button>

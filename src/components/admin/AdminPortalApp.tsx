@@ -11,8 +11,8 @@ const AdminPortalContainer: React.FC = () => {
   return (
     <div
       data-theme={resolvedTheme}
-      className={`mohallashop-admin-portal min-h-screen transition-colors duration-200 ${
-        resolvedTheme === "dark" ? "dark bg-[#0B0F19] text-slate-100" : "bg-[#F8F9FD] text-[#1E1B4B]"
+      className={`mohallashop-admin-portal adminadminportalapp__container-001 ${
+        resolvedTheme === "dark" ? "adminadminportalapp__container-002" : "adminadminportalapp__container-003"
       }`}
     >
       <AdminAuthProvider>

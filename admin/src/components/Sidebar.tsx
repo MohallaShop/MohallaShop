@@ -244,28 +244,28 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <aside
-      className={`hidden md:flex flex-col bg-gradient-to-b from-[#4A148C] via-[#351070] to-[#240A50] text-white border-r border-purple-900/40 shadow-xl transition-all duration-200 select-none z-30 ${
-        collapsed ? "w-[76px]" : "w-[280px]"
+      className={`admin-sidebar__aside-1a52a0b ${
+        collapsed ? "admin-sidebar__aside-83d8ff3" : "admin-sidebar__aside-657d75b"
       }`}
     >
       {/* ── Brand Header ── */}
-      <div className="h-16 px-4 flex items-center justify-between border-b border-white/10 shrink-0">
+      <div className="admin-sidebar__layout-f536e01">
         {!collapsed ? (
-          <div className="flex items-center gap-3 overflow-hidden">
-            <div className="w-10 h-10 rounded-xl bg-white text-[#4A148C] flex items-center justify-center font-black text-lg shrink-0 shadow-md shadow-purple-950/30">
+          <div className="admin-sidebar__layout-bcebaa9">
+            <div className="admin-sidebar__layout-6e07a1f">
               M
             </div>
-            <div className="truncate">
-              <div className="text-[15px] font-extrabold text-white tracking-tight leading-tight">
+            <div className="admin-sidebar__section-26f120e">
+              <div className="admin-sidebar__section-833f393">
                 MohallaShop
               </div>
-              <div className="text-[10px] text-purple-200 font-semibold tracking-widest uppercase">
+              <div className="admin-sidebar__section-6c14eda">
                 Admin Control Center
               </div>
             </div>
           </div>
         ) : (
-          <div className="mx-auto w-10 h-10 rounded-xl bg-white text-[#4A148C] flex items-center justify-center font-black text-lg shadow-md shadow-purple-950/30">
+          <div className="admin-sidebar__layout-d74f21f">
             M
           </div>
         )}
@@ -273,10 +273,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {onToggleCollapsed && !collapsed && (
           <button
             onClick={onToggleCollapsed}
-            className="text-purple-200 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+            className="admin-sidebar__action-e931a08"
             title="Collapse sidebar"
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="admin-sidebar__icon-46e87db" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
             </svg>
           </button>
@@ -284,22 +284,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* ── Collapsible Navigation Groups ── */}
-      <div className="flex-1 overflow-y-auto py-2 px-2.5 space-y-3 sidebar-scroll">
+      <div className="admin-sidebar__section-81a6df0 sidebar-scroll">
         {ADMIN_NAV_GROUPS.map((group) => {
           const visibleItems = group.items.filter((it) => !it.permission || can(it.permission));
           if (visibleItems.length === 0) return null;
 
           return (
-            <div key={group.group} className="space-y-1">
+            <div key={group.group} className="admin-sidebar__section-8a8572b">
               {!collapsed ? (
-                <div className="px-2 pt-1.5 pb-0.5 text-[9.5px] font-bold text-purple-200/70 tracking-widest uppercase flex items-center justify-between">
+                <div className="admin-sidebar__layout-6cbf36b">
                   <span>{group.group}</span>
                 </div>
               ) : (
-                <div className="w-8 h-px bg-white/10 mx-auto my-1.5" />
+                <div className="admin-sidebar__section-eede214" />
               )}
 
-              <div className="space-y-0.5">
+              <div className="admin-sidebar__section-4b5dfc4">
                 {visibleItems.map((item) => {
                   const hasChildren = Boolean(item.children && item.children.length > 0);
                   const isExpanded = Boolean(expandedParents[item.id]);
@@ -308,35 +308,35 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                   if (hasChildren && !collapsed) {
                     return (
-                      <div key={item.id} className="space-y-0.5">
+                      <div key={item.id} className="admin-sidebar__section-4b5dfc4">
                         <button
                           type="button"
                           onClick={(e) => {
                             if (item.route) onNavigate(item.route);
                             toggleParent(item.id, e);
                           }}
-                          className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[12px] font-medium transition-all duration-150 cursor-pointer group relative ${
+                          className={`admin-sidebar__action-bc39003 ${
                             parentActive
-                              ? "bg-white/15 text-white font-semibold"
-                              : "text-purple-100/90 hover:text-white hover:bg-white/10"
+                              ? "admin-sidebar__action-700a166"
+                              : "admin-sidebar__action-d753448"
                           }`}
                         >
-                          <span className="text-[15px] shrink-0 opacity-90 group-hover:opacity-100">
+                          <span className="admin-sidebar__text-487ad7b">
                             {item.icon}
                           </span>
-                          <span className="truncate flex-1 text-left tracking-tight leading-tight">
+                          <span className="admin-sidebar__text-4e4dcd4">
                             {item.name}
                           </span>
 
                           {badge > 0 && (
-                            <span className="px-1.5 py-0.2 text-[9.5px] font-extrabold rounded-full bg-rose-500 text-white shadow-xs">
+                            <span className="admin-sidebar__badge-42019da">
                               {badge}
                             </span>
                           )}
 
                           <svg
-                            className={`w-3.5 h-3.5 text-purple-300 transition-transform duration-200 shrink-0 ${
-                              isExpanded ? "transform rotate-180" : ""
+                            className={`admin-sidebar__icon-0db6757 ${
+                              isExpanded ? "admin-sidebar__icon-e05af45" : ""
                             }`}
                             fill="none"
                             stroke="currentColor"
@@ -348,7 +348,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                         {/* Collapsible Children */}
                         {isExpanded && item.children && (
-                          <div className="ml-3 pl-3.5 border-l border-white/15 space-y-0.5 pt-0.5 pb-1">
+                          <div className="admin-sidebar__section-a2a58ba">
                             {item.children.map((child) => {
                               if (child.permission && !can(child.permission)) return null;
                               const active = isRouteActive(child.route);
@@ -359,15 +359,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                   key={child.id}
                                   type="button"
                                   onClick={() => onNavigate(child.route)}
-                                  className={`w-full flex items-center justify-between px-2 py-1.5 rounded-md text-[11px] font-medium transition-all cursor-pointer ${
+                                  className={`admin-sidebar__action-49ea035 ${
                                     active
-                                      ? "bg-white text-[#4A148C] font-bold shadow-sm shadow-purple-950/20"
-                                      : "text-purple-200 hover:text-white hover:bg-white/10"
+                                      ? "admin-sidebar__action-c20159c"
+                                      : "admin-sidebar__action-14d2b29"
                                   }`}
                                 >
-                                  <span className="truncate text-left">{child.name}</span>
+                                  <span className="admin-sidebar__text-0c961d2">{child.name}</span>
                                   {childBadge > 0 && (
-                                    <span className="ml-1.5 px-1.5 py-0.2 text-[9px] font-bold rounded-full bg-rose-500 text-white">
+                                    <span className="admin-sidebar__badge-3563f4f">
                                       {childBadge}
                                     </span>
                                   )}
@@ -386,7 +386,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   return (
                     <div
                       key={item.id}
-                      className="relative"
+                      className="admin-sidebar__section-e130987"
                       onMouseEnter={() => collapsed && setHoveredCollapsedItem(item.id)}
                       onMouseLeave={() => collapsed && setHoveredCollapsedItem(null)}
                     >
@@ -401,25 +401,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           }
                         }}
                         title={collapsed ? item.name : undefined}
-                        className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[12px] font-medium transition-all duration-150 cursor-pointer group relative ${
+                        className={`admin-sidebar__action-bc39003 ${
                           isActive || (collapsed && parentActive)
-                            ? "bg-white text-[#4A148C] font-bold shadow-sm shadow-purple-950/20"
-                            : "text-purple-100/90 hover:text-white hover:bg-white/10"
-                        } ${collapsed ? "justify-center px-0 py-2" : ""}`}
+                            ? "admin-sidebar__action-c20159c"
+                            : "admin-sidebar__action-d753448"
+                        } ${collapsed ? "admin-sidebar__action-30cbb02" : ""}`}
                       >
-                        <span className={`text-[15px] shrink-0 transition-transform group-hover:scale-105 ${
-                          isActive || (collapsed && parentActive) ? "opacity-100" : "opacity-90 group-hover:opacity-100"
+                        <span className={`admin-sidebar__text-2ef6ce6 ${
+                          isActive || (collapsed && parentActive) ? "admin-sidebar__text-183198c" : "admin-sidebar__text-03dbf33"
                         }`}>
                           {item.icon}
                         </span>
 
                         {!collapsed && (
                           <>
-                            <span className="truncate flex-1 text-left tracking-tight leading-tight">
+                            <span className="admin-sidebar__text-4e4dcd4">
                               {item.name}
                             </span>
                             {badge > 0 && (
-                              <span className="ml-auto px-1.5 py-0.2 text-[9.5px] font-extrabold rounded-full bg-rose-500 text-white shadow-xs">
+                              <span className="admin-sidebar__badge-c598d99">
                                 {badge}
                               </span>
                             )}
@@ -429,17 +429,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                       {/* Collapsed Mode Popover Menu */}
                       {collapsed && hoveredCollapsedItem === item.id && (
-                        <div className="absolute left-full top-0 ml-2 py-2 px-1.5 bg-slate-900 border border-slate-700 text-white rounded-xl shadow-2xl min-w-[200px] z-50 animate-in fade-in zoom-in-95 duration-150">
-                          <div className="px-2.5 py-1 text-[11px] font-bold text-purple-300 border-b border-slate-800 mb-1 flex items-center justify-between">
+                        <div className="admin-sidebar__panel-cc10373">
+                          <div className="admin-sidebar__layout-c33d059">
                             <span>{item.name}</span>
                             {badge > 0 && (
-                              <span className="px-1.5 py-0.2 text-[9px] font-bold rounded-full bg-rose-500 text-white">
+                              <span className="admin-sidebar__badge-c1a92f2">
                                 {badge}
                               </span>
                             )}
                           </div>
                           {hasChildren ? (
-                            <div className="space-y-0.5">
+                            <div className="admin-sidebar__section-4b5dfc4">
                               {item.children!.map((child) => {
                                 if (child.permission && !can(child.permission)) return null;
                                 return (
@@ -450,10 +450,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                       onNavigate(child.route);
                                       setHoveredCollapsedItem(null);
                                     }}
-                                    className={`w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] transition-colors cursor-pointer ${
+                                    className={`admin-sidebar__action-799eae1 ${
                                       isRouteActive(child.route)
-                                        ? "bg-purple-600 text-white font-bold"
-                                        : "text-slate-300 hover:text-white hover:bg-slate-800"
+                                        ? "admin-sidebar__action-1cef685"
+                                        : "admin-sidebar__action-cc50219"
                                     }`}
                                   >
                                     {child.name}
@@ -468,7 +468,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                 if (item.route) onNavigate(item.route);
                                 setHoveredCollapsedItem(null);
                               }}
-                              className="w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer"
+                              className="admin-sidebar__action-bb4bf2c"
                             >
                               Open {item.name}
                             </button>
@@ -486,13 +486,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* ── Collapse Toggle Footer (When Collapsed) ── */}
       {onToggleCollapsed && collapsed && (
-        <div className="p-3 border-t border-white/10 text-center">
+        <div className="admin-sidebar__section-6e41668">
           <button
             onClick={onToggleCollapsed}
-            className="w-9 h-9 mx-auto flex items-center justify-center rounded-xl bg-white/10 text-purple-200 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
+            className="admin-sidebar__action-cf16aae"
             title="Expand sidebar"
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="admin-sidebar__icon-46e87db" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 5l7 7-7 7M5 5l7 7-7 7" />
             </svg>
           </button>

@@ -145,32 +145,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700&family=Poppins:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
-  <style>
-    @keyframes rootShimmer {
-      0% { background-position: -250% 0; }
-      100% { background-position: 250% 0; }
-    }
-    .sk-shim {
-      background: linear-gradient(90deg, #F3EFFD 0%, #E9E1FC 25%, #FAF8FF 45%, #E9E1FC 65%, #F3EFFD 100%);
-      background-size: 250% 100%;
-      animation: rootShimmer 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .sk-shim {
-        animation: none !important;
-        background: #EDE8F7 !important;
-      }
-    }
-    .sk-header-bg {
-      background: linear-gradient(180deg, #EDE5FF 0%, #F3ECFF 45%, #EDE5FF 100%);
-      border-bottom: 1px solid rgba(108, 43, 217, 0.1);
-    }
-    .sk-card {
-      background: #FFFFFF;
-      border: 1px solid #E8DFFF;
-      box-shadow: 0 1px 3px rgba(108, 43, 217, 0.04);
-    }
-  </style>
+
 </head>
 
 <body>
@@ -218,96 +193,7 @@
   </script>
 
   <a href="#main-content" class="skip-to-content" style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0;">Skip to main content</a>
-  <div id="root">
-    <!-- Initial Loading Skeleton (Instant on HTML parse, replaced on React mount) -->
-    <div style="width: 100%; min-height: 100vh; display: flex; flex-direction: column; font-family: system-ui, -apple-system, sans-serif;">
-      <!-- Header Skeleton -->
-      <div class="sk-header-bg" style="width: 100%; padding: 8px 12px 6px;">
-        <div style="display: flex; align-items: center; justify-content: space-between; max-width: 1200px; margin: 0 auto; height: 42px;">
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <div class="sk-shim" style="width: 30px; height: 30px; border-radius: 8px;"></div>
-            <div style="display: flex; flex-direction: column; gap: 4px;">
-              <div class="sk-shim" style="width: 100px; height: 12px; border-radius: 4px;"></div>
-              <div class="sk-shim" style="width: 130px; height: 9px; border-radius: 4px;"></div>
-            </div>
-          </div>
-          <div style="display: flex; align-items: center; gap: 10px;">
-            <div class="sk-shim" style="width: 30px; height: 30px; border-radius: 10px;"></div>
-            <div class="sk-shim" style="width: 32px; height: 32px; border-radius: 50%;"></div>
-          </div>
-        </div>
-        <!-- Search bar placeholder -->
-        <div style="max-width: 1200px; margin: 6px auto 4px;">
-          <div class="sk-card" style="height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px;">
-            <div style="display: flex; align-items: center; gap: 8px; flex: 1;">
-              <div class="sk-shim" style="width: 14px; height: 14px; border-radius: 50%;"></div>
-              <div class="sk-shim" style="width: 140px; height: 12px; border-radius: 4px;"></div>
-            </div>
-            <div class="sk-shim" style="width: 26px; height: 26px; border-radius: 8px;"></div>
-          </div>
-        </div>
-        <!-- Category navigation strip placeholder -->
-        <div style="display: flex; gap: 12px; overflow: hidden; max-width: 1200px; margin: 8px auto 2px; padding: 2px 0;">
-          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;"><div class="sk-shim" style="width: 40px; height: 40px; border-radius: 12px;"></div><div class="sk-shim" style="width: 30px; height: 8px; border-radius: 3px;"></div></div>
-          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;"><div class="sk-shim" style="width: 40px; height: 40px; border-radius: 12px;"></div><div class="sk-shim" style="width: 36px; height: 8px; border-radius: 3px;"></div></div>
-          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;"><div class="sk-shim" style="width: 40px; height: 40px; border-radius: 12px;"></div><div class="sk-shim" style="width: 34px; height: 8px; border-radius: 3px;"></div></div>
-          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;"><div class="sk-shim" style="width: 40px; height: 40px; border-radius: 12px;"></div><div class="sk-shim" style="width: 28px; height: 8px; border-radius: 3px;"></div></div>
-          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;"><div class="sk-shim" style="width: 40px; height: 40px; border-radius: 12px;"></div><div class="sk-shim" style="width: 38px; height: 8px; border-radius: 3px;"></div></div>
-          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;"><div class="sk-shim" style="width: 40px; height: 40px; border-radius: 12px;"></div><div class="sk-shim" style="width: 32px; height: 8px; border-radius: 3px;"></div></div>
-          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;"><div class="sk-shim" style="width: 40px; height: 40px; border-radius: 12px;"></div><div class="sk-shim" style="width: 30px; height: 8px; border-radius: 3px;"></div></div>
-          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;"><div class="sk-shim" style="width: 40px; height: 40px; border-radius: 12px;"></div><div class="sk-shim" style="width: 28px; height: 8px; border-radius: 3px;"></div></div>
-        </div>
-      </div>
-
-      <!-- Feed Body Skeleton -->
-      <div style="max-width: 1200px; width: 100%; margin: 0 auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 18px; box-sizing: border-box;">
-        <!-- Hero Banner Skeleton -->
-        <div class="sk-card" style="width: 100%; height: 140px; border-radius: 16px; padding: 16px; display: flex; align-items: center; justify-content: space-between; box-sizing: border-box;">
-          <div style="display: flex; flex-direction: column; gap: 10px; width: 65%;">
-            <div class="sk-shim" style="width: 70px; height: 10px; border-radius: 4px;"></div>
-            <div class="sk-shim" style="width: 180px; height: 22px; border-radius: 6px;"></div>
-            <div class="sk-shim" style="width: 130px; height: 12px; border-radius: 4px;"></div>
-            <div class="sk-shim" style="width: 90px; height: 26px; border-radius: 10px; margin-top: 4px;"></div>
-          </div>
-          <div class="sk-shim" style="width: 90px; height: 90px; border-radius: 14px;"></div>
-        </div>
-
-        <!-- Section 1: Nearby Shops -->
-        <div style="display: flex; flex-direction: column; gap: 10px;">
-          <div style="display: flex; align-items: center; justify-content: space-between;">
-            <div style="display: flex; align-items: center; gap: 6px;">
-              <div class="sk-shim" style="width: 18px; height: 18px; border-radius: 6px;"></div>
-              <div class="sk-shim" style="width: 130px; height: 16px; border-radius: 4px;"></div>
-            </div>
-            <div class="sk-shim" style="width: 50px; height: 12px; border-radius: 4px;"></div>
-          </div>
-          <div style="display: flex; gap: 12px; overflow: hidden;">
-            <div class="sk-card" style="width: 155px; flex-shrink: 0; border-radius: 14px; padding: 8px; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box;"><div class="sk-shim" style="width: 100%; height: 80px; border-radius: 10px;"></div><div class="sk-shim" style="width: 100px; height: 12px; border-radius: 4px;"></div><div class="sk-shim" style="width: 75px; height: 10px; border-radius: 3px;"></div><div class="sk-shim" style="width: 90px; height: 8px; border-radius: 3px;"></div></div>
-            <div class="sk-card" style="width: 155px; flex-shrink: 0; border-radius: 14px; padding: 8px; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box;"><div class="sk-shim" style="width: 100%; height: 80px; border-radius: 10px;"></div><div class="sk-shim" style="width: 100px; height: 12px; border-radius: 4px;"></div><div class="sk-shim" style="width: 75px; height: 10px; border-radius: 3px;"></div><div class="sk-shim" style="width: 90px; height: 8px; border-radius: 3px;"></div></div>
-            <div class="sk-card" style="width: 155px; flex-shrink: 0; border-radius: 14px; padding: 8px; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box;"><div class="sk-shim" style="width: 100%; height: 80px; border-radius: 10px;"></div><div class="sk-shim" style="width: 100px; height: 12px; border-radius: 4px;"></div><div class="sk-shim" style="width: 75px; height: 10px; border-radius: 3px;"></div><div class="sk-shim" style="width: 90px; height: 8px; border-radius: 3px;"></div></div>
-            <div class="sk-card" style="width: 155px; flex-shrink: 0; border-radius: 14px; padding: 8px; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box;"><div class="sk-shim" style="width: 100%; height: 80px; border-radius: 10px;"></div><div class="sk-shim" style="width: 100px; height: 12px; border-radius: 4px;"></div><div class="sk-shim" style="width: 75px; height: 10px; border-radius: 3px;"></div><div class="sk-shim" style="width: 90px; height: 8px; border-radius: 3px;"></div></div>
-          </div>
-        </div>
-
-        <!-- Section 2: Top Deals & Products -->
-        <div style="display: flex; flex-direction: column; gap: 10px;">
-          <div style="display: flex; align-items: center; justify-content: space-between;">
-            <div style="display: flex; align-items: center; gap: 6px;">
-              <div class="sk-shim" style="width: 18px; height: 18px; border-radius: 6px;"></div>
-              <div class="sk-shim" style="width: 140px; height: 16px; border-radius: 4px;"></div>
-            </div>
-            <div class="sk-shim" style="width: 50px; height: 12px; border-radius: 4px;"></div>
-          </div>
-          <div style="display: flex; gap: 12px; overflow: hidden;">
-            <div class="sk-card" style="width: 145px; flex-shrink: 0; border-radius: 14px; padding: 8px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; height: 180px;"><div class="sk-shim" style="width: 100%; height: 95px; border-radius: 10px;"></div><div style="display: flex; flex-direction: column; gap: 4px; margin-top: 4px;"><div class="sk-shim" style="width: 100%; height: 11px; border-radius: 3px;"></div><div class="sk-shim" style="width: 60px; height: 9px; border-radius: 3px;"></div></div><div style="display: flex; align-items: center; justify-content: space-between; margin-top: 6px;"><div class="sk-shim" style="width: 45px; height: 14px; border-radius: 4px;"></div><div class="sk-shim" style="width: 48px; height: 22px; border-radius: 8px;"></div></div></div>
-            <div class="sk-card" style="width: 145px; flex-shrink: 0; border-radius: 14px; padding: 8px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; height: 180px;"><div class="sk-shim" style="width: 100%; height: 95px; border-radius: 10px;"></div><div style="display: flex; flex-direction: column; gap: 4px; margin-top: 4px;"><div class="sk-shim" style="width: 100%; height: 11px; border-radius: 3px;"></div><div class="sk-shim" style="width: 60px; height: 9px; border-radius: 3px;"></div></div><div style="display: flex; align-items: center; justify-content: space-between; margin-top: 6px;"><div class="sk-shim" style="width: 45px; height: 14px; border-radius: 4px;"></div><div class="sk-shim" style="width: 48px; height: 22px; border-radius: 8px;"></div></div></div>
-            <div class="sk-card" style="width: 145px; flex-shrink: 0; border-radius: 14px; padding: 8px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; height: 180px;"><div class="sk-shim" style="width: 100%; height: 95px; border-radius: 10px;"></div><div style="display: flex; flex-direction: column; gap: 4px; margin-top: 4px;"><div class="sk-shim" style="width: 100%; height: 11px; border-radius: 3px;"></div><div class="sk-shim" style="width: 60px; height: 9px; border-radius: 3px;"></div></div><div style="display: flex; align-items: center; justify-content: space-between; margin-top: 6px;"><div class="sk-shim" style="width: 45px; height: 14px; border-radius: 4px;"></div><div class="sk-shim" style="width: 48px; height: 22px; border-radius: 8px;"></div></div></div>
-            <div class="sk-card" style="width: 145px; flex-shrink: 0; border-radius: 14px; padding: 8px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; height: 180px;"><div class="sk-shim" style="width: 100%; height: 95px; border-radius: 10px;"></div><div style="display: flex; flex-direction: column; gap: 4px; margin-top: 4px;"><div class="sk-shim" style="width: 100%; height: 11px; border-radius: 3px;"></div><div class="sk-shim" style="width: 60px; height: 9px; border-radius: 3px;"></div></div><div style="display: flex; align-items: center; justify-content: space-between; margin-top: 6px;"><div class="sk-shim" style="width: 45px; height: 14px; border-radius: 4px;"></div><div class="sk-shim" style="width: 48px; height: 22px; border-radius: 8px;"></div></div></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+  <div id="root"></div>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 

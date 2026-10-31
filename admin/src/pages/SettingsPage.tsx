@@ -79,24 +79,24 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ initialTab, initialS
   }
 
   return (
-    <div className="space-y-4 w-full min-w-0">
+    <div className="admin-settings-page__section-f4ad351">
       <div>
         <h2 className="admin-heading">Platform Configuration</h2>
-        <p className="admin-desc mt-0.5">
+        <p className="admin-settings-page__body-text-7427f32 admin-desc">
           Central operational policies, commission rates, and security enforcement parameters.
         </p>
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 overflow-x-auto pb-1">
+      <div className="admin-settings-page__layout-221db10">
         {tabs.map((t) => (
           <button
             key={t.id}
             onClick={() => setActiveTab(t.id)}
-            className={`pb-2.5 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
+            className={`admin-settings-page__action-66b166d ${
               activeTab === t.id
-                ? "border-[#6C2BD9] text-[#6C2BD9] dark:text-purple-400 font-bold"
-                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                ? "admin-settings-page__action-2232776"
+                : "admin-settings-page__action-8349da9"
             }`}
           >
             {t.label}
@@ -105,41 +105,41 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ initialTab, initialS
       </div>
 
       {/* Full-width Settings Cards Container */}
-      <div className="admin-card p-4 sm:p-6 w-full">
+      <div className="admin-settings-page__section-5146121 admin-card">
         {loading ? (
-          <div className="py-12 text-center text-xs text-slate-400 animate-pulse">Loading settings...</div>
+          <div className="admin-settings-page__section-5e97445">Loading settings...</div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+          <div className="admin-settings-page__layout-21f06d8">
             {currentSettings.map((s) => (
-              <div key={s.key} className="p-4 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/40 space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-slate-800 dark:text-slate-200 capitalize">
+              <div key={s.key} className="admin-settings-page__panel-6849eb7">
+                <div className="admin-settings-page__layout-4692d29">
+                  <label className="admin-settings-page__field-label-15caed0">
                     {s.key.replace(/_/g, " ")}
                   </label>
-                  <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono bg-white dark:bg-slate-800 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">
+                  <span className="admin-settings-page__text-9a74303">
                     {s.key}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="admin-settings-page__layout-e7999ca">
                   <input
                     type="text"
                     value={formValues[s.key] !== undefined ? formValues[s.key] : s.value}
                     onChange={(e) =>
                       setFormValues((prev) => ({ ...prev, [s.key]: e.target.value }))
                     }
-                    className="flex-1 h-9 px-3 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-1 focus:ring-purple-600"
+                    className="admin-settings-page__field-7a62c3c"
                   />
                   <button
                     onClick={() => handleSaveSetting(s.key)}
                     disabled={savingKey === s.key}
-                    className="h-9 px-3.5 bg-[#6C2BD9] hover:bg-[#5B21B6] text-white rounded-lg text-xs font-bold transition-colors cursor-pointer shadow-xs disabled:opacity-50 shrink-0"
+                    className="admin-settings-page__action-070776d"
                   >
                     {savingKey === s.key ? "Saving..." : "Save"}
                   </button>
                 </div>
                 {s.updated_by && (
-                  <div className="text-[10px] text-slate-400 dark:text-slate-500">
+                  <div className="admin-settings-page__section-638f4c8">
                     Updated by {s.updated_by} at {new Date(s.updated_at).toLocaleString()}
                   </div>
                 )}

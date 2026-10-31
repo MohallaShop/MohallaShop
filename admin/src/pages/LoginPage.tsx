@@ -69,21 +69,21 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#050816] text-white flex flex-col justify-center items-center px-4 py-8 relative overflow-hidden selection:bg-[#8B5CF6] selection:text-white">
+    <div className="admin-login-page__layout-94b0924">
       {/* ─── Ambient Glow & Abstract Curved Lines Background ─── */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+      <div className="admin-login-page__section-921fac8">
         {/* Deep blue/cyan ambient glow (top-right) */}
-        <div className="absolute -top-32 -right-32 w-[520px] h-[520px] bg-[#0284C7]/20 rounded-full blur-[130px]" />
+        <div className="admin-login-page__badge-02b50dc" />
 
         {/* Vibrant purple/violet ambient glow (bottom-left) */}
-        <div className="absolute -bottom-36 -left-36 w-[560px] h-[560px] bg-[#7C3AED]/22 rounded-full blur-[140px]" />
+        <div className="admin-login-page__badge-2d8267c" />
 
         {/* Center subtle glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#6366F1]/10 rounded-full blur-[150px]" />
+        <div className="admin-login-page__badge-5c8dd7c" />
 
         {/* Abstract Curved Gradient Light Lines (as in visual reference) */}
         <svg
-          className="absolute inset-0 w-full h-full opacity-40 mix-blend-screen"
+          className="admin-login-page__icon-949874c"
           xmlns="http://www.w3.org/2000/svg"
           preserveAspectRatio="none"
           viewBox="0 0 1440 900"
@@ -128,60 +128,60 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
       </div>
 
       {/* ─── Super Admin Login Container: Direct background on Mobile (no box), sleek glassmorphism card on Desktop (matching reference 2) ─── */}
-      <div className="w-full max-w-[400px] sm:max-w-[460px] md:max-w-[480px] z-10 relative">
-        <div className="w-full p-1 min-[360px]:p-2 sm:p-9 md:p-10 transition-all duration-300 relative rounded-none sm:rounded-[28px] border-0 sm:border border-transparent sm:border-[rgba(139,92,246,0.28)] bg-transparent sm:bg-gradient-to-b sm:from-[rgba(16,24,52,0.7)] sm:to-[rgba(9,14,34,0.85)] sm:backdrop-blur-2xl shadow-none sm:shadow-[0_25px_65px_-15px_rgba(0,0,0,0.75),0_0_40px_-10px_rgba(139,92,246,0.18)]">
+      <div className="admin-login-page__section-cdf5c9a">
+        <div className="admin-login-page__panel-ff7fd6d">
           {/* Card Header */}
-          <div className="text-center flex flex-col items-center">
+          <div className="admin-login-page__layout-9ba391e">
             {/* Logo App Icon */}
             <div
-              className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center shadow-lg shadow-[#8B5CF6]/35 mb-3.5 transition-transform hover:scale-105 duration-200"
+              className="admin-login-page__layout-47850c5"
               style={{
                 background: "linear-gradient(135deg, #A855F7 0%, #7C3AED 50%, #3B82F6 100%)",
                 boxShadow: "0 10px 25px -5px rgba(139, 92, 246, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.4)",
               }}
             >
-              <ShoppingCart className="w-7 h-7 sm:w-8 sm:h-8 text-white stroke-[2.2]" />
+              <ShoppingCart className="admin-login-page__shoppingcart-bafcedc" />
             </div>
 
             {/* Brand Title: MohallaShop */}
-            <h1 className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-white flex items-center justify-center gap-0.5">
+            <h1 className="admin-login-page__heading-eef4971">
               <span>Mohalla</span>
-              <span className="text-[#C084FC]">Shop</span>
+              <span className="admin-login-page__text-b29e5d8">Shop</span>
             </h1>
 
             {/* Subtitle: SUPER ADMIN CONTROL CENTER */}
-            <div className="text-[10px] sm:text-[11px] font-bold text-[#60A5FA] tracking-[0.24em] uppercase mt-1">
+            <div className="admin-login-page__section-89d94bd">
               Super Admin Control Center
             </div>
 
             {/* Subtle Divider Line with Center Dot */}
-            <div className="w-24 h-[1px] bg-gradient-to-r from-transparent via-[#818CF8]/60 to-transparent mx-auto my-3 relative flex items-center justify-center">
-              <div className="w-1.5 h-1.5 rounded-full bg-[#818CF8] shadow-[0_0_8px_#818CF8]" />
+            <div className="admin-login-page__layout-f958725">
+              <div className="admin-login-page__badge-7903606" />
             </div>
 
             {/* Description */}
-            <p className="text-[11px] sm:text-xs text-slate-400 text-center max-w-[280px] sm:max-w-xs leading-relaxed">
+            <p className="admin-login-page__body-text-a70be83">
               Sign in to access the super admin dashboard and manage the entire marketplace.
             </p>
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <form onSubmit={handleSubmit} className="admin-login-page__form-ae14191">
             {/* Error Message */}
             {error && (
-              <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-500/30 text-xs text-rose-300 flex items-start gap-2 animate-fadeIn">
-                <span className="shrink-0 text-sm">⚠️</span>
-                <span className="flex-1 leading-snug">{error}</span>
+              <div className="admin-login-page__layout-ff9b9d2 ">
+                <span className="admin-login-page__text-637a840">⚠️</span>
+                <span className="admin-login-page__text-69b7c9f">{error}</span>
               </div>
             )}
 
             {/* Forgot Password Notice */}
             {showForgotNotice && (
-              <div className="p-3 rounded-xl bg-[#8B5CF6]/15 border border-[#8B5CF6]/35 text-xs text-purple-200 animate-fadeIn">
+              <div className="admin-login-page__panel-3649082 ">
                 <strong>Credential Recovery:</strong> Please contact primary Super Admin (
                 <a
                   href="mailto:bhanupratapjonwar@gmail.com"
-                  className="underline text-purple-300 font-semibold hover:text-white"
+                  className="admin-login-page__link-aa6e3e8"
                 >
                   bhanupratapjonwar@gmail.com
                 </a>
@@ -191,11 +191,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
 
             {/* Administrator Email / Username Input */}
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5 tracking-wide">
+              <label className="admin-login-page__field-label-58a9b10">
                 Administrator Email / Username
               </label>
-              <div className="relative flex items-center">
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" />
+              <div className="admin-login-page__layout-b86a625">
+                <Mail className="admin-login-page__mail-b89128f" />
                 <input
                   type="text"
                   value={identifier}
@@ -206,27 +206,27 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                   placeholder="Enter your email or username"
                   required
                   autoComplete="username"
-                  className="w-full pl-10 pr-3.5 py-3 text-xs sm:text-sm bg-[#080D21]/90 border border-slate-700/70 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-[#8B5CF6] focus:ring-1 focus:ring-[#8B5CF6] transition-all"
+                  className="admin-login-page__field-a42871f"
                 />
               </div>
             </div>
 
             {/* Password Input */}
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-semibold text-slate-300 tracking-wide">
+              <div className="admin-login-page__layout-a94aee7">
+                <label className="admin-login-page__field-label-946e635">
                   Password
                 </label>
                 <button
                   type="button"
                   onClick={() => setShowForgotNotice((prev) => !prev)}
-                  className="text-xs font-semibold text-[#A855F7] hover:text-[#C084FC] transition-colors cursor-pointer"
+                  className="admin-login-page__action-c71101d"
                 >
                   Forgot Password?
                 </button>
               </div>
-              <div className="relative flex items-center">
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" />
+              <div className="admin-login-page__layout-b86a625">
+                <Lock className="admin-login-page__lock-12e8f30" />
                 <input
                   type={showPassword ? "text" : "password"}
                   value={password}
@@ -237,29 +237,29 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                   placeholder="Enter your password"
                   required
                   autoComplete="current-password"
-                  className="w-full pl-10 pr-10 py-3 text-xs sm:text-sm bg-[#080D21]/90 border border-slate-700/70 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-[#8B5CF6] focus:ring-1 focus:ring-[#8B5CF6] transition-all"
+                  className="admin-login-page__field-1b90fa6"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-3.5 text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
+                  className="admin-login-page__action-2d7f55d"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showPassword ? <EyeOff className="admin-login-page__eyeoff-a7c8a75" /> : <Eye className="admin-login-page__eye-0afef4f" />}
                 </button>
               </div>
             </div>
 
             {/* Remember Me Checkbox */}
-            <div className="flex items-center pt-0.5">
-              <label className="flex items-center gap-2 cursor-pointer select-none">
+            <div className="admin-login-page__layout-bc6ca8c">
+              <label className="admin-login-page__field-label-b16921c">
                 <input
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  className="w-4 h-4 rounded bg-[#080D21] border-slate-700 text-[#8B5CF6] focus:ring-[#8B5CF6] focus:ring-offset-0 accent-[#8B5CF6] cursor-pointer"
+                  className="admin-login-page__field-c9304e4"
                 />
-                <span className="text-xs text-slate-300 font-medium">Remember me</span>
+                <span className="admin-login-page__text-d2642e1">Remember me</span>
               </label>
             </div>
 
@@ -267,25 +267,25 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full mt-3 py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#8B5CF6] via-[#6366F1] to-[#3B82F6] hover:from-[#7C3AED] hover:via-[#4F46E5] hover:to-[#2563EB] active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-[#8B5CF6]/30 hover:shadow-[#8B5CF6]/45 disabled:opacity-50 transition-all duration-200 cursor-pointer flex items-center justify-center gap-2"
+              className="admin-login-page__action-dcd8107"
             >
               {loading ? (
                 <>
-                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <span className="admin-login-page__badge-45ad255" />
                   <span>Signing in...</span>
                 </>
               ) : (
                 <>
                   <span>Sign In to Dashboard</span>
-                  <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+                  <ArrowRight className="admin-login-page__arrowright-a29adde" />
                 </>
               )}
             </button>
           </form>
 
           {/* Footer inside card */}
-          <div className="w-full h-[1px] bg-slate-800/80 my-5" />
-          <div className="flex items-center justify-between text-[10px] text-slate-500 font-medium tracking-wide">
+          <div className="admin-login-page__section-3664f79" />
+          <div className="admin-login-page__layout-2855673">
             <span>© 2026 MohallaShop. All rights reserved.</span>
             <span>Version 1.0.0</span>
           </div>

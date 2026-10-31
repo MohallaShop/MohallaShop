@@ -56,27 +56,27 @@ export const VoiceGuideButton: React.FC<VoiceGuideButtonProps> = ({ text, stepTi
     <button
       type="button"
       onClick={toggleSpeech}
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer select-none ${
+      className={`seller-layout-inline-flex seller-layout-items-center seller-spacing-gap-1-5 seller-spacing-px-2-5 seller-spacing-py-1-5 seller-sm-spacing-px-3 seller-sm-spacing-py-1-5 seller-surface-rounded-lg seller-surface-border seller-type-text-xs seller-type-font-medium seller-interaction-transition-colors seller-interaction-cursor-pointer seller-interaction-select-none ${
         isPlaying
-          ? "bg-[#5B21F5] border-[#5B21F5] text-white shadow-xs"
-          : "bg-white border-[#E2E8F0] hover:bg-[#F8FAFC] text-[#475569] hover:text-[#0F172A]"
+          ? "seller-type-bg-5b21f5 seller-color-border-5b21f5 seller-color-text-white seller-surface-shadow-xs"
+          : "seller-type-bg-white seller-color-border-e2e8f0 seller-hover-type-bg-f8fafc seller-color-text-475569 seller-hover-color-text-0f172a"
       } ${className}`}
       title={isPlaying ? "Stop Voice Guide" : `Voice Guide: ${stepTitle || "Listen to instructions"}`}
       aria-label={isPlaying ? "Stop Voice Guide" : "Voice Guide"}
     >
       {isPlaying ? (
-        <IconVolumeX className="w-3.5 h-3.5 text-white" size={14} />
+        <IconVolumeX className="seller-sizing-w-3-5 seller-sizing-h-3-5 seller-color-text-white" size={14} />
       ) : (
-        <IconVolume2 className="w-3.5 h-3.5 text-[#64748B]" size={14} />
+        <IconVolume2 className="seller-sizing-w-3-5 seller-sizing-h-3-5 seller-color-text-64748b" size={14} />
       )}
-      <span className="hidden sm:inline font-semibold">
+      <span className="seller-layout-hidden seller-sm-layout-inline seller-type-font-semibold">
         {isPlaying ? "Stop" : "Voice Guide"}
       </span>
       {isPlaying && (
-        <span className="flex items-center gap-0.5 ml-0.5" aria-hidden="true">
-          <span className="w-0.5 h-2.5 bg-white rounded-full animate-bounce [animation-delay:-0.3s]" />
-          <span className="w-0.5 h-3.5 bg-white rounded-full animate-bounce [animation-delay:-0.15s]" />
-          <span className="w-0.5 h-2 bg-white rounded-full animate-bounce" />
+        <span className="seller-layout-flex seller-layout-items-center seller-spacing-gap-0-5 seller-spacing-ml-0-5" aria-hidden="true">
+          <span className="seller-sizing-w-0-5 seller-sizing-h-2-5 seller-type-bg-white seller-surface-rounded-full seller-interaction-animate-bounce seller-utility-animation-delay-0-3s" />
+          <span className="seller-sizing-w-0-5 seller-sizing-h-3-5 seller-type-bg-white seller-surface-rounded-full seller-interaction-animate-bounce seller-utility-animation-delay-0-15s" />
+          <span className="seller-sizing-w-0-5 seller-sizing-h-2 seller-type-bg-white seller-surface-rounded-full seller-interaction-animate-bounce" />
         </span>
       )}
     </button>

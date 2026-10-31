@@ -44,10 +44,10 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ initialAction }) =
   }, [actionFilter, targetTypeFilter, page]);
 
   return (
-    <div className="space-y-3 sm:space-y-4">
+    <div className="admin-audit-logs-page__section-6a39c3a">
       <div>
         <h2 className="admin-heading">System Audit Log Trail</h2>
-        <p className="admin-desc mt-0.5">
+        <p className="admin-audit-logs-page__body-text-e2f4302 admin-desc">
           Immutable forensic ledger recording every administrative decision, moderation action, and status mutation.
         </p>
       </div>
@@ -87,34 +87,34 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ initialAction }) =
         ]}
       />
 
-      <div className="admin-card overflow-hidden">
+      <div className="admin-audit-logs-page__section-dcb8292 admin-card">
         {loading ? (
-          <div className="p-8 text-center text-xs text-slate-400">Querying immutable audit ledger...</div>
+          <div className="admin-audit-logs-page__section-c0461eb">Querying immutable audit ledger...</div>
         ) : logs.length === 0 ? (
-          <div className="p-12 text-center text-xs text-slate-400">No audit log records match your filter.</div>
+          <div className="admin-audit-logs-page__section-2b0bc10">No audit log records match your filter.</div>
         ) : (
           <>
             {/* Mobile View */}
-            <div className="block md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="admin-audit-logs-page__section-d18d42a">
               {logs.map((log) => (
-                <div key={log.id} className="p-2 sm:p-2.5 space-y-1 hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="font-mono font-bold text-purple-700 dark:text-purple-300 text-[11px] truncate">
+                <div key={log.id} className="admin-audit-logs-page__section-a938724">
+                  <div className="admin-audit-logs-page__layout-992e1a8">
+                    <span className="admin-audit-logs-page__text-5878b63">
                       {log.action}
                     </span>
-                    <span className="text-[9px] text-slate-400 shrink-0">
+                    <span className="admin-audit-logs-page__text-88ff146">
                       {new Date(log.created_at).toLocaleDateString("en-IN", { month: "short", day: "numeric" })}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-1.5 text-[9.5px] text-slate-500 dark:text-slate-400">
-                    <span className="font-semibold text-slate-700 dark:text-slate-300">{log.admin_name}</span>
+                  <div className="admin-audit-logs-page__layout-80ad75b">
+                    <span className="admin-audit-logs-page__text-33b919f">{log.admin_name}</span>
                     <span>·</span>
-                    <span className="font-mono uppercase">{log.target_type} #{log.target_id}</span>
+                    <span className="admin-audit-logs-page__text-86b5918">{log.target_type} #{log.target_id}</span>
                   </div>
 
                   {log.reason && (
-                    <p className="text-[10.5px] text-slate-600 dark:text-slate-300 line-clamp-2 italic">
+                    <p className="admin-audit-logs-page__body-text-eae5605">
                       "{log.reason}"
                     </p>
                   )}
@@ -123,42 +123,42 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ initialAction }) =
             </div>
 
             {/* Desktop Table View */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
+            <div className="admin-audit-logs-page__section-bbfef9f">
+              <table className="admin-audit-logs-page__table-bf5d722">
                 <thead>
-                  <tr className="bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[10.5px]">
-                    <th className="px-3.5 py-2.5">Timestamp</th>
-                    <th className="px-3.5 py-2.5">Actor</th>
-                    <th className="px-3.5 py-2.5">Action</th>
-                    <th className="px-3.5 py-2.5">Target Entity</th>
-                    <th className="px-3.5 py-2.5">Operational Reason</th>
-                    <th className="px-3.5 py-2.5">IP Address</th>
+                  <tr className="admin-audit-logs-page__row-6a0657c">
+                    <th className="admin-audit-logs-page__column-heading-47e783e">Timestamp</th>
+                    <th className="admin-audit-logs-page__column-heading-47e783e">Actor</th>
+                    <th className="admin-audit-logs-page__column-heading-47e783e">Action</th>
+                    <th className="admin-audit-logs-page__column-heading-47e783e">Target Entity</th>
+                    <th className="admin-audit-logs-page__column-heading-47e783e">Operational Reason</th>
+                    <th className="admin-audit-logs-page__column-heading-47e783e">IP Address</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 bg-white dark:bg-[#131B2E]">
+                <tbody className="admin-audit-logs-page__tbody-0104d22">
                   {logs.map((log) => (
-                    <tr key={log.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
-                      <td className="px-3.5 py-2.5 text-slate-500 dark:text-slate-400 font-mono text-[10.5px] whitespace-nowrap">
+                    <tr key={log.id} className="admin-audit-logs-page__row-2751a52">
+                      <td className="admin-audit-logs-page__cell-1d68610">
                         {new Date(log.created_at).toLocaleString()}
                       </td>
-                      <td className="px-3.5 py-2.5 font-bold text-slate-900 dark:text-white">{log.admin_name}</td>
-                      <td className="px-3.5 py-2.5">
-                        <code className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-[10.5px] text-slate-800 dark:text-slate-200 font-semibold border border-slate-200 dark:border-slate-700">
+                      <td className="admin-audit-logs-page__cell-f63914c">{log.admin_name}</td>
+                      <td className="admin-audit-logs-page__cell-3f39c73">
+                        <code className="admin-audit-logs-page__code-7ac88ef">
                           {log.action}
                         </code>
                       </td>
-                      <td className="px-3.5 py-2.5 text-slate-700 dark:text-slate-300">
-                        <span className="font-semibold text-slate-900 dark:text-white">{log.target_type}</span>{" "}
-                        {log.target_id && <span className="font-mono text-slate-500 dark:text-slate-400">#{log.target_id}</span>}
+                      <td className="admin-audit-logs-page__cell-db53f5b">
+                        <span className="admin-audit-logs-page__text-5126cda">{log.target_type}</span>{" "}
+                        {log.target_id && <span className="admin-audit-logs-page__text-333a1f5">#{log.target_id}</span>}
                       </td>
-                      <td className="px-3.5 py-2.5 text-slate-600 dark:text-slate-300 max-w-sm">
+                      <td className="admin-audit-logs-page__cell-0397333">
                         {log.reason ? (
-                          <span className="italic">&ldquo;{log.reason}&rdquo;</span>
+                          <span className="admin-audit-logs-page__text-a94d6e4">&ldquo;{log.reason}&rdquo;</span>
                         ) : (
-                          <span className="text-slate-400">—</span>
+                          <span className="admin-audit-logs-page__text-f8e58fb">—</span>
                         )}
                       </td>
-                      <td className="px-3.5 py-2.5 font-mono text-slate-400 text-[10.5px]">{log.ip_address || "127.0.0.1"}</td>
+                      <td className="admin-audit-logs-page__cell-d135794">{log.ip_address || "127.0.0.1"}</td>
                     </tr>
                   ))}
                 </tbody>

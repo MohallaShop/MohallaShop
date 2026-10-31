@@ -27,10 +27,10 @@ export default function HeaderActions({
       {view !== "cart" && (
         <button
           onClick={onCartClick}
-          className="header-cart-btn flex items-center justify-center p-2 rounded-xl transition-all relative group hover:bg-[#F0EEFF]"
+          className="header-cart-btn headeractions__action-button-001"
           aria-label="View Shopping Cart"
         >
-          <CartIcon className="w-6 h-6 drop-shadow-sm transition-transform group-hover:scale-110" />
+          <CartIcon className="headeractions__carticon-001" />
           {cartCount > 0 && (
             <span className="header-cart-badge">
               {cartCount}
@@ -43,7 +43,7 @@ export default function HeaderActions({
       {/* User / Login Button: Distinct handling for authInitializing vs user vs unauthenticated */}
       {authInitializing && !user ? (
         <div
-          className="header-login-btn opacity-60 pointer-events-none select-none"
+          className="header-login-btn headeractions__container-001"
           title="Restoring session..."
         >
           <span>Login</span>
@@ -55,12 +55,12 @@ export default function HeaderActions({
           className={`header-user-btn ${view === "account" ? "is-account-view" : ""}`}
           title="Customer Profile & Account"
         >
-          <div className="header-user-avatar overflow-hidden">
+          <div className="header-user-avatar headeractions__container-002">
             {user.avatar ? (
               <img
                 src={user.avatar}
                 alt={user.name || "Customer"}
-                className="w-full h-full object-cover"
+                className="headeractions__image-001"
               />
             ) : (
               user.name ? user.name.charAt(0).toUpperCase() : "C"

@@ -95,24 +95,24 @@ class ModuleErrorBoundary extends React.Component<ModuleErrorBoundaryProps, Modu
   render() {
     if (this.state.hasError) {
       return (
-        <div className="p-6 md:p-8 max-w-xl mx-auto my-8 bg-white rounded-3xl border border-slate-200/90 shadow-sm text-center">
-          <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl mx-auto mb-4 border border-amber-200">
+        <div className="seller-spacing-p-6 seller-md-spacing-p-8 seller-sizing-max-w-xl seller-spacing-mx-auto seller-spacing-my-8 seller-type-bg-white seller-surface-rounded-3xl seller-surface-border seller-color-border-slate-200-90 seller-surface-shadow-sm seller-color-text-center">
+          <div className="seller-sizing-w-14 seller-sizing-h-14 seller-surface-rounded-2xl seller-type-bg-amber-50 seller-color-text-amber-600 seller-layout-flex seller-layout-items-center seller-layout-justify-center seller-type-text-2xl seller-spacing-mx-auto seller-spacing-mb-4 seller-surface-border seller-color-border-amber-200">
             ⚠️
           </div>
-          <h3 className="text-lg font-bold text-slate-900 mb-1">
+          <h3 className="seller-type-text-lg seller-type-font-bold seller-color-text-slate-900 seller-spacing-mb-1">
             Unable to load {this.props.moduleName}
           </h3>
-          <p className="text-xs text-slate-500 mb-4 max-w-md mx-auto">
+          <p className="seller-type-text-xs seller-color-text-slate-500 seller-spacing-mb-4 seller-sizing-max-w-md seller-spacing-mx-auto">
             {this.state.error?.message || "A temporary issue occurred while rendering this module."}
           </p>
-          <div className="flex items-center justify-center gap-3">
+          <div className="seller-layout-flex seller-layout-items-center seller-layout-justify-center seller-spacing-gap-3">
             <button
               type="button"
               onClick={() => {
                 this.setState({ hasError: false, error: null });
                 if (this.props.onRetry) this.props.onRetry();
               }}
-              className="px-4 py-2 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white text-xs font-bold transition-colors cursor-pointer"
+              className="seller-spacing-px-4 seller-spacing-py-2 seller-surface-rounded-xl seller-type-bg-5b21f5 seller-hover-type-bg-4c1d95 seller-color-text-white seller-type-text-xs seller-type-font-bold seller-interaction-transition-colors seller-interaction-cursor-pointer"
             >
               Retry Module
             </button>
@@ -502,62 +502,62 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
   ];
 
   return (
-    <div className="min-h-screen bg-[#F1F5F9] text-[#0F172A] font-sans flex flex-col lg:flex-row antialiased">
+    <div className="seller-sizing-min-h-screen seller-type-bg-f1f5f9 seller-color-text-0f172a seller-type-font-sans seller-layout-flex seller-layout-flex-col seller-lg-layout-flex-row seller-type-antialiased">
       {/* Mobile Top Navigation Bar */}
-      <div className="lg:hidden sticky top-0 z-40 bg-[#0B0F19] text-white border-b border-white/10 px-3 sm:px-4 h-14 flex items-center justify-between">
-        <div className="flex items-center gap-2 min-w-0">
+      <div className="seller-lg-layout-hidden seller-layout-sticky seller-layout-top-0 seller-layout-z-40 seller-type-bg-0b0f19 seller-color-text-white seller-color-border-b seller-color-border-white-10 seller-spacing-px-3 seller-sm-spacing-px-4 seller-sizing-h-14 seller-layout-flex seller-layout-items-center seller-layout-justify-between">
+        <div className="seller-layout-flex seller-layout-items-center seller-spacing-gap-2 seller-sizing-min-w-0">
           <button
             type="button"
             onClick={() => setIsMobileSidebarOpen(true)}
-            className="p-2 rounded-lg text-purple-200 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="seller-spacing-p-2 seller-surface-rounded-lg seller-color-text-purple-200 seller-hover-color-text-white seller-hover-type-bg-white-10 seller-interaction-transition-colors seller-interaction-cursor-pointer"
             aria-label="Open menu"
           >
-            <IconMenu className="w-5 h-5 text-white" size={20} />
+            <IconMenu className="seller-sizing-w-5 seller-sizing-h-5 seller-color-text-white" size={20} />
           </button>
 
           {/* Mobile Top Left: Shop Name, DP & Shop ID in Compact Rounded Radius Box */}
-          <div className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-white/10 border border-white/15 backdrop-blur-xs min-w-0">
-            <div className="w-6 h-6 rounded-lg bg-white text-[#4A148C] flex items-center justify-center font-black text-[11px] shrink-0 shadow-xs overflow-hidden">
+          <div className="seller-layout-flex seller-layout-items-center seller-spacing-gap-2 seller-spacing-px-2-5 seller-spacing-py-1 seller-surface-rounded-xl seller-type-bg-white-10 seller-surface-border seller-color-border-white-15 seller-effect-backdrop-blur-xs seller-sizing-min-w-0">
+            <div className="seller-sizing-w-6 seller-sizing-h-6 seller-surface-rounded-lg seller-type-bg-white seller-color-text-4a148c seller-layout-flex seller-layout-items-center seller-layout-justify-center seller-type-font-black seller-color-text-11px seller-layout-shrink-0 seller-surface-shadow-xs seller-layout-overflow-hidden">
               {seller.logo_url ? (
-                <img src={seller.logo_url} alt="" className="w-full h-full object-cover" />
+                <img src={seller.logo_url} alt="" className="seller-sizing-w-full seller-sizing-h-full seller-layout-object-cover" />
               ) : (
                 (seller.store_name?.[0]?.toUpperCase() || "B")
               )}
             </div>
-            <div className="truncate">
-              <div className="font-extrabold text-[11px] sm:text-xs text-white truncate max-w-[110px] sm:max-w-[150px] leading-tight">
+            <div className="seller-type-truncate">
+              <div className="seller-type-font-extrabold seller-color-text-11px seller-sm-type-text-xs seller-color-text-white seller-type-truncate seller-sizing-max-w-110px seller-sm-sizing-max-w-150px seller-type-leading-tight">
                 {seller.display_name || seller.store_name || "Seller Hub"}
               </div>
-              <div className="text-[9px] font-semibold text-purple-200 leading-none mt-0.5">
+              <div className="seller-color-text-9px seller-type-font-semibold seller-color-text-purple-200 seller-type-leading-none seller-spacing-mt-0-5">
                 MS00{seller.shop_id || seller.id || "124"}
               </div>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="seller-layout-flex seller-layout-items-center seller-spacing-gap-2 seller-layout-shrink-0">
           {/* Mobile Online / Offline Toggle Button */}
           <button
             type="button"
             onClick={handleToggleStoreStatus}
-            className={`px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer ${
+            className={`seller-spacing-px-2-5 seller-spacing-py-1 seller-surface-rounded-full seller-type-text-xs seller-type-font-bold seller-layout-flex seller-layout-items-center seller-spacing-gap-1-5 seller-interaction-transition-all seller-surface-shadow-xs seller-interaction-cursor-pointer ${
               isStoreOnline
-                ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
-                : "bg-rose-500/20 text-rose-300 border border-rose-500/40"
+                ? "seller-type-bg-emerald-500-20 seller-color-text-emerald-300 seller-surface-border seller-color-border-emerald-500-40"
+                : "seller-type-bg-rose-500-20 seller-color-text-rose-300 seller-surface-border seller-color-border-rose-500-40"
             }`}
             title="Toggle Shop Online / Offline"
           >
-            <span className={`w-2 h-2 rounded-full ${isStoreOnline ? "bg-emerald-400 animate-pulse" : "bg-rose-400"}`} />
+            <span className={`seller-sizing-w-2 seller-sizing-h-2 seller-surface-rounded-full ${isStoreOnline ? "seller-type-bg-emerald-400 seller-interaction-animate-pulse" : "seller-type-bg-rose-400"}`} />
             <span>{isStoreOnline ? "Online" : "Offline"}</span>
           </button>
 
           <button
             type="button"
             onClick={handleLogout}
-            className="p-1.5 rounded-lg text-rose-300 hover:text-white hover:bg-rose-500/20 transition-colors cursor-pointer"
+            className="seller-spacing-p-1-5 seller-surface-rounded-lg seller-color-text-rose-300 seller-hover-color-text-white seller-hover-type-bg-rose-500-20 seller-interaction-transition-colors seller-interaction-cursor-pointer"
             title="Log Out"
           >
-            <IconLogOut className="w-4 h-4" size={16} />
+            <IconLogOut className="seller-sizing-w-4 seller-sizing-h-4" size={16} />
           </button>
         </div>
       </div>
@@ -565,29 +565,29 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
       {/* Backdrop for mobile drawer */}
       {isMobileSidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-2xs lg:hidden animate-in fade-in duration-150"
+          className="seller-layout-fixed seller-layout-inset-0 seller-layout-z-40 seller-type-bg-black-60 seller-effect-backdrop-blur-2xs seller-lg-layout-hidden seller-animation-enter seller-animation-fade-in seller-interaction-duration-150"
           onClick={() => setIsMobileSidebarOpen(false)}
         />
       )}
 
       {/* DESKTOP & MOBILE SIDEBAR (FIXED ON DESKTOP, NEVER SCROLLS OUT OF VIEW) */}
       <aside
-        className={`fixed top-0 left-0 z-40 h-screen w-[275px] bg-gradient-to-b from-[#4A148C] via-[#351070] to-[#240A50] text-white border-r border-purple-900/40 shadow-2xl p-4 flex flex-col justify-between transition-transform duration-200 overflow-y-auto select-none ${
-          isMobileSidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+        className={`seller-layout-fixed seller-layout-top-0 seller-layout-left-0 seller-layout-z-40 seller-sizing-h-screen seller-sizing-w-275px seller-type-bg-gradient-to-b seller-utility-from-4a148c seller-utility-via-351070 seller-utility-to-240a50 seller-color-text-white seller-color-border-r seller-color-border-purple-900-40 seller-surface-shadow-2xl seller-spacing-p-4 seller-layout-flex seller-layout-flex-col seller-layout-justify-between seller-interaction-transition-transform seller-interaction-duration-200 seller-layout-overflow-y-auto seller-interaction-select-none ${
+          isMobileSidebarOpen ? "seller-interaction-translate-x-0" : "seller-utility-translate-x-full seller-lg-interaction-translate-x-0"
         }`}
       >
         <div>
           {/* Brand Header with White Square Logo (Matching Admin Style) */}
-          <div className="flex items-center justify-between pb-3.5 mb-3 border-b border-white/10">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-white text-[#4A148C] flex items-center justify-center font-black text-lg shrink-0 shadow-md shadow-purple-950/30">
+          <div className="seller-layout-flex seller-layout-items-center seller-layout-justify-between seller-spacing-pb-3-5 seller-spacing-mb-3 seller-color-border-b seller-color-border-white-10">
+            <div className="seller-layout-flex seller-layout-items-center seller-spacing-gap-3 seller-sizing-min-w-0">
+              <div className="seller-sizing-w-10 seller-sizing-h-10 seller-surface-rounded-xl seller-type-bg-white seller-color-text-4a148c seller-layout-flex seller-layout-items-center seller-layout-justify-center seller-type-font-black seller-type-text-lg seller-layout-shrink-0 seller-surface-shadow-md seller-surface-shadow-purple-950-30">
                 M
               </div>
-              <div className="truncate">
-                <div className="text-[15px] font-extrabold text-white tracking-tight leading-tight">
+              <div className="seller-type-truncate">
+                <div className="seller-color-text-15px seller-type-font-extrabold seller-color-text-white seller-type-tracking-tight seller-type-leading-tight">
                   MohallaShop
                 </div>
-                <div className="text-[10px] text-purple-200 font-bold tracking-widest uppercase mt-0.5">
+                <div className="seller-color-text-10px seller-color-text-purple-200 seller-type-font-bold seller-type-tracking-widest seller-type-uppercase seller-spacing-mt-0-5">
                   Merchant Portal
                 </div>
               </div>
@@ -596,21 +596,21 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
             <button
               type="button"
               onClick={() => setIsMobileSidebarOpen(false)}
-              className="lg:hidden p-1.5 text-purple-200 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
+              className="seller-lg-layout-hidden seller-spacing-p-1-5 seller-color-text-purple-200 seller-hover-color-text-white seller-hover-type-bg-white-10 seller-surface-rounded-lg seller-interaction-transition-colors seller-interaction-cursor-pointer"
             >
-              <IconClose className="w-4 h-4 text-white" size={16} />
+              <IconClose className="seller-sizing-w-4 seller-sizing-h-4 seller-color-text-white" size={16} />
             </button>
           </div>
 
           {/* Store Info & Live Status Bar with Online/Offline Toggle */}
-          <div className="mb-3 p-3 rounded-2xl bg-white/10 border border-white/10 text-white backdrop-blur-xs shadow-xs">
-            <div className="flex items-center justify-between gap-2">
-              <div className="truncate">
-                <div className="text-xs font-extrabold text-white truncate tracking-tight">
+          <div className="seller-spacing-mb-3 seller-spacing-p-3 seller-surface-rounded-2xl seller-type-bg-white-10 seller-surface-border seller-color-border-white-10 seller-color-text-white seller-effect-backdrop-blur-xs seller-surface-shadow-xs">
+            <div className="seller-layout-flex seller-layout-items-center seller-layout-justify-between seller-spacing-gap-2">
+              <div className="seller-type-truncate">
+                <div className="seller-type-text-xs seller-type-font-extrabold seller-color-text-white seller-type-truncate seller-type-tracking-tight">
                   {seller.display_name || seller.store_name || "My Store"}
                 </div>
-                <div className={`text-[10px] font-semibold mt-0.5 flex items-center gap-1.5 ${isStoreOnline ? "text-emerald-300" : "text-rose-300"}`}>
-                  <span className={`w-2 h-2 rounded-full shrink-0 ${isStoreOnline ? "bg-emerald-400 animate-pulse" : "bg-rose-400"}`} />
+                <div className={`seller-color-text-10px seller-type-font-semibold seller-spacing-mt-0-5 seller-layout-flex seller-layout-items-center seller-spacing-gap-1-5 ${isStoreOnline ? "seller-color-text-emerald-300" : "seller-color-text-rose-300"}`}>
+                  <span className={`seller-sizing-w-2 seller-sizing-h-2 seller-surface-rounded-full seller-layout-shrink-0 ${isStoreOnline ? "seller-type-bg-emerald-400 seller-interaction-animate-pulse" : "seller-type-bg-rose-400"}`} />
                   <span>{isStoreOnline ? "Online & Open" : "Offline / Closed"}</span>
                 </div>
               </div>
@@ -619,13 +619,13 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
                 onClick={handleToggleStoreStatus}
                 title={isStoreOnline ? "Switch Store to Offline" : "Switch Store to Online"}
                 aria-label="Toggle store online status"
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ${
-                  isStoreOnline ? "bg-emerald-500" : "bg-white/20"
+                className={`seller-layout-relative seller-layout-inline-flex seller-sizing-h-6 seller-sizing-w-11 seller-layout-shrink-0 seller-interaction-cursor-pointer seller-surface-rounded-full seller-surface-border-2 seller-color-border-transparent seller-interaction-transition-colors seller-interaction-duration-200 seller-interaction-ease-in-out seller-focus-surface-outline-hidden ${
+                  isStoreOnline ? "seller-type-bg-emerald-500" : "seller-type-bg-white-20"
                 }`}
               >
                 <span
-                  className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-md transform ring-0 transition duration-200 ease-in-out ${
-                    isStoreOnline ? "translate-x-5" : "translate-x-0"
+                  className={`seller-interaction-pointer-events-none seller-layout-inline-block seller-sizing-h-5 seller-sizing-w-5 seller-surface-rounded-full seller-type-bg-white seller-surface-shadow-md seller-interaction-transform seller-surface-ring-0 seller-interaction-transition seller-interaction-duration-200 seller-interaction-ease-in-out ${
+                    isStoreOnline ? "seller-interaction-translate-x-5" : "seller-interaction-translate-x-0"
                   }`}
                 />
               </button>
@@ -633,7 +633,7 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
           </div>
 
           {/* Continuous Navigation List (Without Category Headings) */}
-          <nav className="space-y-1 pt-1">
+          <nav className="seller-spacing-space-y-1 seller-spacing-pt-1">
             {SIDEBAR_ITEMS.map((item) => {
               const isActive = activeTab === item.id;
               const ItemIcon = item.Icon;
@@ -646,28 +646,28 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
                     setActiveTab(item.id as SellerTab);
                     setIsMobileSidebarOpen(false);
                   }}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13.5px] font-semibold transition-all duration-150 cursor-pointer group ${
+                  className={`seller-sizing-w-full seller-layout-flex seller-layout-items-center seller-layout-justify-between seller-spacing-px-3-5 seller-spacing-py-2-5 seller-surface-rounded-xl seller-color-text-13-5px seller-type-font-semibold seller-interaction-transition-all seller-interaction-duration-150 seller-interaction-cursor-pointer seller-interaction-group ${
                     isActive
-                      ? "bg-white text-[#4A148C] font-extrabold shadow-md shadow-purple-950/20"
-                      : "text-purple-100/90 hover:text-white hover:bg-white/10"
+                      ? "seller-type-bg-white seller-color-text-4a148c seller-type-font-extrabold seller-surface-shadow-md seller-surface-shadow-purple-950-20"
+                      : "seller-color-text-purple-100-90 seller-hover-color-text-white seller-hover-type-bg-white-10"
                   }`}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="seller-layout-flex seller-layout-items-center seller-spacing-gap-3 seller-sizing-min-w-0">
                     <ItemIcon
-                      className={`w-[18px] h-[18px] shrink-0 transition-transform group-hover:scale-110 ${
-                        isActive ? "text-[#4A148C]" : "text-purple-200 group-hover:text-white"
+                      className={`seller-sizing-w-18px seller-sizing-h-18px seller-layout-shrink-0 seller-interaction-transition-transform seller-group-hover-interaction-scale-110 ${
+                        isActive ? "seller-color-text-4a148c" : "seller-color-text-purple-200 seller-group-hover-color-text-white"
                       }`}
                       size={18}
                     />
-                    <span className="truncate leading-snug">{item.label}</span>
+                    <span className="seller-type-truncate seller-type-leading-snug">{item.label}</span>
                   </div>
 
                   {item.badge !== undefined && item.badge > 0 && (
                     <span
-                      className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
+                      className={`seller-spacing-px-1-5 seller-spacing-py-0-2 seller-surface-rounded-full seller-color-text-10px seller-type-font-black ${
                         isActive
-                          ? "bg-[#5B21F5] text-white"
-                          : "bg-white/20 text-white"
+                          ? "seller-type-bg-5b21f5 seller-color-text-white"
+                          : "seller-type-bg-white-20 seller-color-text-white"
                       }`}
                     >
                       {item.badge}
@@ -680,7 +680,7 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
         </div>
 
         {/* Sidebar Bottom: Need Assistance & Quick Actions */}
-        <div className="pt-3 border-t border-white/10 space-y-2 shrink-0 mt-4">
+        <div className="seller-spacing-pt-3 seller-color-border-t seller-color-border-white-10 seller-spacing-space-y-2 seller-layout-shrink-0 seller-spacing-mt-4">
           {/* Need Assistance Card (Matching Image 2 Reference) */}
           <button
             type="button"
@@ -688,10 +688,10 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
               setActiveTab("help");
               setIsMobileSidebarOpen(false);
             }}
-            className="w-full flex items-center gap-3 p-3 rounded-2xl bg-white/10 hover:bg-white/15 transition-colors border border-white/10 text-white group cursor-pointer text-left"
+            className="seller-sizing-w-full seller-layout-flex seller-layout-items-center seller-spacing-gap-3 seller-spacing-p-3 seller-surface-rounded-2xl seller-type-bg-white-10 seller-hover-type-bg-white-15 seller-interaction-transition-colors seller-surface-border seller-color-border-white-10 seller-color-text-white seller-interaction-group seller-interaction-cursor-pointer seller-color-text-left"
           >
-            <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center text-white shrink-0 group-hover:scale-105 transition-transform">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="seller-sizing-w-8 seller-sizing-h-8 seller-surface-rounded-xl seller-type-bg-white-10 seller-layout-flex seller-layout-items-center seller-layout-justify-center seller-color-text-white seller-layout-shrink-0 seller-group-hover-interaction-scale-105 seller-interaction-transition-transform">
+              <svg className="seller-sizing-w-4 seller-sizing-h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -700,11 +700,11 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
                 />
               </svg>
             </div>
-            <div className="flex-1 min-w-0">
-              <div className="text-xs font-bold text-white leading-tight">Need assistance?</div>
-              <div className="text-[10px] text-purple-200 truncate mt-0.5">Contact seller support</div>
+            <div className="seller-layout-flex-1 seller-sizing-min-w-0">
+              <div className="seller-type-text-xs seller-type-font-bold seller-color-text-white seller-type-leading-tight">Need assistance?</div>
+              <div className="seller-color-text-10px seller-color-text-purple-200 seller-type-truncate seller-spacing-mt-0-5">Contact seller support</div>
             </div>
-            <span className="text-purple-200 group-hover:translate-x-0.5 transition-transform text-sm font-bold">
+            <span className="seller-color-text-purple-200 seller-group-hover-interaction-translate-x-0-5 seller-interaction-transition-transform seller-type-text-sm seller-type-font-bold">
               ›
             </span>
           </button>
@@ -712,39 +712,39 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full py-2.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/30 text-rose-200 hover:text-white text-xs font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer"
+            className="seller-sizing-w-full seller-spacing-py-2-5 seller-spacing-px-3 seller-surface-rounded-xl seller-type-bg-rose-500-20 seller-hover-type-bg-rose-500-30 seller-surface-border seller-color-border-rose-500-30 seller-color-text-rose-200 seller-hover-color-text-white seller-type-text-xs seller-type-font-semibold seller-interaction-transition-colors seller-layout-flex seller-layout-items-center seller-layout-justify-center seller-spacing-gap-2 seller-interaction-cursor-pointer"
           >
-            <IconLogOut className="w-3.5 h-3.5" size={14} />
+            <IconLogOut className="seller-sizing-w-3-5 seller-sizing-h-3-5" size={14} />
             <span>Sign Out</span>
           </button>
         </div>
       </aside>
 
       {/* MAIN CONTENT AREA */}
-      <main className="flex-1 min-w-0 lg:ml-[275px] p-3 sm:p-4 lg:p-5 lg:pt-3.5 lg:pl-4">
+      <main className="seller-layout-flex-1 seller-sizing-min-w-0 seller-lg-spacing-ml-275px seller-spacing-p-3 seller-sm-spacing-p-4 seller-lg-spacing-p-5 seller-lg-spacing-pt-3-5 seller-lg-spacing-pl-4">
         {/* Desktop Top Header Bar (Matching Image 3: Standalone Search, Standalone Bell, Standalone Shop Profile — No enclosing white container behind them) */}
-        <header className="hidden lg:flex items-center justify-between gap-4 mb-4 select-none">
+        <header className="seller-layout-hidden seller-lg-layout-flex seller-layout-items-center seller-layout-justify-between seller-spacing-gap-4 seller-spacing-mb-4 seller-interaction-select-none">
           {/* 1. Standalone Search Bar */}
-          <div className="relative flex items-center w-80 xl:w-96 bg-white rounded-xl border border-slate-200/90 shadow-2xs px-3.5 py-2 text-slate-700 focus-within:border-[#5B21F5] focus-within:ring-2 focus-within:ring-[#5B21F5]/10 transition-all">
-            <IconSearch className="w-4 h-4 text-slate-400 shrink-0 mr-2.5" size={16} />
+          <div className="seller-layout-relative seller-layout-flex seller-layout-items-center seller-sizing-w-80 seller-xl-sizing-w-96 seller-type-bg-white seller-surface-rounded-xl seller-surface-border seller-color-border-slate-200-90 seller-surface-shadow-2xs seller-spacing-px-3-5 seller-spacing-py-2 seller-color-text-slate-700 seller-focus-within-color-border-5b21f5 seller-focus-within-surface-ring-2 seller-focus-within-surface-ring-5b21f5-10 seller-interaction-transition-all">
+            <IconSearch className="seller-sizing-w-4 seller-sizing-h-4 seller-color-text-slate-400 seller-layout-shrink-0 seller-spacing-mr-2-5" size={16} />
             <input
               type="text"
               placeholder="Search orders, products, customers..."
-              className="w-full bg-transparent text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-hidden"
+              className="seller-sizing-w-full seller-type-bg-transparent seller-type-text-xs seller-type-font-medium seller-color-text-slate-800 seller-color-placeholder-slate-400 seller-focus-surface-outline-hidden"
             />
           </div>
 
           {/* Right Group: Standalone Notification Bell & Standalone Shop Profile */}
-          <div className="flex items-center gap-3">
+          <div className="seller-layout-flex seller-layout-items-center seller-spacing-gap-3">
             {/* 2. Standalone Notification Bell */}
             <button
               type="button"
               onClick={() => setActiveTab("notifications")}
-              className="relative p-2.5 rounded-xl bg-white border border-slate-200/90 shadow-2xs text-slate-600 hover:text-[#5B21F5] hover:border-purple-200 hover:shadow-xs transition-all cursor-pointer"
+              className="seller-layout-relative seller-spacing-p-2-5 seller-surface-rounded-xl seller-type-bg-white seller-surface-border seller-color-border-slate-200-90 seller-surface-shadow-2xs seller-color-text-slate-600 seller-hover-color-text-5b21f5 seller-hover-color-border-purple-200 seller-hover-surface-shadow-xs seller-interaction-transition-all seller-interaction-cursor-pointer"
               title="Notifications"
             >
-              <IconBell className="w-4 h-4" size={16} />
-              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center shadow-xs">
+              <IconBell className="seller-sizing-w-4 seller-sizing-h-4" size={16} />
+              <span className="seller-layout-absolute seller-utility-top-1 seller-utility-right-1 seller-sizing-w-4 seller-sizing-h-4 seller-surface-rounded-full seller-type-bg-rose-500 seller-color-text-white seller-color-text-9px seller-type-font-black seller-layout-flex seller-layout-items-center seller-layout-justify-center seller-surface-shadow-xs">
                 4
               </span>
             </button>
@@ -752,21 +752,21 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
             {/* 3. Standalone Shop Profile Card */}
             <div
               onClick={() => setActiveTab("settings")}
-              className="bg-white rounded-xl border border-slate-200/90 shadow-2xs px-3 py-1.5 flex items-center gap-2.5 cursor-pointer hover:border-purple-200 hover:shadow-xs transition-all"
+              className="seller-type-bg-white seller-surface-rounded-xl seller-surface-border seller-color-border-slate-200-90 seller-surface-shadow-2xs seller-spacing-px-3 seller-spacing-py-1-5 seller-layout-flex seller-layout-items-center seller-spacing-gap-2-5 seller-interaction-cursor-pointer seller-hover-color-border-purple-200 seller-hover-surface-shadow-xs seller-interaction-transition-all"
               title="Shop Settings"
             >
-              <div className="w-8 h-8 rounded-full bg-[#5B21F5]/10 text-[#5B21F5] flex items-center justify-center font-black text-xs shrink-0 overflow-hidden border border-purple-200">
+              <div className="seller-sizing-w-8 seller-sizing-h-8 seller-surface-rounded-full seller-type-bg-5b21f5-10 seller-color-text-5b21f5 seller-layout-flex seller-layout-items-center seller-layout-justify-center seller-type-font-black seller-type-text-xs seller-layout-shrink-0 seller-layout-overflow-hidden seller-surface-border seller-color-border-purple-200">
                 {seller.logo_url ? (
-                  <img src={seller.logo_url} alt="" className="w-full h-full object-cover" />
+                  <img src={seller.logo_url} alt="" className="seller-sizing-w-full seller-sizing-h-full seller-layout-object-cover" />
                 ) : (
                   (seller.store_name?.[0]?.toUpperCase() || "B")
                 )}
               </div>
-              <div className="text-left">
-                <div className="text-xs font-bold text-slate-900 leading-tight truncate max-w-[150px]">
+              <div className="seller-color-text-left">
+                <div className="seller-type-text-xs seller-type-font-bold seller-color-text-slate-900 seller-type-leading-tight seller-type-truncate seller-sizing-max-w-150px">
                   {seller.display_name || seller.store_name || "Bhanu Kirana & Daily Needs"}
                 </div>
-                <div className="text-[10px] font-semibold text-slate-400">
+                <div className="seller-color-text-10px seller-type-font-semibold seller-color-text-slate-400">
                   Store ID: MS00{seller.shop_id || seller.id || "124"}
                 </div>
               </div>
@@ -887,10 +887,10 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
 
       {/* STORE STATUS TOGGLE WARNING CONFIRMATION MODAL */}
       {statusConfirmModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="seller-layout-fixed seller-layout-inset-0 seller-layout-z-50 seller-layout-flex seller-layout-items-center seller-layout-justify-center seller-spacing-p-4">
           {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+            className="seller-layout-fixed seller-layout-inset-0 seller-type-bg-black-60 seller-effect-backdrop-blur-xs seller-interaction-transition-opacity seller-animation-enter seller-animation-fade-in seller-interaction-duration-200"
             onClick={() => {
               if (!isUpdatingStatus) setStatusConfirmModalOpen(false);
             }}
@@ -900,15 +900,15 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
           <div
             role="dialog"
             aria-modal="true"
-            className="relative z-10 w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100 p-6 animate-in zoom-in-95 duration-200"
+            className="seller-layout-relative seller-layout-z-10 seller-sizing-w-full seller-sizing-max-w-md seller-type-bg-white seller-surface-rounded-3xl seller-surface-shadow-2xl seller-layout-overflow-hidden seller-surface-border seller-color-border-slate-100 seller-spacing-p-6 seller-animation-enter seller-animation-zoom-in seller-interaction-duration-200"
           >
             {/* Warning Icon Badge */}
-            <div className="flex justify-center mb-4">
+            <div className="seller-layout-flex seller-layout-justify-center seller-spacing-mb-4">
               <div
-                className={`w-14 h-14 rounded-2xl flex items-center justify-center text-2xl shadow-sm ${
+                className={`seller-sizing-w-14 seller-sizing-h-14 seller-surface-rounded-2xl seller-layout-flex seller-layout-items-center seller-layout-justify-center seller-type-text-2xl seller-surface-shadow-sm ${
                   isStoreOnline
-                    ? "bg-rose-50 text-rose-600 border border-rose-200"
-                    : "bg-emerald-50 text-emerald-600 border border-emerald-200"
+                    ? "seller-type-bg-rose-50 seller-color-text-rose-600 seller-surface-border seller-color-border-rose-200"
+                    : "seller-type-bg-emerald-50 seller-color-text-emerald-600 seller-surface-border seller-color-border-emerald-200"
                 }`}
               >
                 {isStoreOnline ? "⚠️" : "🟢"}
@@ -916,11 +916,11 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
             </div>
 
             {/* Modal Heading */}
-            <div className="text-center mb-4">
-              <h3 className="font-display font-extrabold text-lg text-slate-900 tracking-tight">
+            <div className="seller-color-text-center seller-spacing-mb-4">
+              <h3 className="seller-type-font-display seller-type-font-extrabold seller-type-text-lg seller-color-text-slate-900 seller-type-tracking-tight">
                 {isStoreOnline ? "Close Store for Now?" : "Open Store for Customers?"}
               </h3>
-              <p className="text-xs font-semibold text-slate-500 mt-0.5">
+              <p className="seller-type-text-xs seller-type-font-semibold seller-color-text-slate-500 seller-spacing-mt-0-5">
                 {isStoreOnline
                   ? "क्या आप दुकान को बंद (Offline) करना चाहते हैं?"
                   : "क्या आप दुकान को चालू (Online) करना चाहते हैं?"}
@@ -929,28 +929,28 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
 
             {/* Warning Points Card */}
             <div
-              className={`rounded-2xl p-4 mb-5 border text-xs leading-relaxed space-y-2 ${
+              className={`seller-surface-rounded-2xl seller-spacing-p-4 seller-spacing-mb-5 seller-surface-border seller-type-text-xs seller-type-leading-relaxed seller-spacing-space-y-2 ${
                 isStoreOnline
-                  ? "bg-rose-50/70 border-rose-200/70 text-rose-950"
-                  : "bg-emerald-50/70 border-emerald-200/70 text-emerald-950"
+                  ? "seller-type-bg-rose-50-70 seller-color-border-rose-200-70 seller-color-text-rose-950"
+                  : "seller-type-bg-emerald-50-70 seller-color-border-emerald-200-70 seller-color-text-emerald-950"
               }`}
             >
               {isStoreOnline ? (
                 <>
-                  <div className="flex items-start gap-2 font-medium">
-                    <span className="text-rose-600 font-bold shrink-0">•</span>
+                  <div className="seller-layout-flex seller-layout-items-start seller-spacing-gap-2 seller-type-font-medium">
+                    <span className="seller-color-text-rose-600 seller-type-font-bold seller-layout-shrink-0">•</span>
                     <span>
                       Customers will <strong>not be able to place new orders</strong> while your store is offline.
                     </span>
                   </div>
-                  <div className="flex items-start gap-2 font-medium">
-                    <span className="text-rose-600 font-bold shrink-0">•</span>
+                  <div className="seller-layout-flex seller-layout-items-start seller-spacing-gap-2 seller-type-font-medium">
+                    <span className="seller-color-text-rose-600 seller-type-font-bold seller-layout-shrink-0">•</span>
                     <span>
                       Your store badge will appear as <strong>"Offline / Closed"</strong> on the customer app.
                     </span>
                   </div>
-                  <div className="flex items-start gap-2 font-medium">
-                    <span className="text-rose-600 font-bold shrink-0">•</span>
+                  <div className="seller-layout-flex seller-layout-items-start seller-spacing-gap-2 seller-type-font-medium">
+                    <span className="seller-color-text-rose-600 seller-type-font-bold seller-layout-shrink-0">•</span>
                     <span>
                       Any existing pending orders must still be accepted and prepared.
                     </span>
@@ -958,20 +958,20 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
                 </>
               ) : (
                 <>
-                  <div className="flex items-start gap-2 font-medium">
-                    <span className="text-emerald-700 font-bold shrink-0">•</span>
+                  <div className="seller-layout-flex seller-layout-items-start seller-spacing-gap-2 seller-type-font-medium">
+                    <span className="seller-color-text-emerald-700 seller-type-font-bold seller-layout-shrink-0">•</span>
                     <span>
                       Your store will be <strong>immediately visible</strong> to all nearby customers.
                     </span>
                   </div>
-                  <div className="flex items-start gap-2 font-medium">
-                    <span className="text-emerald-700 font-bold shrink-0">•</span>
+                  <div className="seller-layout-flex seller-layout-items-start seller-spacing-gap-2 seller-type-font-medium">
+                    <span className="seller-color-text-emerald-700 seller-type-font-bold seller-layout-shrink-0">•</span>
                     <span>
                       You will receive instant alerts for incoming delivery and pickup orders.
                     </span>
                   </div>
-                  <div className="flex items-start gap-2 font-medium">
-                    <span className="text-emerald-700 font-bold shrink-0">•</span>
+                  <div className="seller-layout-flex seller-layout-items-start seller-spacing-gap-2 seller-type-font-medium">
+                    <span className="seller-color-text-emerald-700 seller-type-font-bold seller-layout-shrink-0">•</span>
                     <span>
                       Please make sure you or your staff are ready to fulfill incoming requests.
                     </span>
@@ -981,12 +981,12 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
             </div>
 
             {/* Action Buttons */}
-            <div className="flex items-center gap-3">
+            <div className="seller-layout-flex seller-layout-items-center seller-spacing-gap-3">
               <button
                 type="button"
                 disabled={isUpdatingStatus}
                 onClick={() => setStatusConfirmModalOpen(false)}
-                className="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition-colors cursor-pointer disabled:opacity-50"
+                className="seller-layout-flex-1 seller-spacing-py-2-5 seller-spacing-px-4 seller-surface-rounded-xl seller-surface-border seller-color-border-slate-200 seller-type-bg-white seller-hover-type-bg-slate-50 seller-color-text-slate-700 seller-type-font-bold seller-type-text-xs seller-sm-type-text-sm seller-interaction-transition-colors seller-interaction-cursor-pointer seller-disabled-effect-opacity-50"
               >
                 {isStoreOnline ? "Keep Store Open" : "Cancel"}
               </button>
@@ -995,10 +995,10 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
                 type="button"
                 disabled={isUpdatingStatus}
                 onClick={confirmToggleStoreStatus}
-                className={`flex-1 py-2.5 px-4 rounded-xl text-white font-extrabold text-xs sm:text-sm shadow-md transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 ${
+                className={`seller-layout-flex-1 seller-spacing-py-2-5 seller-spacing-px-4 seller-surface-rounded-xl seller-color-text-white seller-type-font-extrabold seller-type-text-xs seller-sm-type-text-sm seller-surface-shadow-md seller-interaction-transition-all seller-interaction-cursor-pointer seller-layout-flex seller-layout-items-center seller-layout-justify-center seller-spacing-gap-2 seller-disabled-effect-opacity-50 ${
                   isStoreOnline
-                    ? "bg-rose-600 hover:bg-rose-700 shadow-rose-600/20 active:scale-98"
-                    : "bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/20 active:scale-98"
+                    ? "seller-type-bg-rose-600 seller-hover-type-bg-rose-700 seller-surface-shadow-rose-600-20 seller-active-interaction-scale-98"
+                    : "seller-type-bg-emerald-600 seller-hover-type-bg-emerald-700 seller-surface-shadow-emerald-600-20 seller-active-interaction-scale-98"
                 }`}
               >
                 {isUpdatingStatus ? (

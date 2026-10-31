@@ -242,44 +242,44 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-white text-[#0F172A] font-sans antialiased flex flex-col justify-between w-full">
+    <div className="sellersellerintropage__layout-001">
       {/* ── TOP NAVBAR ── */}
-      <header className="sticky top-0 z-40 bg-gradient-to-r from-[#1E1B4B] via-[#2E1065] to-[#4C1D95] border-b border-purple-900/50 shadow-md">
-        <div className="w-full max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <header className="sellersellerintropage__header-001">
+        <div className="sellersellerintropage__layout-002">
           {/* Brand: Customer Logo + MohallaShop */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="sellersellerintropage__layout-003">
             <img
               src="/mohallashop.jpg"
               alt="MohallaShop"
-              className="w-9 h-9 rounded-full object-cover shadow-sm shrink-0 border border-white/20"
+              className="sellersellerintropage__image-001"
             />
-            <div className="flex items-center gap-2 whitespace-nowrap">
-              <span className="font-extrabold text-base sm:text-lg text-white tracking-tight">
+            <div className="sellersellerintropage__layout-004">
+              <span className="sellersellerintropage__text-001">
                 MohallaShop
               </span>
             </div>
           </div>
 
           {/* Right Actions: Logged-in Profile vs Guest Actions */}
-          <div className="flex items-center gap-3">
+          <div className="sellersellerintropage__layout-005">
             {currentSeller ? (
               <div
                 onClick={onGoToDashboard}
-                className="bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl px-3 py-1.5 flex items-center gap-2.5 cursor-pointer transition-all shadow-xs group"
+                className="sellersellerintropage__layout-006"
                 title="Open Seller Dashboard"
               >
-                <div className="w-8 h-8 rounded-lg bg-white text-[#4A148C] flex items-center justify-center font-black text-xs shrink-0 overflow-hidden shadow-xs">
+                <div className="sellersellerintropage__layout-007">
                   {currentSeller.logo_url ? (
-                    <img src={currentSeller.logo_url} alt="" className="w-full h-full object-cover" />
+                    <img src={currentSeller.logo_url} alt="" className="sellersellerintropage__image-002" />
                   ) : (
                     currentSeller.store_name?.[0]?.toUpperCase() || "B"
                   )}
                 </div>
-                <div className="text-left">
-                  <div className="text-xs font-extrabold text-white leading-tight truncate max-w-[140px] group-hover:text-purple-200 transition-colors">
+                <div className="sellersellerintropage__container-001">
+                  <div className="sellersellerintropage__container-002">
                     {currentSeller.display_name || currentSeller.store_name || "Bhanu Kirana & Daily Needs"}
                   </div>
-                  <div className="text-[10px] font-semibold text-purple-200">
+                  <div className="sellersellerintropage__container-003">
                     Store ID: MS00{currentSeller.shop_id || currentSeller.id || "124"} →
                   </div>
                 </div>
@@ -289,14 +289,14 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                 <button
                   type="button"
                   onClick={onCheckStatus}
-                  className="hidden sm:inline-block text-xs font-semibold text-purple-200 hover:text-white transition-colors cursor-pointer py-1.5 px-2"
+                  className="sellersellerintropage__primary-button-001"
                 >
                   Check Application Status
                 </button>
                 <button
                   type="button"
                   onClick={onLogin}
-                  className="px-4 py-2 rounded-xl border border-white/20 hover:border-white hover:bg-white/10 text-xs font-bold text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className="sellersellerintropage__action-button-001"
                 >
                   Sign In
                 </button>
@@ -307,36 +307,36 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
       </header>
 
       {/* ── MAIN HERO SECTION (COMPACT SPACING, TIGHT FIT) ── */}
-      <main className="flex-1 w-full">
+      <main className="sellersellerintropage__main-001">
         {/* Hero Background Banner */}
-        <section className="relative bg-gradient-to-r from-[#1E1B4B] via-[#2E1065] to-[#4C1D95] text-white py-6 sm:py-8 lg:py-10 px-4 sm:px-6 lg:px-8 overflow-hidden w-full">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(139,92,246,0.3),transparent_50%)] pointer-events-none" />
+        <section className="sellersellerintropage__section-001">
+          <div className="sellersellerintropage__positioned-layer-001" />
 
-          <div className="w-full max-w-[1480px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center relative z-10">
+          <div className="sellersellerintropage__grid-001">
             {/* Left Hero Content */}
-            <div className="lg:col-span-7 space-y-3">
-              <span className="block text-[10px] sm:text-[11px] font-bold text-purple-300 uppercase tracking-wide">
+            <div className="sellersellerintropage__container-004">
+              <span className="sellersellerintropage__text-002">
                 Partner with MohallaShop
               </span>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 text-purple-200 text-[11px] font-bold backdrop-blur-xs border border-white/10">
+              <div className="sellersellerintropage__layout-008">
                 <span>📍</span>
                 <span>Hyperlocal Merchant Network · Morena &amp; Surrounding Areas</span>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-tight">
-                Reach customers far <br className="hidden sm:block" />
+              <h1 className="sellersellerintropage__heading-001">
+                Reach customers far <br className="sellersellerintropage__br-001" />
                 away from you
               </h1>
 
-              <p className="text-xs sm:text-sm text-purple-200/90 font-medium max-w-xl leading-relaxed">
+              <p className="sellersellerintropage__copy-001">
                 Connect your local store to MohallaShop and deliver groceries, medicines, and daily essentials to nearby families in minutes with 0% platform commission on eligible orders.
               </p>
 
               {/* Slider pagination dashes */}
 
               {/* Category Pills & Info */}
-              <div className="pt-1 space-y-2.5">
-                <div className="inline-flex flex-wrap items-center p-1 rounded-2xl bg-black/30 backdrop-blur-md border border-white/10 gap-1">
+              <div className="sellersellerintropage__container-005">
+                <div className="sellersellerintropage__layout-009">
                   {[
                     "Kirana & Grocery",
                     "Daily Essentials",
@@ -347,9 +347,9 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                       key={cat}
                       type="button"
                       onClick={() => setActiveCategoryPill(cat)}
-                      className={`px-3.5 sm:px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${activeCategoryPill === cat
-                          ? "bg-white text-slate-900 shadow-md scale-102"
-                          : "text-purple-200 hover:text-white hover:bg-white/10"
+                      className={`sellersellerintropage__action-button-002 ${activeCategoryPill === cat
+                          ? "sellersellerintropage__action-button-003"
+                          : "sellersellerintropage__primary-button-002"
                         }`}
                     >
                       {cat}
@@ -358,34 +358,34 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                 </div>
 
                 {/* Interactive Category Details Box */}
-                <div className="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 text-white space-y-2 max-w-xl transition-all">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-extrabold text-amber-300 flex items-center gap-1.5 min-w-0">
+                <div className="sellersellerintropage__container-006">
+                  <div className="sellersellerintropage__layout-010">
+                    <span className="sellersellerintropage__text-003">
                       <span>🏪</span>
                       <span>Eligible Shop Types for {activeCategoryPill}:</span>
                     </span>
-                    <span className="text-[10px] text-purple-200 bg-white/10 px-2 py-0.5 rounded-full font-semibold whitespace-nowrap shrink-0">
+                    <span className="sellersellerintropage__status-badge-001">
                       Instant Approval
                     </span>
                   </div>
 
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="sellersellerintropage__layout-011">
                     {activeCategory.shops.map((s, i) => (
                       <span
                         key={i}
-                        className="px-2 py-0.5 rounded-lg bg-white/20 text-white font-semibold text-[11px] border border-white/10"
+                        className="sellersellerintropage__text-004"
                       >
                         ✓ {s}
                       </span>
                     ))}
                   </div>
 
-                  <div className="pt-0.5 text-[11px] text-purple-200 leading-snug">
-                    <strong className="text-white">Top Demand: </strong>
+                  <div className="sellersellerintropage__container-007">
+                    <strong className="sellersellerintropage__strong-001">Top Demand: </strong>
                     {activeCategory.popular.join(" · ")}
                   </div>
 
-                  <div className="text-[11px] text-emerald-300 font-bold flex items-center gap-1.5">
+                  <div className="sellersellerintropage__layout-012">
                     <span>✨</span>
                     <span>{activeCategory.benefits}</span>
                   </div>
@@ -394,18 +394,18 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
             </div>
 
             {/* Right Hero Card: "Get Started" with INLINE OTP FLOW - Shifted slightly left */}
-            <div className="lg:col-span-5 w-full flex justify-center lg:justify-start lg:pl-3">
-              <div className="bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-100 text-slate-900 w-full max-w-md">
+            <div className="sellersellerintropage__layout-013">
+              <div className="sellersellerintropage__card-001">
                 {step === "identifier" ? (
                   usePasswordMode ? (
                     /* ── PASSWORD LOGIN MODE ── */
                     <>
-                      <div className="flex items-start justify-between mb-2">
+                      <div className="sellersellerintropage__layout-014">
                         <div>
-                          <h3 className="text-xl font-black text-slate-900 tracking-tight">
+                          <h3 className="sellersellerintropage__heading-002">
                             Sign In with Password
                           </h3>
-                          <p className="text-xs text-slate-500 mt-0.5">
+                          <p className="sellersellerintropage__copy-002">
                             Enter your registered mobile or email and password
                           </p>
                         </div>
@@ -415,21 +415,21 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                             setUsePasswordMode(false);
                             setError(null);
                           }}
-                          className="text-xs font-bold text-[#5B21F5] hover:underline cursor-pointer pt-1"
+                          className="sellersellerintropage__action-button-004"
                         >
                           Use OTP
                         </button>
                       </div>
 
                       {error && (
-                        <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold mt-2">
+                        <div className="sellersellerintropage__container-008">
                           {error}
                         </div>
                       )}
 
-                      <form onSubmit={handlePasswordLogin} className="space-y-3 mt-3">
+                      <form onSubmit={handlePasswordLogin} className="sellersellerintropage__form-001">
                         <div>
-                          <label className="text-[11px] font-bold text-slate-600 block mb-1">
+                          <label className="sellersellerintropage__field-label-001">
                             Mobile Number or Email
                           </label>
                           <input
@@ -441,24 +441,24 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                             }}
                             placeholder="Enter Mobile number or Email"
                             onFocus={keepInputInView}
-                            className="w-full px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-xl border border-slate-200 focus:outline-none focus:border-[#5B21F5] bg-slate-50/50 hover:bg-white focus:bg-white text-slate-900 placeholder-slate-400 transition-all"
+                            className="sellersellerintropage__form-field-001"
                           />
                         </div>
 
                         <div>
-                          <div className="flex items-center justify-between mb-1">
-                            <label className="text-[11px] font-bold text-slate-600">
+                          <div className="sellersellerintropage__layout-015">
+                            <label className="sellersellerintropage__field-label-002">
                               Password
                             </label>
                             <button
                               type="button"
                               onClick={() => setShowPassword((p) => !p)}
-                              className="text-[11px] font-bold text-[#5B21F5] hover:underline cursor-pointer"
+                              className="sellersellerintropage__action-button-005"
                             >
                               {showPassword ? "Hide" : "Show"}
                             </button>
                           </div>
-                          <div className="relative">
+                          <div className="sellersellerintropage__container-009">
                             <input
                               type={showPassword ? "text" : "password"}
                               value={password}
@@ -467,19 +467,19 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                                 if (error) setError(null);
                               }}
                               placeholder="Enter your seller account password"
-                              className="w-full px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-xl border border-slate-200 focus:outline-none focus:border-[#5B21F5] bg-slate-50/50 hover:bg-white focus:bg-white text-slate-900 placeholder-slate-400 transition-all"
+                              className="sellersellerintropage__form-field-001"
                             />
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between text-xs pt-0.5">
+                        <div className="sellersellerintropage__layout-016">
                           <button
                             type="button"
                             onClick={() => {
                               setUsePasswordMode(false);
                               setError(null);
                             }}
-                            className="text-[#5B21F5] font-semibold hover:underline cursor-pointer"
+                            className="sellersellerintropage__action-button-006"
                           >
                             ← Login with OTP instead
                           </button>
@@ -488,45 +488,45 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                         <button
                           type="submit"
                           disabled={isLoggingInWithPassword}
-                          className="w-full py-3.5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-black text-xs sm:text-sm shadow-md shadow-[#5B21F5]/25 transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
+                          className="sellersellerintropage__action-button-007"
                         >
                           {isLoggingInWithPassword ? (
                             <>
-                              <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                              <span className="sellersellerintropage__status-badge-002" />
                               <span>Signing In...</span>
                             </>
                           ) : (
                             <>
                               <span>Sign In</span>
-                              <IconArrowRight className="w-4 h-4" size={16} />
+                              <IconArrowRight className="sellersellerintropage__iconarrowright-001" size={16} />
                             </>
                           )}
                         </button>
 
                         {/* Trust Highlights */}
-                        <div className="pt-2 border-t border-slate-100 grid grid-cols-3 gap-1.5 text-center text-[10px] text-slate-500 font-semibold">
-                          <div className="p-1.5 rounded-lg bg-slate-50">⚡ 2-min setup</div>
-                          <div className="p-1.5 rounded-lg bg-slate-50">💰 0% commission</div>
-                          <div className="p-1.5 rounded-lg bg-slate-50">🛵 Fleet ready</div>
+                        <div className="sellersellerintropage__grid-002">
+                          <div className="sellersellerintropage__container-010">⚡ 2-min setup</div>
+                          <div className="sellersellerintropage__container-010">💰 0% commission</div>
+                          <div className="sellersellerintropage__container-010">🛵 Fleet ready</div>
                         </div>
                       </form>
                     </>
                   ) : (
                     /* ── OTP LOGIN / GET STARTED MODE ── */
                     <>
-                      <div className="flex items-start justify-between mb-2">
+                      <div className="sellersellerintropage__layout-014">
                         <div>
-                          <h3 className="text-xl font-black text-slate-900 tracking-tight">
+                          <h3 className="sellersellerintropage__heading-002">
                             Get Started
                           </h3>
-                          <p className="text-xs text-slate-500 mt-0.5">
+                          <p className="sellersellerintropage__copy-002">
                             Enter your mobile number or email ID to continue
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => setShowInfo((v) => !v)}
-                          className="w-5 h-5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 text-xs font-bold flex items-center justify-center cursor-pointer shrink-0"
+                          className="sellersellerintropage__action-button-008"
                           title="How seller sign in works"
                           aria-label="Sign in help"
                         >
@@ -535,19 +535,19 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                       </div>
 
                       {showInfo && (
-                        <div className="mb-1 p-2.5 rounded-xl bg-[#F5F3FF] border border-[#DDD6FE] text-[11px] text-slate-600 leading-relaxed">
+                        <div className="sellersellerintropage__container-011">
                           New seller? Enter your mobile number or email — your account will be created instantly.
-                          Existing seller? Sign in via OTP or <strong className="text-[#5B21F5]">Use Password</strong>.
+                          Existing seller? Sign in via OTP or <strong className="sellersellerintropage__strong-002">Use Password</strong>.
                         </div>
                       )}
 
                       {error && (
-                        <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold mt-2">
+                        <div className="sellersellerintropage__container-008">
                           {error}
                         </div>
                       )}
 
-                      <form onSubmit={handleSendOtp} className="space-y-3 mt-3">
+                      <form onSubmit={handleSendOtp} className="sellersellerintropage__form-001">
                         <div>
                           <input
                             type="text"
@@ -558,17 +558,17 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                             }}
                             placeholder="Enter Mobile number or Email"
                             onFocus={keepInputInView}
-                            className="w-full px-4 py-3 text-xs sm:text-sm font-semibold rounded-xl border border-slate-200 focus:outline-none focus:border-[#5B21F5] bg-slate-50/50 hover:bg-white focus:bg-white text-slate-900 placeholder-slate-400 transition-all"
+                            className="sellersellerintropage__form-field-002"
                           />
-                          <div className="flex items-center justify-between pt-1.5 px-0.5">
-                            <span className="text-[11px] text-slate-500">Already have an account?</span>
+                          <div className="sellersellerintropage__layout-017">
+                            <span className="sellersellerintropage__text-005">Already have an account?</span>
                             <button
                               type="button"
                               onClick={() => {
                                 setUsePasswordMode(true);
                                 setError(null);
                               }}
-                              className="text-xs font-bold text-[#5B21F5] hover:underline cursor-pointer"
+                              className="sellersellerintropage__action-button-009"
                             >
                               Use Password →
                             </button>
@@ -578,54 +578,54 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                         <button
                           type="submit"
                           disabled={isLoading}
-                          className="w-full py-3.5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-black text-xs sm:text-sm shadow-md shadow-[#5B21F5]/25 transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
+                          className="sellersellerintropage__action-button-007"
                         >
                           {isLoading ? (
                             <>
-                              <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                              <span className="sellersellerintropage__status-badge-002" />
                               <span>Sending OTP...</span>
                             </>
                           ) : (
                             <>
                               <span>Continue</span>
-                              <IconArrowRight className="w-4 h-4" size={16} />
+                              <IconArrowRight className="sellersellerintropage__iconarrowright-001" size={16} />
                             </>
                           )}
                         </button>
 
-                        <p className="text-[10px] text-slate-400 text-center leading-normal pt-0.5">
+                        <p className="sellersellerintropage__copy-003">
                           By continuing, I agree to MohallaShop&apos;s{" "}
-                          <span className="text-[#5B21F5] font-semibold underline cursor-pointer">
+                          <span className="sellersellerintropage__text-006">
                             terms &amp; conditions
                           </span>
                         </p>
 
                         {/* Trust Highlights */}
-                        <div className="pt-2 border-t border-slate-100 grid grid-cols-3 gap-1.5 text-center text-[10px] text-slate-500 font-semibold">
-                          <div className="p-1.5 rounded-lg bg-slate-50">⚡ 2-min setup</div>
-                          <div className="p-1.5 rounded-lg bg-slate-50">💰 0% commission</div>
-                          <div className="p-1.5 rounded-lg bg-slate-50">🛵 Fleet ready</div>
+                        <div className="sellersellerintropage__grid-002">
+                          <div className="sellersellerintropage__container-010">⚡ 2-min setup</div>
+                          <div className="sellersellerintropage__container-010">💰 0% commission</div>
+                          <div className="sellersellerintropage__container-010">🛵 Fleet ready</div>
                         </div>
                       </form>
                     </>
                   )
                 ) : (
                   /* ── INLINE OTP VERIFICATION STATE (Step 2 & 3) ── */
-                  <div className="space-y-3.5 animate-in fade-in duration-200">
-                    <div className="flex items-start justify-between">
+                  <div className="sellersellerintropage__container-012 animate-in fade-in">
+                    <div className="sellersellerintropage__layout-018">
                       <div>
-                        <h3 className="text-xl font-black text-slate-900 tracking-tight">
+                        <h3 className="sellersellerintropage__heading-002">
                           Verify OTP
                         </h3>
-                        <p className="text-xs text-slate-500 mt-0.5">
+                        <p className="sellersellerintropage__copy-002">
                           Enter 6-digit code sent to{" "}
-                          <span className="font-bold text-slate-800">{maskedTarget}</span>
+                          <span className="sellersellerintropage__text-007">{maskedTarget}</span>
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={handleEditIdentifier}
-                        className="text-xs font-bold text-[#5B21F5] hover:underline cursor-pointer flex items-center gap-1 pt-1"
+                        className="sellersellerintropage__action-button-010"
                       >
                         <span>Change</span>
                         <span>✎</span>
@@ -633,12 +633,12 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                     </div>
 
                     {error && (
-                      <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+                      <div className="sellersellerintropage__container-013">
                         {error}
                       </div>
                     )}
 
-                    <form onSubmit={handleVerifyOtp} className="space-y-3.5">
+                    <form onSubmit={handleVerifyOtp} className="sellersellerintropage__form-002">
                       <div>
                         <input
                           ref={otpInputRef}
@@ -651,49 +651,49 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                             if (error) setError(null);
                           }}
                           placeholder="• • • • • •"
-                          className="w-full px-4 py-3 text-center tracking-[0.4em] text-lg font-black rounded-xl border border-slate-200 focus:outline-none focus:border-[#5B21F5] bg-slate-50/50 hover:bg-white focus:bg-white text-slate-900 placeholder-slate-400 transition-all font-mono"
+                          className="sellersellerintropage__form-field-003"
                         />
                       </div>
 
                       <button
                         type="submit"
                         disabled={isVerifying || otp.length < 6}
-                        className="w-full py-3.5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-black text-xs sm:text-sm shadow-md shadow-[#5B21F5]/25 transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
+                        className="sellersellerintropage__action-button-011"
                       >
                         {isVerifying ? (
                           <>
-                            <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                            <span className="sellersellerintropage__status-badge-002" />
                             <span>Verifying Account...</span>
                           </>
                         ) : (
                           <>
                             <span>Verify OTP &amp; Continue</span>
-                            <IconArrowRight className="w-4 h-4" size={16} />
+                            <IconArrowRight className="sellersellerintropage__iconarrowright-001" size={16} />
                           </>
                         )}
                       </button>
 
                       {/* Resend Countdown Row */}
-                      <div className="flex items-center justify-between text-xs font-semibold text-slate-500 pt-1">
+                      <div className="sellersellerintropage__layout-019">
                         <button
                           type="button"
                           onClick={handleEditIdentifier}
-                          className="hover:text-slate-800 transition-colors cursor-pointer text-[11px]"
+                          className="sellersellerintropage__action-button-012"
                         >
                           ← Back
                         </button>
 
                         <div>
                           {countdown > 0 ? (
-                            <span className="text-[11px] text-slate-400">
-                              Resend OTP in <strong className="text-purple-700 font-bold">{countdown}s</strong>
+                            <span className="sellersellerintropage__text-008">
+                              Resend OTP in <strong className="sellersellerintropage__strong-003">{countdown}s</strong>
                             </span>
                           ) : (
                             <button
                               type="button"
                               onClick={() => handleSendOtp()}
                               disabled={isLoading}
-                              className="text-[11px] font-bold text-[#5B21F5] hover:underline cursor-pointer"
+                              className="sellersellerintropage__action-button-005"
                             >
                               Resend OTP
                             </button>
@@ -709,89 +709,89 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
         </section>
 
         {/* ── LIVE NETWORK METRICS STRIP ── */}
-        <section className="bg-white border-y border-slate-200/80 py-4 sm:py-5 px-4 sm:px-6 lg:px-8 w-full">
-          <div className="w-full max-w-[1480px] mx-auto">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 mb-3 pb-2.5 border-b border-slate-100">
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                <h3 className="text-xs font-black uppercase tracking-wider text-slate-700">
+        <section className="sellersellerintropage__section-002">
+          <div className="sellersellerintropage__container-014">
+            <div className="sellersellerintropage__layout-020">
+              <div className="sellersellerintropage__layout-021">
+                <span className="sellersellerintropage__status-badge-003" />
+                <h3 className="sellersellerintropage__heading-003">
                   Live Hyperlocal Network Across Morena &amp; Surrounding Areas
                 </h3>
               </div>
-              <span className="text-[11px] font-semibold text-slate-400">
+              <span className="sellersellerintropage__text-009">
                 Realtime ecosystem stats · Updated every 5 minutes
               </span>
             </div>
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div className="sellersellerintropage__grid-003">
               {/* Metric 1 */}
-              <div className="p-3.5 rounded-2xl bg-gradient-to-br from-purple-50/60 to-white border border-purple-100/80 shadow-2xs">
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[11px] font-bold text-purple-700 uppercase tracking-wide">
+              <div className="sellersellerintropage__container-015">
+                <div className="sellersellerintropage__layout-022">
+                  <span className="sellersellerintropage__text-010">
                     Registered Customers
                   </span>
-                  <div className="w-7 h-7 rounded-lg bg-purple-100 text-[#5B21F5] flex items-center justify-center text-xs">
+                  <div className="sellersellerintropage__layout-023">
                     👥
                   </div>
                 </div>
-                <div className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                <div className="sellersellerintropage__container-016">
                   <AnimatedCounter value={18420} suffix="+" duration={1500} />
                 </div>
-                <p className="text-[11px] text-slate-500 font-medium mt-0.5">
+                <p className="sellersellerintropage__copy-004">
                   Active buyers ordering daily essentials
                 </p>
               </div>
 
               {/* Metric 2 */}
-              <div className="p-3.5 rounded-2xl bg-gradient-to-br from-emerald-50/60 to-white border border-emerald-100/80 shadow-2xs">
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[11px] font-bold text-emerald-700 uppercase tracking-wide">
+              <div className="sellersellerintropage__container-017">
+                <div className="sellersellerintropage__layout-022">
+                  <span className="sellersellerintropage__text-011">
                     Registered Sellers
                   </span>
-                  <div className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs">
+                  <div className="sellersellerintropage__layout-024">
                     🏪
                   </div>
                 </div>
-                <div className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                <div className="sellersellerintropage__container-016">
                   <AnimatedCounter value={1280} suffix="+" duration={1500} />
                 </div>
-                <p className="text-[11px] text-slate-500 font-medium mt-0.5">
+                <p className="sellersellerintropage__copy-004">
                   Kirana, dairy, bakery &amp; pharmacy stores
                 </p>
               </div>
 
               {/* Metric 3 */}
-              <div className="p-3.5 rounded-2xl bg-gradient-to-br from-amber-50/60 to-white border border-amber-100/80 shadow-2xs">
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[11px] font-bold text-amber-700 uppercase tracking-wide">
+              <div className="sellersellerintropage__container-018">
+                <div className="sellersellerintropage__layout-022">
+                  <span className="sellersellerintropage__text-012">
                     Delivery Riders
                   </span>
-                  <div className="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center text-xs">
+                  <div className="sellersellerintropage__layout-025">
                     🛵
                   </div>
                 </div>
-                <div className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                <div className="sellersellerintropage__container-016">
                   <AnimatedCounter value={450} suffix="+" duration={1500} />
                 </div>
-                <p className="text-[11px] text-slate-500 font-medium mt-0.5">
+                <p className="sellersellerintropage__copy-004">
                   On-ground fleet for 15-30 min delivery
                 </p>
               </div>
 
               {/* Metric 4 */}
-              <div className="p-3.5 rounded-2xl bg-gradient-to-br from-blue-50/60 to-white border border-blue-100/80 shadow-2xs">
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[11px] font-bold text-blue-700 uppercase tracking-wide">
+              <div className="sellersellerintropage__container-019">
+                <div className="sellersellerintropage__layout-022">
+                  <span className="sellersellerintropage__text-013">
                     Orders Delivered
                   </span>
-                  <div className="w-7 h-7 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-xs">
+                  <div className="sellersellerintropage__layout-026">
                     📦
                   </div>
                 </div>
-                <div className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                <div className="sellersellerintropage__container-016">
                   <AnimatedCounter value={52600} suffix="+" duration={1500} />
                 </div>
-                <p className="text-[11px] text-slate-500 font-medium mt-0.5">
+                <p className="sellersellerintropage__copy-004">
                   Fulfilled directly by neighborhood shops
                 </p>
               </div>
@@ -800,59 +800,59 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
         </section>
 
         {/* ── LOWER SECTION: 3 Steps + Keep Documents Handy ── */}
-        <section className="py-6 sm:py-7 px-4 sm:px-6 lg:px-8 bg-[#F8FAFC] w-full border-b border-slate-200/60">
-          <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
+        <section className="sellersellerintropage__section-003">
+          <div className="sellersellerintropage__grid-004">
             {/* Left: 3 Steps */}
-            <div className="md:col-span-7 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/90 shadow-2xs flex flex-col justify-between">
+            <div className="sellersellerintropage__card-002">
               <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="px-2 py-0.5 rounded-md bg-purple-50 text-[#5B21F5] text-[10px] font-extrabold uppercase tracking-wide">
+                <div className="sellersellerintropage__layout-027">
+                  <span className="sellersellerintropage__text-014">
                     Fast Onboarding
                   </span>
-                  <span className="text-xs font-semibold text-slate-400">· Ready in 24 hrs</span>
+                  <span className="sellersellerintropage__text-015">· Ready in 24 hrs</span>
                 </div>
-                <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight mb-3.5">
+                <h2 className="sellersellerintropage__heading-004">
                   Get your store delivery-ready in 3 simple steps
                 </h2>
 
-                <div className="space-y-3">
-                  <div className="flex items-start gap-3 p-2.5 rounded-xl bg-slate-50/70 border border-slate-100">
-                    <div className="w-7 h-7 rounded-lg bg-[#5B21F5] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-2xs">
+                <div className="sellersellerintropage__container-020">
+                  <div className="sellersellerintropage__layout-028">
+                    <div className="sellersellerintropage__layout-029">
                       1
                     </div>
                     <div>
-                      <h4 className="text-xs font-bold text-slate-900">
+                      <h4 className="sellersellerintropage__heading-005">
                         Verify mobile number or email ID
                       </h4>
-                      <p className="text-[11px] text-slate-500 mt-0.5">
+                      <p className="sellersellerintropage__copy-005">
                         Instant 6-digit OTP verification to secure and register your shop profile.
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-3 p-2.5 rounded-xl bg-slate-50/70 border border-slate-100">
-                    <div className="w-7 h-7 rounded-lg bg-[#5B21F5] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-2xs">
+                  <div className="sellersellerintropage__layout-028">
+                    <div className="sellersellerintropage__layout-029">
                       2
                     </div>
                     <div>
-                      <h4 className="text-xs font-bold text-slate-900">
+                      <h4 className="sellersellerintropage__heading-005">
                         Enter shop name, category &amp; address
                       </h4>
-                      <p className="text-[11px] text-slate-500 mt-0.5">
+                      <p className="sellersellerintropage__copy-005">
                         Tell us your physical shop location and categories of products you sell.
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-3 p-2.5 rounded-xl bg-slate-50/70 border border-slate-100">
-                    <div className="w-7 h-7 rounded-lg bg-[#5B21F5] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-2xs">
+                  <div className="sellersellerintropage__layout-028">
+                    <div className="sellersellerintropage__layout-029">
                       3
                     </div>
                     <div>
-                      <h4 className="text-xs font-bold text-slate-900">
+                      <h4 className="sellersellerintropage__heading-005">
                         Add PAN &amp; bank payout details
                       </h4>
-                      <p className="text-[11px] text-slate-500 mt-0.5">
+                      <p className="sellersellerintropage__copy-005">
                         Direct automated weekly bank settlements for all customer orders every 7 days.
                       </p>
                     </div>
@@ -862,21 +862,21 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
             </div>
 
             {/* Right: Documents */}
-            <div className="md:col-span-5 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/90 shadow-2xs flex flex-col justify-between">
+            <div className="sellersellerintropage__card-003">
               <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 text-[10px] font-extrabold uppercase tracking-wide">
+                <div className="sellersellerintropage__layout-027">
+                  <span className="sellersellerintropage__text-016">
                     Document Checklist
                   </span>
                 </div>
-                <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight mb-1">
+                <h2 className="sellersellerintropage__heading-006">
                   Keep these documents handy
                 </h2>
-                <p className="text-xs text-slate-500 mb-3">
+                <p className="sellersellerintropage__copy-006">
                   Fast merchant verification with standard identification:
                 </p>
 
-                <div className="space-y-2">
+                <div className="sellersellerintropage__container-021">
                   {[
                     {
                       title: "PAN Card",
@@ -903,15 +903,15 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
                       badgeColor: "bg-emerald-100 text-emerald-700",
                     },
                   ].map((doc, idx) => (
-                    <div key={idx} className="flex items-center justify-between p-2 rounded-xl bg-slate-50/80 border border-slate-100">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span className="text-sm shrink-0">📄</span>
-                        <div className="min-w-0">
-                          <h4 className="text-xs font-bold text-slate-900 truncate">{doc.title}</h4>
-                          <p className="text-[10px] text-slate-400 truncate">{doc.desc}</p>
+                    <div key={idx} className="sellersellerintropage__layout-030">
+                      <div className="sellersellerintropage__layout-031">
+                        <span className="sellersellerintropage__text-017">📄</span>
+                        <div className="sellersellerintropage__container-022">
+                          <h4 className="sellersellerintropage__heading-007">{doc.title}</h4>
+                          <p className="sellersellerintropage__copy-007">{doc.desc}</p>
                         </div>
                       </div>
-                      <span className={`text-[9.5px] font-bold px-2 py-0.5 rounded-full shrink-0 ml-2 ${doc.badgeColor}`}>
+                      <span className={`sellersellerintropage__status-badge-004 ${doc.badgeColor}`}>
                         {doc.badge}
                       </span>
                     </div>
@@ -923,21 +923,21 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
         </section>
 
         {/* ── WHY MOHALLASHOP PARTNER ── */}
-        <section className="py-8 sm:py-10 px-4 sm:px-6 lg:px-8 bg-white w-full border-t border-slate-100">
-          <div className="max-w-7xl mx-auto">
-            <div className="text-center max-w-2xl mx-auto mb-8">
-              <span className="text-xs font-bold text-[#5B21F5] uppercase tracking-wide">
+        <section className="sellersellerintropage__section-004">
+          <div className="sellersellerintropage__container-023">
+            <div className="sellersellerintropage__container-024">
+              <span className="sellersellerintropage__text-018">
                 Why Choose MohallaShop
               </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-1">
+              <h2 className="sellersellerintropage__heading-008">
                 Everything you need to grow your offline store online
               </h2>
-              <p className="text-xs sm:text-sm text-slate-500 mt-1.5">
+              <p className="sellersellerintropage__copy-008">
                 Empowering neighborhood merchants with digital cataloging, local order dispatch, and transparent weekly payouts.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="sellersellerintropage__grid-005">
               {[
                 {
                   icon: "🚀",
@@ -962,40 +962,40 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
               ].map((feat, i) => (
                 <div
                   key={i}
-                  className="p-4 sm:p-5 rounded-2xl bg-[#FAFAFC] border border-slate-200/80 hover:border-[#5B21F5]/40 hover:bg-white hover:shadow-md transition-all group"
+                  className="sellersellerintropage__container-025"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-purple-100 text-lg flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                  <div className="sellersellerintropage__layout-032">
                     {feat.icon}
                   </div>
-                  <h3 className="font-extrabold text-sm text-slate-900">{feat.title}</h3>
-                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">{feat.desc}</p>
+                  <h3 className="sellersellerintropage__heading-009">{feat.title}</h3>
+                  <p className="sellersellerintropage__copy-009">{feat.desc}</p>
                 </div>
               ))}
             </div>
 
             {/* Merchant Growth Stats Strip */}
-            <div className="mt-8 p-6 rounded-3xl bg-gradient-to-r from-[#1E1B4B] via-[#4A148C] to-[#5B21F5] text-white grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 text-center">
+            <div className="sellersellerintropage__grid-006">
               <div>
-                <div className="text-2xl sm:text-3xl font-black">
+                <div className="sellersellerintropage__container-026">
                   <AnimatedCounter value={500} suffix="+" duration={1500} />
                 </div>
-                <div className="text-xs text-purple-200 font-medium mt-1">Active Store Partners</div>
+                <div className="sellersellerintropage__container-027">Active Store Partners</div>
               </div>
               <div>
-                <div className="text-2xl sm:text-3xl font-black">
+                <div className="sellersellerintropage__container-026">
                   <AnimatedCounter value={25000} suffix="+" duration={1500} />
                 </div>
-                <div className="text-xs text-purple-200 font-medium mt-1">Monthly Orders</div>
+                <div className="sellersellerintropage__container-027">Monthly Orders</div>
               </div>
               <div>
-                <div className="text-2xl sm:text-3xl font-black">
+                <div className="sellersellerintropage__container-026">
                   <AnimatedCounter value={99} suffix=".4%" duration={1500} />
                 </div>
-                <div className="text-xs text-purple-200 font-medium mt-1">On-Time Dispatches</div>
+                <div className="sellersellerintropage__container-027">On-Time Dispatches</div>
               </div>
               <div>
-                <div className="text-2xl sm:text-3xl font-black">4.8 ★</div>
-                <div className="text-xs text-purple-200 font-medium mt-1">Merchant Rating</div>
+                <div className="sellersellerintropage__container-026">4.8 ★</div>
+                <div className="sellersellerintropage__container-027">Merchant Rating</div>
               </div>
             </div>
           </div>
@@ -1003,74 +1003,74 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
       </main>
 
       {/* ── RICH MODERN FOOTER ── */}
-      <footer className="bg-slate-950 text-slate-400 py-10 px-4 sm:px-6 lg:px-8 border-t border-slate-800 text-xs w-full">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 pb-8 border-b border-slate-800">
+      <footer className="sellersellerintropage__footer-001">
+        <div className="sellersellerintropage__container-023">
+          <div className="sellersellerintropage__grid-007">
             {/* Col 1: Brand Info */}
-            <div className="lg:col-span-2 space-y-3">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-[#5B21F5] flex items-center justify-center text-white font-black text-sm shadow-md">
+            <div className="sellersellerintropage__container-028">
+              <div className="sellersellerintropage__layout-005">
+                <div className="sellersellerintropage__layout-033">
                   M
                 </div>
                 <div>
-                  <span className="font-extrabold text-base text-white tracking-tight">MohallaShop</span>
-                  <span className="block text-[10px] text-purple-300 font-bold uppercase tracking-wider">Merchant Network</span>
+                  <span className="sellersellerintropage__text-019">MohallaShop</span>
+                  <span className="sellersellerintropage__text-020">Merchant Network</span>
                 </div>
               </div>
-              <p className="text-xs text-slate-400 max-w-sm leading-relaxed">
+              <p className="sellersellerintropage__copy-010">
                 Empowering Morena&apos;s neighborhood kiranas, pharmacies, dairies and retail stores to serve local customers with 15–30 minute quick deliveries.
               </p>
-              <div className="text-[11px] text-slate-500 font-medium">
+              <div className="sellersellerintropage__container-029">
                 📍 Operating Hub: Civil Lines &amp; Station Road, Morena (M.P.) — 476001
               </div>
             </div>
 
             {/* Col 2: Merchant Portal Links */}
             <div>
-              <h4 className="text-xs font-black text-white uppercase tracking-wider mb-3">Merchant Hub</h4>
-              <ul className="space-y-2">
-                <li><span onClick={onLogin} className="hover:text-white cursor-pointer transition-colors">Seller Login</span></li>
-                <li><span onClick={() => onStartRegistration()} className="hover:text-white cursor-pointer transition-colors">Register New Store</span></li>
-                <li><span onClick={onCheckStatus} className="hover:text-white cursor-pointer transition-colors">Application Status</span></li>
+              <h4 className="sellersellerintropage__heading-010">Merchant Hub</h4>
+              <ul className="sellersellerintropage__ul-001">
+                <li><span onClick={onLogin} className="sellersellerintropage__text-021">Seller Login</span></li>
+                <li><span onClick={() => onStartRegistration()} className="sellersellerintropage__text-021">Register New Store</span></li>
+                <li><span onClick={onCheckStatus} className="sellersellerintropage__text-021">Application Status</span></li>
                 {currentSeller && (
-                  <li><span onClick={onGoToDashboard} className="text-purple-400 hover:text-purple-300 font-bold cursor-pointer transition-colors">Open Dashboard →</span></li>
+                  <li><span onClick={onGoToDashboard} className="sellersellerintropage__text-022">Open Dashboard →</span></li>
                 )}
               </ul>
             </div>
 
             {/* Col 3: Categories */}
             <div>
-              <h4 className="text-xs font-black text-white uppercase tracking-wider mb-3">Eligible Shops</h4>
-              <ul className="space-y-2">
-                <li><span className="hover:text-white cursor-pointer transition-colors">Kirana &amp; Grocery</span></li>
-                <li><span className="hover:text-white cursor-pointer transition-colors">Dairy, Milk &amp; Bakery</span></li>
-                <li><span className="hover:text-white cursor-pointer transition-colors">Medical &amp; Chemist</span></li>
-                <li><span className="hover:text-white cursor-pointer transition-colors">Snacks &amp; Daily Needs</span></li>
+              <h4 className="sellersellerintropage__heading-010">Eligible Shops</h4>
+              <ul className="sellersellerintropage__ul-001">
+                <li><span className="sellersellerintropage__text-021">Kirana &amp; Grocery</span></li>
+                <li><span className="sellersellerintropage__text-021">Dairy, Milk &amp; Bakery</span></li>
+                <li><span className="sellersellerintropage__text-021">Medical &amp; Chemist</span></li>
+                <li><span className="sellersellerintropage__text-021">Snacks &amp; Daily Needs</span></li>
               </ul>
             </div>
 
             {/* Col 4: Support & Help */}
             <div>
-              <h4 className="text-xs font-black text-white uppercase tracking-wider mb-3">Support &amp; Safety</h4>
-              <ul className="space-y-2">
-                <li><span className="hover:text-white cursor-pointer transition-colors">Seller Helpline: +91 98260 12345</span></li>
-                <li><span className="hover:text-white cursor-pointer transition-colors">Email: support@mohallashop.in</span></li>
-                <li><span className="hover:text-white cursor-pointer transition-colors">Weekly Payout Guidelines</span></li>
-                <li><span className="hover:text-white cursor-pointer transition-colors">Terms &amp; Merchant Policies</span></li>
+              <h4 className="sellersellerintropage__heading-010">Support &amp; Safety</h4>
+              <ul className="sellersellerintropage__ul-001">
+                <li><span className="sellersellerintropage__text-021">Seller Helpline: +91 98260 12345</span></li>
+                <li><span className="sellersellerintropage__text-021">Email: support@mohallashop.in</span></li>
+                <li><span className="sellersellerintropage__text-021">Weekly Payout Guidelines</span></li>
+                <li><span className="sellersellerintropage__text-021">Terms &amp; Merchant Policies</span></li>
               </ul>
             </div>
           </div>
 
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-500">
+          <div className="sellersellerintropage__layout-034">
             <div>
               © {new Date().getFullYear()} MohallaShop Technologies Pvt. Ltd. All rights reserved.
             </div>
-            <div className="flex items-center gap-4">
-              <span className="hover:text-slate-300 cursor-pointer transition-colors">Privacy Policy</span>
+            <div className="sellersellerintropage__layout-035">
+              <span className="sellersellerintropage__text-023">Privacy Policy</span>
               <span>·</span>
-              <span className="hover:text-slate-300 cursor-pointer transition-colors">Terms of Service</span>
+              <span className="sellersellerintropage__text-023">Terms of Service</span>
               <span>·</span>
-              <span className="hover:text-slate-300 cursor-pointer transition-colors">Settlement Policy</span>
+              <span className="sellersellerintropage__text-023">Settlement Policy</span>
             </div>
           </div>
         </div>

@@ -209,34 +209,34 @@ export default function LocationModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center animate-in fade-in duration-200">
+    <div className="locationmodal__overlay-001 animate-in fade-in">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
+        className="locationmodal__overlay-002"
         onClick={onClose}
       />
 
       {/* Modal / Bottom Sheet Container */}
-      <div className="relative w-full sm:max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[88vh] sm:max-h-[85vh] z-10 animate-in slide-in-from-bottom sm:slide-in-from-bottom-4 duration-250">
+      <div className="locationmodal__layout-001 animate-in slide-in-from-bottom sm:slide-in-from-bottom-4">
         {/* Mobile Drag Indicator */}
-        <div className="sm:hidden flex justify-center pt-2.5 pb-1">
-          <div className="w-10 h-1 rounded-full bg-[#D5D0EA]" />
+        <div className="locationmodal__layout-002">
+          <div className="locationmodal__pill-001" />
         </div>
 
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-5 pt-3 pb-3 border-b border-[#F0EEFF]">
+        <div className="locationmodal__layout-003">
           <div>
-            <h2 className="font-display font-black text-[#1A1A2E] text-base sm:text-lg">
+            <h2 className="locationmodal__heading-001">
               Select your Location
             </h2>
-            <p className="text-[11px] text-[#7C6FA0] mt-0.5">
+            <p className="locationmodal__copy-001">
               Choose location for fast 8–15 min MohallShop delivery
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-[#F3F1FF] hover:bg-[#E5E0FA] text-[#1A1A2E] flex items-center justify-center text-sm font-bold transition-colors cursor-pointer"
+            className="locationmodal__action-button-001"
             aria-label="Close location selector"
           >
             ✕
@@ -244,9 +244,9 @@ export default function LocationModal({
         </div>
 
         {/* Search Bar Input */}
-        <div className="p-4 sm:p-5 pb-3">
-          <div className="relative flex items-center">
-            <span className="absolute left-3.5 text-[#5B21F5] text-base font-bold pointer-events-none">
+        <div className="locationmodal__container-001">
+          <div className="locationmodal__layout-004">
+            <span className="locationmodal__text-001">
               ⌕
             </span>
             <input
@@ -255,7 +255,7 @@ export default function LocationModal({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search delivery location, area, colony..."
-              className="w-full pl-9 pr-10 py-3 bg-[#F8F7FF] hover:bg-[#F3F0FF] focus:bg-white rounded-2xl text-xs sm:text-sm text-[#1A1A2E] placeholder:text-[#8D84AA] border border-[#E4E0F5] focus:border-[#5B21F5] focus:outline-none focus:ring-3 focus:ring-[#5B21F5]/15 transition-all"
+              className="locationmodal__form-field-001"
             />
             {searchQuery ? (
               <button
@@ -264,7 +264,7 @@ export default function LocationModal({
                   setSearchQuery("");
                   searchInputRef.current?.focus();
                 }}
-                className="absolute right-3.5 text-xs text-[#7C6FA0] hover:text-[#1A1A2E] w-5 h-5 flex items-center justify-center rounded-full bg-white/80 transition-colors"
+                className="locationmodal__action-button-002"
                 title="Clear"
               >
                 ✕
@@ -274,62 +274,62 @@ export default function LocationModal({
         </div>
 
         {/* Action: Use Current Location (GPS) */}
-        <div className="px-4 sm:px-5 pb-3">
+        <div className="locationmodal__container-002">
           <button
             type="button"
             onClick={onUseCurrentLocation}
             disabled={isLocating}
-            className={`w-full flex items-center gap-3.5 p-3.5 rounded-2xl border transition-all text-left cursor-pointer group shadow-2xs ${isLocating
-                ? "border-[#16A34A] bg-[#F0FDF4] animate-pulse"
-                : "border-[#D1FAE5] bg-[#F0FDF4] hover:bg-[#DCFCE7] hover:border-[#16A34A]/50"
+            className={`locationmodal__action-button-003 ${isLocating
+                ? "locationmodal__action-button-004"
+                : "locationmodal__action-button-005"
               }`}
           >
-            <div className="w-9 h-9 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center text-lg font-bold flex-shrink-0 group-hover:scale-105 transition-transform">
+            <div className="locationmodal__layout-005">
               {isLocating ? (
-                <span className="w-4 h-4 border-2 border-[#16A34A] border-t-transparent rounded-full animate-spin" />
+                <span className="locationmodal__status-badge-001" />
               ) : (
                 "⌖"
               )}
             </div>
-            <div className="min-w-0 flex-1">
-              <div className="font-bold text-xs sm:text-sm text-[#15803D] flex items-center gap-1.5">
+            <div className="locationmodal__container-003">
+              <div className="locationmodal__layout-006">
                 <span>
                   {isLocating ? "Detecting GPS coordinates..." : "Use current location"}
                 </span>
                 {!isLocating && (
-                  <span className="text-[10px] font-semibold px-2 py-0.2 rounded-full bg-white text-[#16A34A] border border-[#16A34A]/20">
+                  <span className="locationmodal__status-badge-002 py-0.2">
                     GPS Live
                   </span>
                 )}
               </div>
-              <div className="text-[10px] sm:text-[11px] text-[#166534] font-medium mt-0.5 truncate">
+              <div className="locationmodal__container-004">
                 {isLocating
                   ? "Asking device permission & reverse geocoding address..."
                   : "Enable device location for precise street delivery address"}
               </div>
             </div>
-            <span className="text-[#16A34A] text-sm font-bold group-hover:translate-x-0.5 transition-transform">
+            <span className="locationmodal__text-002">
               ›
             </span>
           </button>
         </div>
 
         {/* Scrollable Results / Suggestions List */}
-        <div className="flex-1 overflow-y-auto overscroll-contain touch-pan-y px-4 sm:px-5 pb-5 divide-y divide-[#F0EEFF]">
+        <div className="locationmodal__container-005">
           {/* If search query has typed text */}
           {searchQuery.trim() ? (
             <div>
-              <div className="text-[10px] sm:text-[11px] font-bold text-[#7C6FA0] uppercase tracking-wider py-2 flex items-center justify-between">
+              <div className="locationmodal__layout-007">
                 <span>Matching Locations</span>
                 {isSearching && (
-                  <span className="text-[10px] text-[#5B21F5] animate-pulse normal-case font-medium">
+                  <span className="locationmodal__text-003">
                     Searching...
                   </span>
                 )}
               </div>
 
               {searchResults.length > 0 ? (
-                <div className="space-y-1 pt-1">
+                <div className="locationmodal__container-006">
                   {searchResults.map((item) => {
                     const isSelected =
                       currentAddress &&
@@ -342,19 +342,19 @@ export default function LocationModal({
                           onSelectAddress(item.fullAddress);
                           onClose();
                         }}
-                        className={`w-full text-left p-3 rounded-2xl flex items-start transition-all cursor-pointer group ...`}
+                        className={"locationmodal__action-button-006 ..."}
                       >
 
-                        <div className="min-w-0 flex-1">
-                          <div className="font-bold text-xs sm:text-sm text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors truncate">
+                        <div className="locationmodal__container-003">
+                          <div className="locationmodal__container-007">
                             {item.title}
                           </div>
-                          <div className="text-[11px] text-[#7C6FA0] line-clamp-2 mt-0.5 leading-snug">
+                          <div className="locationmodal__container-008">
                             {item.fullAddress}
                           </div>
                         </div>
                         {isSelected && (
-                          <span className="text-xs font-black text-[#5B21F5] bg-white px-2 py-0.5 rounded-full border border-[#5B21F5]/30">
+                          <span className="locationmodal__status-badge-003">
                             ✓
                           </span>
                         )}
@@ -363,12 +363,12 @@ export default function LocationModal({
                   })}
                 </div>
               ) : !isSearching ? (
-                <div className="py-8 text-center text-[#7C6FA0] space-y-2">
-                  <div className="text-3xl">🔍</div>
-                  <div className="text-xs font-bold text-[#1A1A2E]">
+                <div className="locationmodal__container-009">
+                  <div className="locationmodal__container-010">🔍</div>
+                  <div className="locationmodal__container-011">
                     No locations found for "{searchQuery}"
                   </div>
-                  <p className="text-[11px] max-w-xs mx-auto">
+                  <p className="locationmodal__copy-002">
                     Try typing your colony, mohalla, road or landmark name.
                   </p>
                   <button
@@ -377,7 +377,7 @@ export default function LocationModal({
                       onSelectAddress(searchQuery.trim());
                       onClose();
                     }}
-                    className="mt-2 text-xs font-bold text-[#5B21F5] hover:underline"
+                    className="locationmodal__action-button-007"
                   >
                     Deliver to "{searchQuery.trim()}" directly →
                   </button>
@@ -387,10 +387,10 @@ export default function LocationModal({
           ) : (
             /* Default: Recent / Popular Neighborhoods */
             <div>
-              <div className="text-[10px] sm:text-[11px] font-bold text-[#7C6FA0] uppercase tracking-wider py-2">
+              <div className="locationmodal__container-012">
                 Popular & Saved Delivery Areas
               </div>
-              <div className="space-y-1 pt-1">
+              <div className="locationmodal__container-006">
                 {DEFAULT_POPULAR_AREAS.map((item) => {
                   const isSelected =
                     currentAddress &&
@@ -403,35 +403,35 @@ export default function LocationModal({
                         onSelectAddress(item.fullAddress);
                         onClose();
                       }}
-                      className={`w-full text-left p-3 rounded-2xl flex items-start gap-3 transition-all cursor-pointer group ${isSelected
-                          ? "bg-[#F0EEFF] border border-[#5B21F5]/40 text-[#5B21F5]"
-                          : "hover:bg-[#F8F7FF] text-[#1A1A2E]"
+                      className={`locationmodal__action-button-008 ${isSelected
+                          ? "locationmodal__action-button-009"
+                          : "locationmodal__action-button-010"
                         }`}
                     >
-                      <span className="text-base flex-shrink-0 mt-0.5 text-[#5B21F5]">
+                      <span className="locationmodal__text-004">
                         📍
                       </span>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-xs sm:text-sm text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors">
+                      <div className="locationmodal__container-003">
+                        <div className="locationmodal__layout-008">
+                          <span className="locationmodal__text-005">
                             {item.title}
                           </span>
                           {item.type && (
-                            <span className="text-[9px] font-semibold px-1.5 py-0.2 rounded-md bg-[#F0EEFF] text-[#5B21F5]">
+                            <span className="locationmodal__text-006 py-0.2">
                               {item.type}
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-[#7C6FA0] truncate mt-0.5">
+                        <div className="locationmodal__container-013">
                           {item.fullAddress}
                         </div>
                       </div>
                       {isSelected ? (
-                        <span className="text-xs font-black text-[#5B21F5] bg-white px-2 py-0.5 rounded-full border border-[#5B21F5]/30">
+                        <span className="locationmodal__status-badge-003">
                           ✓
                         </span>
                       ) : (
-                        <span className="text-xs text-[#C3BBDC] group-hover:text-[#5B21F5] group-hover:translate-x-0.5 transition-all">
+                        <span className="locationmodal__text-007">
                           ›
                         </span>
                       )}

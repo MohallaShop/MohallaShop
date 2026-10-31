@@ -90,12 +90,12 @@ export default function PaymentConfirmation({
   const isPaid = order.payment_status === "paid";
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#FAF9FF]/95 backdrop-blur-md flex flex-col items-center justify-start overflow-y-auto px-3 py-5 sm:py-8 antialiased animate-fade-in select-none">
+    <div className="paymentconfirmation__overlay-001 animate-fade-in">
       {/* Top Bar with Status & Skip button */}
-      <div className="w-full max-w-[380px] bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/90 rounded-2xl px-3 py-2 flex items-center justify-between gap-2 mb-3 shadow-xs">
-        <div className="flex items-center gap-1.5 min-w-0 flex-1">
-          <span className={`w-2 h-2 rounded-full shrink-0 ${isPaid ? "bg-emerald-500 animate-pulse" : "bg-amber-500"}`} />
-          <span className="text-[11.5px] font-bold text-amber-950 truncate">
+      <div className="paymentconfirmation__layout-001">
+        <div className="paymentconfirmation__layout-002">
+          <span className={`paymentconfirmation__status-badge-001 ${isPaid ? "paymentconfirmation__text-001" : "paymentconfirmation__text-002"}`} />
+          <span className="paymentconfirmation__text-003">
             {isPaid ? "Payment Verified (Online)" : "Order Placed (Cash on Delivery)"}
           </span>
         </div>
@@ -104,108 +104,108 @@ export default function PaymentConfirmation({
           <button
             type="button"
             onClick={handleSkip}
-            className="text-[10.5px] font-bold text-[#5B21F5] hover:text-[#4A17D4] bg-white border border-[#E4E0F5] px-2.5 py-1 rounded-full shadow-2xs cursor-pointer transition-all active:scale-95 shrink-0"
+            className="paymentconfirmation__action-button-001"
           >
             Skip →
           </button>
         ) : (
-          <span className="text-[10px] font-black text-amber-900 tracking-wider uppercase shrink-0 bg-amber-200/70 border border-amber-300/80 px-2 py-0.5 rounded-md whitespace-nowrap">
+          <span className="paymentconfirmation__text-004">
             RECEIPT READY ✓
           </span>
         )}
       </div>
 
       {/* Main Container */}
-      <div className="w-full max-w-[340px] sm:max-w-[360px] flex flex-col items-center relative">
+      <div className="paymentconfirmation__layout-003">
         {/* ─── 1. THERMAL PRINTER UNIT ─── */}
-        <div className="w-full relative z-30 receipt-printer-appear">
-          <div className="w-full bg-gradient-to-b from-[#2E2A44] via-[#211E33] to-[#161424] rounded-2xl p-2.5 px-3.5 shadow-2xl border border-[#433D60] flex items-center justify-between gap-2">
+        <div className="paymentconfirmation__container-001 receipt-printer-appear">
+          <div className="paymentconfirmation__layout-004">
             {/* Left: Printer brand pill */}
-            <div className="flex items-center gap-1.5">
-              <div className="w-5 h-5 rounded-md bg-[#5B21F5] flex items-center justify-center text-[10px] text-white font-black shadow-inner">
+            <div className="paymentconfirmation__layout-005">
+              <div className="paymentconfirmation__layout-006">
                 MS
               </div>
-              <span className="text-[11px] font-bold text-white tracking-wide">
-                MohallaShop<span className="text-[#A78BFA] text-[9px] font-normal">™</span>
+              <span className="paymentconfirmation__text-005">
+                MohallaShop<span className="paymentconfirmation__text-006">™</span>
               </span>
             </div>
 
             {/* Middle: Slot indicator line */}
-            <div className="flex-1 max-w-[120px] h-1.5 bg-[#0C0B14] rounded-full shadow-inner border-b border-white/10" />
+            <div className="paymentconfirmation__pill-001" />
 
             {/* Right: Power & Activity Status LED */}
-            <div className="flex items-center gap-1.5">
+            <div className="paymentconfirmation__layout-005">
               <span
-                className={`w-2 h-2 rounded-full transition-all duration-300 ${phase === "printing"
-                    ? "bg-amber-400 shadow-[0_0_8px_#fbbf24] animate-ping"
-                    : "bg-emerald-400 shadow-[0_0_8px_#34d399]"
+                className={`paymentconfirmation__status-badge-002 ${phase === "printing"
+                    ? "paymentconfirmation__text-007"
+                    : "paymentconfirmation__text-008"
                   }`}
               />
-              <span className="text-[9.5px] font-mono text-slate-300 font-medium uppercase tracking-wider">
+              <span className="paymentconfirmation__text-009">
                 {phase === "printing" ? "FEED" : "OK"}
               </span>
             </div>
           </div>
 
           {/* Realistic printer paper exit slot */}
-          <div className="w-[88%] mx-auto h-2 bg-[#0C0B14] rounded-b-md shadow-inner relative -mt-0.5 z-20" />
+          <div className="paymentconfirmation__container-002" />
         </div>
 
         {/* ─── 2. THE THERMAL RECEIPT PAPER ─── */}
-        <div className="w-[92%] sm:w-[94%] relative z-10 -mt-1.5">
+        <div className="paymentconfirmation__container-003">
           <div
-            className={`w-full bg-white text-[#1A1A2E] rounded-b-2xl shadow-2xl border-x border-b border-slate-200/90 overflow-hidden transition-all duration-500 ${phase === "enter"
-                ? "opacity-0 max-h-0"
+            className={`paymentconfirmation__container-004 ${phase === "enter"
+                ? "paymentconfirmation__container-005"
                 : phase === "printing"
                   ? "receipt-paper-printing"
-                  : "opacity-100 transform translate-y-0"
+                  : "paymentconfirmation__container-006"
               }`}
           >
             {/* Paper Header / Store Branding */}
-            <div className="p-4 pb-2 text-center bg-gradient-to-b from-slate-50 to-white border-b border-dashed border-slate-200">
-              <div className="w-10 h-10 rounded-full bg-[#EDE9FE] border-2 border-white shadow-sm mx-auto flex items-center justify-center text-lg mb-1.5">
+            <div className="paymentconfirmation__container-007">
+              <div className="paymentconfirmation__pill-002">
                 🏪
               </div>
-              <h2 className="text-base font-extrabold text-[#1A1A2E] tracking-tight leading-tight">
+              <h2 className="paymentconfirmation__heading-001">
                 {shopName}
               </h2>
-              <p className="text-[11px] text-[#7C6FA0] mt-0.5">{shopAddress}</p>
-              <div className="inline-flex items-center gap-1 mt-2 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10.5px] font-bold border border-emerald-200">
+              <p className="paymentconfirmation__copy-001">{shopAddress}</p>
+              <div className="paymentconfirmation__pill-003">
                 <span>✓</span>
                 <span>{isPaid ? "Payment Confirmed" : "Order Placed (COD)"}</span>
               </div>
             </div>
 
             {/* Receipt Metadata */}
-            <div className="px-4 py-2.5 bg-white border-b border-dashed border-slate-200 text-xs">
-              <div className="flex justify-between py-0.5 text-[11.5px]">
-                <span className="text-[#7C6FA0]">Order ID</span>
-                <span className="font-mono font-bold text-[#1A1A2E] tracking-tight">
+            <div className="paymentconfirmation__container-008">
+              <div className="paymentconfirmation__layout-007">
+                <span className="paymentconfirmation__text-010">Order ID</span>
+                <span className="paymentconfirmation__text-011">
                   {orderNumber}
                 </span>
               </div>
-              <div className="flex justify-between py-0.5 text-[11.5px]">
-                <span className="text-[#7C6FA0]">Date & Time</span>
-                <span className="text-[#1A1A2E] font-medium">{orderDate}</span>
+              <div className="paymentconfirmation__layout-007">
+                <span className="paymentconfirmation__text-010">Date & Time</span>
+                <span className="paymentconfirmation__text-012">{orderDate}</span>
               </div>
-              <div className="flex justify-between py-0.5 text-[11.5px]">
-                <span className="text-[#7C6FA0]">Payment Method</span>
-                <span className="font-semibold text-[#1A1A2E]">{paymentMethodLabel}</span>
+              <div className="paymentconfirmation__layout-007">
+                <span className="paymentconfirmation__text-010">Payment Method</span>
+                <span className="paymentconfirmation__text-013">{paymentMethodLabel}</span>
               </div>
-              <div className="flex justify-between py-0.5 text-[11.5px]">
-                <span className="text-[#7C6FA0]">Status</span>
-                <span className="font-bold text-emerald-600 uppercase tracking-wide">
+              <div className="paymentconfirmation__layout-007">
+                <span className="paymentconfirmation__text-010">Status</span>
+                <span className="paymentconfirmation__text-014">
                   {isPaid ? "Paid in Full" : "Due on Delivery"}
                 </span>
               </div>
             </div>
 
             {/* Items Summary */}
-            <div className="px-4 py-2.5 bg-white border-b border-dashed border-slate-200">
-              <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider mb-1.5">
+            <div className="paymentconfirmation__container-009">
+              <div className="paymentconfirmation__container-010">
                 Order Summary ({items.length} {items.length === 1 ? "item" : "items"})
               </div>
-              <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
+              <div className="paymentconfirmation__container-011">
                 {items.map((item, idx) => {
                   const qty = Math.max(1, Number(item.qty || (item as any).quantity) || 1);
                   const price = Number(item.price) || 0;
@@ -213,18 +213,18 @@ export default function PaymentConfirmation({
                   return (
                     <div
                       key={`${item.name}-${idx}`}
-                      className="flex items-center justify-between text-xs text-[#2D2A3E]"
+                      className="paymentconfirmation__layout-008"
                     >
-                      <div className="flex items-center gap-1.5 min-w-0 pr-2">
-                        <span className="text-xs">{item.emoji || "🛍️"}</span>
-                        <span className="truncate font-medium text-[11.5px]">
+                      <div className="paymentconfirmation__layout-009">
+                        <span className="paymentconfirmation__text-015">{item.emoji || "🛍️"}</span>
+                        <span className="paymentconfirmation__text-016">
                           {item.name || (item as any).product_name}
                         </span>
-                        <span className="text-[10.5px] text-[#7C6FA0] font-semibold">
+                        <span className="paymentconfirmation__text-017">
                           ×{qty}
                         </span>
                       </div>
-                      <span className="font-semibold text-[11.5px] flex-shrink-0">
+                      <span className="paymentconfirmation__text-018">
                         ₹{itemTotal}
                       </span>
                     </div>
@@ -234,50 +234,50 @@ export default function PaymentConfirmation({
             </div>
 
             {/* Pricing Breakdown */}
-            <div className="px-4 py-2.5 bg-[#FAF9FF] border-b border-dashed border-slate-200 space-y-1 text-xs">
-              <div className="flex justify-between text-[#524B66] text-[11px]">
+            <div className="paymentconfirmation__container-012">
+              <div className="paymentconfirmation__layout-010">
                 <span>Items Subtotal</span>
                 <span>₹{subtotal}</span>
               </div>
-              <div className="flex justify-between text-[#524B66] text-[11px]">
+              <div className="paymentconfirmation__layout-010">
                 <span>Delivery Fee</span>
                 <span>{deliveryFee === 0 ? "FREE" : `₹${deliveryFee}`}</span>
               </div>
               {packagingFee > 0 && (
-                <div className="flex justify-between text-[#524B66] text-[11px]">
+                <div className="paymentconfirmation__layout-010">
                   <span>Packaging & Handling</span>
                   <span>₹{packagingFee}</span>
                 </div>
               )}
               {platformFee > 0 && (
-                <div className="flex justify-between text-[#524B66] text-[11px]">
+                <div className="paymentconfirmation__layout-010">
                   <span>Platform Fee</span>
                   <span>₹{platformFee}</span>
                 </div>
               )}
               {discount > 0 && (
-                <div className="flex justify-between text-emerald-600 text-[11px] font-semibold">
+                <div className="paymentconfirmation__layout-011">
                   <span>Savings & Discounts</span>
                   <span>-₹{discount}</span>
                 </div>
               )}
-              <div className="h-px bg-slate-200 my-1" />
-              <div className="flex justify-between items-baseline pt-0.5">
-                <span className="font-extrabold text-sm text-[#1A1A2E]">
+              <div className="paymentconfirmation__container-013" />
+              <div className="paymentconfirmation__layout-012">
+                <span className="paymentconfirmation__text-019">
                   {isPaid ? "Total Paid" : "Total Due on Delivery"}
                 </span>
-                <span className="font-extrabold text-base text-[#5B21F5]">
+                <span className="paymentconfirmation__text-020">
                   ₹{totalAmount.toLocaleString("en-IN")}
                 </span>
               </div>
             </div>
 
             {/* Thermal Barcode & Thank You */}
-            <div className="p-3 bg-white text-center">
+            <div className="paymentconfirmation__container-014">
               {/* Barcode SVG representation */}
-              <div className="flex justify-center items-center py-1">
+              <div className="paymentconfirmation__layout-013">
                 <svg
-                  className="w-48 h-9 text-slate-800"
+                  className="paymentconfirmation__icon-001"
                   viewBox="0 0 200 40"
                   fill="currentColor"
                   aria-hidden="true"
@@ -318,20 +318,20 @@ export default function PaymentConfirmation({
                   <rect x="192" y="0" width="3" height="35" />
                 </svg>
               </div>
-              <div className="text-[9.5px] font-mono font-semibold text-[#7C6FA0] tracking-widest uppercase">
+              <div className="paymentconfirmation__container-015">
                 {orderNumber}
               </div>
-              <div className="text-[10px] font-bold text-[#5B21F5] mt-1 tracking-tight">
+              <div className="paymentconfirmation__container-016">
                 Your Neighborhood Store · MohallaShop
               </div>
             </div>
 
             {/* Perforated / scalloped receipt tear bottom */}
-            <div className="w-full h-3 bg-white border-t border-dashed border-slate-200 flex justify-between overflow-hidden px-1">
+            <div className="paymentconfirmation__layout-014">
               {[...Array(18)].map((_, i) => (
                 <div
                   key={i}
-                  className="w-2.5 h-2.5 rounded-full bg-[#FAF9FF] -mt-1.5 flex-shrink-0"
+                  className="paymentconfirmation__pill-004"
                 />
               ))}
             </div>
@@ -340,40 +340,40 @@ export default function PaymentConfirmation({
 
         {/* ─── 3. FINAL CONFIRMATION STATE & ACTIONS ─── */}
         {phase === "completed" && (
-          <div className="w-full mt-4 space-y-3 animate-slide-up">
+          <div className="paymentconfirmation__container-017 animate-slide-up">
             {/* Payment / Order Confirmation Badge & Amount */}
-            <div className={`bg-white rounded-2xl p-3.5 border shadow-sm text-center flex items-center justify-between px-4 ${isPaid ? "border-emerald-200" : "border-purple-200"
+            <div className={`paymentconfirmation__card-001 ${isPaid ? "paymentconfirmation__container-018" : "paymentconfirmation__container-019"
               }`}>
-              <div className="flex items-center gap-2.5">
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${isPaid ? "bg-emerald-100 text-emerald-600" : "bg-purple-100 text-[#5B21F5]"
+              <div className="paymentconfirmation__layout-015">
+                <div className={`paymentconfirmation__pill-005 ${isPaid ? "paymentconfirmation__container-020" : "paymentconfirmation__container-021"
                   }`}>
                   ✓
                 </div>
-                <div className="text-left">
-                  <div className={`text-xs font-bold ${isPaid ? "text-emerald-800" : "text-[#1A1A2E]"}`}>
+                <div className="paymentconfirmation__container-022">
+                  <div className={`paymentconfirmation__container-023 ${isPaid ? "paymentconfirmation__container-024" : "paymentconfirmation__container-025"}`}>
                     {isPaid ? "Payment Successful" : "Order Placed (COD)"}
                   </div>
-                  <div className={`text-[10.5px] font-medium ${isPaid ? "text-emerald-600" : "text-[#7C6FA0]"}`}>
+                  <div className={`paymentconfirmation__container-026 ${isPaid ? "paymentconfirmation__container-027" : "paymentconfirmation__container-028"}`}>
                     {isPaid ? "Order confirmed with local shop" : "Pay at doorstep on delivery"}
                   </div>
                 </div>
               </div>
-              <div className="text-right">
-                <div className="text-sm sm:text-base font-extrabold text-[#1A1A2E]">
+              <div className="paymentconfirmation__container-029">
+                <div className="paymentconfirmation__container-030">
                   ₹{totalAmount.toLocaleString("en-IN")}
                 </div>
-                <div className={`text-[10px] font-bold uppercase ${isPaid ? "text-emerald-600" : "text-[#5B21F5]"}`}>
+                <div className={`paymentconfirmation__container-031 ${isPaid ? "paymentconfirmation__container-027" : "paymentconfirmation__container-032"}`}>
                   {isPaid ? "Verified" : "Collect on Delivery"}
                 </div>
               </div>
             </div>
 
             {/* Action Buttons */}
-            <div className="space-y-2">
+            <div className="paymentconfirmation__container-033">
               <button
                 type="button"
                 onClick={() => onViewOrder(order.id || orderNumber)}
-                className="w-full bg-[#5B21F5] hover:bg-[#4A17D4] active:scale-[0.98] text-white font-bold text-sm py-3 px-4 rounded-xl shadow-lg shadow-[#5B21F5]/25 flex items-center justify-center gap-2 transition-all cursor-pointer select-none"
+                className="paymentconfirmation__action-button-002"
               >
                 <span>📦 View Order & Live Tracking</span>
                 <span>→</span>
@@ -382,7 +382,7 @@ export default function PaymentConfirmation({
               <button
                 type="button"
                 onClick={onContinueShopping}
-                className="w-full bg-white hover:bg-[#F0EEFF] active:scale-[0.98] text-[#5B21F5] font-semibold text-xs py-2.5 px-4 rounded-xl border border-[#E4E0F5] transition-all cursor-pointer select-none"
+                className="paymentconfirmation__action-button-003"
               >
                 Continue Shopping
               </button>

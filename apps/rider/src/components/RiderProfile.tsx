@@ -94,47 +94,47 @@ export const RiderProfile: React.FC<RiderProfileProps> = ({
   };
 
   return (
-    <div className="max-w-md mx-auto px-4 py-3 w-full space-y-4 pb-20">
+    <div className="rider-maximum-width-md rider-margin-inline-auto rider-padding-inline-4 rider-padding-block-3 rider-width-full rider-children-space-block-4 rider-padding-bottom-20">
       {/* ──────────────────────────────────────────────────────────────────────────
           RIDER PROFILE HEADER CARD
       ────────────────────────────────────────────────────────────────────────── */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-sm">
-        <div className="flex items-center gap-3">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white flex items-center justify-center font-black text-xl shadow-md shadow-purple-600/20 shrink-0">
+      <div className="rider-background-white rider-dark-theme-background-slate-900 rider-border-width-default rider-style-border-slate-200 rider-dark-theme-style-border-slate-800 rider-border-radius- rider-padding-4 rider-box-shadow--2d736d">
+        <div className="rider-display-flex rider-align-items-center rider-gap-3">
+          <div className="rider-width-14 rider-height-14 rider-border-radius--32786c rider-background-gradient-to-tr rider-gradient-from-purple-600 rider-gradient-to-indigo-600 rider-text-color-white rider-display-flex rider-align-items-center rider-justify-content-center rider-font-weight-black rider-text-color-xl rider-box-shadow--2d6d64 rider-box-shadow--2f3230 rider-flex-shrink-">
             {rider.name.charAt(0).toUpperCase()}
           </div>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-1.5">
-              <h2 className="text-base font-black text-slate-900 dark:text-white truncate">
+          <div className="rider-flex-1 rider-minimum-width-0">
+            <div className="rider-display-flex rider-align-items-center rider-gap-1-5">
+              <h2 className="rider-font-size--617365 rider-font-weight-black rider-text-color-slate-900 rider-dark-theme-text-color-white rider-text-truncate">
                 {rider.name}
               </h2>
               {rider.kyc_status === "approved" && (
-                <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
+                <ShieldCheck className="rider-width-4 rider-height-4 rider-text-color-emerald-500 rider-flex-shrink-" />
               )}
             </div>
-            <p className="text-xs text-slate-500 font-mono">+91 {rider.phone.replace(/[^0-9]/g, "").slice(-10)}</p>
-            <div className="flex items-center gap-2 mt-1">
-              <span className="text-[10px] font-bold bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 px-2 py-0.5 rounded-md uppercase">
+            <p className="rider-font-size- rider-text-color-slate-500 rider-font-family-">+91 {rider.phone.replace(/[^0-9]/g, "").slice(-10)}</p>
+            <div className="rider-display-flex rider-align-items-center rider-gap-2 rider-margin-top-1">
+              <span className="rider-font-size--70785d rider-font-weight-bold rider-background-purple-50 rider-dark-theme-background-purple-950 rider-text-color-purple-700 rider-dark-theme-text-color-purple-300 rider-padding-inline-2 rider-padding-block-0-5 rider-border-radius--2d6d64 rider-text-transform-uppercase">
                 {rider.vehicle_type} ({rider.vehicle_number || "Verified"})
               </span>
-              <span className="text-[10px] text-amber-500 font-bold">
+              <span className="rider-font-size--70785d rider-text-color-amber-500 rider-font-weight-bold">
                 ★ {rider.rating.toFixed(2)}
               </span>
             </div>
           </div>
         </div>
 
-        <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center text-xs">
-          <span className="text-slate-500">Partner ID:</span>
-          <span className="font-mono font-bold text-purple-600 dark:text-purple-400">
+        <div className="rider-margin-top-3 rider-padding-top-3 rider-border-top-width-default rider-style-border-slate-100 rider-dark-theme-style-border-slate-800 rider-display-flex rider-justify-content-between rider-align-items-center rider-font-size-">
+          <span className="rider-text-color-slate-500">Partner ID:</span>
+          <span className="rider-font-family- rider-font-weight-bold rider-text-color-purple-600 rider-dark-theme-text-color-purple-400">
             MHL-RDR-{String(rider.id).padStart(4, "0")}
           </span>
         </div>
       </div>
 
       {ticketSuccess && (
-        <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
+        <div className="rider-padding-3 rider-background-emerald-500-10 rider-border-width-default rider-style-border-emerald-500-30 rider-border-radius--32786c rider-display-flex rider-align-items-center rider-gap-2 rider-font-size- rider-text-color-emerald-600 rider-dark-theme-text-color-emerald-400">
+          <CheckCircle2 className="rider-width-4 rider-height-4 rider-flex-shrink-" />
           <span>{ticketSuccess}</span>
         </div>
       )}
@@ -142,14 +142,14 @@ export const RiderProfile: React.FC<RiderProfileProps> = ({
       {/* ──────────────────────────────────────────────────────────────────────────
           GOVT DOCUMENTS & KYC STATUS SECTION
       ────────────────────────────────────────────────────────────────────────── */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-sm space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="font-bold text-xs text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4 text-purple-600" />
+      <div className="rider-background-white rider-dark-theme-background-slate-900 rider-border-width-default rider-style-border-slate-200 rider-dark-theme-style-border-slate-800 rider-border-radius- rider-padding-4 rider-box-shadow--2d736d rider-children-space-block-3">
+        <div className="rider-display-flex rider-align-items-center rider-justify-content-between">
+          <h3 className="rider-font-weight-bold rider-font-size- rider-text-color-slate-900 rider-dark-theme-text-color-white rider-text-transform-uppercase rider-letter-spacing-wider rider-display-flex rider-align-items-center rider-gap-1-5">
+            <ShieldCheck className="rider-width-4 rider-height-4 rider-text-color-purple-600" />
             Verification & Documents
           </h3>
           <span
-            className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${
+            className={`rider-padding-inline-2 rider-padding-block-0-5 rider-border-radius--756c6c rider-font-size--70785d rider-font-weight-black rider-text-transform-uppercase ${
               rider.kyc_status === "approved"
                 ? "bg-emerald-500/10 text-emerald-600"
                 : rider.kyc_status === "rejected"
@@ -162,28 +162,28 @@ export const RiderProfile: React.FC<RiderProfileProps> = ({
         </div>
 
         {/* 4 Document Status Rows — derived from the URLs stored on the rider record */}
-        <div className="space-y-2 text-xs">
-          <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-            <span className="text-slate-600 dark:text-slate-400">Aadhaar Card (Govt ID)</span>
-            <span className={`font-bold text-[11px] ${rider.id_card_front_url ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600"}`}>
+        <div className="rider-children-space-block-2 rider-font-size-">
+          <div className="rider-display-flex rider-align-items-center rider-justify-content-between rider-padding-2 rider-border-radius--2d786c rider-background-slate-50 rider-dark-theme-background-slate-800-60">
+            <span className="rider-text-color-slate-600 rider-dark-theme-text-color-slate-400">Aadhaar Card (Govt ID)</span>
+            <span className={`rider-font-weight-bold rider-font-size--70785d ${rider.id_card_front_url ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600"}`}>
               {rider.id_card_front_url ? "✓ Uploaded" : "Not uploaded"}
             </span>
           </div>
-          <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-            <span className="text-slate-600 dark:text-slate-400">Driving License ({rider.driving_license_number || "DL"})</span>
-            <span className={`font-bold text-[11px] ${rider.driving_license_url ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600"}`}>
+          <div className="rider-display-flex rider-align-items-center rider-justify-content-between rider-padding-2 rider-border-radius--2d786c rider-background-slate-50 rider-dark-theme-background-slate-800-60">
+            <span className="rider-text-color-slate-600 rider-dark-theme-text-color-slate-400">Driving License ({rider.driving_license_number || "DL"})</span>
+            <span className={`rider-font-weight-bold rider-font-size--70785d ${rider.driving_license_url ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600"}`}>
               {rider.driving_license_url ? "✓ Uploaded" : "Not uploaded"}
             </span>
           </div>
-          <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-            <span className="text-slate-600 dark:text-slate-400">Vehicle RC Smart Card</span>
-            <span className={`font-bold text-[11px] ${rider.rc_document_url ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600"}`}>
+          <div className="rider-display-flex rider-align-items-center rider-justify-content-between rider-padding-2 rider-border-radius--2d786c rider-background-slate-50 rider-dark-theme-background-slate-800-60">
+            <span className="rider-text-color-slate-600 rider-dark-theme-text-color-slate-400">Vehicle RC Smart Card</span>
+            <span className={`rider-font-weight-bold rider-font-size--70785d ${rider.rc_document_url ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600"}`}>
               {rider.rc_document_url ? "✓ Uploaded" : "Not uploaded"}
             </span>
           </div>
-          <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-            <span className="text-slate-600 dark:text-slate-400">Payout Destination</span>
-            <span className="font-mono font-bold text-[11px] text-purple-600 dark:text-purple-400">
+          <div className="rider-display-flex rider-align-items-center rider-justify-content-between rider-padding-2 rider-border-radius--2d786c rider-background-slate-50 rider-dark-theme-background-slate-800-60">
+            <span className="rider-text-color-slate-600 rider-dark-theme-text-color-slate-400">Payout Destination</span>
+            <span className="rider-font-family- rider-font-weight-bold rider-font-size--70785d rider-text-color-purple-600 rider-dark-theme-text-color-purple-400">
               {rider.upi_id || "Bank IMPS"}
             </span>
           </div>
@@ -192,7 +192,7 @@ export const RiderProfile: React.FC<RiderProfileProps> = ({
         <button
           type="button"
           onClick={onOpenKyc}
-          className="w-full py-2 bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 font-bold rounded-xl text-xs hover:bg-purple-100 transition-all border border-purple-200 dark:border-purple-800"
+          className="rider-width-full rider-padding-block-2 rider-background-purple-50 rider-dark-theme-background-purple-950-40 rider-text-color-purple-700 rider-dark-theme-text-color-purple-300 rider-font-weight-bold rider-border-radius--2d786c rider-font-size- rider-hover-background-purple-100 rider-transition-all rider-border-width-default rider-style-border-purple-200 rider-dark-theme-style-border-purple-800"
         >
           View / Update Full KYC Application
         </button>
@@ -201,41 +201,41 @@ export const RiderProfile: React.FC<RiderProfileProps> = ({
       {/* ──────────────────────────────────────────────────────────────────────────
           APP PREFERENCES & SOUND SETTINGS
       ────────────────────────────────────────────────────────────────────────── */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-sm space-y-2.5 text-xs">
-        <h3 className="font-bold text-xs text-slate-900 dark:text-white uppercase tracking-wider">
+      <div className="rider-background-white rider-dark-theme-background-slate-900 rider-border-width-default rider-style-border-slate-200 rider-dark-theme-style-border-slate-800 rider-border-radius- rider-padding-4 rider-box-shadow--2d736d rider-children-space-block-2-5 rider-font-size-">
+        <h3 className="rider-font-weight-bold rider-font-size- rider-text-color-slate-900 rider-dark-theme-text-color-white rider-text-transform-uppercase rider-letter-spacing-wider">
           Partner App Settings
         </h3>
 
-        <div className="flex items-center justify-between py-1">
-          <div className="flex items-center gap-2">
-            <Volume2 className="w-4 h-4 text-purple-600" />
-            <span className="text-slate-700 dark:text-slate-300">Order Dispatch Chime Sound</span>
+        <div className="rider-display-flex rider-align-items-center rider-justify-content-between rider-padding-block-1">
+          <div className="rider-display-flex rider-align-items-center rider-gap-2">
+            <Volume2 className="rider-width-4 rider-height-4 rider-text-color-purple-600" />
+            <span className="rider-text-color-slate-700 rider-dark-theme-text-color-slate-300">Order Dispatch Chime Sound</span>
           </div>
           <button
             type="button"
             onClick={() => setSoundEnabled(!soundEnabled)}
-            className={`w-10 h-6 rounded-full transition-colors relative ${
+            className={`rider-width-10 rider-height-6 rider-border-radius--756c6c rider-transition-colors rider-position-relative ${
               soundEnabled ? "bg-purple-600" : "bg-slate-300 dark:bg-slate-700"
             }`}
           >
             <span
-              className={`w-4 h-4 rounded-full bg-white absolute top-1 transition-transform ${
+              className={`rider-width-4 rider-height-4 rider-border-radius--756c6c rider-background-white rider-position-absolute rider-inset-top-1 rider-transition-transform ${
                 soundEnabled ? "left-5" : "left-1"
               }`}
             />
           </button>
         </div>
 
-        <div className="flex items-center justify-between py-1 border-t border-slate-100 dark:border-slate-800">
-          <div className="flex items-center gap-2">
-            <Languages className="w-4 h-4 text-purple-600" />
-            <span className="text-slate-700 dark:text-slate-300">App Language (भाषा)</span>
+        <div className="rider-display-flex rider-align-items-center rider-justify-content-between rider-padding-block-1 rider-border-top-width-default rider-style-border-slate-100 rider-dark-theme-style-border-slate-800">
+          <div className="rider-display-flex rider-align-items-center rider-gap-2">
+            <Languages className="rider-width-4 rider-height-4 rider-text-color-purple-600" />
+            <span className="rider-text-color-slate-700 rider-dark-theme-text-color-slate-300">App Language (भाषा)</span>
           </div>
-          <div className="flex gap-1">
+          <div className="rider-display-flex rider-gap-1">
             <button
               type="button"
               onClick={() => setLanguage("en")}
-              className={`px-2 py-0.5 rounded text-[11px] font-bold ${
+              className={`rider-padding-inline-2 rider-padding-block-0-5 rider-border-radius--646564 rider-font-size--70785d rider-font-weight-bold ${
                 language === "en" ? "bg-purple-600 text-white" : "text-slate-400"
               }`}
             >
@@ -244,7 +244,7 @@ export const RiderProfile: React.FC<RiderProfileProps> = ({
             <button
               type="button"
               onClick={() => setLanguage("hi")}
-              className={`px-2 py-0.5 rounded text-[11px] font-bold ${
+              className={`rider-padding-inline-2 rider-padding-block-0-5 rider-border-radius--646564 rider-font-size--70785d rider-font-weight-bold ${
                 language === "hi" ? "bg-purple-600 text-white" : "text-slate-400"
               }`}
             >
@@ -257,49 +257,49 @@ export const RiderProfile: React.FC<RiderProfileProps> = ({
       {/* ──────────────────────────────────────────────────────────────────────────
           SUPPORT & HELPDESK TICKETS
       ────────────────────────────────────────────────────────────────────────── */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-sm space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="font-bold text-xs text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
-            <HelpCircle className="w-4 h-4 text-purple-600" />
+      <div className="rider-background-white rider-dark-theme-background-slate-900 rider-border-width-default rider-style-border-slate-200 rider-dark-theme-style-border-slate-800 rider-border-radius- rider-padding-4 rider-box-shadow--2d736d rider-children-space-block-3">
+        <div className="rider-display-flex rider-align-items-center rider-justify-content-between">
+          <h3 className="rider-font-weight-bold rider-font-size- rider-text-color-slate-900 rider-dark-theme-text-color-white rider-text-transform-uppercase rider-letter-spacing-wider rider-display-flex rider-align-items-center rider-gap-1-5">
+            <HelpCircle className="rider-width-4 rider-height-4 rider-text-color-purple-600" />
             Fleet Support & Helpline
           </h3>
           <button
             type="button"
             onClick={() => setShowTicketModal(true)}
-            className="text-[11px] font-bold text-purple-600 hover:underline flex items-center gap-1"
+            className="rider-font-size--70785d rider-font-weight-bold rider-text-color-purple-600 rider-hover-style-underline rider-display-flex rider-align-items-center rider-gap-1"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="rider-width-3-5 rider-height-3-5" />
             Raise Ticket
           </button>
         </div>
 
-        <div className="p-3 bg-purple-50/50 dark:bg-purple-950/20 border border-purple-200 dark:border-purple-900/40 rounded-2xl flex items-center justify-between text-xs">
+        <div className="rider-padding-3 rider-background-purple-50-50 rider-dark-theme-background-purple-950-20 rider-border-width-default rider-style-border-purple-200 rider-dark-theme-style-border-purple-900-40 rider-border-radius--32786c rider-display-flex rider-align-items-center rider-justify-content-between rider-font-size-">
           <div>
-            <span className="font-bold text-slate-900 dark:text-white block">24x7 Partner Helpline</span>
-            <span className="text-[10px] text-slate-500">Morena Fleet Control Room</span>
+            <span className="rider-font-weight-bold rider-text-color-slate-900 rider-dark-theme-text-color-white rider-display-block">24x7 Partner Helpline</span>
+            <span className="rider-font-size--70785d rider-text-color-slate-500">Morena Fleet Control Room</span>
           </div>
           <a
             href="tel:+919179945678"
-            className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl text-xs flex items-center gap-1 shadow-sm"
+            className="rider-padding-inline-3 rider-padding-block-1-5 rider-background-purple-600 rider-hover-background-purple-700 rider-text-color-white rider-font-weight-bold rider-border-radius--2d786c rider-font-size- rider-display-flex rider-align-items-center rider-gap-1 rider-box-shadow--2d736d"
           >
-            <Phone className="w-3 h-3" />
+            <Phone className="rider-width-3 rider-height-3" />
             Call Now
           </a>
         </div>
 
         {tickets.length > 0 && (
-          <div className="space-y-1.5 pt-1">
-            <span className="text-[10px] font-bold text-slate-400 uppercase">Recent Tickets:</span>
+          <div className="rider-children-space-block-1-5 rider-padding-top-1">
+            <span className="rider-font-size--70785d rider-font-weight-bold rider-text-color-slate-400 rider-text-transform-uppercase">Recent Tickets:</span>
             {tickets.slice(0, 3).map((t) => (
               <div
                 key={t.id}
-                className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between text-xs border border-slate-200 dark:border-slate-700/60"
+                className="rider-padding-2 rider-border-radius--2d786c rider-background-slate-50 rider-dark-theme-background-slate-800-60 rider-display-flex rider-align-items-center rider-justify-content-between rider-font-size- rider-border-width-default rider-style-border-slate-200 rider-dark-theme-style-border-slate-700-60"
               >
                 <div>
-                  <p className="font-bold text-slate-900 dark:text-white leading-tight">{t.subject}</p>
-                  <span className="text-[10px] text-slate-500">#{t.ticket_number}</span>
+                  <p className="rider-font-weight-bold rider-text-color-slate-900 rider-dark-theme-text-color-white rider-line-height-tight">{t.subject}</p>
+                  <span className="rider-font-size--70785d rider-text-color-slate-500">#{t.ticket_number}</span>
                 </div>
-                <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400 uppercase">
+                <span className="rider-font-size--70785d rider-font-weight-bold rider-text-color-purple-600 rider-dark-theme-text-color-purple-400 rider-text-transform-uppercase">
                   {t.status}
                 </span>
               </div>
@@ -311,24 +311,24 @@ export const RiderProfile: React.FC<RiderProfileProps> = ({
       {/* ──────────────────────────────────────────────────────────────────────────
           LOGOUT BUTTON & CONFIRMATION
       ────────────────────────────────────────────────────────────────────────── */}
-      <div className="pt-2">
+      <div className="rider-padding-top-2">
         {showLogoutConfirm ? (
-          <div className="p-3.5 bg-red-500/10 border border-red-500/30 rounded-2xl text-center space-y-2">
-            <p className="text-xs font-bold text-red-600 dark:text-red-400">
+          <div className="rider-padding-3-5 rider-background-red-500-10 rider-border-width-default rider-style-border-red-500-30 rider-border-radius--32786c rider-text-align- rider-children-space-block-2">
+            <p className="rider-font-size- rider-font-weight-bold rider-text-color-red-600 rider-dark-theme-text-color-red-400">
               Confirm Logout from MohallaRider?
             </p>
-            <div className="flex gap-2 justify-center">
+            <div className="rider-display-flex rider-gap-2 rider-justify-content-center">
               <button
                 type="button"
                 onClick={() => setShowLogoutConfirm(false)}
-                className="px-4 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold rounded-xl text-xs"
+                className="rider-padding-inline-4 rider-padding-block-1-5 rider-background-slate-100 rider-dark-theme-background-slate-800 rider-text-color-slate-700 rider-dark-theme-text-color-slate-300 rider-font-weight-bold rider-border-radius--2d786c rider-font-size-"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="px-4 py-1.5 bg-red-600 text-white font-bold rounded-xl text-xs"
+                className="rider-padding-inline-4 rider-padding-block-1-5 rider-background-red-600 rider-text-color-white rider-font-weight-bold rider-border-radius--2d786c rider-font-size-"
               >
                 Yes, Logout
               </button>
@@ -338,9 +338,9 @@ export const RiderProfile: React.FC<RiderProfileProps> = ({
           <button
             type="button"
             onClick={() => setShowLogoutConfirm(true)}
-            className="w-full py-3 bg-slate-100 dark:bg-slate-800/80 hover:bg-red-50 dark:hover:bg-red-950/30 text-slate-700 dark:text-slate-300 hover:text-red-600 font-bold rounded-2xl text-xs flex items-center justify-center gap-1.5 transition-all"
+            className="rider-width-full rider-padding-block-3 rider-background-slate-100 rider-dark-theme-background-slate-800-80 rider-hover-background-red-50 rider-dark-theme-hover-background-red-950-30 rider-text-color-slate-700 rider-dark-theme-text-color-slate-300 rider-hover-text-color-red-600 rider-font-weight-bold rider-border-radius--32786c rider-font-size- rider-display-flex rider-align-items-center rider-justify-content-center rider-gap-1-5 rider-transition-all"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="rider-width-4 rider-height-4" />
             <span>Logout Delivery Partner Account</span>
           </button>
         )}
@@ -348,31 +348,31 @@ export const RiderProfile: React.FC<RiderProfileProps> = ({
 
       {/* Raise Support Ticket Modal */}
       {showTicketModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 max-w-sm w-full space-y-3.5 shadow-2xl relative">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
-              <h3 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
-                <MessageSquare className="w-4 h-4 text-purple-600" />
+        <div className="rider-position-fixed rider-inset-0 rider-stacking-order-50 rider-background-black-70 rider-style-backdrop-blur-sm rider-display-flex rider-align-items-center rider-justify-content-center rider-padding-4">
+          <div className="rider-background-white rider-dark-theme-background-slate-900 rider-border-width-default rider-style-border-slate-200 rider-dark-theme-style-border-slate-800 rider-border-radius- rider-padding-5 rider-maximum-width-sm rider-width-full rider-children-space-block-3-5 rider-box-shadow- rider-position-relative">
+            <div className="rider-display-flex rider-align-items-center rider-justify-content-between rider-border-bottom-width-default rider-style-border-slate-100 rider-dark-theme-style-border-slate-800 rider-padding-bottom-2">
+              <h3 className="rider-font-weight-bold rider-font-size--2d736d rider-text-color-slate-900 rider-dark-theme-text-color-white rider-display-flex rider-align-items-center rider-gap-1-5">
+                <MessageSquare className="rider-width-4 rider-height-4 rider-text-color-purple-600" />
                 Raise Support Ticket
               </h3>
               <button
                 type="button"
                 onClick={() => setShowTicketModal(false)}
-                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg"
+                className="rider-padding-1 rider-text-color-slate-400 rider-hover-text-color-slate-600 rider-border-radius--2d6c67"
               >
-                <X className="w-4 h-4" />
+                <X className="rider-width-4 rider-height-4" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateTicket} className="space-y-3">
+            <form onSubmit={handleCreateTicket} className="rider-children-space-block-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="rider-display-block rider-font-size- rider-font-weight-semibold rider-text-color-slate-700 rider-dark-theme-text-color-slate-300 rider-margin-bottom-1">
                   Issue Category
                 </label>
                 <select
                   value={ticketCategory}
                   onChange={(e) => setTicketCategory(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:border-purple-600"
+                  className="rider-width-full rider-padding-inline-3 rider-padding-block-2 rider-background-slate-50 rider-dark-theme-background-slate-800 rider-border-width-default rider-style-border-slate-200 rider-dark-theme-style-border-slate-700 rider-border-radius--2d786c rider-font-size- rider-focus-outline-none rider-focus-style-border-purple-600"
                 >
                   <option value="payout">Payout / Wallet Issue</option>
                   <option value="order_dispute">Order Dispute / Distance Error</option>
@@ -382,7 +382,7 @@ export const RiderProfile: React.FC<RiderProfileProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="rider-display-block rider-font-size- rider-font-weight-semibold rider-text-color-slate-700 rider-dark-theme-text-color-slate-300 rider-margin-bottom-1">
                   Subject
                 </label>
                 <input
@@ -391,12 +391,12 @@ export const RiderProfile: React.FC<RiderProfileProps> = ({
                   placeholder="e.g. Surge pay missing for Order #1042"
                   value={ticketSubject}
                   onChange={(e) => setTicketSubject(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:border-purple-600"
+                  className="rider-width-full rider-padding-inline-3 rider-padding-block-2 rider-background-slate-50 rider-dark-theme-background-slate-800 rider-border-width-default rider-style-border-slate-200 rider-dark-theme-style-border-slate-700 rider-border-radius--2d786c rider-font-size- rider-focus-outline-none rider-focus-style-border-purple-600"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="rider-display-block rider-font-size- rider-font-weight-semibold rider-text-color-slate-700 rider-dark-theme-text-color-slate-300 rider-margin-bottom-1">
                   Description
                 </label>
                 <textarea
@@ -405,22 +405,22 @@ export const RiderProfile: React.FC<RiderProfileProps> = ({
                   placeholder="Provide brief details..."
                   value={ticketDesc}
                   onChange={(e) => setTicketDesc(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:border-purple-600 resize-none"
+                  className="rider-width-full rider-padding-inline-3 rider-padding-block-2 rider-background-slate-50 rider-dark-theme-background-slate-800 rider-border-width-default rider-style-border-slate-200 rider-dark-theme-style-border-slate-700 rider-border-radius--2d786c rider-font-size- rider-focus-outline-none rider-focus-style-border-purple-600 rider-style-resize-none"
                 />
               </div>
 
-              <div className="flex gap-2 pt-1">
+              <div className="rider-display-flex rider-gap-2 rider-padding-top-1">
                 <button
                   type="button"
                   onClick={() => setShowTicketModal(false)}
-                  className="w-1/3 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold rounded-xl text-xs"
+                  className="rider-width-1-3 rider-padding-block-2-5 rider-background-slate-100 rider-dark-theme-background-slate-800 rider-text-color-slate-700 rider-dark-theme-text-color-slate-300 rider-font-weight-bold rider-border-radius--2d786c rider-font-size-"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submittingTicket}
-                  className="w-2/3 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl text-xs shadow-md transition-all"
+                  className="rider-width-2-3 rider-padding-block-2-5 rider-background-purple-600 rider-hover-background-purple-700 rider-text-color-white rider-font-weight-bold rider-border-radius--2d786c rider-font-size- rider-box-shadow--2d6d64 rider-transition-all"
                 >
                   {submittingTicket ? "Submitting..." : "Submit Ticket"}
                 </button>

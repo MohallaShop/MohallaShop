@@ -96,10 +96,10 @@ export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
   };
 
   return (
-    <div className="space-y-4 w-full">
+    <div className="sellersellerstoresettings__container-001">
       {saveSuccess && (
-        <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 animate-fadeIn flex items-center justify-between">
-          <div className="flex items-center gap-2">
+        <div className="sellersellerstoresettings__layout-001 animate-fadeIn">
+          <div className="sellersellerstoresettings__layout-002">
             <span>✓</span>
             <span>Store profile &amp; location changes saved successfully!</span>
           </div>
@@ -107,21 +107,21 @@ export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
       )}
 
       {errorMessage && (
-        <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-800 animate-fadeIn flex items-center gap-2">
+        <div className="sellersellerstoresettings__layout-003 animate-fadeIn">
           <span>⚠️</span>
           <span>{errorMessage}</span>
         </div>
       )}
 
       {/* ── CARD 1: STORE PROFILE (Image 5 Exact) ── */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 sm:p-6">
+      <div className="sellersellerstoresettings__card-001">
         {/* Card Header with Save Changes Button */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+        <div className="sellersellerstoresettings__layout-004">
           <div>
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+            <h2 className="sellersellerstoresettings__heading-001">
               Store Profile
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="sellersellerstoresettings__copy-001">
               Manage your store name, category, contact details, description and basic information.
             </p>
           </div>
@@ -130,39 +130,39 @@ export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
             type="button"
             onClick={() => handleSaveAll()}
             disabled={isSaving}
-            className="px-5 py-2.5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white text-xs font-bold transition-all shadow-xs cursor-pointer disabled:opacity-60 shrink-0"
+            className="sellersellerstoresettings__action-button-001"
           >
             {isSaving ? "Saving..." : "Save Changes"}
           </button>
         </div>
 
         {/* Form & Live Store Preview Grid (Image 5 exact layout) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-5">
+        <div className="sellersellerstoresettings__grid-001">
           {/* Left Form: Col 8 */}
-          <div className="lg:col-span-8 space-y-4">
+          <div className="sellersellerstoresettings__container-002">
             {/* Store Logo / Image Row */}
             <div>
-              <label className="text-xs font-bold text-slate-800 block mb-2">
+              <label className="sellersellerstoresettings__field-label-001">
                 Store Logo / Image
               </label>
-              <div className="flex items-center gap-4">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
+              <div className="sellersellerstoresettings__layout-005">
+                <div className="sellersellerstoresettings__container-003">
                   <img
                     src={logoUrl}
                     alt={displayName}
-                    className="w-full h-full object-cover"
+                    className="sellersellerstoresettings__image-001"
                     onError={(e) => {
                       (e.target as HTMLImageElement).src =
                         "/images/1542838132-92c53300491e.jpg";
                     }}
                   />
                 </div>
-                <div className="space-y-1.5">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-xs font-semibold shadow-2xs">
+                <div className="sellersellerstoresettings__container-004">
+                  <div className="sellersellerstoresettings__layout-006">
                     <span>🔒</span>
                     <span>Locked (Admin Verified)</span>
                   </div>
-                  <p className="text-[11px] text-slate-400 leading-tight">
+                  <p className="sellersellerstoresettings__copy-002">
                     Store logo &amp; shop photo are locked to protect verified store identity. Contact Admin to request changes.
                   </p>
                 </div>
@@ -170,45 +170,45 @@ export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
             </div>
 
             {/* 2-Column Inputs Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+            <div className="sellersellerstoresettings__grid-002">
               {/* Store Name (Legal Business Name) */}
               <div>
-                <label className="text-xs font-bold text-slate-800 block mb-1">
-                  Store Name (Legal Business Name) <span className="text-rose-500">*</span>
+                <label className="sellersellerstoresettings__field-label-002">
+                  Store Name (Legal Business Name) <span className="sellersellerstoresettings__text-001">*</span>
                 </label>
                 <input
                   type="text"
                   value={storeName}
                   onChange={(e) => setStoreName(e.target.value)}
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:border-[#5B21F5] focus:outline-none transition-colors text-slate-900 font-medium"
+                  className="sellersellerstoresettings__form-field-001"
                   required
                 />
               </div>
 
               {/* Shop Display Name */}
               <div>
-                <label className="text-xs font-bold text-slate-800 block mb-1">
-                  Shop Display Name (Customer-Facing) <span className="text-rose-500">*</span>
+                <label className="sellersellerstoresettings__field-label-002">
+                  Shop Display Name (Customer-Facing) <span className="sellersellerstoresettings__text-001">*</span>
                 </label>
                 <input
                   type="text"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:border-[#5B21F5] focus:outline-none transition-colors text-slate-900 font-medium"
+                  className="sellersellerstoresettings__form-field-001"
                   required
                 />
               </div>
 
               {/* Business Category */}
               <div>
-                <label className="text-xs font-bold text-slate-800 block mb-1">
-                  Business Category <span className="text-rose-500">*</span>
+                <label className="sellersellerstoresettings__field-label-002">
+                  Business Category <span className="sellersellerstoresettings__text-001">*</span>
                 </label>
-                <div className="relative">
+                <div className="sellersellerstoresettings__container-005">
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="w-full appearance-none px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:border-[#5B21F5] focus:outline-none transition-colors text-slate-900 font-medium cursor-pointer"
+                    className="sellersellerstoresettings__form-field-002"
                   >
                     {CATEGORIES.map((c) => (
                       <option key={c} value={c}>
@@ -216,7 +216,7 @@ export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
                       </option>
                     ))}
                   </select>
-                  <svg className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="sellersellerstoresettings__icon-001" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
                   </svg>
                 </div>
@@ -224,34 +224,34 @@ export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
 
               {/* Contact Phone Number */}
               <div>
-                <label className="text-xs font-bold text-slate-800 block mb-1">
-                  Contact Phone Number <span className="text-rose-500">*</span>
+                <label className="sellersellerstoresettings__field-label-002">
+                  Contact Phone Number <span className="sellersellerstoresettings__text-001">*</span>
                 </label>
                 <input
                   type="tel"
                   value={contactNumber}
                   onChange={(e) => setContactNumber(e.target.value)}
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:border-[#5B21F5] focus:outline-none transition-colors text-slate-900 font-medium"
+                  className="sellersellerstoresettings__form-field-001"
                   required
                 />
               </div>
 
               {/* Email Address */}
-              <div className="sm:col-span-2">
-                <label className="text-xs font-bold text-slate-800 block mb-1">
+              <div className="sellersellerstoresettings__container-006">
+                <label className="sellersellerstoresettings__field-label-002">
                   Email Address
                 </label>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:border-[#5B21F5] focus:outline-none transition-colors text-slate-900 font-medium"
+                  className="sellersellerstoresettings__form-field-001"
                 />
               </div>
 
               {/* Store Description & Bio */}
-              <div className="sm:col-span-2">
-                <label className="text-xs font-bold text-slate-800 block mb-1">
+              <div className="sellersellerstoresettings__container-006">
+                <label className="sellersellerstoresettings__field-label-002">
                   Store Description &amp; Bio
                 </label>
                 <textarea
@@ -259,9 +259,9 @@ export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   maxLength={500}
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:border-[#5B21F5] focus:outline-none transition-colors text-slate-900 font-medium"
+                  className="sellersellerstoresettings__form-field-003"
                 />
-                <div className="text-right text-[10px] text-slate-400 mt-1">
+                <div className="sellersellerstoresettings__container-007">
                   {description.length}/500 characters
                 </div>
               </div>
@@ -269,60 +269,60 @@ export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
           </div>
 
           {/* Right Live Preview: Col 4 (Image 5 exact) */}
-          <div className="lg:col-span-4">
-            <div className="bg-slate-50/60 p-3 rounded-2xl border border-slate-200/80">
-              <h3 className="text-xs font-bold text-slate-900">Store Preview</h3>
-              <p className="text-[10px] text-slate-500 mb-3">
+          <div className="sellersellerstoresettings__container-008">
+            <div className="sellersellerstoresettings__container-009">
+              <h3 className="sellersellerstoresettings__heading-002">Store Preview</h3>
+              <p className="sellersellerstoresettings__copy-003">
                 This is how your store appears to customers.
               </p>
 
               {/* Customer Facing Store Card Preview */}
-              <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-3.5 space-y-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-14 h-14 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
+              <div className="sellersellerstoresettings__card-002">
+                <div className="sellersellerstoresettings__layout-007">
+                  <div className="sellersellerstoresettings__container-010">
                     <img
                       src={logoUrl}
                       alt={displayName}
-                      className="w-full h-full object-cover"
+                      className="sellersellerstoresettings__image-001"
                     />
                   </div>
-                  <div className="min-w-0">
-                    <h4 className="text-xs font-black text-slate-900 truncate">
+                  <div className="sellersellerstoresettings__container-011">
+                    <h4 className="sellersellerstoresettings__heading-003">
                       {displayName}
                     </h4>
-                    <div className="flex items-center gap-1.5 mt-0.5">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                      <span className="text-[10px] font-bold text-emerald-600">
+                    <div className="sellersellerstoresettings__layout-008">
+                      <span className="sellersellerstoresettings__status-badge-001" />
+                      <span className="sellersellerstoresettings__text-002">
                         {storeStatus === "open" ? "Open" : "Closed"}
                       </span>
                     </div>
-                    <span className="text-[10px] text-slate-500 font-medium block truncate">
+                    <span className="sellersellerstoresettings__text-003">
                       {category}
                     </span>
                   </div>
                 </div>
 
-                <p className="text-[11px] text-slate-600 leading-relaxed line-clamp-3">
+                <p className="sellersellerstoresettings__copy-004">
                   {description}
                 </p>
 
-                <div className="pt-2 border-t border-slate-100 space-y-1.5 text-[11px] text-slate-600">
-                  <div className="flex items-center gap-2">
-                    <svg className="w-3.5 h-3.5 text-[#5B21F5] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="sellersellerstoresettings__container-012">
+                  <div className="sellersellerstoresettings__layout-002">
+                    <svg className="sellersellerstoresettings__icon-002" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                     </svg>
                     <span>{contactNumber}</span>
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    <svg className="w-3.5 h-3.5 text-[#5B21F5] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="sellersellerstoresettings__layout-002">
+                    <svg className="sellersellerstoresettings__icon-002" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                     </svg>
                     <span>Service area: {serviceRadius}</span>
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    <svg className="w-3.5 h-3.5 text-[#5B21F5] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="sellersellerstoresettings__layout-002">
+                    <svg className="sellersellerstoresettings__icon-002" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <circle cx="12" cy="12" r="9" strokeWidth="2" />
                       <path strokeLinecap="round" strokeWidth="2" d="M12 7v5l3 3" />
                     </svg>
@@ -336,38 +336,38 @@ export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
       </div>
 
       {/* ── CARD 2: SHOP LOCATION & ADDRESS (Image 5 Exact) ── */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 sm:p-6">
-        <div className="pb-4 border-b border-slate-100">
-          <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+      <div className="sellersellerstoresettings__card-001">
+        <div className="sellersellerstoresettings__container-013">
+          <h2 className="sellersellerstoresettings__heading-001">
             Shop Location &amp; Address
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="sellersellerstoresettings__copy-001">
             Set your store address and service area for customer delivery and pickup.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-5">
+        <div className="sellersellerstoresettings__grid-001">
           {/* Left Form: Col 8 */}
-          <div className="lg:col-span-8 space-y-3.5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="sellersellerstoresettings__container-014">
+            <div className="sellersellerstoresettings__grid-003">
               {/* Address Line 1 */}
-              <div className="sm:col-span-2">
-                <label className="text-xs font-bold text-slate-800 block mb-1">
-                  Address Line 1 <span className="text-rose-500">*</span>
+              <div className="sellersellerstoresettings__container-006">
+                <label className="sellersellerstoresettings__field-label-002">
+                  Address Line 1 <span className="sellersellerstoresettings__text-001">*</span>
                 </label>
                 <input
                   type="text"
                   value={addressLine1}
                   onChange={(e) => setAddressLine1(e.target.value)}
                   placeholder="123, Main Market Road"
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:border-[#5B21F5] focus:outline-none transition-colors text-slate-900 font-medium"
+                  className="sellersellerstoresettings__form-field-001"
                   required
                 />
               </div>
 
               {/* Address Line 2 */}
-              <div className="sm:col-span-2">
-                <label className="text-xs font-bold text-slate-800 block mb-1">
+              <div className="sellersellerstoresettings__container-006">
+                <label className="sellersellerstoresettings__field-label-002">
                   Address Line 2
                 </label>
                 <input
@@ -375,13 +375,13 @@ export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
                   value={addressLine2}
                   onChange={(e) => setAddressLine2(e.target.value)}
                   placeholder="Shop number, building name (optional)"
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:border-[#5B21F5] focus:outline-none transition-colors text-slate-900 font-medium"
+                  className="sellersellerstoresettings__form-field-001"
                 />
               </div>
 
               {/* Landmark */}
               <div>
-                <label className="text-xs font-bold text-slate-800 block mb-1">
+                <label className="sellersellerstoresettings__field-label-002">
                   Landmark
                 </label>
                 <input
@@ -389,64 +389,64 @@ export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
                   value={landmark}
                   onChange={(e) => setLandmark(e.target.value)}
                   placeholder="Near Shiv Mandir"
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:border-[#5B21F5] focus:outline-none transition-colors text-slate-900 font-medium"
+                  className="sellersellerstoresettings__form-field-001"
                 />
               </div>
 
               {/* City */}
               <div>
-                <label className="text-xs font-bold text-slate-800 block mb-1">
-                  City <span className="text-rose-500">*</span>
+                <label className="sellersellerstoresettings__field-label-002">
+                  City <span className="sellersellerstoresettings__text-001">*</span>
                 </label>
                 <input
                   type="text"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   placeholder="Bhopal"
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:border-[#5B21F5] focus:outline-none transition-colors text-slate-900 font-medium"
+                  className="sellersellerstoresettings__form-field-001"
                   required
                 />
               </div>
 
               {/* State */}
               <div>
-                <label className="text-xs font-bold text-slate-800 block mb-1">
-                  State <span className="text-rose-500">*</span>
+                <label className="sellersellerstoresettings__field-label-002">
+                  State <span className="sellersellerstoresettings__text-001">*</span>
                 </label>
                 <input
                   type="text"
                   value={state}
                   onChange={(e) => setState(e.target.value)}
                   placeholder="Madhya Pradesh"
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:border-[#5B21F5] focus:outline-none transition-colors text-slate-900 font-medium"
+                  className="sellersellerstoresettings__form-field-001"
                   required
                 />
               </div>
 
               {/* PIN Code */}
               <div>
-                <label className="text-xs font-bold text-slate-800 block mb-1">
-                  PIN Code <span className="text-rose-500">*</span>
+                <label className="sellersellerstoresettings__field-label-002">
+                  PIN Code <span className="sellersellerstoresettings__text-001">*</span>
                 </label>
                 <input
                   type="text"
                   value={pincode}
                   onChange={(e) => setPincode(e.target.value)}
                   placeholder="462001"
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:border-[#5B21F5] focus:outline-none transition-colors text-slate-900 font-medium"
+                  className="sellersellerstoresettings__form-field-001"
                   required
                 />
               </div>
 
               {/* Service Radius */}
-              <div className="sm:col-span-2">
-                <label className="text-xs font-bold text-slate-800 block mb-1">
+              <div className="sellersellerstoresettings__container-006">
+                <label className="sellersellerstoresettings__field-label-002">
                   Delivery &amp; Service Radius
                 </label>
                 <select
                   value={serviceRadius}
                   onChange={(e) => setServiceRadius(e.target.value)}
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:border-[#5B21F5] focus:outline-none transition-colors text-slate-900 font-medium cursor-pointer"
+                  className="sellersellerstoresettings__form-field-004"
                 >
                   <option value="1 km">1 km (Instant 15-min delivery)</option>
                   <option value="2 km">2 km (Standard neighborhood)</option>
@@ -459,11 +459,11 @@ export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
           </div>
 
           {/* Right Location Preview: Col 4 (Image 5 exact Map preview graphic) */}
-          <div className="lg:col-span-4">
-            <h3 className="text-xs font-bold text-slate-900 mb-2">Location Preview</h3>
-            <div className="relative h-56 rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shadow-2xs flex items-center justify-center">
+          <div className="sellersellerstoresettings__container-008">
+            <h3 className="sellersellerstoresettings__heading-004">Location Preview</h3>
+            <div className="sellersellerstoresettings__layout-009">
               {/* Soft styled street grid map graphic */}
-              <svg viewBox="0 0 300 220" className="w-full h-full object-cover">
+              <svg viewBox="0 0 300 220" className="sellersellerstoresettings__icon-003">
                 {/* Background terrain */}
                 <rect width="300" height="220" fill="#F1F5F9" />
                 <rect x="20" y="20" width="80" height="70" rx="6" fill="#E2E8F0" opacity="0.6" />
@@ -493,23 +493,23 @@ export const SellerStoreSettings: React.FC<SellerStoreSettingsProps> = ({
               </svg>
 
               {/* Map Zoom Controls on bottom-right */}
-              <div className="absolute right-2.5 bottom-2.5 flex flex-col bg-white rounded-lg shadow-md border border-slate-200 overflow-hidden text-xs font-bold text-slate-700">
+              <div className="sellersellerstoresettings__card-003">
                 <button
                   type="button"
-                  className="w-7 h-7 flex items-center justify-center hover:bg-slate-50 transition-colors cursor-pointer border-b border-slate-100"
+                  className="sellersellerstoresettings__action-button-002"
                 >
                   +
                 </button>
                 <button
                   type="button"
-                  className="w-7 h-7 flex items-center justify-center hover:bg-slate-50 transition-colors cursor-pointer"
+                  className="sellersellerstoresettings__action-button-003"
                 >
                   −
                 </button>
               </div>
 
               {/* Service Radius Pill Badge */}
-              <div className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-xs text-[10px] font-bold text-[#5B21F5] shadow-xs border border-purple-100">
+              <div className="sellersellerstoresettings__pill-001">
                 Radius: {serviceRadius}
               </div>
             </div>

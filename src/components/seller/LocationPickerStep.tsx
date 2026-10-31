@@ -138,25 +138,25 @@ export const LocationPickerStep: React.FC<LocationPickerStepProps> = ({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="sellerlocationpickerstep__container-001">
       {/* Map Card */}
-      <div className="rounded-2xl border border-[#E2E8F0] overflow-hidden bg-white shadow-xs">
-        <div className="p-3 bg-[#F8FAFC] border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="text-base">📍</span>
-            <span className="text-xs font-semibold text-[#1E1B4B]">
+      <div className="sellerlocationpickerstep__card-001">
+        <div className="sellerlocationpickerstep__layout-001">
+          <div className="sellerlocationpickerstep__layout-002">
+            <span className="sellerlocationpickerstep__text-001">📍</span>
+            <span className="sellerlocationpickerstep__text-002">
               Drag marker to your exact shop entrance
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="sellerlocationpickerstep__layout-002">
             {/* Satellite / Road toggle */}
-            <div className="flex bg-white rounded-lg border border-[#CBD5E1] p-0.5 text-[11px] font-medium">
+            <div className="sellerlocationpickerstep__card-002">
               <button
                 type="button"
                 onClick={() => setMapType("roadmap")}
-                className={`px-2 py-0.5 rounded-md transition-colors ${
-                  mapType === "roadmap" ? "bg-[#5B21F5] text-white font-semibold" : "text-[#64748B]"
+                className={`sellerlocationpickerstep__action-button-001 ${
+                  mapType === "roadmap" ? "sellerlocationpickerstep__action-button-002" : "sellerlocationpickerstep__action-button-003"
                 }`}
               >
                 Map
@@ -164,8 +164,8 @@ export const LocationPickerStep: React.FC<LocationPickerStepProps> = ({
               <button
                 type="button"
                 onClick={() => setMapType("satellite")}
-                className={`px-2 py-0.5 rounded-md transition-colors ${
-                  mapType === "satellite" ? "bg-[#5B21F5] text-white font-semibold" : "text-[#64748B]"
+                className={`sellerlocationpickerstep__action-button-001 ${
+                  mapType === "satellite" ? "sellerlocationpickerstep__action-button-002" : "sellerlocationpickerstep__action-button-003"
                 }`}
               >
                 Satellite
@@ -177,16 +177,16 @@ export const LocationPickerStep: React.FC<LocationPickerStepProps> = ({
               type="button"
               onClick={handleDetectGps}
               disabled={isLocating}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#5B21F5] hover:bg-[#4C1D95] text-white text-xs font-medium transition-colors shadow-xs cursor-pointer disabled:opacity-50"
+              className="sellerlocationpickerstep__action-button-004"
             >
               {isLocating ? (
                 <>
-                  <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <span className="sellerlocationpickerstep__status-badge-001" />
                   Locating...
                 </>
               ) : (
                 <>
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="sellerlocationpickerstep__icon-001" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                   </svg>
@@ -198,24 +198,24 @@ export const LocationPickerStep: React.FC<LocationPickerStepProps> = ({
         </div>
 
         {/* Map Container */}
-        <div ref={mapContainerRef} className="w-full h-64 sm:h-72 z-0 relative" />
+        <div ref={mapContainerRef} className="sellerlocationpickerstep__container-002" />
 
-        <div className="px-3 py-2 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-between text-[11px] text-[#64748B]">
+        <div className="sellerlocationpickerstep__layout-003">
           <span>Coordinates: {currentLat.toFixed(5)}, {currentLng.toFixed(5)}</span>
-          <span className="text-[#16A34A] font-medium">✓ Store location verified</span>
+          <span className="sellerlocationpickerstep__text-003">✓ Store location verified</span>
         </div>
       </div>
 
       {gpsError && (
-        <p className="text-xs text-amber-600 bg-amber-50 p-2.5 rounded-xl border border-amber-200">
+        <p className="sellerlocationpickerstep__copy-001">
           ⚠️ {gpsError}
         </p>
       )}
 
       {/* Address Form Inputs */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-        <div className="sm:col-span-2">
-          <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
+      <div className="sellerlocationpickerstep__grid-001">
+        <div className="sellerlocationpickerstep__container-003">
+          <label className="sellerlocationpickerstep__field-label-001">
             Shop Number & Building / Landmark *
           </label>
           <input
@@ -223,12 +223,12 @@ export const LocationPickerStep: React.FC<LocationPickerStepProps> = ({
             value={address}
             onChange={(e) => onAddressChange("address", e.target.value)}
             placeholder="e.g. Shop No. 4, Ground Floor, Sharma Complex"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#CBD5E1] text-xs sm:text-sm focus:outline-none focus:border-[#5B21F5] bg-white"
+            className="sellerlocationpickerstep__form-field-001"
           />
         </div>
 
         <div>
-          <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
+          <label className="sellerlocationpickerstep__field-label-001">
             Street / Main Road *
           </label>
           <input
@@ -236,12 +236,12 @@ export const LocationPickerStep: React.FC<LocationPickerStepProps> = ({
             value={streetValue}
             onChange={(e) => onAddressChange("street", e.target.value)}
             placeholder="e.g. Station Road / Civil Lines"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#CBD5E1] text-xs sm:text-sm focus:outline-none focus:border-[#5B21F5] bg-white"
+            className="sellerlocationpickerstep__form-field-001"
           />
         </div>
 
         <div>
-          <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
+          <label className="sellerlocationpickerstep__field-label-001">
             Area / Mohalla / Colony *
           </label>
           <input
@@ -249,39 +249,39 @@ export const LocationPickerStep: React.FC<LocationPickerStepProps> = ({
             value={areaValue}
             onChange={(e) => onAddressChange("area", e.target.value)}
             placeholder="e.g. Mahavirpura / Duttpura"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#CBD5E1] text-xs sm:text-sm focus:outline-none focus:border-[#5B21F5] bg-white"
+            className="sellerlocationpickerstep__form-field-001"
           />
         </div>
 
         <div>
-          <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
+          <label className="sellerlocationpickerstep__field-label-001">
             Nearby Landmark
           </label>
           <input
             value={landmarkValue}
             onChange={(e) => onAddressChange("landmark", e.target.value)}
             placeholder="e.g. Opposite District Hospital / Near SBI"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#CBD5E1] text-xs sm:text-sm focus:outline-none focus:border-[#5B21F5] bg-white"
+            className="sellerlocationpickerstep__form-field-001"
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="sellerlocationpickerstep__grid-002">
           <div>
-            <label className="text-xs font-bold text-[#1E1B4B] block mb-1">City</label>
+            <label className="sellerlocationpickerstep__field-label-001">City</label>
             <input
               value={city || "Morena"}
               onChange={(e) => onAddressChange("city", e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] text-xs sm:text-sm focus:outline-none focus:border-[#5B21F5] bg-[#F8FAFC]"
+              className="sellerlocationpickerstep__form-field-002"
             />
           </div>
           <div>
-            <label className="text-xs font-bold text-[#1E1B4B] block mb-1">Pincode *</label>
+            <label className="sellerlocationpickerstep__field-label-001">Pincode *</label>
             <input
               required
               maxLength={6}
               value={pincode || "476001"}
               onChange={(e) => onAddressChange("pincode", e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] text-xs sm:text-sm focus:outline-none focus:border-[#5B21F5] bg-white"
+              className="sellerlocationpickerstep__form-field-003"
             />
           </div>
         </div>

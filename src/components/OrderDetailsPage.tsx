@@ -376,10 +376,10 @@ export default function OrderDetailsPage({
 
   if (loading) {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-20 text-center animate-fade-in">
-        <div className="w-12 h-12 border-3 border-[#6C2BD9] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-        <h2 className="text-sm font-bold text-[#171717]">Loading Order Details...</h2>
-        <p className="text-xs text-[#666666] mt-1">Retrieving official bill & delivery status</p>
+      <div className="orderdetailspage__container-001 animate-fade-in">
+        <div className="orderdetailspage__pill-001" />
+        <h2 className="orderdetailspage__heading-001">Loading Order Details...</h2>
+        <p className="orderdetailspage__copy-001">Retrieving official bill & delivery status</p>
       </div>
     );
   }
@@ -389,21 +389,21 @@ export default function OrderDetailsPage({
   }
 
   return (
-    <div className="w-full px-1 sm:pl-2 sm:pr-6 py-3 sm:py-5 animate-fade-in space-y-3 sm:space-y-4 pb-20 select-none">
+    <div className="orderdetailspage__container-002 animate-fade-in">
       {/* ====================================================================
           1. COMPACT PAGE HEADER
           ==================================================================== */}
-      <header className="flex items-center justify-between bg-white border border-[#EDE9FE] rounded-2xl px-3 sm:px-5 py-2.5 sm:py-3 shadow-2xs">
-        <div className="flex items-center gap-2.5">
+      <header className="orderdetailspage__header-001">
+        <div className="orderdetailspage__layout-001">
           <button
             type="button"
             onClick={onBack}
-            className="sm:hidden w-8 h-8 rounded-full bg-[#F8FAFC] hover:bg-[#F3EEFF] text-[#171717] hover:text-[#6C2BD9] border border-gray-200 hover:border-[#E9DFFF] flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-95 shrink-0"
+            className="orderdetailspage__action-button-001"
             title="Go back"
             aria-label="Back"
           >
             <svg
-              className="w-4 h-4"
+              className="orderdetailspage__icon-001"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -413,10 +413,10 @@ export default function OrderDetailsPage({
             </svg>
           </button>
           <div>
-            <h1 className="text-base sm:text-lg font-black text-[#171717] tracking-tight leading-tight">
+            <h1 className="orderdetailspage__heading-002">
               Order Details
             </h1>
-            <p className="text-[10.5px] sm:text-[11px] text-[#666666]">
+            <p className="orderdetailspage__copy-002">
               Verified Store Receipt &amp; Status
             </p>
           </div>
@@ -426,34 +426,34 @@ export default function OrderDetailsPage({
       {/* ====================================================================
           2. ORDER SUMMARY CARD (Top)
           ==================================================================== */}
-      <section className="bg-white rounded-2xl border border-[#EDE9FE] p-3 sm:p-4 shadow-2xs space-y-2.5">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
+      <section className="orderdetailspage__card-001">
+        <div className="orderdetailspage__layout-002">
           <div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs sm:text-sm font-extrabold text-[#171717]">
+            <div className="orderdetailspage__layout-003">
+              <span className="orderdetailspage__text-001">
                 Order #{orderNumber}
               </span>
               <button
                 type="button"
                 onClick={() => handleCopyOrderId(orderNumber)}
-                className="w-5 h-5 rounded-md bg-[#F8FAFC] hover:bg-[#F3EEFF] text-[#6C2BD9] flex items-center justify-center text-[11px] transition-colors cursor-pointer"
+                className="orderdetailspage__action-button-002"
                 title="Copy Order ID"
                 aria-label="Copy Order ID"
               >
                 {copiedId ? "✓" : "📋"}
               </button>
               {copiedId && (
-                <span className="text-[10px] text-[#16A34A] font-bold">Copied!</span>
+                <span className="orderdetailspage__text-002">Copied!</span>
               )}
             </div>
-            <p className="text-[11px] text-[#666666] mt-0.5">
+            <p className="orderdetailspage__copy-003">
               Placed {formattedDate}
             </p>
           </div>
 
           {/* Right Status Badge */}
           <div
-            className={`px-2.5 py-1 rounded-full border text-[11px] font-bold flex items-center gap-1 shrink-0 ${statusInfo.badgeBg} ${statusInfo.badgeText} ${statusInfo.badgeBorder}`}
+            className={`orderdetailspage__pill-002 ${statusInfo.badgeBg} ${statusInfo.badgeText} ${statusInfo.badgeBorder}`}
           >
             <span>{statusInfo.icon}</span>
             <span>{isOutForDelivery ? "On Time" : statusInfo.label}</span>
@@ -464,20 +464,20 @@ export default function OrderDetailsPage({
             3. ORDER STATUS PROGRESS TRACKER (Horizontal 4-Step)
             ==================================================================== */}
         {!isCancelled && (
-          <div className="pt-2 border-t border-[#F8FAFC] space-y-2">
-            <div className="grid grid-cols-4 gap-1 relative items-center">
+          <div className="orderdetailspage__container-003">
+            <div className="orderdetailspage__grid-001">
               {/* Step 1: Confirmed */}
-              <div className="flex flex-col items-center text-center">
+              <div className="orderdetailspage__layout-004">
                 <div
-                  className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black transition-colors ${statusInfo.stepIndex >= 1
-                      ? "bg-[#6C2BD9] text-white shadow-2xs"
-                      : "border-2 border-gray-300 text-gray-400"
+                  className={`orderdetailspage__pill-003 ${statusInfo.stepIndex >= 1
+                      ? "orderdetailspage__container-004"
+                      : "orderdetailspage__container-005"
                     }`}
                 >
                   ✓
                 </div>
                 <span
-                  className={`text-[9.5px] sm:text-[10.5px] mt-1 font-bold leading-tight ${statusInfo.stepIndex >= 1 ? "text-[#6C2BD9]" : "text-[#999999]"
+                  className={`orderdetailspage__text-003 ${statusInfo.stepIndex >= 1 ? "orderdetailspage__text-004" : "orderdetailspage__text-005"
                     }`}
                 >
                   Confirmed
@@ -485,19 +485,19 @@ export default function OrderDetailsPage({
               </div>
 
               {/* Step 2: Preparing */}
-              <div className="flex flex-col items-center text-center">
+              <div className="orderdetailspage__layout-004">
                 <div
-                  className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black transition-colors ${statusInfo.stepIndex >= 2
-                      ? "bg-[#6C2BD9] text-white shadow-2xs"
+                  className={`orderdetailspage__pill-003 ${statusInfo.stepIndex >= 2
+                      ? "orderdetailspage__container-004"
                       : statusInfo.stepIndex === 1
-                        ? "border-2 border-[#6C2BD9] text-[#6C2BD9] bg-white animate-pulse"
-                        : "border-2 border-gray-300 text-gray-400"
+                        ? "orderdetailspage__container-006"
+                        : "orderdetailspage__container-005"
                     }`}
                 >
                   {statusInfo.stepIndex >= 2 ? "✓" : "2"}
                 </div>
                 <span
-                  className={`text-[9.5px] sm:text-[10.5px] mt-1 font-bold leading-tight ${statusInfo.stepIndex >= 2 ? "text-[#6C2BD9]" : "text-[#999999]"
+                  className={`orderdetailspage__text-003 ${statusInfo.stepIndex >= 2 ? "orderdetailspage__text-004" : "orderdetailspage__text-005"
                     }`}
                 >
                   Preparing
@@ -505,19 +505,19 @@ export default function OrderDetailsPage({
               </div>
 
               {/* Step 3: Out for Delivery */}
-              <div className="flex flex-col items-center text-center">
+              <div className="orderdetailspage__layout-004">
                 <div
-                  className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black transition-colors ${statusInfo.stepIndex >= 3
-                      ? "bg-[#6C2BD9] text-white shadow-2xs"
+                  className={`orderdetailspage__pill-003 ${statusInfo.stepIndex >= 3
+                      ? "orderdetailspage__container-004"
                       : statusInfo.stepIndex === 2
-                        ? "border-2 border-[#6C2BD9] text-[#6C2BD9] bg-white"
-                        : "border-2 border-gray-300 text-gray-400"
+                        ? "orderdetailspage__container-007"
+                        : "orderdetailspage__container-005"
                     }`}
                 >
                   {statusInfo.stepIndex >= 3 ? "✓" : "3"}
                 </div>
                 <span
-                  className={`text-[9.5px] sm:text-[10.5px] mt-1 font-bold leading-tight ${statusInfo.stepIndex >= 3 ? "text-[#6C2BD9]" : "text-[#999999]"
+                  className={`orderdetailspage__text-003 ${statusInfo.stepIndex >= 3 ? "orderdetailspage__text-004" : "orderdetailspage__text-005"
                     }`}
                 >
                   On the Way
@@ -525,17 +525,17 @@ export default function OrderDetailsPage({
               </div>
 
               {/* Step 4: Delivered */}
-              <div className="flex flex-col items-center text-center">
+              <div className="orderdetailspage__layout-004">
                 <div
-                  className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black transition-colors ${statusInfo.stepIndex >= 4
-                      ? "bg-[#16A34A] text-white shadow-2xs"
-                      : "border-2 border-gray-300 text-gray-400"
+                  className={`orderdetailspage__pill-003 ${statusInfo.stepIndex >= 4
+                      ? "orderdetailspage__container-008"
+                      : "orderdetailspage__container-005"
                     }`}
                 >
                   {statusInfo.stepIndex >= 4 ? "✓" : "4"}
                 </div>
                 <span
-                  className={`text-[9.5px] sm:text-[10.5px] mt-1 font-bold leading-tight ${statusInfo.stepIndex >= 4 ? "text-[#16A34A]" : "text-[#999999]"
+                  className={`orderdetailspage__text-003 ${statusInfo.stepIndex >= 4 ? "orderdetailspage__text-006" : "orderdetailspage__text-005"
                     }`}
                 >
                   Delivered
@@ -544,9 +544,9 @@ export default function OrderDetailsPage({
             </div>
 
             {/* Status Live Subtitle */}
-            <div className="p-2.5 rounded-xl bg-[#F8FAFC] border border-gray-100 flex items-center gap-2">
-              <span className="text-sm shrink-0">{statusInfo.icon}</span>
-              <p className="text-xs text-[#171717] font-medium leading-snug">
+            <div className="orderdetailspage__layout-005">
+              <span className="orderdetailspage__text-007">{statusInfo.icon}</span>
+              <p className="orderdetailspage__copy-004">
                 {statusInfo.description}
               </p>
             </div>
@@ -554,11 +554,11 @@ export default function OrderDetailsPage({
         )}
 
         {isCancelled && (
-          <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-800 flex items-center gap-2">
-            <span className="text-base">✕</span>
+          <div className="orderdetailspage__layout-006">
+            <span className="orderdetailspage__text-008">✕</span>
             <div>
-              <span className="font-bold">This order has been cancelled.</span>
-              <p className="text-[11px] text-red-700 mt-0.5">
+              <span className="orderdetailspage__text-009">This order has been cancelled.</span>
+              <p className="orderdetailspage__copy-005">
                 No payment was charged. Need assistance? Please reach out via Help below.
               </p>
             </div>
@@ -570,16 +570,16 @@ export default function OrderDetailsPage({
           4. CONDITIONAL LIVE TRACKING (ONLY shown when OUT_FOR_DELIVERY)
           ==================================================================== */}
       {isOutForDelivery && (
-        <section className="bg-gradient-to-r from-[#F3EEFF] to-[#FAF5FF] rounded-2xl border border-[#E9DFFF] p-3 sm:p-3.5 shadow-2xs flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-white border border-[#E9DFFF] flex items-center justify-center text-lg shrink-0 shadow-2xs">
+        <section className="orderdetailspage__layout-007">
+          <div className="orderdetailspage__layout-008">
+            <div className="orderdetailspage__card-002">
               🛵
             </div>
-            <div className="min-w-0">
-              <div className="text-xs sm:text-sm font-black text-[#171717] truncate">
+            <div className="orderdetailspage__container-009">
+              <div className="orderdetailspage__container-010">
                 Live Delivery Tracking
               </div>
-              <div className="text-[11px] text-[#6C2BD9] font-semibold truncate">
+              <div className="orderdetailspage__container-011">
                 Rider on the way • {order.estimated_delivery || "10–15 mins"}
               </div>
             </div>
@@ -588,7 +588,7 @@ export default function OrderDetailsPage({
           <button
             type="button"
             onClick={() => onTrackOrder(order.id)}
-            className="px-3.5 py-2 bg-[#6C2BD9] hover:bg-[#5B21B6] text-white text-xs font-bold rounded-xl transition-all shadow-xs shrink-0 flex items-center gap-1 cursor-pointer active:scale-95"
+            className="orderdetailspage__action-button-003"
           >
             <span>Track Live</span>
             <span>→</span>
@@ -598,15 +598,15 @@ export default function OrderDetailsPage({
 
       {/* If Delivered, show delivered confirmation notice */}
       {isDelivered && (
-        <section className="bg-[#F0FDF4] rounded-2xl border border-[#BBF7D0] p-3 sm:p-3.5 shadow-2xs flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center font-bold text-lg shrink-0 border border-[#86EFAC]">
+        <section className="orderdetailspage__layout-009">
+          <div className="orderdetailspage__layout-010">
             ✓
           </div>
           <div>
-            <div className="text-xs sm:text-sm font-bold text-[#16A34A]">
+            <div className="orderdetailspage__container-012">
               Delivered Successfully
             </div>
-            <div className="text-[11px] text-[#15803D]">
+            <div className="orderdetailspage__container-013">
               Delivered at your doorstep. Thank you for shopping local!
             </div>
           </div>
@@ -616,50 +616,50 @@ export default function OrderDetailsPage({
       {/* ====================================================================
           5. ORDERED ITEMS SECTION
           ==================================================================== */}
-      <section className="bg-white rounded-2xl border border-[#EDE9FE] p-3 sm:p-4 shadow-2xs space-y-2">
-        <div className="flex items-center justify-between border-b border-gray-100 pb-2">
-          <h2 className="text-[11px] sm:text-xs font-black text-[#6C2BD9] uppercase tracking-wider">
+      <section className="orderdetailspage__card-003">
+        <div className="orderdetailspage__layout-011">
+          <h2 className="orderdetailspage__heading-003">
             Ordered Items ({items.length})
           </h2>
-          <span className="text-xs font-extrabold text-[#171717]">
+          <span className="orderdetailspage__text-010">
             Subtotal: ₹{order.items_total}
           </span>
         </div>
 
         {/* Compact Item Rows */}
-        <div className="divide-y divide-gray-100">
+        <div className="orderdetailspage__container-014">
           {(showAllItems ? items : items.slice(0, 3)).map((item, idx) => {
             const qty = item.quantity || item.qty || 1;
             const lineTotal = item.total || item.price * qty;
 
             return (
-              <div key={idx} className="py-2.5 flex items-center justify-between gap-3 text-xs">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-[#F8FAFC] border border-gray-100 flex items-center justify-center overflow-hidden shrink-0">
+              <div key={idx} className="orderdetailspage__layout-012">
+                <div className="orderdetailspage__layout-008">
+                  <div className="orderdetailspage__layout-013">
                     {item.img ? (
                       <img
                         src={item.img}
                         alt={item.product_name || item.name}
-                        className="w-full h-full object-cover"
+                        className="orderdetailspage__image-001"
                         onError={(e) => {
                           e.currentTarget.style.display = "none";
                         }}
                       />
                     ) : (
-                      <span className="text-lg">{item.emoji || "🛍️"}</span>
+                      <span className="orderdetailspage__text-011">{item.emoji || "🛍️"}</span>
                     )}
                   </div>
-                  <div className="min-w-0">
-                    <div className="font-bold text-[#171717] truncate leading-snug">
+                  <div className="orderdetailspage__container-009">
+                    <div className="orderdetailspage__container-015">
                       {item.product_name || item.name}
                     </div>
-                    <div className="text-[11px] text-[#666666] mt-0.5">
+                    <div className="orderdetailspage__container-016">
                       ₹{item.price} × {qty}
                     </div>
                   </div>
                 </div>
 
-                <div className="text-right font-black text-[#171717] shrink-0 text-xs sm:text-sm">
+                <div className="orderdetailspage__container-017">
                   ₹{lineTotal}
                 </div>
               </div>
@@ -669,11 +669,11 @@ export default function OrderDetailsPage({
 
         {/* Expand / Collapse Button if > 3 items */}
         {items.length > 3 && (
-          <div className="pt-1 text-center border-t border-gray-100">
+          <div className="orderdetailspage__container-018">
             <button
               type="button"
               onClick={() => setShowAllItems(!showAllItems)}
-              className="text-xs font-bold text-[#6C2BD9] hover:underline cursor-pointer"
+              className="orderdetailspage__action-button-004"
             >
               {showAllItems ? "Show fewer items ↑" : `View all ${items.length} items →`}
             </button>
@@ -684,45 +684,45 @@ export default function OrderDetailsPage({
       {/* ====================================================================
           6. MERCHANT / STORE CARD
           ==================================================================== */}
-      <section className="bg-white rounded-2xl border border-[#EDE9FE] p-3 sm:p-4 shadow-2xs space-y-2.5">
-        <h2 className="text-[11px] sm:text-xs font-black text-[#6C2BD9] uppercase tracking-wider">
+      <section className="orderdetailspage__card-001">
+        <h2 className="orderdetailspage__heading-003">
           Fulfilling Store
         </h2>
 
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-11 h-11 rounded-2xl bg-[#F3EEFF] border border-[#E9DFFF] flex items-center justify-center overflow-hidden shrink-0">
+        <div className="orderdetailspage__layout-014">
+          <div className="orderdetailspage__layout-015">
+            <div className="orderdetailspage__layout-016">
               {order.shop_image ? (
                 <img
                   src={order.shop_image}
                   alt={order.shop_name}
-                  className="w-full h-full object-cover"
+                  className="orderdetailspage__image-001"
                 />
               ) : (
-                <span className="text-xl">🏪</span>
+                <span className="orderdetailspage__text-012">🏪</span>
               )}
             </div>
-            <div className="min-w-0">
-              <div className="text-xs sm:text-sm font-bold text-[#171717] truncate">
+            <div className="orderdetailspage__container-009">
+              <div className="orderdetailspage__container-019">
                 {order.shop_name || "Ramesh Kirana Store"}
               </div>
-              <div className="flex items-center gap-2 text-[10.5px] text-[#666666] mt-0.5">
-                <span className="text-[#F59E0B] font-bold">★ 4.8 (120)</span>
+              <div className="orderdetailspage__layout-017">
+                <span className="orderdetailspage__text-013">★ 4.8 (120)</span>
                 <span>•</span>
                 <span>0.3 km</span>
               </div>
-              <p className="text-[10px] text-[#888888] truncate mt-0.5">
+              <p className="orderdetailspage__copy-006">
                 {order.shop_address || "Main Market, Civil Lines, Morena"}
               </p>
             </div>
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="orderdetailspage__layout-018">
             {order.shop_phone && (
               <a
                 href={`tel:${order.shop_phone}`}
-                className="px-3 py-1.5 bg-[#F3EEFF] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E9DFFF] text-xs font-bold rounded-xl transition-all flex items-center gap-1 shadow-2xs"
+                className="orderdetailspage__layout-019"
                 title="Call store directly"
               >
                 <span>📞</span>
@@ -739,7 +739,7 @@ export default function OrderDetailsPage({
                   onBackHome();
                 }
               }}
-              className="px-3 py-1.5 bg-white hover:bg-[#F8FAFC] text-[#171717] border border-gray-200 text-xs font-bold rounded-xl transition-colors flex items-center gap-1 shadow-2xs cursor-pointer"
+              className="orderdetailspage__action-button-005"
             >
               <span>🏪</span>
               <span>View Store</span>
@@ -752,21 +752,21 @@ export default function OrderDetailsPage({
           7. DELIVERY DETAILS CARD (Hidden once Delivered)
           ==================================================================== */}
       {!isDelivered && (
-        <section className="bg-white rounded-2xl border border-[#EDE9FE] p-3 sm:p-4 shadow-2xs space-y-1.5">
-          <h2 className="text-[11px] sm:text-xs font-black text-[#6C2BD9] uppercase tracking-wider">
+        <section className="orderdetailspage__card-004">
+          <h2 className="orderdetailspage__heading-003">
             Delivery Details
           </h2>
-          <div className="p-2.5 rounded-xl bg-[#F8FAFC] border border-gray-100 flex items-center justify-between text-xs">
-            <div className="flex items-center gap-2">
-              <span className="text-base text-[#6C2BD9]">⚡</span>
+          <div className="orderdetailspage__layout-020">
+            <div className="orderdetailspage__layout-021">
+              <span className="orderdetailspage__text-014">⚡</span>
               <div>
-                <div className="font-bold text-[#171717]">Doorstep Home Delivery</div>
-                <div className="text-[11px] text-[#666666]">
+                <div className="orderdetailspage__container-020">Doorstep Home Delivery</div>
+                <div className="orderdetailspage__container-021">
                   Target promise: {order.estimated_delivery || "10–15 mins"}
                 </div>
               </div>
             </div>
-            <span className="text-[11px] font-bold text-[#16A34A] bg-[#DCFCE7] px-2 py-0.5 rounded-full">
+            <span className="orderdetailspage__status-badge-001">
               Active
             </span>
           </div>
@@ -776,35 +776,35 @@ export default function OrderDetailsPage({
       {/* ====================================================================
           8. DELIVERY ADDRESS SNAPSHOT (1:1 with Reference Image)
           ==================================================================== */}
-      <section className="bg-white rounded-2xl border border-[#EDE9FE] p-3.5 sm:p-4 shadow-2xs space-y-2">
-        <h2 className="text-[11px] sm:text-xs font-black text-[#6C2BD9] uppercase tracking-wider flex items-center gap-1">
+      <section className="orderdetailspage__card-005">
+        <h2 className="orderdetailspage__heading-004">
           <span>📍</span>
           <span>DELIVERY ADDRESS SNAPSHOT</span>
         </h2>
 
-        <div className="space-y-1 text-xs sm:text-[13px] pt-0.5">
-          <div className="font-extrabold text-[#171717] text-sm">
+        <div className="orderdetailspage__container-022">
+          <div className="orderdetailspage__container-023">
             {addr.name || "Bhanu"}
           </div>
 
-          <p className="text-[#475569] leading-snug">
+          <p className="orderdetailspage__copy-007">
             {[addr.house, addr.street, addr.area].filter(Boolean).join(", ") ||
               "bharoshi wali gali singhal basti, Morena, Morena"}
           </p>
 
-          <p className="text-[#64748B]">
+          <p className="orderdetailspage__copy-008">
             {addr.city || "Morena"}, {addr.state || "Madhya Pradesh"} – {addr.pincode || "476001"}
           </p>
 
           {addr.landmark && (
-            <p className="text-[11px] text-[#6C2BD9] font-medium break-all pt-0.5">
+            <p className="orderdetailspage__copy-009">
               Landmark:{" "}
               {addr.landmark.includes("http") ? (
                 <a
                   href={addr.map_link || addr.landmark.replace(/^.*(https?:\/\/[^\s\]]+).*$/, "$1")}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline hover:text-[#4C1D95]"
+                  className="orderdetailspage__a-001"
                 >
                   {addr.landmark}
                 </a>
@@ -814,13 +814,13 @@ export default function OrderDetailsPage({
             </p>
           )}
 
-          <p className="text-xs text-[#171717] pt-1">
-            Contact: <span className="font-bold text-[#171717]">{addr.phone || "8889025716"}</span>
+          <p className="orderdetailspage__copy-010">
+            Contact: <span className="orderdetailspage__text-015">{addr.phone || "8889025716"}</span>
           </p>
         </div>
 
         {/* View on Map Link */}
-        <div className="pt-2 border-t border-gray-100 flex items-center justify-between">
+        <div className="orderdetailspage__layout-022">
           <a
             href={
               addr.map_link ||
@@ -830,78 +830,78 @@ export default function OrderDetailsPage({
             }
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs font-bold text-[#6C2BD9] hover:underline flex items-center gap-1"
+            className="orderdetailspage__layout-023"
           >
             <span>View on Map</span>
             <span>→</span>
           </a>
-          <span className="text-[10px] text-[#999999]">Verified Delivery Point</span>
+          <span className="orderdetailspage__text-016">Verified Delivery Point</span>
         </div>
       </section>
 
       {/* ====================================================================
           9. PAYMENT & BILL BREAKDOWN (1:1 with Reference Image)
           ==================================================================== */}
-      <section className="bg-white rounded-2xl border border-[#EDE9FE] p-3.5 sm:p-4 shadow-2xs space-y-3">
-        <h2 className="text-[11px] sm:text-xs font-black text-[#6C2BD9] uppercase tracking-wider">
+      <section className="orderdetailspage__card-006">
+        <h2 className="orderdetailspage__heading-003">
           PAYMENT &amp; BILL BREAKDOWN
         </h2>
 
-        <div className="space-y-2 text-xs sm:text-[13px]">
-          <div className="flex justify-between text-[#666666]">
+        <div className="orderdetailspage__container-024">
+          <div className="orderdetailspage__layout-024">
             <span>Items Subtotal</span>
-            <span className="font-semibold text-[#171717]">₹{order.items_total}</span>
+            <span className="orderdetailspage__text-017">₹{order.items_total}</span>
           </div>
 
-          <div className="flex justify-between text-[#666666]">
+          <div className="orderdetailspage__layout-024">
             <span>Delivery Partner Fee</span>
             {order.delivery_fee === 0 ? (
-              <span className="font-bold text-[#16A34A]">FREE</span>
+              <span className="orderdetailspage__text-018">FREE</span>
             ) : (
-              <span className="font-semibold text-[#171717]">₹{order.delivery_fee}</span>
+              <span className="orderdetailspage__text-017">₹{order.delivery_fee}</span>
             )}
           </div>
 
-          <div className="flex justify-between text-[#666666]">
+          <div className="orderdetailspage__layout-024">
             <span>Packaging &amp; Safe Bag</span>
-            <span className="font-semibold text-[#171717]">₹{order.packaging_fee || 0}</span>
+            <span className="orderdetailspage__text-017">₹{order.packaging_fee || 0}</span>
           </div>
 
-          <div className="flex justify-between text-[#666666]">
+          <div className="orderdetailspage__layout-024">
             <span>Platform Support Fee</span>
-            <span className="font-semibold text-[#171717]">₹{order.platform_fee || 6}</span>
+            <span className="orderdetailspage__text-017">₹{order.platform_fee || 6}</span>
           </div>
 
           {order.discount > 0 && (
-            <div className="flex justify-between text-[#16A34A] font-semibold">
+            <div className="orderdetailspage__layout-025">
               <span>Special Offer Discount</span>
               <span>-₹{order.discount}</span>
             </div>
           )}
 
-          <div className="h-px bg-[#EDE9FE] my-2" />
+          <div className="orderdetailspage__container-025" />
 
           {/* Grand Total */}
-          <div className="flex justify-between items-center text-base sm:text-lg font-black text-[#171717]">
+          <div className="orderdetailspage__layout-026">
             <span>Grand Total</span>
-            <span className="text-[#6C2BD9]">₹{order.total}</span>
+            <span className="orderdetailspage__text-004">₹{order.total}</span>
           </div>
         </div>
 
         {/* Payment Method Container (Clean non-overlapping flex rows with adequate spacing) */}
-        <div className="p-3 bg-[#F8FAFC] rounded-xl border border-[#EDE9FE] text-xs space-y-2">
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-[#666666] shrink-0 font-medium">Payment Method</span>
-            <span className="font-extrabold text-[#171717] uppercase text-right truncate">
+        <div className="orderdetailspage__container-026">
+          <div className="orderdetailspage__layout-027">
+            <span className="orderdetailspage__text-019">Payment Method</span>
+            <span className="orderdetailspage__text-020">
               {isCod ? "Cash on Delivery (COD)" : order.payment_method?.toUpperCase() || "Online UPI"}
             </span>
           </div>
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-[#666666] shrink-0 font-medium">Payment Status</span>
+          <div className="orderdetailspage__layout-027">
+            <span className="orderdetailspage__text-019">Payment Status</span>
             <span
-              className={`font-black px-2.5 py-0.5 rounded-full text-[10px] sm:text-[10.5px] tracking-wide shrink-0 ${order.payment_status === "paid"
-                  ? "bg-[#DCFCE7] text-[#16A34A] border border-[#BBF7D0]"
-                  : "bg-[#FEF3C7] text-[#D97706] border border-[#FDE68A]"
+              className={`orderdetailspage__status-badge-002 ${order.payment_status === "paid"
+                  ? "orderdetailspage__text-021"
+                  : "orderdetailspage__text-022"
                 }`}
             >
               {order.payment_status === "paid" ? "PAID ONLINE" : "COLLECT ON DELIVERY"}
@@ -914,46 +914,46 @@ export default function OrderDetailsPage({
           10. RATE YOUR EXPERIENCE (Only after Delivered)
           ==================================================================== */}
       {isDelivered && (
-        <section className="bg-white rounded-2xl border border-[#EDE9FE] p-3.5 sm:p-4 shadow-2xs space-y-3">
-          <h2 className="text-[11px] sm:text-xs font-black text-[#6C2BD9] uppercase tracking-wider">
+        <section className="orderdetailspage__card-006">
+          <h2 className="orderdetailspage__heading-003">
             Rate Your Experience
           </h2>
 
           {reviewSubmitted ? (
-            <div className="p-3 bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl text-[#16A34A] text-xs font-bold flex items-center gap-2">
+            <div className="orderdetailspage__layout-028">
               <span>✓</span>
               <span>Review Submitted. Thank you for rating your local store!</span>
             </div>
           ) : (
-            <form onSubmit={handleReviewSubmit} className="space-y-2.5">
+            <form onSubmit={handleReviewSubmit} className="orderdetailspage__form-001">
               {/* Star Rating */}
-              <div className="flex items-center gap-1.5 text-2xl">
+              <div className="orderdetailspage__layout-029">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
                     key={star}
                     type="button"
                     onClick={() => setRating(star)}
-                    className={`transition-transform hover:scale-110 cursor-pointer ${star <= rating ? "text-[#F59E0B]" : "text-gray-300"
+                    className={`orderdetailspage__action-button-006 ${star <= rating ? "orderdetailspage__action-button-007" : "orderdetailspage__action-button-008"
                       }`}
                   >
                     ★
                   </button>
                 ))}
-                <span className="text-xs font-bold text-[#666666] ml-2">
+                <span className="orderdetailspage__text-023">
                   {rating} of 5 Stars
                 </span>
               </div>
 
               {/* Quick Tags */}
-              <div className="flex flex-wrap gap-1.5 pt-1">
+              <div className="orderdetailspage__layout-030">
                 {["Good Quality", "On Time", "Well Packed", "Friendly Staff"].map((tag) => (
                   <button
                     key={tag}
                     type="button"
                     onClick={() => toggleReviewTag(tag)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${reviewTags.includes(tag)
-                        ? "bg-[#6C2BD9] text-white border-[#6C2BD9]"
-                        : "bg-[#F8FAFC] text-[#475569] border-gray-200 hover:border-[#6C2BD9]"
+                    className={`orderdetailspage__action-button-009 ${reviewTags.includes(tag)
+                        ? "orderdetailspage__action-button-010"
+                        : "orderdetailspage__action-button-011"
                       }`}
                   >
                     {tag}
@@ -967,12 +967,12 @@ export default function OrderDetailsPage({
                 placeholder="Share a quick comment about your order..."
                 value={reviewComment}
                 onChange={(e) => setReviewComment(e.target.value)}
-                className="w-full bg-[#F8FAFC] border border-gray-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-[#6C2BD9]"
+                className="orderdetailspage__form-field-001"
               />
 
               <button
                 type="submit"
-                className="w-full py-2 bg-[#6C2BD9] hover:bg-[#5B21B6] text-white text-xs font-bold rounded-xl transition-all shadow-2xs cursor-pointer"
+                className="orderdetailspage__action-button-012"
               >
                 Submit Review
               </button>
@@ -984,27 +984,27 @@ export default function OrderDetailsPage({
       {/* ====================================================================
           11. ORDER INFORMATION SECTION
           ==================================================================== */}
-      <section className="bg-white rounded-2xl border border-[#EDE9FE] p-3 sm:p-4 shadow-2xs space-y-2 text-xs">
-        <h2 className="text-[11px] sm:text-xs font-black text-[#6C2BD9] uppercase tracking-wider border-b border-gray-100 pb-1.5">
+      <section className="orderdetailspage__card-007">
+        <h2 className="orderdetailspage__heading-005">
           Order Information
         </h2>
 
-        <div className="grid grid-cols-2 gap-2.5 text-xs pt-1">
-          <div className="p-2 bg-[#F8FAFC] rounded-xl border border-gray-100/80">
-            <div className="text-[10px] text-[#888888] font-bold uppercase tracking-wider">Order ID</div>
-            <div className="font-bold text-[#171717] truncate mt-0.5">{orderNumber}</div>
+        <div className="orderdetailspage__grid-002">
+          <div className="orderdetailspage__container-027">
+            <div className="orderdetailspage__container-028">Order ID</div>
+            <div className="orderdetailspage__container-029">{orderNumber}</div>
           </div>
-          <div className="p-2 bg-[#F8FAFC] rounded-xl border border-gray-100/80">
-            <div className="text-[10px] text-[#888888] font-bold uppercase tracking-wider">Order Placed</div>
-            <div className="font-semibold text-[#171717] truncate mt-0.5">{formattedDate}</div>
+          <div className="orderdetailspage__container-027">
+            <div className="orderdetailspage__container-028">Order Placed</div>
+            <div className="orderdetailspage__container-030">{formattedDate}</div>
           </div>
-          <div className="p-2 bg-[#F8FAFC] rounded-xl border border-gray-100/80">
-            <div className="text-[10px] text-[#888888] font-bold uppercase tracking-wider">Store Name</div>
-            <div className="font-semibold text-[#171717] truncate mt-0.5">{order.shop_name}</div>
+          <div className="orderdetailspage__container-027">
+            <div className="orderdetailspage__container-028">Store Name</div>
+            <div className="orderdetailspage__container-030">{order.shop_name}</div>
           </div>
-          <div className="p-2 bg-[#F8FAFC] rounded-xl border border-gray-100/80">
-            <div className="text-[10px] text-[#888888] font-bold uppercase tracking-wider">Payment Status</div>
-            <div className="font-bold text-[#16A34A] truncate mt-0.5">
+          <div className="orderdetailspage__container-027">
+            <div className="orderdetailspage__container-028">Payment Status</div>
+            <div className="orderdetailspage__container-031">
               {order.payment_status === "paid" ? "Paid Online" : "Collect on Delivery"}
             </div>
           </div>
@@ -1014,25 +1014,25 @@ export default function OrderDetailsPage({
       {/* ====================================================================
           11b. DOWNLOAD INVOICE (Unified 1-Line Row matching Need Help)
           ==================================================================== */}
-      <section className="bg-white rounded-2xl border border-[#EDE9FE] shadow-2xs overflow-hidden">
+      <section className="orderdetailspage__card-008">
         <div
           onClick={() => setShowInvoiceModal(true)}
-          className="p-3.5 sm:p-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-[#FAF9FF] transition-colors"
+          className="orderdetailspage__layout-031"
         >
-          <div className="flex items-center gap-3 min-w-0 flex-1">
-            <div className="w-9 h-9 rounded-xl bg-purple-50 text-[#5B21F5] flex items-center justify-center text-lg font-bold shrink-0 border border-purple-100">
+          <div className="orderdetailspage__layout-032">
+            <div className="orderdetailspage__layout-033">
               🧾
             </div>
-            <div className="min-w-0 flex-1">
-              <h3 className="font-extrabold text-xs sm:text-sm text-[#1A1A2E] truncate">
+            <div className="orderdetailspage__container-032">
+              <h3 className="orderdetailspage__heading-006">
                 Download Tax Invoice
               </h3>
-              <p className="text-[11px] text-[#7C6FA0] truncate mt-0.5">
+              <p className="orderdetailspage__copy-011">
                 Official store receipt with GST &amp; bill breakdown
               </p>
             </div>
           </div>
-          <span className="text-xs font-bold text-[#6C2BD9] bg-[#F3EEFF] border border-[#E9DFFF] px-2.5 py-1 rounded-lg shrink-0">
+          <span className="orderdetailspage__text-024">
             Download →
           </span>
         </div>
@@ -1041,30 +1041,30 @@ export default function OrderDetailsPage({
       {/* ====================================================================
           12. NEED HELP & SUPPORT (Unified card matching Order Tracking Page)
           ==================================================================== */}
-      <section className="bg-white rounded-2xl border border-[#EDE9FE] shadow-2xs overflow-hidden">
+      <section className="orderdetailspage__card-008">
         <div
           onClick={() => {
             setRefundStep("issue");
             setShowSupportModal(true);
           }}
-          className="p-3.5 sm:p-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-[#FAF9FF] transition-colors"
+          className="orderdetailspage__layout-031"
         >
-          <div className="flex items-center gap-3 min-w-0 flex-1">
-            <div className="w-9 h-9 rounded-xl bg-purple-50 text-[#5B21F5] flex items-center justify-center text-lg font-bold shrink-0 border border-purple-100">
+          <div className="orderdetailspage__layout-032">
+            <div className="orderdetailspage__layout-033">
               🎧
             </div>
-            <div className="min-w-0 flex-1">
-              <h3 className="font-extrabold text-xs sm:text-sm text-[#1A1A2E] truncate">
+            <div className="orderdetailspage__container-032">
+              <h3 className="orderdetailspage__heading-006">
                 Need help with this order?
               </h3>
-              <p className="text-[11px] text-[#7C6FA0] truncate mt-0.5">
+              <p className="orderdetailspage__copy-011">
                 {isDelivered
                   ? "Report missing items, refund or product issues"
                   : "Chat with customer support or resolve issues"}
               </p>
             </div>
           </div>
-          <span className="text-xs font-bold text-[#6C2BD9] bg-[#F3EEFF] border border-[#E9DFFF] px-2.5 py-1 rounded-lg shrink-0">
+          <span className="orderdetailspage__text-024">
             Get Help →
           </span>
         </div>
@@ -1074,21 +1074,21 @@ export default function OrderDetailsPage({
           13. SUPPORT & REFUND MODAL (Requirements 14, 15, 16, 17, 19)
           ==================================================================== */}
       {showSupportModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white rounded-3xl w-full max-w-md p-4 sm:p-5 shadow-2xl border border-[#EDE9FE] space-y-4">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-2.5">
+        <div className="orderdetailspage__overlay-001 animate-fade-in">
+          <div className="orderdetailspage__card-009">
+            <div className="orderdetailspage__layout-034">
               <div>
-                <h3 className="text-sm sm:text-base font-extrabold text-[#171717]">
+                <h3 className="orderdetailspage__heading-007">
                   Order Support &amp; Help
                 </h3>
-                <p className="text-[11px] text-[#666666]">
+                <p className="orderdetailspage__copy-012">
                   Order #{orderNumber} • ₹{order.total}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowSupportModal(false)}
-                className="w-7 h-7 rounded-full bg-[#F8FAFC] hover:bg-gray-200 text-[#666666] font-bold text-xs flex items-center justify-center cursor-pointer"
+                className="orderdetailspage__action-button-013"
               >
                 ✕
               </button>
@@ -1096,15 +1096,15 @@ export default function OrderDetailsPage({
 
             {/* Step 1: Select Issue */}
             {refundStep === "issue" && (
-              <div className="space-y-3">
-                <p className="text-xs text-[#666666]">
+              <div className="orderdetailspage__container-033">
+                <p className="orderdetailspage__copy-013">
                   Select the issue you are experiencing with this order:
                 </p>
 
                 <select
                   value={supportCategory}
                   onChange={(e) => setSupportCategory(e.target.value)}
-                  className="w-full bg-[#F8FAFC] border border-gray-200 rounded-xl px-3 py-2.5 text-xs text-[#171717] outline-none focus:border-[#6C2BD9]"
+                  className="orderdetailspage__form-field-002"
                 >
                   {!isDelivered && (
                     <>
@@ -1121,7 +1121,7 @@ export default function OrderDetailsPage({
                 </select>
 
                 <div>
-                  <label className="text-[11px] font-bold text-[#666666] block mb-1">
+                  <label className="orderdetailspage__field-label-001">
                     Additional notes (optional):
                   </label>
                   <textarea
@@ -1129,22 +1129,22 @@ export default function OrderDetailsPage({
                     value={supportNotes}
                     onChange={(e) => setSupportNotes(e.target.value)}
                     placeholder="Provide details for customer support..."
-                    className="w-full bg-[#F8FAFC] border border-gray-200 rounded-xl p-2.5 text-xs text-[#171717] outline-none focus:border-[#6C2BD9]"
+                    className="orderdetailspage__form-field-003"
                   />
                 </div>
 
-                <div className="flex gap-2 pt-2">
+                <div className="orderdetailspage__layout-035">
                   <button
                     type="button"
                     onClick={() => setShowSupportModal(false)}
-                    className="flex-1 py-2 bg-[#F8FAFC] text-[#666666] text-xs font-bold rounded-xl cursor-pointer"
+                    className="orderdetailspage__action-button-014"
                   >
                     Close
                   </button>
                   <button
                     type="button"
                     onClick={() => setRefundStep("destination")}
-                    className="flex-1 py-2 bg-[#6C2BD9] hover:bg-[#5B21B6] text-white text-xs font-bold rounded-xl transition-all cursor-pointer"
+                    className="orderdetailspage__action-button-015"
                   >
                     Proceed to Refund →
                   </button>
@@ -1154,32 +1154,32 @@ export default function OrderDetailsPage({
 
             {/* Step 2: Choose Refund Destination */}
             {refundStep === "destination" && (
-              <div className="space-y-3">
-                <div className="p-2.5 bg-[#F3EEFF] rounded-xl text-xs text-[#6C2BD9] font-medium">
-                  Support approved refund of <span className="font-extrabold">₹{order.total}</span> for {supportCategory}.
+              <div className="orderdetailspage__container-033">
+                <div className="orderdetailspage__container-034">
+                  Support approved refund of <span className="orderdetailspage__text-025">₹{order.total}</span> for {supportCategory}.
                 </div>
 
-                <p className="text-xs font-bold text-[#171717]">
+                <p className="orderdetailspage__copy-014">
                   Choose your refund destination:
                 </p>
 
                 {/* COD Refund Destination Options */}
                 {isCod ? (
-                  <div className="space-y-2">
+                  <div className="orderdetailspage__container-035">
                     <label
                       onClick={() => setRefundDestination("wallet")}
-                      className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${refundDestination === "wallet"
-                          ? "border-[#6C2BD9] bg-[#F3EEFF]/40 ring-1 ring-[#6C2BD9]"
-                          : "border-gray-200 bg-white"
+                      className={`orderdetailspage__field-label-002 ${refundDestination === "wallet"
+                          ? "orderdetailspage__field-label-003"
+                          : "orderdetailspage__field-label-004"
                         }`}
                     >
-                      <div className="flex items-center gap-2.5">
-                        <span className="text-lg">👛</span>
+                      <div className="orderdetailspage__layout-001">
+                        <span className="orderdetailspage__text-011">👛</span>
                         <div>
-                          <div className="text-xs font-bold text-[#171717]">
+                          <div className="orderdetailspage__container-036">
                             MohallaShop Wallet (Recommended)
                           </div>
-                          <div className="text-[10.5px] text-[#16A34A] font-semibold">
+                          <div className="orderdetailspage__container-037">
                             Instant credit • Usable across all shops
                           </div>
                         </div>
@@ -1194,18 +1194,18 @@ export default function OrderDetailsPage({
 
                     <label
                       onClick={() => setRefundDestination("upi")}
-                      className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${refundDestination === "upi"
-                          ? "border-[#6C2BD9] bg-[#F3EEFF]/40 ring-1 ring-[#6C2BD9]"
-                          : "border-gray-200 bg-white"
+                      className={`orderdetailspage__field-label-002 ${refundDestination === "upi"
+                          ? "orderdetailspage__field-label-003"
+                          : "orderdetailspage__field-label-004"
                         }`}
                     >
-                      <div className="flex items-center gap-2.5">
-                        <span className="text-lg">📱</span>
+                      <div className="orderdetailspage__layout-001">
+                        <span className="orderdetailspage__text-011">📱</span>
                         <div>
-                          <div className="text-xs font-bold text-[#171717]">
+                          <div className="orderdetailspage__container-036">
                             Refund to Bank Account via UPI
                           </div>
-                          <div className="text-[10.5px] text-[#666666]">
+                          <div className="orderdetailspage__container-038">
                             Credited directly to your UPI ID in 2-4 hours
                           </div>
                         </div>
@@ -1219,8 +1219,8 @@ export default function OrderDetailsPage({
                     </label>
 
                     {refundDestination === "upi" && (
-                      <div className="pt-1 space-y-1">
-                        <label className="text-[11px] font-bold text-[#171717]">
+                      <div className="orderdetailspage__container-039">
+                        <label className="orderdetailspage__field-label-005">
                           Enter your verified UPI ID:
                         </label>
                         <input
@@ -1228,31 +1228,31 @@ export default function OrderDetailsPage({
                           placeholder="e.g. mobile@upi, name@okhdfcbank"
                           value={upiIdInput}
                           onChange={(e) => setUpiIdInput(e.target.value)}
-                          className="w-full bg-[#F8FAFC] border border-gray-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-[#6C2BD9]"
+                          className="orderdetailspage__form-field-001"
                         />
                         {upiError && (
-                          <p className="text-[10px] text-red-600 font-bold">{upiError}</p>
+                          <p className="orderdetailspage__copy-015">{upiError}</p>
                         )}
                       </div>
                     )}
                   </div>
                 ) : (
                   /* Online Payment Refund Options */
-                  <div className="space-y-2">
+                  <div className="orderdetailspage__container-035">
                     <label
                       onClick={() => setRefundDestination("original")}
-                      className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${refundDestination === "original"
-                          ? "border-[#6C2BD9] bg-[#F3EEFF]/40 ring-1 ring-[#6C2BD9]"
-                          : "border-gray-200 bg-white"
+                      className={`orderdetailspage__field-label-002 ${refundDestination === "original"
+                          ? "orderdetailspage__field-label-003"
+                          : "orderdetailspage__field-label-004"
                         }`}
                     >
-                      <div className="flex items-center gap-2.5">
-                        <span className="text-lg">💳</span>
+                      <div className="orderdetailspage__layout-001">
+                        <span className="orderdetailspage__text-011">💳</span>
                         <div>
-                          <div className="text-xs font-bold text-[#171717]">
+                          <div className="orderdetailspage__container-036">
                             Original Payment Source
                           </div>
-                          <div className="text-[10.5px] text-[#666666]">
+                          <div className="orderdetailspage__container-038">
                             Credited to original UPI/Card in 2-4 business days
                           </div>
                         </div>
@@ -1267,18 +1267,18 @@ export default function OrderDetailsPage({
 
                     <label
                       onClick={() => setRefundDestination("wallet")}
-                      className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${refundDestination === "wallet"
-                          ? "border-[#6C2BD9] bg-[#F3EEFF]/40 ring-1 ring-[#6C2BD9]"
-                          : "border-gray-200 bg-white"
+                      className={`orderdetailspage__field-label-002 ${refundDestination === "wallet"
+                          ? "orderdetailspage__field-label-003"
+                          : "orderdetailspage__field-label-004"
                         }`}
                     >
-                      <div className="flex items-center gap-2.5">
-                        <span className="text-lg">👛</span>
+                      <div className="orderdetailspage__layout-001">
+                        <span className="orderdetailspage__text-011">👛</span>
                         <div>
-                          <div className="text-xs font-bold text-[#171717]">
+                          <div className="orderdetailspage__container-036">
                             MohallaShop Wallet
                           </div>
-                          <div className="text-[10.5px] text-[#16A34A] font-semibold">
+                          <div className="orderdetailspage__container-037">
                             Instant credit • 0 wait time
                           </div>
                         </div>
@@ -1293,18 +1293,18 @@ export default function OrderDetailsPage({
                   </div>
                 )}
 
-                <div className="flex gap-2 pt-2">
+                <div className="orderdetailspage__layout-035">
                   <button
                     type="button"
                     onClick={() => setRefundStep("issue")}
-                    className="flex-1 py-2 bg-[#F8FAFC] text-[#666666] text-xs font-bold rounded-xl cursor-pointer"
+                    className="orderdetailspage__action-button-014"
                   >
                     Back
                   </button>
                   <button
                     type="button"
                     onClick={handleExecuteRefund}
-                    className="flex-1 py-2 bg-[#6C2BD9] hover:bg-[#5B21B6] text-white text-xs font-bold rounded-xl transition-all cursor-pointer shadow-xs"
+                    className="orderdetailspage__action-button-016"
                   >
                     Confirm Refund
                   </button>
@@ -1314,20 +1314,20 @@ export default function OrderDetailsPage({
 
             {/* Step 3: Confirmation Notice */}
             {refundStep === "success" && (
-              <div className="space-y-3 text-center py-2">
-                <div className="w-12 h-12 rounded-full bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center text-xl mx-auto">
+              <div className="orderdetailspage__container-040">
+                <div className="orderdetailspage__pill-004">
                   ✓
                 </div>
-                <h4 className="text-sm font-extrabold text-[#171717]">
+                <h4 className="orderdetailspage__heading-008">
                   Refund Request Submitted
                 </h4>
-                <p className="text-xs text-[#475569] leading-relaxed">
+                <p className="orderdetailspage__copy-016">
                   {refundSuccessNotice}
                 </p>
                 <button
                   type="button"
                   onClick={() => setShowSupportModal(false)}
-                  className="w-full py-2 bg-[#6C2BD9] text-white text-xs font-bold rounded-xl shadow-xs cursor-pointer"
+                  className="orderdetailspage__action-button-017"
                 >
                   Done
                 </button>

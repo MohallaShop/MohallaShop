@@ -39,24 +39,24 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({ initialRange }) =>
   const maxSales = Math.max(...dailyMetrics.map((m) => Number(m?.sales_total) || 0), 100);
 
   return (
-    <div className="space-y-3 sm:space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+    <div className="admin-vertical-space-3-6ed54 admin-sm-space-y-4-9e77d">
+      <div className="admin-display-flex-60fbb admin-flex-col-8ddde admin-sm-flex-row-020ba admin-sm-items-center-9f76a admin-justify-content-between-8ef22 admin-gap-2-5-7e9a2">
         <div>
           <h2 className="admin-heading">Marketplace Analytics</h2>
-          <p className="admin-desc mt-0.5">
+          <p className="admin-desc admin-margin-top-0-5-15e1b">
             Operational metrics, sales trends, average basket size, and taxonomy performance.
           </p>
         </div>
 
-        <div className="flex items-center gap-1 bg-white dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs self-start sm:self-auto">
+        <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-1-44ee8 admin-background-white-5e10c admin-dark-bg-slate-800-16ce4 admin-padding-0-5-de835 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-font-size-xs-35909 admin-self-start-5aae0 admin-sm-self-auto-ad5c9">
           {["7d", "30d", "90d"].map((r) => (
             <button
               key={r}
               onClick={() => setRange(r)}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
+              className={`admin-padding-inline-2-5-0b914 admin-padding-block-1-660d2 admin-border-radius-md-421ac admin-font-size-11px-d058c admin-font-medium-2689f admin-transition-colors-ceb69 admin-cursor-pointer-34516 ${
                 range === r
-                  ? "bg-emerald-600 text-white font-bold shadow-xs"
-                  : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                  ? "admin-background-emerald-600-0e4e3 admin-text-color-white-72a4c admin-font-bold-69450 admin-box-shadow-xs-cef5b"
+                  : "admin-text-color-slate-600-2d6fb admin-dark-text-slate-300-ca110 admin-hover-text-slate-900-82ef9 admin-dark-hover-text-white-48a4d"
               }`}
             >
               {r.toUpperCase()}
@@ -66,49 +66,49 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({ initialRange }) =>
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
-        <div className="admin-card p-2.5 sm:p-3.5">
-          <span className="text-[9.5px] font-semibold text-slate-400 dark:text-slate-500 uppercase">Gross Volume ({range.toUpperCase()})</span>
-          <div className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-0.5">₹{totalSales.toLocaleString("en-IN")}</div>
-          <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5 block">Delivered marketplace sales</span>
+      <div className="admin-display-grid-f3c54 admin-grid-cols-1-d7c83 admin-sm-grid-cols-3-ab1b2 admin-gap-2-5-7e9a2 admin-sm-gap-3-153fd">
+        <div className="admin-card admin-padding-2-5-9fe52 admin-sm-p-3-5-1dde3">
+          <span className="admin-font-size-9-5px-0a1f8 admin-font-semibold-e83a7 admin-text-color-slate-400-8d44c admin-dark-text-slate-500-15b16 admin-uppercase-117ec">Gross Volume ({range.toUpperCase()})</span>
+          <div className="admin-font-size-lg-42536 admin-sm-text-xl-998e0 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-margin-top-0-5-15e1b">₹{totalSales.toLocaleString("en-IN")}</div>
+          <span className="admin-font-size-10px-1dc57 admin-text-color-emerald-600-22f3f admin-dark-text-emerald-400-1c641 admin-font-medium-2689f admin-margin-top-0-5-15e1b admin-display-block-0214b">Delivered marketplace sales</span>
         </div>
-        <div className="admin-card p-2.5 sm:p-3.5">
-          <span className="text-[9.5px] font-semibold text-slate-400 dark:text-slate-500 uppercase">Orders Processed</span>
-          <div className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-0.5">{totalOrders}</div>
-          <span className="text-[10px] text-blue-600 dark:text-blue-400 font-medium mt-0.5 block">Completed checkouts</span>
+        <div className="admin-card admin-padding-2-5-9fe52 admin-sm-p-3-5-1dde3">
+          <span className="admin-font-size-9-5px-0a1f8 admin-font-semibold-e83a7 admin-text-color-slate-400-8d44c admin-dark-text-slate-500-15b16 admin-uppercase-117ec">Orders Processed</span>
+          <div className="admin-font-size-lg-42536 admin-sm-text-xl-998e0 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-margin-top-0-5-15e1b">{totalOrders}</div>
+          <span className="admin-font-size-10px-1dc57 admin-text-color-blue-600-4c3a8 admin-dark-text-blue-400-dd9ba admin-font-medium-2689f admin-margin-top-0-5-15e1b admin-display-block-0214b">Completed checkouts</span>
         </div>
-        <div className="admin-card p-2.5 sm:p-3.5">
-          <span className="text-[9.5px] font-semibold text-slate-400 dark:text-slate-500 uppercase">Average Order Value (AOV)</span>
-          <div className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-0.5">₹{avgAov}</div>
-          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium mt-0.5 block">Per customer transaction</span>
+        <div className="admin-card admin-padding-2-5-9fe52 admin-sm-p-3-5-1dde3">
+          <span className="admin-font-size-9-5px-0a1f8 admin-font-semibold-e83a7 admin-text-color-slate-400-8d44c admin-dark-text-slate-500-15b16 admin-uppercase-117ec">Average Order Value (AOV)</span>
+          <div className="admin-font-size-lg-42536 admin-sm-text-xl-998e0 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-margin-top-0-5-15e1b">₹{avgAov}</div>
+          <span className="admin-font-size-10px-1dc57 admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027 admin-font-medium-2689f admin-margin-top-0-5-15e1b admin-display-block-0214b">Per customer transaction</span>
         </div>
       </div>
 
       {/* Daily Sales Trend Chart */}
-      <div className="admin-card p-3 sm:p-4">
-        <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mb-0.5">Daily Gross Sales Curve</h3>
-        <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-4">Aggregated sales per calendar day.</p>
+      <div className="admin-card admin-padding-3-eb6e8 admin-sm-p-4-18845">
+        <h3 className="admin-font-size-xs-35909 admin-sm-text-sm-e2327 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-margin-bottom-0-5-166af">Daily Gross Sales Curve</h3>
+        <p className="admin-font-size-11px-d058c admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027 admin-margin-bottom-4-da019">Aggregated sales per calendar day.</p>
 
         {loading ? (
-          <div className="py-16 text-center text-xs text-slate-400">Loading metrics...</div>
+          <div className="admin-padding-block-16-02caf admin-text-color-center-ca6bf admin-font-size-xs-35909 admin-text-color-slate-400-8d44c">Loading metrics...</div>
         ) : dailyMetrics.length === 0 ? (
-          <div className="py-16 text-center text-xs text-slate-400">No data points for this date range.</div>
+          <div className="admin-padding-block-16-02caf admin-text-color-center-ca6bf admin-font-size-xs-35909 admin-text-color-slate-400-8d44c">No data points for this date range.</div>
         ) : (
-          <div className="flex items-end gap-1.5 sm:gap-2 h-48 pt-6">
+          <div className="admin-display-flex-60fbb admin-align-items-end-6f27f admin-gap-1-5-58284 admin-sm-gap-2-81b5d admin-height-48-3c8ea admin-padding-top-6-30c1d">
             {dailyMetrics.map((m, idx) => {
               const sTotal = Number(m?.sales_total) || 0;
               const oCount = Number(m?.orders_count) || 0;
               const h = maxSales > 0 ? (sTotal / maxSales) * 100 : 0;
               return (
-                <div key={idx} className="flex-1 flex flex-col items-center h-full justify-end group relative">
-                  <div className="absolute -top-8 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-900 text-white text-[10px] px-2 py-0.5 rounded pointer-events-none whitespace-nowrap z-20">
+                <div key={idx} className="admin-flex-1-36e57 admin-display-flex-60fbb admin-flex-col-8ddde admin-align-items-center-3960f admin-height-full-668b2 admin-justify-content-end-77c08 admin-group-64292 admin-relative-d8997">
+                  <div className="admin-absolute-da4db admin-top-8-13281 admin-opacity-0-70654 admin-group-hover-opacity-100-181f3 admin-transition-opacity-67d61 admin-background-slate-900-15821 admin-text-color-white-72a4c admin-font-size-10px-1dc57 admin-padding-inline-2-d5eab admin-padding-block-0-5-46560 admin-border-radius-07389 admin-pointer-events-none-a4326 admin-whitespace-nowrap-e82ae admin-z-20-14574">
                     ₹{sTotal} ({oCount} orders)
                   </div>
                   <div
                     style={{ height: `${Math.max(h, 4)}%` }}
-                    className="w-full bg-emerald-500 group-hover:bg-emerald-600 rounded-t transition-all"
+                    className="admin-width-full-6da6a admin-background-emerald-500-1d40a admin-group-hover-bg-emerald-600-07274 admin-border-radius-t-29c09 admin-transition-all-0fe7d"
                   />
-                  <span className="text-[9px] text-slate-400 mt-1.5 truncate max-w-full text-center">
+                  <span className="admin-font-size-9px-e0988 admin-text-color-slate-400-8d44c admin-margin-top-1-5-aac62 admin-truncate-f283e admin-max-width-full-c0980 admin-text-color-center-ca6bf">
                     {m?.date_str ? String(m.date_str).slice(5) : `D${idx + 1}`}
                   </span>
                 </div>
@@ -119,18 +119,18 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({ initialRange }) =>
       </div>
 
       {/* Category Distribution Grid */}
-      <div className="admin-card p-5">
-        <h3 className="text-sm font-bold text-slate-900 mb-1">Product Inventory Distribution by Category</h3>
-        <p className="text-xs text-slate-500 mb-4">Stock density across merchandise categories.</p>
+      <div className="admin-card admin-padding-5-c07e5">
+        <h3 className="admin-font-size-sm-fc747 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-margin-bottom-1-65281">Product Inventory Distribution by Category</h3>
+        <p className="admin-font-size-xs-35909 admin-text-color-slate-500-30426 admin-margin-bottom-4-da019">Stock density across merchandise categories.</p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="admin-display-grid-f3c54 admin-grid-cols-1-d7c83 admin-sm-grid-cols-2-e00ad admin-lg-grid-cols-3-19d9b admin-gap-3-1004c">
           {categoryDistribution.map((c) => (
-            <div key={c.category} className="p-3 bg-slate-50 rounded-lg border border-slate-100 flex justify-between items-center text-xs">
+            <div key={c.category} className="admin-padding-3-eb6e8 admin-background-slate-50-f97e9 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-100-e4888 admin-display-flex-60fbb admin-justify-content-between-8ef22 admin-align-items-center-3960f admin-font-size-xs-35909">
               <div>
-                <div className="font-bold text-slate-900">{c.category || "General"}</div>
-                <div className="text-[11px] text-slate-500">{c.product_count} unique listings</div>
+                <div className="admin-font-bold-69450 admin-text-color-slate-900-f5f13">{c.category || "General"}</div>
+                <div className="admin-font-size-11px-d058c admin-text-color-slate-500-30426">{c.product_count} unique listings</div>
               </div>
-              <div className="text-right font-bold text-slate-800">
+              <div className="admin-text-color-right-308fc admin-font-bold-69450 admin-text-color-slate-800-c6979">
                 {c.total_stock} in stock
               </div>
             </div>

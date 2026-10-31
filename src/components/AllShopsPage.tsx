@@ -31,19 +31,19 @@ export const SHOP_CATEGORIES = [
 const getCategoryPillStyle = (category?: string) => {
   const cat = (category || "").toLowerCase();
   if (cat.includes("pharmacy") || cat.includes("med")) {
-    return "bg-[#F3E8FF] text-[#7C3AED]";
+    return "allshopspage__text-006";
   }
   if (cat.includes("electronic") || cat.includes("gadget")) {
-    return "bg-[#EDE9FE] text-[#6366F1]";
+    return "allshopspage__text-007";
   }
   if (cat.includes("dairy") || cat.includes("milk")) {
-    return "bg-[#E0F2FE] text-[#0284C7]";
+    return "allshopspage__text-008";
   }
   if (cat.includes("fruit") || cat.includes("veg")) {
-    return "bg-[#FEF3C7] text-[#D97706]";
+    return "allshopspage__text-009";
   }
   // Default Grocery / Kirana
-  return "bg-[#DCFCE7] text-[#16A34A]";
+  return "allshopspage__text-010";
 };
 
 export default function AllShopsPage({
@@ -213,23 +213,23 @@ export default function AllShopsPage({
   const shopCount = filteredShops.length;
 
   return (
-    <div className="w-full bg-[#F8FAFC] flex flex-col animate-in fade-in duration-200">
+    <div className="allshopspage__layout-001 animate-in fade-in">
       {/* =========================================================================
           PAGE BODY (Full Page Width on Desktop with Zero Redundant Empty Margins)
           ========================================================================= */}
-      <div className="w-full px-3.5 sm:pl-3 sm:pr-6 pt-3 pb-6 flex flex-col gap-3.5">
+      <div className="allshopspage__layout-002">
         {/* =======================================================================
             1. SECTION TITLE (Matching Reference Image media_1790691910206.png)
             ======================================================================= */}
-        <div className="flex items-center gap-2.5 mb-0.5 px-0.5 text-left">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-purple-100 flex items-center justify-center text-lg sm:text-xl flex-shrink-0 shadow-2xs">
+        <div className="allshopspage__layout-003">
+          <div className="allshopspage__layout-004">
             🏪
           </div>
           <div>
-            <h1 className="font-extrabold text-[16px] sm:text-[18px] text-[#0F172A] leading-tight">
+            <h1 className="allshopspage__heading-001">
               Search by Local Shops
             </h1>
-            <p className="text-[12px] text-[#64748B] font-medium leading-tight mt-0.5">
+            <p className="allshopspage__copy-001">
               Find trusted shops near you
             </p>
           </div>
@@ -239,7 +239,7 @@ export default function AllShopsPage({
             2. CATEGORY NAVIGATION (Horizontal Scrolling Squircles 1:1 Reference)
             ======================================================================= */}
         <div
-          className="flex items-center gap-2 overflow-x-auto py-1 text-left -mx-3.5 px-3.5 sm:mx-0 sm:px-0"
+          className="allshopspage__layout-005"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
           {SHOP_CATEGORIES.map((cat) => {
@@ -249,22 +249,22 @@ export default function AllShopsPage({
                 key={cat.id}
                 type="button"
                 onClick={() => setActiveCategoryId(cat.id)}
-                className={`flex flex-col items-center justify-center min-w-[68px] sm:min-w-[74px] px-2.5 py-2 rounded-2xl transition-all cursor-pointer flex-shrink-0 text-center ${
+                className={`allshopspage__action-button-001 ${
                   isSelected
-                    ? "bg-[#6C2BD9] text-white shadow-xs"
-                    : "bg-white text-[#171717] border border-[#E5E7EB] hover:border-[#6C2BD9]/30"
+                    ? "allshopspage__action-button-002"
+                    : "allshopspage__action-button-003"
                 }`}
               >
                 <span
-                  className={`text-lg sm:text-xl mb-1 leading-none ${
-                    isSelected && cat.id === "all" ? "text-yellow-300" : ""
+                  className={`allshopspage__text-001 ${
+                    isSelected && cat.id === "all" ? "allshopspage__text-002" : ""
                   }`}
                 >
                   {cat.icon}
                 </span>
                 <span
-                  className={`text-[10px] sm:text-[11px] font-bold leading-tight whitespace-nowrap ${
-                    isSelected ? "text-white" : "text-[#374151]"
+                  className={`allshopspage__text-003 ${
+                    isSelected ? "allshopspage__text-004" : "allshopspage__text-005"
                   }`}
                 >
                   {cat.label}
@@ -278,7 +278,7 @@ export default function AllShopsPage({
             3. SHOP CARDS (Full Width Responsive Grid on Desktop)
             ======================================================================= */}
         {shopCount > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4 gap-3 sm:gap-3.5 pt-1">
+          <div className="allshopspage__grid-001">
             {filteredShops.map((shop) => {
               // Extract distance neatly
               const rawDist = shop.dist || shop.distance || "0.5 km · Civil Lines";
@@ -289,15 +289,15 @@ export default function AllShopsPage({
                 <div
                   key={shop.id || shop.name}
                   onClick={() => onSelectShop(shop)}
-                  className="group bg-white sm:rounded-2xl border-b sm:border border-slate-200/80 hover:border-[#6C2BD9]/30 p-2.5 sm:p-3 shadow-none sm:shadow-2xs hover:shadow-xs transition-all cursor-pointer flex items-center justify-between gap-2.5 sm:gap-3 text-left w-full"
+                  className="allshopspage__layout-006"
                 >
                   {/* LEFT: Shop Image (Clean rounded-xl with subtle border) */}
-                  <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden bg-slate-50 shrink-0 border border-slate-200/80">
+                  <div className="allshopspage__container-001">
                     <img
                       src={shop.img || "/images/1698466632366-09fa1d925de6.jpg"}
                       alt={shop.name}
                       loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="allshopspage__image-001"
                       onError={(e) => {
                         (e.target as HTMLImageElement).src =
                           "/images/1698466632366-09fa1d925de6.jpg";
@@ -306,41 +306,41 @@ export default function AllShopsPage({
                   </div>
 
                   {/* CENTER: Shop Details */}
-                  <div className="flex-1 min-w-0 flex flex-col justify-center">
+                  <div className="allshopspage__layout-007">
                     {/* Line 1: Shop Name */}
-                    <h2 className="font-bold text-[13.5px] sm:text-[14.5px] text-[#0F172A] leading-tight line-clamp-1 group-hover:text-[#6C2BD9] transition-colors">
+                    <h2 className="allshopspage__heading-002">
                       {shop.name}
                     </h2>
 
                     {/* Line 2: Category badge + Rating + Free Delivery */}
-                    <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[10.5px] text-[#64748B] mt-1 flex-wrap">
+                    <div className="allshopspage__layout-008">
                       <span
-                        className={`text-[9px] sm:text-[9.5px] font-bold px-1.5 py-0.5 rounded-full ${getCategoryPillStyle(
+                        className={`allshopspage__status-badge-001 ${getCategoryPillStyle(
                           shop.tag || shop.category
                         )}`}
                       >
                         {shop.tag || "Grocery"}
                       </span>
-                      <span className="font-bold text-[#0F172A] flex items-center gap-0.5">
-                        <span className="text-[#F59E0B]">★</span> {shop.rating || "4.8"}
-                        <span className="text-[#94A3B8] font-normal text-[9px]">
+                      <span className="allshopspage__text-011">
+                        <span className="allshopspage__text-012">★</span> {shop.rating || "4.8"}
+                        <span className="allshopspage__text-013">
                           ({shop.reviews_count || (shop as any).reviews || 320})
                         </span>
                       </span>
-                      <span className="text-slate-300 text-xs">·</span>
-                      <span className="text-[9.5px] sm:text-[10px] font-semibold text-[#16A34A] flex items-center gap-0.5 truncate">
+                      <span className="allshopspage__text-014">·</span>
+                      <span className="allshopspage__text-015">
                         🚚 Free delivery
                       </span>
                     </div>
                   </div>
 
                   {/* RIGHT: Delivery Timing (Top) & Distance (Bottom) */}
-                  <div className="shrink-0 flex flex-col items-end justify-center text-right pl-1 gap-1">
-                    <span className="text-[10px] sm:text-[10.5px] font-bold text-[#6C2BD9] bg-purple-50 px-2 py-0.5 rounded-md flex items-center gap-1 border border-purple-100 whitespace-nowrap">
+                  <div className="allshopspage__layout-009">
+                    <span className="allshopspage__text-016">
                       <span>🕒</span>
                       <span>{shop.time || "15–25 min"}</span>
                     </span>
-                    <span className="text-[9.5px] sm:text-[10px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md flex items-center gap-0.5 border border-amber-200/60 whitespace-nowrap">
+                    <span className="allshopspage__text-017">
                       <span>📍</span>
                       <span>{distOnly}</span>
                     </span>
@@ -353,22 +353,22 @@ export default function AllShopsPage({
           /* =======================================================================
               EMPTY / NO SHOPS FOUND STATE
               ======================================================================= */
-          <div className="bg-white rounded-2xl border border-[#E5E7EB] p-8 text-center shadow-xs mt-2">
-            <div className="text-4xl mb-2">🏪</div>
-            <h2 className="font-bold text-base text-[#171717]">
+          <div className="allshopspage__card-001">
+            <div className="allshopspage__container-002">🏪</div>
+            <h2 className="allshopspage__heading-003">
               {searchQuery ? "No Shops Found" : "No Shops Near You"}
             </h2>
-            <p className="text-xs sm:text-sm text-[#71717A] mt-1 mb-4 max-w-xs mx-auto">
+            <p className="allshopspage__copy-002">
               Try searching with another keyword or explore our full selection of categories.
             </p>
-            <div className="flex items-center justify-center gap-2">
+            <div className="allshopspage__layout-010">
               <button
                 type="button"
                 onClick={() => {
                   if (onResetSearch) onResetSearch();
                   setActiveCategoryId("all");
                 }}
-                className="px-4 py-2 bg-[#6C2BD9] text-white text-xs font-bold rounded-xl shadow-xs hover:bg-[#581C87] cursor-pointer"
+                className="allshopspage__action-button-004"
               >
                 Reset Filters
               </button>
@@ -376,7 +376,7 @@ export default function AllShopsPage({
                 <button
                   type="button"
                   onClick={onRequestLocation}
-                  className="px-4 py-2 bg-[#F3EEFF] text-[#6C2BD9] text-xs font-bold rounded-xl border border-[#E9DFFF] hover:bg-[#EBE2FF] cursor-pointer"
+                  className="allshopspage__action-button-005"
                 >
                   Change Location
                 </button>

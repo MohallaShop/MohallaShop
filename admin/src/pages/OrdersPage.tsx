@@ -160,8 +160,8 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
       header: "Order Number",
       render: (o) => (
         <div>
-          <span className="font-mono font-bold text-slate-900 dark:text-white">{o.order_number}</span>
-          <div className="text-[11px] text-slate-400">
+          <span className="admin-orders-page__text-8dcb1b0">{o.order_number}</span>
+          <div className="admin-orders-page__section-daea196">
             {new Date(o.created_at).toLocaleDateString([], { month: "short", day: "numeric" })} ·{" "}
             {new Date(o.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
           </div>
@@ -171,25 +171,25 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
     {
       key: "shop_name",
       header: "Store",
-      render: (o) => <span className="font-medium text-slate-900 dark:text-white">{o.shop_name}</span>,
+      render: (o) => <span className="admin-orders-page__text-1d497c2">{o.shop_name}</span>,
     },
     {
       key: "items_count",
       header: "Items",
-      render: (o) => <span className="text-slate-600 dark:text-slate-300 font-medium">{o.items_count ?? 1} items</span>,
+      render: (o) => <span className="admin-orders-page__text-569cd65">{o.items_count ?? 1} items</span>,
     },
     {
       key: "total",
       header: "Total",
-      render: (o) => <span className="font-bold text-slate-900 dark:text-white">₹{o.total}</span>,
+      render: (o) => <span className="admin-orders-page__text-b750815">₹{o.total}</span>,
     },
     {
       key: "payment",
       header: "Payment",
       render: (o) => (
         <div>
-          <span className="font-medium uppercase text-slate-800 dark:text-slate-200">{o.payment_method}</span>
-          <span className="ml-1 text-[10px] text-slate-400">({o.payment_status})</span>
+          <span className="admin-orders-page__text-4c2c201">{o.payment_method}</span>
+          <span className="admin-orders-page__text-e511c6c">({o.payment_status})</span>
         </div>
       ),
     },
@@ -208,7 +208,7 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
             e.stopPropagation();
             openOrderDetail(o.id);
           }}
-          className="px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 rounded border border-emerald-200 dark:border-emerald-800 transition-colors cursor-pointer"
+          className="admin-orders-page__action-a1faac6"
         >
           View Details
         </button>
@@ -217,33 +217,33 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
   ];
 
   const mobileCardRender = (o: AdminOrder) => (
-    <div className="p-3 space-y-2">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0 flex-1">
-          <div className="font-mono font-bold text-slate-900 dark:text-white text-xs truncate">{o.order_number}</div>
-          <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+    <div className="admin-orders-page__section-467f9c7">
+      <div className="admin-orders-page__layout-76781fc">
+        <div className="admin-orders-page__section-00d30e2">
+          <div className="admin-orders-page__section-3825372">{o.order_number}</div>
+          <div className="admin-orders-page__section-38480c8">
             {o.shop_name} · {new Date(o.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
           </div>
         </div>
         <StatusBadge status={o.order_status} size="sm" />
       </div>
 
-      <div className="flex items-center justify-between text-xs pt-1.5 border-t border-slate-100 dark:border-slate-800">
-        <div className="text-slate-600 dark:text-slate-300">
-          Total: <strong className="text-slate-900 dark:text-slate-100 font-bold">₹{o.total}</strong>
-          <span className="mx-1 text-slate-300 dark:text-slate-600">·</span>
-          <span className="uppercase text-[10px] text-slate-500 dark:text-slate-400 font-semibold">{o.payment_method}</span>
+      <div className="admin-orders-page__layout-56f395b">
+        <div className="admin-orders-page__section-c52b076">
+          Total: <strong className="admin-orders-page__strong-57dab8d">₹{o.total}</strong>
+          <span className="admin-orders-page__text-57a6b83">·</span>
+          <span className="admin-orders-page__text-984da6f">{o.payment_method}</span>
         </div>
-        <span className="text-[10px] text-slate-400">{o.items_count ?? 1} items</span>
+        <span className="admin-orders-page__text-7dcd68b">{o.items_count ?? 1} items</span>
       </div>
     </div>
   );
 
   return (
-    <div className="space-y-4">
+    <div className="admin-orders-page__section-93aaef5">
       <div>
         <h2 className="admin-heading">Orders & Fulfillment Control</h2>
-        <p className="admin-desc mt-0.5">
+        <p className="admin-orders-page__body-text-b2cf5c7 admin-desc">
           Live marketplace orders, fulfillment workflows, status overrides, and cancellation audits.
         </p>
       </div>
@@ -317,15 +317,15 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
         title={orderDetail?.order?.order_number || "Order Inspection"}
         subtitle={`Placed at ${new Date(orderDetail?.order?.created_at || Date.now()).toLocaleString()}`}
         badge={<StatusBadge status={orderDetail?.order?.order_status || "placed"} />}
-        widthClass="max-w-3xl lg:max-w-4xl"
+        widthClass="admin-orders-page__drawer-width-038a884"
         footer={
-          <div className="flex items-center justify-between w-full">
+          <div className="admin-orders-page__layout-c7344c9">
             {/* Forward Status Action */}
-            <div className="flex items-center gap-1.5">
+            <div className="admin-orders-page__layout-fd42bdf">
               {currentOrder?.order_status === "placed" && (
                 <button
                   onClick={() => promptStatusChange(currentOrder.id, "accepted")}
-                  className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-bold transition-colors cursor-pointer"
+                  className="admin-orders-page__action-5ceb75a"
                 >
                   Accept Order
                 </button>
@@ -333,7 +333,7 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
               {currentOrder?.order_status === "accepted" && (
                 <button
                   onClick={() => promptStatusChange(currentOrder.id, "preparing")}
-                  className="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded text-xs font-bold transition-colors cursor-pointer"
+                  className="admin-orders-page__action-6a77aa0"
                 >
                   Mark Preparing
                 </button>
@@ -341,7 +341,7 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
               {currentOrder?.order_status === "preparing" && (
                 <button
                   onClick={() => promptStatusChange(currentOrder.id, "ready")}
-                  className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded text-xs font-bold transition-colors cursor-pointer"
+                  className="admin-orders-page__action-11ac904"
                 >
                   Mark Ready
                 </button>
@@ -349,7 +349,7 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
               {currentOrder?.order_status === "ready" && (
                 <button
                   onClick={() => promptStatusChange(currentOrder.id, "dispatched")}
-                  className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded text-xs font-bold transition-colors cursor-pointer"
+                  className="admin-orders-page__action-36165ae"
                 >
                   Dispatch Order
                 </button>
@@ -357,7 +357,7 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
               {currentOrder?.order_status === "dispatched" && (
                 <button
                   onClick={() => promptStatusChange(currentOrder.id, "delivered")}
-                  className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-bold transition-colors cursor-pointer"
+                  className="admin-orders-page__action-5ceb75a"
                 >
                   Mark Delivered
                 </button>
@@ -365,11 +365,11 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
             </div>
 
             {/* Consequential Actions */}
-            <div className="flex items-center gap-1.5">
+            <div className="admin-orders-page__layout-fd42bdf">
               {orderDetail?.order?.order_status !== "cancelled" && orderDetail?.order?.order_status !== "delivered" && (
                 <button
                   onClick={() => promptStatusChange(orderDetail!.order.id, "cancelled")}
-                  className="px-3 py-1.5 text-xs font-semibold text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 rounded border border-rose-200 dark:border-rose-800 cursor-pointer"
+                  className="admin-orders-page__action-da854b8"
                 >
                   Cancel Order
                 </button>
@@ -377,7 +377,7 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
               {orderDetail?.order?.order_status !== "refunded" && (
                 <button
                   onClick={() => promptStatusChange(orderDetail!.order.id, "refunded")}
-                  className="px-3 py-1.5 text-xs font-semibold text-amber-800 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 rounded border border-amber-300 dark:border-amber-800 cursor-pointer"
+                  className="admin-orders-page__action-409cb30"
                 >
                   Issue Refund
                 </button>
@@ -387,49 +387,49 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
         }
       >
         {detailLoading ? (
-          <div className="p-8 text-center text-xs text-slate-400">Loading order breakdown...</div>
+          <div className="admin-orders-page__section-2ec4560">Loading order breakdown...</div>
         ) : orderDetail?.order ? (
-          <div className="space-y-4 text-xs">
+          <div className="admin-orders-page__section-628cf0b">
             {/* Visual Order Timeline */}
-            <div className="bg-white dark:bg-slate-800/60 p-4 rounded-lg border border-slate-200 dark:border-slate-700">
-              <h4 className="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px] border-b border-slate-100 dark:border-slate-700 pb-2 mb-3">
+            <div className="admin-orders-page__panel-0e6880c">
+              <h4 className="admin-orders-page__heading-636ef0a">
                 Fulfillment Timeline
               </h4>
 
               {isTerminated ? (
-                <div className="p-3 rounded bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 flex items-center justify-between">
-                  <span className="font-bold text-rose-800 dark:text-rose-300 uppercase tracking-wider text-xs">
+                <div className="admin-orders-page__layout-0e0ccd2">
+                  <span className="admin-orders-page__text-da24775">
                     Order {currentOrder.order_status}
                   </span>
-                  <span className="text-[11px] text-rose-600 dark:text-rose-400">
+                  <span className="admin-orders-page__text-7086552">
                     Updated: {new Date(currentOrder.updated_at || currentOrder.created_at).toLocaleTimeString()}
                   </span>
                 </div>
               ) : (
-                <div className="flex items-center justify-between relative px-2">
+                <div className="admin-orders-page__layout-859c025">
                   {ORDER_STEPS.map((step, idx) => {
                     const isPassed = idx <= currentStatusIndex;
                     const isCurrent = idx === currentStatusIndex;
                     return (
-                      <div key={step} className="flex flex-col items-center z-10">
+                      <div key={step} className="admin-orders-page__layout-3c0e11e">
                         <div
-                          className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-[10px] transition-colors ${
+                          className={`admin-orders-page__badge-9bddb0d ${
                             isCurrent
-                              ? "bg-emerald-600 text-white ring-4 ring-emerald-100 dark:ring-emerald-950"
+                              ? "admin-orders-page__section-edd3256"
                               : isPassed
-                              ? "bg-emerald-500 text-white"
-                              : "bg-slate-100 dark:bg-slate-700 text-slate-400"
+                              ? "admin-orders-page__section-166cb3a"
+                              : "admin-orders-page__section-5aa28c8"
                           }`}
                         >
                           {idx + 1}
                         </div>
                         <span
-                          className={`mt-1.5 text-[9.5px] uppercase font-semibold capitalize text-center ${
+                          className={`admin-orders-page__text-66a8f32 ${
                             isCurrent
-                              ? "text-emerald-700 dark:text-emerald-400 font-bold"
+                              ? "admin-orders-page__text-5e82931"
                               : isPassed
-                              ? "text-slate-700 dark:text-slate-300"
-                              : "text-slate-400 dark:text-slate-500"
+                              ? "admin-orders-page__text-771d114"
+                              : "admin-orders-page__text-e774351"
                           }`}
                         >
                           {step.replace(/_/g, " ")}
@@ -443,67 +443,67 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
 
             {/* Delivery Dispatch Info if available */}
             {orderDetail.delivery && (
-              <div className="bg-white dark:bg-slate-800/60 p-4 rounded-lg border border-slate-200 dark:border-slate-700 space-y-2">
-                <h4 className="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px] border-b border-slate-100 dark:border-slate-700 pb-2">
+              <div className="admin-orders-page__panel-9616b73">
+                <h4 className="admin-orders-page__heading-4282ac4">
                   Delivery Fleet Dispatch
                 </h4>
-                <div className="grid grid-cols-2 gap-2 text-slate-700 dark:text-slate-300">
+                <div className="admin-orders-page__layout-e18fc42">
                   <div>
-                    <span className="text-slate-400 text-[10px] block">Assigned Rider</span>
-                    <span className="font-bold text-slate-900 dark:text-white">
+                    <span className="admin-orders-page__text-850b99b">Assigned Rider</span>
+                    <span className="admin-orders-page__text-b750815">
                       {orderDetail.delivery.rider_name || "Unassigned"}
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-400 text-[10px] block">Rider Contact</span>
-                    <span className="font-mono text-slate-900 dark:text-white">
+                    <span className="admin-orders-page__text-850b99b">Rider Contact</span>
+                    <span className="admin-orders-page__text-8f501d4">
                       {orderDetail.delivery.rider_phone || "—"}
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-400 text-[10px] block">Dispatch Status</span>
+                    <span className="admin-orders-page__text-850b99b">Dispatch Status</span>
                     <StatusBadge status={orderDetail.delivery.status || "pending"} size="sm" />
                   </div>
                   <div>
-                    <span className="text-slate-400 text-[10px] block">Estimated Delivery</span>
-                    <span className="text-slate-900 dark:text-white">15-25 minutes</span>
+                    <span className="admin-orders-page__text-850b99b">Estimated Delivery</span>
+                    <span className="admin-orders-page__text-8f1a9d7">15-25 minutes</span>
                   </div>
                 </div>
               </div>
             )}
 
             {/* Store & Pricing summary */}
-            <div className="bg-white dark:bg-slate-800/60 p-4 rounded-lg border border-slate-200 dark:border-slate-700 space-y-2">
-              <h4 className="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px] border-b border-slate-100 dark:border-slate-700 pb-2">
+            <div className="admin-orders-page__panel-9616b73">
+              <h4 className="admin-orders-page__heading-4282ac4">
                 Order Financial Breakdown
               </h4>
-              <div className="flex justify-between text-slate-600 dark:text-slate-300">
+              <div className="admin-orders-page__layout-c1a00f9">
                 <span>Fulfillment Store:</span>
-                <span className="font-semibold text-slate-900 dark:text-white">{orderDetail.order.shop_name}</span>
+                <span className="admin-orders-page__text-7ca16b2">{orderDetail.order.shop_name}</span>
               </div>
-              <div className="flex justify-between text-slate-600 dark:text-slate-300">
+              <div className="admin-orders-page__layout-c1a00f9">
                 <span>Payment Method:</span>
-                <span className="font-semibold uppercase text-slate-900 dark:text-white">
+                <span className="admin-orders-page__text-c01dd12">
                   {orderDetail.order.payment_method} ({orderDetail.order.payment_status})
                 </span>
               </div>
-              <div className="flex justify-between text-slate-600 dark:text-slate-300">
+              <div className="admin-orders-page__layout-c1a00f9">
                 <span>Items Subtotal:</span>
-                <span className="text-slate-900 dark:text-white font-medium">₹{orderDetail.order.items_total}</span>
+                <span className="admin-orders-page__text-1d497c2">₹{orderDetail.order.items_total}</span>
               </div>
-              <div className="flex justify-between text-slate-600 dark:text-slate-300">
+              <div className="admin-orders-page__layout-c1a00f9">
                 <span>Platform Governance Fee:</span>
-                <span className="text-slate-900 dark:text-white font-medium">₹{orderDetail.order.platform_fee || 5}</span>
+                <span className="admin-orders-page__text-1d497c2">₹{orderDetail.order.platform_fee || 5}</span>
               </div>
-              <div className="flex justify-between text-slate-600 dark:text-slate-300">
+              <div className="admin-orders-page__layout-c1a00f9">
                 <span>Packaging & Handling:</span>
-                <span className="text-slate-900 dark:text-white font-medium">₹{orderDetail.order.packaging_fee || 0}</span>
+                <span className="admin-orders-page__text-1d497c2">₹{orderDetail.order.packaging_fee || 0}</span>
               </div>
-              <div className="flex justify-between text-slate-600 dark:text-slate-300">
+              <div className="admin-orders-page__layout-c1a00f9">
                 <span>Discount / Promo:</span>
-                <span className="text-emerald-700 dark:text-emerald-400 font-medium">-₹{orderDetail.order.discount || 0}</span>
+                <span className="admin-orders-page__text-9f3244f">-₹{orderDetail.order.discount || 0}</span>
               </div>
-              <div className="flex justify-between pt-2 border-t border-slate-100 dark:border-slate-700 font-bold text-sm text-slate-900 dark:text-white">
+              <div className="admin-orders-page__layout-ab478a5">
                 <span>Total Amount Charged:</span>
                 <span>₹{orderDetail.order.total}</span>
               </div>
@@ -511,20 +511,20 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
 
             {/* Line Items */}
             {orderDetail.items && orderDetail.items.length > 0 && (
-              <div className="bg-white dark:bg-slate-800/60 p-4 rounded-lg border border-slate-200 dark:border-slate-700">
-                <h4 className="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px] border-b border-slate-100 dark:border-slate-700 pb-2 mb-2">
+              <div className="admin-orders-page__panel-0e6880c">
+                <h4 className="admin-orders-page__heading-ed9d964">
                   Line Items ({orderDetail.items.length})
                 </h4>
-                <div className="divide-y divide-slate-100 dark:divide-slate-700">
+                <div className="admin-orders-page__section-90bc185">
                   {orderDetail.items.map((it) => (
-                    <div key={it.id} className="py-2.5 flex items-center justify-between">
+                    <div key={it.id} className="admin-orders-page__layout-14a7573">
                       <div>
-                        <div className="font-semibold text-slate-900 dark:text-white">{it.product_name}</div>
-                        <div className="text-slate-400 text-[11px]">
+                        <div className="admin-orders-page__section-24c5650">{it.product_name}</div>
+                        <div className="admin-orders-page__section-daea196">
                           Quantity: {it.quantity} × ₹{it.price}
                         </div>
                       </div>
-                      <span className="font-bold text-slate-900 dark:text-white">₹{it.total}</span>
+                      <span className="admin-orders-page__text-b750815">₹{it.total}</span>
                     </div>
                   ))}
                 </div>
@@ -533,11 +533,11 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
 
             {/* Customer Details & Address Snapshot */}
             {orderDetail.customerAddress && (
-              <div className="bg-white dark:bg-slate-800/60 p-4 rounded-lg border border-slate-200 dark:border-slate-700">
-                <h4 className="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px] border-b border-slate-100 dark:border-slate-700 pb-2 mb-2">
+              <div className="admin-orders-page__panel-0e6880c">
+                <h4 className="admin-orders-page__heading-ed9d964">
                   Customer & Delivery Location Snapshot
                 </h4>
-                <div className="text-slate-700 dark:text-slate-300 leading-relaxed space-y-1">
+                <div className="admin-orders-page__section-92e4c7f">
                   <div>
                     <strong>Receiver:</strong> {orderDetail.customerAddress.name || orderDetail.customerAddress.receiver_name}
                   </div>
@@ -561,16 +561,16 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
 
             {/* Audit Logs for this order */}
             {orderDetail.auditLogs && orderDetail.auditLogs.length > 0 && (
-              <div className="bg-white dark:bg-slate-800/60 p-4 rounded-lg border border-slate-200 dark:border-slate-700 space-y-2">
-                <h4 className="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px] border-b border-slate-100 dark:border-slate-700 pb-2">
+              <div className="admin-orders-page__panel-9616b73">
+                <h4 className="admin-orders-page__heading-4282ac4">
                   Admin Action History
                 </h4>
-                <div className="divide-y divide-slate-100 dark:divide-slate-700">
+                <div className="admin-orders-page__section-90bc185">
                   {orderDetail.auditLogs.map((log) => (
-                    <div key={log.id} className="py-2 text-[11px]">
-                      <div className="font-semibold text-slate-800 dark:text-slate-200">{log.admin_name} — {log.action}</div>
-                      {log.reason && <div className="text-slate-500 italic">&ldquo;{log.reason}&rdquo;</div>}
-                      <div className="text-slate-400 mt-0.5">{new Date(log.created_at).toLocaleString()}</div>
+                    <div key={log.id} className="admin-orders-page__section-83204d5">
+                      <div className="admin-orders-page__section-4860a1d">{log.admin_name} — {log.action}</div>
+                      {log.reason && <div className="admin-orders-page__section-a481019">&ldquo;{log.reason}&rdquo;</div>}
+                      <div className="admin-orders-page__section-2247741">{new Date(log.created_at).toLocaleString()}</div>
                     </div>
                   ))}
                 </div>

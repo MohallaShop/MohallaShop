@@ -1,0 +1,2911 @@
+/* Rider app styling: shell, theme, and scoped component presentation */
+.rider-app { min-height: 100vh; background-color: #0f172a; color: #fff; font-family: var(--font-sans, Poppins, sans-serif); }
+@keyframes rider-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rider-slide-up { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.rider-app .rider-animation-fade-in { animation: rider-fade-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.rider-app .rider-animation-slide-up { animation: rider-slide-up 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
+/*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */
+@layer properties;
+.rider-app {
+  --font-sans: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --color-red-50: oklch(97.1% 0.013 17.38);
+  --color-red-300: oklch(80.8% 0.114 19.571);
+  --color-red-400: oklch(70.4% 0.191 22.216);
+  --color-red-500: oklch(63.7% 0.237 25.331);
+  --color-red-600: oklch(57.7% 0.245 27.325);
+  --color-red-700: oklch(50.5% 0.213 27.518);
+  --color-red-950: oklch(25.8% 0.092 26.042);
+  --color-orange-50: oklch(98% 0.016 73.684);
+  --color-orange-500: oklch(70.5% 0.213 47.604);
+  --color-amber-50: oklch(98.7% 0.022 95.277);
+  --color-amber-100: oklch(96.2% 0.059 95.617);
+  --color-amber-200: oklch(92.4% 0.12 95.746);
+  --color-amber-300: oklch(87.9% 0.169 91.605);
+  --color-amber-400: oklch(82.8% 0.189 84.429);
+  --color-amber-500: oklch(76.9% 0.188 70.08);
+  --color-amber-600: oklch(66.6% 0.179 58.318);
+  --color-amber-700: oklch(55.5% 0.163 48.998);
+  --color-amber-800: oklch(47.3% 0.137 46.201);
+  --color-amber-900: oklch(41.4% 0.112 45.904);
+  --color-amber-950: oklch(27.9% 0.077 45.635);
+  --color-emerald-50: oklch(97.9% 0.021 166.113);
+  --color-emerald-100: oklch(95% 0.052 163.051);
+  --color-emerald-200: oklch(90.5% 0.093 164.15);
+  --color-emerald-300: oklch(84.5% 0.143 164.978);
+  --color-emerald-400: oklch(76.5% 0.177 163.223);
+  --color-emerald-500: oklch(69.6% 0.17 162.48);
+  --color-emerald-600: oklch(59.6% 0.145 163.225);
+  --color-emerald-700: oklch(50.8% 0.118 165.612);
+  --color-emerald-800: oklch(43.2% 0.095 166.913);
+  --color-emerald-950: oklch(26.2% 0.051 172.552);
+  --color-teal-400: oklch(77.7% 0.152 181.912);
+  --color-teal-500: oklch(70.4% 0.14 182.503);
+  --color-teal-600: oklch(60% 0.118 184.704);
+  --color-sky-400: oklch(74.6% 0.16 232.661);
+  --color-sky-500: oklch(68.5% 0.169 237.323);
+  --color-indigo-500: oklch(58.5% 0.233 277.117);
+  --color-indigo-600: oklch(51.1% 0.262 276.966);
+  --color-indigo-700: oklch(45.7% 0.24 277.023);
+  --color-indigo-950: oklch(25.7% 0.09 281.288);
+  --color-purple-50: oklch(97.7% 0.014 308.299);
+  --color-purple-100: oklch(94.6% 0.033 307.174);
+  --color-purple-200: oklch(90.2% 0.063 306.703);
+  --color-purple-300: oklch(82.7% 0.119 306.383);
+  --color-purple-400: oklch(71.4% 0.203 305.504);
+  --color-purple-500: oklch(62.7% 0.265 303.9);
+  --color-purple-600: oklch(55.8% 0.288 302.321);
+  --color-purple-700: oklch(49.6% 0.265 301.924);
+  --color-purple-800: oklch(43.8% 0.218 303.724);
+  --color-purple-900: oklch(38.1% 0.176 304.987);
+  --color-purple-950: oklch(29.1% 0.149 302.717);
+  --color-slate-50: oklch(98.4% 0.003 247.858);
+  --color-slate-100: oklch(96.8% 0.007 247.896);
+  --color-slate-200: oklch(92.9% 0.013 255.508);
+  --color-slate-300: oklch(86.9% 0.022 252.894);
+  --color-slate-400: oklch(70.4% 0.04 256.788);
+  --color-slate-500: oklch(55.4% 0.046 257.417);
+  --color-slate-600: oklch(44.6% 0.043 257.281);
+  --color-slate-700: oklch(37.2% 0.044 257.287);
+  --color-slate-800: oklch(27.9% 0.041 260.031);
+  --color-slate-900: oklch(20.8% 0.042 265.755);
+  --color-slate-950: oklch(12.9% 0.042 264.695);
+  --color-black: #000;
+  --color-white: #fff;
+  --spacing: 0.25rem;
+  --container-xs: 20rem;
+  --container-sm: 24rem;
+  --container-md: 28rem;
+  --container-lg: 32rem;
+  --container-xl: 36rem;
+  --container-2xl: 42rem;
+  --container-4xl: 56rem;
+  --container-7xl: 80rem;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: calc(1 / 0.75);
+  --text-sm: 0.875rem;
+  --text-sm--line-height: calc(1.25 / 0.875);
+  --text-base: 1rem;
+  --text-base--line-height: calc(1.5 / 1);
+  --text-lg: 1.125rem;
+  --text-lg--line-height: calc(1.75 / 1.125);
+  --text-xl: 1.25rem;
+  --text-xl--line-height: calc(1.75 / 1.25);
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: calc(2 / 1.5);
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: calc(2.25 / 1.875);
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: calc(2.5 / 2.25);
+  --text-5xl: 3rem;
+  --text-5xl--line-height: 1;
+  --text-6xl: 3.75rem;
+  --text-6xl--line-height: 1;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  --font-weight-black: 900;
+  --tracking-tight: -0.025em;
+  --tracking-wide: 0.025em;
+  --tracking-wider: 0.05em;
+  --tracking-widest: 0.1em;
+  --leading-tight: 1.25;
+  --leading-snug: 1.375;
+  --leading-relaxed: 1.625;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+  --animate-spin: spin 1s linear infinite;
+  --animate-ping: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+  --animate-pulse: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --animate-bounce: bounce 1s infinite;
+  --blur-sm: 8px;
+  --blur-md: 12px;
+  --blur-xl: 24px;
+  --blur-3xl: 64px;
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+.rider-app .rider-pointer-events-none {
+  pointer-events: none;
+}
+.rider-app .rider-position-absolute {
+  position: absolute;
+}
+.rider-app .rider-position-fixed {
+  position: fixed;
+}
+.rider-app .rider-position-relative {
+  position: relative;
+}
+.rider-app .rider-position-sticky {
+  position: sticky;
+}
+.rider-app .rider-inset-0 {
+  inset: 0px;
+}
+.rider-app .rider-inset-top-0 {
+  top: 0px;
+}
+.rider-app .rider-inset-top-1 {
+  top: var(--spacing);
+}
+.rider-app .rider-inset-top-2-5 {
+  top: calc(var(--spacing) * 2.5);
+}
+.rider-app .rider-inset-top-4 {
+  top: calc(var(--spacing) * 4);
+}
+.rider-app .rider-inset-right-0 {
+  right: 0px;
+}
+.rider-app .rider-inset-right-4 {
+  right: calc(var(--spacing) * 4);
+}
+.rider-app .rider-inset-right-5 {
+  right: calc(var(--spacing) * 5);
+}
+.rider-app .rider-inset-right-10 {
+  right: calc(var(--spacing) * 10);
+}
+.rider-app .rider-inset-bottom-0 {
+  bottom: 0px;
+}
+.rider-app .rider-inset-bottom-4 {
+  bottom: calc(var(--spacing) * 4);
+}
+.rider-app .rider-inset-bottom-10 {
+  bottom: calc(var(--spacing) * 10);
+}
+.rider-app .rider-inset-left-0 {
+  left: 0px;
+}
+.rider-app .rider-inset-left-1-4 {
+  left: calc(1 / 4 * 100%);
+}
+.rider-app .rider-inset-left-3 {
+  left: calc(var(--spacing) * 3);
+}
+.rider-app .rider-inset-left-3-5 {
+  left: calc(var(--spacing) * 3.5);
+}
+.rider-app .rider-inset-left-4 {
+  left: calc(var(--spacing) * 4);
+}
+.rider-app .rider-stacking-order-10 {
+  z-index: 10;
+}
+.rider-app .rider-stacking-order-40 {
+  z-index: 40;
+}
+.rider-app .rider-stacking-order-50 {
+  z-index: 50;
+}
+.rider-app .rider-margin-inline-3 {
+  margin-inline: calc(var(--spacing) * 3);
+}
+.rider-app .rider-margin-inline-auto {
+  margin-inline: auto;
+}
+.rider-app .rider-margin-top-0-5 {
+  margin-top: calc(var(--spacing) * 0.5);
+}
+.rider-app .rider-margin-top-1 {
+  margin-top: var(--spacing);
+}
+.rider-app .rider-margin-top-1-5 {
+  margin-top: calc(var(--spacing) * 1.5);
+}
+.rider-app .rider-margin-top-2 {
+  margin-top: calc(var(--spacing) * 2);
+}
+.rider-app .rider-margin-top-2-5 {
+  margin-top: calc(var(--spacing) * 2.5);
+}
+.rider-app .rider-margin-top-3 {
+  margin-top: calc(var(--spacing) * 3);
+}
+.rider-app .rider-margin-top-4 {
+  margin-top: calc(var(--spacing) * 4);
+}
+.rider-app .rider-margin-top-5 {
+  margin-top: calc(var(--spacing) * 5);
+}
+.rider-app .rider-margin-top-6 {
+  margin-top: calc(var(--spacing) * 6);
+}
+.rider-app .rider-margin-bottom-0-5 {
+  margin-bottom: calc(var(--spacing) * 0.5);
+}
+.rider-app .rider-margin-bottom-1 {
+  margin-bottom: var(--spacing);
+}
+.rider-app .rider-margin-bottom-1-5 {
+  margin-bottom: calc(var(--spacing) * 1.5);
+}
+.rider-app .rider-margin-bottom-2 {
+  margin-bottom: calc(var(--spacing) * 2);
+}
+.rider-app .rider-margin-bottom-4 {
+  margin-bottom: calc(var(--spacing) * 4);
+}
+.rider-app .rider-margin-bottom-5 {
+  margin-bottom: calc(var(--spacing) * 5);
+}
+.rider-app .rider-margin-bottom-10 {
+  margin-bottom: calc(var(--spacing) * 10);
+}
+.rider-app .rider-margin-left-1 {
+  margin-left: var(--spacing);
+}
+.rider-app .rider-display-block {
+  display: block;
+}
+.rider-app .rider-display-flex {
+  display: flex;
+}
+.rider-app .rider-display-grid {
+  display: grid;
+}
+.rider-app .rider-display-none {
+  display: none;
+}
+.rider-app .rider-display-inline-block {
+  display: inline-block;
+}
+.rider-app .rider-display-inline-flex {
+  display: inline-flex;
+}
+.rider-app .rider-height-1 {
+  height: var(--spacing);
+}
+.rider-app .rider-height-1-5 {
+  height: calc(var(--spacing) * 1.5);
+}
+.rider-app .rider-height-2 {
+  height: calc(var(--spacing) * 2);
+}
+.rider-app .rider-height-2-5 {
+  height: calc(var(--spacing) * 2.5);
+}
+.rider-app .rider-height-3 {
+  height: calc(var(--spacing) * 3);
+}
+.rider-app .rider-height-3-5 {
+  height: calc(var(--spacing) * 3.5);
+}
+.rider-app .rider-height-4 {
+  height: calc(var(--spacing) * 4);
+}
+.rider-app .rider-height-5 {
+  height: calc(var(--spacing) * 5);
+}
+.rider-app .rider-height-6 {
+  height: calc(var(--spacing) * 6);
+}
+.rider-app .rider-height-7 {
+  height: calc(var(--spacing) * 7);
+}
+.rider-app .rider-height-8 {
+  height: calc(var(--spacing) * 8);
+}
+.rider-app .rider-height-9 {
+  height: calc(var(--spacing) * 9);
+}
+.rider-app .rider-height-10 {
+  height: calc(var(--spacing) * 10);
+}
+.rider-app .rider-height-12 {
+  height: calc(var(--spacing) * 12);
+}
+.rider-app .rider-height-14 {
+  height: calc(var(--spacing) * 14);
+}
+.rider-app .rider-height-16 {
+  height: calc(var(--spacing) * 16);
+}
+.rider-app .rider-height-20 {
+  height: calc(var(--spacing) * 20);
+}
+.rider-app .rider-height-64 {
+  height: calc(var(--spacing) * 64);
+}
+.rider-app .rider-height-96 {
+  height: calc(var(--spacing) * 96);
+}
+.rider-app .rider-height-full {
+  height: 100%;
+}
+.rider-app .rider-maximum-height-60 {
+  max-height: calc(var(--spacing) * 60);
+}
+.rider-app .rider-maximum-height-85vh {
+  max-height: 85vh;
+}
+.rider-app .rider-minimum-height-screen {
+  min-height: 100vh;
+}
+.rider-app .rider-width-1-5 {
+  width: calc(var(--spacing) * 1.5);
+}
+.rider-app .rider-width-1-2 {
+  width: calc(1 / 2 * 100%);
+}
+.rider-app .rider-width-1-3 {
+  width: calc(1 / 3 * 100%);
+}
+.rider-app .rider-width-2 {
+  width: calc(var(--spacing) * 2);
+}
+.rider-app .rider-width-2-5 {
+  width: calc(var(--spacing) * 2.5);
+}
+.rider-app .rider-width-2-3 {
+  width: calc(2 / 3 * 100%);
+}
+.rider-app .rider-width-3 {
+  width: calc(var(--spacing) * 3);
+}
+.rider-app .rider-width-3-5 {
+  width: calc(var(--spacing) * 3.5);
+}
+.rider-app .rider-width-4 {
+  width: calc(var(--spacing) * 4);
+}
+.rider-app .rider-width-5 {
+  width: calc(var(--spacing) * 5);
+}
+.rider-app .rider-width-6 {
+  width: calc(var(--spacing) * 6);
+}
+.rider-app .rider-width-7 {
+  width: calc(var(--spacing) * 7);
+}
+.rider-app .rider-width-8 {
+  width: calc(var(--spacing) * 8);
+}
+.rider-app .rider-width-9 {
+  width: calc(var(--spacing) * 9);
+}
+.rider-app .rider-width-10 {
+  width: calc(var(--spacing) * 10);
+}
+.rider-app .rider-width-12 {
+  width: calc(var(--spacing) * 12);
+}
+.rider-app .rider-width-14 {
+  width: calc(var(--spacing) * 14);
+}
+.rider-app .rider-width-16 {
+  width: calc(var(--spacing) * 16);
+}
+.rider-app .rider-width-20 {
+  width: calc(var(--spacing) * 20);
+}
+.rider-app .rider-width-32 {
+  width: calc(var(--spacing) * 32);
+}
+.rider-app .rider-width-96 {
+  width: calc(var(--spacing) * 96);
+}
+.rider-app .rider-width-full {
+  width: 100%;
+}
+.rider-app .rider-maximum-width-2xl {
+  max-width: var(--container-2xl);
+}
+.rider-app .rider-maximum-width-4xl {
+  max-width: var(--container-4xl);
+}
+.rider-app .rider-maximum-width-7xl {
+  max-width: var(--container-7xl);
+}
+.rider-app .rider-maximum-width-lg {
+  max-width: var(--container-lg);
+}
+.rider-app .rider-maximum-width-md {
+  max-width: var(--container-md);
+}
+.rider-app .rider-maximum-width-sm {
+  max-width: var(--container-sm);
+}
+.rider-app .rider-maximum-width-xl {
+  max-width: var(--container-xl);
+}
+.rider-app .rider-maximum-width-xs {
+  max-width: var(--container-xs);
+}
+.rider-app .rider-minimum-width-0 {
+  min-width: 0px;
+}
+.rider-app .rider-flex-1 {
+  flex: 1;
+}
+.rider-app .rider-flex-2 {
+  flex: 2;
+}
+.rider-app .rider-flex-shrink {
+  flex-shrink: 1;
+}
+.rider-app .rider-flex-shrink- {
+  flex-shrink: 0;
+}
+.rider-app .rider-flex-grow {
+  flex-grow: 1;
+}
+.rider-app .rider-style-transform {
+  transform: var(--tw-rotate-x,) var(--tw-rotate-y,) var(--tw-rotate-z,) var(--tw-skew-x,) var(--tw-skew-y,);
+}
+.rider-app .rider-animation-bounce {
+  animation: var(--animate-bounce);
+}
+.rider-app .rider-animation-ping {
+  animation: var(--animate-ping);
+}
+.rider-app .rider-animation-pulse {
+  animation: var(--animate-pulse);
+}
+.rider-app .rider-animation-spin {
+  animation: var(--animate-spin);
+}
+.rider-app .rider-cursor-pointer {
+  cursor: pointer;
+}
+.rider-app .rider-style-resize-none {
+  resize: none;
+}
+.rider-app .rider-grid-columns-1 {
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+.rider-app .rider-grid-columns-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.rider-app .rider-grid-columns-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.rider-app .rider-grid-columns-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.rider-app .rider-grid-columns-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.rider-app .rider-flex-direction-column {
+  flex-direction: column;
+}
+.rider-app .rider-flex-wrap {
+  flex-wrap: wrap;
+}
+.rider-app .rider-align-items-center {
+  align-items: center;
+}
+.rider-app .rider-align-items-end {
+  align-items: flex-end;
+}
+.rider-app .rider-align-items-start {
+  align-items: flex-start;
+}
+.rider-app .rider-justify-content-between {
+  justify-content: space-between;
+}
+.rider-app .rider-justify-content-center {
+  justify-content: center;
+}
+.rider-app .rider-justify-content-end {
+  justify-content: flex-end;
+}
+.rider-app .rider-gap-1 {
+  gap: var(--spacing);
+}
+.rider-app .rider-gap-1-5 {
+  gap: calc(var(--spacing) * 1.5);
+}
+.rider-app .rider-gap-2 {
+  gap: calc(var(--spacing) * 2);
+}
+.rider-app .rider-gap-2-5 {
+  gap: calc(var(--spacing) * 2.5);
+}
+.rider-app .rider-gap-3 {
+  gap: calc(var(--spacing) * 3);
+}
+.rider-app .rider-gap-4 {
+  gap: calc(var(--spacing) * 4);
+}
+.rider-app .rider-gap-6 {
+  gap: calc(var(--spacing) * 6);
+}
+.rider-app .rider-gap-8 {
+  gap: calc(var(--spacing) * 8);
+}
+.rider-app :where(.rider-children-space-block-0-5 > :not(:last-child)) {
+  --tw-space-y-reverse: 0;
+  margin-block-start: calc(calc(var(--spacing) * 0.5) * var(--tw-space-y-reverse));
+  margin-block-end: calc(calc(var(--spacing) * 0.5) * calc(1 - var(--tw-space-y-reverse)));
+}
+.rider-app :where(.rider-children-space-block-1 > :not(:last-child)) {
+  --tw-space-y-reverse: 0;
+  margin-block-start: calc(var(--spacing) * var(--tw-space-y-reverse));
+  margin-block-end: calc(var(--spacing) * calc(1 - var(--tw-space-y-reverse)));
+}
+.rider-app :where(.rider-children-space-block-1-5 > :not(:last-child)) {
+  --tw-space-y-reverse: 0;
+  margin-block-start: calc(calc(var(--spacing) * 1.5) * var(--tw-space-y-reverse));
+  margin-block-end: calc(calc(var(--spacing) * 1.5) * calc(1 - var(--tw-space-y-reverse)));
+}
+.rider-app :where(.rider-children-space-block-2 > :not(:last-child)) {
+  --tw-space-y-reverse: 0;
+  margin-block-start: calc(calc(var(--spacing) * 2) * var(--tw-space-y-reverse));
+  margin-block-end: calc(calc(var(--spacing) * 2) * calc(1 - var(--tw-space-y-reverse)));
+}
+.rider-app :where(.rider-children-space-block-2-5 > :not(:last-child)) {
+  --tw-space-y-reverse: 0;
+  margin-block-start: calc(calc(var(--spacing) * 2.5) * var(--tw-space-y-reverse));
+  margin-block-end: calc(calc(var(--spacing) * 2.5) * calc(1 - var(--tw-space-y-reverse)));
+}
+.rider-app :where(.rider-children-space-block-3 > :not(:last-child)) {
+  --tw-space-y-reverse: 0;
+  margin-block-start: calc(calc(var(--spacing) * 3) * var(--tw-space-y-reverse));
+  margin-block-end: calc(calc(var(--spacing) * 3) * calc(1 - var(--tw-space-y-reverse)));
+}
+.rider-app :where(.rider-children-space-block-3-5 > :not(:last-child)) {
+  --tw-space-y-reverse: 0;
+  margin-block-start: calc(calc(var(--spacing) * 3.5) * var(--tw-space-y-reverse));
+  margin-block-end: calc(calc(var(--spacing) * 3.5) * calc(1 - var(--tw-space-y-reverse)));
+}
+.rider-app :where(.rider-children-space-block-4 > :not(:last-child)) {
+  --tw-space-y-reverse: 0;
+  margin-block-start: calc(calc(var(--spacing) * 4) * var(--tw-space-y-reverse));
+  margin-block-end: calc(calc(var(--spacing) * 4) * calc(1 - var(--tw-space-y-reverse)));
+}
+.rider-app :where(.rider-children-space-block-5 > :not(:last-child)) {
+  --tw-space-y-reverse: 0;
+  margin-block-start: calc(calc(var(--spacing) * 5) * var(--tw-space-y-reverse));
+  margin-block-end: calc(calc(var(--spacing) * 5) * calc(1 - var(--tw-space-y-reverse)));
+}
+.rider-app :where(.rider-children-space-block-6 > :not(:last-child)) {
+  --tw-space-y-reverse: 0;
+  margin-block-start: calc(calc(var(--spacing) * 6) * var(--tw-space-y-reverse));
+  margin-block-end: calc(calc(var(--spacing) * 6) * calc(1 - var(--tw-space-y-reverse)));
+}
+.rider-app :where(.rider-children-space-block-12 > :not(:last-child)) {
+  --tw-space-y-reverse: 0;
+  margin-block-start: calc(calc(var(--spacing) * 12) * var(--tw-space-y-reverse));
+  margin-block-end: calc(calc(var(--spacing) * 12) * calc(1 - var(--tw-space-y-reverse)));
+}
+.rider-app .rider-text-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rider-app .rider-overflow-hidden {
+  overflow: hidden;
+}
+.rider-app .rider-overflow-x-hidden {
+  overflow-x: hidden;
+}
+.rider-app .rider-overflow-y-auto {
+  overflow-y: auto;
+}
+.rider-app .rider-border-radius--646564 {
+  border-radius: 0.25rem;
+}
+.rider-app .rider-border-radius--32786c {
+  border-radius: var(--radius-2xl);
+}
+.rider-app .rider-border-radius- {
+  border-radius: var(--radius-3xl);
+}
+.rider-app .rider-border-radius--756c6c {
+  border-radius: calc(infinity * 1px);
+}
+.rider-app .rider-border-radius--2d6c67 {
+  border-radius: var(--radius-lg);
+}
+.rider-app .rider-border-radius--2d6d64 {
+  border-radius: var(--radius-md);
+}
+.rider-app .rider-border-radius--2d786c {
+  border-radius: var(--radius-xl);
+}
+.rider-app .rider-border-width-default {
+  border-style: var(--tw-border-style);
+  border-width: 1px;
+}
+.rider-app .rider-border-width-2 {
+  border-style: var(--tw-border-style);
+  border-width: 2px;
+}
+.rider-app .rider-border-top-width-default {
+  border-top-style: var(--tw-border-style);
+  border-top-width: 1px;
+}
+.rider-app .rider-border-right-width-default {
+  border-right-style: var(--tw-border-style);
+  border-right-width: 1px;
+}
+.rider-app .rider-border-bottom-width-default {
+  border-bottom-style: var(--tw-border-style);
+  border-bottom-width: 1px;
+}
+.rider-app .rider-style-border-dashed {
+  --tw-border-style: dashed;
+  border-style: dashed;
+}
+.rider-app .rider-style-border-hex-e7e2fa {
+  border-color: #E7E2FA;
+}
+.rider-app .rider-style-border-hex-ead9c0 {
+  border-color: #EAD9C0;
+}
+.rider-app .rider-style-border-amber-200 {
+  border-color: var(--color-amber-200);
+}
+.rider-app .rider-style-border-amber-400 {
+  border-color: var(--color-amber-400);
+}
+.rider-app .rider-style-border-amber-400-20 {
+  border-color: color-mix(in srgb, oklch(82.8% 0.189 84.429) 20%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-amber-400) 20%, transparent);
+  }
+}
+.rider-app .rider-style-border-amber-400-30 {
+  border-color: color-mix(in srgb, oklch(82.8% 0.189 84.429) 30%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-amber-400) 30%, transparent);
+  }
+}
+.rider-app .rider-style-border-amber-400-40 {
+  border-color: color-mix(in srgb, oklch(82.8% 0.189 84.429) 40%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-amber-400) 40%, transparent);
+  }
+}
+.rider-app .rider-style-border-amber-500-30 {
+  border-color: color-mix(in srgb, oklch(76.9% 0.188 70.08) 30%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-amber-500) 30%, transparent);
+  }
+}
+.rider-app .rider-style-border-amber-500-40 {
+  border-color: color-mix(in srgb, oklch(76.9% 0.188 70.08) 40%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-amber-500) 40%, transparent);
+  }
+}
+.rider-app .rider-style-border-emerald-200 {
+  border-color: var(--color-emerald-200);
+}
+.rider-app .rider-style-border-emerald-400-30 {
+  border-color: color-mix(in srgb, oklch(76.5% 0.177 163.223) 30%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-emerald-400) 30%, transparent);
+  }
+}
+.rider-app .rider-style-border-emerald-500-20 {
+  border-color: color-mix(in srgb, oklch(69.6% 0.17 162.48) 20%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-emerald-500) 20%, transparent);
+  }
+}
+.rider-app .rider-style-border-emerald-500-30 {
+  border-color: color-mix(in srgb, oklch(69.6% 0.17 162.48) 30%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-emerald-500) 30%, transparent);
+  }
+}
+.rider-app .rider-style-border-purple-200 {
+  border-color: var(--color-purple-200);
+}
+.rider-app .rider-style-border-purple-400-30 {
+  border-color: color-mix(in srgb, oklch(71.4% 0.203 305.504) 30%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-purple-400) 30%, transparent);
+  }
+}
+.rider-app .rider-style-border-purple-500-20 {
+  border-color: color-mix(in srgb, oklch(62.7% 0.265 303.9) 20%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-purple-500) 20%, transparent);
+  }
+}
+.rider-app .rider-style-border-purple-500-30 {
+  border-color: color-mix(in srgb, oklch(62.7% 0.265 303.9) 30%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-purple-500) 30%, transparent);
+  }
+}
+.rider-app .rider-style-border-purple-500-40 {
+  border-color: color-mix(in srgb, oklch(62.7% 0.265 303.9) 40%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-purple-500) 40%, transparent);
+  }
+}
+.rider-app .rider-style-border-purple-500-50 {
+  border-color: color-mix(in srgb, oklch(62.7% 0.265 303.9) 50%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-purple-500) 50%, transparent);
+  }
+}
+.rider-app .rider-style-border-purple-600 {
+  border-color: var(--color-purple-600);
+}
+.rider-app .rider-style-border-purple-600-40 {
+  border-color: color-mix(in srgb, oklch(55.8% 0.288 302.321) 40%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-purple-600) 40%, transparent);
+  }
+}
+.rider-app .rider-style-border-purple-600-50 {
+  border-color: color-mix(in srgb, oklch(55.8% 0.288 302.321) 50%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-purple-600) 50%, transparent);
+  }
+}
+.rider-app .rider-style-border-purple-700-40 {
+  border-color: color-mix(in srgb, oklch(49.6% 0.265 301.924) 40%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-purple-700) 40%, transparent);
+  }
+}
+.rider-app .rider-style-border-purple-700-50 {
+  border-color: color-mix(in srgb, oklch(49.6% 0.265 301.924) 50%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-purple-700) 50%, transparent);
+  }
+}
+.rider-app .rider-style-border-purple-700-60 {
+  border-color: color-mix(in srgb, oklch(49.6% 0.265 301.924) 60%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-purple-700) 60%, transparent);
+  }
+}
+.rider-app .rider-style-border-purple-800-40 {
+  border-color: color-mix(in srgb, oklch(43.8% 0.218 303.724) 40%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-purple-800) 40%, transparent);
+  }
+}
+.rider-app .rider-style-border-purple-800-50 {
+  border-color: color-mix(in srgb, oklch(43.8% 0.218 303.724) 50%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-purple-800) 50%, transparent);
+  }
+}
+.rider-app .rider-style-border-purple-900-30 {
+  border-color: color-mix(in srgb, oklch(38.1% 0.176 304.987) 30%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-purple-900) 30%, transparent);
+  }
+}
+.rider-app .rider-style-border-purple-900-40 {
+  border-color: color-mix(in srgb, oklch(38.1% 0.176 304.987) 40%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-purple-900) 40%, transparent);
+  }
+}
+.rider-app .rider-style-border-red-500-20 {
+  border-color: color-mix(in srgb, oklch(63.7% 0.237 25.331) 20%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-red-500) 20%, transparent);
+  }
+}
+.rider-app .rider-style-border-red-500-30 {
+  border-color: color-mix(in srgb, oklch(63.7% 0.237 25.331) 30%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-red-500) 30%, transparent);
+  }
+}
+.rider-app .rider-style-border-red-500-40 {
+  border-color: color-mix(in srgb, oklch(63.7% 0.237 25.331) 40%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-red-500) 40%, transparent);
+  }
+}
+.rider-app .rider-style-border-sky-400-30 {
+  border-color: color-mix(in srgb, oklch(74.6% 0.16 232.661) 30%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-sky-400) 30%, transparent);
+  }
+}
+.rider-app .rider-style-border-slate-100 {
+  border-color: var(--color-slate-100);
+}
+.rider-app .rider-style-border-slate-200 {
+  border-color: var(--color-slate-200);
+}
+.rider-app .rider-style-border-slate-300 {
+  border-color: var(--color-slate-300);
+}
+.rider-app .rider-style-border-slate-400 {
+  border-color: var(--color-slate-400);
+}
+.rider-app .rider-style-border-slate-800 {
+  border-color: var(--color-slate-800);
+}
+.rider-app .rider-style-border-white-10 {
+  border-color: color-mix(in srgb, #fff 10%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-white) 10%, transparent);
+  }
+}
+.rider-app .rider-style-border-white-20 {
+  border-color: color-mix(in srgb, #fff 20%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-white) 20%, transparent);
+  }
+}
+.rider-app .rider-background-hex-3b1e8f {
+  background-color: #3B1E8F;
+}
+.rider-app .rider-background-hex-f6f4ff {
+  background-color: #F6F4FF;
+}
+.rider-app .rider-background-hex-fdf3e0 {
+  background-color: #FDF3E0;
+}
+.rider-app .rider-background-amber-50 {
+  background-color: var(--color-amber-50);
+}
+.rider-app .rider-background-amber-100 {
+  background-color: var(--color-amber-100);
+}
+.rider-app .rider-background-amber-400 {
+  background-color: var(--color-amber-400);
+}
+.rider-app .rider-background-amber-400-10 {
+  background-color: color-mix(in srgb, oklch(82.8% 0.189 84.429) 10%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-amber-400) 10%, transparent);
+  }
+}
+.rider-app .rider-background-amber-500 {
+  background-color: var(--color-amber-500);
+}
+.rider-app .rider-background-amber-500-10 {
+  background-color: color-mix(in srgb, oklch(76.9% 0.188 70.08) 10%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-amber-500) 10%, transparent);
+  }
+}
+.rider-app .rider-background-amber-500-15 {
+  background-color: color-mix(in srgb, oklch(76.9% 0.188 70.08) 15%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-amber-500) 15%, transparent);
+  }
+}
+.rider-app .rider-background-amber-950-70 {
+  background-color: color-mix(in srgb, oklch(27.9% 0.077 45.635) 70%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-amber-950) 70%, transparent);
+  }
+}
+.rider-app .rider-background-black-60 {
+  background-color: color-mix(in srgb, #000 60%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-black) 60%, transparent);
+  }
+}
+.rider-app .rider-background-black-70 {
+  background-color: color-mix(in srgb, #000 70%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-black) 70%, transparent);
+  }
+}
+.rider-app .rider-background-emerald-50 {
+  background-color: var(--color-emerald-50);
+}
+.rider-app .rider-background-emerald-100 {
+  background-color: var(--color-emerald-100);
+}
+.rider-app .rider-background-emerald-400 {
+  background-color: var(--color-emerald-400);
+}
+.rider-app .rider-background-emerald-400-10 {
+  background-color: color-mix(in srgb, oklch(76.5% 0.177 163.223) 10%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-emerald-400) 10%, transparent);
+  }
+}
+.rider-app .rider-background-emerald-500 {
+  background-color: var(--color-emerald-500);
+}
+.rider-app .rider-background-emerald-500-10 {
+  background-color: color-mix(in srgb, oklch(69.6% 0.17 162.48) 10%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-emerald-500) 10%, transparent);
+  }
+}
+.rider-app .rider-background-emerald-500-15 {
+  background-color: color-mix(in srgb, oklch(69.6% 0.17 162.48) 15%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-emerald-500) 15%, transparent);
+  }
+}
+.rider-app .rider-background-emerald-500-20 {
+  background-color: color-mix(in srgb, oklch(69.6% 0.17 162.48) 20%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-emerald-500) 20%, transparent);
+  }
+}
+.rider-app .rider-background-purple-50 {
+  background-color: var(--color-purple-50);
+}
+.rider-app .rider-background-purple-50-50 {
+  background-color: color-mix(in srgb, oklch(97.7% 0.014 308.299) 50%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-purple-50) 50%, transparent);
+  }
+}
+.rider-app .rider-background-purple-50-60 {
+  background-color: color-mix(in srgb, oklch(97.7% 0.014 308.299) 60%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-purple-50) 60%, transparent);
+  }
+}
+.rider-app .rider-background-purple-400-10 {
+  background-color: color-mix(in srgb, oklch(71.4% 0.203 305.504) 10%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-purple-400) 10%, transparent);
+  }
+}
+.rider-app .rider-background-purple-500 {
+  background-color: var(--color-purple-500);
+}
+.rider-app .rider-background-purple-500-10 {
+  background-color: color-mix(in srgb, oklch(62.7% 0.265 303.9) 10%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-purple-500) 10%, transparent);
+  }
+}
+.rider-app .rider-background-purple-500-20 {
+  background-color: color-mix(in srgb, oklch(62.7% 0.265 303.9) 20%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-purple-500) 20%, transparent);
+  }
+}
+.rider-app .rider-background-purple-600 {
+  background-color: var(--color-purple-600);
+}
+.rider-app .rider-background-purple-600-15 {
+  background-color: color-mix(in srgb, oklch(55.8% 0.288 302.321) 15%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-purple-600) 15%, transparent);
+  }
+}
+.rider-app .rider-background-purple-600-30 {
+  background-color: color-mix(in srgb, oklch(55.8% 0.288 302.321) 30%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-purple-600) 30%, transparent);
+  }
+}
+.rider-app .rider-background-purple-800 {
+  background-color: var(--color-purple-800);
+}
+.rider-app .rider-background-purple-900-40 {
+  background-color: color-mix(in srgb, oklch(38.1% 0.176 304.987) 40%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-purple-900) 40%, transparent);
+  }
+}
+.rider-app .rider-background-purple-900-50 {
+  background-color: color-mix(in srgb, oklch(38.1% 0.176 304.987) 50%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-purple-900) 50%, transparent);
+  }
+}
+.rider-app .rider-background-purple-900-60 {
+  background-color: color-mix(in srgb, oklch(38.1% 0.176 304.987) 60%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-purple-900) 60%, transparent);
+  }
+}
+.rider-app .rider-background-purple-900-70 {
+  background-color: color-mix(in srgb, oklch(38.1% 0.176 304.987) 70%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-purple-900) 70%, transparent);
+  }
+}
+.rider-app .rider-background-purple-950 {
+  background-color: var(--color-purple-950);
+}
+.rider-app .rider-background-purple-950-40 {
+  background-color: color-mix(in srgb, oklch(29.1% 0.149 302.717) 40%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-purple-950) 40%, transparent);
+  }
+}
+.rider-app .rider-background-purple-950-50 {
+  background-color: color-mix(in srgb, oklch(29.1% 0.149 302.717) 50%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-purple-950) 50%, transparent);
+  }
+}
+.rider-app .rider-background-purple-950-60 {
+  background-color: color-mix(in srgb, oklch(29.1% 0.149 302.717) 60%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-purple-950) 60%, transparent);
+  }
+}
+.rider-app .rider-background-purple-950-80 {
+  background-color: color-mix(in srgb, oklch(29.1% 0.149 302.717) 80%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-purple-950) 80%, transparent);
+  }
+}
+.rider-app .rider-background-red-500 {
+  background-color: var(--color-red-500);
+}
+.rider-app .rider-background-red-500-10 {
+  background-color: color-mix(in srgb, oklch(63.7% 0.237 25.331) 10%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-red-500) 10%, transparent);
+  }
+}
+.rider-app .rider-background-red-600 {
+  background-color: var(--color-red-600);
+}
+.rider-app .rider-background-sky-400-10 {
+  background-color: color-mix(in srgb, oklch(74.6% 0.16 232.661) 10%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-sky-400) 10%, transparent);
+  }
+}
+.rider-app .rider-background-sky-500 {
+  background-color: var(--color-sky-500);
+}
+.rider-app .rider-background-slate-50 {
+  background-color: var(--color-slate-50);
+}
+.rider-app .rider-background-slate-50-50 {
+  background-color: color-mix(in srgb, oklch(98.4% 0.003 247.858) 50%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-slate-50) 50%, transparent);
+  }
+}
+.rider-app .rider-background-slate-100 {
+  background-color: var(--color-slate-100);
+}
+.rider-app .rider-background-slate-800 {
+  background-color: var(--color-slate-800);
+}
+.rider-app .rider-background-slate-900 {
+  background-color: var(--color-slate-900);
+}
+.rider-app .rider-background-slate-900-50 {
+  background-color: color-mix(in srgb, oklch(20.8% 0.042 265.755) 50%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-slate-900) 50%, transparent);
+  }
+}
+.rider-app .rider-background-slate-900-95 {
+  background-color: color-mix(in srgb, oklch(20.8% 0.042 265.755) 95%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-slate-900) 95%, transparent);
+  }
+}
+.rider-app .rider-background-slate-950 {
+  background-color: var(--color-slate-950);
+}
+.rider-app .rider-background-slate-950-80 {
+  background-color: color-mix(in srgb, oklch(12.9% 0.042 264.695) 80%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-slate-950) 80%, transparent);
+  }
+}
+.rider-app .rider-background-slate-950-85 {
+  background-color: color-mix(in srgb, oklch(12.9% 0.042 264.695) 85%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-slate-950) 85%, transparent);
+  }
+}
+.rider-app .rider-background-slate-950-90 {
+  background-color: color-mix(in srgb, oklch(12.9% 0.042 264.695) 90%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-slate-950) 90%, transparent);
+  }
+}
+.rider-app .rider-background-slate-950-95 {
+  background-color: color-mix(in srgb, oklch(12.9% 0.042 264.695) 95%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-slate-950) 95%, transparent);
+  }
+}
+.rider-app .rider-background-white {
+  background-color: var(--color-white);
+}
+.rider-app .rider-background-white-20 {
+  background-color: color-mix(in srgb, #fff 20%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-white) 20%, transparent);
+  }
+}
+.rider-app .rider-background-white-80 {
+  background-color: color-mix(in srgb, #fff 80%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-white) 80%, transparent);
+  }
+}
+.rider-app .rider-background-gradient-to-b {
+  --tw-gradient-position: to bottom in oklab;
+  background-image: linear-gradient(var(--tw-gradient-stops));
+}
+.rider-app .rider-background-gradient-to-br {
+  --tw-gradient-position: to bottom right in oklab;
+  background-image: linear-gradient(var(--tw-gradient-stops));
+}
+.rider-app .rider-background-gradient-to-r {
+  --tw-gradient-position: to right in oklab;
+  background-image: linear-gradient(var(--tw-gradient-stops));
+}
+.rider-app .rider-background-gradient-to-t {
+  --tw-gradient-position: to top in oklab;
+  background-image: linear-gradient(var(--tw-gradient-stops));
+}
+.rider-app .rider-background-gradient-to-tr {
+  --tw-gradient-position: to top right in oklab;
+  background-image: linear-gradient(var(--tw-gradient-stops));
+}
+.rider-app .rider-gradient-from-amber-50 {
+  --tw-gradient-from: var(--color-amber-50);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-from-amber-400 {
+  --tw-gradient-from: var(--color-amber-400);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-from-amber-500 {
+  --tw-gradient-from: var(--color-amber-500);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-from-emerald-400 {
+  --tw-gradient-from: var(--color-emerald-400);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-from-emerald-500 {
+  --tw-gradient-from: var(--color-emerald-500);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-from-emerald-600 {
+  --tw-gradient-from: var(--color-emerald-600);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-from-purple-400 {
+  --tw-gradient-from: var(--color-purple-400);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-from-purple-600 {
+  --tw-gradient-from: var(--color-purple-600);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-from-purple-700 {
+  --tw-gradient-from: var(--color-purple-700);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-from-purple-900 {
+  --tw-gradient-from: var(--color-purple-900);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-from-purple-950 {
+  --tw-gradient-from: var(--color-purple-950);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-from-purple-950-60 {
+  --tw-gradient-from: color-mix(in srgb, oklch(29.1% 0.149 302.717) 60%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    --tw-gradient-from: color-mix(in oklab, var(--color-purple-950) 60%, transparent);
+  }
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-from-purple-950-70 {
+  --tw-gradient-from: color-mix(in srgb, oklch(29.1% 0.149 302.717) 70%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    --tw-gradient-from: color-mix(in oklab, var(--color-purple-950) 70%, transparent);
+  }
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-from-purple-950-80 {
+  --tw-gradient-from: color-mix(in srgb, oklch(29.1% 0.149 302.717) 80%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    --tw-gradient-from: color-mix(in oklab, var(--color-purple-950) 80%, transparent);
+  }
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-from-slate-950 {
+  --tw-gradient-from: var(--color-slate-950);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-via-amber-200 {
+  --tw-gradient-via: var(--color-amber-200);
+  --tw-gradient-via-stops: var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-via) var(--tw-gradient-via-position), var(--tw-gradient-to) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-via-stops);
+}
+.rider-app .rider-gradient-via-indigo-700 {
+  --tw-gradient-via: var(--color-indigo-700);
+  --tw-gradient-via-stops: var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-via) var(--tw-gradient-via-position), var(--tw-gradient-to) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-via-stops);
+}
+.rider-app .rider-gradient-via-indigo-950 {
+  --tw-gradient-via: var(--color-indigo-950);
+  --tw-gradient-via-stops: var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-via) var(--tw-gradient-via-position), var(--tw-gradient-to) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-via-stops);
+}
+.rider-app .rider-gradient-via-purple-500 {
+  --tw-gradient-via: var(--color-purple-500);
+  --tw-gradient-via-stops: var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-via) var(--tw-gradient-via-position), var(--tw-gradient-to) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-via-stops);
+}
+.rider-app .rider-gradient-via-slate-900 {
+  --tw-gradient-via: var(--color-slate-900);
+  --tw-gradient-via-stops: var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-via) var(--tw-gradient-via-position), var(--tw-gradient-to) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-via-stops);
+}
+.rider-app .rider-gradient-via-slate-950-30 {
+  --tw-gradient-via: color-mix(in srgb, oklch(12.9% 0.042 264.695) 30%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    --tw-gradient-via: color-mix(in oklab, var(--color-slate-950) 30%, transparent);
+  }
+  --tw-gradient-via-stops: var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-via) var(--tw-gradient-via-position), var(--tw-gradient-to) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-via-stops);
+}
+.rider-app .rider-gradient-to-amber-500 {
+  --tw-gradient-to: var(--color-amber-500);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-to-amber-600 {
+  --tw-gradient-to: var(--color-amber-600);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-to-emerald-400 {
+  --tw-gradient-to: var(--color-emerald-400);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-to-emerald-600 {
+  --tw-gradient-to: var(--color-emerald-600);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-to-indigo-600 {
+  --tw-gradient-to: var(--color-indigo-600);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-to-indigo-950-80 {
+  --tw-gradient-to: color-mix(in srgb, oklch(25.7% 0.09 281.288) 80%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    --tw-gradient-to: color-mix(in oklab, var(--color-indigo-950) 80%, transparent);
+  }
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-to-orange-50 {
+  --tw-gradient-to: var(--color-orange-50);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-to-orange-500 {
+  --tw-gradient-to: var(--color-orange-500);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-to-purple-200 {
+  --tw-gradient-to: var(--color-purple-200);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-to-purple-500 {
+  --tw-gradient-to: var(--color-purple-500);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-to-purple-600 {
+  --tw-gradient-to: var(--color-purple-600);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-to-purple-800 {
+  --tw-gradient-to: var(--color-purple-800);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-to-slate-900 {
+  --tw-gradient-to: var(--color-slate-900);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-to-slate-900-90 {
+  --tw-gradient-to: color-mix(in srgb, oklch(20.8% 0.042 265.755) 90%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    --tw-gradient-to: color-mix(in oklab, var(--color-slate-900) 90%, transparent);
+  }
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-to-slate-950 {
+  --tw-gradient-to: var(--color-slate-950);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-to-slate-950-80 {
+  --tw-gradient-to: color-mix(in srgb, oklch(12.9% 0.042 264.695) 80%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    --tw-gradient-to: color-mix(in oklab, var(--color-slate-950) 80%, transparent);
+  }
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-to-slate-950-95 {
+  --tw-gradient-to: color-mix(in srgb, oklch(12.9% 0.042 264.695) 95%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    --tw-gradient-to: color-mix(in oklab, var(--color-slate-950) 95%, transparent);
+  }
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-to-teal-400 {
+  --tw-gradient-to: var(--color-teal-400);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-to-teal-600 {
+  --tw-gradient-to: var(--color-teal-600);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-gradient-to-transparent {
+  --tw-gradient-to: transparent;
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-background-clip-text {
+  background-clip: text;
+}
+.rider-app .rider-style-fill-amber-400 {
+  fill: var(--color-amber-400);
+}
+.rider-app .rider-style-fill-red-500 {
+  fill: var(--color-red-500);
+}
+.rider-app .rider-object-fit-cover {
+  object-fit: cover;
+}
+.rider-app .rider-object-center {
+  object-position: center;
+}
+.rider-app .rider-padding-1 {
+  padding: var(--spacing);
+}
+.rider-app .rider-padding-1-5 {
+  padding: calc(var(--spacing) * 1.5);
+}
+.rider-app .rider-padding-2 {
+  padding: calc(var(--spacing) * 2);
+}
+.rider-app .rider-padding-2-5 {
+  padding: calc(var(--spacing) * 2.5);
+}
+.rider-app .rider-padding-3 {
+  padding: calc(var(--spacing) * 3);
+}
+.rider-app .rider-padding-3-5 {
+  padding: calc(var(--spacing) * 3.5);
+}
+.rider-app .rider-padding-4 {
+  padding: calc(var(--spacing) * 4);
+}
+.rider-app .rider-padding-5 {
+  padding: calc(var(--spacing) * 5);
+}
+.rider-app .rider-padding-6 {
+  padding: calc(var(--spacing) * 6);
+}
+.rider-app .rider-padding-8 {
+  padding: calc(var(--spacing) * 8);
+}
+.rider-app .rider-padding-inline-1 {
+  padding-inline: var(--spacing);
+}
+.rider-app .rider-padding-inline-1-5 {
+  padding-inline: calc(var(--spacing) * 1.5);
+}
+.rider-app .rider-padding-inline-2 {
+  padding-inline: calc(var(--spacing) * 2);
+}
+.rider-app .rider-padding-inline-2-5 {
+  padding-inline: calc(var(--spacing) * 2.5);
+}
+.rider-app .rider-padding-inline-3 {
+  padding-inline: calc(var(--spacing) * 3);
+}
+.rider-app .rider-padding-inline-3-5 {
+  padding-inline: calc(var(--spacing) * 3.5);
+}
+.rider-app .rider-padding-inline-4 {
+  padding-inline: calc(var(--spacing) * 4);
+}
+.rider-app .rider-padding-inline-5 {
+  padding-inline: calc(var(--spacing) * 5);
+}
+.rider-app .rider-padding-inline-6 {
+  padding-inline: calc(var(--spacing) * 6);
+}
+.rider-app .rider-padding-block-0-5 {
+  padding-block: calc(var(--spacing) * 0.5);
+}
+.rider-app .rider-padding-block-1 {
+  padding-block: var(--spacing);
+}
+.rider-app .rider-padding-block-1-5 {
+  padding-block: calc(var(--spacing) * 1.5);
+}
+.rider-app .rider-padding-block-2 {
+  padding-block: calc(var(--spacing) * 2);
+}
+.rider-app .rider-padding-block-2-5 {
+  padding-block: calc(var(--spacing) * 2.5);
+}
+.rider-app .rider-padding-block-3 {
+  padding-block: calc(var(--spacing) * 3);
+}
+.rider-app .rider-padding-block-3-5 {
+  padding-block: calc(var(--spacing) * 3.5);
+}
+.rider-app .rider-padding-block-4 {
+  padding-block: calc(var(--spacing) * 4);
+}
+.rider-app .rider-padding-block-5 {
+  padding-block: calc(var(--spacing) * 5);
+}
+.rider-app .rider-padding-block-6 {
+  padding-block: calc(var(--spacing) * 6);
+}
+.rider-app .rider-padding-block-8 {
+  padding-block: calc(var(--spacing) * 8);
+}
+.rider-app .rider-padding-block-16 {
+  padding-block: calc(var(--spacing) * 16);
+}
+.rider-app .rider-padding-top-1 {
+  padding-top: var(--spacing);
+}
+.rider-app .rider-padding-top-1-5 {
+  padding-top: calc(var(--spacing) * 1.5);
+}
+.rider-app .rider-padding-top-2 {
+  padding-top: calc(var(--spacing) * 2);
+}
+.rider-app .rider-padding-top-2-5 {
+  padding-top: calc(var(--spacing) * 2.5);
+}
+.rider-app .rider-padding-top-3 {
+  padding-top: calc(var(--spacing) * 3);
+}
+.rider-app .rider-padding-top-4 {
+  padding-top: calc(var(--spacing) * 4);
+}
+.rider-app .rider-padding-top-6 {
+  padding-top: calc(var(--spacing) * 6);
+}
+.rider-app .rider-padding-top-8 {
+  padding-top: calc(var(--spacing) * 8);
+}
+.rider-app .rider-padding-top-12 {
+  padding-top: calc(var(--spacing) * 12);
+}
+.rider-app .rider-padding-right-1 {
+  padding-right: var(--spacing);
+}
+.rider-app .rider-padding-right-2 {
+  padding-right: calc(var(--spacing) * 2);
+}
+.rider-app .rider-padding-right-2-5 {
+  padding-right: calc(var(--spacing) * 2.5);
+}
+.rider-app .rider-padding-right-3 {
+  padding-right: calc(var(--spacing) * 3);
+}
+.rider-app .rider-padding-right-4 {
+  padding-right: calc(var(--spacing) * 4);
+}
+.rider-app .rider-padding-bottom-1 {
+  padding-bottom: var(--spacing);
+}
+.rider-app .rider-padding-bottom-2 {
+  padding-bottom: calc(var(--spacing) * 2);
+}
+.rider-app .rider-padding-bottom-2-5 {
+  padding-bottom: calc(var(--spacing) * 2.5);
+}
+.rider-app .rider-padding-bottom-3 {
+  padding-bottom: calc(var(--spacing) * 3);
+}
+.rider-app .rider-padding-bottom-4 {
+  padding-bottom: calc(var(--spacing) * 4);
+}
+.rider-app .rider-padding-bottom-5 {
+  padding-bottom: calc(var(--spacing) * 5);
+}
+.rider-app .rider-padding-bottom-16 {
+  padding-bottom: calc(var(--spacing) * 16);
+}
+.rider-app .rider-padding-bottom-20 {
+  padding-bottom: calc(var(--spacing) * 20);
+}
+.rider-app .rider-padding-bottom-24 {
+  padding-bottom: calc(var(--spacing) * 24);
+}
+.rider-app .rider-padding-left-8 {
+  padding-left: calc(var(--spacing) * 8);
+}
+.rider-app .rider-padding-left-11 {
+  padding-left: calc(var(--spacing) * 11);
+}
+.rider-app .rider-padding-left-24 {
+  padding-left: calc(var(--spacing) * 24);
+}
+.rider-app .rider-text-align- {
+  text-align: center;
+}
+.rider-app .rider-text-align--656674 {
+  text-align: left;
+}
+.rider-app .rider-text-align--676874 {
+  text-align: right;
+}
+.rider-app .rider-font-family- {
+  font-family: var(--font-mono);
+}
+.rider-app .rider-font-family--616e73 {
+  font-family: var(--font-sans);
+}
+.rider-app .rider-font-size--32786c {
+  font-size: var(--text-2xl);
+  line-height: var(--tw-leading, var(--text-2xl--line-height));
+}
+.rider-app .rider-font-size--33786c {
+  font-size: var(--text-3xl);
+  line-height: var(--tw-leading, var(--text-3xl--line-height));
+}
+.rider-app .rider-font-size--617365 {
+  font-size: var(--text-base);
+  line-height: var(--tw-leading, var(--text-base--line-height));
+}
+.rider-app .rider-font-size--2d6c67 {
+  font-size: var(--text-lg);
+  line-height: var(--tw-leading, var(--text-lg--line-height));
+}
+.rider-app .rider-font-size--2d736d {
+  font-size: var(--text-sm);
+  line-height: var(--tw-leading, var(--text-sm--line-height));
+}
+.rider-app .rider-text-color-xl {
+  font-size: var(--text-xl);
+  line-height: var(--tw-leading, var(--text-xl--line-height));
+}
+.rider-app .rider-font-size- {
+  font-size: var(--text-xs);
+  line-height: var(--tw-leading, var(--text-xs--line-height));
+}
+.rider-app .rider-font-size--70785d {
+  font-size: 9px;
+}
+.rider-app .rider-font-size--70785d {
+  font-size: 10px;
+}
+.rider-app .rider-font-size--70785d {
+  font-size: 11px;
+}
+.rider-app .rider-line-height-1-1 {
+  --tw-leading: 1.1;
+  line-height: 1.1;
+}
+.rider-app .rider-line-height-none {
+  --tw-leading: 1;
+  line-height: 1;
+}
+.rider-app .rider-line-height-relaxed {
+  --tw-leading: var(--leading-relaxed);
+  line-height: var(--leading-relaxed);
+}
+.rider-app .rider-line-height-snug {
+  --tw-leading: var(--leading-snug);
+  line-height: var(--leading-snug);
+}
+.rider-app .rider-line-height-tight {
+  --tw-leading: var(--leading-tight);
+  line-height: var(--leading-tight);
+}
+.rider-app .rider-font-weight-black {
+  --tw-font-weight: var(--font-weight-black);
+  font-weight: var(--font-weight-black);
+}
+.rider-app .rider-font-weight-bold {
+  --tw-font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-bold);
+}
+.rider-app .rider-font-weight-extrabold {
+  --tw-font-weight: var(--font-weight-extrabold);
+  font-weight: var(--font-weight-extrabold);
+}
+.rider-app .rider-font-weight-medium {
+  --tw-font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-medium);
+}
+.rider-app .rider-font-weight-normal {
+  --tw-font-weight: var(--font-weight-normal);
+  font-weight: var(--font-weight-normal);
+}
+.rider-app .rider-font-weight-semibold {
+  --tw-font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-semibold);
+}
+.rider-app .rider-letter-spacing-0-4em {
+  --tw-tracking: 0.4em;
+  letter-spacing: 0.4em;
+}
+.rider-app .rider-letter-spacing-tight {
+  --tw-tracking: var(--tracking-tight);
+  letter-spacing: var(--tracking-tight);
+}
+.rider-app .rider-letter-spacing-wide {
+  --tw-tracking: var(--tracking-wide);
+  letter-spacing: var(--tracking-wide);
+}
+.rider-app .rider-letter-spacing-wider {
+  --tw-tracking: var(--tracking-wider);
+  letter-spacing: var(--tracking-wider);
+}
+.rider-app .rider-letter-spacing-widest {
+  --tw-tracking: var(--tracking-widest);
+  letter-spacing: var(--tracking-widest);
+}
+.rider-app .rider-text-color-hex-1e1b4b {
+  color: #1E1B4B;
+}
+.rider-app .rider-text-color-hex-2a1b5e {
+  color: #2A1B5E;
+}
+.rider-app .rider-text-color-hex-3b1e8f {
+  color: #3B1E8F;
+}
+.rider-app .rider-text-color-hex-5b5486 {
+  color: #5B5486;
+}
+.rider-app .rider-text-color-hex-6b5aa6 {
+  color: #6B5AA6;
+}
+.rider-app .rider-text-color-hex-8a6410 {
+  color: #8A6410;
+}
+.rider-app .rider-text-color-hex-c8951a {
+  color: #C8951A;
+}
+.rider-app .rider-text-color-amber-200 {
+  color: var(--color-amber-200);
+}
+.rider-app .rider-text-color-amber-300 {
+  color: var(--color-amber-300);
+}
+.rider-app .rider-text-color-amber-400 {
+  color: var(--color-amber-400);
+}
+.rider-app .rider-text-color-amber-400-30 {
+  color: color-mix(in srgb, oklch(82.8% 0.189 84.429) 30%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    color: color-mix(in oklab, var(--color-amber-400) 30%, transparent);
+  }
+}
+.rider-app .rider-text-color-amber-500 {
+  color: var(--color-amber-500);
+}
+.rider-app .rider-text-color-amber-600 {
+  color: var(--color-amber-600);
+}
+.rider-app .rider-text-color-amber-700 {
+  color: var(--color-amber-700);
+}
+.rider-app .rider-text-color-amber-800 {
+  color: var(--color-amber-800);
+}
+.rider-app .rider-text-color-amber-900 {
+  color: var(--color-amber-900);
+}
+.rider-app .rider-text-color-emerald-200 {
+  color: var(--color-emerald-200);
+}
+.rider-app .rider-text-color-emerald-300 {
+  color: var(--color-emerald-300);
+}
+.rider-app .rider-text-color-emerald-400 {
+  color: var(--color-emerald-400);
+}
+.rider-app .rider-text-color-emerald-500 {
+  color: var(--color-emerald-500);
+}
+.rider-app .rider-text-color-emerald-600 {
+  color: var(--color-emerald-600);
+}
+.rider-app .rider-text-color-emerald-700 {
+  color: var(--color-emerald-700);
+}
+.rider-app .rider-text-color-purple-200 {
+  color: var(--color-purple-200);
+}
+.rider-app .rider-text-color-purple-200-70 {
+  color: color-mix(in srgb, oklch(90.2% 0.063 306.703) 70%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    color: color-mix(in oklab, var(--color-purple-200) 70%, transparent);
+  }
+}
+.rider-app .rider-text-color-purple-200-80 {
+  color: color-mix(in srgb, oklch(90.2% 0.063 306.703) 80%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    color: color-mix(in oklab, var(--color-purple-200) 80%, transparent);
+  }
+}
+.rider-app .rider-text-color-purple-200-90 {
+  color: color-mix(in srgb, oklch(90.2% 0.063 306.703) 90%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    color: color-mix(in oklab, var(--color-purple-200) 90%, transparent);
+  }
+}
+.rider-app .rider-text-color-purple-300 {
+  color: var(--color-purple-300);
+}
+.rider-app .rider-text-color-purple-300-60 {
+  color: color-mix(in srgb, oklch(82.7% 0.119 306.383) 60%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    color: color-mix(in oklab, var(--color-purple-300) 60%, transparent);
+  }
+}
+.rider-app .rider-text-color-purple-300-70 {
+  color: color-mix(in srgb, oklch(82.7% 0.119 306.383) 70%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    color: color-mix(in oklab, var(--color-purple-300) 70%, transparent);
+  }
+}
+.rider-app .rider-text-color-purple-300-80 {
+  color: color-mix(in srgb, oklch(82.7% 0.119 306.383) 80%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    color: color-mix(in oklab, var(--color-purple-300) 80%, transparent);
+  }
+}
+.rider-app .rider-text-color-purple-300-90 {
+  color: color-mix(in srgb, oklch(82.7% 0.119 306.383) 90%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    color: color-mix(in oklab, var(--color-purple-300) 90%, transparent);
+  }
+}
+.rider-app .rider-text-color-purple-400 {
+  color: var(--color-purple-400);
+}
+.rider-app .rider-text-color-purple-500 {
+  color: var(--color-purple-500);
+}
+.rider-app .rider-text-color-purple-600 {
+  color: var(--color-purple-600);
+}
+.rider-app .rider-text-color-purple-700 {
+  color: var(--color-purple-700);
+}
+.rider-app .rider-text-color-purple-800 {
+  color: var(--color-purple-800);
+}
+.rider-app .rider-text-color-purple-900 {
+  color: var(--color-purple-900);
+}
+.rider-app .rider-text-color-purple-950 {
+  color: var(--color-purple-950);
+}
+.rider-app .rider-text-color-red-300 {
+  color: var(--color-red-300);
+}
+.rider-app .rider-text-color-red-400 {
+  color: var(--color-red-400);
+}
+.rider-app .rider-text-color-red-500 {
+  color: var(--color-red-500);
+}
+.rider-app .rider-text-color-red-600 {
+  color: var(--color-red-600);
+}
+.rider-app .rider-text-color-sky-400 {
+  color: var(--color-sky-400);
+}
+.rider-app .rider-text-color-slate-100 {
+  color: var(--color-slate-100);
+}
+.rider-app .rider-text-color-slate-300 {
+  color: var(--color-slate-300);
+}
+.rider-app .rider-text-color-slate-400 {
+  color: var(--color-slate-400);
+}
+.rider-app .rider-text-color-slate-500 {
+  color: var(--color-slate-500);
+}
+.rider-app .rider-text-color-slate-600 {
+  color: var(--color-slate-600);
+}
+.rider-app .rider-text-color-slate-700 {
+  color: var(--color-slate-700);
+}
+.rider-app .rider-text-color-slate-800 {
+  color: var(--color-slate-800);
+}
+.rider-app .rider-text-color-slate-900 {
+  color: var(--color-slate-900);
+}
+.rider-app .rider-text-color-slate-900-90 {
+  color: color-mix(in srgb, oklch(20.8% 0.042 265.755) 90%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    color: color-mix(in oklab, var(--color-slate-900) 90%, transparent);
+  }
+}
+.rider-app .rider-text-color-slate-950 {
+  color: var(--color-slate-950);
+}
+.rider-app .rider-text-color-transparent {
+  color: transparent;
+}
+.rider-app .rider-text-color-white {
+  color: var(--color-white);
+}
+.rider-app .rider-text-color-white-90 {
+  color: color-mix(in srgb, #fff 90%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    color: color-mix(in oklab, var(--color-white) 90%, transparent);
+  }
+}
+.rider-app .rider-text-transform-lowercase {
+  text-transform: lowercase;
+}
+.rider-app .rider-text-transform-uppercase {
+  text-transform: uppercase;
+}
+.rider-app .rider-font-style-italic {
+  font-style: italic;
+}
+.rider-app .rider-style-placeholder-purple-400-30::placeholder {
+  color: color-mix(in srgb, oklch(71.4% 0.203 305.504) 30%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    color: color-mix(in oklab, var(--color-purple-400) 30%, transparent);
+  }
+}
+.rider-app .rider-style-placeholder-purple-400-40::placeholder {
+  color: color-mix(in srgb, oklch(71.4% 0.203 305.504) 40%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    color: color-mix(in oklab, var(--color-purple-400) 40%, transparent);
+  }
+}
+.rider-app .rider-opacity-80 {
+  opacity: 80%;
+}
+.rider-app .rider-box-shadow- {
+  --tw-shadow: 0 25px 50px -12px var(--tw-shadow-color, rgb(0 0 0 / 0.25));
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+}
+.rider-app .rider-box-shadow--6e6572 {
+  --tw-shadow: inset 0 2px 4px 0 var(--tw-shadow-color, rgb(0 0 0 / 0.05));
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+}
+.rider-app .rider-box-shadow--2d6c67 {
+  --tw-shadow: 0 10px 15px -3px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 4px 6px -4px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+}
+.rider-app .rider-box-shadow--2d6d64 {
+  --tw-shadow: 0 4px 6px -1px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 2px 4px -2px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+}
+.rider-app .rider-box-shadow--2d736d {
+  --tw-shadow: 0 1px 3px 0 var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 1px 2px -1px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+}
+.rider-app .rider-box-shadow--2d786c {
+  --tw-shadow: 0 20px 25px -5px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 8px 10px -6px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+}
+.rider-app .rider-box-shadow--2f3230 {
+  --tw-shadow-color: color-mix(in srgb, oklch(82.8% 0.189 84.429) 20%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    --tw-shadow-color: color-mix(in oklab, color-mix(in oklab, var(--color-amber-400) 20%, transparent) var(--tw-shadow-alpha), transparent);
+  }
+}
+.rider-app .rider-box-shadow--2f3230 {
+  --tw-shadow-color: color-mix(in srgb, oklch(76.9% 0.188 70.08) 20%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    --tw-shadow-color: color-mix(in oklab, color-mix(in oklab, var(--color-amber-500) 20%, transparent) var(--tw-shadow-alpha), transparent);
+  }
+}
+.rider-app .rider-box-shadow--2f3235 {
+  --tw-shadow-color: color-mix(in srgb, oklch(76.9% 0.188 70.08) 25%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    --tw-shadow-color: color-mix(in oklab, color-mix(in oklab, var(--color-amber-500) 25%, transparent) var(--tw-shadow-alpha), transparent);
+  }
+}
+.rider-app .rider-box-shadow--2f3330 {
+  --tw-shadow-color: color-mix(in srgb, oklch(69.6% 0.17 162.48) 30%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    --tw-shadow-color: color-mix(in oklab, color-mix(in oklab, var(--color-emerald-500) 30%, transparent) var(--tw-shadow-alpha), transparent);
+  }
+}
+.rider-app .rider-box-shadow--2f3235 {
+  --tw-shadow-color: color-mix(in srgb, oklch(59.6% 0.145 163.225) 25%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    --tw-shadow-color: color-mix(in oklab, color-mix(in oklab, var(--color-emerald-600) 25%, transparent) var(--tw-shadow-alpha), transparent);
+  }
+}
+.rider-app .rider-box-shadow--2f3330 {
+  --tw-shadow-color: color-mix(in srgb, oklch(59.6% 0.145 163.225) 30%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    --tw-shadow-color: color-mix(in oklab, color-mix(in oklab, var(--color-emerald-600) 30%, transparent) var(--tw-shadow-alpha), transparent);
+  }
+}
+.rider-app .rider-box-shadow--2f3230 {
+  --tw-shadow-color: color-mix(in srgb, oklch(55.8% 0.288 302.321) 20%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    --tw-shadow-color: color-mix(in oklab, color-mix(in oklab, var(--color-purple-600) 20%, transparent) var(--tw-shadow-alpha), transparent);
+  }
+}
+.rider-app .rider-box-shadow--2f3235 {
+  --tw-shadow-color: color-mix(in srgb, oklch(55.8% 0.288 302.321) 25%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    --tw-shadow-color: color-mix(in oklab, color-mix(in oklab, var(--color-purple-600) 25%, transparent) var(--tw-shadow-alpha), transparent);
+  }
+}
+.rider-app .rider-box-shadow--2f3430 {
+  --tw-shadow-color: color-mix(in srgb, oklch(29.1% 0.149 302.717) 40%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    --tw-shadow-color: color-mix(in oklab, color-mix(in oklab, var(--color-purple-950) 40%, transparent) var(--tw-shadow-alpha), transparent);
+  }
+}
+.rider-app .rider-box-shadow--2f3630 {
+  --tw-shadow-color: color-mix(in srgb, oklch(29.1% 0.149 302.717) 60%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    --tw-shadow-color: color-mix(in oklab, color-mix(in oklab, var(--color-purple-950) 60%, transparent) var(--tw-shadow-alpha), transparent);
+  }
+}
+.rider-app .rider-style-blur-3xl {
+  --tw-blur: blur(var(--blur-3xl));
+  filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
+}
+.rider-app .rider-style-backdrop-blur {
+  --tw-backdrop-blur: blur(8px);
+  -webkit-backdrop-filter: var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);
+  backdrop-filter: var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);
+}
+.rider-app .rider-style-backdrop-blur-md {
+  --tw-backdrop-blur: blur(var(--blur-md));
+  -webkit-backdrop-filter: var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);
+  backdrop-filter: var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);
+}
+.rider-app .rider-style-backdrop-blur-sm {
+  --tw-backdrop-blur: blur(var(--blur-sm));
+  -webkit-backdrop-filter: var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);
+  backdrop-filter: var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);
+}
+.rider-app .rider-style-backdrop-blur-xl {
+  --tw-backdrop-blur: blur(var(--blur-xl));
+  -webkit-backdrop-filter: var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);
+  backdrop-filter: var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);
+}
+.rider-app .rider-transition-all {
+  transition-property: all;
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
+}
+.rider-app .rider-transition-colors {
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to;
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
+}
+.rider-app .rider-transition-transform {
+  transition-property: transform, translate, scale, rotate;
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
+}
+.rider-app .rider-transition-duration-200 {
+  --tw-duration: 200ms;
+  transition-duration: 200ms;
+}
+.rider-app .rider-transition-duration-700 {
+  --tw-duration: 700ms;
+  transition-duration: 700ms;
+}
+@media (hover: hover) {
+  .rider-app .rider-group-hover-transform-scale-102:is(:where(.rider-interaction-group):hover *) {
+    --tw-scale-x: 102%;
+    --tw-scale-y: 102%;
+    --tw-scale-z: 102%;
+    scale: var(--tw-scale-x) var(--tw-scale-y);
+  }
+  .rider-app .rider-group-hover-transform-scale-110:is(:where(.rider-interaction-group):hover *) {
+    --tw-scale-x: 110%;
+    --tw-scale-y: 110%;
+    --tw-scale-z: 110%;
+    scale: var(--tw-scale-x) var(--tw-scale-y);
+  }
+}
+.rider-app .rider-selection-background-amber-400 ::selection {
+  background-color: var(--color-amber-400);
+}
+.rider-app .rider-selection-background-amber-400::selection {
+  background-color: var(--color-amber-400);
+}
+.rider-app .rider-selection-background-purple-500 ::selection {
+  background-color: var(--color-purple-500);
+}
+.rider-app .rider-selection-background-purple-500::selection {
+  background-color: var(--color-purple-500);
+}
+.rider-app .rider-selection-text-color-slate-950 ::selection {
+  color: var(--color-slate-950);
+}
+.rider-app .rider-selection-text-color-slate-950::selection {
+  color: var(--color-slate-950);
+}
+.rider-app .rider-selection-text-color-white ::selection {
+  color: var(--color-white);
+}
+.rider-app .rider-selection-text-color-white::selection {
+  color: var(--color-white);
+}
+@media (hover: hover) {
+  .rider-app .rider-hover-negative-transform-translate-y-1:hover {
+    --tw-translate-y: calc(var(--spacing) * -1);
+    translate: var(--tw-translate-x) var(--tw-translate-y);
+  }
+  .rider-app .rider-hover-style-border-amber-400:hover {
+    border-color: var(--color-amber-400);
+  }
+  .rider-app .rider-hover-style-border-amber-400-50:hover {
+    border-color: color-mix(in srgb, oklch(82.8% 0.189 84.429) 50%, transparent);
+  }
+  @supports (color: color-mix(in lab, red, red)) {
+    .rider-app .rider-hover-style-border-amber-400-50:hover {
+      border-color: color-mix(in oklab, var(--color-amber-400) 50%, transparent);
+    }
+  }
+  .rider-app .rider-hover-style-border-emerald-400-50:hover {
+    border-color: color-mix(in srgb, oklch(76.5% 0.177 163.223) 50%, transparent);
+  }
+  @supports (color: color-mix(in lab, red, red)) {
+    .rider-app .rider-hover-style-border-emerald-400-50:hover {
+      border-color: color-mix(in oklab, var(--color-emerald-400) 50%, transparent);
+    }
+  }
+  .rider-app .rider-hover-style-border-purple-400-50:hover {
+    border-color: color-mix(in srgb, oklch(71.4% 0.203 305.504) 50%, transparent);
+  }
+  @supports (color: color-mix(in lab, red, red)) {
+    .rider-app .rider-hover-style-border-purple-400-50:hover {
+      border-color: color-mix(in oklab, var(--color-purple-400) 50%, transparent);
+    }
+  }
+  .rider-app .rider-hover-style-border-purple-500:hover {
+    border-color: var(--color-purple-500);
+  }
+  .rider-app .rider-hover-style-border-purple-500-40:hover {
+    border-color: color-mix(in srgb, oklch(62.7% 0.265 303.9) 40%, transparent);
+  }
+  @supports (color: color-mix(in lab, red, red)) {
+    .rider-app .rider-hover-style-border-purple-500-40:hover {
+      border-color: color-mix(in oklab, var(--color-purple-500) 40%, transparent);
+    }
+  }
+  .rider-app .rider-hover-style-border-sky-400-50:hover {
+    border-color: color-mix(in srgb, oklch(74.6% 0.16 232.661) 50%, transparent);
+  }
+  @supports (color: color-mix(in lab, red, red)) {
+    .rider-app .rider-hover-style-border-sky-400-50:hover {
+      border-color: color-mix(in oklab, var(--color-sky-400) 50%, transparent);
+    }
+  }
+  .rider-app .rider-hover-background-purple-50:hover {
+    background-color: var(--color-purple-50);
+  }
+  .rider-app .rider-hover-background-purple-100:hover {
+    background-color: var(--color-purple-100);
+  }
+  .rider-app .rider-hover-background-purple-500:hover {
+    background-color: var(--color-purple-500);
+  }
+  .rider-app .rider-hover-background-purple-700:hover {
+    background-color: var(--color-purple-700);
+  }
+  .rider-app .rider-hover-background-purple-900:hover {
+    background-color: var(--color-purple-900);
+  }
+  .rider-app .rider-hover-background-purple-900-40:hover {
+    background-color: color-mix(in srgb, oklch(38.1% 0.176 304.987) 40%, transparent);
+  }
+  @supports (color: color-mix(in lab, red, red)) {
+    .rider-app .rider-hover-background-purple-900-40:hover {
+      background-color: color-mix(in oklab, var(--color-purple-900) 40%, transparent);
+    }
+  }
+  .rider-app .rider-hover-background-purple-900-50:hover {
+    background-color: color-mix(in srgb, oklch(38.1% 0.176 304.987) 50%, transparent);
+  }
+  @supports (color: color-mix(in lab, red, red)) {
+    .rider-app .rider-hover-background-purple-900-50:hover {
+      background-color: color-mix(in oklab, var(--color-purple-900) 50%, transparent);
+    }
+  }
+  .rider-app .rider-hover-background-purple-900-80:hover {
+    background-color: color-mix(in srgb, oklch(38.1% 0.176 304.987) 80%, transparent);
+  }
+  @supports (color: color-mix(in lab, red, red)) {
+    .rider-app .rider-hover-background-purple-900-80:hover {
+      background-color: color-mix(in oklab, var(--color-purple-900) 80%, transparent);
+    }
+  }
+  .rider-app .rider-hover-background-red-50:hover {
+    background-color: var(--color-red-50);
+  }
+  .rider-app .rider-hover-background-red-500:hover {
+    background-color: var(--color-red-500);
+  }
+  .rider-app .rider-hover-background-red-500-20:hover {
+    background-color: color-mix(in srgb, oklch(63.7% 0.237 25.331) 20%, transparent);
+  }
+  @supports (color: color-mix(in lab, red, red)) {
+    .rider-app .rider-hover-background-red-500-20:hover {
+      background-color: color-mix(in oklab, var(--color-red-500) 20%, transparent);
+    }
+  }
+  .rider-app .rider-hover-background-red-700:hover {
+    background-color: var(--color-red-700);
+  }
+  .rider-app .rider-hover-background-slate-200:hover {
+    background-color: var(--color-slate-200);
+  }
+  .rider-app .rider-hover-background-slate-800:hover {
+    background-color: var(--color-slate-800);
+  }
+  .rider-app .rider-hover-background-white-30:hover {
+    background-color: color-mix(in srgb, #fff 30%, transparent);
+  }
+  @supports (color: color-mix(in lab, red, red)) {
+    .rider-app .rider-hover-background-white-30:hover {
+      background-color: color-mix(in oklab, var(--color-white) 30%, transparent);
+    }
+  }
+  .rider-app .rider-hover-gradient-from-amber-300:hover {
+    --tw-gradient-from: var(--color-amber-300);
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .rider-app .rider-hover-gradient-from-emerald-400:hover {
+    --tw-gradient-from: var(--color-emerald-400);
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .rider-app .rider-hover-gradient-from-emerald-500:hover {
+    --tw-gradient-from: var(--color-emerald-500);
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .rider-app .rider-hover-gradient-from-purple-500:hover {
+    --tw-gradient-from: var(--color-purple-500);
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .rider-app .rider-hover-gradient-to-amber-400:hover {
+    --tw-gradient-to: var(--color-amber-400);
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .rider-app .rider-hover-gradient-to-indigo-500:hover {
+    --tw-gradient-to: var(--color-indigo-500);
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .rider-app .rider-hover-gradient-to-teal-500:hover {
+    --tw-gradient-to: var(--color-teal-500);
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .rider-app .rider-hover-text-color-amber-300:hover {
+    color: var(--color-amber-300);
+  }
+  .rider-app .rider-hover-text-color-amber-400:hover {
+    color: var(--color-amber-400);
+  }
+  .rider-app .rider-hover-text-color-red-600:hover {
+    color: var(--color-red-600);
+  }
+  .rider-app .rider-hover-text-color-slate-600:hover {
+    color: var(--color-slate-600);
+  }
+  .rider-app .rider-hover-text-color-white:hover {
+    color: var(--color-white);
+  }
+  .rider-app .rider-hover-style-underline:hover {
+    text-decoration-line: underline;
+  }
+}
+.rider-app .rider-focus-style-border-amber-400:focus {
+  border-color: var(--color-amber-400);
+}
+.rider-app .rider-focus-style-border-purple-600:focus {
+  border-color: var(--color-purple-600);
+}
+.rider-app .rider-focus-ring-2:focus {
+  --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+}
+.rider-app .rider-focus-ring-amber-400:focus {
+  --tw-ring-color: var(--color-amber-400);
+}
+.rider-app .rider-focus-ring-amber-400-20:focus {
+  --tw-ring-color: color-mix(in srgb, oklch(82.8% 0.189 84.429) 20%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    --tw-ring-color: color-mix(in oklab, var(--color-amber-400) 20%, transparent);
+  }
+}
+.rider-app .rider-focus-ring-purple-500:focus {
+  --tw-ring-color: var(--color-purple-500);
+}
+.rider-app .rider-focus-outline-none:focus {
+  --tw-outline-style: none;
+  outline-style: none;
+}
+.rider-app .rider-active-transform-scale-95:active {
+  --tw-scale-x: 95%;
+  --tw-scale-y: 95%;
+  --tw-scale-z: 95%;
+  scale: var(--tw-scale-x) var(--tw-scale-y);
+}
+.rider-app .rider-active-transform-scale-98:active {
+  --tw-scale-x: 98%;
+  --tw-scale-y: 98%;
+  --tw-scale-z: 98%;
+  scale: var(--tw-scale-x) var(--tw-scale-y);
+}
+.rider-app .rider-active-transform-scale-0-99:active {
+  scale: 0.99;
+}
+.rider-app .rider-disabled-cursor-not-allowed:disabled {
+  cursor: not-allowed;
+}
+.rider-app .rider-disabled-opacity-30:disabled {
+  opacity: 30%;
+}
+.rider-app .rider-disabled-opacity-50:disabled {
+  opacity: 50%;
+}
+.rider-app .rider-disabled-opacity-60:disabled {
+  opacity: 60%;
+}
+@media (width >= 40rem) {
+  .rider-app .rider-small-screen-display-inline-flex {
+    display: inline-flex;
+  }
+  .rider-app .rider-small-screen-height-80 {
+    height: calc(var(--spacing) * 80);
+  }
+  .rider-app .rider-small-screen-grid-columns-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .rider-app .rider-small-screen-flex-direction-row {
+    flex-direction: row;
+  }
+  .rider-app .rider-small-screen-align-items-center {
+    align-items: center;
+  }
+  .rider-app .rider-small-screen-padding-7 {
+    padding: calc(var(--spacing) * 7);
+  }
+  .rider-app .rider-small-screen-padding-8 {
+    padding: calc(var(--spacing) * 8);
+  }
+  .rider-app .rider-small-screen-padding-inline-4 {
+    padding-inline: calc(var(--spacing) * 4);
+  }
+  .rider-app .rider-small-screen-padding-inline-6 {
+    padding-inline: calc(var(--spacing) * 6);
+  }
+  .rider-app .rider-small-screen-padding-block-5 {
+    padding-block: calc(var(--spacing) * 5);
+  }
+  .rider-app .rider-small-screen-padding-block-20 {
+    padding-block: calc(var(--spacing) * 20);
+  }
+  .rider-app .rider-small-screen-padding-top-14 {
+    padding-top: calc(var(--spacing) * 14);
+  }
+  .rider-app .rider-small-screen-padding-bottom-12 {
+    padding-bottom: calc(var(--spacing) * 12);
+  }
+  .rider-app .rider-small-screen-font-size--32786c {
+    font-size: var(--text-2xl);
+    line-height: var(--tw-leading, var(--text-2xl--line-height));
+  }
+  .rider-app .rider-small-screen-font-size--33786c {
+    font-size: var(--text-3xl);
+    line-height: var(--tw-leading, var(--text-3xl--line-height));
+  }
+  .rider-app .rider-small-screen-font-size- {
+    font-size: var(--text-4xl);
+    line-height: var(--tw-leading, var(--text-4xl--line-height));
+  }
+  .rider-app .rider-small-screen-font-size--617365 {
+    font-size: var(--text-base);
+    line-height: var(--tw-leading, var(--text-base--line-height));
+  }
+  .rider-app .rider-small-screen-font-size--2d6c67 {
+    font-size: var(--text-lg);
+    line-height: var(--tw-leading, var(--text-lg--line-height));
+  }
+  .rider-app .rider-small-screen-font-size--2d736d {
+    font-size: var(--text-sm);
+    line-height: var(--tw-leading, var(--text-sm--line-height));
+  }
+  .rider-app .rider-small-screen-text-color-xl {
+    font-size: var(--text-xl);
+    line-height: var(--tw-leading, var(--text-xl--line-height));
+  }
+}
+@media (width >= 48rem) {
+  .rider-app .rider-medium-screen-grid-column-span-2 {
+    grid-column: span 2 / span 2;
+  }
+  .rider-app .rider-medium-screen-display-flex {
+    display: flex;
+  }
+  .rider-app .rider-medium-screen-grid-columns-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rider-app .rider-medium-screen-grid-columns-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .rider-app .rider-medium-screen-grid-columns-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .rider-app .rider-medium-screen-font-size--34786c {
+    font-size: var(--text-4xl);
+    line-height: var(--tw-leading, var(--text-4xl--line-height));
+  }
+  .rider-app .rider-medium-screen-font-size- {
+    font-size: var(--text-5xl);
+    line-height: var(--tw-leading, var(--text-5xl--line-height));
+  }
+}
+@media (width >= 64rem) {
+  .rider-app .rider-large-screen-grid-column-span-5 {
+    grid-column: span 5 / span 5;
+  }
+  .rider-app .rider-large-screen-grid-column-span-7 {
+    grid-column: span 7 / span 7;
+  }
+  .rider-app .rider-large-screen-display-flex {
+    display: flex;
+  }
+  .rider-app .rider-large-screen-display-none {
+    display: none;
+  }
+  .rider-app .rider-large-screen-grid-columns-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .rider-app .rider-large-screen-grid-columns-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .rider-app .rider-large-screen-grid-columns-12 {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .rider-app .rider-large-screen-gap-12 {
+    gap: calc(var(--spacing) * 12);
+  }
+  .rider-app .rider-large-screen-font-size- {
+    font-size: var(--text-6xl);
+    line-height: var(--tw-leading, var(--text-6xl--line-height));
+  }
+}
+.rider-app .rider-dark-theme-style-border-emerald-800:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  border-color: var(--color-emerald-800);
+}
+.rider-app .rider-dark-theme-style-border-purple-800:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  border-color: var(--color-purple-800);
+}
+.rider-app .rider-dark-theme-style-border-purple-900-40:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  border-color: color-mix(in srgb, oklch(38.1% 0.176 304.987) 40%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-purple-900) 40%, transparent);
+  }
+}
+.rider-app .rider-dark-theme-style-border-slate-600:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  border-color: var(--color-slate-600);
+}
+.rider-app .rider-dark-theme-style-border-slate-700:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  border-color: var(--color-slate-700);
+}
+.rider-app .rider-dark-theme-style-border-slate-700-60:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  border-color: color-mix(in srgb, oklch(37.2% 0.044 257.287) 60%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-slate-700) 60%, transparent);
+  }
+}
+.rider-app .rider-dark-theme-style-border-slate-800:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  border-color: var(--color-slate-800);
+}
+.rider-app .rider-dark-theme-background-amber-950:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  background-color: var(--color-amber-950);
+}
+.rider-app .rider-dark-theme-background-emerald-950:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  background-color: var(--color-emerald-950);
+}
+.rider-app .rider-dark-theme-background-emerald-950-40:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  background-color: color-mix(in srgb, oklch(26.2% 0.051 172.552) 40%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-emerald-950) 40%, transparent);
+  }
+}
+.rider-app .rider-dark-theme-background-purple-950:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  background-color: var(--color-purple-950);
+}
+.rider-app .rider-dark-theme-background-purple-950-20:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  background-color: color-mix(in srgb, oklch(29.1% 0.149 302.717) 20%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-purple-950) 20%, transparent);
+  }
+}
+.rider-app .rider-dark-theme-background-purple-950-40:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  background-color: color-mix(in srgb, oklch(29.1% 0.149 302.717) 40%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-purple-950) 40%, transparent);
+  }
+}
+.rider-app .rider-dark-theme-background-slate-800:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  background-color: var(--color-slate-800);
+}
+.rider-app .rider-dark-theme-background-slate-800-30:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  background-color: color-mix(in srgb, oklch(27.9% 0.041 260.031) 30%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-slate-800) 30%, transparent);
+  }
+}
+.rider-app .rider-dark-theme-background-slate-800-40:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  background-color: color-mix(in srgb, oklch(27.9% 0.041 260.031) 40%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-slate-800) 40%, transparent);
+  }
+}
+.rider-app .rider-dark-theme-background-slate-800-60:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  background-color: color-mix(in srgb, oklch(27.9% 0.041 260.031) 60%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-slate-800) 60%, transparent);
+  }
+}
+.rider-app .rider-dark-theme-background-slate-800-80:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  background-color: color-mix(in srgb, oklch(27.9% 0.041 260.031) 80%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-slate-800) 80%, transparent);
+  }
+}
+.rider-app .rider-dark-theme-background-slate-900:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  background-color: var(--color-slate-900);
+}
+.rider-app .rider-dark-theme-gradient-from-slate-800:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  --tw-gradient-from: var(--color-slate-800);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-dark-theme-gradient-to-slate-900:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  --tw-gradient-to: var(--color-slate-900);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.rider-app .rider-dark-theme-text-color-amber-300:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  color: var(--color-amber-300);
+}
+.rider-app .rider-dark-theme-text-color-amber-400:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  color: var(--color-amber-400);
+}
+.rider-app .rider-dark-theme-text-color-emerald-300:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  color: var(--color-emerald-300);
+}
+.rider-app .rider-dark-theme-text-color-emerald-400:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  color: var(--color-emerald-400);
+}
+.rider-app .rider-dark-theme-text-color-purple-300:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  color: var(--color-purple-300);
+}
+.rider-app .rider-dark-theme-text-color-purple-400:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  color: var(--color-purple-400);
+}
+.rider-app .rider-dark-theme-text-color-red-400:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  color: var(--color-red-400);
+}
+.rider-app .rider-dark-theme-text-color-slate-100:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  color: var(--color-slate-100);
+}
+.rider-app .rider-dark-theme-text-color-slate-200:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  color: var(--color-slate-200);
+}
+.rider-app .rider-dark-theme-text-color-slate-300:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  color: var(--color-slate-300);
+}
+.rider-app .rider-dark-theme-text-color-slate-400:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  color: var(--color-slate-400);
+}
+.rider-app .rider-dark-theme-text-color-white:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  color: var(--color-white);
+}
+@media (hover: hover) {
+  .rider-app .rider-dark-theme-hover-background-red-950-30:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *):hover {
+    background-color: color-mix(in srgb, oklch(25.8% 0.092 26.042) 30%, transparent);
+  }
+  @supports (color: color-mix(in lab, red, red)) {
+    .rider-app .rider-dark-theme-hover-background-red-950-30:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *):hover {
+      background-color: color-mix(in oklab, var(--color-red-950) 30%, transparent);
+    }
+  }
+  .rider-app .rider-dark-theme-hover-background-slate-700:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *):hover {
+    background-color: var(--color-slate-700);
+  }
+}
+@property --tw-rotate-x {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-rotate-y {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-rotate-z {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-skew-x {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-skew-y {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-space-y-reverse {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-border-style {
+  syntax: "*";
+  inherits: false;
+  initial-value: solid;
+}
+@property --tw-gradient-position {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-gradient-from {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #0000;
+}
+@property --tw-gradient-via {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #0000;
+}
+@property --tw-gradient-to {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #0000;
+}
+@property --tw-gradient-stops {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-gradient-via-stops {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-gradient-from-position {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+@property --tw-gradient-via-position {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 50%;
+}
+@property --tw-gradient-to-position {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-leading {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-font-weight {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-tracking {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-shadow-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-inset-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-inset-shadow-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-inset-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-ring-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-ring-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-inset-ring-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-inset-ring-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-ring-inset {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-ring-offset-width {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --tw-ring-offset-color {
+  syntax: "*";
+  inherits: false;
+  initial-value: #fff;
+}
+@property --tw-ring-offset-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-blur {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-brightness {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-contrast {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-grayscale {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-hue-rotate {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-invert {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-opacity {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-saturate {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-sepia {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-drop-shadow {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-drop-shadow-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-drop-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-drop-shadow-size {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-blur {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-brightness {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-contrast {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-grayscale {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-hue-rotate {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-invert {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-opacity {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-saturate {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-sepia {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-duration {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-scale-x {
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+@property --tw-scale-y {
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+@property --tw-scale-z {
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+@property --tw-translate-x {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-translate-y {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-translate-z {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ping {
+  75%, 100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(-25%);
+    animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+  }
+  50% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  }
+}
+@layer properties {
+  @supports ((-webkit-hyphens: none) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
+    *, ::before, ::after, ::backdrop {
+      --tw-rotate-x: initial;
+      --tw-rotate-y: initial;
+      --tw-rotate-z: initial;
+      --tw-skew-x: initial;
+      --tw-skew-y: initial;
+      --tw-space-y-reverse: 0;
+      --tw-border-style: solid;
+      --tw-gradient-position: initial;
+      --tw-gradient-from: #0000;
+      --tw-gradient-via: #0000;
+      --tw-gradient-to: #0000;
+      --tw-gradient-stops: initial;
+      --tw-gradient-via-stops: initial;
+      --tw-gradient-from-position: 0%;
+      --tw-gradient-via-position: 50%;
+      --tw-gradient-to-position: 100%;
+      --tw-leading: initial;
+      --tw-font-weight: initial;
+      --tw-tracking: initial;
+      --tw-shadow: 0 0 #0000;
+      --tw-shadow-color: initial;
+      --tw-shadow-alpha: 100%;
+      --tw-inset-shadow: 0 0 #0000;
+      --tw-inset-shadow-color: initial;
+      --tw-inset-shadow-alpha: 100%;
+      --tw-ring-color: initial;
+      --tw-ring-shadow: 0 0 #0000;
+      --tw-inset-ring-color: initial;
+      --tw-inset-ring-shadow: 0 0 #0000;
+      --tw-ring-inset: initial;
+      --tw-ring-offset-width: 0px;
+      --tw-ring-offset-color: #fff;
+      --tw-ring-offset-shadow: 0 0 #0000;
+      --tw-blur: initial;
+      --tw-brightness: initial;
+      --tw-contrast: initial;
+      --tw-grayscale: initial;
+      --tw-hue-rotate: initial;
+      --tw-invert: initial;
+      --tw-opacity: initial;
+      --tw-saturate: initial;
+      --tw-sepia: initial;
+      --tw-drop-shadow: initial;
+      --tw-drop-shadow-color: initial;
+      --tw-drop-shadow-alpha: 100%;
+      --tw-drop-shadow-size: initial;
+      --tw-backdrop-blur: initial;
+      --tw-backdrop-brightness: initial;
+      --tw-backdrop-contrast: initial;
+      --tw-backdrop-grayscale: initial;
+      --tw-backdrop-hue-rotate: initial;
+      --tw-backdrop-invert: initial;
+      --tw-backdrop-opacity: initial;
+      --tw-backdrop-saturate: initial;
+      --tw-backdrop-sepia: initial;
+      --tw-duration: initial;
+      --tw-scale-x: 1;
+      --tw-scale-y: 1;
+      --tw-scale-z: 1;
+      --tw-translate-x: 0;
+      --tw-translate-y: 0;
+      --tw-translate-z: 0;
+    }
+  }
+}

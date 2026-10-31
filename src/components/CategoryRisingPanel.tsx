@@ -1040,34 +1040,34 @@ export default function CategoryRisingPanel({
   return (
     <div
       key={categoryId}
-      className="w-full bg-[#FFFFFF] min-h-[calc(100vh-120px)] border-t border-[#E8DFFF] animate-category-panel-rise overflow-hidden pt-2"
+      className="categoryrisingpanel__container-001 animate-category-panel-rise"
     >
-      <div className="max-w-7xl mx-auto px-3 sm:px-5 md:px-7 space-y-4 pb-12 sm:pb-16">
+      <div className="categoryrisingpanel__container-002">
         {/* 2. Category Panel Header (Icon + Title + Description + Close Button) */}
-        <div className="flex items-center justify-between pt-1 pb-1">
-          <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="categoryrisingpanel__layout-001">
+          <div className="categoryrisingpanel__layout-002">
             {/* Category Icon */}
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#F8F5FF] border border-[#E9DFFF] flex items-center justify-center shadow-2xs shrink-0 overflow-hidden">
+            <div className="categoryrisingpanel__layout-003">
               {meta.iconImage ? (
                 <img
                   src={meta.iconImage}
                   alt={meta.title}
-                  className="w-full h-full object-cover p-1 rounded-xl"
+                  className="categoryrisingpanel__image-001"
                   onError={(e) => {
                     e.currentTarget.style.display = "none";
                   }}
                 />
               ) : (
-                <span className="text-xl sm:text-2xl">{meta.iconEmoji}</span>
+                <span className="categoryrisingpanel__text-001">{meta.iconEmoji}</span>
               )}
             </div>
 
             {/* Title & Subtitle */}
-            <div className="min-w-0">
-              <h2 className="text-sm sm:text-base font-extrabold text-[#171329] tracking-tight leading-tight truncate">
+            <div className="categoryrisingpanel__container-003">
+              <h2 className="categoryrisingpanel__heading-001">
                 {meta.title}
               </h2>
-              <p className="text-[11px] sm:text-xs text-[#6B6580] leading-snug mt-0.5 line-clamp-1">
+              <p className="categoryrisingpanel__copy-001">
                 {meta.subtitle}
               </p>
             </div>
@@ -1077,7 +1077,7 @@ export default function CategoryRisingPanel({
           <button
             type="button"
             onClick={onClose}
-            className="w-7 h-7 rounded-full bg-[#F3EEFF] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white flex items-center justify-center text-xs font-bold transition-colors cursor-pointer shrink-0 ml-2 shadow-2xs"
+            className="categoryrisingpanel__action-button-001"
             title="Close category and return to All"
             aria-label="Close category"
           >
@@ -1142,7 +1142,7 @@ export default function CategoryRisingPanel({
           })}
 
         {/* 5. View Full Category Catalog CTA Button */}
-        <div className="pt-2 flex justify-center">
+        <div className="categoryrisingpanel__layout-004">
           <button
             type="button"
             onClick={() =>
@@ -1151,7 +1151,7 @@ export default function CategoryRisingPanel({
                 category: categoryId,
               })
             }
-            className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-white hover:bg-[#F3EEFF] border border-[#E9DFFF] text-[#6C2BD9] font-bold text-xs sm:text-sm transition-all shadow-2xs hover:shadow-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-98"
+            className="categoryrisingpanel__action-button-002"
           >
             <span>Explore all {meta.title} products</span>
             <span>→</span>

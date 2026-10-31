@@ -55,42 +55,42 @@ export default function OrderDetailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fade-in">
-      <div className="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl border border-[#E4E0F5] relative p-6 space-y-5">
+    <div className="orderdetailmodal__overlay-001 animate-fade-in">
+      <div className="orderdetailmodal__card-001">
         {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-[#E4E0F5]">
+        <div className="orderdetailmodal__layout-001">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-lg">📦</span>
-              <h2 className="text-lg font-black text-[#1A1A2E] font-display">
+            <div className="orderdetailmodal__layout-002">
+              <span className="orderdetailmodal__text-001">📦</span>
+              <h2 className="orderdetailmodal__heading-001">
                 Order #{order.order_number || order.id}
               </h2>
             </div>
-            <p className="text-xs text-[#7C6FA0] mt-0.5">
+            <p className="orderdetailmodal__copy-001">
               Placed on {new Date(order.created_at).toLocaleString()}
             </p>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-[#F0EEFF] hover:bg-[#E4E0F5] text-[#524B66] flex items-center justify-center font-bold text-sm cursor-pointer transition-colors"
+            className="orderdetailmodal__action-button-001"
           >
             ✕
           </button>
         </div>
 
         {/* Status Badge */}
-        <div className="flex items-center justify-between p-3.5 bg-[#FAF9FF] rounded-2xl border border-[#EDE9FE] flex-wrap gap-2">
+        <div className="orderdetailmodal__layout-003">
           <div>
-            <span className="text-[10px] uppercase font-bold text-[#7C6FA0]">Current Status</span>
-            <div className="text-sm font-black text-[#5B21F5] uppercase mt-0.5">
+            <span className="orderdetailmodal__text-002">Current Status</span>
+            <div className="orderdetailmodal__container-001">
               {order.order_status}
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="orderdetailmodal__layout-004">
             <button
               type="button"
               onClick={() => setShowInvoiceModal(true)}
-              className="px-3 py-1.5 bg-white border border-[#E4E0F5] hover:bg-[#FAF9FF] text-[#1A1A2E] text-xs font-bold rounded-xl shadow-xs transition-all flex items-center gap-1 cursor-pointer"
+              className="orderdetailmodal__action-button-002"
             >
               <span>🖨️</span>
               <span>Invoice</span>
@@ -100,7 +100,7 @@ export default function OrderDetailModal({
                 onClose();
                 onTrackOrder(order.id);
               }}
-              className="px-3 py-1.5 bg-[#5B21F5] text-white text-xs font-bold rounded-xl shadow-xs hover:bg-[#4A17D4] transition-all flex items-center gap-1 cursor-pointer"
+              className="orderdetailmodal__action-button-003"
             >
               <span>🗺️</span>
               <span>Track Live</span>
@@ -108,7 +108,7 @@ export default function OrderDetailModal({
             {isCancellable && (
               <button
                 onClick={() => setShowCancelPrompt(true)}
-                className="px-3 py-1.5 bg-red-50 text-red-600 border border-red-200 text-xs font-bold rounded-xl hover:bg-red-100 transition-all cursor-pointer"
+                className="orderdetailmodal__danger-button-001"
               >
                 Cancel Order
               </button>
@@ -118,30 +118,30 @@ export default function OrderDetailModal({
 
         {/* Cancellation Box */}
         {showCancelPrompt && (
-          <div className="p-4 bg-red-50 border border-red-200 rounded-2xl space-y-3 animate-slide-up">
-            <div className="flex justify-between items-center text-xs font-bold text-red-700">
+          <div className="orderdetailmodal__container-002 animate-slide-up">
+            <div className="orderdetailmodal__layout-005">
               <span>Cancel Order #{order.order_number}</span>
               <button onClick={() => setShowCancelPrompt(false)}>✕</button>
             </div>
-            {cancelError && <p className="text-xs text-red-600">{cancelError}</p>}
+            {cancelError && <p className="orderdetailmodal__copy-002">{cancelError}</p>}
             <input
               type="text"
               placeholder="Reason for cancellation (e.g. ordered by mistake)"
               value={cancelReason}
               onChange={(e) => setCancelReason(e.target.value)}
-              className="w-full px-3 py-2 text-xs bg-white border border-red-300 rounded-xl outline-none"
+              className="orderdetailmodal__form-field-001"
             />
-            <div className="flex gap-2 justify-end">
+            <div className="orderdetailmodal__layout-006">
               <button
                 onClick={() => setShowCancelPrompt(false)}
-                className="px-3 py-1.5 bg-white border border-gray-300 text-xs font-bold rounded-xl"
+                className="orderdetailmodal__action-button-004"
               >
                 Keep Order
               </button>
               <button
                 disabled={cancelling}
                 onClick={handleConfirmCancel}
-                className="px-4 py-1.5 bg-red-600 text-white text-xs font-bold rounded-xl hover:bg-red-700 disabled:opacity-50"
+                className="orderdetailmodal__danger-button-002"
               >
                 {cancelling ? "Cancelling..." : "Confirm Cancel"}
               </button>
@@ -150,65 +150,65 @@ export default function OrderDetailModal({
         )}
 
         {/* Shop Info */}
-        <div className="flex items-center gap-3 p-3 bg-white border border-[#E4E0F5] rounded-2xl">
-          <span className="text-2xl">🏪</span>
+        <div className="orderdetailmodal__card-002">
+          <span className="orderdetailmodal__text-003">🏪</span>
           <div>
-            <div className="text-xs font-bold text-[#1A1A2E]">{order.shop_name}</div>
-            <div className="text-[11px] text-[#7C6FA0]">{order.shop_address || "Civil Lines, Morena"}</div>
+            <div className="orderdetailmodal__container-003">{order.shop_name}</div>
+            <div className="orderdetailmodal__container-004">{order.shop_address || "Civil Lines, Morena"}</div>
           </div>
         </div>
 
         {/* Items */}
         <div>
-          <h3 className="text-xs font-bold text-[#7C6FA0] uppercase tracking-wider mb-2">
+          <h3 className="orderdetailmodal__heading-002">
             Items ({items.length})
           </h3>
-          <div className="divide-y divide-[#F0EEFF] border border-[#E4E0F5] rounded-2xl overflow-hidden bg-white">
+          <div className="orderdetailmodal__card-003">
             {items.map((it, idx) => (
-              <div key={idx} className="p-3 flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2">
-                  <span className="w-7 h-7 rounded-lg bg-[#F0EEFF] flex items-center justify-center">
+              <div key={idx} className="orderdetailmodal__layout-007">
+                <div className="orderdetailmodal__layout-002">
+                  <span className="orderdetailmodal__text-004">
                     {it.emoji || "🛍️"}
                   </span>
                   <div>
-                    <div className="font-bold text-[#1A1A2E]">{it.product_name || it.name}</div>
-                    <div className="text-[10px] text-[#7C6FA0]">
+                    <div className="orderdetailmodal__container-005">{it.product_name || it.name}</div>
+                    <div className="orderdetailmodal__container-006">
                       ₹{it.price} × {it.quantity || it.qty || 1}
                     </div>
                   </div>
                 </div>
-                <div className="font-black text-[#1A1A2E]">₹{it.total || it.price * (it.quantity || 1)}</div>
+                <div className="orderdetailmodal__container-007">₹{it.total || it.price * (it.quantity || 1)}</div>
               </div>
             ))}
           </div>
         </div>
 
         {/* Delivery Address & Payment */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <div className="p-3.5 bg-[#FAF9FF] rounded-2xl border border-[#EDE9FE] space-y-1">
-            <span className="font-bold text-[#5B21F5] block text-[10px] uppercase">
+        <div className="orderdetailmodal__grid-001">
+          <div className="orderdetailmodal__container-008">
+            <span className="orderdetailmodal__text-005">
               📍 Delivery Address
             </span>
-            <div className="font-bold text-[#1A1A2E]">{addr.name || "Customer"}</div>
-            <p className="text-[#475569]">
+            <div className="orderdetailmodal__container-005">{addr.name || "Customer"}</div>
+            <p className="orderdetailmodal__copy-003">
               {addr.house}, {addr.street}, {addr.area}
             </p>
-            <p className="text-[#7C6FA0]">
+            <p className="orderdetailmodal__copy-004">
               {addr.city}, {addr.state || "Madhya Pradesh"} - {addr.pincode || "476001"}
             </p>
           </div>
 
-          <div className="p-3.5 bg-[#FAF9FF] rounded-2xl border border-[#EDE9FE] space-y-1.5">
-            <span className="font-bold text-[#5B21F5] block text-[10px] uppercase">
+          <div className="orderdetailmodal__container-009">
+            <span className="orderdetailmodal__text-005">
               💳 Payment & Totals
             </span>
-            <div className="flex justify-between">
-              <span className="text-[#7C6FA0]">Method:</span>
-              <span className="font-bold uppercase text-[#1A1A2E]">{order.payment_method}</span>
+            <div className="orderdetailmodal__layout-008">
+              <span className="orderdetailmodal__text-006">Method:</span>
+              <span className="orderdetailmodal__text-007">{order.payment_method}</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-[#7C6FA0]">Delivery Mode:</span>
-              <span className="font-bold text-[#1A1A2E]">
+            <div className="orderdetailmodal__layout-008">
+              <span className="orderdetailmodal__text-006">Delivery Mode:</span>
+              <span className="orderdetailmodal__text-008">
                 {order.delivery_option === "pickup"
                   ? "🏪 Self Pickup"
                   : order.delivery_option === "schedule"
@@ -217,41 +217,41 @@ export default function OrderDetailModal({
               </span>
             </div>
             {order.estimated_delivery && (
-              <div className="flex justify-between">
-                <span className="text-[#7C6FA0]">Timing:</span>
-                <span className="font-bold text-[#5B21F5] text-[11px]">{order.estimated_delivery}</span>
+              <div className="orderdetailmodal__layout-008">
+                <span className="orderdetailmodal__text-006">Timing:</span>
+                <span className="orderdetailmodal__text-009">{order.estimated_delivery}</span>
               </div>
             )}
-            <div className="flex justify-between">
-              <span className="text-[#7C6FA0]">Status:</span>
-              <span className="font-bold uppercase text-[#16A34A]">{order.payment_status}</span>
+            <div className="orderdetailmodal__layout-008">
+              <span className="orderdetailmodal__text-006">Status:</span>
+              <span className="orderdetailmodal__text-010">{order.payment_status}</span>
             </div>
-            <div className="flex justify-between pt-1 border-t border-[#E4E0F5]">
-              <span className="font-bold text-[#1A1A2E]">Total Paid:</span>
-              <span className="font-black text-sm text-[#5B21F5]">₹{order.total}</span>
+            <div className="orderdetailmodal__layout-009">
+              <span className="orderdetailmodal__text-008">Total Paid:</span>
+              <span className="orderdetailmodal__text-011">₹{order.total}</span>
             </div>
           </div>
         </div>
 
         {/* Review or Complaint Section */}
-        <div className="p-4 bg-[#FAF9FF] border border-[#EDE9FE] rounded-2xl space-y-3">
-          <div className="text-xs font-bold text-[#1A1A2E] flex items-center gap-1.5">
+        <div className="orderdetailmodal__container-010">
+          <div className="orderdetailmodal__layout-010">
             <span>⭐</span>
             <span>Rate & Review this Order</span>
           </div>
           {reviewSubmitted ? (
-            <p className="text-xs font-bold text-[#16A34A]">
+            <p className="orderdetailmodal__copy-005">
               ✓ Thank you for your review! It helps other neighborhood customers.
             </p>
           ) : (
-            <form onSubmit={handleReviewSubmit} className="space-y-2">
-              <div className="flex gap-1.5">
+            <form onSubmit={handleReviewSubmit} className="orderdetailmodal__form-001">
+              <div className="orderdetailmodal__layout-011">
                 {[1, 2, 3, 4, 5].map((s) => (
                   <button
                     key={s}
                     type="button"
                     onClick={() => setRating(s)}
-                    className="text-lg cursor-pointer"
+                    className="orderdetailmodal__action-button-005"
                   >
                     {s <= rating ? "⭐" : "☆"}
                   </button>
@@ -262,11 +262,11 @@ export default function OrderDetailModal({
                 placeholder="Share your feedback with the local store..."
                 value={reviewText}
                 onChange={(e) => setReviewText(e.target.value)}
-                className="w-full text-xs px-3 py-2 bg-white border border-[#E4E0F5] rounded-xl outline-none"
+                className="orderdetailmodal__form-field-002"
               />
               <button
                 type="submit"
-                className="px-4 py-1.5 bg-[#5B21F5] text-white text-xs font-bold rounded-xl hover:bg-[#4A17D4]"
+                className="orderdetailmodal__action-button-006"
               >
                 Submit Feedback
               </button>

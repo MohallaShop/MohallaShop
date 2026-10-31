@@ -198,99 +198,99 @@ export const OrderAlertManager: React.FC<OrderAlertManagerProps> = ({
         const { itemsCount, summaryText, customer, orderNum, total } = getOrderSummary(incomingAlert);
 
         return (
-          <div className="fixed inset-0 z-50 flex flex-col justify-between items-center bg-gradient-to-b from-[#240A50] via-[#1A0538] to-[#0E0320] text-white p-6 sm:p-8 animate-in fade-in duration-200 select-none">
+          <div className="seller-layout-fixed seller-layout-inset-0 seller-layout-z-50 seller-layout-flex seller-layout-flex-col seller-layout-justify-between seller-layout-items-center seller-type-bg-gradient-to-b seller-utility-from-240a50 seller-utility-via-1a0538 seller-utility-to-0e0320 seller-color-text-white seller-spacing-p-6 seller-sm-spacing-p-8 seller-animation-enter seller-animation-fade-in seller-interaction-duration-200 seller-interaction-select-none">
             {/* Top Branding Header */}
-            <div className="w-full flex items-center justify-between text-white/80">
-              <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-lg bg-white/20 flex items-center justify-center text-xs font-black">
+            <div className="seller-sizing-w-full seller-layout-flex seller-layout-items-center seller-layout-justify-between seller-color-text-white-80">
+              <div className="seller-layout-flex seller-layout-items-center seller-spacing-gap-2">
+                <div className="seller-sizing-w-6 seller-sizing-h-6 seller-surface-rounded-lg seller-type-bg-white-20 seller-layout-flex seller-layout-items-center seller-layout-justify-center seller-type-text-xs seller-type-font-black">
                   M
                 </div>
-                <span className="text-xs font-bold tracking-wider uppercase text-purple-200">
+                <span className="seller-type-text-xs seller-type-font-bold seller-type-tracking-wider seller-type-uppercase seller-color-text-purple-200">
                   MohallaShop Merchant
                 </span>
               </div>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold animate-pulse">
+              <span className="seller-spacing-px-2-5 seller-spacing-py-0-5 seller-surface-rounded-full seller-type-bg-emerald-500-20 seller-color-text-emerald-300 seller-surface-border seller-color-border-emerald-500-30 seller-color-text-10px seller-type-font-bold seller-interaction-animate-pulse">
                 LIVE ORDER
               </span>
             </div>
 
             {/* Center: Concentric Ringing Indicator & Shop Avatar */}
-            <div className="flex flex-col items-center justify-center my-auto text-center space-y-4">
-              <div className="relative flex items-center justify-center">
+            <div className="seller-layout-flex seller-layout-flex-col seller-layout-items-center seller-layout-justify-center seller-spacing-my-auto seller-color-text-center seller-spacing-space-y-4">
+              <div className="seller-layout-relative seller-layout-flex seller-layout-items-center seller-layout-justify-center">
                 {/* Concentric Pulsing Wave Rings */}
-                <div className="absolute w-44 h-44 rounded-full bg-purple-500/10 animate-ping duration-1000" />
-                <div className="absolute w-36 h-36 rounded-full bg-purple-500/20 animate-pulse duration-700" />
-                <div className="relative w-24 h-24 rounded-full bg-gradient-to-tr from-[#6C2BD9] to-[#9333EA] p-1 shadow-2xl shadow-purple-600/50">
+                <div className="seller-layout-absolute seller-sizing-w-44 seller-sizing-h-44 seller-surface-rounded-full seller-type-bg-purple-500-10 seller-interaction-animate-ping seller-interaction-duration-1000" />
+                <div className="seller-layout-absolute seller-sizing-w-36 seller-sizing-h-36 seller-surface-rounded-full seller-type-bg-purple-500-20 seller-interaction-animate-pulse seller-interaction-duration-700" />
+                <div className="seller-layout-relative seller-sizing-w-24 seller-sizing-h-24 seller-surface-rounded-full seller-type-bg-gradient-to-tr seller-utility-from-6c2bd9 seller-utility-to-9333ea seller-spacing-p-1 seller-surface-shadow-2xl seller-surface-shadow-purple-600-50">
                   <img
                     src={shopLogo}
                     alt={shopName}
-                    className="w-full h-full object-cover rounded-full border-2 border-white/60"
+                    className="seller-sizing-w-full seller-sizing-h-full seller-layout-object-cover seller-surface-rounded-full seller-surface-border-2 seller-color-border-white-60"
                   />
                 </div>
               </div>
 
               <div>
-                <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                <h2 className="seller-type-text-2xl seller-sm-type-text-3xl seller-type-font-black seller-color-text-white seller-type-tracking-tight">
                   New Order
                 </h2>
-                <div className="text-sm font-extrabold text-purple-300 mt-1">
+                <div className="seller-type-text-sm seller-type-font-extrabold seller-color-text-purple-300 seller-spacing-mt-1">
                   {orderNum}
                 </div>
-                <div className="text-xl sm:text-2xl font-bold text-white mt-1">
+                <div className="seller-color-text-xl seller-sm-type-text-2xl seller-type-font-bold seller-color-text-white seller-spacing-mt-1">
                   ₹{total} • {itemsCount} {itemsCount > 1 ? "Items" : "Item"}
                 </div>
-                <div className="text-xs text-purple-200/90 mt-1">
-                  From <strong className="text-white">{customer}</strong>
+                <div className="seller-type-text-xs seller-color-text-purple-200-90 seller-spacing-mt-1">
+                  From <strong className="seller-color-text-white">{customer}</strong>
                 </div>
-                <div className="text-[11px] text-purple-300/70 mt-0.5">
+                <div className="seller-color-text-11px seller-color-text-purple-300-70 seller-spacing-mt-0-5">
                   {summaryText}
                 </div>
               </div>
 
               {/* Sound Wave Bars Animation */}
-              <div className="flex items-center justify-center gap-1.5 h-8 pt-2">
+              <div className="seller-layout-flex seller-layout-items-center seller-layout-justify-center seller-spacing-gap-1-5 seller-sizing-h-8 seller-spacing-pt-2">
                 {[14, 24, 32, 18, 28, 36, 20, 32, 16, 26, 34, 18].map((h, i) => (
                   <span
                     key={i}
                     style={{ height: `${h}px` }}
-                    className="w-1 bg-purple-400 rounded-full animate-pulse"
+                    className="seller-sizing-w-1 seller-type-bg-purple-400 seller-surface-rounded-full seller-interaction-animate-pulse"
                   />
                 ))}
               </div>
             </div>
 
             {/* Bottom Actions: Ignore (Red) & View Order (Green) */}
-            <div className="w-full max-w-xs flex items-center justify-around gap-6 pb-4">
+            <div className="seller-sizing-w-full seller-sizing-max-w-xs seller-layout-flex seller-layout-items-center seller-layout-justify-around seller-spacing-gap-6 seller-spacing-pb-4">
               {/* Ignore Button */}
-              <div className="flex flex-col items-center gap-2">
+              <div className="seller-layout-flex seller-layout-flex-col seller-layout-items-center seller-spacing-gap-2">
                 <button
                   type="button"
                   onClick={() => handleIgnoreRingAlert(incomingAlert)}
-                  className="w-16 h-16 rounded-full bg-[#EF4444] hover:bg-[#DC2626] text-white flex items-center justify-center shadow-lg shadow-red-500/30 transition-transform active:scale-95 cursor-pointer"
+                  className="seller-sizing-w-16 seller-sizing-h-16 seller-surface-rounded-full seller-type-bg-ef4444 seller-hover-type-bg-dc2626 seller-color-text-white seller-layout-flex seller-layout-items-center seller-layout-justify-center seller-surface-shadow-lg seller-surface-shadow-red-500-30 seller-interaction-transition-transform seller-active-interaction-scale-95 seller-interaction-cursor-pointer"
                   title="Ignore Ringing"
                   aria-label="Ignore"
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.6} className="w-7 h-7">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.6} className="seller-sizing-w-7 seller-sizing-h-7">
                     <path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </button>
-                <span className="text-xs font-bold text-white/90">Ignore</span>
+                <span className="seller-type-text-xs seller-type-font-bold seller-color-text-white-90">Ignore</span>
               </div>
 
               {/* View Order Button */}
-              <div className="flex flex-col items-center gap-2">
+              <div className="seller-layout-flex seller-layout-flex-col seller-layout-items-center seller-spacing-gap-2">
                 <button
                   type="button"
                   onClick={() => handleViewFromRingAlert(incomingAlert)}
-                  className="w-16 h-16 rounded-full bg-[#10B981] hover:bg-[#059669] text-white flex items-center justify-center shadow-lg shadow-emerald-500/30 transition-transform active:scale-95 cursor-pointer"
+                  className="seller-sizing-w-16 seller-sizing-h-16 seller-surface-rounded-full seller-type-bg-10b981 seller-hover-type-bg-059669 seller-color-text-white seller-layout-flex seller-layout-items-center seller-layout-justify-center seller-surface-shadow-lg seller-surface-shadow-emerald-500-30 seller-interaction-transition-transform seller-active-interaction-scale-95 seller-interaction-cursor-pointer"
                   title="View Order"
                   aria-label="View Order"
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.8} className="w-7 h-7">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.8} className="seller-sizing-w-7 seller-sizing-h-7">
                     <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </button>
-                <span className="text-xs font-bold text-white">View Order</span>
+                <span className="seller-type-text-xs seller-type-font-bold seller-color-text-white">View Order</span>
               </div>
             </div>
           </div>
@@ -305,50 +305,50 @@ export const OrderAlertManager: React.FC<OrderAlertManagerProps> = ({
 
         return (
           <div
-            className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-2xs p-3 sm:p-4 animate-in fade-in duration-150"
+            className="seller-layout-fixed seller-layout-inset-0 seller-layout-z-50 seller-layout-flex seller-layout-items-end seller-layout-justify-center seller-type-bg-black-50 seller-effect-backdrop-blur-2xs seller-spacing-p-3 seller-sm-spacing-p-4 seller-animation-enter seller-animation-fade-in seller-interaction-duration-150"
             onClick={handleDismissBottomSheet}
           >
             <div
-              className="bg-white rounded-3xl w-full max-w-sm shadow-2xl border border-[#E2E8F0] p-5 sm:p-6 text-center space-y-3 relative animate-in slide-in-from-bottom duration-200"
+              className="seller-type-bg-white seller-surface-rounded-3xl seller-sizing-w-full seller-sizing-max-w-sm seller-surface-shadow-2xl seller-surface-border seller-color-border-e2e8f0 seller-spacing-p-5 seller-sm-spacing-p-6 seller-color-text-center seller-spacing-space-y-3 seller-layout-relative seller-animation-enter seller-animation-slide-up seller-interaction-duration-200"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Drag handle */}
-              <div className="w-10 h-1 bg-gray-300 rounded-full mx-auto -mt-2 mb-2" />
+              <div className="seller-sizing-w-10 seller-sizing-h-1 seller-type-bg-gray-300 seller-surface-rounded-full seller-spacing-mx-auto seller-utility-mt-2 seller-spacing-mb-2" />
 
               {/* Close Button Top-Right */}
               <button
                 type="button"
                 onClick={handleDismissBottomSheet}
-                className="absolute top-3.5 right-3.5 w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 text-xs font-bold text-[#64748B] flex items-center justify-center cursor-pointer transition-colors"
+                className="seller-layout-absolute seller-layout-top-3-5 seller-layout-right-3-5 seller-sizing-w-7 seller-sizing-h-7 seller-surface-rounded-full seller-type-bg-gray-100 seller-hover-type-bg-gray-200 seller-type-text-xs seller-type-font-bold seller-color-text-64748b seller-layout-flex seller-layout-items-center seller-layout-justify-center seller-interaction-cursor-pointer seller-interaction-transition-colors"
                 title="Dismiss"
               >
                 ✕
               </button>
 
               {/* Golden Ringing Bell Icon */}
-              <div className="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 mx-auto flex items-center justify-center text-3xl shadow-sm animate-bounce duration-700">
+              <div className="seller-sizing-w-14 seller-sizing-h-14 seller-surface-rounded-2xl seller-type-bg-amber-50 seller-surface-border seller-color-border-amber-200 seller-spacing-mx-auto seller-layout-flex seller-layout-items-center seller-layout-justify-center seller-type-text-3xl seller-surface-shadow-sm seller-interaction-animate-bounce seller-interaction-duration-700">
                 🔔
               </div>
 
               {/* Title & Order Details */}
               <div>
-                <h3 className="font-extrabold text-base sm:text-lg text-[#1E1B4B]">
+                <h3 className="seller-type-font-extrabold seller-type-text-base seller-sm-type-text-lg seller-color-text-1e1b4b">
                   New Order Received!
                 </h3>
-                <div className="text-xs font-bold text-[#5B21F5] mt-1">
+                <div className="seller-type-text-xs seller-type-font-bold seller-color-text-5b21f5 seller-spacing-mt-1">
                   {orderNum} • ₹{total}
                 </div>
-                <div className="text-xs text-[#64748B] mt-0.5">
+                <div className="seller-type-text-xs seller-color-text-64748b seller-spacing-mt-0-5">
                   {itemsCount} {itemsCount > 1 ? "Items" : "Item"} • From {customer}
                 </div>
               </div>
 
               {/* Action Button: View Order */}
-              <div className="pt-2">
+              <div className="seller-spacing-pt-2">
                 <button
                   type="button"
                   onClick={() => handleViewFromBottomSheet(bottomSheetOrder)}
-                  className="w-full py-3 rounded-2xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-extrabold text-sm shadow-md shadow-[#5B21F5]/25 transition-all cursor-pointer"
+                  className="seller-sizing-w-full seller-spacing-py-3 seller-surface-rounded-2xl seller-type-bg-5b21f5 seller-hover-type-bg-4c1d95 seller-color-text-white seller-type-font-extrabold seller-type-text-sm seller-surface-shadow-md seller-surface-shadow-5b21f5-25 seller-interaction-transition-all seller-interaction-cursor-pointer"
                 >
                   View Order
                 </button>

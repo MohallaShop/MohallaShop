@@ -20,82 +20,82 @@ export const RiderSuspended: React.FC<RiderSuspendedProps> = ({
   refreshing = false,
 }) => {
   return (
-    <div className="min-h-screen bg-[#F6F4FF] text-[#1E1B4B] flex flex-col">
-      <header className="border-b border-[#E7E2FA] bg-white/80 backdrop-blur px-4 py-3">
-        <div className="max-w-md mx-auto flex items-center justify-between">
-          <span className="text-sm font-black tracking-tight text-[#3B1E8F]">
-            Mohalla<span className="text-[#C8951A]">Rider</span>
+    <div className="rider-minimum-height-screen rider-background-hex-f6f4ff rider-text-color-hex-1e1b4b rider-display-flex rider-flex-direction-column">
+      <header className="rider-border-bottom-width-default rider-style-border-hex-e7e2fa rider-background-white-80 rider-style-backdrop-blur rider-padding-inline-4 rider-padding-block-3">
+        <div className="rider-maximum-width-md rider-margin-inline-auto rider-display-flex rider-align-items-center rider-justify-content-between">
+          <span className="rider-font-size--2d736d rider-font-weight-black rider-letter-spacing-tight rider-text-color-hex-3b1e8f">
+            Mohalla<span className="rider-text-color-hex-c8951a">Rider</span>
           </span>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B5AA6]">
+          <span className="rider-font-size--70785d rider-font-weight-bold rider-text-transform-uppercase rider-letter-spacing-wider rider-text-color-hex-6b5aa6">
             Partner ID: MHL-RDR-{String(rider.id).padStart(4, "0")}
           </span>
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-md mx-auto px-4 py-8 space-y-4">
-        <div className="bg-white border border-[#EAD9C0] rounded-3xl p-6 text-center shadow-sm">
-          <div className="w-16 h-16 rounded-2xl bg-[#FDF3E0] text-[#C8951A] mx-auto flex items-center justify-center">
-            <ShieldAlert className="w-8 h-8" />
+      <main className="rider-flex-1 rider-width-full rider-maximum-width-md rider-margin-inline-auto rider-padding-inline-4 rider-padding-block-8 rider-children-space-block-4">
+        <div className="rider-background-white rider-border-width-default rider-style-border-hex-ead9c0 rider-border-radius- rider-padding-6 rider-text-align- rider-box-shadow--2d736d">
+          <div className="rider-width-16 rider-height-16 rider-border-radius--32786c rider-background-hex-fdf3e0 rider-text-color-hex-c8951a rider-margin-inline-auto rider-display-flex rider-align-items-center rider-justify-content-center">
+            <ShieldAlert className="rider-width-8 rider-height-8" />
           </div>
-          <h1 className="mt-4 text-xl font-black text-[#2A1B5E]">Account Paused</h1>
-          <p className="mt-1 text-xs text-[#5B5486] leading-relaxed">
-            Your delivery partner account is currently <strong className="uppercase">{rider.status}</strong>.
+          <h1 className="rider-margin-top-4 rider-text-color-xl rider-font-weight-black rider-text-color-hex-2a1b5e">Account Paused</h1>
+          <p className="rider-margin-top-1 rider-font-size- rider-text-color-hex-5b5486 rider-line-height-relaxed">
+            Your delivery partner account is currently <strong className="rider-text-transform-uppercase">{rider.status}</strong>.
             You cannot receive or accept delivery orders until the MohallaShop fleet team reactivates it.
           </p>
-          <div className="mt-4 p-3 rounded-2xl bg-[#F6F4FF] border border-[#E7E2FA] text-left text-xs space-y-1.5">
-            <div className="flex justify-between">
-              <span className="text-[#6B5AA6]">Registered mobile</span>
-              <span className="font-mono font-bold">+91 {rider.phone.replace(/[^0-9]/g, "").slice(-10)}</span>
+          <div className="rider-margin-top-4 rider-padding-3 rider-border-radius--32786c rider-background-hex-f6f4ff rider-border-width-default rider-style-border-hex-e7e2fa rider-text-align--656674 rider-font-size- rider-children-space-block-1-5">
+            <div className="rider-display-flex rider-justify-content-between">
+              <span className="rider-text-color-hex-6b5aa6">Registered mobile</span>
+              <span className="rider-font-family- rider-font-weight-bold">+91 {rider.phone.replace(/[^0-9]/g, "").slice(-10)}</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-[#6B5AA6]">City</span>
-              <span className="font-semibold">{rider.city}</span>
+            <div className="rider-display-flex rider-justify-content-between">
+              <span className="rider-text-color-hex-6b5aa6">City</span>
+              <span className="rider-font-weight-semibold">{rider.city}</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-[#6B5AA6]">KYC status</span>
-              <span className="font-semibold uppercase">{rider.kyc_status}</span>
+            <div className="rider-display-flex rider-justify-content-between">
+              <span className="rider-text-color-hex-6b5aa6">KYC status</span>
+              <span className="rider-font-weight-semibold rider-text-transform-uppercase">{rider.kyc_status}</span>
             </div>
           </div>
         </div>
 
-        <div className="bg-white border border-[#E7E2FA] rounded-3xl p-5 shadow-sm space-y-3">
-          <h2 className="text-xs font-black uppercase tracking-wider text-[#3B1E8F] flex items-center gap-1.5">
-            <LifeBuoy className="w-4 h-4" /> Need help?
+        <div className="rider-background-white rider-border-width-default rider-style-border-hex-e7e2fa rider-border-radius- rider-padding-5 rider-box-shadow--2d736d rider-children-space-block-3">
+          <h2 className="rider-font-size- rider-font-weight-black rider-text-transform-uppercase rider-letter-spacing-wider rider-text-color-hex-3b1e8f rider-display-flex rider-align-items-center rider-gap-1-5">
+            <LifeBuoy className="rider-width-4 rider-height-4" /> Need help?
           </h2>
-          <p className="text-xs text-[#5B5486]">
+          <p className="rider-font-size- rider-text-color-hex-5b5486">
             Contact the fleet support team with your Partner ID and we will review your account.
           </p>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="rider-display-grid rider-grid-columns-2 rider-gap-2">
             <a
               href="tel:+919826012345"
-              className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#3B1E8F] text-white text-xs font-bold"
+              className="rider-display-flex rider-align-items-center rider-justify-content-center rider-gap-1-5 rider-padding-block-2-5 rider-border-radius--2d786c rider-background-hex-3b1e8f rider-text-color-white rider-font-size- rider-font-weight-bold"
             >
-              <Phone className="w-3.5 h-3.5" /> Call support
+              <Phone className="rider-width-3-5 rider-height-3-5" /> Call support
             </a>
             <a
               href="mailto:support@mohallashop.in"
-              className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#FDF3E0] text-[#8A6410] border border-[#EAD9C0] text-xs font-bold"
+              className="rider-display-flex rider-align-items-center rider-justify-content-center rider-gap-1-5 rider-padding-block-2-5 rider-border-radius--2d786c rider-background-hex-fdf3e0 rider-text-color-hex-8a6410 rider-border-width-default rider-style-border-hex-ead9c0 rider-font-size- rider-font-weight-bold"
             >
-              <Mail className="w-3.5 h-3.5" /> Email
+              <Mail className="rider-width-3-5 rider-height-3-5" /> Email
             </a>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="rider-display-grid rider-grid-columns-2 rider-gap-2">
           <button
             type="button"
             onClick={onRefresh}
             disabled={refreshing}
-            className="flex items-center justify-center gap-1.5 py-3 rounded-xl bg-white border border-[#E7E2FA] text-[#3B1E8F] text-xs font-bold disabled:opacity-60"
+            className="rider-display-flex rider-align-items-center rider-justify-content-center rider-gap-1-5 rider-padding-block-3 rider-border-radius--2d786c rider-background-white rider-border-width-default rider-style-border-hex-e7e2fa rider-text-color-hex-3b1e8f rider-font-size- rider-font-weight-bold rider-disabled-opacity-60"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`} /> Refresh status
+            <RefreshCw className={`rider-width-3-5 rider-height-3-5 ${refreshing ? "animate-spin" : ""}`} /> Refresh status
           </button>
           <button
             type="button"
             onClick={onLogout}
-            className="flex items-center justify-center gap-1.5 py-3 rounded-xl bg-[#F6F4FF] border border-[#E7E2FA] text-[#5B5486] text-xs font-bold"
+            className="rider-display-flex rider-align-items-center rider-justify-content-center rider-gap-1-5 rider-padding-block-3 rider-border-radius--2d786c rider-background-hex-f6f4ff rider-border-width-default rider-style-border-hex-e7e2fa rider-text-color-hex-5b5486 rider-font-size- rider-font-weight-bold"
           >
-            <LogOut className="w-3.5 h-3.5" /> Log out
+            <LogOut className="rider-width-3-5 rider-height-3-5" /> Log out
           </button>
         </div>
       </main>

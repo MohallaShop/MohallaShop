@@ -59,14 +59,14 @@ class AdminModuleErrorBoundary extends React.Component<AdminModuleErrorBoundaryP
   render() {
     if (this.state.hasError) {
       return (
-        <div className="p-8 max-w-lg mx-auto my-12 bg-white dark:bg-[#131B2E] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm text-center">
-          <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl mx-auto mb-3 border border-amber-200 dark:border-amber-800">
+        <div className="admin-app__panel-613972b">
+          <div className="admin-app__layout-7a97271">
             ⚠️
           </div>
-          <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1">
+          <h3 className="admin-app__heading-c7f4c76">
             Section Load Glitch
           </h3>
-          <p className="text-xs text-slate-500 mb-4">
+          <p className="admin-app__body-text-766b03e">
             {this.state.error?.message || "An unexpected error occurred while loading this section."}
           </p>
           <button
@@ -75,7 +75,7 @@ class AdminModuleErrorBoundary extends React.Component<AdminModuleErrorBoundaryP
               this.setState({ hasError: false, error: null });
               this.props.onRetry();
             }}
-            className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors cursor-pointer"
+            className="admin-app__action-c7ca34c"
           >
             Retry Section
           </button>
@@ -134,12 +134,12 @@ export const App: React.FC = () => {
   // Loading screen
   if (loading) {
     return (
-      <div className="min-h-screen w-screen bg-[#1E1B4B] flex flex-col items-center justify-center p-4">
-        <div className="w-12 h-12 rounded-xl bg-[#5B21F5] flex items-center justify-center text-white font-black text-xl shadow-lg shadow-[#5B21F5]/30 animate-pulse mb-3">
+      <div className="admin-app__layout-d2b63f8">
+        <div className="admin-app__layout-7dfe21b">
           M
         </div>
-        <div className="text-sm font-bold text-white tracking-tight">MohallaShop Admin</div>
-        <div className="text-xs text-purple-300 font-semibold uppercase tracking-widest mt-1">
+        <div className="admin-app__section-81a611c">MohallaShop Admin</div>
+        <div className="admin-app__section-f574d9d">
           Loading Control Center...
         </div>
       </div>

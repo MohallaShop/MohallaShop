@@ -92,31 +92,31 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
   const filtered = notifications.filter((n) => typeFilter === "all" || n.type === typeFilter);
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="admin-notifications-page__section-90b59ee">
+      <div className="admin-notifications-page__layout-46dcb42">
         <div>
           <h2 className="admin-heading">Notification & Communications Center</h2>
-          <p className="admin-desc mt-0.5">
+          <p className="admin-notifications-page__body-text-824c428 admin-desc">
             Operational alerts, partner submissions, broadcast announcements, and real-time reminders.
           </p>
         </div>
-        <div className="flex items-center gap-2 self-start sm:self-auto">
+        <div className="admin-notifications-page__layout-3db792d">
           <button
             onClick={() => setBroadcastOpen(true)}
-            className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-xs cursor-pointer transition-colors"
+            className="admin-notifications-page__action-f9afbdc"
           >
             📢 Broadcast Announcement
           </button>
           <button
             onClick={handleMarkAllRead}
-            className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer transition-colors"
+            className="admin-notifications-page__action-e0276f6"
           >
             ✓ Mark All Read
           </button>
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+      <div className="admin-notifications-page__layout-4491bfa">
         {[
           { id: "all", label: "All Alerts" },
           { id: "announcement", label: "Broadcasts" },
@@ -128,10 +128,10 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
           <button
             key={t.id}
             onClick={() => setTypeFilter(t.id)}
-            className={`px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+            className={`admin-notifications-page__action-6acd87b ${
               typeFilter === t.id
-                ? "bg-slate-900 dark:bg-purple-600 text-white font-bold"
-                : "bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
+                ? "admin-notifications-page__action-0336669"
+                : "admin-notifications-page__action-da862ac"
             }`}
           >
             {t.label}
@@ -139,39 +139,39 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
         ))}
       </div>
 
-      <div className="admin-card overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
+      <div className="admin-notifications-page__section-f9f95af admin-card">
         {loading ? (
-          <div className="p-8 text-center text-xs text-slate-400">Loading notification stream...</div>
+          <div className="admin-notifications-page__section-679226c">Loading notification stream...</div>
         ) : filtered.length === 0 ? (
-          <div className="p-10 text-center text-xs text-slate-400">No notifications found in this category.</div>
+          <div className="admin-notifications-page__section-6768629">No notifications found in this category.</div>
         ) : (
           filtered.map((n) => (
             <div
               key={n.id}
               onClick={() => handleNotificationClick(n)}
-              className={`p-3 sm:p-3.5 flex items-start justify-between gap-3 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 cursor-pointer transition-colors ${
-                !n.is_read ? "bg-emerald-50/30 dark:bg-emerald-950/20" : "bg-white dark:bg-[#131B2E]"
+              className={`admin-notifications-page__layout-dd735d4 ${
+                !n.is_read ? "admin-notifications-page__section-cda8e03" : "admin-notifications-page__section-e307e3b"
               }`}
             >
-              <div className="flex items-start gap-3 min-w-0 flex-1">
-                <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-sm shrink-0">
+              <div className="admin-notifications-page__layout-ce38a56">
+                <div className="admin-notifications-page__layout-617aec6">
                   {n.type === "seller_application" ? "🏪" : n.type === "support_issue" ? "🎧" : n.type === "announcement" ? "📢" : "🔔"}
                 </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-slate-900 dark:text-white text-xs truncate">{n.title}</span>
+                <div className="admin-notifications-page__section-e7df64b">
+                  <div className="admin-notifications-page__layout-02f8e65">
+                    <span className="admin-notifications-page__text-1952bd5">{n.title}</span>
                     {!n.is_read && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                      <span className="admin-notifications-page__badge-f2928ac" />
                     )}
                   </div>
-                  <p className="text-[11.5px] text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-2 leading-relaxed">{n.message}</p>
-                  <span className="text-[10px] text-slate-400 mt-1 block">
+                  <p className="admin-notifications-page__body-text-3d0b630">{n.message}</p>
+                  <span className="admin-notifications-page__text-fbb3cf7">
                     {new Date(n.created_at).toLocaleString()}
                   </span>
                 </div>
               </div>
               {n.link && (
-                <span className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold shrink-0 self-center">
+                <span className="admin-notifications-page__text-850e0f0">
                   Inspect →
                 </span>
               )}
@@ -186,17 +186,17 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
         onClose={() => setBroadcastOpen(false)}
         title="Broadcast Announcement"
         subtitle="Dispatch in-app notices and operational push updates across MohallaShop."
-        widthClass="max-w-xl sm:max-w-2xl"
+        widthClass="admin-notifications-page__drawer-width-295fc99"
       >
-        <form onSubmit={handleSendBroadcast} className="space-y-4 text-xs">
+        <form onSubmit={handleSendBroadcast} className="admin-notifications-page__form-28ec205">
           <div>
-            <label className="block font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider text-[11px] mb-1">
+            <label className="admin-notifications-page__field-label-b48bab7">
               Target Audience
             </label>
             <select
               value={broadcastData.target_audience}
               onChange={(e) => setBroadcastData({ ...broadcastData, target_audience: e.target.value })}
-              className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+              className="admin-notifications-page__field-34bdc6c"
             >
               <option value="all">Entire MohallaShop Community (All Users)</option>
               <option value="customers">Customers / Shoppers Only</option>
@@ -206,13 +206,13 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider text-[11px] mb-1">
+            <label className="admin-notifications-page__field-label-b48bab7">
               Announcement Category
             </label>
             <select
               value={broadcastData.type}
               onChange={(e) => setBroadcastData({ ...broadcastData, type: e.target.value })}
-              className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+              className="admin-notifications-page__field-34bdc6c"
             >
               <option value="announcement">📢 General Announcement</option>
               <option value="system_alert">⚠️ System Alert / Maintenance</option>
@@ -222,7 +222,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider text-[11px] mb-1">
+            <label className="admin-notifications-page__field-label-b48bab7">
               Headline Title *
             </label>
             <input
@@ -231,12 +231,12 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
               value={broadcastData.title}
               onChange={(e) => setBroadcastData({ ...broadcastData, title: e.target.value })}
               placeholder="e.g. Diwal Express Deliveries Now Live in Morena!"
-              className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium"
+              className="admin-notifications-page__field-db674b8"
             />
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider text-[11px] mb-1">
+            <label className="admin-notifications-page__field-label-b48bab7">
               Announcement Content / Body *
             </label>
             <textarea
@@ -245,12 +245,12 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
               value={broadcastData.message}
               onChange={(e) => setBroadcastData({ ...broadcastData, message: e.target.value })}
               placeholder="Detail the operational notice, discount policy, or system schedule..."
-              className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white leading-relaxed"
+              className="admin-notifications-page__field-157217b"
             />
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider text-[11px] mb-1">
+            <label className="admin-notifications-page__field-label-b48bab7">
               Action Deep Link
             </label>
             <input
@@ -258,22 +258,22 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
               value={broadcastData.link}
               onChange={(e) => setBroadcastData({ ...broadcastData, link: e.target.value })}
               placeholder="e.g. /offers or /sellers"
-              className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"
+              className="admin-notifications-page__field-ea28682"
             />
           </div>
 
-          <div className="pt-3 border-t border-slate-100 dark:border-slate-700 flex items-center justify-end gap-2">
+          <div className="admin-notifications-page__layout-3108c55">
             <button
               type="button"
               onClick={() => setBroadcastOpen(false)}
-              className="px-3 py-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg cursor-pointer"
+              className="admin-notifications-page__action-54f8103"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={sendingBroadcast}
-              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg cursor-pointer disabled:opacity-50 transition-colors shadow-xs"
+              className="admin-notifications-page__action-17a3fb2"
             >
               {sendingBroadcast ? "Dispatching..." : "Send Announcement"}
             </button>

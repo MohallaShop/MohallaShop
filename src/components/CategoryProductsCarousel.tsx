@@ -105,38 +105,38 @@ export default function CategoryProductsCarousel({
   }
 
   return (
-    <div className="bg-white border border-[#E8DFFF] rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 shadow-2xs">
+    <div className="categoryproductscarousel__card-001">
       {/* SECTION HEADER */}
-      <div className="flex items-center justify-between mb-2 sm:mb-2.5 flex-wrap gap-2">
-        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-[#EDE9FE] text-[#6C2BD9] flex items-center justify-center text-xs sm:text-sm shadow-2xs shrink-0">
+      <div className="categoryproductscarousel__layout-001">
+        <div className="categoryproductscarousel__layout-002">
+          <div className="categoryproductscarousel__layout-003">
             {meta.emoji}
           </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight truncate">
+          <div className="categoryproductscarousel__container-001">
+            <div className="categoryproductscarousel__layout-004">
+              <h3 className="categoryproductscarousel__heading-001">
                 {meta.title}
               </h3>
-              <span className="bg-[#EDE9FE] text-[#6C2BD9] text-[8px] sm:text-[9px] font-black px-1.5 py-0.5 rounded-full shrink-0">
+              <span className="categoryproductscarousel__status-badge-001">
                 {products.length} items
               </span>
             </div>
-            <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5 truncate">
+            <p className="categoryproductscarousel__copy-001">
               {meta.subtitle}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="categoryproductscarousel__layout-005">
           {/* Desktop Left/Right Navigation Arrows */}
-          <div className="hidden sm:flex items-center gap-1">
+          <div className="categoryproductscarousel__container-002">
             <button
               type="button"
               onClick={() => scroll("left")}
               aria-label="Scroll products left"
-              className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
+              className="categoryproductscarousel__action-button-001"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="categoryproductscarousel__icon-001">
                 <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
@@ -144,9 +144,9 @@ export default function CategoryProductsCarousel({
               type="button"
               onClick={() => scroll("right")}
               aria-label="Scroll products right"
-              className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
+              className="categoryproductscarousel__action-button-001"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="categoryproductscarousel__icon-001">
                 <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
@@ -161,7 +161,7 @@ export default function CategoryProductsCarousel({
                 category: categoryLabel || categoryKey,
               })
             }
-            className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
+            className="categoryproductscarousel__action-button-002"
           >
             <span>See all</span>
             <span>→</span>
@@ -172,7 +172,7 @@ export default function CategoryProductsCarousel({
       {/* HORIZONTAL PRODUCT CAROUSEL - EXACT SAME DESIGN AS HOMEPAGE CAROUSELS */}
       <div
         ref={scrollRef}
-        className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2.5 -mt-2 pb-2.5 -mx-1 px-1 scroll-smooth"
+        className="categoryproductscarousel__layout-006"
         style={{ scrollbarWidth: "none" }}
       >
         {products.map((product, idx) => {
@@ -183,7 +183,7 @@ export default function CategoryProductsCarousel({
           return (
             <div
               key={`cat-prod-${product.name}-${idx}`}
-              className={`w-[126px] sm:w-[142px] md:w-[155px] lg:w-[165px] flex-shrink-0 snap-start flex flex-col justify-between ${theme.cardBg} rounded-xl sm:rounded-2xl border ${theme.border} hover:border-[#6C2BD9]/50 p-1.5 sm:p-2 hover-lift shadow-2xs group transition-all`}
+              className={`categoryproductscarousel__layout-007 ${theme.cardBg} categoryproductscarousel__container-003 ${theme.border} categoryproductscarousel__container-004 hover-lift`}
             >
               <div>
                 {/* Product Photo with Badges & Shop Pill */}
@@ -191,11 +191,11 @@ export default function CategoryProductsCarousel({
                   onClick={() => {
                     if (targetShop && onSelectShop) onSelectShop(targetShop);
                   }}
-                  className={`relative rounded-lg sm:rounded-xl overflow-hidden aspect-square ${theme.bg} mb-1 sm:mb-1.5 border border-black/5 cursor-pointer`}
+                  className={`categoryproductscarousel__container-005 ${theme.bg} categoryproductscarousel__container-006`}
                 >
                   {/* Discount Badge */}
                   {product.off && (
-                    <span className="absolute top-1 left-1 z-10 bg-[#6C2BD9] text-white text-[7px] sm:text-[8px] font-black px-1.5 py-0.5 rounded leading-none shadow-xs">
+                    <span className="categoryproductscarousel__text-001">
                       {product.off}
                     </span>
                   )}
@@ -203,7 +203,7 @@ export default function CategoryProductsCarousel({
                   <button
                     type="button"
                     onClick={(e) => e.stopPropagation()}
-                    className="absolute top-1 right-1 z-10 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white/90 hover:bg-white text-gray-500 hover:text-red-500 flex items-center justify-center text-[9px] shadow-2xs transition-colors cursor-pointer"
+                    className="categoryproductscarousel__danger-button-001"
                     title="Add to wishlist"
                   >
                     ♡
@@ -214,13 +214,13 @@ export default function CategoryProductsCarousel({
                     <img
                       src={product.img}
                       alt={product.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                      className="categoryproductscarousel__image-001"
                       loading="lazy"
                     />
                   ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center text-center p-1">
-                      <span className="text-base leading-none mb-0.5">{product.emoji || "🛍️"}</span>
-                      <span className="text-[7.5px] text-gray-500 font-bold truncate">{product.name}</span>
+                    <div className="categoryproductscarousel__layout-008">
+                      <span className="categoryproductscarousel__text-002">{product.emoji || "🛍️"}</span>
+                      <span className="categoryproductscarousel__text-003">{product.name}</span>
                     </div>
                   )}
 
@@ -231,21 +231,21 @@ export default function CategoryProductsCarousel({
                 </div>
 
                 {/* Product Name */}
-                <div className="font-bold text-[#171329] text-[10px] sm:text-[11.5px] leading-tight truncate px-0.5">
+                <div className="categoryproductscarousel__container-007">
                   {product.name}
                 </div>
 
                 {/* Price Row */}
-                <div className="flex items-baseline gap-1 mt-0.5 mb-1.5 px-0.5">
-                  <span className="text-[11px] sm:text-[12px] font-black text-[#171329]">
+                <div className="categoryproductscarousel__layout-009">
+                  <span className="categoryproductscarousel__text-004">
                     ₹{product.price}
                   </span>
                   {product.mrp && product.mrp > product.price ? (
-                    <span className="text-[8px] sm:text-[9px] text-gray-400 line-through font-medium">
+                    <span className="categoryproductscarousel__text-005">
                       ₹{product.mrp}
                     </span>
                   ) : product.old ? (
-                    <span className="text-[8px] sm:text-[9px] text-gray-400 line-through font-medium">
+                    <span className="categoryproductscarousel__text-005">
                       {product.old}
                     </span>
                   ) : null}
@@ -253,7 +253,7 @@ export default function CategoryProductsCarousel({
               </div>
 
               {/* Add To Cart Button */}
-              <div className="pt-0.5">
+              <div className="categoryproductscarousel__container-008">
                 <AddToCartButton
                   cartQty={qty}
                   onAdd={(e) =>

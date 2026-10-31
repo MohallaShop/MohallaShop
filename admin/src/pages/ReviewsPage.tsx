@@ -43,51 +43,51 @@ export const ReviewsPage: React.FC<ReviewsPageProps> = () => {
   };
 
   return (
-    <div className="space-y-3 sm:space-y-4">
+    <div className="admin-reviews-page__section-2e2638b">
       <div>
         <h2 className="admin-heading">Reviews & Ratings Moderation</h2>
-        <p className="admin-desc mt-0.5">
+        <p className="admin-reviews-page__body-text-7381496 admin-desc">
           Customer ratings, store feedback moderation, spam filtering, and policy enforcement.
         </p>
       </div>
 
-      <div className="admin-card overflow-hidden">
+      <div className="admin-reviews-page__section-2f1a99c admin-card">
         {loading ? (
-          <div className="p-8 text-center text-xs text-slate-400">Loading reviews...</div>
+          <div className="admin-reviews-page__section-330b206">Loading reviews...</div>
         ) : reviews.length === 0 ? (
-          <div className="p-12 text-center text-xs text-slate-400">No reviews submitted yet.</div>
+          <div className="admin-reviews-page__section-95718cd">No reviews submitted yet.</div>
         ) : (
           <>
             {/* Mobile View */}
-            <div className="block md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="admin-reviews-page__section-11275c5">
               {reviews.map((r) => (
-                <div key={r.id} className="p-2 sm:p-2.5 space-y-1.5 hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0 flex-1">
-                      <div className="font-bold text-slate-900 dark:text-white text-[12px] truncate">{r.customer_name}</div>
-                      <div className="text-[9.5px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                <div key={r.id} className="admin-reviews-page__section-2f4cef4">
+                  <div className="admin-reviews-page__layout-314880a">
+                    <div className="admin-reviews-page__section-26e12af">
+                      <div className="admin-reviews-page__section-57de829">{r.customer_name}</div>
+                      <div className="admin-reviews-page__section-e9ddd11">
                         {r.store_name || r.product_name || "General Merchant Store"}
                       </div>
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="text-amber-500 text-xs font-bold">★ {r.rating}</span>
+                    <div className="admin-reviews-page__layout-daeaf82">
+                      <span className="admin-reviews-page__text-dbbb17b">★ {r.rating}</span>
                       <StatusBadge status={r.status} size="sm" />
                     </div>
                   </div>
 
-                  <p className="text-[10.5px] text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
+                  <p className="admin-reviews-page__body-text-936596c">
                     {r.comment || "No comment provided."}
                   </p>
 
-                  <div className="flex items-center justify-between text-[10px] pt-1 border-t border-slate-100 dark:border-slate-800">
-                    <span className="text-[9px] text-slate-400">
+                  <div className="admin-reviews-page__layout-b627fdb">
+                    <span className="admin-reviews-page__text-ce270d1">
                       {new Date(r.created_at).toLocaleDateString("en-IN", { month: "short", day: "numeric" })}
                     </span>
-                    <div className="flex items-center gap-1.5">
+                    <div className="admin-reviews-page__layout-991f5ba">
                       {r.status !== "approved" && (
                         <button
                           onClick={() => handleModerate(r.id, "approved")}
-                          className="px-2 py-0.5 text-[9.5px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 rounded border border-emerald-200 dark:border-emerald-900/60 cursor-pointer"
+                          className="admin-reviews-page__action-3d9864f"
                         >
                           Approve
                         </button>
@@ -95,7 +95,7 @@ export const ReviewsPage: React.FC<ReviewsPageProps> = () => {
                       {r.status !== "flagged" && (
                         <button
                           onClick={() => handleModerate(r.id, "flagged")}
-                          className="px-2 py-0.5 text-[9.5px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 rounded border border-amber-200 dark:border-amber-900/60 cursor-pointer"
+                          className="admin-reviews-page__action-86a2722"
                         >
                           Flag
                         </button>
@@ -103,7 +103,7 @@ export const ReviewsPage: React.FC<ReviewsPageProps> = () => {
                       {r.status !== "hidden" && (
                         <button
                           onClick={() => handleModerate(r.id, "hidden")}
-                          className="px-2 py-0.5 text-[9.5px] font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 rounded border border-rose-200 dark:border-rose-900/60 cursor-pointer"
+                          className="admin-reviews-page__action-7842aa8"
                         >
                           Hide
                         </button>
@@ -115,45 +115,45 @@ export const ReviewsPage: React.FC<ReviewsPageProps> = () => {
             </div>
 
             {/* Desktop Table View */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
+            <div className="admin-reviews-page__section-d94ee98">
+              <table className="admin-reviews-page__table-d032166">
                 <thead>
-                  <tr className="bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[10.5px]">
-                    <th className="px-3.5 py-2.5">Customer</th>
-                    <th className="px-3.5 py-2.5">Target Store/Product</th>
-                    <th className="px-3.5 py-2.5">Rating</th>
-                    <th className="px-3.5 py-2.5">Review Feedback</th>
-                    <th className="px-3.5 py-2.5">Date</th>
-                    <th className="px-3.5 py-2.5">Status</th>
-                    <th className="px-3.5 py-2.5 text-right">Moderation</th>
+                  <tr className="admin-reviews-page__row-24288ef">
+                    <th className="admin-reviews-page__column-heading-b1c79d0">Customer</th>
+                    <th className="admin-reviews-page__column-heading-b1c79d0">Target Store/Product</th>
+                    <th className="admin-reviews-page__column-heading-b1c79d0">Rating</th>
+                    <th className="admin-reviews-page__column-heading-b1c79d0">Review Feedback</th>
+                    <th className="admin-reviews-page__column-heading-b1c79d0">Date</th>
+                    <th className="admin-reviews-page__column-heading-b1c79d0">Status</th>
+                    <th className="admin-reviews-page__column-heading-b7ecfeb">Moderation</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 bg-white dark:bg-[#131B2E]">
+                <tbody className="admin-reviews-page__tbody-9157be7">
                   {reviews.map((r) => (
-                    <tr key={r.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
-                      <td className="px-3.5 py-2.5 font-semibold text-slate-900 dark:text-white">{r.customer_name}</td>
-                      <td className="px-3.5 py-2.5 text-slate-700 dark:text-slate-300">
+                    <tr key={r.id} className="admin-reviews-page__row-c05f9f4">
+                      <td className="admin-reviews-page__cell-4090e61">{r.customer_name}</td>
+                      <td className="admin-reviews-page__cell-80dbdd4">
                         {r.store_name || r.product_name || "General Merchant Store"}
                       </td>
-                      <td className="px-3.5 py-2.5">
-                        <div className="flex items-center text-amber-500 font-bold">
+                      <td className="admin-reviews-page__cell-7100571">
+                        <div className="admin-reviews-page__layout-4da3017">
                           {"★".repeat(r.rating)}
-                          <span className="text-slate-400 font-normal ml-1 text-[11px]">({r.rating}/5)</span>
+                          <span className="admin-reviews-page__text-92b0da8">({r.rating}/5)</span>
                         </div>
                       </td>
-                      <td className="px-3.5 py-2.5 text-slate-600 dark:text-slate-300 max-w-xs truncate">{r.comment || "—"}</td>
-                      <td className="px-3.5 py-2.5 text-slate-400">
+                      <td className="admin-reviews-page__cell-76ae1a1">{r.comment || "—"}</td>
+                      <td className="admin-reviews-page__cell-0110063">
                         {new Date(r.created_at).toLocaleDateString()}
                       </td>
-                      <td className="px-3.5 py-2.5">
+                      <td className="admin-reviews-page__cell-7100571">
                         <StatusBadge status={r.status} size="sm" />
                       </td>
-                      <td className="px-3.5 py-2.5 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
+                      <td className="admin-reviews-page__cell-59aa5ea">
+                        <div className="admin-reviews-page__layout-23587ce">
                           {r.status !== "approved" && (
                             <button
                               onClick={() => handleModerate(r.id, "approved")}
-                              className="px-2 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 rounded border border-emerald-200 dark:border-emerald-900/60 cursor-pointer"
+                              className="admin-reviews-page__action-21a6509"
                             >
                               Approve
                             </button>
@@ -161,7 +161,7 @@ export const ReviewsPage: React.FC<ReviewsPageProps> = () => {
                           {r.status !== "flagged" && (
                             <button
                               onClick={() => handleModerate(r.id, "flagged")}
-                              className="px-2 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 rounded border border-amber-200 dark:border-amber-900/60 cursor-pointer"
+                              className="admin-reviews-page__action-8285a9c"
                             >
                               Flag
                             </button>
@@ -169,7 +169,7 @@ export const ReviewsPage: React.FC<ReviewsPageProps> = () => {
                           {r.status !== "hidden" && (
                             <button
                               onClick={() => handleModerate(r.id, "hidden")}
-                              className="px-2 py-1 text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 rounded border border-rose-200 dark:border-rose-900/60 cursor-pointer"
+                              className="admin-reviews-page__action-1a93943"
                             >
                               Hide
                             </button>

@@ -50,55 +50,55 @@ export default class ErrorBoundaryPage extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen w-full bg-white flex flex-col items-center justify-center p-4 sm:p-6 select-none font-sans">
-          <div className="max-w-md w-full text-center space-y-6 animate-fade-in">
+        <div className="errorboundarypage__layout-001">
+          <div className="errorboundarypage__container-001 animate-fade-in">
             {/* Error Illustration Image */}
-            <div className="relative w-28 h-28 sm:w-36 sm:h-36 mx-auto flex items-center justify-center">
+            <div className="errorboundarypage__layout-002">
               <img
                 src="/error-illustration.jpg"
                 alt="Technical Glitch"
-                className="w-full h-full object-contain drop-shadow-sm rounded-2xl animate-fade-in"
+                className="errorboundarypage__image-001 animate-fade-in"
               />
             </div>
 
             {/* Error Message */}
-            <div className="space-y-2">
-              <span className="text-[11px] font-extrabold tracking-wider uppercase text-amber-800 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
+            <div className="errorboundarypage__container-002">
+              <span className="errorboundarypage__status-badge-001">
                 Application Exception
               </span>
-              <h1 className="text-2xl sm:text-3xl font-black font-display text-[#1A1A2E] tracking-tight">
+              <h1 className="errorboundarypage__heading-001">
                 Something Went Wrong!
               </h1>
-              <p className="text-xs sm:text-sm text-[#7C6FA0] leading-relaxed max-w-sm mx-auto">
+              <p className="errorboundarypage__copy-001">
                 MohallShop encountered an unexpected glitch while rendering this page. Don't worry, your cart and session data are safe.
               </p>
             </div>
 
             {/* Quick Actions */}
-            <div className="pt-2 space-y-2.5">
+            <div className="errorboundarypage__container-003">
               <button
                 type="button"
                 onClick={this.handleHardReload}
-                className="w-full bg-[#5B21F5] hover:bg-[#4A17D4] active:bg-[#3B11B8] text-white font-extrabold py-3 px-5 rounded-2xl shadow-lg shadow-[#5B21F5]/25 flex items-center justify-center gap-2 transition-all cursor-pointer text-xs sm:text-sm active:scale-[0.98]"
+                className="errorboundarypage__action-button-001"
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-4 h-4">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="errorboundarypage__icon-001">
                   <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
                 <span>Refresh & Return to MohallShop</span>
               </button>
 
-              <div className="flex gap-2">
+              <div className="errorboundarypage__layout-003">
                 <button
                   type="button"
                   onClick={this.handleReset}
-                  className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 px-3 rounded-xl transition-all cursor-pointer text-xs"
+                  className="errorboundarypage__action-button-002"
                 >
                   Retry Page
                 </button>
                 <button
                   type="button"
                   onClick={this.handleClearAndReload}
-                  className="flex-1 bg-white hover:bg-slate-50 text-[#7C6FA0] hover:text-[#1A1A2E] font-bold py-2.5 px-3 rounded-xl border border-[#E4E0F5] transition-all cursor-pointer text-xs"
+                  className="errorboundarypage__action-button-003"
                 >
                   Clear Cache & Reload
                 </button>
@@ -107,20 +107,20 @@ export default class ErrorBoundaryPage extends Component<Props, State> {
 
             {/* Developer Diagnostics Accordion (Hidden by default) */}
             {this.state.error && (
-              <div className="pt-3 border-t border-[#F0EEFF] text-left">
+              <div className="errorboundarypage__container-004">
                 <button
                   type="button"
                   onClick={() => this.setState((prev) => ({ showDetails: !prev.showDetails }))}
-                  className="text-[10px] font-bold text-gray-400 hover:text-gray-600 flex items-center gap-1 cursor-pointer select-none"
+                  className="errorboundarypage__action-button-004"
                 >
                   <span>{this.state.showDetails ? "▼ Hide Technical Details" : "▶ Show Technical Details"}</span>
                 </button>
 
                 {this.state.showDetails && (
-                  <div className="mt-2 p-3 rounded-xl bg-slate-900 text-emerald-400 font-mono text-[10px] overflow-x-auto max-h-48 space-y-1">
-                    <p className="font-bold text-rose-400">{this.state.error.name}: {this.state.error.message}</p>
+                  <div className="errorboundarypage__container-005">
+                    <p className="errorboundarypage__copy-002">{this.state.error.name}: {this.state.error.message}</p>
                     {this.state.error.stack && (
-                      <pre className="text-gray-400 whitespace-pre-wrap leading-tight">{this.state.error.stack}</pre>
+                      <pre className="errorboundarypage__pre-001">{this.state.error.stack}</pre>
                     )}
                   </div>
                 )}

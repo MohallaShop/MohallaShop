@@ -732,30 +732,30 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
   const storeId = `MS00${seller?.shop_id || seller?.id || "124"}`;
 
   return (
-    <div className="w-full space-y-4 text-slate-800 font-sans pb-10">
+    <div className="sellersellerorders__container-001">
 
 
       {/* ── SECTION TITLE & ACTIONS (Refresh + Export Orders) ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+      <div className="sellersellerorders__layout-001">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold font-display text-slate-900 tracking-tight flex items-center gap-2">
-            Orders &amp; Fulfillment <span className="text-slate-700 font-semibold">({filteredOrders.length})</span>
+          <h1 className="sellersellerorders__heading-001">
+            Orders &amp; Fulfillment <span className="sellersellerorders__text-001">({filteredOrders.length})</span>
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="sellersellerorders__copy-001">
             Accept orders, prepare items, manage delivery, handle cancellations &amp; refunds.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 self-start sm:self-auto relative" data-export-menu>
+        <div className="sellersellerorders__layout-002" data-export-menu>
           {/* Refresh Orders Button */}
           <button
             type="button"
             onClick={handleRefreshClick}
             disabled={isRefreshing}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors shadow-2xs cursor-pointer disabled:opacity-60"
+            className="sellersellerorders__action-button-001"
           >
             <svg
-              className={`w-3.5 h-3.5 text-slate-500 ${isRefreshing ? "animate-spin" : ""}`}
+              className={`sellersellerorders__icon-001 ${isRefreshing ? "sellersellerorders__icon-002" : ""}`}
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -771,30 +771,30 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
           </button>
 
           {/* Export Orders Button with Dropdown */}
-          <div className="relative">
+          <div className="sellersellerorders__container-002">
             <button
               type="button"
               onClick={() => setShowExportMenu(!showExportMenu)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer"
+              className="sellersellerorders__action-button-002"
             >
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="sellersellerorders__icon-003" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
               </svg>
               <span>Export Orders</span>
-              <svg className="w-3 h-3 text-white/80 ml-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="sellersellerorders__icon-004" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
 
             {/* Export Dropdown Menu */}
             {showExportMenu && (
-              <div className="absolute right-0 mt-1.5 w-48 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-30 animate-fadeIn text-xs">
+              <div className="sellersellerorders__card-001 animate-fadeIn">
                 <button
                   type="button"
                   onClick={handleExportCSV}
-                  className="w-full text-left px-3.5 py-2 hover:bg-slate-50 text-slate-700 flex items-center gap-2 cursor-pointer"
+                  className="sellersellerorders__action-button-003"
                 >
-                  <span className="text-emerald-600 font-bold">📄</span>
+                  <span className="sellersellerorders__text-002">📄</span>
                   <span>Export as CSV (.csv)</span>
                 </button>
                 <button
@@ -803,9 +803,9 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
                     setShowExportMenu(false);
                     window.print();
                   }}
-                  className="w-full text-left px-3.5 py-2 hover:bg-slate-50 text-slate-700 flex items-center gap-2 cursor-pointer"
+                  className="sellersellerorders__action-button-003"
                 >
-                  <span className="text-blue-600 font-bold">🖨️</span>
+                  <span className="sellersellerorders__text-003">🖨️</span>
                   <span>Print Manifest</span>
                 </button>
               </div>
@@ -815,32 +815,32 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
       </div>
 
       {/* ── 6 COMPACT SUMMARY CARDS (Clickable to switch status tabs) ── */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+      <div className="sellersellerorders__grid-001">
         {/* Card 1: Today's Sales -> All Orders */}
         <div
           onClick={() => {
             setActiveTab("all");
             setCurrentPage(1);
           }}
-          className={`bg-white p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs flex items-center gap-3 ${
-            activeTab === "all" ? "border-[#5B21F5] ring-2 ring-[#5B21F5]/10 bg-purple-50/20" : "border-purple-200 hover:border-purple-400 hover:ring-2 hover:ring-purple-400/15"
+          className={`sellersellerorders__card-002 ${
+            activeTab === "all" ? "sellersellerorders__container-003" : "sellersellerorders__container-004"
           }`}
           title="Click to view all orders"
         >
-          <div className="w-10 h-10 rounded-xl bg-[#DCFCE7] flex items-center justify-center shrink-0">
+          <div className="sellersellerorders__layout-003">
             {/* 3 Green Vertical Bars Icon */}
-            <svg className="w-5 h-5 text-[#16A34A]" viewBox="0 0 24 24" fill="currentColor">
+            <svg className="sellersellerorders__icon-005" viewBox="0 0 24 24" fill="currentColor">
               <rect x="3" y="11" width="4" height="10" rx="1.5" />
               <rect x="10" y="6" width="4" height="15" rx="1.5" />
               <rect x="17" y="2" width="4" height="19" rx="1.5" />
             </svg>
           </div>
-          <div className="min-w-0">
-            <div className="text-[11px] font-semibold text-slate-500 leading-none">Today&apos;s Sales</div>
-            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
+          <div className="sellersellerorders__container-005">
+            <div className="sellersellerorders__container-006">Today&apos;s Sales</div>
+            <div className="sellersellerorders__container-007">
               <AnimatedNumber value={summaryStats.todaySales} prefix="₹" />
             </div>
-            <div className="text-[10px] font-bold text-[#16A34A] flex items-center gap-0.5 mt-0.5">
+            <div className="sellersellerorders__layout-004">
               <span>↗</span>
               <span>+18% vs yesterday</span>
             </div>
@@ -853,14 +853,14 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
             setActiveTab("pending");
             setCurrentPage(1);
           }}
-          className={`bg-white p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs flex items-center gap-3 ${
-            activeTab === "pending" ? "border-amber-500 ring-2 ring-amber-500/10 bg-amber-50/20" : "border-amber-200 hover:border-amber-400 hover:ring-2 hover:ring-amber-400/15"
+          className={`sellersellerorders__card-002 ${
+            activeTab === "pending" ? "sellersellerorders__container-008" : "sellersellerorders__container-009"
           }`}
           title="Click to filter Pending orders"
         >
-          <div className="w-10 h-10 rounded-xl bg-[#FEF3C7] flex items-center justify-center shrink-0">
+          <div className="sellersellerorders__layout-005">
             {/* Orange Document Icon */}
-            <svg className="w-5 h-5 text-[#D97706]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="sellersellerorders__icon-006" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -869,12 +869,12 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
               />
             </svg>
           </div>
-          <div className="min-w-0">
-            <div className="text-[11px] font-semibold text-slate-500 leading-none">Pending Orders</div>
-            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
+          <div className="sellersellerorders__container-005">
+            <div className="sellersellerorders__container-006">Pending Orders</div>
+            <div className="sellersellerorders__container-007">
               <AnimatedNumber value={summaryStats.pendingCount} />
             </div>
-            <div className="text-[10px] font-semibold text-[#D97706] mt-0.5">
+            <div className="sellersellerorders__container-010">
               Action needed
             </div>
           </div>
@@ -886,23 +886,23 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
             setActiveTab("preparing");
             setCurrentPage(1);
           }}
-          className={`bg-white p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs flex items-center gap-3 ${
-            activeTab === "preparing" ? "border-sky-500 ring-2 ring-sky-500/10 bg-sky-50/20" : "border-sky-200 hover:border-sky-400 hover:ring-2 hover:ring-sky-400/15"
+          className={`sellersellerorders__card-002 ${
+            activeTab === "preparing" ? "sellersellerorders__container-011" : "sellersellerorders__container-012"
           }`}
           title="Click to filter Preparing orders"
         >
-          <div className="w-10 h-10 rounded-xl bg-[#E0F2FE] flex items-center justify-center shrink-0">
+          <div className="sellersellerorders__layout-006">
             {/* Blue 3D Cube / Package Icon */}
-            <svg className="w-5 h-5 text-[#0284C7]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="sellersellerorders__icon-007" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
             </svg>
           </div>
-          <div className="min-w-0">
-            <div className="text-[11px] font-semibold text-slate-500 leading-none">Preparing</div>
-            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
+          <div className="sellersellerorders__container-005">
+            <div className="sellersellerorders__container-006">Preparing</div>
+            <div className="sellersellerorders__container-007">
               <AnimatedNumber value={summaryStats.preparingCount} />
             </div>
-            <div className="text-[10px] font-semibold text-[#0284C7] mt-0.5">
+            <div className="sellersellerorders__container-013">
               Being packed
             </div>
           </div>
@@ -914,23 +914,23 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
             setActiveTab("out_for_delivery");
             setCurrentPage(1);
           }}
-          className={`bg-white p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs flex items-center gap-3 ${
-            activeTab === "out_for_delivery" ? "border-purple-500 ring-2 ring-purple-500/10 bg-purple-50/20" : "border-purple-200 hover:border-purple-400 hover:ring-2 hover:ring-purple-400/15"
+          className={`sellersellerorders__card-002 ${
+            activeTab === "out_for_delivery" ? "sellersellerorders__container-014" : "sellersellerorders__container-004"
           }`}
           title="Click to filter Out for Delivery orders"
         >
-          <div className="w-10 h-10 rounded-xl bg-[#EDE9FE] flex items-center justify-center shrink-0">
+          <div className="sellersellerorders__layout-007">
             {/* Purple Delivery Truck Icon */}
-            <svg className="w-5 h-5 text-[#7C3AED]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="sellersellerorders__icon-008" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a2 2 0 012 2v0a2 2 0 01-2 2H9a2 2 0 01-2-2v0a2 2 0 012-2m4 0H9m4 0h3l3 3v4a1 1 0 01-1 1h-1m-4-1a2 2 0 012 2v0a2 2 0 01-2 2h-1a2 2 0 01-2-2v0a2 2 0 012-2" />
             </svg>
           </div>
-          <div className="min-w-0">
-            <div className="text-[11px] font-semibold text-slate-500 leading-none">Out for Delivery</div>
-            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
+          <div className="sellersellerorders__container-005">
+            <div className="sellersellerorders__container-006">Out for Delivery</div>
+            <div className="sellersellerorders__container-007">
               <AnimatedNumber value={summaryStats.outForDeliveryCount} />
             </div>
-            <div className="text-[10px] font-semibold text-slate-500 mt-0.5">
+            <div className="sellersellerorders__container-015">
               Assigned
             </div>
           </div>
@@ -942,23 +942,23 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
             setActiveTab("delivered");
             setCurrentPage(1);
           }}
-          className={`bg-white p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs flex items-center gap-3 ${
-            activeTab === "delivered" ? "border-emerald-500 ring-2 ring-emerald-500/10 bg-emerald-50/20" : "border-emerald-200 hover:border-emerald-400 hover:ring-2 hover:ring-emerald-400/15"
+          className={`sellersellerorders__card-002 ${
+            activeTab === "delivered" ? "sellersellerorders__container-016" : "sellersellerorders__container-017"
           }`}
           title="Click to filter Delivered orders"
         >
-          <div className="w-10 h-10 rounded-xl bg-[#DCFCE7] flex items-center justify-center shrink-0">
+          <div className="sellersellerorders__layout-003">
             {/* Green Checkmark in Circle */}
-            <svg className="w-5 h-5 text-[#16A34A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="sellersellerorders__icon-005" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
-          <div className="min-w-0">
-            <div className="text-[11px] font-semibold text-slate-500 leading-none">Delivered (Today)</div>
-            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
+          <div className="sellersellerorders__container-005">
+            <div className="sellersellerorders__container-006">Delivered (Today)</div>
+            <div className="sellersellerorders__container-007">
               <AnimatedNumber value={summaryStats.deliveredCount} />
             </div>
-            <div className="text-[10px] font-semibold text-[#16A34A] mt-0.5">
+            <div className="sellersellerorders__container-018">
               Completed
             </div>
           </div>
@@ -970,23 +970,23 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
             setActiveTab("cancelled");
             setCurrentPage(1);
           }}
-          className={`bg-white p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs flex items-center gap-3 ${
-            activeTab === "cancelled" || activeTab === "refunds" ? "border-rose-500 ring-2 ring-rose-500/10 bg-rose-50/20" : "border-rose-200 hover:border-rose-400 hover:ring-2 hover:ring-rose-400/15"
+          className={`sellersellerorders__card-002 ${
+            activeTab === "cancelled" || activeTab === "refunds" ? "sellersellerorders__container-019" : "sellersellerorders__container-020"
           }`}
           title="Click to filter Cancelled/Refund orders"
         >
-          <div className="w-10 h-10 rounded-xl bg-[#FFE4E6] flex items-center justify-center shrink-0">
+          <div className="sellersellerorders__layout-008">
             {/* Red Cross in Circle */}
-            <svg className="w-5 h-5 text-[#E11D48]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="sellersellerorders__icon-009" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
-          <div className="min-w-0">
-            <div className="text-[11px] font-semibold text-slate-500 leading-none">Cancelled / Refunds</div>
-            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
+          <div className="sellersellerorders__container-005">
+            <div className="sellersellerorders__container-006">Cancelled / Refunds</div>
+            <div className="sellersellerorders__container-007">
               <AnimatedNumber value={summaryStats.cancelledCount} />
             </div>
-            <div className="text-[10px] font-semibold text-[#E11D48] mt-0.5">
+            <div className="sellersellerorders__container-021">
               Needs attention
             </div>
           </div>
@@ -994,9 +994,9 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
       </div>
 
       {/* ── ORDER MANAGEMENT CONTROLS ── */}
-      <div className="space-y-3">
+      <div className="sellersellerorders__container-022">
         {/* Row 1: Status Tabs with count badges */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+        <div className="sellersellerorders__layout-009">
           {[
             { id: "all", label: "All Orders", count: tabCounts.all },
             { id: "pending", label: "Pending", count: tabCounts.pending },
@@ -1013,16 +1013,16 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                className={`sellersellerorders__action-button-004 ${
                   isActive
-                    ? "bg-[#5B21F5] text-white shadow-xs"
-                    : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50"
+                    ? "sellersellerorders__action-button-005"
+                    : "sellersellerorders__action-button-006"
                 }`}
               >
                 <span>{tab.label}</span>
                 <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-                    isActive ? "bg-white/25 text-white" : "bg-slate-100 text-slate-600"
+                  className={`sellersellerorders__status-badge-001 py-0.2 ${
+                    isActive ? "sellersellerorders__text-004" : "sellersellerorders__text-005"
                   }`}
                 >
                   <AnimatedNumber value={tab.count} />
@@ -1033,11 +1033,11 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
         </div>
 
         {/* Row 2: Filter Toolbar (Search + Payment + Delivery + Date + Filter Button) */}
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-2.5">
+        <div className="sellersellerorders__layout-010">
           {/* Search by Order ID, customer name or phone */}
-          <div className="relative flex-1 w-full">
+          <div className="sellersellerorders__container-023">
             <svg
-              className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="sellersellerorders__icon-010"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -1050,13 +1050,13 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by Order ID, customer name or phone..."
-              className="w-full pl-9 pr-4 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#5B21F5] text-slate-700 placeholder-slate-400 shadow-2xs"
+              className="sellersellerorders__form-field-001"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold cursor-pointer"
+                className="sellersellerorders__action-button-007"
               >
                 ✕
               </button>
@@ -1064,45 +1064,45 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
           </div>
 
           {/* Controls: Payment Method + Delivery Type + Date Range + Filter */}
-          <div className="flex items-center gap-2 w-full lg:w-auto overflow-x-auto pb-0.5 scrollbar-none">
+          <div className="sellersellerorders__layout-011">
             {/* Payment Method Filter */}
-            <div className="relative shrink-0">
+            <div className="sellersellerorders__container-024">
               <select
                 value={paymentFilter}
                 onChange={(e) => setPaymentFilter(e.target.value)}
-                className="appearance-none pl-3 pr-8 py-2 text-xs rounded-xl border border-slate-200 bg-white text-slate-700 font-medium focus:outline-none focus:border-[#5B21F5] shadow-2xs cursor-pointer"
+                className="sellersellerorders__form-field-002"
               >
                 <option value="all">All Payment Methods</option>
                 <option value="cod">COD (Cash on Delivery)</option>
                 <option value="prepaid">Prepaid (Online Payment)</option>
               </select>
-              <svg className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="sellersellerorders__icon-011" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
               </svg>
             </div>
 
             {/* Delivery Type Filter */}
-            <div className="relative shrink-0">
+            <div className="sellersellerorders__container-024">
               <select
                 value={deliveryFilter}
                 onChange={(e) => setDeliveryFilter(e.target.value)}
-                className="appearance-none pl-3 pr-8 py-2 text-xs rounded-xl border border-slate-200 bg-white text-slate-700 font-medium focus:outline-none focus:border-[#5B21F5] shadow-2xs cursor-pointer"
+                className="sellersellerorders__form-field-002"
               >
                 <option value="all">All Delivery Types</option>
                 <option value="self">Self Delivery</option>
                 <option value="mohalla">MohallaShop</option>
               </select>
-              <svg className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="sellersellerorders__icon-011" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
               </svg>
             </div>
 
             {/* Date Range Selector */}
-            <div className="relative shrink-0">
+            <div className="sellersellerorders__container-024">
               <select
                 value={dateRange}
                 onChange={(e) => setDateRange(e.target.value)}
-                className="appearance-none pl-8 pr-8 py-2 text-xs rounded-xl border border-slate-200 bg-white text-slate-700 font-medium focus:outline-none focus:border-[#5B21F5] shadow-2xs cursor-pointer"
+                className="sellersellerorders__form-field-003"
               >
                 <option value="all">01 Apr 2024 - 30 Apr 2024</option>
                 <option value="today">Today</option>
@@ -1110,10 +1110,10 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
                 <option value="week">Last 7 Days</option>
                 <option value="month">This Month</option>
               </select>
-              <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+              <span className="sellersellerorders__text-006">
                 📅
               </span>
-              <svg className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="sellersellerorders__icon-011" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
               </svg>
             </div>
@@ -1122,13 +1122,13 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
             <button
               type="button"
               onClick={() => setShowFilterPanel(!showFilterPanel)}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold shadow-2xs transition-colors shrink-0 cursor-pointer ${
+              className={`sellersellerorders__action-button-008 ${
                 showFilterPanel || paymentFilter !== "all" || deliveryFilter !== "all"
-                  ? "border-[#5B21F5] text-[#5B21F5] bg-purple-50/50"
-                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  ? "sellersellerorders__primary-button-001"
+                  : "sellersellerorders__action-button-009"
               }`}
             >
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="sellersellerorders__icon-003" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
               </svg>
               <span>Filter</span>
@@ -1139,16 +1139,16 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
         {/* Bulk Action Banner when rows selected */}
         {/* Bulk Action Bar (Only on Pending and Preparing tabs) */}
         {(activeTab === "pending" || activeTab === "preparing") && selectedRowIds.length > 0 && (
-          <div className="flex items-center justify-between bg-purple-50 border border-purple-200 p-2.5 rounded-xl text-xs animate-fadeIn">
-            <span className="font-semibold text-purple-900">
+          <div className="sellersellerorders__layout-012 animate-fadeIn">
+            <span className="sellersellerorders__text-007">
               {selectedRowIds.length} order{selectedRowIds.length > 1 ? "s" : ""} selected
             </span>
-            <div className="flex items-center gap-2">
+            <div className="sellersellerorders__layout-013">
               {activeTab === "pending" && (
                 <button
                   type="button"
                   onClick={() => handleBulkStatusUpdate("preparing")}
-                  className="px-2.5 py-1 rounded-lg bg-[#5B21F5] text-white font-semibold hover:bg-[#4C1D95] transition-colors cursor-pointer"
+                  className="sellersellerorders__action-button-010"
                 >
                   Bulk Accept ({selectedRowIds.length})
                 </button>
@@ -1157,7 +1157,7 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
                 <button
                   type="button"
                   onClick={() => handleBulkStatusUpdate("ready")}
-                  className="px-2.5 py-1 rounded-lg bg-[#0284C7] text-white font-semibold hover:bg-[#0369A1] transition-colors cursor-pointer"
+                  className="sellersellerorders__action-button-011"
                 >
                   Bulk Mark Ready ({selectedRowIds.length})
                 </button>
@@ -1165,7 +1165,7 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedRowIds([])}
-                className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50 transition-colors cursor-pointer"
+                className="sellersellerorders__action-button-012"
               >
                 Deselect All
               </button>
@@ -1175,13 +1175,13 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
       </div>
 
       {/* ── ORDERS TABLE (Compact Table Structure & Row Density) ── */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
+      <div className="sellersellerorders__card-003">
+        <div className="sellersellerorders__container-025">
+          <table className="sellersellerorders__table-001">
             <thead>
-              <tr className="bg-slate-50/70 border-b border-slate-200/90 text-slate-600 font-bold">
+              <tr className="sellersellerorders__tr-001">
                 {(activeTab === "pending" || activeTab === "preparing") && (
-                  <th className="py-3 px-3.5 w-9 text-center">
+                  <th className="sellersellerorders__th-001">
                     <input
                       type="checkbox"
                       checked={
@@ -1189,29 +1189,29 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
                         selectedRowIds.length === paginatedOrders.length
                       }
                       onChange={handleSelectAll}
-                      className="w-3.5 h-3.5 rounded border-slate-300 text-[#5B21F5] focus:ring-[#5B21F5] cursor-pointer"
+                      className="sellersellerorders__form-field-004"
                     />
                   </th>
                 )}
-                <th className="py-3 px-3.5">Order Details</th>
-                <th className="py-3 px-3.5">Customer</th>
-                <th className="py-3 px-3.5">Items</th>
-                <th className="py-3 px-3.5">Amount</th>
-                <th className="py-3 px-3.5">Payment</th>
-                <th className="py-3 px-3.5">Delivery</th>
-                <th className="py-3 px-3.5">Status</th>
-                <th className="py-3 px-3.5">Order Time</th>
-                <th className="py-3 px-3.5 text-center">Actions</th>
+                <th className="sellersellerorders__th-002">Order Details</th>
+                <th className="sellersellerorders__th-002">Customer</th>
+                <th className="sellersellerorders__th-002">Items</th>
+                <th className="sellersellerorders__th-002">Amount</th>
+                <th className="sellersellerorders__th-002">Payment</th>
+                <th className="sellersellerorders__th-002">Delivery</th>
+                <th className="sellersellerorders__th-002">Status</th>
+                <th className="sellersellerorders__th-002">Order Time</th>
+                <th className="sellersellerorders__th-003">Actions</th>
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="sellersellerorders__tbody-001">
               {paginatedOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={(activeTab === "pending" || activeTab === "preparing") ? 10 : 9} className="py-12 text-center text-slate-500">
-                    <div className="text-3xl mb-1.5">📦</div>
-                    <div className="font-bold text-sm text-slate-800">No orders found</div>
-                    <div className="text-xs text-slate-400 mt-0.5">
+                  <td colSpan={(activeTab === "pending" || activeTab === "preparing") ? 10 : 9} className="sellersellerorders__td-001">
+                    <div className="sellersellerorders__container-026">📦</div>
+                    <div className="sellersellerorders__container-027">No orders found</div>
+                    <div className="sellersellerorders__container-028">
                       Try adjusting your search query or tab filters.
                     </div>
                   </td>
@@ -1223,39 +1223,39 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
                   return (
                     <tr
                       key={order.id}
-                      className={`hover:bg-slate-50/70 transition-colors ${
-                        isChecked ? "bg-purple-50/30" : ""
+                      className={`sellersellerorders__tr-002 ${
+                        isChecked ? "sellersellerorders__tr-003" : ""
                       }`}
                     >
                       {/* Checkbox only on pending or preparing */}
                       {(activeTab === "pending" || activeTab === "preparing") && (
-                        <td className="py-2.5 px-3.5 text-center">
+                        <td className="sellersellerorders__td-002">
                           <input
                             type="checkbox"
                             checked={isChecked}
                             onChange={() => handleToggleRow(order.id)}
-                            className="w-3.5 h-3.5 rounded border-slate-300 text-[#5B21F5] focus:ring-[#5B21F5] cursor-pointer"
+                            className="sellersellerorders__form-field-004"
                           />
                         </td>
                       )}
 
                       {/* Order Details (Thumbnail + ID + Items Count) */}
-                      <td className="py-2.5 px-3.5">
-                        <div className="flex items-center gap-2.5">
+                      <td className="sellersellerorders__td-003">
+                        <div className="sellersellerorders__layout-014">
                           <img
                             src={order.thumb_image}
                             alt={order.order_number}
-                            className="w-8 h-8 rounded-lg object-cover border border-slate-200/80 shrink-0"
+                            className="sellersellerorders__image-001"
                             onError={(e) => {
                               (e.target as HTMLImageElement).src =
                                 "/images/1582284540020-8acbe03f4924.jpg";
                             }}
                           />
                           <div>
-                            <div className="font-mono font-bold text-xs text-slate-900 tracking-tight">
+                            <div className="sellersellerorders__container-029">
                               {order.order_number}
                             </div>
-                            <div className="text-[11px] text-slate-400 font-medium">
+                            <div className="sellersellerorders__container-030">
                               {order.items_count} item{order.items_count > 1 ? "s" : ""}
                             </div>
                           </div>
@@ -1263,24 +1263,24 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
                       </td>
 
                       {/* Customer (Name + Phone) */}
-                      <td className="py-2.5 px-3.5">
-                        <div className="font-bold text-xs text-slate-900 leading-tight">
+                      <td className="sellersellerorders__td-003">
+                        <div className="sellersellerorders__container-031">
                           {order.customer_name}
                         </div>
-                        <div className="text-[11px] text-slate-500 font-medium mt-0.5">
+                        <div className="sellersellerorders__container-032">
                           {order.customer_phone}
                         </div>
                       </td>
 
                       {/* Items (Thumbnails + +X Pill) */}
-                      <td className="py-2.5 px-3.5">
-                        <div className="flex items-center gap-1">
+                      <td className="sellersellerorders__td-003">
+                        <div className="sellersellerorders__layout-015">
                           {order.item_images.slice(0, 3).map((img, idx) => (
                             <img
                               key={idx}
                               src={img}
                               alt="item"
-                              className="w-6 h-6 rounded-md object-cover border border-slate-200 shrink-0"
+                              className="sellersellerorders__image-002"
                               onError={(e) => {
                                 (e.target as HTMLImageElement).src =
                                   "/images/1582284540020-8acbe03f4924.jpg";
@@ -1288,12 +1288,12 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
                             />
                           ))}
                           {order.items_count > 3 && (
-                            <span className="bg-blue-50 text-blue-600 text-[10px] font-bold px-1.5 py-0.5 rounded-md border border-blue-100">
+                            <span className="sellersellerorders__text-008">
                               +{order.items_count - 3}
                             </span>
                           )}
                           {order.items_count <= 3 && order.items_count > order.item_images.length && (
-                            <span className="bg-blue-50 text-blue-600 text-[10px] font-bold px-1.5 py-0.5 rounded-md border border-blue-100">
+                            <span className="sellersellerorders__text-008">
                               +{order.items_count - order.item_images.length}
                             </span>
                           )}
@@ -1301,99 +1301,99 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
                       </td>
 
                       {/* Amount (Selling Price + (MRP)) */}
-                      <td className="py-2.5 px-3.5">
-                        <div className="font-black text-xs text-slate-900">
+                      <td className="sellersellerorders__td-003">
+                        <div className="sellersellerorders__container-033">
                           ₹{order.total}
                         </div>
-                        <div className="text-[10px] text-slate-400 font-medium">
+                        <div className="sellersellerorders__container-034">
                           (₹{order.mrp})
                         </div>
                       </td>
 
                       {/* Payment (Badge + Subtext) */}
-                      <td className="py-2.5 px-3.5">
+                      <td className="sellersellerorders__td-003">
                         <span
-                          className={`inline-block px-2 py-0.2 rounded-md text-[10px] font-bold ${
+                          className={`sellersellerorders__text-009 py-0.2 ${
                             order.payment_method === "COD"
-                              ? "bg-amber-50 text-amber-600 border border-amber-200/60"
-                              : "bg-emerald-50 text-emerald-600 border border-emerald-200/60"
+                              ? "sellersellerorders__text-010"
+                              : "sellersellerorders__text-011"
                           }`}
                         >
                           {order.payment_method}
                         </span>
-                        <div className="text-[10px] text-slate-500 font-medium mt-0.5">
+                        <div className="sellersellerorders__container-035">
                           {order.payment_label}
                         </div>
                       </td>
 
                       {/* Delivery (Self Delivery or MohallaShop Purple Badge) */}
-                      <td className="py-2.5 px-3.5">
+                      <td className="sellersellerorders__td-003">
                         {order.delivery_type === "MohallaShop" ? (
-                          <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EDE9FE] text-[#6D28D9]">
+                          <span className="sellersellerorders__status-badge-002">
                             MohallaShop
                           </span>
                         ) : (
-                          <span className="text-xs text-slate-600 font-medium">
+                          <span className="sellersellerorders__text-012">
                             Self Delivery
                           </span>
                         )}
                       </td>
 
                       {/* Status Badges */}
-                      <td className="py-2.5 px-3.5">
+                      <td className="sellersellerorders__td-003">
                         {order.order_status === "pending" && (
-                          <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FEF3C7] text-[#D97706]">
+                          <span className="sellersellerorders__status-badge-003">
                             Pending
                           </span>
                         )}
                         {order.order_status === "preparing" && (
-                          <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#DBEAFE] text-[#2563EB]">
+                          <span className="sellersellerorders__status-badge-004">
                             Preparing
                           </span>
                         )}
                         {order.order_status === "ready" && (
-                          <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#F3E8FF] text-[#7C3AED]">
+                          <span className="sellersellerorders__status-badge-005">
                             Ready for Pickup
                           </span>
                         )}
                         {order.order_status === "out_for_delivery" && (
-                          <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#EDE9FE] text-[#6D28D9]">
+                          <span className="sellersellerorders__status-badge-006">
                             Out for Delivery
                           </span>
                         )}
                         {order.order_status === "delivered" && (
-                          <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#DCFCE7] text-[#16A34A]">
+                          <span className="sellersellerorders__status-badge-007">
                             Delivered
                           </span>
                         )}
                         {order.order_status === "cancelled" && (
-                          <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FFE4E6] text-[#E11D48]">
+                          <span className="sellersellerorders__status-badge-008">
                             Cancelled
                           </span>
                         )}
                         {order.order_status === "refund_requested" && (
-                          <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FFE4E6] text-[#E11D48]">
+                          <span className="sellersellerorders__status-badge-008">
                             Refund Requested
                           </span>
                         )}
                       </td>
 
                       {/* Order Time */}
-                      <td className="py-2.5 px-3.5 text-xs text-slate-500 whitespace-nowrap">
+                      <td className="sellersellerorders__td-004">
                         {order.order_time}
                       </td>
 
                       {/* Actions: Eye, Edit Pencil, Three-Dots */}
-                      <td className="py-2.5 px-3.5 text-center">
-                        <div className="inline-flex items-center gap-1.5 relative" data-more-menu>
+                      <td className="sellersellerorders__td-002">
+                        <div className="sellersellerorders__layout-016" data-more-menu>
                           {/* Eye: View Details */}
                           <button
                             type="button"
                             onClick={() => setSelectedOrderDetails(order)}
-                            className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-[#5B21F5] transition-colors cursor-pointer"
+                            className="sellersellerorders__action-button-013"
                             title="View Details"
                           >
-                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="sellersellerorders__icon-003" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                             </svg>
@@ -1403,10 +1403,10 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
                           <button
                             type="button"
                             onClick={() => setStatusEditOrder(order)}
-                            className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-[#5B21F5] transition-colors cursor-pointer"
+                            className="sellersellerorders__action-button-013"
                             title="Manage / Update Status"
                           >
-                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="sellersellerorders__icon-003" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                             </svg>
                           </button>
@@ -1418,10 +1418,10 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
                               e.stopPropagation();
                               setActiveMoreMenuId(activeMoreMenuId === order.id ? null : order.id);
                             }}
-                            className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
+                            className="sellersellerorders__action-button-014"
                             title="More Actions"
                           >
-                            <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                            <svg className="sellersellerorders__icon-003" fill="currentColor" viewBox="0 0 24 24">
                               <circle cx="12" cy="5" r="1.5" />
                               <circle cx="12" cy="12" r="1.5" />
                               <circle cx="12" cy="19" r="1.5" />
@@ -1430,14 +1430,14 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
 
                           {/* More Options Dropdown */}
                           {activeMoreMenuId === order.id && (
-                            <div className="absolute right-0 top-full mt-1 w-44 bg-white rounded-xl shadow-xl border border-slate-200 py-1 z-30 animate-fadeIn text-left text-xs">
+                            <div className="sellersellerorders__card-004 animate-fadeIn">
                               <button
                                 type="button"
                                 onClick={() => {
                                   setActiveMoreMenuId(null);
                                   setSelectedOrderDetails(order);
                                 }}
-                                className="w-full px-3 py-1.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2 cursor-pointer"
+                                className="sellersellerorders__action-button-015"
                               >
                                 <span>👁️</span> View Full Order
                               </button>
@@ -1447,7 +1447,7 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
                                   setActiveMoreMenuId(null);
                                   window.print();
                                 }}
-                                className="w-full px-3 py-1.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2 cursor-pointer"
+                                className="sellersellerorders__action-button-015"
                               >
                                 <span>🖨️</span> Print Invoice
                               </button>
@@ -1457,7 +1457,7 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
                                   setActiveMoreMenuId(null);
                                   window.open(`tel:${order.customer_phone}`);
                                 }}
-                                className="w-full px-3 py-1.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2 cursor-pointer"
+                                className="sellersellerorders__action-button-015"
                               >
                                 <span>📞</span> Call Customer
                               </button>
@@ -1468,18 +1468,18 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
                                   setActiveMoreMenuId(null);
                                   alert(`Copied ${order.order_number}`);
                                 }}
-                                className="w-full px-3 py-1.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2 cursor-pointer"
+                                className="sellersellerorders__action-button-015"
                               >
                                 <span>📋</span> Copy Order ID
                               </button>
-                              <div className="my-1 border-t border-slate-100" />
+                              <div className="sellersellerorders__container-036" />
                               <button
                                 type="button"
                                 onClick={() => {
                                   setActiveMoreMenuId(null);
                                   handleStatusUpdate(order.id, "cancelled");
                                 }}
-                                className="w-full px-3 py-1.5 hover:bg-rose-50 text-rose-600 flex items-center gap-2 cursor-pointer font-semibold"
+                                className="sellersellerorders__danger-button-001"
                               >
                                 <span>✕</span> Cancel Order
                               </button>
@@ -1496,35 +1496,35 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
         </div>
 
         {/* ── PAGINATION FOOTER (0 selected, Rows per page: 10, 1-10 of 15, < 1 2 >) ── */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-white border-t border-slate-200/90 text-xs text-slate-500">
+        <div className="sellersellerorders__layout-017">
           {/* Left: Selected count */}
-          <div className="font-semibold text-slate-600">
+          <div className="sellersellerorders__container-037">
             {selectedRowIds.length} selected
           </div>
 
           {/* Right: Rows per page + Range + Navigation */}
-          <div className="flex items-center gap-4">
+          <div className="sellersellerorders__layout-018">
             {/* Rows per page dropdown */}
-            <div className="flex items-center gap-1.5">
+            <div className="sellersellerorders__layout-019">
               <span>Rows per page:</span>
-              <div className="relative">
+              <div className="sellersellerorders__container-002">
                 <select
                   value={rowsPerPage}
                   onChange={(e) => setRowsPerPage(Number(e.target.value))}
-                  className="appearance-none pl-2.5 pr-6 py-1 text-xs rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold focus:outline-none focus:border-[#5B21F5] cursor-pointer"
+                  className="sellersellerorders__form-field-005"
                 >
                   <option value={10}>10</option>
                   <option value={20}>20</option>
                   <option value={50}>50</option>
                 </select>
-                <svg className="w-3 h-3 text-slate-400 absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="sellersellerorders__icon-012" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
                 </svg>
               </div>
             </div>
 
             {/* Range text: 1-10 of 15 */}
-            <div className="font-medium text-slate-600">
+            <div className="sellersellerorders__container-038">
               {filteredOrders.length === 0
                 ? "0 of 0"
                 : `${(currentPage - 1) * rowsPerPage + 1}-${Math.min(
@@ -1534,13 +1534,13 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
             </div>
 
             {/* Page Buttons: < [1] [2] > */}
-            <div className="flex items-center gap-1">
+            <div className="sellersellerorders__layout-015">
               {/* Prev */}
               <button
                 type="button"
                 disabled={currentPage <= 1}
                 onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
-                className="w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 flex items-center justify-center disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
+                className="sellersellerorders__action-button-016"
                 title="Previous Page"
               >
                 &lt;
@@ -1552,10 +1552,10 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
                   key={page}
                   type="button"
                   onClick={() => setCurrentPage(page)}
-                  className={`w-7 h-7 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                  className={`sellersellerorders__action-button-017 ${
                     currentPage === page
-                      ? "bg-[#5B21F5] text-white shadow-xs"
-                      : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                      ? "sellersellerorders__action-button-005"
+                      : "sellersellerorders__action-button-018"
                   }`}
                 >
                   {page}
@@ -1567,7 +1567,7 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
                 type="button"
                 disabled={currentPage >= totalPages}
                 onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
-                className="w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 flex items-center justify-center disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
+                className="sellersellerorders__action-button-016"
                 title="Next Page"
               >
                 &gt;
@@ -1579,123 +1579,123 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
 
       {/* ── MODAL 1: VIEW ORDER DETAILS ── */}
       {selectedOrderDetails && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white rounded-3xl w-full max-w-lg shadow-2xl border border-slate-200 p-6 space-y-4 max-h-[90vh] flex flex-col">
+        <div className="sellersellerorders__overlay-001 animate-fadeIn">
+          <div className="sellersellerorders__card-005">
             {/* Header */}
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200 shrink-0">
+            <div className="sellersellerorders__layout-020">
               <div>
-                <h3 className="font-bold text-base text-slate-900 font-mono">
+                <h3 className="sellersellerorders__heading-002">
                   {selectedOrderDetails.order_number}
                 </h3>
-                <div className="text-[11px] text-slate-500">
+                <div className="sellersellerorders__container-039">
                   Placed {selectedOrderDetails.order_time}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedOrderDetails(null)}
-                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-600 flex items-center justify-center cursor-pointer transition-colors"
+                className="sellersellerorders__action-button-019"
               >
                 ✕
               </button>
             </div>
 
             {/* Scrollable Content */}
-            <div className="overflow-y-auto space-y-4 flex-1 pr-1 text-xs">
+            <div className="sellersellerorders__container-040">
               {/* Customer Information */}
-              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
-                <div className="font-bold text-slate-900 text-sm">
+              <div className="sellersellerorders__container-041">
+                <div className="sellersellerorders__container-042">
                   {selectedOrderDetails.customer_name}
                 </div>
-                <div className="text-slate-600">
+                <div className="sellersellerorders__container-043">
                   Phone:{" "}
                   <a
                     href={`tel:${selectedOrderDetails.customer_phone}`}
-                    className="font-bold text-[#5B21F5] hover:underline"
+                    className="sellersellerorders__a-001"
                   >
                     {selectedOrderDetails.customer_phone}
                   </a>
                 </div>
-                <div className="text-slate-600">
+                <div className="sellersellerorders__container-043">
                   Payment:{" "}
-                  <strong className="text-slate-900">
+                  <strong className="sellersellerorders__strong-001">
                     {selectedOrderDetails.payment_label} ({selectedOrderDetails.payment_method})
                   </strong>
                 </div>
-                <div className="text-slate-600">
+                <div className="sellersellerorders__container-043">
                   Delivery Method:{" "}
-                  <strong className="text-slate-900">
+                  <strong className="sellersellerorders__strong-001">
                     {selectedOrderDetails.delivery_type}
                   </strong>
                 </div>
                 {selectedOrderDetails.address && (
-                  <div className="text-slate-600 pt-1 border-t border-slate-200/80 mt-1">
-                    📍 <strong className="text-slate-900">Delivery Address:</strong> {selectedOrderDetails.address}
+                  <div className="sellersellerorders__container-044">
+                    📍 <strong className="sellersellerorders__strong-001">Delivery Address:</strong> {selectedOrderDetails.address}
                   </div>
                 )}
               </div>
 
               {/* Items List */}
-              <div className="p-3.5 rounded-2xl border border-slate-200 space-y-2">
-                <div className="font-bold text-slate-900">
+              <div className="sellersellerorders__container-045">
+                <div className="sellersellerorders__container-046">
                   Items Ordered ({selectedOrderDetails.items_count})
                 </div>
-                <div className="space-y-2 divide-y divide-slate-100">
+                <div className="sellersellerorders__container-047">
                   {(selectedOrderDetails.items_detail || [
                     { name: "Grocery Staples Pack", qty: 2, price: 120, image: selectedOrderDetails.thumb_image },
                     { name: "Fresh Dairy Milk 1L", qty: 1, price: 60, image: "/images/maggi.jpg" },
                   ]).map((item, idx) => (
-                    <div key={idx} className="pt-2 flex items-center justify-between">
-                      <div className="flex items-center gap-2.5">
+                    <div key={idx} className="sellersellerorders__layout-021">
+                      <div className="sellersellerorders__layout-014">
                         <img
                           src={item.image}
                           alt={item.name}
-                          className="w-8 h-8 rounded-lg object-cover border border-slate-200 shrink-0"
+                          className="sellersellerorders__image-003"
                           onError={(e) => {
                             (e.target as HTMLImageElement).src =
                               "/images/1582284540020-8acbe03f4924.jpg";
                           }}
                         />
                         <div>
-                          <div className="font-bold text-slate-900">{item.name}</div>
-                          <div className="text-[11px] text-slate-400">Qty: {item.qty}</div>
+                          <div className="sellersellerorders__container-046">{item.name}</div>
+                          <div className="sellersellerorders__container-048">Qty: {item.qty}</div>
                         </div>
                       </div>
-                      <span className="font-bold text-[#5B21F5]">₹{item.price * item.qty}</span>
+                      <span className="sellersellerorders__text-013">₹{item.price * item.qty}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
               {/* Price Breakdown */}
-              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
-                <div className="flex justify-between text-slate-600">
+              <div className="sellersellerorders__container-041">
+                <div className="sellersellerorders__layout-022">
                   <span>Items MRP:</span>
-                  <span className="text-slate-500 line-through">₹{selectedOrderDetails.mrp}</span>
+                  <span className="sellersellerorders__text-014">₹{selectedOrderDetails.mrp}</span>
                 </div>
-                <div className="flex justify-between text-slate-600">
+                <div className="sellersellerorders__layout-022">
                   <span>Store Discount:</span>
-                  <span className="text-emerald-600 font-semibold">
+                  <span className="sellersellerorders__text-015">
                     -₹{Math.max(selectedOrderDetails.mrp - selectedOrderDetails.total, 0)}
                   </span>
                 </div>
-                <div className="flex justify-between text-slate-600">
+                <div className="sellersellerorders__layout-022">
                   <span>Delivery Fee:</span>
-                  <span className="text-emerald-600 font-semibold">FREE</span>
+                  <span className="sellersellerorders__text-015">FREE</span>
                 </div>
-                <div className="flex justify-between text-sm font-black text-slate-900 pt-2 border-t border-slate-200">
+                <div className="sellersellerorders__layout-023">
                   <span>Total Paid / Payable:</span>
-                  <span className="text-[#5B21F5]">₹{selectedOrderDetails.total}</span>
+                  <span className="sellersellerorders__text-016">₹{selectedOrderDetails.total}</span>
                 </div>
               </div>
             </div>
 
             {/* Footer Actions */}
-            <div className="pt-3 border-t border-slate-200 flex items-center justify-between shrink-0">
+            <div className="sellersellerorders__layout-024">
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs flex items-center gap-1.5 cursor-pointer"
+                className="sellersellerorders__action-button-020"
               >
                 <span>🖨️</span> Print Invoice
               </button>
@@ -1706,7 +1706,7 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
                   setStatusEditOrder(selectedOrderDetails);
                   setSelectedOrderDetails(null);
                 }}
-                className="px-4 py-2 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-bold text-xs shadow-xs transition-colors cursor-pointer"
+                className="sellersellerorders__action-button-021"
               >
                 Update Status
               </button>
@@ -1717,32 +1717,32 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
 
       {/* ── MODAL 2: MANAGE / EDIT ORDER STATUS ── */}
       {statusEditOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white rounded-3xl w-full max-w-md shadow-2xl border border-slate-200 p-6 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+        <div className="sellersellerorders__overlay-001 animate-fadeIn">
+          <div className="sellersellerorders__card-006">
+            <div className="sellersellerorders__layout-025">
               <div>
-                <h3 className="font-bold text-base text-slate-900">
+                <h3 className="sellersellerorders__heading-003">
                   Update Order Status
                 </h3>
-                <div className="text-[11px] text-slate-500 font-mono">
+                <div className="sellersellerorders__container-049">
                   {statusEditOrder.order_number}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setStatusEditOrder(null)}
-                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-600 flex items-center justify-center cursor-pointer"
+                className="sellersellerorders__action-button-022"
               >
                 ✕
               </button>
             </div>
 
-            <div className="space-y-2 text-xs">
-              <p className="text-slate-600">
+            <div className="sellersellerorders__container-050">
+              <p className="sellersellerorders__copy-002">
                 Select the next fulfillment state for this order:
               </p>
 
-              <div className="grid grid-cols-1 gap-2 pt-1">
+              <div className="sellersellerorders__grid-002">
                 {[
                   { id: "pending", label: "Mark as Pending", color: "bg-amber-50 text-amber-700 border-amber-200" },
                   { id: "preparing", label: "Mark as Preparing", color: "bg-blue-50 text-blue-700 border-blue-200" },
@@ -1757,24 +1757,24 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
                     type="button"
                     disabled={updatingId === statusEditOrder.id}
                     onClick={() => handleStatusUpdate(statusEditOrder.id, st.id)}
-                    className={`w-full text-left px-3.5 py-2.5 rounded-xl border font-bold transition-all flex items-center justify-between cursor-pointer hover:opacity-90 ${st.color} ${
-                      statusEditOrder.order_status === st.id ? "ring-2 ring-offset-1 ring-[#5B21F5]" : ""
+                    className={`sellersellerorders__action-button-023 ${st.color} ${
+                      statusEditOrder.order_status === st.id ? "sellersellerorders__action-button-024" : ""
                     }`}
                   >
                     <span>{st.label}</span>
                     {statusEditOrder.order_status === st.id && (
-                      <span className="text-xs">Current</span>
+                      <span className="sellersellerorders__text-017">Current</span>
                     )}
                   </button>
                 ))}
               </div>
             </div>
 
-            <div className="pt-3 border-t border-slate-200 flex justify-end">
+            <div className="sellersellerorders__layout-026">
               <button
                 type="button"
                 onClick={() => setStatusEditOrder(null)}
-                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer"
+                className="sellersellerorders__action-button-025"
               >
                 Close
               </button>

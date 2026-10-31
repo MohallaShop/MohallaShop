@@ -92,19 +92,19 @@ export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavi
   });
 
   return (
-    <div className="space-y-5 w-full max-w-[1560px]">
+    <div className="seller-spacing-space-y-5 seller-sizing-w-full seller-sizing-max-w-1560px">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="seller-layout-flex seller-layout-flex-col seller-sm-layout-flex-row seller-sm-layout-items-center seller-layout-justify-between seller-spacing-gap-3">
         <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-xl font-bold font-display text-[#1E1B4B]">Notification Center</h2>
+          <div className="seller-layout-flex seller-layout-items-center seller-spacing-gap-2">
+            <h2 className="seller-color-text-xl seller-type-font-bold seller-type-font-display seller-color-text-1e1b4b">Notification Center</h2>
             {unreadCount > 0 && (
-              <span className="px-2 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-bold">
+              <span className="seller-spacing-px-2 seller-spacing-py-0-5 seller-surface-rounded-full seller-type-bg-red-500 seller-color-text-white seller-color-text-10px seller-type-font-bold">
                 {unreadCount} Unread
               </span>
             )}
           </div>
-          <p className="text-xs text-[#64748B] mt-0.5">
+          <p className="seller-type-text-xs seller-color-text-64748b seller-spacing-mt-0-5">
             Real-time updates on orders, low stock, payments and account status.
           </p>
         </div>
@@ -113,7 +113,7 @@ export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavi
           <button
             type="button"
             onClick={handleMarkAllRead}
-            className="text-xs font-bold text-[#5B21F5] hover:underline cursor-pointer self-start sm:self-auto"
+            className="seller-type-text-xs seller-type-font-bold seller-color-text-5b21f5 seller-hover-utility-underline seller-interaction-cursor-pointer seller-layout-self-start seller-sm-layout-self-auto"
           >
             ✓ Mark all as read
           </button>
@@ -121,13 +121,13 @@ export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavi
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex items-center gap-2">
+      <div className="seller-layout-flex seller-layout-items-center seller-spacing-gap-2">
         <button
           type="button"
           onClick={() => setActiveFilter("all")}
-          className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${activeFilter === "all"
-              ? "bg-[#5B21F5] text-white shadow-2xs font-bold"
-              : "bg-white text-[#475569] border border-[#E2E8F0] hover:bg-[#F8FAFC]"
+          className={`seller-spacing-px-3-5 seller-spacing-py-1-5 seller-surface-rounded-xl seller-type-text-xs seller-type-font-semibold seller-interaction-transition-all seller-interaction-cursor-pointer ${activeFilter === "all"
+              ? "seller-type-bg-5b21f5 seller-color-text-white seller-surface-shadow-2xs seller-type-font-bold"
+              : "seller-type-bg-white seller-color-text-475569 seller-surface-border seller-color-border-e2e8f0 seller-hover-type-bg-f8fafc"
             }`}
         >
           All Notifications ({notifications.length})
@@ -135,9 +135,9 @@ export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavi
         <button
           type="button"
           onClick={() => setActiveFilter("unread")}
-          className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${activeFilter === "unread"
-              ? "bg-[#5B21F5] text-white shadow-2xs font-bold"
-              : "bg-white text-[#475569] border border-[#E2E8F0] hover:bg-[#F8FAFC]"
+          className={`seller-spacing-px-3-5 seller-spacing-py-1-5 seller-surface-rounded-xl seller-type-text-xs seller-type-font-semibold seller-interaction-transition-all seller-interaction-cursor-pointer ${activeFilter === "unread"
+              ? "seller-type-bg-5b21f5 seller-color-text-white seller-surface-shadow-2xs seller-type-font-bold"
+              : "seller-type-bg-white seller-color-text-475569 seller-surface-border seller-color-border-e2e8f0 seller-hover-type-bg-f8fafc"
             }`}
         >
           Unread Only ({unreadCount})
@@ -146,15 +146,15 @@ export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavi
 
       {/* Notifications List */}
       {filtered.length === 0 ? (
-        <div className="p-12 text-center bg-white rounded-3xl border border-[#E2E8F0] shadow-xs">
-          <div className="text-3xl mb-2">🔔</div>
-          <h3 className="font-bold text-sm text-[#1E1B4B]">No notifications right now</h3>
-          <p className="text-xs text-[#64748B] max-w-sm mx-auto mt-1">
+        <div className="seller-spacing-p-12 seller-color-text-center seller-type-bg-white seller-surface-rounded-3xl seller-surface-border seller-color-border-e2e8f0 seller-surface-shadow-xs">
+          <div className="seller-type-text-3xl seller-spacing-mb-2">🔔</div>
+          <h3 className="seller-type-font-bold seller-type-text-sm seller-color-text-1e1b4b">No notifications right now</h3>
+          <p className="seller-type-text-xs seller-color-text-64748b seller-sizing-max-w-sm seller-spacing-mx-auto seller-spacing-mt-1">
             You&apos;re completely up to date. New notifications will appear here.
           </p>
         </div>
       ) : (
-        <div className="space-y-2.5">
+        <div className="seller-spacing-space-y-2-5">
           {filtered.map((n) => {
             const iconMap = {
               order: "🛍️",
@@ -167,28 +167,28 @@ export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavi
             return (
               <div
                 key={n.id}
-                className={`p-4 rounded-2xl border transition-all flex items-start justify-between gap-3 ${n.read
-                    ? "bg-white border-[#E2E8F0]"
-                    : "bg-[#F5F3FF] border-[#BBF7D0] shadow-2xs"
+                className={`seller-spacing-p-4 seller-surface-rounded-2xl seller-surface-border seller-interaction-transition-all seller-layout-flex seller-layout-items-start seller-layout-justify-between seller-spacing-gap-3 ${n.read
+                    ? "seller-type-bg-white seller-color-border-e2e8f0"
+                    : "seller-type-bg-f5f3ff seller-color-border-bbf7d0 seller-surface-shadow-2xs"
                   }`}
               >
-                <div className="flex items-start gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-center text-lg shrink-0 shadow-2xs">
+                <div className="seller-layout-flex seller-layout-items-start seller-spacing-gap-3 seller-sizing-min-w-0">
+                  <div className="seller-sizing-w-10 seller-sizing-h-10 seller-surface-rounded-xl seller-type-bg-white seller-surface-border seller-color-border-e2e8f0 seller-layout-flex seller-layout-items-center seller-layout-justify-center seller-type-text-lg seller-layout-shrink-0 seller-surface-shadow-2xs">
                     {iconMap[n.type] || "🔔"}
                   </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <h4 className="font-bold text-xs sm:text-sm text-[#1E1B4B] truncate">{n.title}</h4>
+                  <div className="seller-sizing-min-w-0">
+                    <div className="seller-layout-flex seller-layout-items-center seller-spacing-gap-2">
+                      <h4 className="seller-type-font-bold seller-type-text-xs seller-sm-type-text-sm seller-color-text-1e1b4b seller-type-truncate">{n.title}</h4>
                       {!n.read && (
-                        <span className="w-2 h-2 rounded-full bg-[#5B21F5] shrink-0" />
+                        <span className="seller-sizing-w-2 seller-sizing-h-2 seller-surface-rounded-full seller-type-bg-5b21f5 seller-layout-shrink-0" />
                       )}
                     </div>
-                    <p className="text-xs text-[#64748B] mt-0.5 leading-relaxed">{n.message}</p>
-                    <span className="text-[10px] text-[#94A3B8] mt-1 block">{n.timestamp}</span>
+                    <p className="seller-type-text-xs seller-color-text-64748b seller-spacing-mt-0-5 seller-type-leading-relaxed">{n.message}</p>
+                    <span className="seller-color-text-10px seller-color-text-94a3b8 seller-spacing-mt-1 seller-layout-block">{n.timestamp}</span>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="seller-layout-flex seller-layout-items-center seller-spacing-gap-2 seller-layout-shrink-0">
                   {n.link_tab && (
                     <button
                       type="button"
@@ -196,7 +196,7 @@ export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavi
                         handleMarkRead(n.id);
                         navigate(n.link_tab!);
                       }}
-                      className="px-3 py-1 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#5B21F5] text-xs font-bold text-[#5B21F5] transition-colors cursor-pointer"
+                      className="seller-spacing-px-3 seller-spacing-py-1 seller-surface-rounded-lg seller-type-bg-white seller-surface-border seller-color-border-e2e8f0 seller-hover-color-border-5b21f5 seller-type-text-xs seller-type-font-bold seller-color-text-5b21f5 seller-interaction-transition-colors seller-interaction-cursor-pointer"
                     >
                       View →
                     </button>
@@ -205,7 +205,7 @@ export const SellerNotifications: React.FC<SellerNotificationsProps> = ({ onNavi
                     <button
                       type="button"
                       onClick={() => handleMarkRead(n.id)}
-                      className="p-1 text-xs text-[#94A3B8] hover:text-[#1E1B4B] cursor-pointer"
+                      className="seller-spacing-p-1 seller-type-text-xs seller-color-text-94a3b8 seller-hover-color-text-1e1b4b seller-interaction-cursor-pointer"
                       title="Mark as read"
                     >
                       ✓

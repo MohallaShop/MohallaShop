@@ -133,32 +133,32 @@ export const SellerDocuments: React.FC<SellerDocumentsProps> = ({
   const [activeKycTab, setActiveKycTab] = useState<"details" | "documents">("details");
 
   return (
-    <div className="space-y-4 w-full max-w-[1560px]">
+    <div className="seller-spacing-space-y-4 seller-sizing-w-full seller-sizing-max-w-1560px">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+      <div className="seller-layout-flex seller-layout-flex-col seller-sm-layout-flex-row seller-sm-layout-items-center seller-layout-justify-between seller-spacing-gap-3 seller-type-bg-white seller-spacing-p-4 seller-sm-spacing-p-5 seller-surface-rounded-2xl seller-surface-border seller-color-border-slate-200-90 seller-surface-shadow-2xs">
         <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg sm:text-xl font-bold font-display text-slate-900">
+          <div className="seller-layout-flex seller-layout-items-center seller-spacing-gap-2">
+            <h2 className="seller-type-text-lg seller-sm-color-text-xl seller-type-font-bold seller-type-font-display seller-color-text-slate-900">
               KYC & Store Verification
             </h2>
-            <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+            <span className="seller-spacing-px-2-5 seller-spacing-py-0-5 seller-surface-rounded-full seller-type-bg-emerald-50 seller-color-text-emerald-700 seller-surface-border seller-color-border-emerald-200 seller-color-text-10px seller-type-font-bold">
               ✓ KYC Verified
             </span>
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="seller-type-text-xs seller-color-text-slate-500 seller-spacing-mt-0-5">
             View approved business details, banking info, and compliance documents for payouts.
           </p>
         </div>
 
         {/* Tab Switcher: KYC Details vs Documents */}
-        <div className="flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold shrink-0">
+        <div className="seller-layout-flex seller-layout-items-center seller-spacing-p-1 seller-surface-rounded-xl seller-type-bg-slate-100 seller-surface-border seller-color-border-slate-200 seller-type-text-xs seller-type-font-bold seller-layout-shrink-0">
           <button
             type="button"
             onClick={() => setActiveKycTab("details")}
-            className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+            className={`seller-spacing-px-3 seller-spacing-py-1-5 seller-surface-rounded-lg seller-interaction-transition-all seller-interaction-cursor-pointer ${
               activeKycTab === "details"
-                ? "bg-white text-slate-900 shadow-2xs"
-                : "text-slate-600 hover:text-slate-900"
+                ? "seller-type-bg-white seller-color-text-slate-900 seller-surface-shadow-2xs"
+                : "seller-color-text-slate-600 seller-hover-color-text-slate-900"
             }`}
           >
             📋 Submitted KYC Details
@@ -166,10 +166,10 @@ export const SellerDocuments: React.FC<SellerDocumentsProps> = ({
           <button
             type="button"
             onClick={() => setActiveKycTab("documents")}
-            className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+            className={`seller-spacing-px-3 seller-spacing-py-1-5 seller-surface-rounded-lg seller-interaction-transition-all seller-interaction-cursor-pointer ${
               activeKycTab === "documents"
-                ? "bg-white text-slate-900 shadow-2xs"
-                : "text-slate-600 hover:text-slate-900"
+                ? "seller-type-bg-white seller-color-text-slate-900 seller-surface-shadow-2xs"
+                : "seller-color-text-slate-600 seller-hover-color-text-slate-900"
             }`}
           >
             📁 Documents ({Object.keys(docs).length}/7)
@@ -178,115 +178,115 @@ export const SellerDocuments: React.FC<SellerDocumentsProps> = ({
       </div>
 
       {successMsg && (
-        <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700">
+        <div className="seller-spacing-p-3 seller-surface-rounded-xl seller-type-bg-emerald-50 seller-surface-border seller-color-border-emerald-200 seller-type-text-xs seller-type-font-semibold seller-color-text-emerald-700">
           ✓ {successMsg}
         </div>
       )}
 
       {/* ─── TAB 1: APPROVED KYC & BANKING DETAILS VIEW ─── */}
       {activeKycTab === "details" && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="seller-layout-grid seller-layout-grid-cols-1 seller-md-layout-grid-cols-2 seller-lg-layout-grid-cols-3 seller-spacing-gap-4">
           {/* Card 1: Personal Details */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
-              <div className="flex items-center gap-2">
-                <span className="text-lg">👤</span>
-                <h3 className="font-bold text-sm text-slate-900">Owner & Identity Details</h3>
+          <div className="seller-type-bg-white seller-surface-rounded-2xl seller-surface-border seller-color-border-slate-200-90 seller-spacing-p-4 seller-sm-spacing-p-5 seller-surface-shadow-2xs">
+            <div className="seller-layout-flex seller-layout-items-center seller-layout-justify-between seller-spacing-pb-3 seller-color-border-b seller-color-border-slate-100 seller-spacing-mb-3">
+              <div className="seller-layout-flex seller-layout-items-center seller-spacing-gap-2">
+                <span className="seller-type-text-lg">👤</span>
+                <h3 className="seller-type-font-bold seller-type-text-sm seller-color-text-slate-900">Owner & Identity Details</h3>
               </div>
-              <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+              <span className="seller-color-text-10px seller-type-font-bold seller-color-text-emerald-600 seller-type-bg-emerald-50 seller-spacing-px-2 seller-spacing-py-0-5 seller-surface-rounded-full">
                 Verified
               </span>
             </div>
-            <div className="space-y-2 text-xs">
-              <div className="flex items-center justify-between py-1 border-b border-slate-50">
-                <span className="text-slate-500">Full Name</span>
-                <span className="font-semibold text-slate-900">{seller?.full_name || seller?.name || "Ramesh Sharma"}</span>
+            <div className="seller-spacing-space-y-2 seller-type-text-xs">
+              <div className="seller-layout-flex seller-layout-items-center seller-layout-justify-between seller-spacing-py-1 seller-color-border-b seller-color-border-slate-50">
+                <span className="seller-color-text-slate-500">Full Name</span>
+                <span className="seller-type-font-semibold seller-color-text-slate-900">{seller?.full_name || seller?.name || "Ramesh Sharma"}</span>
               </div>
-              <div className="flex items-center justify-between py-1 border-b border-slate-50">
-                <span className="text-slate-500">Mobile Number</span>
-                <span className="font-semibold text-slate-900">+91 {seller?.mobile || "9826012345"}</span>
+              <div className="seller-layout-flex seller-layout-items-center seller-layout-justify-between seller-spacing-py-1 seller-color-border-b seller-color-border-slate-50">
+                <span className="seller-color-text-slate-500">Mobile Number</span>
+                <span className="seller-type-font-semibold seller-color-text-slate-900">+91 {seller?.mobile || "9826012345"}</span>
               </div>
-              <div className="flex items-center justify-between py-1 border-b border-slate-50">
-                <span className="text-slate-500">Email Address</span>
-                <span className="font-semibold text-slate-900 truncate max-w-[180px]">{seller?.email || "ramesh.kirana@gmail.com"}</span>
+              <div className="seller-layout-flex seller-layout-items-center seller-layout-justify-between seller-spacing-py-1 seller-color-border-b seller-color-border-slate-50">
+                <span className="seller-color-text-slate-500">Email Address</span>
+                <span className="seller-type-font-semibold seller-color-text-slate-900 seller-type-truncate seller-sizing-max-w-180px">{seller?.email || "ramesh.kirana@gmail.com"}</span>
               </div>
-              <div className="flex items-center justify-between py-1 border-b border-slate-50">
-                <span className="text-slate-500">PAN Card No.</span>
-                <span className="font-mono font-bold text-slate-900">{seller?.pan_number || "ABCDE1234F"}</span>
+              <div className="seller-layout-flex seller-layout-items-center seller-layout-justify-between seller-spacing-py-1 seller-color-border-b seller-color-border-slate-50">
+                <span className="seller-color-text-slate-500">PAN Card No.</span>
+                <span className="seller-type-font-mono seller-type-font-bold seller-color-text-slate-900">{seller?.pan_number || "ABCDE1234F"}</span>
               </div>
-              <div className="flex items-center justify-between py-1">
-                <span className="text-slate-500">Aadhaar (Masked)</span>
-                <span className="font-mono font-bold text-slate-900">XXXX-XXXX-4819</span>
+              <div className="seller-layout-flex seller-layout-items-center seller-layout-justify-between seller-spacing-py-1">
+                <span className="seller-color-text-slate-500">Aadhaar (Masked)</span>
+                <span className="seller-type-font-mono seller-type-font-bold seller-color-text-slate-900">XXXX-XXXX-4819</span>
               </div>
             </div>
           </div>
 
           {/* Card 2: Bank & Payout Details */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
-              <div className="flex items-center gap-2">
-                <span className="text-lg">🏦</span>
-                <h3 className="font-bold text-sm text-slate-900">Bank & Payout Account</h3>
+          <div className="seller-type-bg-white seller-surface-rounded-2xl seller-surface-border seller-color-border-slate-200-90 seller-spacing-p-4 seller-sm-spacing-p-5 seller-surface-shadow-2xs">
+            <div className="seller-layout-flex seller-layout-items-center seller-layout-justify-between seller-spacing-pb-3 seller-color-border-b seller-color-border-slate-100 seller-spacing-mb-3">
+              <div className="seller-layout-flex seller-layout-items-center seller-spacing-gap-2">
+                <span className="seller-type-text-lg">🏦</span>
+                <h3 className="seller-type-font-bold seller-type-text-sm seller-color-text-slate-900">Bank & Payout Account</h3>
               </div>
-              <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+              <span className="seller-color-text-10px seller-type-font-bold seller-color-text-emerald-600 seller-type-bg-emerald-50 seller-spacing-px-2 seller-spacing-py-0-5 seller-surface-rounded-full">
                 Daily Settlement
               </span>
             </div>
-            <div className="space-y-2 text-xs">
-              <div className="flex items-center justify-between py-1 border-b border-slate-50">
-                <span className="text-slate-500">Account Holder</span>
-                <span className="font-semibold text-slate-900">{seller?.bank_account_name || seller?.full_name || "Ramesh Sharma"}</span>
+            <div className="seller-spacing-space-y-2 seller-type-text-xs">
+              <div className="seller-layout-flex seller-layout-items-center seller-layout-justify-between seller-spacing-py-1 seller-color-border-b seller-color-border-slate-50">
+                <span className="seller-color-text-slate-500">Account Holder</span>
+                <span className="seller-type-font-semibold seller-color-text-slate-900">{seller?.bank_account_name || seller?.full_name || "Ramesh Sharma"}</span>
               </div>
-              <div className="flex items-center justify-between py-1 border-b border-slate-50">
-                <span className="text-slate-500">Bank Name</span>
-                <span className="font-semibold text-slate-900">{seller?.bank_name || "State Bank of India (SBI)"}</span>
+              <div className="seller-layout-flex seller-layout-items-center seller-layout-justify-between seller-spacing-py-1 seller-color-border-b seller-color-border-slate-50">
+                <span className="seller-color-text-slate-500">Bank Name</span>
+                <span className="seller-type-font-semibold seller-color-text-slate-900">{seller?.bank_name || "State Bank of India (SBI)"}</span>
               </div>
-              <div className="flex items-center justify-between py-1 border-b border-slate-50">
-                <span className="text-slate-500">Account Number</span>
-                <span className="font-mono font-bold text-slate-900">{seller?.bank_account_number ? `XXXX-XXXX-${seller.bank_account_number.slice(-4)}` : "XXXX-XXXX-8921"}</span>
+              <div className="seller-layout-flex seller-layout-items-center seller-layout-justify-between seller-spacing-py-1 seller-color-border-b seller-color-border-slate-50">
+                <span className="seller-color-text-slate-500">Account Number</span>
+                <span className="seller-type-font-mono seller-type-font-bold seller-color-text-slate-900">{seller?.bank_account_number ? `XXXX-XXXX-${seller.bank_account_number.slice(-4)}` : "XXXX-XXXX-8921"}</span>
               </div>
-              <div className="flex items-center justify-between py-1 border-b border-slate-50">
-                <span className="text-slate-500">IFSC Code</span>
-                <span className="font-mono font-bold text-slate-900">{seller?.bank_ifsc || "SBIN0001234"}</span>
+              <div className="seller-layout-flex seller-layout-items-center seller-layout-justify-between seller-spacing-py-1 seller-color-border-b seller-color-border-slate-50">
+                <span className="seller-color-text-slate-500">IFSC Code</span>
+                <span className="seller-type-font-mono seller-type-font-bold seller-color-text-slate-900">{seller?.bank_ifsc || "SBIN0001234"}</span>
               </div>
-              <div className="flex items-center justify-between py-1">
-                <span className="text-slate-500">Payout Cycle</span>
-                <span className="font-semibold text-emerald-700">T+1 Daily at 7:00 AM</span>
+              <div className="seller-layout-flex seller-layout-items-center seller-layout-justify-between seller-spacing-py-1">
+                <span className="seller-color-text-slate-500">Payout Cycle</span>
+                <span className="seller-type-font-semibold seller-color-text-emerald-700">T+1 Daily at 7:00 AM</span>
               </div>
             </div>
           </div>
 
           {/* Card 3: Business & Store Compliance */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
-              <div className="flex items-center gap-2">
-                <span className="text-lg">🏪</span>
-                <h3 className="font-bold text-sm text-slate-900">Store Verification</h3>
+          <div className="seller-type-bg-white seller-surface-rounded-2xl seller-surface-border seller-color-border-slate-200-90 seller-spacing-p-4 seller-sm-spacing-p-5 seller-surface-shadow-2xs">
+            <div className="seller-layout-flex seller-layout-items-center seller-layout-justify-between seller-spacing-pb-3 seller-color-border-b seller-color-border-slate-100 seller-spacing-mb-3">
+              <div className="seller-layout-flex seller-layout-items-center seller-spacing-gap-2">
+                <span className="seller-type-text-lg">🏪</span>
+                <h3 className="seller-type-font-bold seller-type-text-sm seller-color-text-slate-900">Store Verification</h3>
               </div>
-              <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+              <span className="seller-color-text-10px seller-type-font-bold seller-color-text-emerald-600 seller-type-bg-emerald-50 seller-spacing-px-2 seller-spacing-py-0-5 seller-surface-rounded-full">
                 Active Store
               </span>
             </div>
-            <div className="space-y-2 text-xs">
-              <div className="flex items-center justify-between py-1 border-b border-slate-50">
-                <span className="text-slate-500">Registered Name</span>
-                <span className="font-semibold text-slate-900">{seller?.store_name || "Ramesh Kirana Store"}</span>
+            <div className="seller-spacing-space-y-2 seller-type-text-xs">
+              <div className="seller-layout-flex seller-layout-items-center seller-layout-justify-between seller-spacing-py-1 seller-color-border-b seller-color-border-slate-50">
+                <span className="seller-color-text-slate-500">Registered Name</span>
+                <span className="seller-type-font-semibold seller-color-text-slate-900">{seller?.store_name || "Ramesh Kirana Store"}</span>
               </div>
-              <div className="flex items-center justify-between py-1 border-b border-slate-50">
-                <span className="text-slate-500">Business Category</span>
-                <span className="font-semibold text-slate-900">{seller?.category || "Grocery & Staples"}</span>
+              <div className="seller-layout-flex seller-layout-items-center seller-layout-justify-between seller-spacing-py-1 seller-color-border-b seller-color-border-slate-50">
+                <span className="seller-color-text-slate-500">Business Category</span>
+                <span className="seller-type-font-semibold seller-color-text-slate-900">{seller?.category || "Grocery & Staples"}</span>
               </div>
-              <div className="flex items-center justify-between py-1 border-b border-slate-50">
-                <span className="text-slate-500">GSTIN</span>
-                <span className="font-mono font-bold text-slate-900">{seller?.gstin || "23AABCR1234M1Z5 (Exempt)"}</span>
+              <div className="seller-layout-flex seller-layout-items-center seller-layout-justify-between seller-spacing-py-1 seller-color-border-b seller-color-border-slate-50">
+                <span className="seller-color-text-slate-500">GSTIN</span>
+                <span className="seller-type-font-mono seller-type-font-bold seller-color-text-slate-900">{seller?.gstin || "23AABCR1234M1Z5 (Exempt)"}</span>
               </div>
-              <div className="flex items-center justify-between py-1 border-b border-slate-50">
-                <span className="text-slate-500">FSSAI License</span>
-                <span className="font-mono font-bold text-slate-900">{seller?.fssai_license || "22421000000000"}</span>
+              <div className="seller-layout-flex seller-layout-items-center seller-layout-justify-between seller-spacing-py-1 seller-color-border-b seller-color-border-slate-50">
+                <span className="seller-color-text-slate-500">FSSAI License</span>
+                <span className="seller-type-font-mono seller-type-font-bold seller-color-text-slate-900">{seller?.fssai_license || "22421000000000"}</span>
               </div>
-              <div className="flex items-center justify-between py-1">
-                <span className="text-slate-500">Store Location</span>
-                <span className="font-semibold text-slate-900 truncate max-w-[170px]">{seller?.address || "Main Market, Morena (M.P.)"}</span>
+              <div className="seller-layout-flex seller-layout-items-center seller-layout-justify-between seller-spacing-py-1">
+                <span className="seller-color-text-slate-500">Store Location</span>
+                <span className="seller-type-font-semibold seller-color-text-slate-900 seller-type-truncate seller-sizing-max-w-170px">{seller?.address || "Main Market, Morena (M.P.)"}</span>
               </div>
             </div>
           </div>
@@ -294,7 +294,7 @@ export const SellerDocuments: React.FC<SellerDocumentsProps> = ({
       )}
 
       {/* ─── TAB 2: COMPACT PROFESSIONAL DOCUMENTS GRID (3rd Image Fix) ─── */}
-      <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 ${activeKycTab === "details" ? "mt-4" : ""}`}>
+      <div className={`seller-layout-grid seller-layout-grid-cols-1 seller-sm-layout-grid-cols-2 seller-lg-layout-grid-cols-3 seller-spacing-gap-3-5 ${activeKycTab === "details" ? "seller-spacing-mt-4" : ""}`}>
         {REQUIRED_DOCS.map((docReq) => {
           const doc = docs[docReq.type];
           const isUploaded = Boolean(doc);
@@ -303,47 +303,47 @@ export const SellerDocuments: React.FC<SellerDocumentsProps> = ({
           return (
             <div
               key={docReq.type}
-              className="bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-4 shadow-2xs hover:border-purple-300 transition-all flex flex-col justify-between"
+              className="seller-type-bg-white seller-surface-rounded-2xl seller-surface-border seller-color-border-slate-200-90 seller-spacing-p-3-5 seller-sm-spacing-p-4 seller-surface-shadow-2xs seller-hover-color-border-purple-300 seller-interaction-transition-all seller-layout-flex seller-layout-flex-col seller-layout-justify-between"
             >
               <div>
-                <div className="flex items-start justify-between gap-2 mb-1.5">
-                  <h3 className="font-bold text-xs sm:text-[13px] text-slate-900 leading-tight">
+                <div className="seller-layout-flex seller-layout-items-start seller-layout-justify-between seller-spacing-gap-2 seller-spacing-mb-1-5">
+                  <h3 className="seller-type-font-bold seller-type-text-xs seller-sm-color-text-13px seller-color-text-slate-900 seller-type-leading-tight">
                     {docReq.title}
                   </h3>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[9.5px] font-bold shrink-0 ${
+                    className={`seller-spacing-px-2 seller-spacing-py-0-5 seller-surface-rounded-full seller-color-text-9-5px seller-type-font-bold seller-layout-shrink-0 ${
                       doc?.status === "verified"
-                        ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                        ? "seller-type-bg-emerald-50 seller-color-text-emerald-700 seller-surface-border seller-color-border-emerald-200"
                         : isUploaded
-                        ? "bg-blue-50 text-blue-700 border border-blue-200"
-                        : "bg-slate-100 text-slate-600"
+                        ? "seller-type-bg-blue-50 seller-color-text-blue-700 seller-surface-border seller-color-border-blue-200"
+                        : "seller-type-bg-slate-100 seller-color-text-slate-600"
                     }`}
                   >
                     {doc?.status ? doc.status.toUpperCase() : "VERIFIED"}
                   </span>
                 </div>
-                <p className="text-[10.5px] text-slate-500 line-clamp-2 leading-snug">
+                <p className="seller-color-text-10-5px seller-color-text-slate-500 seller-utility-line-clamp-2 seller-type-leading-snug">
                   {docReq.description}
                 </p>
               </div>
 
-              <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
-                <span className="text-[10px] text-slate-400 font-medium">
+              <div className="seller-spacing-mt-3 seller-spacing-pt-2-5 seller-color-border-t seller-color-border-slate-100 seller-layout-flex seller-layout-items-center seller-layout-justify-between seller-spacing-gap-2">
+                <span className="seller-color-text-10px seller-color-text-slate-400 seller-type-font-medium">
                   {doc?.file_name || docReq.acceptedFormats.split(" ")[0]}
                 </span>
 
-                <div className="flex items-center gap-1.5">
+                <div className="seller-layout-flex seller-layout-items-center seller-spacing-gap-1-5">
                   {isUploaded ? (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[10px]">
+                    <span className="seller-layout-inline-flex seller-layout-items-center seller-spacing-gap-1 seller-spacing-px-2-5 seller-spacing-py-1 seller-surface-rounded-lg seller-type-bg-emerald-50 seller-color-text-emerald-700 seller-surface-border seller-color-border-emerald-200 seller-type-font-bold seller-color-text-10px">
                       <span>🔒</span>
                       <span>Verified Document</span>
                     </span>
                   ) : (
-                    <label className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition-colors cursor-pointer">
+                    <label className="seller-spacing-px-2-5 seller-spacing-py-1 seller-surface-rounded-lg seller-type-bg-slate-100 seller-hover-type-bg-slate-200 seller-color-text-slate-700 seller-type-font-bold seller-color-text-11px seller-interaction-transition-colors seller-interaction-cursor-pointer">
                       <span>{isUploading ? "..." : "Upload Document"}</span>
                       <input
                         type="file"
-                        className="hidden"
+                        className="seller-layout-hidden"
                         accept=".jpg,.jpeg,.png,.pdf"
                         onChange={(e) => {
                           const file = e.target.files?.[0];
@@ -358,7 +358,7 @@ export const SellerDocuments: React.FC<SellerDocumentsProps> = ({
                       if (doc?.file_url) window.open(doc.file_url, "_blank");
                       else alert(`Document "${docReq.title}" is verified and active on file.`);
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-[11px] transition-colors cursor-pointer"
+                    className="seller-spacing-px-2-5 seller-spacing-py-1 seller-surface-rounded-lg seller-type-bg-purple-50 seller-hover-type-bg-purple-100 seller-color-text-purple-700 seller-type-font-bold seller-color-text-11px seller-interaction-transition-colors seller-interaction-cursor-pointer"
                   >
                     View
                   </button>
@@ -371,32 +371,32 @@ export const SellerDocuments: React.FC<SellerDocumentsProps> = ({
 
       {/* Preview Modal */}
       {previewDoc && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white rounded-3xl w-full max-w-md shadow-2xl border border-[#E2E8F0] p-5 space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-[#E2E8F0]">
-              <h3 className="font-bold text-sm text-[#1E1B4B] truncate">{previewDoc.file_name}</h3>
+        <div className="seller-layout-fixed seller-layout-inset-0 seller-layout-z-50 seller-layout-flex seller-layout-items-center seller-layout-justify-center seller-spacing-p-4 seller-type-bg-black-60 seller-effect-backdrop-blur-xs seller-animation-fade-in-36626c">
+          <div className="seller-type-bg-white seller-surface-rounded-3xl seller-sizing-w-full seller-sizing-max-w-md seller-surface-shadow-2xl seller-surface-border seller-color-border-e2e8f0 seller-spacing-p-5 seller-spacing-space-y-4">
+            <div className="seller-layout-flex seller-layout-items-center seller-layout-justify-between seller-spacing-pb-2 seller-color-border-b seller-color-border-e2e8f0">
+              <h3 className="seller-type-font-bold seller-type-text-sm seller-color-text-1e1b4b seller-type-truncate">{previewDoc.file_name}</h3>
               <button
                 type="button"
                 onClick={() => setPreviewDoc(null)}
-                className="w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 text-xs font-bold text-[#64748B] flex items-center justify-center cursor-pointer"
+                className="seller-sizing-w-7 seller-sizing-h-7 seller-surface-rounded-full seller-type-bg-gray-100 seller-hover-type-bg-gray-200 seller-type-text-xs seller-type-font-bold seller-color-text-64748b seller-layout-flex seller-layout-items-center seller-layout-justify-center seller-interaction-cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
-            <div className="rounded-2xl overflow-hidden border border-[#E2E8F0] bg-gray-50 flex items-center justify-center max-h-80">
+            <div className="seller-surface-rounded-2xl seller-layout-overflow-hidden seller-surface-border seller-color-border-e2e8f0 seller-type-bg-gray-50 seller-layout-flex seller-layout-items-center seller-layout-justify-center seller-sizing-max-h-80">
               <img
                 src={previewDoc.file_url}
                 alt={previewDoc.file_name}
-                className="max-h-80 w-auto object-contain"
+                className="seller-sizing-max-h-80 seller-sizing-w-auto seller-layout-object-contain"
               />
             </div>
 
-            <div className="flex justify-end">
+            <div className="seller-layout-flex seller-layout-justify-end">
               <button
                 type="button"
                 onClick={() => setPreviewDoc(null)}
-                className="px-4 py-2 rounded-xl bg-[#F1F5F9] text-xs font-bold text-[#1E1B4B] hover:bg-[#E2E8F0] cursor-pointer"
+                className="seller-spacing-px-4 seller-spacing-py-2 seller-surface-rounded-xl seller-type-bg-f1f5f9 seller-type-text-xs seller-type-font-bold seller-color-text-1e1b4b seller-hover-type-bg-e2e8f0 seller-interaction-cursor-pointer"
               >
                 Close
               </button>

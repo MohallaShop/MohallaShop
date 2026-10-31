@@ -146,15 +146,15 @@ export default function TopProgressBar({
 
   return (
     <div
-      className="fixed top-0 left-0 right-0 pointer-events-none z-[99999] transition-opacity duration-300"
+      className="topprogressbar__container-001"
       style={{ opacity: activeVisible ? 1 : 0 }}
       aria-hidden="true"
     >
       {/* Background track (transparent) */}
-      <div className="w-full h-[3px] bg-transparent overflow-hidden">
+      <div className="topprogressbar__container-002">
         {/* Animated glowing progress line matching Chrome Blue */}
         <div
-          className="h-full bg-[#1a73e8] transition-all duration-150 ease-out relative"
+          className="topprogressbar__container-003"
           style={{
             width: `${Math.min(100, Math.max(0, activeProgress))}%`,
             boxShadow:
@@ -162,8 +162,8 @@ export default function TopProgressBar({
           }}
         >
           {/* Leading edge bright glowing head */}
-          <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-r from-transparent to-white/95 blur-[0.5px]" />
-          <div className="absolute -right-1 -top-0.5 -bottom-0.5 w-2.5 rounded-full bg-white shadow-[0_0_8px_#ffffff]" />
+          <div className="topprogressbar__container-004" />
+          <div className="topprogressbar__pill-001" />
         </div>
       </div>
     </div>

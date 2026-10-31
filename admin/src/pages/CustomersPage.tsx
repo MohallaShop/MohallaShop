@@ -211,13 +211,13 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
       key: "name",
       header: "Customer Name & Mobile",
       render: (c) => (
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full bg-purple-100 dark:bg-purple-950 text-[#6C2BD9] dark:text-purple-300 font-black text-xs flex items-center justify-center shrink-0 border border-purple-200 dark:border-purple-800">
+        <div className="admin-customers-page__layout-b0ed426">
+          <div className="admin-customers-page__badge-c395132">
             {c.name ? c.name.charAt(0).toUpperCase() : "U"}
           </div>
           <div>
-            <div className="font-bold text-slate-900 dark:text-white leading-tight">{c.name || "Customer"}</div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">{c.mobile}</div>
+            <div className="admin-customers-page__section-b28f030">{c.name || "Customer"}</div>
+            <div className="admin-customers-page__section-12dc339">{c.mobile}</div>
           </div>
         </div>
       ),
@@ -225,13 +225,13 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
     {
       key: "email",
       header: "Email",
-      render: (c) => <span className="text-slate-600 dark:text-slate-300">{c.email || "—"}</span>,
+      render: (c) => <span className="admin-customers-page__text-5b0b5a3">{c.email || "—"}</span>,
     },
     {
       key: "total_orders",
       header: "Orders",
       render: (c) => (
-        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">
+        <span className="admin-customers-page__badge-50e5582">
           {c.total_orders ?? 0}
         </span>
       ),
@@ -240,7 +240,7 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
       key: "total_spend",
       header: "Total Spend",
       render: (c) => (
-        <span className="font-bold text-slate-900 dark:text-white">
+        <span className="admin-customers-page__text-bda7d97">
           ₹{(c.total_spend ?? 0).toLocaleString("en-IN")}
         </span>
       ),
@@ -249,7 +249,7 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
       key: "last_order_date",
       header: "Last Order",
       render: (c) => (
-        <span className="text-slate-500 dark:text-slate-400 text-[11px]">
+        <span className="admin-customers-page__text-38dadf2">
           {c.last_order_date ? new Date(c.last_order_date).toLocaleDateString("en-IN", { month: "short", day: "numeric", year: "numeric" }) : "Never"}
         </span>
       ),
@@ -264,13 +264,13 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
       header: "Actions",
       align: "right",
       render: (c) => (
-        <div className="flex items-center justify-end gap-1.5">
+        <div className="admin-customers-page__layout-6be4493">
           <button
             onClick={(e) => {
               e.stopPropagation();
               openCustomerProfile(c.id, false);
             }}
-            className="px-3 py-1.5 text-xs font-bold bg-[#6C2BD9] hover:bg-[#5B21B6] text-white rounded-lg shadow-2xs transition-colors cursor-pointer"
+            className="admin-customers-page__action-8925743"
           >
             Customer 360 →
           </button>
@@ -288,31 +288,31 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
   const cleanMobile = cust?.mobile ? cust.mobile.replace(/\D/g, "") : "";
 
   const mobileCardRender = (c: any) => (
-    <div className="p-2 sm:p-2.5 space-y-1.5 hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0 flex-1">
-          <div className="font-bold text-slate-900 dark:text-white text-[12px] leading-tight truncate">
+    <div className="admin-customers-page__section-f687903">
+      <div className="admin-customers-page__layout-08d4edf">
+        <div className="admin-customers-page__section-672e8f2">
+          <div className="admin-customers-page__section-cecf293">
             {c.name || "Unnamed Customer"}
           </div>
-          <div className="text-[9.5px] text-slate-500 dark:text-slate-400 mt-0.5 truncate leading-tight">
+          <div className="admin-customers-page__section-a435c81">
             {c.mobile || "—"} · {c.email || "No email"}
           </div>
         </div>
         <StatusBadge status={c.status || "active"} size="sm" />
       </div>
 
-      <div className="flex items-center justify-between text-[10px] pt-1 border-t border-slate-100 dark:border-slate-800">
-        <div className="text-slate-600 dark:text-slate-300">
-          Orders: <strong className="text-slate-900 dark:text-slate-100 font-bold">{c.total_orders ?? 0}</strong>
-          <span className="mx-1 text-slate-300 dark:text-slate-600">·</span>
-          Spent: <strong className="text-slate-900 dark:text-slate-100 font-bold">₹{(c.total_spend ?? 0).toLocaleString("en-IN")}</strong>
+      <div className="admin-customers-page__layout-ae6ec50">
+        <div className="admin-customers-page__section-08a88d1">
+          Orders: <strong className="admin-customers-page__strong-935f6f1">{c.total_orders ?? 0}</strong>
+          <span className="admin-customers-page__text-cc9f208">·</span>
+          Spent: <strong className="admin-customers-page__strong-935f6f1">₹{(c.total_spend ?? 0).toLocaleString("en-IN")}</strong>
         </div>
         <button
           onClick={(e) => {
             e.stopPropagation();
             openCustomerProfile(c.id, false);
           }}
-          className="text-[10px] font-bold text-purple-600 dark:text-purple-400 hover:underline cursor-pointer"
+          className="admin-customers-page__action-c3abe42"
         >
           Customer 360 →
         </button>
@@ -325,39 +325,39 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
   // ─────────────────────────────────────────────────────────────
   if (isFullProfileView && cust) {
     return (
-      <div className="space-y-4 w-full min-w-0 animate-page-fade">
+      <div className="admin-customers-page__section-743504f animate-page-fade">
         {/* Navigation Breadcrumb & Back Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#131B2E] p-3.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs">
-          <div className="flex items-center gap-3">
+        <div className="admin-customers-page__layout-8b93c1a">
+          <div className="admin-customers-page__layout-c290128">
             <button
               type="button"
               onClick={() => {
                 setIsFullProfileView(false);
                 setSelectedCustomerId(null);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition-colors cursor-pointer"
+              className="admin-customers-page__action-11ca57f"
             >
               <span>←</span>
               <span>Back to Directory</span>
             </button>
-            <div className="h-4 w-px bg-slate-200 dark:bg-slate-700 hidden sm:block" />
+            <div className="admin-customers-page__section-8bef002" />
             <div>
-              <div className="text-[11px] font-bold text-purple-600 dark:text-purple-400 uppercase tracking-widest">
+              <div className="admin-customers-page__section-fc7954c">
                 Customer 360 Dossier
               </div>
-              <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight">
-                {cust.name || "Customer Account"} <span className="font-mono text-slate-400 text-sm font-semibold">#CUST-{cust.id}</span>
+              <h1 className="admin-customers-page__heading-dd10ce3">
+                {cust.name || "Customer Account"} <span className="admin-customers-page__text-f51b58d">#CUST-{cust.id}</span>
               </h1>
             </div>
           </div>
 
           {/* Quick Contact & Action Buttons */}
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="admin-customers-page__layout-f9dc1e8">
             {cust.mobile && (
               <>
                 <a
                   href={`tel:${cust.mobile}`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 rounded-lg font-bold text-xs hover:bg-emerald-100 transition-colors"
+                  className="admin-customers-page__link-35e92ae"
                 >
                   <span>📞</span> Call
                 </a>
@@ -365,7 +365,7 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
                   href={`https://wa.me/${cleanMobile.startsWith("91") ? cleanMobile : "91" + cleanMobile}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg font-bold text-xs transition-colors"
+                  className="admin-customers-page__link-fa6dc18"
                 >
                   <span>💬</span> WhatsApp
                 </a>
@@ -376,7 +376,7 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
               <button
                 type="button"
                 onClick={() => promptStatusChange("restore")}
-                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-xs transition-colors cursor-pointer"
+                className="admin-customers-page__action-883efac"
               >
                 Restore Account
               </button>
@@ -384,7 +384,7 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
               <button
                 type="button"
                 onClick={() => promptStatusChange("suspend")}
-                className="px-3 py-1.5 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 rounded-lg font-bold text-xs transition-colors cursor-pointer"
+                className="admin-customers-page__action-ef2675a"
               >
                 Suspend Account
               </button>
@@ -394,7 +394,7 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
               <button
                 type="button"
                 onClick={() => promptStatusChange("flag")}
-                className="px-3 py-1.5 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 rounded-lg font-bold text-xs transition-colors cursor-pointer"
+                className="admin-customers-page__action-6244e58"
               >
                 Flag for Review
               </button>
@@ -403,7 +403,7 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
             <button
               type="button"
               onClick={promptPrivacyRequest}
-              className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg font-bold text-xs hover:bg-slate-200 transition-colors cursor-pointer"
+              className="admin-customers-page__action-fd603dd"
             >
               Anonymize PII
             </button>
@@ -411,7 +411,7 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
             <button
               type="button"
               onClick={() => copyToClipboard(`Name: ${cust.name}\nMobile: ${cust.mobile}\nEmail: ${cust.email || "N/A"}`, "Customer info")}
-              className="px-3 py-1.5 bg-purple-50 dark:bg-purple-950/40 text-[#6C2BD9] dark:text-purple-300 rounded-lg font-bold text-xs hover:bg-purple-100 transition-colors cursor-pointer"
+              className="admin-customers-page__action-ff3bf8f"
             >
               Copy Info
             </button>
@@ -419,33 +419,33 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
         </div>
 
         {/* Customer Identity Hero Card & KPI Metrics Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="admin-customers-page__layout-c81b492">
           {/* Identity Card */}
-          <div className="bg-white dark:bg-[#131B2E] p-4 sm:p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-3.5">
-            <div className="flex items-center gap-3.5">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#6C2BD9] to-[#EC4899] text-white font-black text-xl flex items-center justify-center shrink-0 shadow-md">
+          <div className="admin-customers-page__panel-579eadb">
+            <div className="admin-customers-page__layout-0f0945e">
+              <div className="admin-customers-page__layout-41679f8">
                 {cust.name ? cust.name.charAt(0).toUpperCase() : "U"}
               </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <h3 className="font-extrabold text-slate-900 dark:text-white text-base truncate">{cust.name || "Customer"}</h3>
+              <div className="admin-customers-page__section-672e8f2">
+                <div className="admin-customers-page__layout-7bbce07">
+                  <h3 className="admin-customers-page__heading-157fe6d">{cust.name || "Customer"}</h3>
                   <StatusBadge status={cust.status || "active"} size="sm" />
                 </div>
-                <div className="text-xs text-slate-500 font-mono mt-0.5">{cust.mobile || "—"}</div>
-                <div className="text-xs text-slate-500 truncate">{cust.email || "No email on file"}</div>
+                <div className="admin-customers-page__section-7cf0f56">{cust.mobile || "—"}</div>
+                <div className="admin-customers-page__section-9a2d2c9">{cust.email || "No email on file"}</div>
               </div>
             </div>
 
-            <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-2 gap-2 text-xs">
+            <div className="admin-customers-page__layout-b9955f8">
               <div>
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Registered On</span>
-                <span className="font-semibold text-slate-800 dark:text-slate-200">
+                <span className="admin-customers-page__text-f789802">Registered On</span>
+                <span className="admin-customers-page__text-b5dabc8">
                   {cust.created_at ? new Date(cust.created_at).toLocaleDateString("en-IN", { month: "short", day: "numeric", year: "numeric" }) : "—"}
                 </span>
               </div>
               <div>
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Last Active</span>
-                <span className="font-semibold text-slate-800 dark:text-slate-200">
+                <span className="admin-customers-page__text-f789802">Last Active</span>
+                <span className="admin-customers-page__text-b5dabc8">
                   {cust.last_order_date ? new Date(cust.last_order_date).toLocaleDateString("en-IN", { month: "short", day: "numeric", year: "numeric" }) : "Recent"}
                 </span>
               </div>
@@ -453,51 +453,51 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
           </div>
 
           {/* KPI Metrics - Spanning 2 Columns */}
-          <div className="lg:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="bg-white dark:bg-[#131B2E] p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col justify-between">
-              <span className="text-[10.5px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+          <div className="admin-customers-page__layout-5c46496">
+            <div className="admin-customers-page__layout-e67b2a2">
+              <span className="admin-customers-page__text-f420cb4">
                 Total Orders
               </span>
-              <div className="text-2xl font-black text-slate-900 dark:text-white my-1">
+              <div className="admin-customers-page__section-dc30d1d">
                 {cust.total_orders ?? 0}
               </div>
-              <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
+              <span className="admin-customers-page__text-54771da">
                 {cust.total_orders ? "Fulfilled Checkouts" : "New Account"}
               </span>
             </div>
 
-            <div className="bg-white dark:bg-[#131B2E] p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col justify-between">
-              <span className="text-[10.5px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+            <div className="admin-customers-page__layout-e67b2a2">
+              <span className="admin-customers-page__text-f420cb4">
                 Lifetime Spend
               </span>
-              <div className="text-2xl font-black text-slate-900 dark:text-white my-1">
+              <div className="admin-customers-page__section-dc30d1d">
                 ₹{(cust.total_spend ?? 0).toLocaleString("en-IN")}
               </div>
-              <span className="text-[11px] text-purple-600 dark:text-purple-400 font-semibold">
+              <span className="admin-customers-page__text-f10a46c">
                 Gross Marketplace Value
               </span>
             </div>
 
-            <div className="bg-white dark:bg-[#131B2E] p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col justify-between">
-              <span className="text-[10.5px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+            <div className="admin-customers-page__layout-e67b2a2">
+              <span className="admin-customers-page__text-f420cb4">
                 Avg Order Value
               </span>
-              <div className="text-2xl font-black text-slate-900 dark:text-white my-1">
+              <div className="admin-customers-page__section-dc30d1d">
                 ₹{(cust.avg_order_value ?? 0).toLocaleString("en-IN")}
               </div>
-              <span className="text-[11px] text-slate-400 font-medium">
+              <span className="admin-customers-page__text-b19b8e4">
                 Per successful cart
               </span>
             </div>
 
-            <div className="bg-white dark:bg-[#131B2E] p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col justify-between">
-              <span className="text-[10.5px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+            <div className="admin-customers-page__layout-e67b2a2">
+              <span className="admin-customers-page__text-f420cb4">
                 Wallet Balance
               </span>
-              <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400 my-1">
+              <div className="admin-customers-page__section-031ecfc">
                 ₹{cust.wallet_balance ?? 0}
               </div>
-              <span className="text-[11px] text-slate-400 font-medium">
+              <span className="admin-customers-page__text-b19b8e4">
                 Store Credit / Cashback
               </span>
             </div>
@@ -505,8 +505,8 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
         </div>
 
         {/* Tab Navigation Strip */}
-        <div className="bg-white dark:bg-[#131B2E] rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs overflow-hidden">
-          <div className="flex items-center gap-1 border-b border-slate-200 dark:border-slate-800 px-3 pt-2 overflow-x-auto">
+        <div className="admin-customers-page__panel-4a76a42">
+          <div className="admin-customers-page__layout-1838aaa">
             {[
               { id: "orders", label: `Order History (${orders.length})`, icon: "🛍️" },
               { id: "transactions", label: `Payments & Refunds (${transactions.length})`, icon: "💳" },
@@ -519,10 +519,10 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveProfileTab(tab.id as any)}
-                className={`px-4 py-2.5 rounded-t-lg font-bold text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 ${
+                className={`admin-customers-page__action-b41e734 ${
                   activeProfileTab === tab.id
-                    ? "bg-purple-50 dark:bg-purple-950/50 text-[#6C2BD9] dark:text-purple-300 border-b-2 border-[#6C2BD9] font-extrabold"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    ? "admin-customers-page__action-977755d"
+                    : "admin-customers-page__action-2fd76b0"
                 }`}
               >
                 <span>{tab.icon}</span>
@@ -532,53 +532,53 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
           </div>
 
           {/* Tab 1: Orders */}
-          <div className="p-4 sm:p-5">
+          <div className="admin-customers-page__section-2138b46">
             {activeProfileTab === "orders" && (
-              <div className="space-y-3">
+              <div className="admin-customers-page__section-38d274f">
                 {orders.length === 0 ? (
-                  <div className="py-12 text-center">
-                    <div className="text-4xl mb-2">📦</div>
-                    <h4 className="font-bold text-slate-800 dark:text-slate-200 text-sm">No Orders Placed Yet</h4>
-                    <p className="text-xs text-slate-400 max-w-sm mx-auto mt-1">
+                  <div className="admin-customers-page__section-940df75">
+                    <div className="admin-customers-page__section-54074f1">📦</div>
+                    <h4 className="admin-customers-page__heading-3dd0298">No Orders Placed Yet</h4>
+                    <p className="admin-customers-page__body-text-accc01e">
                       This customer has not completed any orders on MohallaShop yet.
                     </p>
                   </div>
                 ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs border-collapse">
+                  <div className="admin-customers-page__section-3b4347e">
+                    <table className="admin-customers-page__table-05aa598">
                       <thead>
-                        <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/40 text-[10.5px] font-bold text-slate-500 uppercase">
-                          <th className="px-4 py-3">Order Number</th>
-                          <th className="px-4 py-3">Date</th>
-                          <th className="px-4 py-3">Shop / Merchant</th>
-                          <th className="px-4 py-3">Items</th>
-                          <th className="px-4 py-3">Total Amount</th>
-                          <th className="px-4 py-3">Payment</th>
-                          <th className="px-4 py-3">Order Status</th>
+                        <tr className="admin-customers-page__row-115eb13">
+                          <th className="admin-customers-page__column-heading-73fd01c">Order Number</th>
+                          <th className="admin-customers-page__column-heading-73fd01c">Date</th>
+                          <th className="admin-customers-page__column-heading-73fd01c">Shop / Merchant</th>
+                          <th className="admin-customers-page__column-heading-73fd01c">Items</th>
+                          <th className="admin-customers-page__column-heading-73fd01c">Total Amount</th>
+                          <th className="admin-customers-page__column-heading-73fd01c">Payment</th>
+                          <th className="admin-customers-page__column-heading-73fd01c">Order Status</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      <tbody className="admin-customers-page__tbody-6fd71e3">
                         {orders.map((ord: any) => (
-                          <tr key={ord.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
-                            <td className="px-4 py-3 font-mono font-bold text-slate-900 dark:text-white">
+                          <tr key={ord.id} className="admin-customers-page__row-5e18820">
+                            <td className="admin-customers-page__cell-9bc90a5">
                               {ord.order_number || `#ORD-${ord.id}`}
                             </td>
-                            <td className="px-4 py-3 text-slate-500">
+                            <td className="admin-customers-page__cell-663e53b">
                               {new Date(ord.created_at).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" })}
                             </td>
-                            <td className="px-4 py-3 font-medium text-slate-800 dark:text-slate-200">
+                            <td className="admin-customers-page__cell-0b2f623">
                               {ord.shop_name || "Merchant Store"}
                             </td>
-                            <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                            <td className="admin-customers-page__cell-5fea21b">
                               {ord.items?.length || 1} items
                             </td>
-                            <td className="px-4 py-3 font-black text-slate-900 dark:text-white">
+                            <td className="admin-customers-page__cell-609dd3c">
                               ₹{ord.total}
                             </td>
-                            <td className="px-4 py-3 uppercase font-bold text-[10px] text-slate-500">
+                            <td className="admin-customers-page__cell-3f48e74">
                               {ord.payment_method} · {ord.payment_status}
                             </td>
-                            <td className="px-4 py-3">
+                            <td className="admin-customers-page__cell-4358b3e">
                               <StatusBadge status={ord.order_status} size="sm" />
                             </td>
                           </tr>
@@ -594,45 +594,45 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
             {activeProfileTab === "transactions" && (
               <div>
                 {transactions.length === 0 ? (
-                  <div className="py-12 text-center">
-                    <div className="text-4xl mb-2">💳</div>
-                    <h4 className="font-bold text-slate-800 dark:text-slate-200 text-sm">No Payment Transactions</h4>
-                    <p className="text-xs text-slate-400 max-w-sm mx-auto mt-1">
+                  <div className="admin-customers-page__section-940df75">
+                    <div className="admin-customers-page__section-54074f1">💳</div>
+                    <h4 className="admin-customers-page__heading-3dd0298">No Payment Transactions</h4>
+                    <p className="admin-customers-page__body-text-accc01e">
                       No online payments or refund records found.
                     </p>
                   </div>
                 ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs border-collapse">
+                  <div className="admin-customers-page__section-3b4347e">
+                    <table className="admin-customers-page__table-05aa598">
                       <thead>
-                        <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/40 text-[10.5px] font-bold text-slate-500 uppercase">
-                          <th className="px-4 py-3">Txn Reference</th>
-                          <th className="px-4 py-3">Order Ref</th>
-                          <th className="px-4 py-3">Payment Gateway</th>
-                          <th className="px-4 py-3">Amount</th>
-                          <th className="px-4 py-3">Status</th>
-                          <th className="px-4 py-3 text-right">Timestamp</th>
+                        <tr className="admin-customers-page__row-115eb13">
+                          <th className="admin-customers-page__column-heading-73fd01c">Txn Reference</th>
+                          <th className="admin-customers-page__column-heading-73fd01c">Order Ref</th>
+                          <th className="admin-customers-page__column-heading-73fd01c">Payment Gateway</th>
+                          <th className="admin-customers-page__column-heading-73fd01c">Amount</th>
+                          <th className="admin-customers-page__column-heading-73fd01c">Status</th>
+                          <th className="admin-customers-page__column-heading-a4ddb5d">Timestamp</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      <tbody className="admin-customers-page__tbody-6fd71e3">
                         {transactions.map((tx: any) => (
-                          <tr key={tx.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
-                            <td className="px-4 py-3 font-mono font-bold text-slate-900 dark:text-white">
+                          <tr key={tx.id} className="admin-customers-page__row-398e8aa">
+                            <td className="admin-customers-page__cell-9bc90a5">
                               {tx.transaction_id || `TXN-${tx.id * 8921}`}
                             </td>
-                            <td className="px-4 py-3 font-mono text-slate-600 dark:text-slate-300">
+                            <td className="admin-customers-page__cell-cdeb676">
                               {tx.order_number || `#${tx.order_id}`}
                             </td>
-                            <td className="px-4 py-3 uppercase font-bold text-[10.5px] text-slate-600 dark:text-slate-300">
+                            <td className="admin-customers-page__cell-a8dd517">
                               {tx.payment_method || "COD"}
                             </td>
-                            <td className="px-4 py-3 font-black text-slate-900 dark:text-white">
+                            <td className="admin-customers-page__cell-609dd3c">
                               ₹{tx.amount}
                             </td>
-                            <td className="px-4 py-3">
+                            <td className="admin-customers-page__cell-4358b3e">
                               <StatusBadge status={tx.status} size="sm" />
                             </td>
-                            <td className="px-4 py-3 text-right text-slate-400">
+                            <td className="admin-customers-page__cell-acad4ea">
                               {new Date(tx.created_at).toLocaleString("en-IN", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}
                             </td>
                           </tr>
@@ -648,36 +648,36 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
             {activeProfileTab === "addresses" && (
               <div>
                 {addresses.length === 0 ? (
-                  <div className="py-12 text-center">
-                    <div className="text-4xl mb-2">📍</div>
-                    <h4 className="font-bold text-slate-800 dark:text-slate-200 text-sm">No Saved Delivery Addresses</h4>
-                    <p className="text-xs text-slate-400 max-w-sm mx-auto mt-1">
+                  <div className="admin-customers-page__section-940df75">
+                    <div className="admin-customers-page__section-54074f1">📍</div>
+                    <h4 className="admin-customers-page__heading-3dd0298">No Saved Delivery Addresses</h4>
+                    <p className="admin-customers-page__body-text-accc01e">
                       Customer has not added any addresses to their profile.
                     </p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                  <div className="admin-customers-page__layout-f905837">
                     {addresses.map((a: any) => (
                       <div
                         key={a.id}
-                        className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 space-y-2"
+                        className="admin-customers-page__panel-ff2a8fb"
                       >
-                        <div className="font-bold text-slate-900 dark:text-white flex items-center justify-between">
-                          <span className="flex items-center gap-1.5 text-xs">
+                        <div className="admin-customers-page__layout-de50fb4">
+                          <span className="admin-customers-page__text-b2adb56">
                             <span>🏷️</span>
                             <span>{a.tag || "Delivery Location"}</span>
                           </span>
                           {a.is_default === 1 && (
-                            <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 dark:bg-emerald-950 dark:text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
+                            <span className="admin-customers-page__badge-4d7292b">
                               Primary Default
                             </span>
                           )}
                         </div>
-                        <div className="text-slate-700 dark:text-slate-300 text-xs leading-relaxed">
+                        <div className="admin-customers-page__section-312d5d4">
                           {a.house ? `${a.house}, ` : ""}{a.street ? `${a.street}, ` : ""}{a.area ? `${a.area}, ` : ""}{a.city} — {a.pincode}
                         </div>
                         {a.phone && (
-                          <div className="text-[11px] text-slate-500 pt-1 border-t border-slate-200/50 dark:border-slate-800">
+                          <div className="admin-customers-page__section-9037618">
                             Receiver: {a.name || "Customer"} ({a.phone})
                           </div>
                         )}
@@ -690,12 +690,12 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
 
             {/* Tab 4: Support */}
             {activeProfileTab === "support" && (
-              <div className="space-y-3">
+              <div className="admin-customers-page__section-38d274f">
                 {supportTickets.length === 0 ? (
-                  <div className="py-12 text-center">
-                    <div className="text-4xl mb-2">🎧</div>
-                    <h4 className="font-bold text-slate-800 dark:text-slate-200 text-sm">No Support Inquiries</h4>
-                    <p className="text-xs text-slate-400 max-w-sm mx-auto mt-1">
+                  <div className="admin-customers-page__section-940df75">
+                    <div className="admin-customers-page__section-54074f1">🎧</div>
+                    <h4 className="admin-customers-page__heading-3dd0298">No Support Inquiries</h4>
+                    <p className="admin-customers-page__body-text-accc01e">
                       No support tickets or customer complaints reported.
                     </p>
                   </div>
@@ -703,18 +703,18 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
                   supportTickets.map((st: any) => (
                     <div
                       key={st.id}
-                      className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 space-y-2"
+                      className="admin-customers-page__panel-ff2a8fb"
                     >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono font-bold text-slate-900 dark:text-white text-xs">{st.ticket_number}</span>
-                          <span className="font-bold text-xs text-slate-800 dark:text-slate-200">{st.subject}</span>
+                      <div className="admin-customers-page__layout-30fa009">
+                        <div className="admin-customers-page__layout-7bbce07">
+                          <span className="admin-customers-page__text-af2b75b">{st.ticket_number}</span>
+                          <span className="admin-customers-page__text-080bd2f">{st.subject}</span>
                         </div>
                         <StatusBadge status={st.status} size="sm" />
                       </div>
-                      <p className="text-slate-600 dark:text-slate-300 text-xs">{st.message}</p>
+                      <p className="admin-customers-page__body-text-35c2efe">{st.message}</p>
                       {st.internal_notes && (
-                        <div className="p-2.5 bg-purple-50 dark:bg-purple-950/40 rounded-lg border border-purple-100 dark:border-purple-800/60 text-xs text-purple-900 dark:text-purple-200">
+                        <div className="admin-customers-page__panel-c1e6117">
                           <strong>Admin Note:</strong> {st.internal_notes}
                         </div>
                       )}
@@ -726,12 +726,12 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
 
             {/* Tab 5: Audit Log */}
             {activeProfileTab === "audit" && (
-              <div className="space-y-3">
+              <div className="admin-customers-page__section-38d274f">
                 {auditLogs.length === 0 ? (
-                  <div className="py-12 text-center">
-                    <div className="text-4xl mb-2">📜</div>
-                    <h4 className="font-bold text-slate-800 dark:text-slate-200 text-sm">No Audit Entries Recorded</h4>
-                    <p className="text-xs text-slate-400 max-w-sm mx-auto mt-1">
+                  <div className="admin-customers-page__section-940df75">
+                    <div className="admin-customers-page__section-54074f1">📜</div>
+                    <h4 className="admin-customers-page__heading-3dd0298">No Audit Entries Recorded</h4>
+                    <p className="admin-customers-page__body-text-accc01e">
                       No administrative changes or security events logged for this customer.
                     </p>
                   </div>
@@ -739,15 +739,15 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
                   auditLogs.map((log: any) => (
                     <div
                       key={log.id}
-                      className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 space-y-1"
+                      className="admin-customers-page__panel-9d226a9"
                     >
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-mono font-bold text-purple-700 dark:text-purple-300">{log.action}</span>
-                        <span className="text-[11px] text-slate-400">
+                      <div className="admin-customers-page__layout-55745bf">
+                        <span className="admin-customers-page__text-19e5d47">{log.action}</span>
+                        <span className="admin-customers-page__text-0f09c48">
                           {new Date(log.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
                         </span>
                       </div>
-                      <div className="text-xs text-slate-600 dark:text-slate-300">
+                      <div className="admin-customers-page__section-704891d">
                         Admin: <strong>{log.admin_name}</strong> · Reason: {log.reason || "Operational action"}
                       </div>
                     </div>
@@ -758,10 +758,10 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
 
             {/* Tab 6: Notes */}
             {activeProfileTab === "notes" && (
-              <div className="space-y-3 max-w-3xl">
+              <div className="admin-customers-page__section-a0417d6">
                 <div>
-                  <h4 className="font-bold text-slate-900 dark:text-white text-xs">Internal Administrative Notes</h4>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
+                  <h4 className="admin-customers-page__heading-05a547d">Internal Administrative Notes</h4>
+                  <p className="admin-customers-page__body-text-a541484">
                     Confidential remarks visible only to authorized internal staff and administrators.
                   </p>
                 </div>
@@ -770,13 +770,13 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
                   value={internalNotes}
                   onChange={(e) => setInternalNotes(e.target.value)}
                   placeholder="Record customer preferences, verification remarks, or fraud investigation notes..."
-                  className="w-full text-xs p-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600"
+                  className="admin-customers-page__field-33565c8"
                 />
                 <button
                   type="button"
                   disabled={isSavingNotes}
                   onClick={handleSaveNotes}
-                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
+                  className="admin-customers-page__action-41fe7d9"
                 >
                   {isSavingNotes ? "Saving..." : "Save Internal Note"}
                 </button>
@@ -804,11 +804,11 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
   // RENDER: FULL-WIDTH CUSTOMER DIRECTORY TABLE VIEW
   // ─────────────────────────────────────────────────────────────
   return (
-    <div className="space-y-4 w-full min-w-0">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+    <div className="admin-customers-page__section-743504f">
+      <div className="admin-customers-page__layout-af6b2b9">
         <div>
           <h2 className="admin-heading">Customer Directory & 360 Profiles</h2>
-          <p className="admin-desc mt-0.5">
+          <p className="admin-customers-page__body-text-102cbba admin-desc">
             Registered customer accounts, order histories, account status controls, and data privacy operations.
           </p>
         </div>

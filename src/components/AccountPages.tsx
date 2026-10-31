@@ -877,25 +877,25 @@ export default function AccountPages({
   ];
 
   return (
-    <div className="w-full max-w-[1560px] mx-auto px-1 sm:px-2.5 pb-2 sm:pb-3 animate-in fade-in duration-200">
+    <div className="accountpages__container-001 animate-in fade-in">
       {/* ============================================================ */}
       {/* 1. ROOT PROFILE VIEW: SHOWS CUSTOMER CARD + SETTINGS LIST   */}
       {/* ============================================================ */}
       {activeSection === "menu" ? (
-        <div className="space-y-3.5 sm:space-y-4 max-w-[1560px] mx-auto pb-4 sm:pb-6">
+        <div className="accountpages__container-002">
           {/* 1. PROFILE & QUICK STATS CARD */}
           {user ? (
-            <div className="bg-white rounded-2xl border border-[#ECE8F8] p-3.5 sm:p-5 shadow-2xs">
-              <div className="flex items-center justify-between gap-3 sm:gap-6">
-                <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+            <div className="accountpages__card-001">
+              <div className="accountpages__layout-001">
+                <div className="accountpages__layout-002">
                   {/* Circular Avatar */}
-                  <div className="relative flex-shrink-0">
-                    <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-[#5B21F5] to-[#7C3AED] flex items-center justify-center text-white text-xl sm:text-2xl font-black shadow-xs overflow-hidden border-2 border-white ring-2 ring-[#EDE9FE]">
+                  <div className="accountpages__container-003">
+                    <div className="accountpages__pill-001">
                       {user.avatar ? (
                         <img
                           src={user.avatar}
                           alt={user.name}
-                          className="w-full h-full object-cover"
+                          className="accountpages__image-001"
                         />
                       ) : (
                         (user.name || user.email || "B").charAt(0).toUpperCase()
@@ -904,16 +904,16 @@ export default function AccountPages({
                   </div>
 
                   {/* Name and Mobile */}
-                  <div className="min-w-0">
-                    <h1 className="font-display font-bold text-base sm:text-xl text-[#1A1A2E] truncate">
+                  <div className="accountpages__container-004">
+                    <h1 className="accountpages__heading-001">
                       {user.name || (user.email ? user.email.split("@")[0] : "Bhanu")}
                     </h1>
-                    <div className="text-xs text-[#7C6FA0] mt-0.5 flex items-center gap-1.5 truncate">
-                      <svg className="w-3.5 h-3.5 text-[#A098AE] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                    <div className="accountpages__layout-003">
+                      <svg className="accountpages__icon-001" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                         <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
                         <line x1="12" x2="12.01" y1="18" y2="18" />
                       </svg>
-                      <span className="truncate">{user.mobile ? `+91 ${user.mobile}` : "+91 8889025716"}</span>
+                      <span className="accountpages__text-001">{user.mobile ? `+91 ${user.mobile}` : "+91 8889025716"}</span>
                     </div>
                   </div>
                 </div>
@@ -922,40 +922,40 @@ export default function AccountPages({
                 <button
                   type="button"
                   onClick={() => handleSelectSection("profile")}
-                  className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-[#F5F3FF] hover:bg-[#EDE9FE] text-[#7C3AED] text-xs sm:text-sm font-bold transition-all flex items-center gap-1 cursor-pointer flex-shrink-0 border border-[#DDD6FE]"
+                  className="accountpages__action-button-001"
                 >
                   <span>Edit Profile</span>
-                  <svg className="w-3 h-3 text-[#7C3AED]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+                  <svg className="accountpages__icon-002" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="9 18 15 12 9 6" />
                   </svg>
                 </button>
               </div>
 
               {/* Quick Stats: 3 Cards in one row (Vertical stack layout - 100% visible, zero truncation) */}
-              <div className="grid grid-cols-3 gap-1.5 sm:gap-3 mt-3 pt-3 border-t border-[#F0EEFF]">
+              <div className="accountpages__grid-001">
                 {/* 1. My Orders */}
                 <button
                   type="button"
                   onClick={() => handleSelectSection("orders")}
-                  className="p-2 sm:p-3 rounded-xl bg-[#F8F7FF] hover:bg-[#EDE9FE] transition-all flex flex-col justify-between border border-[#ECE8F8] text-left cursor-pointer group min-w-0"
+                  className="accountpages__action-button-002"
                 >
-                  <div className="flex items-center justify-between w-full mb-1 sm:mb-1.5">
-                    <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#EDE9FE] flex items-center justify-center flex-shrink-0">
-                      <svg className="w-3.5 h-3.5 text-[#7C3AED]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <div className="accountpages__layout-004">
+                    <div className="accountpages__layout-005">
+                      <svg className="accountpages__icon-003" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                         <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
                         <line x1="3" y1="6" x2="21" y2="6" />
                         <path d="M16 10a4 4 0 0 1-8 0" />
                       </svg>
                     </div>
-                    <svg className="w-3 h-3 text-[#A098AE] group-hover:text-[#5B21F5] group-hover:translate-x-0.5 transition-all flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+                    <svg className="accountpages__icon-004" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="9 18 15 12 9 6" />
                     </svg>
                   </div>
-                  <div className="min-w-0 w-full">
-                    <div className="text-[10px] sm:text-xs text-[#7C6FA0] font-medium leading-tight whitespace-nowrap">
+                  <div className="accountpages__container-005">
+                    <div className="accountpages__container-006">
                       My Orders
                     </div>
-                    <div className="text-xs sm:text-sm font-black text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors leading-tight mt-0.5 whitespace-nowrap">
+                    <div className="accountpages__container-007">
                       {orders.filter((o) => (o.order_status || "placed").toLowerCase() !== "delivered" && (o.order_status || "placed").toLowerCase() !== "cancelled").length > 0
                         ? `${orders.filter((o) => (o.order_status || "placed").toLowerCase() !== "delivered" && (o.order_status || "placed").toLowerCase() !== "cancelled").length} Active`
                         : "0 Active"}
@@ -967,25 +967,25 @@ export default function AccountPages({
                 <button
                   type="button"
                   onClick={() => handleSelectSection("wallet")}
-                  className="p-2 sm:p-3 rounded-xl bg-[#F8F7FF] hover:bg-[#EDE9FE] transition-all flex flex-col justify-between border border-[#ECE8F8] text-left cursor-pointer group min-w-0"
+                  className="accountpages__action-button-002"
                 >
-                  <div className="flex items-center justify-between w-full mb-1 sm:mb-1.5">
-                    <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#DCFCE7] flex items-center justify-center flex-shrink-0">
-                      <svg className="w-3.5 h-3.5 text-[#16A34A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <div className="accountpages__layout-004">
+                    <div className="accountpages__layout-006">
+                      <svg className="accountpages__icon-005" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                         <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
                         <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
                         <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" />
                       </svg>
                     </div>
-                    <svg className="w-3 h-3 text-[#A098AE] group-hover:text-[#16A34A] group-hover:translate-x-0.5 transition-all flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+                    <svg className="accountpages__icon-006" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="9 18 15 12 9 6" />
                     </svg>
                   </div>
-                  <div className="min-w-0 w-full">
-                    <div className="text-[10px] sm:text-xs text-[#7C6FA0] font-medium leading-tight whitespace-nowrap">
+                  <div className="accountpages__container-005">
+                    <div className="accountpages__container-006">
                       Wallet Cash
                     </div>
-                    <div className="text-xs sm:text-sm font-black text-[#16A34A] leading-tight mt-0.5 whitespace-nowrap">
+                    <div className="accountpages__container-008">
                       ₹{walletData.balance.toFixed(2)}
                     </div>
                   </div>
@@ -995,23 +995,23 @@ export default function AccountPages({
                 <button
                   type="button"
                   onClick={() => handleSelectSection("basket")}
-                  className="p-2 sm:p-3 rounded-xl bg-[#F8F7FF] hover:bg-[#EDE9FE] transition-all flex flex-col justify-between border border-[#ECE8F8] text-left cursor-pointer group min-w-0"
+                  className="accountpages__action-button-002"
                 >
-                  <div className="flex items-center justify-between w-full mb-1 sm:mb-1.5">
-                    <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#FFE4E6] flex items-center justify-center flex-shrink-0">
-                      <svg className="w-3.5 h-3.5 text-[#E11D48]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <div className="accountpages__layout-004">
+                    <div className="accountpages__layout-007">
+                      <svg className="accountpages__icon-007" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                         <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
                       </svg>
                     </div>
-                    <svg className="w-3 h-3 text-[#A098AE] group-hover:text-[#E11D48] group-hover:translate-x-0.5 transition-all flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+                    <svg className="accountpages__icon-008" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="9 18 15 12 9 6" />
                     </svg>
                   </div>
-                  <div className="min-w-0 w-full">
-                    <div className="text-[10px] sm:text-xs text-[#7C6FA0] font-medium leading-tight whitespace-nowrap">
+                  <div className="accountpages__container-005">
+                    <div className="accountpages__container-006">
                       Saved Basket
                     </div>
-                    <div className="text-xs sm:text-sm font-black text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors leading-tight mt-0.5 whitespace-nowrap">
+                    <div className="accountpages__container-007">
                       {cartItems.length} Items
                     </div>
                   </div>
@@ -1019,18 +1019,18 @@ export default function AccountPages({
               </div>
             </div>
           ) : (
-            <div className="bg-white rounded-2xl border border-[#ECE8F8] p-6 text-center shadow-xs">
-              <h2 className="font-display font-black text-xl text-[#1A1A2E]">
+            <div className="accountpages__card-002">
+              <h2 className="accountpages__heading-002">
                 Sign in to View Your Account
               </h2>
-              <p className="text-xs sm:text-sm text-[#7C6FA0] mt-1 max-w-sm mx-auto">
+              <p className="accountpages__copy-001">
                 Track orders, check your MohallShop wallet balance, and manage delivery addresses.
               </p>
               {onGoLogin && (
                 <button
                   type="button"
                   onClick={onGoLogin}
-                  className="mt-4 px-6 py-2.5 bg-gradient-to-r from-[#5B21F5] to-[#7C3AED] text-white text-xs sm:text-sm font-bold rounded-xl shadow-md hover:opacity-95 transition-all cursor-pointer"
+                  className="accountpages__action-button-003"
                 >
                   Login / Register Now →
                 </button>
@@ -1039,44 +1039,44 @@ export default function AccountPages({
           )}
 
           {/* 2. RESPONSIVE SECTIONS GRID: 1 column on mobile (< 1024px), 2 columns on desktop (>= 1024px) */}
-          <div className="space-y-3.5 sm:space-y-4 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-4 lg:items-start">
+          <div className="accountpages__container-009">
             {/* LEFT COLUMN (ON DESKTOP): YOUR ACCOUNT + SELL & REWARDS */}
-            <div className="space-y-3.5 sm:space-y-4">
+            <div className="accountpages__container-010">
               {/* SECTION 1: YOUR ACCOUNT (Only visible when user is logged in) */}
               {user && (
                 <div>
-                  <div className="flex items-center justify-between px-1 mb-1.5">
-                    <h2 className="font-display font-bold text-sm sm:text-base text-[#1A1A2E]">
+                  <div className="accountpages__layout-008">
+                    <h2 className="accountpages__heading-003">
                       Your Account
                     </h2>
-                    <span className="text-[11px] text-[#7C6FA0] font-normal">
+                    <span className="accountpages__text-002">
                       Manage your account details
                     </span>
                   </div>
-                  <div className="bg-white rounded-2xl border border-[#ECE8F8] divide-y divide-[#F5F3FF] shadow-2xs overflow-hidden">
+                  <div className="accountpages__card-003">
                     {/* Row 1: Personal Details */}
                     <button
                       type="button"
                       onClick={() => handleSelectSection("profile")}
-                      className="w-full flex items-center justify-between p-3 sm:p-3.5 hover:bg-[#F9F8FF] transition-colors text-left cursor-pointer group"
+                      className="accountpages__action-button-004"
                     >
-                      <div className="flex items-center gap-3 min-w-0 pr-2 flex-1">
-                        <div className="w-9 h-9 rounded-xl bg-[#EDE9FE] flex items-center justify-center flex-shrink-0 shadow-2xs">
-                          <svg className="w-5 h-5 text-[#6D28D9]" viewBox="0 0 24 24" fill="currentColor">
+                      <div className="accountpages__layout-009">
+                        <div className="accountpages__layout-010">
+                          <svg className="accountpages__icon-009" viewBox="0 0 24 24" fill="currentColor">
                             <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
                           </svg>
                         </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="font-bold text-xs sm:text-sm text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors truncate">
+                        <div className="accountpages__container-011">
+                          <div className="accountpages__container-012">
                             Personal Details
                           </div>
-                          <div className="text-[10.5px] sm:text-xs text-[#7C6FA0] mt-0.5 truncate">
+                          <div className="accountpages__container-013">
                             Name, mobile number &amp; email
                           </div>
                         </div>
                       </div>
                       <svg
-                        className="w-4 h-4 text-[#A098AE] group-hover:text-[#5B21F5] group-hover:translate-x-0.5 transition-all flex-shrink-0 self-center"
+                        className="accountpages__icon-010"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
@@ -1092,25 +1092,25 @@ export default function AccountPages({
                     <button
                       type="button"
                       onClick={() => handleSelectSection("addresses")}
-                      className="w-full flex items-center justify-between p-3 sm:p-3.5 hover:bg-[#F9F8FF] transition-colors text-left cursor-pointer group"
+                      className="accountpages__action-button-004"
                     >
-                      <div className="flex items-center gap-3 min-w-0 pr-2 flex-1">
-                        <div className="w-9 h-9 rounded-xl bg-[#FFE4E6] flex items-center justify-center flex-shrink-0 shadow-2xs">
-                          <svg className="w-5 h-5 text-[#E11D48]" viewBox="0 0 24 24" fill="currentColor">
+                      <div className="accountpages__layout-009">
+                        <div className="accountpages__layout-011">
+                          <svg className="accountpages__icon-011" viewBox="0 0 24 24" fill="currentColor">
                             <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z" />
                           </svg>
                         </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="font-bold text-xs sm:text-sm text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors truncate">
+                        <div className="accountpages__container-011">
+                          <div className="accountpages__container-012">
                             Saved Delivery Addresses
                           </div>
-                          <div className="text-[10.5px] sm:text-xs text-[#7C6FA0] mt-0.5 truncate">
+                          <div className="accountpages__container-013">
                             Home, work &amp; saved locations
                           </div>
                         </div>
                       </div>
                       <svg
-                        className="w-4 h-4 text-[#A098AE] group-hover:text-[#5B21F5] group-hover:translate-x-0.5 transition-all flex-shrink-0 self-center"
+                        className="accountpages__icon-010"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
@@ -1126,27 +1126,27 @@ export default function AccountPages({
                     <button
                       type="button"
                       onClick={() => handleSelectSection("orders")}
-                      className="w-full flex items-center justify-between p-3 sm:p-3.5 hover:bg-[#F9F8FF] transition-colors text-left cursor-pointer group"
+                      className="accountpages__action-button-004"
                     >
-                      <div className="flex items-center gap-3 min-w-0 pr-2 flex-1">
-                        <div className="w-9 h-9 rounded-xl bg-[#FFEDD5] flex items-center justify-center flex-shrink-0 shadow-2xs">
-                          <svg className="w-5 h-5 text-[#EA580C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                      <div className="accountpages__layout-009">
+                        <div className="accountpages__layout-012">
+                          <svg className="accountpages__icon-012" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                             <path d="m16.5 9.4-9-5.19M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
                             <polyline points="3.29 7 12 12 20.71 7" />
                             <line x1="12" y1="22" x2="12" y2="12" />
                           </svg>
                         </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="font-bold text-xs sm:text-sm text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors truncate">
+                        <div className="accountpages__container-011">
+                          <div className="accountpages__container-012">
                             My Orders &amp; Tracking
                           </div>
-                          <div className="text-[10.5px] sm:text-xs text-[#7C6FA0] mt-0.5 truncate">
+                          <div className="accountpages__container-013">
                             Track current &amp; previous orders
                           </div>
                         </div>
                       </div>
                       <svg
-                        className="w-4 h-4 text-[#A098AE] group-hover:text-[#5B21F5] group-hover:translate-x-0.5 transition-all flex-shrink-0 self-center"
+                        className="accountpages__icon-010"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
@@ -1162,26 +1162,26 @@ export default function AccountPages({
                     <button
                       type="button"
                       onClick={() => handleSelectSection("wallet")}
-                      className="w-full flex items-center justify-between p-3 sm:p-3.5 hover:bg-[#F9F8FF] transition-colors text-left cursor-pointer group"
+                      className="accountpages__action-button-004"
                     >
-                      <div className="flex items-center gap-3 min-w-0 pr-2 flex-1">
-                        <div className="w-9 h-9 rounded-xl bg-[#E0F2FE] flex items-center justify-center flex-shrink-0 shadow-2xs">
-                          <svg className="w-5 h-5 text-[#0284C7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                      <div className="accountpages__layout-009">
+                        <div className="accountpages__layout-013">
+                          <svg className="accountpages__icon-013" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                             <rect width="20" height="14" x="2" y="5" rx="2" />
                             <line x1="2" x2="22" y1="10" y2="10" />
                           </svg>
                         </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="font-bold text-xs sm:text-sm text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors truncate">
+                        <div className="accountpages__container-011">
+                          <div className="accountpages__container-012">
                             Payments &amp; Wallet
                           </div>
-                          <div className="text-[10.5px] sm:text-xs text-[#7C6FA0] mt-0.5 truncate">
+                          <div className="accountpages__container-013">
                             Wallet balance, payment methods &amp; refunds
                           </div>
                         </div>
                       </div>
                       <svg
-                        className="w-4 h-4 text-[#A098AE] group-hover:text-[#5B21F5] group-hover:translate-x-0.5 transition-all flex-shrink-0 self-center"
+                        className="accountpages__icon-010"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
@@ -1198,24 +1198,24 @@ export default function AccountPages({
 
               {/* SECTION 2: SELL & REWARDS */}
               <div>
-                <div className="flex items-center justify-between px-1 mb-1.5">
-                  <h2 className="font-display font-bold text-sm sm:text-base text-[#1A1A2E]">
+                <div className="accountpages__layout-008">
+                  <h2 className="accountpages__heading-003">
                     Sell &amp; Rewards
                   </h2>
-                  <span className="text-[11px] text-[#7C6FA0] font-normal">
+                  <span className="accountpages__text-002">
                     Grow with MohallShop
                   </span>
                 </div>
-                <div className="bg-white rounded-2xl border border-[#ECE8F8] divide-y divide-[#F5F3FF] shadow-2xs overflow-hidden">
+                <div className="accountpages__card-003">
                   {/* Row 1: Become a Seller */}
                   <button
                     type="button"
                     onClick={() => handleSelectSection("seller")}
-                    className="w-full flex items-center justify-between p-3 sm:p-3.5 hover:bg-[#F9F8FF] transition-colors text-left cursor-pointer group"
+                    className="accountpages__action-button-004"
                   >
-                    <div className="flex items-center gap-3 min-w-0 pr-2 flex-1">
-                      <div className="w-9 h-9 rounded-xl bg-[#DCFCE7] flex items-center justify-center flex-shrink-0 shadow-2xs">
-                        <svg className="w-5 h-5 text-[#16A34A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                    <div className="accountpages__layout-009">
+                      <div className="accountpages__layout-014">
+                        <svg className="accountpages__icon-014" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                           <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" />
                           <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
                           <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4" />
@@ -1223,17 +1223,17 @@ export default function AccountPages({
                           <path d="M22 7a2 2 0 0 1-2 2 2.5 2.5 0 0 1-2-1 2.5 2.5 0 0 1-2 1 2.5 2.5 0 0 1-2-1 2.5 2.5 0 0 1-2 1 2.5 2.5 0 0 1-2-1 2.5 2.5 0 0 1-2 1 2.5 2.5 0 0 1-2-1 2 2 0 0 1-2-2" />
                         </svg>
                       </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="font-bold text-xs sm:text-sm text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors truncate">
+                      <div className="accountpages__container-011">
+                        <div className="accountpages__container-012">
                           Become a Seller
                         </div>
-                        <div className="text-[10.5px] sm:text-xs text-[#7C6FA0] mt-0.5 truncate">
+                        <div className="accountpages__container-013">
                           Start selling in your neighbourhood
                         </div>
                       </div>
                     </div>
                     <svg
-                      className="w-4 h-4 text-[#A098AE] group-hover:text-[#5B21F5] group-hover:translate-x-0.5 transition-all flex-shrink-0 self-center"
+                      className="accountpages__icon-010"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
@@ -1249,11 +1249,11 @@ export default function AccountPages({
                   <button
                     type="button"
                     onClick={() => handleSelectSection("favourites")}
-                    className="w-full flex items-center justify-between p-3 sm:p-3.5 hover:bg-[#F9F8FF] transition-colors text-left cursor-pointer group"
+                    className="accountpages__action-button-004"
                   >
-                    <div className="flex items-center gap-3 min-w-0 pr-2 flex-1">
-                      <div className="w-9 h-9 rounded-xl bg-[#FCE7F3] flex items-center justify-center flex-shrink-0 shadow-2xs">
-                        <svg className="w-5 h-5 text-[#DB2777]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                    <div className="accountpages__layout-009">
+                      <div className="accountpages__layout-015">
+                        <svg className="accountpages__icon-015" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                           <polyline points="20 12 20 22 4 22 4 12" />
                           <rect width="20" height="5" x="2" y="7" rx="1" />
                           <line x1="12" y1="22" x2="12" y2="7" />
@@ -1261,17 +1261,17 @@ export default function AccountPages({
                           <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
                         </svg>
                       </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="font-bold text-xs sm:text-sm text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors truncate">
+                      <div className="accountpages__container-011">
+                        <div className="accountpages__container-012">
                           Offers &amp; Rewards
                         </div>
-                        <div className="text-[10.5px] sm:text-xs text-[#7C6FA0] mt-0.5 truncate">
+                        <div className="accountpages__container-013">
                           Coupons, cashback &amp; exclusive offers
                         </div>
                       </div>
                     </div>
                     <svg
-                      className="w-4 h-4 text-[#A098AE] group-hover:text-[#5B21F5] group-hover:translate-x-0.5 transition-all flex-shrink-0 self-center"
+                      className="accountpages__icon-010"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
@@ -1287,42 +1287,42 @@ export default function AccountPages({
             </div>
 
             {/* RIGHT COLUMN (ON DESKTOP): SUPPORT & SECURITY + ABOUT */}
-            <div className="space-y-3.5 sm:space-y-4">
+            <div className="accountpages__container-010">
               {/* SECTION 3: SUPPORT & SECURITY */}
               <div>
-                <div className="flex items-center justify-between px-1 mb-1.5">
-                  <h2 className="font-display font-bold text-sm sm:text-base text-[#1A1A2E]">
+                <div className="accountpages__layout-008">
+                  <h2 className="accountpages__heading-003">
                     {user ? "Support & Security" : "Support & Help"}
                   </h2>
-                  <span className="text-[11px] text-[#7C6FA0] font-normal">
+                  <span className="accountpages__text-002">
                     {user ? "Get help and stay secure" : "Get help & browse policies"}
                   </span>
                 </div>
-                <div className="bg-white rounded-2xl border border-[#ECE8F8] divide-y divide-[#F5F3FF] shadow-2xs overflow-hidden">
+                <div className="accountpages__card-003">
                   {/* Row 1: Security & Privacy (Only visible when logged in) */}
                   {user && (
                     <button
                       type="button"
                       onClick={() => handleSelectSection("security")}
-                      className="w-full flex items-center justify-between p-3 sm:p-3.5 hover:bg-[#F9F8FF] transition-colors text-left cursor-pointer group"
+                      className="accountpages__action-button-004"
                     >
-                      <div className="flex items-center gap-3 min-w-0 pr-2 flex-1">
-                        <div className="w-9 h-9 rounded-xl bg-[#DBEAFE] flex items-center justify-center flex-shrink-0 shadow-2xs">
-                          <svg className="w-5 h-5 text-[#2563EB]" viewBox="0 0 24 24" fill="currentColor">
+                      <div className="accountpages__layout-009">
+                        <div className="accountpages__layout-016">
+                          <svg className="accountpages__icon-016" viewBox="0 0 24 24" fill="currentColor">
                             <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z" />
                           </svg>
                         </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="font-bold text-xs sm:text-sm text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors truncate">
+                        <div className="accountpages__container-011">
+                          <div className="accountpages__container-012">
                             Security &amp; Privacy
                           </div>
-                          <div className="text-[10.5px] sm:text-xs text-[#7C6FA0] mt-0.5 truncate">
+                          <div className="accountpages__container-013">
                             Password, devices &amp; account security
                           </div>
                         </div>
                       </div>
                       <svg
-                        className="w-4 h-4 text-[#A098AE] group-hover:text-[#5B21F5] group-hover:translate-x-0.5 transition-all flex-shrink-0 self-center"
+                        className="accountpages__icon-010"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
@@ -1339,25 +1339,25 @@ export default function AccountPages({
                   <button
                     type="button"
                     onClick={() => handleSelectSection("help")}
-                    className="w-full flex items-center justify-between p-3 sm:p-3.5 hover:bg-[#F9F8FF] transition-colors text-left cursor-pointer group"
+                    className="accountpages__action-button-004"
                   >
-                    <div className="flex items-center gap-3 min-w-0 pr-2 flex-1">
-                      <div className="w-9 h-9 rounded-xl bg-[#EDE9FE] flex items-center justify-center flex-shrink-0 shadow-2xs">
-                        <svg className="w-5 h-5 text-[#7C3AED]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                    <div className="accountpages__layout-009">
+                      <div className="accountpages__layout-010">
+                        <svg className="accountpages__icon-017" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                           <path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" />
                         </svg>
                       </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="font-bold text-xs sm:text-sm text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors truncate">
+                      <div className="accountpages__container-011">
+                        <div className="accountpages__container-012">
                           Help &amp; Support
                         </div>
-                        <div className="text-[10.5px] sm:text-xs text-[#7C6FA0] mt-0.5 truncate">
+                        <div className="accountpages__container-013">
                           Help center, chat &amp; customer support
                         </div>
                       </div>
                     </div>
                     <svg
-                      className="w-4 h-4 text-[#A098AE] group-hover:text-[#5B21F5] group-hover:translate-x-0.5 transition-all flex-shrink-0 self-center"
+                      className="accountpages__icon-010"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
@@ -1373,25 +1373,25 @@ export default function AccountPages({
                   <button
                     type="button"
                     onClick={() => handleSelectSection("faq")}
-                    className="w-full flex items-center justify-between p-3 sm:p-3.5 hover:bg-[#F9F8FF] transition-colors text-left cursor-pointer group"
+                    className="accountpages__action-button-004"
                   >
-                    <div className="flex items-center gap-3 min-w-0 pr-2 flex-1">
-                      <div className="w-9 h-9 rounded-xl bg-[#E0F2FE] flex items-center justify-center flex-shrink-0 shadow-2xs">
-                        <svg className="w-5 h-5 text-[#0284C7]" viewBox="0 0 24 24" fill="currentColor">
+                    <div className="accountpages__layout-009">
+                      <div className="accountpages__layout-013">
+                        <svg className="accountpages__icon-013" viewBox="0 0 24 24" fill="currentColor">
                           <path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" />
                         </svg>
                       </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="font-bold text-xs sm:text-sm text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors truncate">
+                      <div className="accountpages__container-011">
+                        <div className="accountpages__container-012">
                           FAQ &amp; Policies
                         </div>
-                        <div className="text-[10.5px] sm:text-xs text-[#7C6FA0] mt-0.5 truncate">
+                        <div className="accountpages__container-013">
                           FAQs, terms &amp; privacy policy
                         </div>
                       </div>
                     </div>
                     <svg
-                      className="w-4 h-4 text-[#A098AE] group-hover:text-[#5B21F5] group-hover:translate-x-0.5 transition-all flex-shrink-0 self-center"
+                      className="accountpages__icon-010"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
@@ -1408,25 +1408,25 @@ export default function AccountPages({
               {/* SECTION 4: ABOUT MohallShop */}
               <div
                 onClick={() => handleSelectSection("faq")}
-                className="bg-white rounded-2xl border border-[#ECE8F8] p-3 sm:p-3.5 shadow-2xs flex items-center justify-between hover:border-[#5B21F5]/30 transition-all cursor-pointer group"
+                className="accountpages__card-004"
               >
-                <div className="flex items-center gap-3 min-w-0 pr-2 flex-1">
-                  <div className="w-9 h-9 rounded-xl bg-[#F1F5F9] flex items-center justify-center flex-shrink-0 shadow-2xs">
-                    <svg className="w-5 h-5 text-[#475569]" viewBox="0 0 24 24" fill="currentColor">
+                <div className="accountpages__layout-009">
+                  <div className="accountpages__layout-017">
+                    <svg className="accountpages__icon-018" viewBox="0 0 24 24" fill="currentColor">
                       <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
                     </svg>
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="font-bold text-xs sm:text-sm text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors truncate">
+                  <div className="accountpages__container-011">
+                    <div className="accountpages__container-012">
                       About MohallShop
                     </div>
-                    <div className="text-[10.5px] sm:text-xs text-[#7C6FA0] mt-0.5 truncate">
+                    <div className="accountpages__container-013">
                       Version 1.0.0 • Made for local shopping ❤️
                     </div>
                   </div>
                 </div>
                 <svg
-                  className="w-4 h-4 text-[#A098AE] group-hover:text-[#5B21F5] group-hover:translate-x-0.5 transition-all flex-shrink-0 self-center"
+                  className="accountpages__icon-010"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -1440,13 +1440,13 @@ export default function AccountPages({
 
               {/* SECTION 5: SIGN OUT (DISCREET & CLEAN) */}
               {user && onSignOut && (
-                <div className="pt-1 text-center lg:text-left">
+                <div className="accountpages__container-014">
                   <button
                     type="button"
                     onClick={onSignOut}
-                    className="text-xs font-semibold text-red-500 hover:text-red-700 py-2 px-3 rounded-xl hover:bg-red-50 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                    className="accountpages__danger-button-001"
                   >
-                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                    <svg className="accountpages__icon-019" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                       <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
                       <polyline points="16 17 21 12 16 7" />
                       <line x1="21" y1="12" x2="9" y2="12" />
@@ -1462,22 +1462,22 @@ export default function AccountPages({
         /* ============================================================ */
         /* COMPACT MohallShop WALLET VIEW (1:1 Reference Match)        */
         /* ============================================================ */
-        <div className="w-full max-w-4xl mx-auto space-y-3 pb-6">
+        <div className="accountpages__container-015">
           {!user ? (
-            <div className="bg-white rounded-2xl border border-[#ECE8F8] p-6 text-center shadow-xs my-6">
-              <div className="w-12 h-12 rounded-xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center text-2xl mx-auto mb-3">
+            <div className="accountpages__card-005">
+              <div className="accountpages__layout-018">
                 🔒
               </div>
-              <h2 className="font-display font-black text-base text-[#1A1A2E]">
+              <h2 className="accountpages__heading-004">
                 Sign in to View Your Wallet
               </h2>
-              <p className="text-xs text-[#7C6FA0] mt-1 mb-4">
+              <p className="accountpages__copy-002">
                 Please log in to your account to view your balance and add wallet funds.
               </p>
               <button
                 type="button"
                 onClick={() => (onGoLogin ? onGoLogin() : setNotice("Please sign in"))}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#5B21F5] text-white font-bold text-xs shadow-xs hover:bg-[#4A17D4] transition-colors cursor-pointer"
+                className="accountpages__action-button-005"
               >
                 Sign In / Register
               </button>
@@ -1485,22 +1485,22 @@ export default function AccountPages({
           ) : (
             <>
               {/* 1. WALLET INTRO CARD */}
-              <div className="bg-white rounded-2xl border border-[#ECE8F8] px-3.5 py-2.5 sm:py-3 flex items-center justify-between shadow-[0_2px_8px_rgba(91,33,245,0.03)]">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#FFE5EC] to-[#FFD1DC] border border-[#FCE7EB] flex items-center justify-center flex-shrink-0 text-xl shadow-xs">
+              <div className="accountpages__card-006">
+                <div className="accountpages__layout-019">
+                  <div className="accountpages__layout-020">
                     👛
                   </div>
-                  <div className="min-w-0">
-                    <h1 className="font-display font-bold text-[15px] sm:text-[16px] text-[#1A1A2E] leading-snug tracking-tight">
+                  <div className="accountpages__container-004">
+                    <h1 className="accountpages__heading-005">
                       MohallShop Wallet
                     </h1>
-                    <p className="text-[11px] text-[#7C6FA0] leading-snug mt-0.5 truncate">
+                    <p className="accountpages__copy-003">
                       Cashback, credits &amp; instant checkout balance
                     </p>
                   </div>
                 </div>
                 <svg
-                  className="w-4 h-4 text-[#A098AE] flex-shrink-0 ml-2"
+                  className="accountpages__icon-020"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -1513,34 +1513,34 @@ export default function AccountPages({
               </div>
 
               {/* 2. WALLET BALANCE CARD */}
-              <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#5B21F5] via-[#6627EB] to-[#7C3AED] p-3.5 sm:p-4 text-white shadow-[0_6px_20px_rgba(91,33,245,0.22)] border border-[#5B21F5]/30">
-                <div className="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-white/10 blur-xl pointer-events-none" />
+              <div className="accountpages__container-016">
+                <div className="accountpages__pill-002" />
 
-                <div className="relative z-10 flex items-start justify-between gap-2">
-                  <div className="flex-1 min-w-0 pr-1">
-                    <span className="text-[11px] font-semibold text-purple-200 uppercase tracking-wider block">
+                <div className="accountpages__layout-021">
+                  <div className="accountpages__container-017">
+                    <span className="accountpages__text-003">
                       Wallet Balance
                     </span>
-                    <div className="font-display font-black text-[27px] sm:text-[29px] text-white tracking-tight leading-none mt-1">
+                    <div className="accountpages__container-018">
                       ₹{walletData.balance.toFixed(2)}
                     </div>
-                    <p className="text-[9.5px] sm:text-[10px] text-purple-100/90 leading-tight mt-1.5 max-w-[195px] sm:max-w-[215px]">
+                    <p className="accountpages__copy-004">
                       {walletData.balance > 0
                         ? "Available for instant 1-click checkout on all orders and exclusive offers."
                         : "Add money to enjoy instant checkout and exclusive offers."}
                     </p>
                   </div>
 
-                  <div className="flex flex-col items-end flex-shrink-0">
-                    <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-md border border-white/25 text-[10px] font-semibold text-white shadow-xs">
-                      <span className="w-3.5 h-3.5 rounded-full bg-[#10B981] text-white text-[9px] flex items-center justify-center font-bold">
+                  <div className="accountpages__layout-022">
+                    <div className="accountpages__pill-003">
+                      <span className="accountpages__status-badge-001">
                         ✓
                       </span>
                       <span>100% Usable</span>
                     </div>
 
-                    <div className="mt-1 relative w-20 h-16 sm:w-22 sm:h-17 flex items-center justify-end">
-                      <svg className="w-full h-full select-none" viewBox="0 0 110 85" fill="none">
+                    <div className="accountpages__layout-023">
+                      <svg className="accountpages__icon-021" viewBox="0 0 110 85" fill="none">
                         <path d="M22 28L23.5 22L25 28L31 29.5L25 31L23.5 37L22 31L16 29.5L22 28Z" fill="white" opacity="0.95" />
                         <path d="M38 14L39 10L40 14L44 15L40 16L39 20L38 16L34 15L38 14Z" fill="#FDE047" opacity="0.9" />
 
@@ -1571,18 +1571,18 @@ export default function AccountPages({
               </div>
 
               {/* 3. ADD MONEY TO WALLET CARD */}
-              <div className="bg-white rounded-2xl border border-[#ECE8F8] p-3.5 sm:p-4 shadow-[0_2px_8px_rgba(91,33,245,0.03)] space-y-2.5">
+              <div className="accountpages__card-007">
                 <div>
-                  <h2 className="font-display font-bold text-[14px] sm:text-[15px] text-[#1A1A2E] leading-snug">
+                  <h2 className="accountpages__heading-006">
                     Add Money to Wallet
                   </h2>
-                  <p className="text-[10.5px] sm:text-[11px] text-[#7C6FA0] leading-snug mt-0.5">
+                  <p className="accountpages__copy-005">
                     Choose a quick amount or enter any custom amount
                   </p>
                 </div>
 
                 {/* 4 Quick Preset Amount Pills */}
-                <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
+                <div className="accountpages__grid-002">
                   {[100, 200, 500, 1000].map((amt) => {
                     const isSelected = !isCustomAmount && walletAmountInput === String(amt);
                     return (
@@ -1593,14 +1593,14 @@ export default function AccountPages({
                           setWalletAmountInput(String(amt));
                           setIsCustomAmount(false);
                         }}
-                        className={`h-9 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1 border ${isSelected
-                            ? "bg-[#5B21F5] text-white border-[#5B21F5] shadow-xs"
-                            : "bg-[#F8F7FF] text-[#1A1A2E] border-[#E8E5F7] hover:border-[#5B21F5]/40"
+                        className={`accountpages__action-button-006 ${isSelected
+                            ? "accountpages__action-button-007"
+                            : "accountpages__action-button-008"
                           }`}
                       >
                         <span>₹{amt >= 1000 ? "1,000" : amt}</span>
                         {isSelected && (
-                          <span className="w-3.5 h-3.5 rounded-full bg-white text-[#5B21F5] text-[9px] flex items-center justify-center font-black">
+                          <span className="accountpages__status-badge-002">
                             ✓
                           </span>
                         )}
@@ -1610,8 +1610,8 @@ export default function AccountPages({
                 </div>
 
                 {/* Custom Amount Input Field */}
-                <div className="h-[42px] bg-[#F8F7FF] border border-[#E8E5F7] rounded-xl flex items-center px-2.5 gap-2 focus-within:border-[#5B21F5] focus-within:bg-white transition-all">
-                  <div className="w-7 h-7 rounded-lg bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center text-sm font-black flex-shrink-0">
+                <div className="accountpages__layout-024">
+                  <div className="accountpages__layout-025">
                     ₹
                   </div>
                   <input
@@ -1631,7 +1631,7 @@ export default function AccountPages({
                         setIsCustomAmount(true);
                       }
                     }}
-                    className="w-full bg-transparent text-xs sm:text-sm font-bold text-[#1A1A2E] placeholder-[#A098AE] focus:outline-none"
+                    className="accountpages__form-field-001"
                   />
                   {isCustomAmount && walletAmountInput && (
                     <button
@@ -1640,7 +1640,7 @@ export default function AccountPages({
                         setWalletAmountInput("100");
                         setIsCustomAmount(false);
                       }}
-                      className="text-[11px] text-[#7C6FA0] hover:text-[#1A1A2E] font-medium px-1 cursor-pointer"
+                      className="accountpages__action-button-009"
                     >
                       ✕
                     </button>
@@ -1663,12 +1663,12 @@ export default function AccountPages({
                     handleAddWalletCash();
                   }
                 }}
-                className="w-full h-11 sm:h-12 rounded-2xl bg-gradient-to-r from-[#5B21F5] via-[#6C2BD9] to-[#7C3AED] hover:from-[#4F19D4] hover:to-[#6D28D9] text-white font-bold text-[13px] sm:text-[14px] shadow-[0_4px_16px_rgba(91,33,245,0.28)] transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-[0.99]"
+                className="accountpages__action-button-010"
               >
-                <span className="text-base">👛</span>
+                <span className="accountpages__text-004">👛</span>
                 <span>Add ₹{displayWalletAmount} to Wallet</span>
                 <svg
-                  className="w-4 h-4 ml-0.5"
+                  className="accountpages__icon-022"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -1684,9 +1684,9 @@ export default function AccountPages({
               {/* Topup Toast Notification */}
               {walletTopupNotice && (
                 <div
-                  className={`p-2.5 rounded-xl text-xs font-bold text-center animate-slide-up ${walletTopupNotice.type === "success"
-                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                      : "bg-red-50 text-red-700 border border-red-200"
+                  className={`accountpages__container-019 animate-slide-up ${walletTopupNotice.type === "success"
+                      ? "accountpages__container-020"
+                      : "accountpages__container-021"
                     }`}
                 >
                   {walletTopupNotice.text}
@@ -1694,23 +1694,23 @@ export default function AccountPages({
               )}
 
               {/* 6. COLLAPSIBLE RECENT TRANSACTIONS */}
-              <div className="bg-white rounded-2xl border border-[#ECE8F8] overflow-hidden shadow-[0_2px_8px_rgba(91,33,245,0.02)]">
+              <div className="accountpages__card-008">
                 <button
                   type="button"
                   onClick={() => setShowWalletTransactions(!showWalletTransactions)}
-                  className="w-full px-3.5 py-2.5 flex items-center justify-between text-left hover:bg-[#F8F7FF] transition-colors cursor-pointer"
+                  className="accountpages__action-button-011"
                 >
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs">📜</span>
-                    <span className="font-bold text-xs text-[#1A1A2E]">
+                  <div className="accountpages__layout-026">
+                    <span className="accountpages__text-005">📜</span>
+                    <span className="accountpages__text-006">
                       Recent Transactions
                     </span>
-                    <span className="text-[10px] bg-[#EDE9FE] text-[#5B21F5] font-semibold px-2 py-0.5 rounded-full">
+                    <span className="accountpages__status-badge-003">
                       {walletData.transactions.length}
                     </span>
                   </div>
                   <span
-                    className={`text-[#7C6FA0] text-xs transition-transform duration-200 ${showWalletTransactions ? "rotate-180" : ""
+                    className={`accountpages__text-007 ${showWalletTransactions ? "accountpages__text-008" : ""
                       }`}
                   >
                     ▼
@@ -1718,37 +1718,37 @@ export default function AccountPages({
                 </button>
 
                 {showWalletTransactions && (
-                  <div className="px-3.5 pb-3 pt-1 border-t border-[#F0EEFF] space-y-1.5">
+                  <div className="accountpages__container-022">
                     {walletData.transactions.length === 0 ? (
-                      <div className="py-4 text-center text-[#7C6FA0] text-xs">
+                      <div className="accountpages__container-023">
                         No wallet transactions yet. Add money above to top up your MohallShop Wallet.
                       </div>
                     ) : (
                       walletData.transactions.map((tx) => (
                         <div
                           key={tx.id}
-                          className="p-2.5 rounded-xl bg-[#F8F7FF] border border-[#ECE8F8] flex items-center justify-between"
+                          className="accountpages__layout-027"
                         >
-                          <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="accountpages__layout-028">
                             <div
-                              className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0 ${tx.type === "credit"
-                                  ? "bg-emerald-100 text-emerald-700"
-                                  : "bg-purple-100 text-purple-700"
+                              className={`accountpages__layout-029 ${tx.type === "credit"
+                                  ? "accountpages__container-024"
+                                  : "accountpages__container-025"
                                 }`}
                             >
                               {tx.type === "credit" ? "↓" : "↑"}
                             </div>
-                            <div className="min-w-0">
-                              <div className="font-bold text-xs text-[#1A1A2E] truncate">
+                            <div className="accountpages__container-004">
+                              <div className="accountpages__container-026">
                                 {tx.title}
                               </div>
-                              <div className="text-[10px] text-[#7C6FA0] truncate">
+                              <div className="accountpages__container-027">
                                 {tx.date} • {tx.description}
                               </div>
                             </div>
                           </div>
                           <span
-                            className={`font-black text-xs flex-shrink-0 pl-2 ${tx.type === "credit" ? "text-[#16A34A]" : "text-[#DC2626]"
+                            className={`accountpages__text-009 ${tx.type === "credit" ? "accountpages__text-010" : "accountpages__text-011"
                               }`}
                           >
                             {tx.type === "credit" ? "+" : "-"}₹{tx.amount.toFixed(2)}
@@ -1766,24 +1766,24 @@ export default function AccountPages({
         /* ============================================================ */
         /* 2. DEDICATED SEPARATE FEATURE PAGE WITH BACK BUTTON          */
         /* ============================================================ */
-        <div className="space-y-4 w-full max-w-[1560px] mx-auto px-0 sm:px-1">
+        <div className="accountpages__container-028">
           {/* Clean Modern Feature Page Header (No Clunky Outer Box-in-Box) */}
-          <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#ECE8F8]">
-            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <h1 className="font-display font-black text-base sm:text-xl text-[#0F172A] tracking-tight leading-tight">
+          <div className="accountpages__layout-030">
+            <div className="accountpages__layout-031">
+              <div className="accountpages__container-004">
+                <div className="accountpages__layout-026">
+                  <h1 className="accountpages__heading-007">
                     {info.title}
                   </h1>
                 </div>
-                <p className="text-[11px] sm:text-xs text-[#7C6FA0] mt-0.5 truncate">
+                <p className="accountpages__copy-006">
                   {info.subtitle}
                 </p>
               </div>
             </div>
 
             {/* Header Right Actions */}
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="accountpages__layout-032">
               {activeSection === "addresses" && (
                 <button
                   type="button"
@@ -1791,9 +1791,9 @@ export default function AccountPages({
                     setEditingAddr(null);
                     setIsAddModalOpen(true);
                   }}
-                  className="bg-[#5B21F5] hover:bg-[#4A17D4] text-white text-xs font-bold px-3.5 py-2 rounded-xl transition-all cursor-pointer shadow-xs flex items-center gap-1.5 active:scale-98"
+                  className="accountpages__action-button-012"
                 >
-                  <span className="text-sm font-black leading-none">+</span>
+                  <span className="accountpages__text-012">+</span>
                   <span>Add New Address</span>
                 </button>
               )}
@@ -1816,7 +1816,7 @@ export default function AccountPages({
                         setCityInput(user?.city || "");
                         setValidationErrors({});
                       }}
-                      className="flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-xl bg-white hover:bg-[#FAF9FF] text-[#5B21F5] font-bold text-xs sm:text-sm border border-[#DDD6FE] shadow-2xs hover:shadow-xs transition-all cursor-pointer"
+                      className="accountpages__action-button-013"
                     >
                       <span>Edit Profile</span>
                     </button>
@@ -1827,7 +1827,7 @@ export default function AccountPages({
                         setIsEditingProfile(false);
                         setValidationErrors({});
                       }}
-                      className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white hover:bg-[#FAF9FF] text-[#524B66] font-bold text-xs border border-[#E4E0F5] transition-colors cursor-pointer"
+                      className="accountpages__action-button-014"
                     >
                       ✕ Cancel
                     </button>
@@ -1838,23 +1838,23 @@ export default function AccountPages({
           </div>
 
           {/* Clean Content Body (No Nested Outer Box) */}
-          <div className="w-full">
+          <div className="accountpages__container-029">
             {!user && activeSection !== "help" && activeSection !== "faq" && activeSection !== "seller" ? (
-              <div className="text-center py-10 px-4 max-w-sm mx-auto">
-                <div className="w-14 h-14 rounded-2xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center text-2xl mx-auto mb-3">
+              <div className="accountpages__container-030">
+                <div className="accountpages__layout-033">
                   🔒
                 </div>
-                <h3 className="font-display font-black text-lg text-[#1A1A2E]">
+                <h3 className="accountpages__heading-008">
                   Sign in to View {info.title}
                 </h3>
-                <p className="text-xs text-[#7C6FA0] mt-1 mb-4">
+                <p className="accountpages__copy-002">
                   Please log in to your MohallShop account to access and manage your {info.title.toLowerCase()}.
                 </p>
                 {onGoLogin && (
                   <button
                     type="button"
                     onClick={onGoLogin}
-                    className="px-6 py-2.5 bg-gradient-to-r from-[#5B21F5] to-[#7C3AED] text-white text-xs sm:text-sm font-bold rounded-xl shadow-md hover:opacity-95 transition-all cursor-pointer"
+                    className="accountpages__action-button-015"
                   >
                     Login / Register Now →
                   </button>
@@ -1864,15 +1864,15 @@ export default function AccountPages({
               <>
                 {/* 1. PERSONAL DETAILS */}
                 {activeSection === "profile" && (
-                  <div className="space-y-3.5 w-full">
+                  <div className="accountpages__container-031">
                     {/* Profile Photo Display / Upload */}
-                    <div className="flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-[#FAF9FF] border border-[#E4E0F5]">
-                      <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden bg-gradient-to-br from-[#5B21F5] to-[#7C3AED] flex items-center justify-center text-white text-xl sm:text-2xl font-black shadow-xs flex-shrink-0">
+                    <div className="accountpages__layout-034">
+                      <div className="accountpages__layout-035">
                         {(isEditingProfile ? avatarInput : user?.avatar) ? (
                           <img
                             src={isEditingProfile ? avatarInput : user?.avatar}
                             alt="Profile Avatar"
-                            className="w-full h-full object-cover"
+                            className="accountpages__image-001"
                           />
                         ) : (
                           <span>
@@ -1885,29 +1885,29 @@ export default function AccountPages({
                         )}
                       </div>
 
-                      <div className="flex-1 min-w-0">
-                        <div className="font-bold text-xs sm:text-sm text-[#1A1A2E]">
+                      <div className="accountpages__container-032">
+                        <div className="accountpages__container-033">
                           Profile Photo
                         </div>
-                        <div className="text-[11px] text-[#7C6FA0] mt-0.5">
+                        <div className="accountpages__container-034">
                           {isEditingProfile
                             ? "Upload personal photo (JPG, PNG under 3MB)"
                             : "Your profile picture displayed across MohallShop"}
                         </div>
 
                         {isEditingProfile && (
-                          <div className="flex items-center gap-2 mt-2">
+                          <div className="accountpages__layout-036">
                             <input
                               type="file"
                               ref={fileInputRef}
                               accept="image/*"
                               onChange={handlePhotoUpload}
-                              className="hidden"
+                              className="accountpages__form-field-002"
                             />
                             <button
                               type="button"
                               onClick={() => fileInputRef.current?.click()}
-                              className="px-3 py-1.5 rounded-xl bg-white border border-[#5B21F5] text-[#5B21F5] font-bold text-xs hover:bg-[#F0EEFF] transition-colors cursor-pointer"
+                              className="accountpages__action-button-016"
                             >
                               📷 Change Photo
                             </button>
@@ -1915,7 +1915,7 @@ export default function AccountPages({
                               <button
                                 type="button"
                                 onClick={() => setAvatarInput("")}
-                                className="px-2.5 py-1.5 rounded-xl text-red-600 hover:bg-red-50 text-xs font-semibold transition-colors cursor-pointer"
+                                className="accountpages__danger-button-002"
                               >
                                 Remove
                               </button>
@@ -1923,7 +1923,7 @@ export default function AccountPages({
                           </div>
                         )}
                         {validationErrors.avatar && (
-                          <p className="text-[11px] text-red-500 font-medium mt-1">
+                          <p className="accountpages__copy-007">
                             ⚠ {validationErrors.avatar}
                           </p>
                         )}
@@ -1932,136 +1932,136 @@ export default function AccountPages({
 
                     {/* VIEW MODE: Clean summary display */}
                     {!isEditingProfile ? (
-                      <div className="space-y-3">
+                      <div className="accountpages__container-035">
                         {/* Grid 1: Basic Info */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="accountpages__grid-003">
                           {/* 1. Full Name */}
-                          <div className="p-3.5 rounded-2xl border border-[#E4E0F5] bg-white shadow-2xs">
-                            <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider">
+                          <div className="accountpages__card-009">
+                            <div className="accountpages__container-036">
                               Full Name
                             </div>
-                            <div className="text-sm font-bold text-[#1A1A2E] mt-1 truncate">
+                            <div className="accountpages__container-037">
                               <span>{user?.name || (user?.email ? user.email.split("@")[0] : "Not added")}</span>
                             </div>
                           </div>
 
                           {/* 2. Mobile Number */}
-                          <div className="p-3.5 rounded-2xl border border-[#E4E0F5] bg-white shadow-2xs">
-                            <div className="flex items-center justify-between">
-                              <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider">
+                          <div className="accountpages__card-009">
+                            <div className="accountpages__layout-037">
+                              <div className="accountpages__container-036">
                                 Mobile Number (Primary)
                               </div>
-                              <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                              <span className="accountpages__status-badge-004">
                                 ✓ Verified
                               </span>
                             </div>
-                            <div className="text-sm font-bold text-[#1A1A2E] mt-1">
+                            <div className="accountpages__container-038">
                               {user?.mobile ? (
                                 <span>{user.mobile.startsWith("+91") ? user.mobile : `+91 ${user.mobile}`}</span>
                               ) : (
-                                <span className="text-[#A098AE] font-normal italic">Add mobile number</span>
+                                <span className="accountpages__text-013">Add mobile number</span>
                               )}
                             </div>
                           </div>
                         </div>
 
                         {/* Grid 2: Email & Alternate Phone */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="accountpages__grid-003">
                           {/* 3. Email */}
-                          <div className="p-3.5 rounded-2xl border border-[#E4E0F5] bg-white shadow-2xs">
-                            <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider">
+                          <div className="accountpages__card-009">
+                            <div className="accountpages__container-036">
                               Email Address
                             </div>
-                            <div className="text-sm font-bold text-[#1A1A2E] mt-1 truncate">
-                              <span className="truncate">{user?.email || "No email added"}</span>
+                            <div className="accountpages__container-037">
+                              <span className="accountpages__text-001">{user?.email || "No email added"}</span>
                             </div>
                           </div>
 
                           {/* 4. Alternate / WhatsApp Mobile */}
-                          <div className="p-3.5 rounded-2xl border border-[#E4E0F5] bg-white shadow-2xs">
-                            <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider">
+                          <div className="accountpages__card-009">
+                            <div className="accountpages__container-036">
                               WhatsApp / Alternate Mobile
                             </div>
-                            <div className="text-sm font-bold text-[#1A1A2E] mt-1">
+                            <div className="accountpages__container-038">
                               {user?.altPhone ? (
                                 <span>{user.altPhone.startsWith("+91") ? user.altPhone : `+91 ${user.altPhone}`}</span>
                               ) : (
-                                <span className="text-[#A098AE] font-normal italic">Not added</span>
+                                <span className="accountpages__text-013">Not added</span>
                               )}
                             </div>
                           </div>
                         </div>
 
                         {/* Grid 3: Gender & Date of Birth */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="accountpages__grid-003">
                           {/* 5. Gender */}
-                          <div className="p-3.5 rounded-2xl border border-[#E4E0F5] bg-white shadow-2xs">
-                            <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider">
+                          <div className="accountpages__card-009">
+                            <div className="accountpages__container-036">
                               Gender
                             </div>
-                            <div className="text-sm font-bold text-[#1A1A2E] mt-1">
+                            <div className="accountpages__container-038">
                               <span>{user?.gender || "Not specified"}</span>
                             </div>
                           </div>
 
                           {/* 6. Date of Birth */}
-                          <div className="p-3.5 rounded-2xl border border-[#E4E0F5] bg-white shadow-2xs">
-                            <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider">
+                          <div className="accountpages__card-009">
+                            <div className="accountpages__container-036">
                               Date of Birth
                             </div>
-                            <div className="text-sm font-bold text-[#1A1A2E] mt-1">
+                            <div className="accountpages__container-038">
                               <span>{user?.dob ? new Date(user.dob).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Not specified"}</span>
                             </div>
                           </div>
                         </div>
 
                         {/* Grid 4: Preferred Language & City */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="accountpages__grid-003">
                           {/* 7. Preferred Language */}
-                          <div className="p-3.5 rounded-2xl border border-[#E4E0F5] bg-white shadow-2xs">
-                            <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider">
+                          <div className="accountpages__card-009">
+                            <div className="accountpages__container-036">
                               Preferred Language
                             </div>
-                            <div className="text-sm font-bold text-[#1A1A2E] mt-1">
+                            <div className="accountpages__container-038">
                               <span>{user?.language || "English"}</span>
                             </div>
                           </div>
 
                           {/* 8. Current City / Locality */}
-                          <div className="p-3.5 rounded-2xl border border-[#E4E0F5] bg-white shadow-2xs">
-                            <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider">
+                          <div className="accountpages__card-009">
+                            <div className="accountpages__container-036">
                               Current City / Locality
                             </div>
-                            <div className="text-sm font-bold text-[#1A1A2E] mt-1 truncate">
-                              <span className="truncate">{user?.city || (deliveryAddress ? deliveryAddress.split(",")[0] : "Bhopal, MP")}</span>
+                            <div className="accountpages__container-037">
+                              <span className="accountpages__text-001">{user?.city || (deliveryAddress ? deliveryAddress.split(",")[0] : "Bhopal, MP")}</span>
                             </div>
                           </div>
                         </div>
 
                         {/* Membership / Account Status Card */}
-                        <div className="p-3.5 rounded-2xl border border-[#EDE9FE] bg-gradient-to-r from-[#FAF9FF] to-[#F5F3FF] flex items-center justify-between shadow-2xs">
+                        <div className="accountpages__layout-038">
                           <div>
-                            <div className="text-xs font-bold text-[#1A1A2E]">
+                            <div className="accountpages__container-039">
                               Verified MohallShop Shopper
                             </div>
-                            <div className="text-[11px] text-[#7C6FA0]">
+                            <div className="accountpages__container-040">
                               Standard Member • Account active & verified
                             </div>
                           </div>
-                          <span className="text-[10px] font-bold text-[#5B21F5] bg-white px-2.5 py-1 rounded-full border border-[#DDD6FE]">
+                          <span className="accountpages__status-badge-005">
                             Active
                           </span>
                         </div>
                       </div>
                     ) : (
                       /* EDIT MODE WITH FORM & REAL-TIME VALIDATIONS */
-                      <form onSubmit={handleSaveProfile} className="space-y-4">
+                      <form onSubmit={handleSaveProfile} className="accountpages__form-001">
                         {/* Row 1: Full Name & Primary Mobile */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="accountpages__grid-004">
                           {/* Name Input */}
                           <div>
-                            <label htmlFor="edit-profile-name" className="text-xs font-bold text-[#1A1A2E] block mb-1 cursor-pointer">
-                              Full Name <span className="text-red-500">*</span>
+                            <label htmlFor="edit-profile-name" className="accountpages__field-label-001">
+                              Full Name <span className="accountpages__text-014">*</span>
                             </label>
                             <input
                               id="edit-profile-name"
@@ -2077,14 +2077,14 @@ export default function AccountPages({
                                   });
                                 }
                               }}
-                              className={`w-full px-3.5 py-2.5 rounded-xl border text-sm font-medium focus:outline-none transition-all cursor-text ${validationErrors.name
-                                  ? "border-red-500 bg-red-50/50 focus:ring-2 focus:ring-red-300"
-                                  : "border-[#E4E0F5] focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/20"
+                              className={`accountpages__form-field-003 ${validationErrors.name
+                                  ? "accountpages__form-field-004"
+                                  : "accountpages__form-field-005"
                                 }`}
                               placeholder="Enter your full name"
                             />
                             {validationErrors.name && (
-                              <p className="text-[11px] text-red-500 font-semibold mt-1">
+                              <p className="accountpages__copy-008">
                                 ⚠ {validationErrors.name}
                               </p>
                             )}
@@ -2092,11 +2092,11 @@ export default function AccountPages({
 
                           {/* Mobile Number Input */}
                           <div>
-                            <label htmlFor="edit-profile-mobile" className="text-xs font-bold text-[#1A1A2E] block mb-1 cursor-pointer">
-                              Primary Mobile Number <span className="text-red-500">*</span>
+                            <label htmlFor="edit-profile-mobile" className="accountpages__field-label-001">
+                              Primary Mobile Number <span className="accountpages__text-014">*</span>
                             </label>
-                            <div className="relative">
-                              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#7C6FA0] pointer-events-none select-none">
+                            <div className="accountpages__container-041">
+                              <span className="accountpages__text-015">
                                 +91
                               </span>
                               <input
@@ -2114,15 +2114,15 @@ export default function AccountPages({
                                     });
                                   }
                                 }}
-                                className={`w-full pl-11 pr-3.5 py-2.5 rounded-xl border text-sm font-medium focus:outline-none transition-all ${validationErrors.mobile
-                                    ? "border-red-500 bg-red-50/50 focus:ring-2 focus:ring-red-300"
-                                    : "border-[#E4E0F5] focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/20"
+                                className={`accountpages__form-field-006 ${validationErrors.mobile
+                                    ? "accountpages__form-field-004"
+                                    : "accountpages__form-field-005"
                                   }`}
                                 placeholder="10-digit mobile number"
                               />
                             </div>
                             {validationErrors.mobile && (
-                              <p className="text-[11px] text-red-500 font-semibold mt-1">
+                              <p className="accountpages__copy-008">
                                 ⚠ {validationErrors.mobile}
                               </p>
                             )}
@@ -2130,10 +2130,10 @@ export default function AccountPages({
                         </div>
 
                         {/* Row 2: Email & WhatsApp/Alternate Mobile */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="accountpages__grid-004">
                           {/* Email ID */}
                           <div>
-                            <label className="text-xs font-bold text-[#1A1A2E] block mb-1">
+                            <label className="accountpages__field-label-002">
                               Email Address
                             </label>
                             <input
@@ -2149,14 +2149,14 @@ export default function AccountPages({
                                   });
                                 }
                               }}
-                              className={`w-full px-3.5 py-2.5 rounded-xl border text-sm font-medium focus:outline-none transition-all ${validationErrors.email
-                                  ? "border-red-500 bg-red-50/50 focus:ring-2 focus:ring-red-300"
-                                  : "border-[#E4E0F5] focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/20"
+                              className={`accountpages__form-field-007 ${validationErrors.email
+                                  ? "accountpages__form-field-004"
+                                  : "accountpages__form-field-005"
                                 }`}
                               placeholder="name@example.com"
                             />
                             {validationErrors.email && (
-                              <p className="text-[11px] text-red-500 font-semibold mt-1">
+                              <p className="accountpages__copy-008">
                                 ⚠ {validationErrors.email}
                               </p>
                             )}
@@ -2164,11 +2164,11 @@ export default function AccountPages({
 
                           {/* Alternate / WhatsApp Number */}
                           <div>
-                            <label className="text-xs font-bold text-[#1A1A2E] block mb-1">
+                            <label className="accountpages__field-label-002">
                               WhatsApp / Alternate Mobile (Optional)
                             </label>
-                            <div className="relative">
-                              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#7C6FA0] pointer-events-none select-none">
+                            <div className="accountpages__container-041">
+                              <span className="accountpages__text-015">
                                 +91
                               </span>
                               <input
@@ -2185,12 +2185,12 @@ export default function AccountPages({
                                     });
                                   }
                                 }}
-                                className="w-full pl-11 pr-3.5 py-2.5 rounded-xl border border-[#E4E0F5] focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/20 text-sm font-medium focus:outline-none transition-all"
+                                className="accountpages__form-field-008"
                                 placeholder="For delivery updates & alerts"
                               />
                             </div>
                             {validationErrors.altPhone && (
-                              <p className="text-[11px] text-red-500 font-semibold mt-1">
+                              <p className="accountpages__copy-008">
                                 ⚠ {validationErrors.altPhone}
                               </p>
                             )}
@@ -2198,21 +2198,21 @@ export default function AccountPages({
                         </div>
 
                         {/* Row 3: Gender & Date of Birth */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="accountpages__grid-004">
                           {/* Gender Selector */}
                           <div>
-                            <label className="text-xs font-bold text-[#1A1A2E] block mb-1.5">
+                            <label className="accountpages__field-label-003">
                               Gender
                             </label>
-                            <div className="grid grid-cols-3 gap-2">
+                            <div className="accountpages__grid-005">
                               {["Male", "Female", "Other"].map((g) => (
                                 <button
                                   key={g}
                                   type="button"
                                   onClick={() => setGenderInput(g)}
-                                  className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer text-center ${genderInput === g
-                                      ? "bg-[#5B21F5] text-white border-[#5B21F5] shadow-xs"
-                                      : "bg-white text-[#524B66] border-[#E4E0F5] hover:bg-[#F5F3FF]"
+                                  className={`accountpages__action-button-017 ${genderInput === g
+                                      ? "accountpages__action-button-007"
+                                      : "accountpages__action-button-018"
                                     }`}
                                 >
                                   {g}
@@ -2223,7 +2223,7 @@ export default function AccountPages({
 
                           {/* Date of Birth */}
                           <div>
-                            <label className="text-xs font-bold text-[#1A1A2E] block mb-1">
+                            <label className="accountpages__field-label-002">
                               Date of Birth
                             </label>
                             <input
@@ -2231,27 +2231,27 @@ export default function AccountPages({
                               value={dobInput}
                               max={new Date().toISOString().split("T")[0]}
                               onChange={(e) => setDobInput(e.target.value)}
-                              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4E0F5] focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/20 text-sm font-medium focus:outline-none transition-all bg-white"
+                              className="accountpages__form-field-009"
                             />
                           </div>
                         </div>
 
                         {/* Row 4: Preferred Language & City / Locality */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="accountpages__grid-004">
                           {/* Language Selector */}
                           <div>
-                            <label className="text-xs font-bold text-[#1A1A2E] block mb-1.5">
+                            <label className="accountpages__field-label-003">
                               Preferred Language
                             </label>
-                            <div className="grid grid-cols-3 gap-2">
+                            <div className="accountpages__grid-005">
                               {["English", "हिन्दी", "Hinglish"].map((lang) => (
                                 <button
                                   key={lang}
                                   type="button"
                                   onClick={() => setLanguageInput(lang)}
-                                  className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer text-center ${languageInput === lang
-                                      ? "bg-[#5B21F5] text-white border-[#5B21F5] shadow-xs"
-                                      : "bg-white text-[#524B66] border-[#E4E0F5] hover:bg-[#F5F3FF]"
+                                  className={`accountpages__action-button-017 ${languageInput === lang
+                                      ? "accountpages__action-button-007"
+                                      : "accountpages__action-button-018"
                                     }`}
                                 >
                                   {lang}
@@ -2262,7 +2262,7 @@ export default function AccountPages({
 
                           {/* Current City / Locality */}
                           <div>
-                            <label className="text-xs font-bold text-[#1A1A2E] block mb-1">
+                            <label className="accountpages__field-label-002">
                               Current City / Locality
                             </label>
                             <input
@@ -2270,16 +2270,16 @@ export default function AccountPages({
                               value={cityInput}
                               onChange={(e) => setCityInput(e.target.value)}
                               placeholder="e.g. Bhopal, Indore, Delhi NCR"
-                              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4E0F5] focus:border-[#5B21F5] focus:ring-2 focus:ring-[#5B21F5]/20 text-sm font-medium focus:outline-none transition-all"
+                              className="accountpages__form-field-010"
                             />
                           </div>
                         </div>
 
                         {/* Form Action Buttons */}
-                        <div className="pt-3 border-t border-[#F0EEFF] flex items-center gap-3">
+                        <div className="accountpages__layout-039">
                           <button
                             type="submit"
-                            className="bg-[#5B21F5] hover:bg-[#4A17D4] text-white font-bold text-xs sm:text-sm px-6 py-2.5 rounded-xl transition-all cursor-pointer shadow-md flex items-center gap-1.5"
+                            className="accountpages__action-button-019"
                           >
                             <span>✓</span>
                             <span>Save Changes</span>
@@ -2290,7 +2290,7 @@ export default function AccountPages({
                               setIsEditingProfile(false);
                               setValidationErrors({});
                             }}
-                            className="px-4 py-2.5 rounded-xl border border-[#E4E0F5] text-xs sm:text-sm font-semibold text-[#7C6FA0] hover:bg-[#F5F3FF] transition-colors cursor-pointer"
+                            className="accountpages__action-button-020"
                           >
                             Cancel
                           </button>
@@ -2302,32 +2302,32 @@ export default function AccountPages({
 
                 {/* 2. SAVED ADDRESSES */}
                 {activeSection === "addresses" && (
-                  <div className="space-y-3 w-full">
+                  <div className="accountpages__container-042">
                     {addresses.length > 0 && (
-                      <div className="flex items-center justify-between text-xs text-[#7C6FA0] px-0.5">
-                        <span className="font-semibold">Saved Locations ({addresses.length})</span>
+                      <div className="accountpages__layout-040">
+                        <span className="accountpages__text-016">Saved Locations ({addresses.length})</span>
                       </div>
                     )}
 
                     {notice && (
-                      <div className="p-3 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-2 animate-fade-in">
+                      <div className="accountpages__layout-041 animate-fade-in">
                         <span>✓</span>
                         <span>{notice}</span>
                       </div>
                     )}
 
                     {loadingAddresses ? (
-                      <div className="p-8 text-center bg-white rounded-2xl border border-[#E4E0F5]">
-                        <div className="w-8 h-8 border-3 border-[#5B21F5] border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-                        <div className="text-xs text-[#7C6FA0]">Loading saved addresses...</div>
+                      <div className="accountpages__card-010">
+                        <div className="accountpages__pill-004" />
+                        <div className="accountpages__container-043">Loading saved addresses...</div>
                       </div>
                     ) : addresses.length === 0 ? (
-                      <div className="p-8 text-center bg-white rounded-2xl border border-[#E4E0F5] space-y-3">
-                        <div className="w-14 h-14 mx-auto rounded-2xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center text-2xl">
+                      <div className="accountpages__card-011">
+                        <div className="accountpages__layout-042">
                           📍
                         </div>
-                        <h3 className="font-bold text-sm text-[#1A1A2E]">No Saved Addresses Yet</h3>
-                        <p className="text-xs text-[#7C6FA0] max-w-xs mx-auto">
+                        <h3 className="accountpages__heading-009">No Saved Addresses Yet</h3>
+                        <p className="accountpages__copy-009">
                           Add your address using interactive map or live GPS for 15-minute instant delivery.
                         </p>
                         <button
@@ -2336,14 +2336,14 @@ export default function AccountPages({
                             setEditingAddr(null);
                             setIsAddModalOpen(true);
                           }}
-                          className="bg-[#5B21F5] hover:bg-[#4A17D4] text-white text-xs font-bold px-4 py-2 rounded-xl transition-all cursor-pointer shadow-xs"
+                          className="accountpages__action-button-021"
                         >
                           + Add Delivery Address
                         </button>
                       </div>
                     ) : (
                       /* List of Saved Addresses */
-                      <div className="space-y-2.5">
+                      <div className="accountpages__container-044">
                         {addresses.map((addr) => {
                           const isDef = Boolean(addr.is_default || addr.isDefault);
                           const displayTag = addr.tag || "Home";
@@ -2356,41 +2356,41 @@ export default function AccountPages({
                           return (
                             <div
                               key={addr.id || Math.random()}
-                              className={`p-4 sm:p-5 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 bg-white shadow-2xs hover:shadow-xs ${isDef
-                                  ? "border-[#5B21F5] ring-2 ring-[#5B21F5]/10 bg-[#FAF9FF]"
-                                  : "border-[#E4E0F5] bg-white hover:border-[#C4B5FD]"
+                              className={`accountpages__card-012 ${isDef
+                                  ? "accountpages__container-045"
+                                  : "accountpages__container-046"
                                 }`}
                             >
-                              <div className="space-y-1.5 min-w-0">
-                                <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#EDE9FE] text-[#5B21F5]">
+                              <div className="accountpages__container-047">
+                                <div className="accountpages__layout-043">
+                                  <span className="accountpages__status-badge-006">
                                     {tagEmoji} {displayTag}
                                   </span>
                                   {isDef && (
-                                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
+                                    <span className="accountpages__status-badge-007">
                                       Default Delivery Address
                                     </span>
                                   )}
                                   {(addr.receiver_name || addr.name) && (
-                                    <span className="text-xs font-semibold text-[#1A1A2E]">
+                                    <span className="accountpages__text-017">
                                       {addr.receiver_name || addr.name}
                                       {(addr.receiver_phone || addr.phone) ? ` (${addr.receiver_phone || addr.phone})` : ""}
                                     </span>
                                   )}
                                 </div>
-                                <div className="text-xs sm:text-sm font-medium text-[#334155] leading-relaxed break-words">
+                                <div className="accountpages__container-048">
                                   {fullText}
                                 </div>
                               </div>
 
-                              <div className="flex items-center gap-2 self-end sm:self-center flex-shrink-0">
+                              <div className="accountpages__layout-044">
                                 <button
                                   type="button"
                                   onClick={() => {
                                     setEditingAddr(addr);
                                     setIsAddModalOpen(true);
                                   }}
-                                  className="px-3 py-1.5 rounded-xl border border-[#E4E0F5] hover:border-[#5B21F5] text-xs font-bold text-[#5B21F5] hover:bg-[#F5F3FF] transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
+                                  className="accountpages__action-button-022"
                                   title="Edit address"
                                 >
                                   <span>✏️</span>
@@ -2400,7 +2400,7 @@ export default function AccountPages({
                                   <button
                                     type="button"
                                     onClick={() => handleSetDefaultAddress(addr.id!)}
-                                    className="px-3 py-1.5 rounded-xl border border-[#E4E0F5] hover:border-[#5B21F5] text-xs font-bold text-[#7C6FA0] hover:text-[#5B21F5] hover:bg-[#F5F3FF] transition-all cursor-pointer shadow-2xs"
+                                    className="accountpages__action-button-023"
                                   >
                                     Set as Default
                                   </button>
@@ -2409,7 +2409,7 @@ export default function AccountPages({
                                   <button
                                     type="button"
                                     onClick={() => handleDeleteAddress(addr.id!)}
-                                    className="p-2 rounded-xl text-red-500 hover:bg-red-50 text-xs transition-colors cursor-pointer border border-transparent hover:border-red-200"
+                                    className="accountpages__danger-button-003"
                                     title="Delete address"
                                   >
                                     🗑️
@@ -2426,20 +2426,20 @@ export default function AccountPages({
 
                 {/* 3. MY ORDERS */}
                 {activeSection === "orders" && (
-                  <div className="space-y-3 sm:space-y-4">
-                    <div className="flex items-center justify-between pb-2 border-b border-[#E4E0F5] gap-2">
-                      <div className="min-w-0">
-                        <h3 className="font-black text-xs sm:text-sm text-[#1A1A2E]">
+                  <div className="accountpages__container-049">
+                    <div className="accountpages__layout-045">
+                      <div className="accountpages__container-004">
+                        <h3 className="accountpages__heading-010">
                           Past Orders History ({orders.length})
                         </h3>
-                        <p className="text-[10px] sm:text-xs text-[#7C6FA0] truncate">
+                        <p className="accountpages__copy-010">
                           Sorted newest first with complete status and tracking
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={reloadOrders}
-                        className="px-2.5 py-1 bg-[#F0EEFF] hover:bg-[#E4E0F5] text-[11px] sm:text-xs font-bold text-[#5B21F5] rounded-lg transition-colors flex items-center gap-1 flex-shrink-0 cursor-pointer shadow-2xs"
+                        className="accountpages__action-button-024"
                       >
                         <span>🔄</span>
                         <span>Refresh</span>
@@ -2447,11 +2447,11 @@ export default function AccountPages({
                     </div>
 
                     {loadingOrders ? (
-                      <div className="text-center py-12 text-xs text-[#7C6FA0] animate-pulse">
+                      <div className="accountpages__container-050">
                         Loading your order history from database...
                       </div>
                     ) : orders.length > 0 ? (
-                      <div className="space-y-3">
+                      <div className="accountpages__container-035">
                         {orders.map((order) => {
                           const items = Array.isArray(order.items) ? order.items : [];
                           const totalItemCount = items.reduce(
@@ -2494,22 +2494,22 @@ export default function AccountPages({
                           return (
                             <div
                               key={order.id}
-                              className="p-3 sm:p-4 rounded-2xl bg-white border border-[#E6E2F5] hover:border-[#5B21F5]/40 transition-all shadow-xs hover:shadow-sm space-y-2.5"
+                              className="accountpages__card-013"
                             >
                               {/* Top Row: Order Number & Date (Left) + Status Pill (Right) */}
-                              <div className="flex items-center justify-between gap-2">
-                                <div className="min-w-0 flex-1">
-                                  <div className="font-black text-xs sm:text-sm text-[#1A1A2E] truncate flex items-center gap-1.5">
-                                    <span className="text-[#5B21F5]">📦</span>
+                              <div className="accountpages__layout-046">
+                                <div className="accountpages__container-011">
+                                  <div className="accountpages__layout-047">
+                                    <span className="accountpages__text-018">📦</span>
                                     <span>Order #{orderNum}</span>
                                   </div>
-                                  <div className="text-[10px] sm:text-[11px] text-[#7C6FA0] truncate mt-0.5">
+                                  <div className="accountpages__container-051">
                                     Placed on {formattedDate}
                                   </div>
                                 </div>
 
                                 <span
-                                  className={`text-[10px] sm:text-[11px] font-extrabold uppercase px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full border flex items-center gap-1 flex-shrink-0 ${statusConfig.bg}`}
+                                  className={`accountpages__status-badge-008 ${statusConfig.bg}`}
                                 >
                                   <span>{statusConfig.icon}</span>
                                   <span>{statusConfig.label}</span>
@@ -2517,14 +2517,14 @@ export default function AccountPages({
                               </div>
 
                               {/* Middle Row: Ordered Products with Price, Quantity, and Items Count */}
-                              <div className="p-2.5 sm:p-3 bg-[#FAF9FF] rounded-xl border border-[#F0EEFF] space-y-2">
-                                <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-bold text-[#5B21F5]">
+                              <div className="accountpages__container-052">
+                                <div className="accountpages__layout-048">
                                   <span>
                                     Ordered Items ({totalItemCount || items.length || 1}{" "}
                                     {(totalItemCount || items.length || 1) === 1 ? "item" : "items"})
                                   </span>
                                 </div>
-                                <div className="space-y-1.5">
+                                <div className="accountpages__container-053">
                                   {items.length > 0 ? (
                                     items.slice(0, 4).map((it: any, idx: number) => {
                                       const itName = it.product_name || it.name || "Item";
@@ -2534,32 +2534,32 @@ export default function AccountPages({
                                       return (
                                         <div
                                           key={idx}
-                                          className="flex items-center justify-between text-xs text-[#2D264B] gap-2"
+                                          className="accountpages__layout-049"
                                         >
-                                          <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                                            <span className="text-[10px] font-bold text-[#5B21F5] bg-[#EDE9FE] px-1.5 py-0.5 rounded flex-shrink-0">
+                                          <div className="accountpages__layout-050">
+                                            <span className="accountpages__text-019">
                                               {itQty}x
                                             </span>
                                             <span
-                                              className="truncate font-medium text-[11px] sm:text-xs text-[#1A1A2E]"
+                                              className="accountpages__text-020"
                                               title={itName}
                                             >
                                               {itName}
                                             </span>
                                           </div>
-                                          <span className="font-extrabold text-[11px] sm:text-xs text-[#1A1A2E] flex-shrink-0">
+                                          <span className="accountpages__text-021">
                                             ₹{itTotal || itPrice}
                                           </span>
                                         </div>
                                       );
                                     })
                                   ) : (
-                                    <div className="text-[11px] text-[#475569] font-medium">
+                                    <div className="accountpages__container-054">
                                       Grocery essentials
                                     </div>
                                   )}
                                   {items.length > 4 && (
-                                    <div className="text-[10px] text-[#5B21F5] font-bold pt-0.5">
+                                    <div className="accountpages__container-055">
                                       +{items.length - 4} more{" "}
                                       {items.length - 4 === 1 ? "item" : "items"}
                                     </div>
@@ -2568,23 +2568,23 @@ export default function AccountPages({
                               </div>
 
                               {/* Bottom Row: Total Price + Payment on Left, Action Buttons on Right */}
-                              <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#F5F3FF]">
-                                <div className="min-w-0">
-                                  <div className="text-sm sm:text-base font-black text-[#1A1A2E] leading-tight flex items-baseline gap-1">
+                              <div className="accountpages__layout-051">
+                                <div className="accountpages__container-004">
+                                  <div className="accountpages__layout-052">
                                     <span>₹{order.total}</span>
                                   </div>
-                                  <div className="text-[10px] text-[#7C6FA0] flex items-center gap-1 mt-0.5 truncate">
-                                    <span className="uppercase font-semibold text-[#524B66]">
+                                  <div className="accountpages__layout-053">
+                                    <span className="accountpages__text-022">
                                       {order.payment_method || "UPI"}
                                     </span>
                                     <span>·</span>
-                                    <span className="font-bold text-[#16A34A] capitalize">
+                                    <span className="accountpages__text-023">
                                       {order.payment_status || "paid"}
                                     </span>
                                   </div>
                                 </div>
 
-                                <div className="flex items-center gap-1.5 flex-shrink-0">
+                                <div className="accountpages__layout-054">
                                   {onTrackOrder &&
                                     (order.order_status || "").toLowerCase() !== "delivered" &&
                                     (order.order_status || "").toLowerCase() !== "cancelled" && (
@@ -2596,7 +2596,7 @@ export default function AccountPages({
                                           } catch {}
                                           onTrackOrder(order.id);
                                         }}
-                                        className="px-2.5 sm:px-3 py-1.5 bg-[#F0EEFF] hover:bg-[#E4E0F5] active:scale-95 text-[#5B21F5] text-[11px] sm:text-xs font-bold rounded-xl transition-all flex items-center gap-1 cursor-pointer border border-[#DDD6FE]"
+                                        className="accountpages__action-button-025"
                                       >
                                         <span>🗺️</span>
                                         <span>Track</span>
@@ -2614,7 +2614,7 @@ export default function AccountPages({
                                         setSelectedOrderModal(order);
                                       }
                                     }}
-                                    className="px-3 sm:px-3.5 py-1.5 bg-gradient-to-r from-[#5B21F5] to-[#7C3AED] hover:from-[#4A17D4] hover:to-[#6D28D9] active:scale-95 text-white text-[11px] sm:text-xs font-bold rounded-xl shadow-xs transition-all flex items-center gap-1 cursor-pointer"
+                                    className="accountpages__action-button-026"
                                   >
                                     <span>View Details</span>
                                     <span>→</span>
@@ -2626,18 +2626,18 @@ export default function AccountPages({
                         })}
                       </div>
                     ) : (
-                      <div className="p-8 rounded-2xl bg-[#FAF9FF] border border-[#E4E0F5] text-center max-w-lg mx-auto py-10 space-y-3">
-                        <div className="text-4xl">📦</div>
-                        <div className="font-bold text-base text-[#1A1A2E]">
+                      <div className="accountpages__container-056">
+                        <div className="accountpages__container-057">📦</div>
+                        <div className="accountpages__container-058">
                           No orders placed yet
                         </div>
-                        <p className="text-xs text-[#7C6FA0] max-w-sm mx-auto">
+                        <p className="accountpages__copy-011">
                           When you place an order with your local store, full order receipts and live GPS tracking will appear here.
                         </p>
                         <button
                           type="button"
                           onClick={onBack}
-                          className="px-6 py-2.5 rounded-xl bg-[#5B21F5] hover:bg-[#4A17D4] text-white text-xs font-bold transition-all cursor-pointer shadow-sm"
+                          className="accountpages__action-button-027"
                         >
                           Browse Local Shops Now →
                         </button>
@@ -2663,34 +2663,34 @@ export default function AccountPages({
                 {activeSection === "basket" && (
                   <div>
                     {cartItems.length ? (
-                      <div className="space-y-2.5 max-w-xl">
-                        <div className="text-xs text-[#7C6FA0] font-medium mb-2">
+                      <div className="accountpages__container-059">
+                        <div className="accountpages__container-060">
                           Items currently in your shopping basket:
                         </div>
                         {cartItems.map((item) => (
                           <div
                             key={item.name}
-                            className="flex items-center justify-between p-3.5 rounded-xl bg-[#F8F6FF] border border-[#E4E0F5]"
+                            className="accountpages__layout-055"
                           >
                             <div>
-                              <div className="font-semibold text-sm text-[#1A1A2E]">
+                              <div className="accountpages__container-061">
                                 {item.name}
                               </div>
-                              <div className="text-xs text-[#7C6FA0]">
+                              <div className="accountpages__container-043">
                                 Quantity: {item.qty}
                               </div>
                             </div>
-                            <div className="text-sm font-bold text-[#5B21F5]">
+                            <div className="accountpages__container-062">
                               ₹{item.price * item.qty}
                             </div>
                           </div>
                         ))}
                       </div>
                     ) : (
-                      <div className="text-center py-10 text-[#7C6FA0] max-w-md mx-auto">
-                        <div className="text-4xl mb-2">🛍️</div>
-                        <div className="font-bold text-[#1A1A2E]">Your basket is empty</div>
-                        <div className="text-xs mt-1">Save regular grocery items here for 1-click repeat orders.</div>
+                      <div className="accountpages__container-063">
+                        <div className="accountpages__container-064">🛍️</div>
+                        <div className="accountpages__container-065">Your basket is empty</div>
+                        <div className="accountpages__container-066">Save regular grocery items here for 1-click repeat orders.</div>
                       </div>
                     )}
                   </div>
@@ -2698,8 +2698,8 @@ export default function AccountPages({
 
                 {/* 6. MY FAVOURITES */}
                 {activeSection === "favourites" && (
-                  <div className="space-y-3 w-full">
-                    <div className="text-xs text-[#7C6FA0] font-medium mb-1">
+                  <div className="accountpages__container-042">
+                    <div className="accountpages__container-067">
                       Your favorite and daily essential items:
                     </div>
                     {[
@@ -2730,18 +2730,18 @@ export default function AccountPages({
                     ].map((item) => (
                       <div
                         key={item.name}
-                        className="p-3.5 rounded-xl bg-[#F8F6FF] border border-[#E4E0F5] flex items-center justify-between gap-3"
+                        className="accountpages__layout-056"
                       >
-                        <div className="flex items-center gap-3">
-                          <span className="text-2xl w-10 h-10 rounded-lg bg-white flex items-center justify-center border border-[#E4E0F5]">
+                        <div className="accountpages__layout-057">
+                          <span className="accountpages__text-024">
                             {item.emoji}
                           </span>
                           <div>
-                            <div className="font-semibold text-sm text-[#1A1A2E]">
+                            <div className="accountpages__container-061">
                               {item.name}
                             </div>
-                            <div className="text-xs text-[#7C6FA0]">
-                              {item.shop} · <b className="text-[#1A1A2E]">₹{item.price}</b>
+                            <div className="accountpages__container-043">
+                              {item.shop} · <b className="accountpages__b-001">₹{item.price}</b>
                             </div>
                           </div>
                         </div>
@@ -2758,14 +2758,14 @@ export default function AccountPages({
                             setNotice(`Added "${item.name}" to cart!`);
                             setTimeout(() => setNotice(""), 3000);
                           }}
-                          className="px-3.5 py-1.5 rounded-lg bg-[#5B21F5] hover:bg-[#4A17D4] text-white text-xs font-bold transition-all cursor-pointer whitespace-nowrap shadow-xs"
+                          className="accountpages__action-button-028"
                         >
                           ADD +
                         </button>
                       </div>
                     ))}
                     {notice && (
-                      <div className="text-xs font-semibold text-[#16A34A] text-center pt-2">
+                      <div className="accountpages__container-068">
                         ✓ {notice}
                       </div>
                     )}
@@ -2774,19 +2774,19 @@ export default function AccountPages({
 
                 {/* 7. DIGITAL UDHAR KHATA */}
                 {activeSection === "udhar" && (
-                  <div className="text-center py-8 max-w-lg mx-auto">
-                    <div className="text-5xl mb-3">📖</div>
-                    <h3 className="font-display font-bold text-xl text-[#1A1A2E]">
+                  <div className="accountpages__container-069">
+                    <div className="accountpages__container-070">📖</div>
+                    <h3 className="accountpages__heading-011">
                       Your Digital Khata is Clear (₹0 Pending)
                     </h3>
-                    <p className="text-xs sm:text-sm text-[#7C6FA0] mt-2 max-w-md mx-auto">
+                    <p className="accountpages__copy-012">
                       Credit records from your neighborhood kirana shops are transparently synced here. Currently there are no unpaid dues.
                     </p>
-                    <div className="mt-5 p-4 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] max-w-sm mx-auto text-left">
-                      <div className="flex items-center gap-2 text-[#166534] font-bold text-xs">
+                    <div className="accountpages__container-071">
+                      <div className="accountpages__layout-058">
                         <span>✓</span> Verified Local Credit Score: Good
                       </div>
-                      <div className="text-[11px] text-[#166534] mt-1">
+                      <div className="accountpages__container-072">
                         You are eligible for 15-day monthly credit at participating kirana stores.
                       </div>
                     </div>
@@ -2797,45 +2797,45 @@ export default function AccountPages({
 
                 {/* 9. BECOME A SELLER */}
                 {activeSection === "seller" && (
-                  <div className="space-y-4 w-full">
-                    <div className="p-6 rounded-2xl bg-gradient-to-b from-[#F0FDF4] to-white border border-[#16A34A]/25 shadow-sm">
-                      <div className="flex items-start gap-3.5">
-                        <div className="w-12 h-12 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center font-bold text-lg shrink-0 border border-[#16A34A]/20">
+                  <div className="accountpages__container-073">
+                    <div className="accountpages__container-074">
+                      <div className="accountpages__layout-059">
+                        <div className="accountpages__layout-060">
                           🏪
                         </div>
                         <div>
-                          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] text-[11px] font-bold mb-1">
+                          <div className="accountpages__pill-005">
                             Official Seller Partner
                           </div>
-                          <div className="font-display font-bold text-lg sm:text-xl text-[#0F172A]">
+                          <div className="accountpages__container-075">
                             Bring Your Store Online On MohallaShop
                           </div>
-                          <p className="text-xs text-[#475569] font-medium mt-1 leading-relaxed">
+                          <p className="accountpages__copy-013">
                             Reach local customers, manage incoming orders seamlessly, and grow your neighborhood store digitally.
                           </p>
                         </div>
                       </div>
 
-                      <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                        <div className="p-3 rounded-xl bg-white border border-[#E2E8F0] font-medium text-[#334155] flex items-center gap-2">
-                          <span className="text-[#16A34A] font-bold">✓</span>
+                      <div className="accountpages__grid-006">
+                        <div className="accountpages__card-014">
+                          <span className="accountpages__text-025">✓</span>
                           <span>Reach Local Neighborhood Customers</span>
                         </div>
-                        <div className="p-3 rounded-xl bg-white border border-[#E2E8F0] font-medium text-[#334155] flex items-center gap-2">
-                          <span className="text-[#16A34A] font-bold">✓</span>
+                        <div className="accountpages__card-014">
+                          <span className="accountpages__text-025">✓</span>
                           <span>Daily Direct Bank Settlements</span>
                         </div>
-                        <div className="p-3 rounded-xl bg-white border border-[#E2E8F0] font-medium text-[#334155] flex items-center gap-2">
-                          <span className="text-[#16A34A] font-bold">✓</span>
+                        <div className="accountpages__card-014">
+                          <span className="accountpages__text-025">✓</span>
                           <span>Real-time Stock & Price Control</span>
                         </div>
-                        <div className="p-3 rounded-xl bg-white border border-[#E2E8F0] font-medium text-[#334155] flex items-center gap-2">
-                          <span className="text-[#16A34A] font-bold">✓</span>
+                        <div className="accountpages__card-014">
+                          <span className="accountpages__text-025">✓</span>
                           <span>9-Step Simple Guided Registration</span>
                         </div>
                       </div>
 
-                      <div className="mt-6 space-y-3">
+                      <div className="accountpages__container-076">
                         <button
                           type="button"
                           onClick={() => {
@@ -2849,14 +2849,14 @@ export default function AccountPages({
                               window.location.pathname = "/seller";
                             }
                           }}
-                          className="w-full py-3.5 px-5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-bold text-sm shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-[0.99]"
+                          className="accountpages__action-button-029"
                         >
                           <span>Open Seller Partner Page →</span>
                         </button>
 
-                        <div className="flex flex-col sm:flex-row items-center justify-between text-xs text-[#64748B] pt-1 gap-1">
+                        <div className="accountpages__layout-061">
                           <span>Already registered? Sign in with Email OTP</span>
-                          <a href="mailto:mohallashop2026@gmail.com" className="text-[#16A34A] font-bold hover:underline">
+                          <a href="mailto:mohallashop2026@gmail.com" className="accountpages__a-001">
                             mohallashop2026@gmail.com
                           </a>
                         </div>
@@ -2867,58 +2867,58 @@ export default function AccountPages({
 
                 {/* 10. SECURITY & PRIVACY */}
                 {activeSection === "security" && (
-                  <div className="space-y-3 w-full pb-4">
+                  <div className="accountpages__container-077">
                     {/* Notification Banner */}
                     {notice && (
-                      <div className="p-3 rounded-xl bg-purple-50 text-[#5B21F5] border border-purple-200 text-xs font-bold text-center animate-slide-up">
+                      <div className="accountpages__container-078 animate-slide-up">
                         {notice}
                       </div>
                     )}
 
                     {/* GROUP 1: LOGIN & AUTHENTICATION */}
-                    <div className="bg-white rounded-2xl border border-[#ECE8F8] p-3.5 sm:p-4 shadow-2xs space-y-3">
-                      <div className="flex items-center justify-between border-b border-[#F0EEFF] pb-2">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm">🔐</span>
-                          <h3 className="font-display font-bold text-xs sm:text-sm text-[#1A1A2E] uppercase tracking-wider">
+                    <div className="accountpages__card-015">
+                      <div className="accountpages__layout-062">
+                        <div className="accountpages__layout-026">
+                          <span className="accountpages__text-026">🔐</span>
+                          <h3 className="accountpages__heading-012">
                             Login &amp; Password
                           </h3>
                         </div>
-                        <span className="text-[10px] bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded-full border border-emerald-200">
+                        <span className="accountpages__status-badge-009">
                           Protected
                         </span>
                       </div>
 
                       {/* Change Password Row */}
-                      <div className="space-y-2">
+                      <div className="accountpages__container-079">
                         <button
                           type="button"
                           onClick={() => setShowPasswordChangeForm(!showPasswordChangeForm)}
-                          className="w-full text-left p-2.5 sm:p-3 rounded-xl border border-[#ECE8F8] hover:border-[#5B21F5]/40 transition-all cursor-pointer bg-[#F8F7FF] flex items-center justify-between group"
+                          className="accountpages__action-button-030"
                         >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="w-8 h-8 rounded-lg bg-purple-100 text-[#5B21F5] flex items-center justify-center text-sm flex-shrink-0 font-bold">
+                          <div className="accountpages__layout-028">
+                            <div className="accountpages__layout-063">
                               🔑
                             </div>
-                            <div className="min-w-0">
-                              <div className="font-bold text-xs sm:text-sm text-[#1A1A2E]">
+                            <div className="accountpages__container-004">
+                              <div className="accountpages__container-033">
                                 Change Password
                               </div>
-                              <div className="text-[10.5px] text-[#7C6FA0] mt-0.5 truncate">
+                              <div className="accountpages__container-080">
                                 Update your login password and security credentials
                               </div>
                             </div>
                           </div>
-                          <span className={`text-xs text-[#7C6FA0] group-hover:text-[#5B21F5] transition-transform duration-200 ${showPasswordChangeForm ? "rotate-180" : ""}`}>
+                          <span className={`accountpages__text-027 ${showPasswordChangeForm ? "accountpages__text-008" : ""}`}>
                             ▼
                           </span>
                         </button>
 
                         {/* Expandable Password Form */}
                         {showPasswordChangeForm && (
-                          <form onSubmit={handleSaveNewPassword} className="p-3 bg-[#FAF9FF] border border-[#E4E0F5] rounded-xl space-y-2.5 animate-slide-up">
+                          <form onSubmit={handleSaveNewPassword} className="accountpages__form-002 animate-slide-up">
                             <div>
-                              <label className="block text-[11px] font-bold text-[#7C6FA0] mb-1">
+                              <label className="accountpages__field-label-004">
                                 Current Password
                               </label>
                               <input
@@ -2927,11 +2927,11 @@ export default function AccountPages({
                                 value={currentPasswordInput}
                                 onChange={(e) => setCurrentPasswordInput(e.target.value)}
                                 placeholder="Enter current password"
-                                className="w-full px-3 py-2 bg-white rounded-lg text-xs font-medium text-[#1A1A2E] border border-[#ECE8F8] focus:border-[#5B21F5] focus:outline-none"
+                                className="accountpages__form-field-011"
                               />
                             </div>
                             <div>
-                              <label className="block text-[11px] font-bold text-[#7C6FA0] mb-1">
+                              <label className="accountpages__field-label-004">
                                 New Password (min 6 characters)
                               </label>
                               <input
@@ -2941,11 +2941,11 @@ export default function AccountPages({
                                 value={newPasswordInput}
                                 onChange={(e) => setNewPasswordInput(e.target.value)}
                                 placeholder="Enter new strong password"
-                                className="w-full px-3 py-2 bg-white rounded-lg text-xs font-medium text-[#1A1A2E] border border-[#ECE8F8] focus:border-[#5B21F5] focus:outline-none"
+                                className="accountpages__form-field-011"
                               />
                             </div>
                             <div>
-                              <label className="block text-[11px] font-bold text-[#7C6FA0] mb-1">
+                              <label className="accountpages__field-label-004">
                                 Confirm New Password
                               </label>
                               <input
@@ -2955,30 +2955,30 @@ export default function AccountPages({
                                 value={confirmPasswordInput}
                                 onChange={(e) => setConfirmPasswordInput(e.target.value)}
                                 placeholder="Re-enter new password"
-                                className="w-full px-3 py-2 bg-white rounded-lg text-xs font-medium text-[#1A1A2E] border border-[#ECE8F8] focus:border-[#5B21F5] focus:outline-none"
+                                className="accountpages__form-field-011"
                               />
                             </div>
-                            <div className="flex items-center justify-between pt-1">
-                              <label className="flex items-center gap-1.5 text-[11px] text-[#7C6FA0] cursor-pointer">
+                            <div className="accountpages__layout-064">
+                              <label className="accountpages__field-label-005">
                                 <input
                                   type="checkbox"
                                   checked={showPasswordsText}
                                   onChange={(e) => setShowPasswordsText(e.target.checked)}
-                                  className="rounded text-[#5B21F5]"
+                                  className="accountpages__form-field-012"
                                 />
                                 <span>Show passwords</span>
                               </label>
-                              <div className="flex items-center gap-2">
+                              <div className="accountpages__layout-026">
                                 <button
                                   type="button"
                                   onClick={() => setShowPasswordChangeForm(false)}
-                                  className="px-3 py-1.5 rounded-lg border border-[#E4E0F5] text-xs font-semibold text-[#7C6FA0] hover:bg-gray-100 cursor-pointer"
+                                  className="accountpages__action-button-031"
                                 >
                                   Cancel
                                 </button>
                                 <button
                                   type="submit"
-                                  className="px-3 py-1.5 rounded-lg bg-[#5B21F5] hover:bg-[#4A17D4] text-white text-xs font-bold shadow-xs cursor-pointer"
+                                  className="accountpages__action-button-032"
                                 >
                                   Save Password
                                 </button>
@@ -2989,27 +2989,27 @@ export default function AccountPages({
                       </div>
 
                       {/* Two-Step Verification (2FA) */}
-                      <div className="p-3 sm:p-3.5 rounded-xl border border-[#ECE8F8] bg-[#F8F7FF] flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                          <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-base flex-shrink-0 font-bold ${twoFactorEnabled
-                              ? (twoFactorMethod === "whatsapp" ? "bg-emerald-100 text-emerald-700" : "bg-blue-100 text-blue-700")
-                              : "bg-gray-100 text-gray-500"
+                      <div className="accountpages__layout-065">
+                        <div className="accountpages__layout-031">
+                          <div className={`accountpages__layout-066 ${twoFactorEnabled
+                              ? (twoFactorMethod === "whatsapp" ? "accountpages__container-024" : "accountpages__container-081")
+                              : "accountpages__container-082"
                             }`}>
                             {twoFactorEnabled ? (twoFactorMethod === "whatsapp" ? "💬" : "✉️") : "🛡️"}
                           </div>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="font-bold text-xs sm:text-sm text-[#1A1A2E]">
+                          <div className="accountpages__container-004">
+                            <div className="accountpages__layout-067">
+                              <span className="accountpages__text-028">
                                 Two-Step Verification (2FA)
                               </span>
-                              <span className={`text-[9.5px] font-black px-2 py-0.5 rounded-full ${twoFactorEnabled
-                                  ? (twoFactorMethod === "whatsapp" ? "bg-emerald-100 text-emerald-700 border border-emerald-200" : "bg-blue-100 text-blue-700 border border-blue-200")
-                                  : "bg-gray-100 text-gray-600"
+                              <span className={`accountpages__status-badge-010 ${twoFactorEnabled
+                                  ? (twoFactorMethod === "whatsapp" ? "accountpages__text-029" : "accountpages__text-030")
+                                  : "accountpages__text-031"
                                 }`}>
                                 {twoFactorEnabled ? (twoFactorMethod === "whatsapp" ? "ON · WhatsApp" : "ON · SMS") : "OFF"}
                               </span>
                             </div>
-                            <div className="text-[10.5px] text-[#7C6FA0] mt-0.5 leading-tight">
+                            <div className="accountpages__container-083">
                               {twoFactorEnabled
                                 ? (twoFactorMethod === "whatsapp"
                                   ? `Protected via WhatsApp OTP verification (+91 ${user?.mobile || "8889025716"})`
@@ -3020,7 +3020,7 @@ export default function AccountPages({
                               <button
                                 type="button"
                                 onClick={handleOpen2FAModal}
-                                className="text-[10.5px] text-[#5B21F5] font-bold hover:underline mt-1 cursor-pointer block text-left"
+                                className="accountpages__action-button-033"
                               >
                                 Change Method (WhatsApp / SMS) →
                               </button>
@@ -3032,27 +3032,27 @@ export default function AccountPages({
                           role="switch"
                           aria-checked={twoFactorEnabled}
                           onClick={handleToggle2FA}
-                          className={`w-11 h-6 flex items-center rounded-full p-0.5 transition-colors cursor-pointer flex-shrink-0 ${twoFactorEnabled ? "bg-[#5B21F5]" : "bg-[#D1D5DB]"
+                          className={`accountpages__action-button-034 ${twoFactorEnabled ? "accountpages__action-button-035" : "accountpages__action-button-036"
                             }`}
                         >
                           <div
-                            className={`bg-white w-5 h-5 rounded-full shadow-md transform transition-transform duration-200 ease-in-out ${twoFactorEnabled ? "translate-x-5" : "translate-x-0"
+                            className={`accountpages__pill-006 ${twoFactorEnabled ? "accountpages__container-084" : "accountpages__container-085"
                               }`}
                           />
                         </button>
                       </div>
 
                       {/* Biometric / Screen Lock */}
-                      <div className="p-2.5 sm:p-3 rounded-xl border border-[#ECE8F8] bg-[#F8F7FF] flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center text-sm flex-shrink-0 font-bold">
+                      <div className="accountpages__layout-068">
+                        <div className="accountpages__layout-028">
+                          <div className="accountpages__layout-069">
                             👆
                           </div>
-                          <div className="min-w-0">
-                            <div className="font-bold text-xs sm:text-sm text-[#1A1A2E]">
+                          <div className="accountpages__container-004">
+                            <div className="accountpages__container-033">
                               Biometric / Screen Lock
                             </div>
-                            <div className="text-[10.5px] text-[#7C6FA0] mt-0.5">
+                            <div className="accountpages__container-086">
                               Unlock MohallShop using fingerprint, Face ID or device PIN
                             </div>
                           </div>
@@ -3062,11 +3062,11 @@ export default function AccountPages({
                           role="switch"
                           aria-checked={biometricEnabled}
                           onClick={handleToggleBiometric}
-                          className={`w-10 h-6 flex items-center rounded-full p-0.5 transition-colors cursor-pointer flex-shrink-0 ${biometricEnabled ? "bg-[#5B21F5]" : "bg-[#D1D5DB]"
+                          className={`accountpages__action-button-037 ${biometricEnabled ? "accountpages__action-button-035" : "accountpages__action-button-036"
                             }`}
                         >
                           <div
-                            className={`bg-white w-5 h-5 rounded-full shadow-md transform transition-transform duration-200 ease-in-out ${biometricEnabled ? "translate-x-4" : "translate-x-0"
+                            className={`accountpages__pill-006 ${biometricEnabled ? "accountpages__container-087" : "accountpages__container-085"
                               }`}
                           />
                         </button>
@@ -3074,42 +3074,42 @@ export default function AccountPages({
                     </div>
 
                     {/* GROUP 2: LOGIN ACTIVITY & ACTIVE DEVICES */}
-                    <div className="bg-white rounded-2xl border border-[#ECE8F8] p-3.5 sm:p-4 shadow-2xs space-y-3">
-                      <div className="flex items-center justify-between border-b border-[#F0EEFF] pb-2">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm">📱</span>
-                          <h3 className="font-display font-bold text-xs sm:text-sm text-[#1A1A2E] uppercase tracking-wider">
+                    <div className="accountpages__card-015">
+                      <div className="accountpages__layout-062">
+                        <div className="accountpages__layout-026">
+                          <span className="accountpages__text-026">📱</span>
+                          <h3 className="accountpages__heading-012">
                             Login Activity &amp; Devices
                           </h3>
                         </div>
-                        <span className="text-[10.5px] text-[#7C6FA0] font-semibold">
+                        <span className="accountpages__text-032">
                           {activeSessions.length} Active Sessions
                         </span>
                       </div>
 
-                      <div className="space-y-2">
+                      <div className="accountpages__container-079">
                         {activeSessions.map((session) => (
                           <div
                             key={session.id}
-                            className="p-2.5 rounded-xl border border-[#ECE8F8] bg-[#F8F7FF] flex items-center justify-between gap-2"
+                            className="accountpages__layout-070"
                           >
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <div className="w-8 h-8 rounded-lg bg-white border border-[#E8E5F7] flex items-center justify-center text-sm flex-shrink-0">
+                            <div className="accountpages__layout-028">
+                              <div className="accountpages__card-016">
                                 {session.icon}
                               </div>
-                              <div className="min-w-0">
-                                <div className="flex items-center gap-1.5 flex-wrap">
-                                  <span className="font-bold text-xs text-[#1A1A2E] truncate">
+                              <div className="accountpages__container-004">
+                                <div className="accountpages__layout-067">
+                                  <span className="accountpages__text-033">
                                     {session.device}
                                   </span>
                                   {session.isCurrent && (
-                                    <span className="inline-flex items-center gap-1 text-[9px] font-bold bg-emerald-100 text-emerald-700 px-1.5 py-0.2 rounded-full">
-                                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                    <span className="accountpages__status-badge-011 py-0.2">
+                                      <span className="accountpages__status-badge-012" />
                                       This Device
                                     </span>
                                   )}
                                 </div>
-                                <div className="text-[10px] text-[#7C6FA0] mt-0.5 truncate">
+                                <div className="accountpages__container-088">
                                   {session.location} • {session.time}
                                 </div>
                               </div>
@@ -3118,7 +3118,7 @@ export default function AccountPages({
                               <button
                                 type="button"
                                 onClick={() => handleRevokeSession(session.id)}
-                                className="text-[11px] font-bold text-red-600 hover:text-red-700 px-2 py-1 rounded-lg hover:bg-red-50 cursor-pointer flex-shrink-0 transition-colors"
+                                className="accountpages__danger-button-004"
                               >
                                 Revoke
                               </button>
@@ -3131,7 +3131,7 @@ export default function AccountPages({
                         <button
                           type="button"
                           onClick={handleSignOutOtherDevices}
-                          className="w-full py-2.5 px-3 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-[#5B21F5] font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                          className="accountpages__primary-button-001"
                         >
                           <span>🚪</span>
                           <span>Sign Out of All Other Devices</span>
@@ -3140,21 +3140,21 @@ export default function AccountPages({
                     </div>
 
                     {/* GROUP 3: PRIVACY & DATA PREFERENCES */}
-                    <div className="bg-white rounded-2xl border border-[#ECE8F8] p-3.5 sm:p-4 shadow-2xs space-y-3">
-                      <div className="flex items-center gap-2 border-b border-[#F0EEFF] pb-2">
-                        <span className="text-sm">👁️</span>
-                        <h3 className="font-display font-bold text-xs sm:text-sm text-[#1A1A2E] uppercase tracking-wider">
+                    <div className="accountpages__card-015">
+                      <div className="accountpages__layout-071">
+                        <span className="accountpages__text-026">👁️</span>
+                        <h3 className="accountpages__heading-012">
                           Privacy &amp; Data Control
                         </h3>
                       </div>
 
                       {/* Personalized Offers Toggle */}
-                      <div className="p-2.5 sm:p-3 rounded-xl border border-[#ECE8F8] bg-[#F8F7FF] flex items-center justify-between gap-3">
-                        <div className="min-w-0">
-                          <div className="font-bold text-xs sm:text-sm text-[#1A1A2E]">
+                      <div className="accountpages__layout-068">
+                        <div className="accountpages__container-004">
+                          <div className="accountpages__container-033">
                             Personalized Neighborhood Deals
                           </div>
-                          <div className="text-[10.5px] text-[#7C6FA0] mt-0.5">
+                          <div className="accountpages__container-086">
                             Allow tailored discounts &amp; shop recommendations based on orders
                           </div>
                         </div>
@@ -3163,11 +3163,11 @@ export default function AccountPages({
                           role="switch"
                           aria-checked={personalizedOffers}
                           onClick={handleToggleOffers}
-                          className={`w-10 h-6 flex items-center rounded-full p-0.5 transition-colors cursor-pointer flex-shrink-0 ${personalizedOffers ? "bg-[#5B21F5]" : "bg-[#D1D5DB]"
+                          className={`accountpages__action-button-037 ${personalizedOffers ? "accountpages__action-button-035" : "accountpages__action-button-036"
                             }`}
                         >
                           <div
-                            className={`bg-white w-5 h-5 rounded-full shadow-md transform transition-transform duration-200 ease-in-out ${personalizedOffers ? "translate-x-4" : "translate-x-0"
+                            className={`accountpages__pill-006 ${personalizedOffers ? "accountpages__container-087" : "accountpages__container-085"
                               }`}
                           />
                         </button>
@@ -3177,48 +3177,48 @@ export default function AccountPages({
                       <button
                         type="button"
                         onClick={handleDownloadMyData}
-                        className="w-full text-left p-2.5 sm:p-3 rounded-xl border border-[#ECE8F8] hover:border-[#5B21F5]/40 transition-all cursor-pointer bg-[#F8F7FF] flex items-center justify-between group"
+                        className="accountpages__action-button-030"
                       >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center text-sm flex-shrink-0 font-bold">
+                        <div className="accountpages__layout-028">
+                          <div className="accountpages__layout-072">
                             📥
                           </div>
-                          <div className="min-w-0">
-                            <div className="font-bold text-xs sm:text-sm text-[#1A1A2E]">
+                          <div className="accountpages__container-004">
+                            <div className="accountpages__container-033">
                               Download My Account Data
                             </div>
-                            <div className="text-[10.5px] text-[#7C6FA0] mt-0.5 truncate">
+                            <div className="accountpages__container-080">
                               Export your profile, addresses, orders and wallet activity (.JSON)
                             </div>
                           </div>
                         </div>
-                        <span className="text-xs text-[#5B21F5] font-bold group-hover:underline flex-shrink-0 pl-2">
+                        <span className="accountpages__text-034">
                           Export ↓
                         </span>
                       </button>
                     </div>
 
                     {/* GROUP 4: DANGER ZONE - DELETE ACCOUNT (Compact & Sleek) */}
-                    <div className="bg-red-50/60 rounded-xl border border-red-200/70 p-2.5 sm:p-3 space-y-1.5">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-xs">⚠️</span>
-                        <h4 className="font-bold text-[10.5px] text-red-600 uppercase tracking-wider">
+                    <div className="accountpages__container-089">
+                      <div className="accountpages__layout-073">
+                        <span className="accountpages__text-005">⚠️</span>
+                        <h4 className="accountpages__heading-013">
                           Danger Zone
                         </h4>
                       </div>
-                      <div className="p-2 sm:p-2.5 rounded-lg bg-white/90 border border-red-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="font-bold text-xs text-red-700">
+                      <div className="accountpages__layout-074">
+                        <div className="accountpages__container-004">
+                          <div className="accountpages__container-090">
                             Delete Account
                           </div>
-                          <div className="text-[10px] text-[#7C6FA0] leading-tight">
+                          <div className="accountpages__container-091">
                             Permanently erase profile, wallet cash &amp; orders
                           </div>
                         </div>
                         <button
                           type="button"
                           onClick={() => setShowDeleteAccountModal(true)}
-                          className="px-2.5 py-1 rounded-md bg-red-600 hover:bg-red-700 text-white font-bold text-[11px] flex-shrink-0 cursor-pointer transition-colors shadow-none self-start sm:self-auto"
+                          className="accountpages__danger-button-005"
                         >
                           Delete Account
                         </button>
@@ -3227,20 +3227,20 @@ export default function AccountPages({
 
                     {/* TWO-STEP VERIFICATION METHOD MODAL */}
                     {show2FAModal && (
-                      <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
-                        <div className="bg-white rounded-2xl border border-[#E4E0F5] max-w-md w-full p-4 sm:p-5 shadow-2xl space-y-4 animate-scale-up">
+                      <div className="accountpages__overlay-001 animate-fade-in">
+                        <div className="accountpages__card-017 animate-scale-up">
                           {twoFactorStep === "select" ? (
                             <>
-                              <div className="flex items-start justify-between">
-                                <div className="flex items-center gap-2.5">
-                                  <div className="w-10 h-10 rounded-xl bg-[#EDE9FE] text-[#5B21F5] flex items-center justify-center text-xl font-bold">
+                              <div className="accountpages__layout-075">
+                                <div className="accountpages__layout-076">
+                                  <div className="accountpages__layout-077">
                                     🛡️
                                   </div>
                                   <div>
-                                    <h3 className="font-display font-black text-base text-[#1A1A2E]">
+                                    <h3 className="accountpages__heading-014">
                                       Two-Step Verification
                                     </h3>
-                                    <p className="text-xs text-[#7C6FA0] mt-0.5">
+                                    <p className="accountpages__copy-014">
                                       Choose where to receive your login security OTP
                                     </p>
                                   </div>
@@ -3248,45 +3248,45 @@ export default function AccountPages({
                                 <button
                                   type="button"
                                   onClick={() => setShow2FAModal(false)}
-                                  className="w-7 h-7 rounded-lg hover:bg-gray-100 text-[#7C6FA0] flex items-center justify-center cursor-pointer"
+                                  className="accountpages__action-button-038"
                                 >
                                   ✕
                                 </button>
                               </div>
 
-                              <div className="space-y-2.5 pt-1">
+                              <div className="accountpages__container-092">
                                 {/* Option 1: WhatsApp */}
                                 <div
                                   onClick={() => setSelectedMethodChoice("whatsapp")}
-                                  className={`p-3 rounded-xl border-2 transition-all cursor-pointer flex items-center justify-between gap-3 ${selectedMethodChoice === "whatsapp"
-                                      ? "border-[#16A34A] bg-[#F0FDF4] shadow-xs"
-                                      : "border-[#ECE8F8] bg-white hover:border-[#16A34A]/40"
+                                  className={`accountpages__layout-078 ${selectedMethodChoice === "whatsapp"
+                                      ? "accountpages__container-093"
+                                      : "accountpages__container-094"
                                     }`}
                                 >
-                                  <div className="flex items-center gap-3 min-w-0">
-                                    <div className="w-10 h-10 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center text-xl flex-shrink-0">
+                                  <div className="accountpages__layout-019">
+                                    <div className="accountpages__layout-079">
                                       💬
                                     </div>
-                                    <div className="min-w-0">
-                                      <div className="flex items-center gap-1.5">
-                                        <span className="font-bold text-xs sm:text-sm text-[#1A1A2E]">
+                                    <div className="accountpages__container-004">
+                                      <div className="accountpages__layout-073">
+                                        <span className="accountpages__text-028">
                                           WhatsApp Message
                                         </span>
-                                        <span className="text-[9.5px] font-black px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                                        <span className="accountpages__status-badge-013">
                                           Fastest
                                         </span>
                                       </div>
-                                      <div className="text-[11px] text-[#7C6FA0] mt-0.5 truncate">
+                                      <div className="accountpages__container-095">
                                         Instant 6-digit code via WhatsApp to +91 {user?.mobile || "8889025716"}
                                       </div>
                                     </div>
                                   </div>
-                                  <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${selectedMethodChoice === "whatsapp"
-                                      ? "border-[#16A34A] bg-[#16A34A] text-white"
-                                      : "border-gray-300"
+                                  <div className={`accountpages__pill-007 ${selectedMethodChoice === "whatsapp"
+                                      ? "accountpages__container-096"
+                                      : "accountpages__container-097"
                                     }`}>
                                     {selectedMethodChoice === "whatsapp" && (
-                                      <span className="text-white text-xs font-bold leading-none">✓</span>
+                                      <span className="accountpages__text-035">✓</span>
                                     )}
                                   </div>
                                 </div>
@@ -3294,54 +3294,54 @@ export default function AccountPages({
                                 {/* Option 2: SMS / Text */}
                                 <div
                                   onClick={() => setSelectedMethodChoice("sms")}
-                                  className={`p-3 rounded-xl border-2 transition-all cursor-pointer flex items-center justify-between gap-3 ${selectedMethodChoice === "sms"
-                                      ? "border-[#2563EB] bg-[#EFF6FF] shadow-xs"
-                                      : "border-[#ECE8F8] bg-white hover:border-[#2563EB]/40"
+                                  className={`accountpages__layout-078 ${selectedMethodChoice === "sms"
+                                      ? "accountpages__container-098"
+                                      : "accountpages__container-099"
                                     }`}
                                 >
-                                  <div className="flex items-center gap-3 min-w-0">
-                                    <div className="w-10 h-10 rounded-xl bg-[#DBEAFE] text-[#2563EB] flex items-center justify-center text-xl flex-shrink-0">
+                                  <div className="accountpages__layout-019">
+                                    <div className="accountpages__layout-080">
                                       ✉️
                                     </div>
-                                    <div className="min-w-0">
-                                      <div className="flex items-center gap-1.5">
-                                        <span className="font-bold text-xs sm:text-sm text-[#1A1A2E]">
+                                    <div className="accountpages__container-004">
+                                      <div className="accountpages__layout-073">
+                                        <span className="accountpages__text-028">
                                           SMS Text Message
                                         </span>
-                                        <span className="text-[9.5px] font-black px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-800">
+                                        <span className="accountpages__status-badge-014">
                                           Cellular SMS
                                         </span>
                                       </div>
-                                      <div className="text-[11px] text-[#7C6FA0] mt-0.5 truncate">
+                                      <div className="accountpages__container-095">
                                         Standard network SMS code to +91 {user?.mobile || "8889025716"}
                                       </div>
                                     </div>
                                   </div>
-                                  <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${selectedMethodChoice === "sms"
-                                      ? "border-[#2563EB] bg-[#2563EB] text-white"
-                                      : "border-gray-300"
+                                  <div className={`accountpages__pill-007 ${selectedMethodChoice === "sms"
+                                      ? "accountpages__container-100"
+                                      : "accountpages__container-097"
                                     }`}>
                                     {selectedMethodChoice === "sms" && (
-                                      <span className="text-white text-xs font-bold leading-none">✓</span>
+                                      <span className="accountpages__text-035">✓</span>
                                     )}
                                   </div>
                                 </div>
                               </div>
 
-                              <div className="flex items-center gap-2 pt-2">
+                              <div className="accountpages__layout-081">
                                 <button
                                   type="button"
                                   onClick={() => setShow2FAModal(false)}
-                                  className="flex-1 py-2.5 rounded-xl border border-[#E4E0F5] hover:bg-gray-50 text-xs font-bold text-[#7C6FA0] cursor-pointer"
+                                  className="accountpages__action-button-039"
                                 >
                                   Cancel
                                 </button>
                                 <button
                                   type="button"
                                   onClick={handleProceedToOtp}
-                                  className={`flex-1 py-2.5 rounded-xl text-xs font-bold text-white transition-all cursor-pointer shadow-md ${selectedMethodChoice === "whatsapp"
-                                      ? "bg-[#16A34A] hover:bg-[#15803D]"
-                                      : "bg-[#2563EB] hover:bg-[#1D4ED8]"
+                                  className={`accountpages__action-button-040 ${selectedMethodChoice === "whatsapp"
+                                      ? "accountpages__action-button-041"
+                                      : "accountpages__action-button-042"
                                     }`}
                                 >
                                   Continue with {selectedMethodChoice === "whatsapp" ? "WhatsApp" : "SMS"} →
@@ -3350,17 +3350,17 @@ export default function AccountPages({
                             </>
                           ) : (
                             <>
-                              <div className="flex items-start justify-between">
-                                <div className="flex items-center gap-2.5">
-                                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl font-bold ${selectedMethodChoice === "whatsapp" ? "bg-[#DCFCE7] text-[#16A34A]" : "bg-[#DBEAFE] text-[#2563EB]"
+                              <div className="accountpages__layout-075">
+                                <div className="accountpages__layout-076">
+                                  <div className={`accountpages__layout-082 ${selectedMethodChoice === "whatsapp" ? "accountpages__container-101" : "accountpages__container-102"
                                     }`}>
                                     {selectedMethodChoice === "whatsapp" ? "💬" : "✉️"}
                                   </div>
                                   <div>
-                                    <h3 className="font-display font-black text-base text-[#1A1A2E]">
+                                    <h3 className="accountpages__heading-014">
                                       Verify {selectedMethodChoice === "whatsapp" ? "WhatsApp OTP" : "SMS Code"}
                                     </h3>
-                                    <p className="text-xs text-[#7C6FA0] mt-0.5">
+                                    <p className="accountpages__copy-014">
                                       Code sent to +91 {user?.mobile || "8889025716"}
                                     </p>
                                   </div>
@@ -3368,19 +3368,19 @@ export default function AccountPages({
                                 <button
                                   type="button"
                                   onClick={() => setShow2FAModal(false)}
-                                  className="w-7 h-7 rounded-lg hover:bg-gray-100 text-[#7C6FA0] flex items-center justify-center cursor-pointer"
+                                  className="accountpages__action-button-038"
                                 >
                                   ✕
                                 </button>
                               </div>
 
-                              <div className="space-y-3 pt-1">
-                                <div className="p-2.5 rounded-xl bg-[#F5F3FF] border border-[#DDD6FE] text-center text-xs text-[#5B21F5]">
-                                  🔒 Demo Verification Code: <b className="font-mono font-black text-sm">1234</b> (or any 4 digits)
+                              <div className="accountpages__container-103">
+                                <div className="accountpages__container-104">
+                                  🔒 Demo Verification Code: <b className="accountpages__b-002">1234</b> (or any 4 digits)
                                 </div>
 
                                 <div>
-                                  <label className="block text-xs font-bold text-[#1A1A2E] mb-1.5 text-center">
+                                  <label className="accountpages__field-label-006">
                                     Enter 4-Digit Code
                                   </label>
                                   <input
@@ -3393,21 +3393,21 @@ export default function AccountPages({
                                       setTwoFactorOtpError("");
                                     }}
                                     placeholder="• • • •"
-                                    className="w-full text-center tracking-[0.5em] font-mono font-black text-xl py-3 px-4 rounded-xl border border-[#ECE8F8] bg-[#F8F7FF] text-[#1A1A2E] focus:border-[#5B21F5] focus:outline-none"
+                                    className="accountpages__form-field-013"
                                   />
                                   {twoFactorOtpError && (
-                                    <div className="text-xs text-red-600 font-semibold text-center mt-1">
+                                    <div className="accountpages__container-105">
                                       {twoFactorOtpError}
                                     </div>
                                   )}
                                 </div>
                               </div>
 
-                              <div className="flex items-center gap-2 pt-2">
+                              <div className="accountpages__layout-081">
                                 <button
                                   type="button"
                                   onClick={() => setTwoFactorStep("select")}
-                                  className="py-2.5 px-4 rounded-xl border border-[#E4E0F5] hover:bg-gray-50 text-xs font-bold text-[#7C6FA0] cursor-pointer"
+                                  className="accountpages__action-button-043"
                                 >
                                   ← Back
                                 </button>
@@ -3415,9 +3415,9 @@ export default function AccountPages({
                                   type="button"
                                   disabled={twoFactorVerifying || twoFactorOtpCode.length < 4}
                                   onClick={handleVerifyAndEnable2FA}
-                                  className={`flex-1 py-2.5 rounded-xl text-xs font-bold text-white transition-all cursor-pointer shadow-md ${twoFactorOtpCode.length >= 4 && !twoFactorVerifying
-                                      ? "bg-[#5B21F5] hover:bg-[#4A17D4]"
-                                      : "bg-gray-300 cursor-not-allowed"
+                                  className={`accountpages__action-button-040 ${twoFactorOtpCode.length >= 4 && !twoFactorVerifying
+                                      ? "accountpages__action-button-044"
+                                      : "accountpages__action-button-045"
                                     }`}
                                 >
                                   {twoFactorVerifying ? "Verifying..." : "Verify & Enable 2FA ✓"}
@@ -3431,47 +3431,47 @@ export default function AccountPages({
 
                     {/* CONFIRM DELETE MODAL */}
                     {showDeleteAccountModal && (
-                      <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-                        <div className="bg-white rounded-2xl border border-red-200 max-w-sm w-full p-4 sm:p-5 space-y-3.5 shadow-2xl animate-scale-up">
-                          <div className="w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-2xl mx-auto">
+                      <div className="accountpages__overlay-002">
+                        <div className="accountpages__card-018 animate-scale-up">
+                          <div className="accountpages__layout-083">
                             ⚠️
                           </div>
-                          <div className="text-center">
-                            <h4 className="font-display font-black text-base text-[#1A1A2E]">
+                          <div className="accountpages__container-106">
+                            <h4 className="accountpages__heading-015">
                               Delete Account Permanently?
                             </h4>
-                            <p className="text-xs text-[#7C6FA0] mt-1">
+                            <p className="accountpages__copy-015">
                               This action cannot be undone. You will immediately lose access to your MohallShop wallet balance, saved addresses, and active orders.
                             </p>
                           </div>
 
-                          <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-[11px] text-red-800 space-y-1">
+                          <div className="accountpages__container-107">
                             <div>• Wallet balance will be forfeited</div>
                             <div>• All saved addresses will be deleted</div>
                             <div>• Past order invoices will no longer be accessible</div>
                           </div>
 
                           <div>
-                            <label className="block text-[11px] font-bold text-[#7C6FA0] mb-1">
-                              Type <span className="text-red-600 font-mono font-black">DELETE</span> to confirm:
+                            <label className="accountpages__field-label-004">
+                              Type <span className="accountpages__text-036">DELETE</span> to confirm:
                             </label>
                             <input
                               type="text"
                               value={deleteConfirmInput}
                               onChange={(e) => setDeleteConfirmInput(e.target.value)}
                               placeholder="DELETE"
-                              className="w-full px-3 py-2 bg-[#F8F7FF] rounded-xl text-xs font-bold text-[#1A1A2E] border border-[#E4E0F5] focus:border-red-500 focus:outline-none"
+                              className="accountpages__form-field-014"
                             />
                           </div>
 
-                          <div className="flex items-center gap-2 pt-1">
+                          <div className="accountpages__layout-084">
                             <button
                               type="button"
                               onClick={() => {
                                 setShowDeleteAccountModal(false);
                                 setDeleteConfirmInput("");
                               }}
-                              className="flex-1 py-2.5 rounded-xl border border-[#E4E0F5] hover:bg-gray-50 text-xs font-bold text-[#7C6FA0] cursor-pointer"
+                              className="accountpages__action-button-039"
                             >
                               Cancel
                             </button>
@@ -3479,9 +3479,9 @@ export default function AccountPages({
                               type="button"
                               disabled={deleteConfirmInput.trim().toUpperCase() !== "DELETE"}
                               onClick={handleConfirmDeleteAccount}
-                              className={`flex-1 py-2.5 rounded-xl text-xs font-bold text-white transition-all cursor-pointer ${deleteConfirmInput.trim().toUpperCase() === "DELETE"
-                                  ? "bg-red-600 hover:bg-red-700 shadow-sm"
-                                  : "bg-red-300 cursor-not-allowed"
+                              className={`accountpages__action-button-046 ${deleteConfirmInput.trim().toUpperCase() === "DELETE"
+                                  ? "accountpages__danger-button-006"
+                                  : "accountpages__danger-button-007"
                                 }`}
                             >
                               Delete Permanently
@@ -3495,24 +3495,24 @@ export default function AccountPages({
 
                 {/* 11. HELP & SUPPORT */}
                 {activeSection === "help" && (
-                  <div className="space-y-3 w-full pb-4">
+                  <div className="accountpages__container-077">
                     {notice && (
-                      <div className="p-3 rounded-xl bg-purple-50 text-[#5B21F5] border border-purple-200 text-xs font-bold text-center animate-slide-up">
+                      <div className="accountpages__container-078 animate-slide-up">
                         {notice}
                       </div>
                     )}
 
                     {/* 24x7 Helpline Banner */}
-                    <div className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-[#EDE9FE] to-[#F3E8FF] border border-[#DDD6FE] text-[#1A1A2E] shadow-2xs space-y-2">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-9 h-9 rounded-xl bg-[#5B21F5] text-white flex items-center justify-center text-lg flex-shrink-0 shadow-xs font-bold">
+                    <div className="accountpages__container-108">
+                      <div className="accountpages__layout-076">
+                        <div className="accountpages__layout-085">
                           🎧
                         </div>
-                        <div className="min-w-0">
-                          <div className="font-display font-bold text-sm text-[#1A1A2E]">
+                        <div className="accountpages__container-004">
+                          <div className="accountpages__container-109">
                             24x7 MohallShop Customer Helpline
                           </div>
-                          <div className="text-[11px] text-[#7C6FA0] mt-0.5">
+                          <div className="accountpages__container-034">
                             Instant support for orders, delivery, refunds &amp; store inquiries
                           </div>
                         </div>
@@ -3520,28 +3520,28 @@ export default function AccountPages({
                     </div>
 
                     {/* Contact Channels Grid */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div className="accountpages__grid-007">
                       {/* WhatsApp Support */}
                       <a
                         href="https://wa.me/916263266817?text=Hi%20MohallShop%2C%20I%20need%20assistance%20with%20my%20order."
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-3 rounded-xl border border-[#ECE8F8] bg-white hover:border-[#22C55E]/50 hover:bg-[#F0FDF4] transition-all flex items-center justify-between group shadow-2xs"
+                        className="accountpages__card-019"
                       >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center text-base flex-shrink-0 font-bold">
+                        <div className="accountpages__layout-028">
+                          <div className="accountpages__layout-086">
                             💬
                           </div>
-                          <div className="min-w-0">
-                            <div className="font-bold text-xs text-[#1A1A2E]">
+                          <div className="accountpages__container-004">
+                            <div className="accountpages__container-110">
                               WhatsApp Chat
                             </div>
-                            <div className="text-[10px] text-[#7C6FA0]">
+                            <div className="accountpages__container-111">
                               +91 6263266817 • Fast reply
                             </div>
                           </div>
                         </div>
-                        <span className="text-xs text-emerald-600 font-bold group-hover:translate-x-0.5 transition-transform">
+                        <span className="accountpages__text-037">
                           Chat →
                         </span>
                       </a>
@@ -3549,22 +3549,22 @@ export default function AccountPages({
                       {/* Direct Call */}
                       <a
                         href="tel:+916263266817"
-                        className="p-3 rounded-xl border border-[#ECE8F8] bg-white hover:border-[#5B21F5]/50 hover:bg-[#FAF9FF] transition-all flex items-center justify-between group shadow-2xs"
+                        className="accountpages__card-020"
                       >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 rounded-lg bg-purple-100 text-[#5B21F5] flex items-center justify-center text-base flex-shrink-0 font-bold">
+                        <div className="accountpages__layout-028">
+                          <div className="accountpages__layout-087">
                             📞
                           </div>
-                          <div className="min-w-0">
-                            <div className="font-bold text-xs text-[#1A1A2E]">
+                          <div className="accountpages__container-004">
+                            <div className="accountpages__container-110">
                               Toll-Free Call
                             </div>
-                            <div className="text-[10px] text-[#7C6FA0]">
+                            <div className="accountpages__container-111">
                               1800-MOHALLA / 6263266817
                             </div>
                           </div>
                         </div>
-                        <span className="text-xs text-[#5B21F5] font-bold group-hover:translate-x-0.5 transition-transform">
+                        <span className="accountpages__text-038">
                           Call →
                         </span>
                       </a>
@@ -3572,22 +3572,22 @@ export default function AccountPages({
                       {/* Email Support */}
                       <a
                         href="mailto:mohallashop2026@gmail.com?subject=MohallShop%20Support%20Request"
-                        className="p-3 rounded-xl border border-[#ECE8F8] bg-white hover:border-amber-400 hover:bg-amber-50/30 transition-all flex items-center justify-between group shadow-2xs"
+                        className="accountpages__card-021"
                       >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-base flex-shrink-0 font-bold">
+                        <div className="accountpages__layout-028">
+                          <div className="accountpages__layout-088">
                             ✉️
                           </div>
-                          <div className="min-w-0">
-                            <div className="font-bold text-xs text-[#1A1A2E]">
+                          <div className="accountpages__container-004">
+                            <div className="accountpages__container-110">
                               Email Support
                             </div>
-                            <div className="text-[10px] text-[#7C6FA0] truncate">
+                            <div className="accountpages__container-027">
                               mohallashop2026@gmail.com
                             </div>
                           </div>
                         </div>
-                        <span className="text-xs text-amber-700 font-bold group-hover:translate-x-0.5 transition-transform">
+                        <span className="accountpages__text-039">
                           Email →
                         </span>
                       </a>
@@ -3599,33 +3599,33 @@ export default function AccountPages({
                           setNotice("Connecting you to a MohallShop neighborhood support representative...");
                           setTimeout(() => setNotice(""), 4500);
                         }}
-                        className="p-3 rounded-xl border border-[#ECE8F8] bg-white hover:border-[#5B21F5]/50 hover:bg-[#FAF9FF] transition-all flex items-center justify-between group shadow-2xs cursor-pointer text-left"
+                        className="accountpages__action-button-047"
                       >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center text-base flex-shrink-0 font-bold">
+                        <div className="accountpages__layout-028">
+                          <div className="accountpages__layout-089">
                             ⚡
                           </div>
-                          <div className="min-w-0">
-                            <div className="font-bold text-xs text-[#1A1A2E]">
+                          <div className="accountpages__container-004">
+                            <div className="accountpages__container-110">
                               In-App Live Chat
                             </div>
-                            <div className="text-[10px] text-[#7C6FA0]">
+                            <div className="accountpages__container-111">
                               Average response &lt; 2 min
                             </div>
                           </div>
                         </div>
-                        <span className="text-xs text-[#5B21F5] font-bold group-hover:translate-x-0.5 transition-transform">
+                        <span className="accountpages__text-038">
                           Start →
                         </span>
                       </button>
                     </div>
 
                     {/* Quick Topics */}
-                    <div className="bg-white rounded-2xl border border-[#ECE8F8] p-3.5 sm:p-4 shadow-2xs space-y-2">
-                      <div className="font-bold text-xs sm:text-sm text-[#1A1A2E]">
+                    <div className="accountpages__card-022">
+                      <div className="accountpages__container-033">
                         Frequently Asked Support Topics
                       </div>
-                      <div className="flex flex-wrap gap-1.5 pt-0.5">
+                      <div className="accountpages__layout-090">
                         {[
                           "Order delivery status",
                           "Cancel active order",
@@ -3641,7 +3641,7 @@ export default function AccountPages({
                               setNotice(`Help guidance for "${topic}": Please contact helpline or initiate WhatsApp chat.`);
                               setTimeout(() => setNotice(""), 4000);
                             }}
-                            className="px-2.5 py-1 rounded-lg bg-[#F8F7FF] hover:bg-[#EDE9FE] text-[#5B21F5] text-[11px] font-semibold border border-[#E8E5F7] transition-colors cursor-pointer"
+                            className="accountpages__action-button-048"
                           >
                             {topic}
                           </button>
@@ -3653,7 +3653,7 @@ export default function AccountPages({
 
                 {/* 12. FAQ & POLICIES */}
                 {activeSection === "faq" && (
-                  <div className="space-y-2.5 w-full">
+                  <div className="accountpages__container-112">
                     {faqs.map(([question, answer], index) => (
                       <button
                         key={question}
@@ -3661,16 +3661,16 @@ export default function AccountPages({
                         onClick={() =>
                           setExpandedFaq(expandedFaq === index ? null : index)
                         }
-                        className="w-full text-left p-4 rounded-xl border border-[#E4E0F5] hover:border-[#5B21F5]/40 transition-all cursor-pointer bg-white"
+                        className="accountpages__action-button-049"
                       >
-                        <div className="flex justify-between items-center font-bold text-xs sm:text-sm text-[#1A1A2E]">
+                        <div className="accountpages__layout-091">
                           <span>{question}</span>
-                          <span className="text-[#5B21F5] text-lg font-mono">
+                          <span className="accountpages__text-040">
                             {expandedFaq === index ? "−" : "+"}
                           </span>
                         </div>
                         {expandedFaq === index && (
-                          <p className="text-xs sm:text-sm text-[#7C6FA0] mt-2 pt-2 border-t border-[#F0EEFF]">
+                          <p className="accountpages__copy-016">
                             {answer}
                           </p>
                         )}

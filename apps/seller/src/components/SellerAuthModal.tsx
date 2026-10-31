@@ -156,36 +156,36 @@ export const SellerAuthModal: React.FC<SellerAuthModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150"
+      className="seller-layout-fixed seller-layout-inset-0 seller-layout-z-50 seller-layout-flex seller-layout-items-center seller-layout-justify-center seller-spacing-p-3 seller-sm-spacing-p-4 seller-type-bg-black-50 seller-effect-backdrop-blur-xs seller-animation-enter seller-animation-fade-in seller-interaction-duration-150"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
-        className="w-full max-w-[440px] bg-white rounded-2xl shadow-xl border border-[#E2E8F0] overflow-hidden animate-in zoom-in-95 duration-150"
+        className="seller-sizing-w-full seller-sizing-max-w-440px seller-type-bg-white seller-surface-rounded-2xl seller-surface-shadow-xl seller-surface-border seller-color-border-e2e8f0 seller-layout-overflow-hidden seller-animation-enter seller-animation-zoom-in seller-interaction-duration-150"
         style={{ width: "calc(100% - 24px)" }}
       >
         {/* Modal Header */}
-        <div className="p-5 sm:p-6 pb-4 border-b border-[#F1F5F9] relative">
+        <div className="seller-spacing-p-5 seller-sm-spacing-p-6 seller-spacing-pb-4 seller-color-border-b seller-color-border-f1f5f9 seller-layout-relative">
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-4 right-4 p-1.5 rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] transition-colors cursor-pointer"
+            className="seller-layout-absolute seller-layout-top-4 seller-layout-right-4 seller-spacing-p-1-5 seller-surface-rounded-lg seller-color-text-64748b seller-hover-color-text-0f172a seller-hover-type-bg-f1f5f9 seller-interaction-transition-colors seller-interaction-cursor-pointer"
           >
-            <IconClose className="w-5 h-5" size={20} />
+            <IconClose className="seller-sizing-w-5 seller-sizing-h-5" size={20} />
           </button>
 
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#EDE9FE] border border-[#DDD6FE] mb-3">
-            <IconStore className="w-3.5 h-3.5 text-[#5B21F5]" size={14} />
-            <span className="text-xs font-semibold text-[#5B21F5] uppercase tracking-wider">
+          <div className="seller-layout-inline-flex seller-layout-items-center seller-spacing-gap-2 seller-spacing-px-2-5 seller-spacing-py-1 seller-surface-rounded-full seller-type-bg-ede9fe seller-surface-border seller-color-border-ddd6fe seller-spacing-mb-3">
+            <IconStore className="seller-sizing-w-3-5 seller-sizing-h-3-5 seller-color-text-5b21f5" size={14} />
+            <span className="seller-type-text-xs seller-type-font-semibold seller-color-text-5b21f5 seller-type-uppercase seller-type-tracking-wider">
               Seller Partner Portal
             </span>
           </div>
 
-          <h2 className="text-lg sm:text-xl font-bold text-[#0F172A]">
+          <h2 className="seller-type-text-lg seller-sm-color-text-xl seller-type-font-bold seller-color-text-0f172a">
             {step === "identifier" ? "Sign in to your seller store" : "Enter Verification Code"}
           </h2>
-          <p className="text-xs text-[#64748B] mt-0.5">
+          <p className="seller-type-text-xs seller-color-text-64748b seller-spacing-mt-0-5">
             {step === "identifier"
               ? "Access orders, catalog inventory, KYC status, and daily payouts."
               : `Enter the 6-digit OTP code sent to ${getCleanIdentifier()}`}
@@ -193,42 +193,42 @@ export const SellerAuthModal: React.FC<SellerAuthModalProps> = ({
         </div>
 
         {/* Modal Body */}
-        <div className="p-5 sm:p-6 pt-4">
+        <div className="seller-spacing-p-5 seller-sm-spacing-p-6 seller-spacing-pt-4">
           {errorMessage && (
-            <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-600 font-medium flex items-start gap-2">
-              <IconAlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" size={16} />
+            <div className="seller-spacing-mb-4 seller-spacing-p-3 seller-surface-rounded-xl seller-type-bg-red-50 seller-surface-border seller-color-border-red-200 seller-type-text-xs seller-color-text-red-600 seller-type-font-medium seller-layout-flex seller-layout-items-start seller-spacing-gap-2">
+              <IconAlertCircle className="seller-sizing-w-4 seller-sizing-h-4 seller-color-text-red-500 seller-layout-shrink-0 seller-spacing-mt-0-5" size={16} />
               <span>{errorMessage}</span>
             </div>
           )}
 
           {step === "identifier" ? (
-            <div className="space-y-4">
+            <div className="seller-spacing-space-y-4">
               {/* Method Switcher */}
-              <div className="flex rounded-xl bg-slate-100 p-1 text-xs font-bold text-slate-600">
+              <div className="seller-layout-flex seller-surface-rounded-xl seller-type-bg-slate-100 seller-spacing-p-1 seller-type-text-xs seller-type-font-bold seller-color-text-slate-600">
                 <button
                   type="button"
                   onClick={() => { setAuthMode("password"); setErrorMessage(null); }}
-                  className={`flex-1 py-1.5 rounded-lg transition-all cursor-pointer ${authMode === "password" ? "bg-white text-[#5B21F5] shadow-xs font-black" : "hover:text-slate-900"}`}
+                  className={`seller-layout-flex-1 seller-spacing-py-1-5 seller-surface-rounded-lg seller-interaction-transition-all seller-interaction-cursor-pointer ${authMode === "password" ? "seller-type-bg-white seller-color-text-5b21f5 seller-surface-shadow-xs seller-type-font-black" : "seller-hover-color-text-slate-900"}`}
                 >
                   Password Login
                 </button>
                 <button
                   type="button"
                   onClick={() => { setAuthMode("otp"); setErrorMessage(null); }}
-                  className={`flex-1 py-1.5 rounded-lg transition-all cursor-pointer ${authMode === "otp" ? "bg-white text-[#5B21F5] shadow-xs font-black" : "hover:text-slate-900"}`}
+                  className={`seller-layout-flex-1 seller-spacing-py-1-5 seller-surface-rounded-lg seller-interaction-transition-all seller-interaction-cursor-pointer ${authMode === "otp" ? "seller-type-bg-white seller-color-text-5b21f5 seller-surface-shadow-xs seller-type-font-black" : "seller-hover-color-text-slate-900"}`}
                 >
                   Email OTP
                 </button>
               </div>
 
-              <form onSubmit={authMode === "password" ? handlePasswordLogin : handleSendOtp} className="space-y-4">
+              <form onSubmit={authMode === "password" ? handlePasswordLogin : handleSendOtp} className="seller-spacing-space-y-4">
                 <div>
-                  <label className="text-xs font-semibold text-[#334155] block mb-1.5">
-                    Email Address or Mobile Number <span className="text-red-500">*</span>
+                  <label className="seller-type-text-xs seller-type-font-semibold seller-color-text-334155 seller-layout-block seller-spacing-mb-1-5">
+                    Email Address or Mobile Number <span className="seller-color-text-red-500">*</span>
                   </label>
-                  <div className="flex rounded-xl border border-[#CBD5E1] focus-within:border-[#5B21F5] focus-within:ring-1 focus-within:ring-[#5B21F5]/20 transition-all overflow-hidden bg-white">
+                  <div className="seller-layout-flex seller-surface-rounded-xl seller-surface-border seller-color-border-cbd5e1 seller-focus-within-color-border-5b21f5 seller-focus-within-surface-ring-1 seller-focus-within-surface-ring-5b21f5-20 seller-interaction-transition-all seller-layout-overflow-hidden seller-type-bg-white">
                     {!isEmail && identifier.length > 0 && !identifier.includes("@") && (
-                      <span className="px-3 py-3 bg-[#F8FAFC] text-xs font-semibold text-[#475569] border-r border-[#CBD5E1] flex items-center select-none shrink-0">
+                      <span className="seller-spacing-px-3 seller-spacing-py-3 seller-type-bg-f8fafc seller-type-text-xs seller-type-font-semibold seller-color-text-475569 seller-color-border-r seller-color-border-cbd5e1 seller-layout-flex seller-layout-items-center seller-interaction-select-none seller-layout-shrink-0">
                         +91
                       </span>
                     )}
@@ -241,7 +241,7 @@ export const SellerAuthModal: React.FC<SellerAuthModalProps> = ({
                         if (errorMessage) setErrorMessage(null);
                       }}
                       placeholder="e.g. 9876543210 or store@mohallashop.in"
-                      className="w-full px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none"
+                      className="seller-sizing-w-full seller-spacing-px-3-5 seller-spacing-py-2-5 seller-type-text-sm seller-color-text-0f172a seller-placeholder-color-text-94a3b8 seller-focus-surface-outline-none"
                       autoFocus
                     />
                   </div>
@@ -249,14 +249,14 @@ export const SellerAuthModal: React.FC<SellerAuthModalProps> = ({
 
                 {authMode === "password" && (
                   <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <label className="text-xs font-semibold text-[#334155]">
-                        Password <span className="text-red-500">*</span>
+                    <div className="seller-layout-flex seller-layout-items-center seller-layout-justify-between seller-spacing-mb-1-5">
+                      <label className="seller-type-text-xs seller-type-font-semibold seller-color-text-334155">
+                        Password <span className="seller-color-text-red-500">*</span>
                       </label>
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="text-[11px] text-[#5B21F5] hover:underline cursor-pointer"
+                        className="seller-color-text-11px seller-color-text-5b21f5 seller-hover-utility-underline seller-interaction-cursor-pointer"
                       >
                         {showPassword ? "Hide" : "Show"}
                       </button>
@@ -270,7 +270,7 @@ export const SellerAuthModal: React.FC<SellerAuthModalProps> = ({
                         if (errorMessage) setErrorMessage(null);
                       }}
                       placeholder="Enter your password"
-                      className="w-full px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] rounded-xl border border-[#CBD5E1] focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 focus:outline-none transition-all"
+                      className="seller-sizing-w-full seller-spacing-px-3-5 seller-spacing-py-2-5 seller-type-text-sm seller-color-text-0f172a seller-placeholder-color-text-94a3b8 seller-surface-rounded-xl seller-surface-border seller-color-border-cbd5e1 seller-focus-color-border-5b21f5 seller-focus-surface-ring-1 seller-focus-surface-ring-5b21f5-20 seller-focus-surface-outline-none seller-interaction-transition-all"
                     />
                   </div>
                 )}
@@ -278,28 +278,28 @@ export const SellerAuthModal: React.FC<SellerAuthModalProps> = ({
                 <button
                   type="submit"
                   disabled={isLoading || identifier.trim().length < 4}
-                  className="w-full h-11 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#5B21F5] hover:from-[#6D28D9] hover:to-[#4C1D95] text-white font-semibold text-sm transition-all cursor-pointer shadow-md shadow-[#5B21F5]/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  className="seller-sizing-w-full seller-sizing-h-11 seller-surface-rounded-xl seller-type-bg-gradient-to-r seller-utility-from-7c3aed seller-utility-to-5b21f5 seller-hover-utility-from-6d28d9 seller-hover-utility-to-4c1d95 seller-color-text-white seller-type-font-semibold seller-type-text-sm seller-interaction-transition-all seller-interaction-cursor-pointer seller-surface-shadow-md seller-surface-shadow-5b21f5-20 seller-disabled-effect-opacity-50 seller-disabled-interaction-cursor-not-allowed seller-layout-flex seller-layout-items-center seller-layout-justify-center seller-spacing-gap-2"
                 >
                   {isLoading ? "Processing..." : (authMode === "password" ? "Sign In with Password" : "Send Verification Code")}
                 </button>
               </form>
             </div>
           ) : (
-            <form onSubmit={handleVerifyOtp} className="space-y-4">
+            <form onSubmit={handleVerifyOtp} className="seller-spacing-space-y-4">
               {sentToInfo && (
-                <div className="text-xs text-[#5B21F5] font-medium bg-[#F5F3FF] border border-[#DDD6FE] rounded-xl px-3.5 py-2.5 flex items-center gap-2">
-                  <span className="text-sm">📩</span>
-                  <span className="truncate">Code sent to: <strong>{sentToInfo}</strong></span>
+                <div className="seller-type-text-xs seller-color-text-5b21f5 seller-type-font-medium seller-type-bg-f5f3ff seller-surface-border seller-color-border-ddd6fe seller-surface-rounded-xl seller-spacing-px-3-5 seller-spacing-py-2-5 seller-layout-flex seller-layout-items-center seller-spacing-gap-2">
+                  <span className="seller-type-text-sm">📩</span>
+                  <span className="seller-type-truncate">Code sent to: <strong>{sentToInfo}</strong></span>
                 </div>
               )}
 
               {testOtp && (
-                <div className="text-[11px] text-[#15803D] font-semibold bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl px-3.5 py-2 flex items-center justify-between">
-                  <span>Demo/Test Code: <code className="font-mono font-bold bg-[#DCFCE7] px-1.5 py-0.5 rounded text-xs">{testOtp}</code></span>
+                <div className="seller-color-text-11px seller-color-text-15803d seller-type-font-semibold seller-type-bg-f0fdf4 seller-surface-border seller-color-border-bbf7d0 seller-surface-rounded-xl seller-spacing-px-3-5 seller-spacing-py-2 seller-layout-flex seller-layout-items-center seller-layout-justify-between">
+                  <span>Demo/Test Code: <code className="seller-type-font-mono seller-type-font-bold seller-type-bg-dcfce7 seller-spacing-px-1-5 seller-spacing-py-0-5 seller-surface-rounded seller-type-text-xs">{testOtp}</code></span>
                   <button
                     type="button"
                     onClick={() => setOtp(testOtp)}
-                    className="text-[#15803D] underline cursor-pointer hover:text-[#166534]"
+                    className="seller-color-text-15803d seller-utility-underline seller-interaction-cursor-pointer seller-hover-color-text-166534"
                   >
                     Auto-filled
                   </button>
@@ -307,8 +307,8 @@ export const SellerAuthModal: React.FC<SellerAuthModalProps> = ({
               )}
 
               <div>
-                <label className="text-xs font-semibold text-[#334155] block mb-1.5">
-                  6-Digit OTP Code <span className="text-red-500">*</span>
+                <label className="seller-type-text-xs seller-type-font-semibold seller-color-text-334155 seller-layout-block seller-spacing-mb-1-5">
+                  6-Digit OTP Code <span className="seller-color-text-red-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -320,28 +320,28 @@ export const SellerAuthModal: React.FC<SellerAuthModalProps> = ({
                     if (errorMessage) setErrorMessage(null);
                   }}
                   placeholder="• • • • • •"
-                  className="w-full h-12 px-4 text-center text-lg font-bold tracking-[0.35em] text-[#0F172A] rounded-xl border border-[#CBD5E1] focus:border-[#5B21F5] focus:ring-1 focus:ring-[#5B21F5]/20 focus:outline-none transition-all"
+                  className="seller-sizing-w-full seller-sizing-h-12 seller-spacing-px-4 seller-color-text-center seller-type-text-lg seller-type-font-bold seller-type-tracking-0-35em seller-color-text-0f172a seller-surface-rounded-xl seller-surface-border seller-color-border-cbd5e1 seller-focus-color-border-5b21f5 seller-focus-surface-ring-1 seller-focus-surface-ring-5b21f5-20 seller-focus-surface-outline-none seller-interaction-transition-all"
                   autoFocus
                 />
               </div>
 
-              <div className="flex items-center justify-between text-xs pt-0.5">
+              <div className="seller-layout-flex seller-layout-items-center seller-layout-justify-between seller-type-text-xs seller-spacing-pt-0-5">
                 <button
                   type="button"
                   onClick={handleResetToIdentifier}
-                  className="text-[#64748B] hover:text-[#0F172A] hover:underline cursor-pointer"
+                  className="seller-color-text-64748b seller-hover-color-text-0f172a seller-hover-utility-underline seller-interaction-cursor-pointer"
                 >
                   Change identifier
                 </button>
 
                 {countdown > 0 ? (
-                  <span className="text-[#94A3B8]">Resend in {countdown}s</span>
+                  <span className="seller-color-text-94a3b8">Resend in {countdown}s</span>
                 ) : (
                   <button
                     type="button"
                     onClick={() => handleSendOtp()}
                     disabled={isLoading}
-                    className="text-[#5B21F5] font-semibold hover:underline cursor-pointer"
+                    className="seller-color-text-5b21f5 seller-type-font-semibold seller-hover-utility-underline seller-interaction-cursor-pointer"
                   >
                     Resend Code
                   </button>
@@ -351,19 +351,19 @@ export const SellerAuthModal: React.FC<SellerAuthModalProps> = ({
               <button
                 type="submit"
                 disabled={isLoading || otp.length < 4}
-                className="w-full h-11 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#5B21F5] hover:from-[#6D28D9] hover:to-[#4C1D95] text-white font-semibold text-sm transition-all cursor-pointer shadow-md shadow-[#5B21F5]/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="seller-sizing-w-full seller-sizing-h-11 seller-surface-rounded-xl seller-type-bg-gradient-to-r seller-utility-from-7c3aed seller-utility-to-5b21f5 seller-hover-utility-from-6d28d9 seller-hover-utility-to-4c1d95 seller-color-text-white seller-type-font-semibold seller-type-text-sm seller-interaction-transition-all seller-interaction-cursor-pointer seller-surface-shadow-md seller-surface-shadow-5b21f5-20 seller-disabled-effect-opacity-50 seller-disabled-interaction-cursor-not-allowed seller-layout-flex seller-layout-items-center seller-layout-justify-center seller-spacing-gap-2"
               >
                 {isLoading ? "Verifying..." : "Verify & Sign In"}
               </button>
             </form>
           )}
 
-          <div className="mt-4 pt-4 border-t border-[#F1F5F9] text-center">
-            <span className="text-xs text-[#64748B]">New to MohallaShop? </span>
+          <div className="seller-spacing-mt-4 seller-spacing-pt-4 seller-color-border-t seller-color-border-f1f5f9 seller-color-text-center">
+            <span className="seller-type-text-xs seller-color-text-64748b">New to MohallaShop? </span>
             <button
               type="button"
               onClick={onClose}
-              className="text-xs text-[#5B21F5] font-semibold hover:underline cursor-pointer"
+              className="seller-type-text-xs seller-color-text-5b21f5 seller-type-font-semibold seller-hover-utility-underline seller-interaction-cursor-pointer"
             >
               Start Free Registration
             </button>

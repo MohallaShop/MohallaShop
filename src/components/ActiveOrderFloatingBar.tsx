@@ -181,27 +181,27 @@ export default function ActiveOrderFloatingBar({
         return {
           icon: "🎉",
           title: "Order Delivered",
-          pulseColor: "bg-emerald-400",
-          iconAnim: "animate-bounce",
-          statusColor: "text-emerald-400",
+          pulseColor: "activeorderfloatingbar__text-002",
+          iconAnim: "activeorderfloatingbar__text-003",
+          statusColor: "activeorderfloatingbar__text-004",
         };
       case "out_for_delivery":
       case "picked_up":
         return {
           icon: "🛵",
           title: "Out for Delivery",
-          pulseColor: "bg-emerald-400",
-          iconAnim: "animate-pulse",
-          statusColor: "text-emerald-300",
+          pulseColor: "activeorderfloatingbar__text-002",
+          iconAnim: "activeorderfloatingbar__text-005",
+          statusColor: "activeorderfloatingbar__text-006",
         };
       case "ready":
       case "ready_for_pickup":
         return {
           icon: "🥡",
           title: "Order Prepared",
-          pulseColor: "bg-blue-400",
-          iconAnim: "animate-pulse",
-          statusColor: "text-blue-300",
+          pulseColor: "activeorderfloatingbar__text-007",
+          iconAnim: "activeorderfloatingbar__text-005",
+          statusColor: "activeorderfloatingbar__text-008",
         };
       case "preparing":
       case "processing":
@@ -210,17 +210,17 @@ export default function ActiveOrderFloatingBar({
         return {
           icon: "🍲",
           title: "Order Prepared",
-          pulseColor: "bg-amber-400",
-          iconAnim: "animate-bounce",
-          statusColor: "text-amber-300",
+          pulseColor: "activeorderfloatingbar__text-009",
+          iconAnim: "activeorderfloatingbar__text-003",
+          statusColor: "activeorderfloatingbar__text-010",
         };
       default:
         return {
           icon: "⏳",
           title: "Order Placed",
-          pulseColor: "bg-purple-400",
-          iconAnim: "animate-pulse",
-          statusColor: "text-purple-300",
+          pulseColor: "activeorderfloatingbar__text-011",
+          iconAnim: "activeorderfloatingbar__text-005",
+          statusColor: "activeorderfloatingbar__text-012",
         };
     }
   };
@@ -229,7 +229,7 @@ export default function ActiveOrderFloatingBar({
 
   return (
     <div
-      className="fixed left-3 right-3 sm:left-auto sm:right-6 sm:w-[390px] z-40 transition-all duration-300"
+      className="activeorderfloatingbar__container-001"
       style={{
         bottom: isDesktop
           ? "1.5rem"
@@ -242,36 +242,36 @@ export default function ActiveOrderFloatingBar({
     >
       <div
         onClick={() => onTrackOrder(activeOrder.orderId)}
-        className="group relative flex items-center justify-between gap-2.5 py-2 px-3 sm:py-2.5 sm:px-3.5 bg-gradient-to-r from-[#170E38] via-[#23124E] to-[#170E38] border border-purple-400/35 rounded-2xl cursor-pointer hover:border-purple-300/60 transition-all duration-200 overflow-hidden"
+        className="activeorderfloatingbar__layout-001"
       >
         {/* Subtle animated light gleam across top */}
-        <div className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-purple-300/50 to-transparent" />
+        <div className="activeorderfloatingbar__container-002" />
 
         {/* Left: Animated Status Icon */}
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="relative flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-purple-900/70 border border-purple-400/40 flex items-center justify-center text-base sm:text-lg shadow-inner">
-            <span className={`inline-block ${statusConfig.iconAnim}`}>
+        <div className="activeorderfloatingbar__layout-002">
+          <div className="activeorderfloatingbar__layout-003">
+            <span className={`activeorderfloatingbar__text-001 ${statusConfig.iconAnim}`}>
               {statusConfig.icon}
             </span>
             <span
-              className={`absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full ${statusConfig.pulseColor} animate-ping`}
+              className={`activeorderfloatingbar__status-badge-001 ${statusConfig.pulseColor} activeorderfloatingbar__text-013`}
             />
             <span
-              className={`absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full ${statusConfig.pulseColor}`}
+              className={`activeorderfloatingbar__status-badge-001 ${statusConfig.pulseColor}`}
             />
           </div>
 
           {/* Middle: Order Status & Product + Shop Name (No Self Pickup, compact 2 lines) */}
-          <div className="min-w-0 flex flex-col justify-center">
-            <div className="flex items-center gap-1.5">
-              <span className="font-extrabold text-white text-xs sm:text-[13px] leading-tight">
+          <div className="activeorderfloatingbar__layout-004">
+            <div className="activeorderfloatingbar__layout-005">
+              <span className="activeorderfloatingbar__text-014">
                 {statusConfig.title}
               </span>
-              <span className="text-[10px] text-purple-300/80 font-bold">›</span>
+              <span className="activeorderfloatingbar__text-015">›</span>
             </div>
-            <p className="text-[10.5px] sm:text-[11px] text-purple-200/90 truncate font-medium leading-tight mt-0.5">
+            <p className="activeorderfloatingbar__copy-001">
               {activeOrder.productName ? `${activeOrder.productName} • ` : ""}
-              <span className="text-white/80">{activeOrder.shopName}</span>
+              <span className="activeorderfloatingbar__text-016">{activeOrder.shopName}</span>
             </p>
           </div>
         </div>
@@ -283,7 +283,7 @@ export default function ActiveOrderFloatingBar({
             e.stopPropagation();
             setDismissed(true);
           }}
-          className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 active:scale-95 text-white/80 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-white/15 cursor-pointer flex-shrink-0"
+          className="activeorderfloatingbar__action-button-001"
           title="Dismiss tracker"
           aria-label="Dismiss tracker"
         >

@@ -31,8 +31,8 @@ export default function ProductCard({
   };
 
   return (
-    <div className="product-card group">
-      <div onClick={handleProductOpen} className="relative cursor-pointer">
+    <div className="product-card productcard__container-001">
+      <div onClick={handleProductOpen} className="productcard__container-002">
         <ProductCardImage
           src={product.img}
           alt={product.name}
@@ -42,13 +42,13 @@ export default function ProductCard({
         {product.shop && <ShopInfoPill shopName={product.shop} />}
       </div>
       <div className="product-body">
-        <div onClick={handleProductOpen} className="cursor-pointer">
+        <div onClick={handleProductOpen} className="productcard__container-003">
           {product.qty ? <div className="product-qty-label">{product.qty}</div> : null}
-          <div className="product-title group-hover:text-emerald-700 transition-colors">{product.name}</div>
-          <div className="product-price-row flex items-center gap-2">
-            <span className="product-price text-[#1A1A2E] font-bold">₹{product.price}</span>
+          <div className="product-title productcard__container-004">{product.name}</div>
+          <div className="product-price-row productcard__layout-001">
+            <span className="product-price productcard__text-001">₹{product.price}</span>
             {product.mrp && product.mrp > product.price && (
-              <span className="text-[#7C6FA0] text-[10px] line-through font-medium">₹{product.mrp}</span>
+              <span className="productcard__text-002">₹{product.mrp}</span>
             )}
           </div>
         </div>

@@ -39,24 +39,24 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({ initialRange }) =>
   const maxSales = Math.max(...dailyMetrics.map((m) => Number(m?.sales_total) || 0), 100);
 
   return (
-    <div className="space-y-3 sm:space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+    <div className="admin-analytics-page__section-deb0e27">
+      <div className="admin-analytics-page__layout-560ce82">
         <div>
           <h2 className="admin-heading">Marketplace Analytics</h2>
-          <p className="admin-desc mt-0.5">
+          <p className="admin-analytics-page__body-text-c26b798 admin-desc">
             Operational metrics, sales trends, average basket size, and taxonomy performance.
           </p>
         </div>
 
-        <div className="flex items-center gap-1 bg-white dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs self-start sm:self-auto">
+        <div className="admin-analytics-page__layout-56f0ecb">
           {["7d", "30d", "90d"].map((r) => (
             <button
               key={r}
               onClick={() => setRange(r)}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
+              className={`admin-analytics-page__action-7cd0a51 ${
                 range === r
-                  ? "bg-emerald-600 text-white font-bold shadow-xs"
-                  : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                  ? "admin-analytics-page__action-20f1ae8"
+                  : "admin-analytics-page__action-1bfbde3"
               }`}
             >
               {r.toUpperCase()}
@@ -66,49 +66,49 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({ initialRange }) =>
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
-        <div className="admin-card p-2.5 sm:p-3.5">
-          <span className="text-[9.5px] font-semibold text-slate-400 dark:text-slate-500 uppercase">Gross Volume ({range.toUpperCase()})</span>
-          <div className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-0.5">₹{totalSales.toLocaleString("en-IN")}</div>
-          <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5 block">Delivered marketplace sales</span>
+      <div className="admin-analytics-page__layout-3c4d311">
+        <div className="admin-analytics-page__section-1a71ad4 admin-card">
+          <span className="admin-analytics-page__text-08029e5">Gross Volume ({range.toUpperCase()})</span>
+          <div className="admin-analytics-page__section-481f272">₹{totalSales.toLocaleString("en-IN")}</div>
+          <span className="admin-analytics-page__text-20ac0d8">Delivered marketplace sales</span>
         </div>
-        <div className="admin-card p-2.5 sm:p-3.5">
-          <span className="text-[9.5px] font-semibold text-slate-400 dark:text-slate-500 uppercase">Orders Processed</span>
-          <div className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-0.5">{totalOrders}</div>
-          <span className="text-[10px] text-blue-600 dark:text-blue-400 font-medium mt-0.5 block">Completed checkouts</span>
+        <div className="admin-analytics-page__section-1a71ad4 admin-card">
+          <span className="admin-analytics-page__text-08029e5">Orders Processed</span>
+          <div className="admin-analytics-page__section-481f272">{totalOrders}</div>
+          <span className="admin-analytics-page__text-b81ff91">Completed checkouts</span>
         </div>
-        <div className="admin-card p-2.5 sm:p-3.5">
-          <span className="text-[9.5px] font-semibold text-slate-400 dark:text-slate-500 uppercase">Average Order Value (AOV)</span>
-          <div className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-0.5">₹{avgAov}</div>
-          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium mt-0.5 block">Per customer transaction</span>
+        <div className="admin-analytics-page__section-1a71ad4 admin-card">
+          <span className="admin-analytics-page__text-08029e5">Average Order Value (AOV)</span>
+          <div className="admin-analytics-page__section-481f272">₹{avgAov}</div>
+          <span className="admin-analytics-page__text-9dea74a">Per customer transaction</span>
         </div>
       </div>
 
       {/* Daily Sales Trend Chart */}
-      <div className="admin-card p-3 sm:p-4">
-        <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mb-0.5">Daily Gross Sales Curve</h3>
-        <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-4">Aggregated sales per calendar day.</p>
+      <div className="admin-analytics-page__section-0975dfa admin-card">
+        <h3 className="admin-analytics-page__heading-7f4c782">Daily Gross Sales Curve</h3>
+        <p className="admin-analytics-page__body-text-def9009">Aggregated sales per calendar day.</p>
 
         {loading ? (
-          <div className="py-16 text-center text-xs text-slate-400">Loading metrics...</div>
+          <div className="admin-analytics-page__section-391f609">Loading metrics...</div>
         ) : dailyMetrics.length === 0 ? (
-          <div className="py-16 text-center text-xs text-slate-400">No data points for this date range.</div>
+          <div className="admin-analytics-page__section-391f609">No data points for this date range.</div>
         ) : (
-          <div className="flex items-end gap-1.5 sm:gap-2 h-48 pt-6">
+          <div className="admin-analytics-page__layout-4683ff9">
             {dailyMetrics.map((m, idx) => {
               const sTotal = Number(m?.sales_total) || 0;
               const oCount = Number(m?.orders_count) || 0;
               const h = maxSales > 0 ? (sTotal / maxSales) * 100 : 0;
               return (
-                <div key={idx} className="flex-1 flex flex-col items-center h-full justify-end group relative">
-                  <div className="absolute -top-8 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-900 text-white text-[10px] px-2 py-0.5 rounded pointer-events-none whitespace-nowrap z-20">
+                <div key={idx} className="admin-analytics-page__layout-72a197d">
+                  <div className="admin-analytics-page__panel-82f9dca">
                     ₹{sTotal} ({oCount} orders)
                   </div>
                   <div
                     style={{ height: `${Math.max(h, 4)}%` }}
-                    className="w-full bg-emerald-500 group-hover:bg-emerald-600 rounded-t transition-all"
+                    className="admin-analytics-page__panel-220d3d3"
                   />
-                  <span className="text-[9px] text-slate-400 mt-1.5 truncate max-w-full text-center">
+                  <span className="admin-analytics-page__text-c9e18dd">
                     {m?.date_str ? String(m.date_str).slice(5) : `D${idx + 1}`}
                   </span>
                 </div>
@@ -119,18 +119,18 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({ initialRange }) =>
       </div>
 
       {/* Category Distribution Grid */}
-      <div className="admin-card p-5">
-        <h3 className="text-sm font-bold text-slate-900 mb-1">Product Inventory Distribution by Category</h3>
-        <p className="text-xs text-slate-500 mb-4">Stock density across merchandise categories.</p>
+      <div className="admin-analytics-page__section-3857a34 admin-card">
+        <h3 className="admin-analytics-page__heading-e09579b">Product Inventory Distribution by Category</h3>
+        <p className="admin-analytics-page__body-text-443b5c9">Stock density across merchandise categories.</p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="admin-analytics-page__layout-778b9a1">
           {categoryDistribution.map((c) => (
-            <div key={c.category} className="p-3 bg-slate-50 rounded-lg border border-slate-100 flex justify-between items-center text-xs">
+            <div key={c.category} className="admin-analytics-page__layout-8e28695">
               <div>
-                <div className="font-bold text-slate-900">{c.category || "General"}</div>
-                <div className="text-[11px] text-slate-500">{c.product_count} unique listings</div>
+                <div className="admin-analytics-page__section-0aa2b92">{c.category || "General"}</div>
+                <div className="admin-analytics-page__section-e3ccf39">{c.product_count} unique listings</div>
               </div>
-              <div className="text-right font-bold text-slate-800">
+              <div className="admin-analytics-page__section-d15f779">
                 {c.total_stock} in stock
               </div>
             </div>

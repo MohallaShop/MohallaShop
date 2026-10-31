@@ -45,18 +45,18 @@ export function DataTable<T>({
 }: DataTableProps<T>) {
   if (loading) {
     return (
-      <div className="admin-card overflow-hidden">
-        <div className="p-4 border-b border-slate-100 animate-pulse flex items-center justify-between">
-          <div className="h-4 bg-slate-200 rounded w-1/4" />
-          <div className="h-4 bg-slate-200 rounded w-1/6" />
+      <div className="admin-data-table__section-32c2a59 admin-card">
+        <div className="admin-data-table__layout-2be8eda">
+          <div className="admin-data-table__panel-065e400" />
+          <div className="admin-data-table__panel-70f1ec9" />
         </div>
-        <div className="divide-y divide-slate-100">
+        <div className="admin-data-table__section-7baedb8">
           {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="p-4 animate-pulse flex items-center gap-4">
-              <div className="h-4 bg-slate-200 rounded w-1/5" />
-              <div className="h-4 bg-slate-100 rounded w-1/4" />
-              <div className="h-4 bg-slate-200 rounded w-1/6" />
-              <div className="h-4 bg-slate-100 rounded w-1/6" />
+            <div key={i} className="admin-data-table__layout-cbd746b">
+              <div className="admin-data-table__panel-c4929c9" />
+              <div className="admin-data-table__panel-142b69b" />
+              <div className="admin-data-table__panel-70f1ec9" />
+              <div className="admin-data-table__panel-3d04034" />
             </div>
           ))}
         </div>
@@ -66,18 +66,18 @@ export function DataTable<T>({
 
   if (!data || data.length === 0) {
     return (
-      <div className="admin-card p-12 text-center">
-        <div className="w-12 h-12 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center mx-auto text-slate-400 text-xl mb-3">
+      <div className="admin-data-table__section-eb53d11 admin-card">
+        <div className="admin-data-table__badge-64dafe1">
           📋
         </div>
-        <h4 className="text-sm font-semibold text-slate-900">{emptyTitle}</h4>
-        <p className="mt-1 text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
+        <h4 className="admin-data-table__heading-2d32ab6">{emptyTitle}</h4>
+        <p className="admin-data-table__body-text-8eab1e3">
           {emptyDescription}
         </p>
         {onClearFilters && (
           <button
             onClick={onClearFilters}
-            className="mt-4 inline-flex items-center px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-md transition-colors cursor-pointer"
+            className="admin-data-table__action-4fb990e"
           >
             Clear Active Filters
           </button>
@@ -87,15 +87,15 @@ export function DataTable<T>({
   }
 
   return (
-    <div className="admin-card overflow-hidden">
+    <div className="admin-data-table__section-32c2a59 admin-card">
       {/* ── MOBILE VIEW (< 768px): Structured Cards ── */}
       {mobileCardRender ? (
-        <div className="block md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+        <div className="admin-data-table__section-9e8ccea">
           {data.map((item) => (
             <div
               key={keyExtractor(item)}
               onClick={() => onRowClick && onRowClick(item)}
-              className={onRowClick ? "cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 active:bg-slate-100 dark:active:bg-slate-800" : ""}
+              className={onRowClick ? "admin-data-table__section-c044f1e" : ""}
             >
               {mobileCardRender(item)}
             </div>
@@ -104,19 +104,19 @@ export function DataTable<T>({
       ) : null}
 
       {/* ── DESKTOP VIEW (>= 768px): Clean High-Density Table ── */}
-      <div className={`${mobileCardRender ? "hidden md:block" : "block"} overflow-x-auto`}>
-        <table className="w-full text-left border-collapse text-xs">
+      <div className={`${mobileCardRender ? "admin-data-table__section-9816f50" : "admin-data-table__section-063d2b6"} admin-data-table__section-e401f64`}>
+        <table className="admin-data-table__table-1cd0e59">
           <thead>
-            <tr className="bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[10.5px]">
+            <tr className="admin-data-table__row-b523a76">
               {columns.map((col) => (
                 <th
                   key={col.key}
-                  className={`px-3 py-2.5 sm:px-3.5 sm:py-2.5 ${
+                  className={`admin-data-table__column-heading-ae77c83 ${
                     col.align === "center"
-                      ? "text-center"
+                      ? "admin-data-table__column-heading-0348537"
                       : col.align === "right"
-                      ? "text-right"
-                      : "text-left"
+                      ? "admin-data-table__column-heading-7790bc7"
+                      : "admin-data-table__column-heading-b877bf1"
                   } ${col.className || ""}`}
                 >
                   {col.header}
@@ -124,26 +124,26 @@ export function DataTable<T>({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 bg-white dark:bg-[#131B2E]">
+          <tbody className="admin-data-table__tbody-065aeb9">
             {data.map((item, idx) => (
               <tr
                 key={keyExtractor(item)}
                 onClick={() => onRowClick && onRowClick(item)}
-                className={`transition-colors ${
+                className={`admin-data-table__row-77f8caf ${
                   onRowClick
-                    ? "cursor-pointer hover:bg-slate-50/80 dark:hover:bg-slate-800/40 active:bg-slate-100 dark:active:bg-slate-800"
-                    : "hover:bg-slate-50/40 dark:hover:bg-slate-800/20"
+                    ? "admin-data-table__row-1560065"
+                    : "admin-data-table__row-a6e6bdf"
                 }`}
               >
                 {columns.map((col) => (
                   <td
                     key={col.key}
-                    className={`px-3 py-2 sm:px-3.5 sm:py-2.5 text-slate-700 dark:text-slate-200 whitespace-nowrap text-[11.5px] ${
+                    className={`admin-data-table__cell-928fb54 ${
                       col.align === "center"
-                        ? "text-center"
+                        ? "admin-data-table__cell-303b6d9"
                         : col.align === "right"
-                        ? "text-right"
-                        : "text-left"
+                        ? "admin-data-table__cell-f6978ed"
+                        : "admin-data-table__cell-2fc787c"
                     } ${col.className || ""}`}
                   >
                     {col.render
@@ -161,22 +161,22 @@ export function DataTable<T>({
 
       {/* Pagination Footer */}
       {(totalItems !== undefined || (totalPages && totalPages > 0)) && onPageChange && currentPage && (
-        <div className="p-3.5 bg-slate-50 dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-400">
-          <div className="text-center sm:text-left">
-            Showing Page <strong className="text-slate-900 dark:text-white font-bold">{currentPage}</strong> of{" "}
-            <strong className="text-slate-900 dark:text-white font-bold">{Math.max(1, totalPages || 1)}</strong>
+        <div className="admin-data-table__layout-485e9a7">
+          <div className="admin-data-table__section-6e9c243">
+            Showing Page <strong className="admin-data-table__strong-a77209e">{currentPage}</strong> of{" "}
+            <strong className="admin-data-table__strong-a77209e">{Math.max(1, totalPages || 1)}</strong>
             {totalItems !== undefined ? (
-              <span className="text-slate-500 dark:text-slate-400 ml-1">
+              <span className="admin-data-table__text-71e56bf">
                 ({totalItems} total {totalItems === 1 ? "record" : "records"})
               </span>
             ) : null}
           </div>
 
-          <div className="flex items-center gap-1.5 flex-wrap justify-center">
+          <div className="admin-data-table__layout-697c9af">
             <button
               onClick={() => onPageChange(currentPage - 1)}
               disabled={currentPage <= 1}
-              className="px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer font-semibold flex items-center gap-1 shadow-2xs"
+              className="admin-data-table__action-8d49c5a"
             >
               <span>←</span>
               <span>Prev</span>
@@ -184,7 +184,7 @@ export function DataTable<T>({
 
             {/* Numeric Page Buttons */}
             {totalPages && totalPages > 1 && (
-              <div className="hidden sm:flex items-center gap-1">
+              <div className="admin-data-table__section-3b6663b">
                 {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
                   let p = i + 1;
                   if (totalPages > 5 && currentPage > 3) {
@@ -197,10 +197,10 @@ export function DataTable<T>({
                     <button
                       key={p}
                       onClick={() => onPageChange(p)}
-                      className={`w-7 h-7 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                      className={`admin-data-table__action-0ae99e8 ${
                         isCurrent
-                          ? "bg-[#6C2BD9] text-white shadow-xs"
-                          : "bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
+                          ? "admin-data-table__action-0d237c7"
+                          : "admin-data-table__action-8b33d61"
                       }`}
                     >
                       {p}
@@ -213,7 +213,7 @@ export function DataTable<T>({
             <button
               onClick={() => onPageChange(currentPage + 1)}
               disabled={!totalPages || currentPage >= totalPages}
-              className="px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer font-semibold flex items-center gap-1 shadow-2xs"
+              className="admin-data-table__action-8d49c5a"
             >
               <span>Next</span>
               <span>→</span>

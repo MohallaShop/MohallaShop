@@ -164,12 +164,12 @@ export const RolesPage: React.FC<RolesPageProps> = ({ initialTab, initialAction 
   const assignedUsers = adminUsers.filter((u) => u.role === activeRole?.slug);
 
   return (
-    <div className="space-y-3 sm:space-y-4">
+    <div className="admin-roles-page__section-68faf1b">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div className="admin-roles-page__layout-2f3f023">
         <div>
           <h2 className="admin-heading">Role-Based Access Control (RBAC)</h2>
-          <p className="admin-desc mt-0.5">
+          <p className="admin-roles-page__body-text-8bb7c82 admin-desc">
             Action-based governance matrix enforcing authorized capabilities and custom role profiles across the platform.
           </p>
         </div>
@@ -177,22 +177,22 @@ export const RolesPage: React.FC<RolesPageProps> = ({ initialTab, initialAction 
         <button
           type="button"
           onClick={handleOpenCreateModal}
-          className="admin-btn-action bg-[#6C2BD9] hover:bg-[#5B21B6] text-white rounded-lg text-xs font-bold transition-all shadow-xs cursor-pointer flex items-center gap-1.5 self-start sm:self-auto shrink-0"
+          className="admin-roles-page__action-1aa2174 admin-btn-action"
         >
-          <span className="text-sm leading-none">+</span>
+          <span className="admin-roles-page__text-c2676ec">+</span>
           <span>Create Custom Role</span>
         </button>
       </div>
 
       {/* Main Mode Tabs: Matrix vs Assignments */}
-      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-0.5">
+      <div className="admin-roles-page__layout-6b11e1e">
         <button
           type="button"
           onClick={() => setActiveTab("matrix")}
-          className={`pb-2 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
+          className={`admin-roles-page__action-76f997f ${
             activeTab === "matrix"
-              ? "border-[#6C2BD9] text-[#6C2BD9] dark:text-purple-400 font-bold"
-              : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+              ? "admin-roles-page__action-ac51cef"
+              : "admin-roles-page__action-6ddd241"
           }`}
         >
           RBAC Permission Matrix
@@ -200,21 +200,21 @@ export const RolesPage: React.FC<RolesPageProps> = ({ initialTab, initialAction 
         <button
           type="button"
           onClick={() => setActiveTab("assignments")}
-          className={`pb-2 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 ${
+          className={`admin-roles-page__action-fefe12f ${
             activeTab === "assignments"
-              ? "border-[#6C2BD9] text-[#6C2BD9] dark:text-purple-400 font-bold"
-              : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+              ? "admin-roles-page__action-ac51cef"
+              : "admin-roles-page__action-6ddd241"
           }`}
         >
           <span>Role User Assignments</span>
-          <span className="px-1.5 py-0.2 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-mono text-slate-600 dark:text-slate-300">
+          <span className="admin-roles-page__badge-8ec7f01">
             {adminUsers.length}
           </span>
         </button>
       </div>
 
       {/* Role Selection Pill Bar */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5">
+      <div className="admin-roles-page__layout-c4d7e71">
         {roles.map((r) => {
           const count = adminUsers.filter((u) => u.role === r.slug).length;
           const isActive = activeRoleSlug === r.slug;
@@ -223,18 +223,18 @@ export const RolesPage: React.FC<RolesPageProps> = ({ initialTab, initialAction 
               key={r.slug}
               type="button"
               onClick={() => setActiveRoleSlug(r.slug)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
+              className={`admin-roles-page__action-a4e0119 ${
                 isActive
-                  ? "bg-[#6C2BD9] text-white shadow-xs"
-                  : "bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
+                  ? "admin-roles-page__action-c496e5e"
+                  : "admin-roles-page__action-6e1d799"
               }`}
             >
               <span>{r.name}</span>
               <span
-                className={`text-[9.5px] px-1.5 py-0.2 rounded-full font-mono ${
+                className={`admin-roles-page__badge-5bcd4e8 ${
                   isActive
-                    ? "bg-white/20 text-white"
-                    : "bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400"
+                    ? "admin-roles-page__text-7ff2b3e"
+                    : "admin-roles-page__text-9bcbc36"
                 }`}
               >
                 {count}
@@ -246,34 +246,34 @@ export const RolesPage: React.FC<RolesPageProps> = ({ initialTab, initialAction 
 
       {/* Active Role Meta Card with Actions */}
       {activeRole && (
-        <div className="admin-card p-4 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#131B2E]">
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base">
+        <div className="admin-roles-page__layout-67d1f69 admin-card">
+          <div className="admin-roles-page__section-d1e0028">
+            <div className="admin-roles-page__layout-47ff136">
+              <span className="admin-roles-page__text-68b0278">
                 {activeRole.name}
               </span>
-              <span className="font-mono text-[10px] px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
+              <span className="admin-roles-page__text-d0cc2ab">
                 {activeRole.slug}
               </span>
               {activeRole.is_system ? (
-                <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                <span className="admin-roles-page__text-518585c">
                   SYSTEM CORE
                 </span>
               ) : (
-                <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                <span className="admin-roles-page__text-e941aee">
                   CUSTOM ROLE
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+            <p className="admin-roles-page__body-text-9bee60e">
               {activeRole.description || "Custom operational role profile configured for the MohallaShop marketplace."}
             </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap">
-            <div className="text-xs text-slate-600 dark:text-slate-300 pr-2 border-r border-slate-200 dark:border-slate-700 hidden sm:block">
+          <div className="admin-roles-page__layout-354e7a7">
+            <div className="admin-roles-page__section-6b85393">
               Granted Actions:{" "}
-              <strong className="text-slate-900 dark:text-white font-bold">
+              <strong className="admin-roles-page__strong-5544819">
                 {activeRole.slug === "SUPER_ADMIN"
                   ? "ALL CAPABILITIES"
                   : activeRole.permissions?.length ?? 0}
@@ -285,7 +285,7 @@ export const RolesPage: React.FC<RolesPageProps> = ({ initialTab, initialAction 
               <button
                 type="button"
                 onClick={() => handleOpenEditModal(activeRole)}
-                className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer border border-slate-200 dark:border-slate-700"
+                className="admin-roles-page__action-e8f6e83"
               >
                 ✏️ Edit Permissions
               </button>
@@ -296,7 +296,7 @@ export const RolesPage: React.FC<RolesPageProps> = ({ initialTab, initialAction 
               <button
                 type="button"
                 onClick={() => handleDeleteRole(activeRole.slug)}
-                className="px-3 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 text-rose-700 dark:text-rose-300 text-xs font-semibold transition-colors cursor-pointer border border-rose-200 dark:border-rose-900"
+                className="admin-roles-page__action-30ba441"
               >
                 🗑️ Delete Role
               </button>
@@ -307,21 +307,21 @@ export const RolesPage: React.FC<RolesPageProps> = ({ initialTab, initialAction 
 
       {/* VIEW 1: DYNAMIC PERMISSION MATRIX TABLE */}
       {activeTab === "matrix" && (
-        <div className="admin-card overflow-hidden">
+        <div className="admin-roles-page__section-46e705f admin-card">
           {loading ? (
-            <div className="p-8 text-center text-xs text-slate-400">Loading permission definitions...</div>
+            <div className="admin-roles-page__section-dc31bcd">Loading permission definitions...</div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
+            <div className="admin-roles-page__section-31ffb8a">
+              <table className="admin-roles-page__table-9478676">
                 <thead>
-                  <tr className="bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[10.5px]">
-                    <th className="px-3.5 py-2.5 w-1/4">Functional Module</th>
-                    <th className="px-3.5 py-2.5 w-1/3">Action Key</th>
-                    <th className="px-3.5 py-2.5">Description</th>
-                    <th className="px-3.5 py-2.5 text-center">Authorization Status</th>
+                  <tr className="admin-roles-page__row-c6fb58b">
+                    <th className="admin-roles-page__column-heading-50704e5">Functional Module</th>
+                    <th className="admin-roles-page__column-heading-6a87f6c">Action Key</th>
+                    <th className="admin-roles-page__column-heading-5fe7cda">Description</th>
+                    <th className="admin-roles-page__column-heading-27d6235">Authorization Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 bg-white dark:bg-[#131B2E]">
+                <tbody className="admin-roles-page__tbody-d1d4daf">
                   {PERMISSION_MODULES.flatMap((mod) =>
                     mod.actions.map((act, actIdx) => {
                       const hasAccess =
@@ -331,29 +331,29 @@ export const RolesPage: React.FC<RolesPageProps> = ({ initialTab, initialAction 
                       return (
                         <tr
                           key={act.key}
-                          className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors"
+                          className="admin-roles-page__row-ef8c34f"
                         >
                           {actIdx === 0 && (
                             <td
                               rowSpan={mod.actions.length}
-                              className="px-3.5 py-2.5 font-bold text-slate-900 dark:text-white border-r border-slate-100 dark:border-slate-800/80 bg-slate-50/40 dark:bg-slate-900/40 align-top text-[11px]"
+                              className="admin-roles-page__cell-b228629"
                             >
-                              <div className="sticky top-14">{mod.name}</div>
+                              <div className="admin-roles-page__section-9d70068">{mod.name}</div>
                             </td>
                           )}
-                          <td className="px-3.5 py-2 font-mono text-slate-700 dark:text-slate-300 text-[11px]">
+                          <td className="admin-roles-page__cell-6f140a5">
                             {act.key}
                           </td>
-                          <td className="px-3.5 py-2 text-slate-500 dark:text-slate-400 text-[11px]">
+                          <td className="admin-roles-page__cell-e3b2885">
                             {act.description}
                           </td>
-                          <td className="px-3.5 py-2 text-center">
+                          <td className="admin-roles-page__cell-7d6a16b">
                             {hasAccess ? (
-                              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-bold text-xs">
+                              <span className="admin-roles-page__badge-e27fc05">
                                 ✓
                               </span>
                             ) : (
-                              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 text-xs">
+                              <span className="admin-roles-page__badge-2051ed2">
                                 —
                               </span>
                             )}
@@ -371,47 +371,47 @@ export const RolesPage: React.FC<RolesPageProps> = ({ initialTab, initialAction 
 
       {/* VIEW 2: ROLE USER ASSIGNMENTS */}
       {activeTab === "assignments" && (
-        <div className="admin-card overflow-hidden">
-          <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div className="admin-roles-page__section-46e705f admin-card">
+          <div className="admin-roles-page__layout-cd5dd0b">
             <div>
-              <h3 className="font-bold text-slate-900 dark:text-white text-sm">
+              <h3 className="admin-roles-page__heading-b00393f">
                 Administrators Assigned to {activeRole?.name}
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="admin-roles-page__body-text-9e44e7d">
                 Staff members currently provisioned with {activeRole?.slug} governance credentials.
               </p>
             </div>
-            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/40 text-[#6C2BD9] dark:text-purple-300 border border-purple-200 dark:border-purple-800">
+            <span className="admin-roles-page__badge-e706587">
               {assignedUsers.length} Active Accounts
             </span>
           </div>
 
           {assignedUsers.length === 0 ? (
-            <div className="p-12 text-center text-xs text-slate-400">
+            <div className="admin-roles-page__section-f8fa2e1">
               No administrator accounts are currently assigned to this role.
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
+            <div className="admin-roles-page__section-31ffb8a">
+              <table className="admin-roles-page__table-9478676">
                 <thead>
-                  <tr className="bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[10.5px]">
-                    <th className="px-3.5 py-2.5">Administrator</th>
-                    <th className="px-3.5 py-2.5">Username</th>
-                    <th className="px-3.5 py-2.5">Email</th>
-                    <th className="px-3.5 py-2.5">Status</th>
-                    <th className="px-3.5 py-2.5">Last Login</th>
+                  <tr className="admin-roles-page__row-c6fb58b">
+                    <th className="admin-roles-page__column-heading-5fe7cda">Administrator</th>
+                    <th className="admin-roles-page__column-heading-5fe7cda">Username</th>
+                    <th className="admin-roles-page__column-heading-5fe7cda">Email</th>
+                    <th className="admin-roles-page__column-heading-5fe7cda">Status</th>
+                    <th className="admin-roles-page__column-heading-5fe7cda">Last Login</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 bg-white dark:bg-[#131B2E]">
+                <tbody className="admin-roles-page__tbody-d1d4daf">
                   {assignedUsers.map((u) => (
-                    <tr key={u.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
-                      <td className="px-3.5 py-2.5 font-bold text-slate-900 dark:text-white">{u.name}</td>
-                      <td className="px-3.5 py-2.5 font-mono text-slate-700 dark:text-slate-300">@{u.username}</td>
-                      <td className="px-3.5 py-2.5 text-slate-500 dark:text-slate-400">{u.email}</td>
-                      <td className="px-3.5 py-2.5">
+                    <tr key={u.id} className="admin-roles-page__row-e33b79e">
+                      <td className="admin-roles-page__cell-30bcee6">{u.name}</td>
+                      <td className="admin-roles-page__cell-3e27f0c">@{u.username}</td>
+                      <td className="admin-roles-page__cell-4030b2a">{u.email}</td>
+                      <td className="admin-roles-page__cell-a99bbe4">
                         <StatusBadge status={u.status} size="sm" />
                       </td>
-                      <td className="px-3.5 py-2.5 text-slate-500 dark:text-slate-400 text-[10px]">
+                      <td className="admin-roles-page__cell-e4deba9">
                         {u.last_login_at ? new Date(u.last_login_at).toLocaleString() : "Never"}
                       </td>
                     </tr>
@@ -430,29 +430,29 @@ export const RolesPage: React.FC<RolesPageProps> = ({ initialTab, initialAction 
       {showRoleModal &&
         createPortal(
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150"
+            className="admin-roles-page__layout-0032f46"
             role="dialog"
             aria-modal="true"
           >
             {/* Modal Dialog Card */}
             <div
-              className="w-full max-w-xl bg-white dark:bg-[#131B2E] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-150 text-slate-900 dark:text-white"
+              className="admin-roles-page__layout-8f9b640"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Modal Header */}
-              <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0 bg-white dark:bg-[#131B2E]">
+              <div className="admin-roles-page__layout-e5dabcf">
                 <div>
-                  <h3 className="font-extrabold text-slate-900 dark:text-white text-base">
+                  <h3 className="admin-roles-page__heading-2d367df">
                     {isEditing ? `Edit Role: ${modalRoleName}` : "Create New Custom Role"}
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="admin-roles-page__body-text-a22c6c2">
                     Configure granular functional permissions across the marketplace.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowRoleModal(false)}
-                  className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-white transition-colors cursor-pointer text-sm"
+                  className="admin-roles-page__action-c7e8363"
                   aria-label="Close modal"
                 >
                   ✕
@@ -460,11 +460,11 @@ export const RolesPage: React.FC<RolesPageProps> = ({ initialTab, initialAction 
               </div>
 
               {/* Modal Scrollable Form Body */}
-              <form onSubmit={handleSubmitRole} className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 text-xs">
+              <form onSubmit={handleSubmitRole} className="admin-roles-page__form-f57215d">
                 {/* Role Details */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="admin-roles-page__layout-788d7ff">
                   <div>
-                    <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">
+                    <label className="admin-roles-page__field-label-fab2473">
                       Role Display Name *
                     </label>
                     <input
@@ -480,12 +480,12 @@ export const RolesPage: React.FC<RolesPageProps> = ({ initialTab, initialAction 
                       }}
                       required
                       placeholder="e.g. Regional Operations Lead"
-                      className="w-full h-9 px-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-1 focus:ring-purple-600"
+                      className="admin-roles-page__field-b1404b6"
                     />
                   </div>
 
                   <div>
-                    <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">
+                    <label className="admin-roles-page__field-label-fab2473">
                       System Identifier Slug *
                     </label>
                     <input
@@ -495,13 +495,13 @@ export const RolesPage: React.FC<RolesPageProps> = ({ initialTab, initialAction 
                       disabled={isEditing}
                       required
                       placeholder="e.g. REGIONAL_OPS_LEAD"
-                      className="w-full h-9 px-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white font-mono text-[11px] focus:outline-none focus:ring-1 focus:ring-purple-600 disabled:opacity-60"
+                      className="admin-roles-page__field-2547f77"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">
+                  <label className="admin-roles-page__field-label-fab2473">
                     Role Description
                   </label>
                   <input
@@ -509,33 +509,33 @@ export const RolesPage: React.FC<RolesPageProps> = ({ initialTab, initialAction 
                     value={modalRoleDescription}
                     onChange={(e) => setModalRoleDescription(e.target.value)}
                     placeholder="Brief description of this role's operational scope..."
-                    className="w-full h-9 px-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-1 focus:ring-purple-600"
+                    className="admin-roles-page__field-b1404b6"
                   />
                 </div>
 
                 {/* Permissions Selector Header */}
-                <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div className="admin-roles-page__layout-02ee6d6">
                   <div>
-                    <label className="font-extrabold text-slate-900 dark:text-white text-xs block">
+                    <label className="admin-roles-page__field-label-4f206e2">
                       Assigned Capabilities ({modalSelectedPermissions.length} selected)
                     </label>
-                    <span className="text-[10.5px] text-slate-500">
+                    <span className="admin-roles-page__text-28f40ae">
                       Check each action this role is authorized to execute.
                     </span>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="admin-roles-page__layout-bd361ac">
                     <button
                       type="button"
                       onClick={handleSelectAll}
-                      className="text-[11px] font-bold text-purple-600 dark:text-purple-400 hover:underline cursor-pointer"
+                      className="admin-roles-page__action-fd9aee4"
                     >
                       Select All
                     </button>
-                    <span className="text-slate-300 dark:text-slate-700">|</span>
+                    <span className="admin-roles-page__text-cb52cc1">|</span>
                     <button
                       type="button"
                       onClick={handleClearAll}
-                      className="text-[11px] font-bold text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 cursor-pointer"
+                      className="admin-roles-page__action-f1afbdf"
                     >
                       Clear All
                     </button>
@@ -543,43 +543,43 @@ export const RolesPage: React.FC<RolesPageProps> = ({ initialTab, initialAction 
                 </div>
 
                 {/* Grouped Permission Checkboxes */}
-                <div className="space-y-3 pt-1">
+                <div className="admin-roles-page__section-c9ffe43">
                   {PERMISSION_MODULES.map((mod) => (
                     <div
                       key={mod.module}
-                      className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 space-y-2"
+                      className="admin-roles-page__panel-2ec9077"
                     >
-                      <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center justify-between">
+                      <div className="admin-roles-page__layout-6c4e6e3">
                         <span>{mod.name}</span>
-                        <span className="text-[10px] text-slate-400 font-mono">
+                        <span className="admin-roles-page__text-457e052">
                           {mod.actions.filter((a) => modalSelectedPermissions.includes(a.key)).length} /{" "}
                           {mod.actions.length}
                         </span>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                      <div className="admin-roles-page__layout-37a3f4d">
                         {mod.actions.map((act) => {
                           const isChecked = modalSelectedPermissions.includes(act.key);
                           return (
                             <label
                               key={act.key}
-                              className={`flex items-start gap-2 p-2 rounded-lg border transition-all cursor-pointer select-none ${
+                              className={`admin-roles-page__field-label-a549339 ${
                                 isChecked
-                                  ? "bg-purple-50 dark:bg-purple-950/40 border-purple-200 dark:border-purple-800"
-                                  : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-slate-300"
+                                  ? "admin-roles-page__field-label-e8b63ec"
+                                  : "admin-roles-page__field-label-2bcfd11"
                               }`}
                             >
                               <input
                                 type="checkbox"
                                 checked={isChecked}
                                 onChange={() => togglePermission(act.key)}
-                                className="mt-0.5 rounded text-purple-600 focus:ring-purple-500 shrink-0"
+                                className="admin-roles-page__field-a660706"
                               />
-                              <div className="min-w-0 flex-1">
-                                <div className="font-bold text-slate-900 dark:text-white text-[11px]">
+                              <div className="admin-roles-page__section-d1e0028">
+                                <div className="admin-roles-page__section-ec5d33f">
                                   {act.name}
                                 </div>
-                                <div className="text-[9.5px] text-slate-500 dark:text-slate-400 line-clamp-1">
+                                <div className="admin-roles-page__section-6016187">
                                   {act.description}
                                 </div>
                               </div>
@@ -592,22 +592,22 @@ export const RolesPage: React.FC<RolesPageProps> = ({ initialTab, initialAction 
                 </div>
 
                 {/* Modal Footer Controls */}
-                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2 shrink-0">
+                <div className="admin-roles-page__layout-91feae4">
                   <button
                     type="button"
                     onClick={() => setShowRoleModal(false)}
-                    className="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg font-semibold text-xs transition-colors cursor-pointer"
+                    className="admin-roles-page__action-3b72991"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="px-5 py-2 bg-[#6C2BD9] hover:bg-[#5B21B6] text-white rounded-lg font-bold text-xs shadow-xs transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+                    className="admin-roles-page__action-991a301"
                   >
                     {isSubmitting ? (
                       <>
-                        <span className="w-3 h-3 rounded-full border-2 border-white border-t-transparent animate-spin" />
+                        <span className="admin-roles-page__badge-86267b2" />
                         <span>Saving...</span>
                       </>
                     ) : (

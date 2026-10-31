@@ -90,18 +90,18 @@ export const MasterProductCard: React.FC<MasterProductCardProps> = ({
       onClick={handleProductOpen}
       className={
         isGrid
-          ? `${isExtraDesktopOnly ? "hidden sm:flex" : "flex"} w-full flex-col justify-between bg-white rounded-2xl border border-[#D8C7FB] hover:border-[#6C2BD9]/40 p-1.5 sm:p-2 md:p-2.5 hover-lift shadow-2xs group transition-all ${className} ${onSelectProduct ? "cursor-pointer" : ""}`
-          : `w-[128px] sm:w-[145px] md:w-[155px] lg:w-[165px] xl:w-[175px] flex-shrink-0 snap-start flex flex-col justify-between bg-white rounded-2xl border border-[#D8C7FB] hover:border-[#6C2BD9]/40 p-1.5 sm:p-2 hover-lift shadow-2xs group transition-all ${className} ${onSelectProduct ? "cursor-pointer" : ""}`
+          ? `${isExtraDesktopOnly ? "showcasemastercomponents__container-001" : "showcasemastercomponents__layout-001"} showcasemastercomponents__card-001 hover-lift ${className} ${onSelectProduct ? "showcasemastercomponents__container-002" : ""}`
+          : `showcasemastercomponents__card-002 hover-lift ${className} ${onSelectProduct ? "showcasemastercomponents__container-002" : ""}`
       }
     >
       <div>
         {/* Image Container with Badges & Shop Pill Overlay */}
         <div
-          className="relative rounded-xl overflow-hidden aspect-square bg-[#FAF8FF] mb-1 sm:mb-1.5 border border-black/5"
+          className="showcasemastercomponents__container-003"
         >
           {/* Discount Badge */}
           {item.off && (
-            <span className="absolute top-1 left-1 z-10 bg-[#6C2BD9] text-white text-[7px] sm:text-[8px] font-black px-1.5 py-0.5 rounded leading-none shadow-xs">
+            <span className="showcasemastercomponents__text-001">
               {item.off}
             </span>
           )}
@@ -110,7 +110,7 @@ export const MasterProductCard: React.FC<MasterProductCardProps> = ({
           <button
             type="button"
             onClick={handleFav}
-            className="absolute top-1 right-1 z-10 w-5 h-5 rounded-full bg-white/90 hover:bg-white text-gray-500 hover:text-red-500 flex items-center justify-center text-[9px] shadow-2xs transition-colors cursor-pointer"
+            className="showcasemastercomponents__danger-button-001"
             title="Add to wishlist"
           >
             {activeFav ? "❤️" : "♡"}
@@ -120,7 +120,7 @@ export const MasterProductCard: React.FC<MasterProductCardProps> = ({
           <img
             src={item.img}
             alt={item.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+            className="showcasemastercomponents__image-001"
             loading="lazy"
             onError={(e) => {
               e.currentTarget.style.display = "none";
@@ -141,24 +141,24 @@ export const MasterProductCard: React.FC<MasterProductCardProps> = ({
         </div>
 
         {/* Product Name */}
-        <div className="font-bold text-[#171329] text-[10px] sm:text-[11.5px] lg:text-[12px] leading-tight truncate px-0.5">
+        <div className="showcasemastercomponents__container-004">
           {item.name}
         </div>
 
         {/* Weight / Unit (if available) */}
         {(item.weight || item.unit) && (
-          <div className="text-[8px] sm:text-[9px] text-[#6B6580] leading-none mt-0.5 px-0.5 truncate">
+          <div className="showcasemastercomponents__container-005">
             {item.weight || item.unit}
           </div>
         )}
 
         {/* Price Row */}
-        <div className="flex items-baseline gap-1 mt-0.5 mb-1.5 px-0.5">
-          <span className="text-[11px] sm:text-[12px] lg:text-[13px] font-black text-[#171329]">
+        <div className="showcasemastercomponents__layout-002">
+          <span className="showcasemastercomponents__text-002">
             ₹{item.price}
           </span>
           {displayOldPrice && (
-            <span className="text-[8px] sm:text-[9px] text-gray-400 line-through font-medium">
+            <span className="showcasemastercomponents__text-003">
               {displayOldPrice}
             </span>
           )}
@@ -166,11 +166,11 @@ export const MasterProductCard: React.FC<MasterProductCardProps> = ({
       </div>
 
       {/* Add Button */}
-      <div className="w-full">
+      <div className="showcasemastercomponents__container-006">
         <AddToCartButton
           cartQty={qty}
           size="sm"
-          className="h-6.5 sm:h-7.5 text-[9.5px] sm:text-[10.5px] px-1 font-bold rounded-lg sm:rounded-xl"
+          className="showcasemastercomponents__addtocartbutton-001"
           onAdd={(e) =>
             onAdd(
               {
@@ -247,13 +247,13 @@ export const MasterShopCard: React.FC<MasterShopCardProps> = ({
   return (
     <div
       onClick={() => onSelectShop && onSelectShop(shop)}
-      className={`w-[150px] sm:w-[175px] md:w-[195px] lg:w-[210px] flex-shrink-0 snap-start bg-white rounded-xl sm:rounded-2xl border border-[#D8C7FB] hover:border-[#6C2BD9]/50 p-2 sm:p-2.5 flex flex-col justify-between shadow-2xs cursor-pointer group hover-lift transition-all ${className}`}
+      className={`showcasemastercomponents__card-003 hover-lift ${className}`}
     >
       <div>
         {/* Shop Image with Delivery Time & Wishlist Badge */}
-        <div className="relative h-18 sm:h-22 md:h-24 rounded-lg sm:rounded-xl overflow-hidden mb-1.5 sm:mb-2 bg-[#F8F5FF]">
+        <div className="showcasemastercomponents__container-007">
           {shop.time && (
-            <div className="absolute top-1.5 left-1.5 z-10 bg-white/95 backdrop-blur-xs text-[8px] sm:text-[9px] font-extrabold text-[#171329] px-1.5 py-0.2 rounded-full shadow-2xs border border-[#E8DFFF] leading-tight">
+            <div className="showcasemastercomponents__pill-001 py-0.2">
               {shop.time}
             </div>
           )}
@@ -262,7 +262,7 @@ export const MasterShopCard: React.FC<MasterShopCardProps> = ({
           <button
             type="button"
             onClick={handleFav}
-            className="absolute top-1.5 right-1.5 z-10 w-5 h-5 rounded-full bg-black/35 hover:bg-black/55 backdrop-blur-xs flex items-center justify-center text-[10px] text-white cursor-pointer transition-transform active:scale-90"
+            className="showcasemastercomponents__action-button-001"
             title="Wishlist shop"
           >
             {activeFav ? "❤️" : "🤍"}
@@ -270,7 +270,7 @@ export const MasterShopCard: React.FC<MasterShopCardProps> = ({
 
           {/* Tag */}
           {shop.tag && (
-            <div className="absolute bottom-1.5 left-1.5 z-10 bg-black/50 backdrop-blur-xs text-[7.5px] sm:text-[8px] font-bold text-white px-1.5 py-0.2 rounded-full leading-none">
+            <div className="showcasemastercomponents__pill-002 py-0.2">
               {shop.tag}
             </div>
           )}
@@ -278,7 +278,7 @@ export const MasterShopCard: React.FC<MasterShopCardProps> = ({
           <img
             src={shopImg}
             alt={shop.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            className="showcasemastercomponents__image-002"
             loading="lazy"
             onError={(e) => {
               (e.currentTarget as HTMLImageElement).src = "/images/1655522060985-6769176edff7.jpg";
@@ -287,25 +287,25 @@ export const MasterShopCard: React.FC<MasterShopCardProps> = ({
         </div>
 
         {/* Shop Name */}
-        <div className="font-display font-extrabold text-[#171329] text-[11px] sm:text-xs md:text-sm leading-tight truncate">
+        <div className="showcasemastercomponents__container-008">
           {shop.name}
         </div>
 
         {/* Rating, Reviews, Dist & Open Status */}
-        <div className="flex items-center gap-1 text-[8px] sm:text-[9px] text-[#6C2BD9] font-bold mt-0.5 sm:mt-1">
-          <span className="text-amber-500 text-[9px] sm:text-[10px]">★</span>
+        <div className="showcasemastercomponents__layout-003">
+          <span className="showcasemastercomponents__text-004">★</span>
           <span>
             {displayRating} ({displayReviews})
           </span>
-          <span className="text-gray-300">·</span>
-          <span className="text-gray-500">{displayDist}</span>
-          <span className="bg-[#DCFCE7] text-[#16A34A] text-[7px] sm:text-[8px] font-bold px-1.5 py-0.1 rounded-full ml-auto leading-none border border-emerald-200">
+          <span className="showcasemastercomponents__text-005">·</span>
+          <span className="showcasemastercomponents__text-006">{displayDist}</span>
+          <span className="showcasemastercomponents__status-badge-001 py-0.1">
             Open
           </span>
         </div>
 
         {/* Free Delivery text */}
-        <div className="text-[7.5px] sm:text-[8.5px] text-[#16A34A] font-semibold mt-1 truncate">
+        <div className="showcasemastercomponents__container-009">
           🛵 {deliveryText.startsWith("Free") ? deliveryText : `Free delivery above ${deliveryText}`}
         </div>
       </div>
@@ -317,7 +317,7 @@ export const MasterShopCard: React.FC<MasterShopCardProps> = ({
           e.stopPropagation();
           if (onSelectShop) onSelectShop(shop);
         }}
-        className="w-full mt-2 bg-[#6C2BD9] hover:bg-[#5B21B6] text-white py-1.5 rounded-lg text-[8.5px] sm:text-[9.5px] font-extrabold transition-colors flex items-center justify-center gap-1 cursor-pointer"
+        className="showcasemastercomponents__action-button-002"
       >
         <span>View Shop</span>
         <span>→</span>
@@ -351,36 +351,36 @@ export const MasterSectionHeader: React.FC<MasterSectionHeaderProps> = ({
   showScrollButtons = true,
 }) => {
   return (
-    <div className="flex items-center justify-between mb-2 sm:mb-2.5">
-      <div className="flex items-center gap-1.5 sm:gap-2">
+    <div className="showcasemastercomponents__layout-004">
+      <div className="showcasemastercomponents__layout-005">
         {icon && (
-          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-[#EDE9FE] text-[#6C2BD9] flex items-center justify-center text-xs sm:text-sm shadow-2xs">
+          <div className="showcasemastercomponents__layout-006">
             {icon}
           </div>
         )}
         <div>
-          <h3 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
+          <h3 className="showcasemastercomponents__heading-001">
             {title}
           </h3>
           {subtitle && (
-            <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
+            <p className="showcasemastercomponents__copy-001">
               {subtitle}
             </p>
           )}
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5 sm:gap-2">
+      <div className="showcasemastercomponents__layout-005">
         {/* Desktop Left/Right Navigation Arrows */}
         {showScrollButtons && onScrollLeft && onScrollRight && (
-          <div className="hidden sm:flex items-center gap-1">
+          <div className="showcasemastercomponents__container-010">
             <button
               type="button"
               onClick={onScrollLeft}
               aria-label="Scroll left"
-              className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
+              className="showcasemastercomponents__action-button-003"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="showcasemastercomponents__icon-001">
                 <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
@@ -388,9 +388,9 @@ export const MasterSectionHeader: React.FC<MasterSectionHeaderProps> = ({
               type="button"
               onClick={onScrollRight}
               aria-label="Scroll right"
-              className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-2xs active:scale-95 cursor-pointer"
+              className="showcasemastercomponents__action-button-003"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="showcasemastercomponents__icon-001">
                 <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
@@ -401,7 +401,7 @@ export const MasterSectionHeader: React.FC<MasterSectionHeaderProps> = ({
           <button
             type="button"
             onClick={onSeeAll}
-            className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5 shrink-0"
+            className="showcasemastercomponents__action-button-004"
           >
             <span>{seeAllText}</span>
             <span>→</span>
@@ -470,7 +470,7 @@ export const MasterProductCarousel: React.FC<MasterProductCarouselProps> = ({
 
       <div
         ref={scrollRef}
-        className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2.5 -mt-2 pb-2.5 -mx-1 px-1 scroll-smooth"
+        className="showcasemastercomponents__layout-007"
         style={{ scrollbarWidth: "none" }}
       >
         {items.map((item, idx) => (
@@ -491,7 +491,7 @@ export const MasterProductCarousel: React.FC<MasterProductCarouselProps> = ({
 
   if (wrapperBox) {
     return (
-      <div className="bg-white border border-[#E8DFFF] rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 shadow-2xs">
+      <div className="showcasemastercomponents__card-004">
         {content}
       </div>
     );
@@ -548,7 +548,7 @@ export const MasterShopCarousel: React.FC<MasterShopCarouselProps> = ({
 
       <div
         ref={scrollRef}
-        className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2.5 -mt-2 pb-2.5 -mx-1 px-1 scroll-smooth"
+        className="showcasemastercomponents__layout-007"
         style={{ scrollbarWidth: "none" }}
       >
         {shops.map((shop, idx) => (

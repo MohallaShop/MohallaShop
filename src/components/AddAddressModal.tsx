@@ -349,22 +349,22 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
   if (!isOpen) return null;
 
   const modalContent = (
-    <div className="fixed inset-0 z-[99999] w-full h-full h-[100dvh] bg-white flex flex-col overflow-hidden animate-fade-in">
+    <div className="addaddressmodal__overlay-001 animate-fade-in">
       {/* Full Window Modal Content */}
-      <div className="relative w-full h-full flex flex-col bg-white overflow-hidden">
+      <div className="addaddressmodal__layout-001">
         {/* Modal Header with Clear Back Button */}
-        <div className="px-3 sm:px-6 py-3.5 border-b border-[#E4E0F5] flex items-center justify-between bg-white sticky top-0 z-30 flex-shrink-0 shadow-xs">
-          <div className="flex items-center gap-2.5">
+        <div className="addaddressmodal__layout-002">
+          <div className="addaddressmodal__layout-003">
             <button
               type="button"
               onClick={handleBackStep}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F0EEFF] hover:bg-[#EDE9FE] text-[#5B21F5] font-bold text-xs sm:text-sm transition-all cursor-pointer shadow-2xs"
+              className="addaddressmodal__action-button-001"
               title="Go back one step"
             >
               ← Back
             </button>
             <div>
-              <h3 className="text-sm sm:text-base font-extrabold text-[#1A1A2E]">
+              <h3 className="addaddressmodal__heading-001">
                 {editingAddress
                   ? "Edit delivery address"
                   : "Add new delivery address"}
@@ -375,7 +375,7 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-[#F4F1FF] hover:bg-[#EBE6FD] text-[#5B21F5] flex items-center justify-center font-bold text-sm transition-colors cursor-pointer shadow-xs"
+            className="addaddressmodal__action-button-002"
             aria-label="Close"
           >
             ✕
@@ -383,13 +383,13 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
         </div>
 
         {/* Modal Body */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-6 bg-[#FAF9FF]">
-          <div className="max-w-4xl mx-auto w-full">
-            <div className="space-y-4">
+        <div className="addaddressmodal__container-001">
+          <div className="addaddressmodal__container-002">
+            <div className="addaddressmodal__container-003">
                 {/* Search Bar */}
-                <div className="relative z-[500]">
-                  <div className="relative flex items-center">
-                    <span className="absolute left-3.5 text-gray-400 text-sm pointer-events-none">
+                <div className="addaddressmodal__container-004">
+                  <div className="addaddressmodal__layout-004">
+                    <span className="addaddressmodal__text-001">
                       🔍
                     </span>
                     <input
@@ -407,7 +407,7 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                         }
                       }}
                       placeholder="Search for a new area, locality, street..."
-                      className="w-full pl-10 pr-10 py-3 bg-white border border-[#D4CEF2] focus:border-[#5B21F5] focus:bg-white focus:outline-none rounded-2xl text-xs sm:text-sm text-[#1A1A2E] placeholder-gray-400 font-medium transition-all shadow-xs select-text"
+                      className="addaddressmodal__form-field-001"
                       style={{ userSelect: "text", WebkitUserSelect: "text" }}
                     />
                     {searchQuery && (
@@ -417,7 +417,7 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                           setSearchQuery("");
                           setShowDropdown(false);
                         }}
-                        className="absolute right-3 text-xs text-gray-400 hover:text-gray-600 cursor-pointer"
+                        className="addaddressmodal__action-button-003"
                       >
                         ✕
                       </button>
@@ -426,17 +426,17 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
 
                   {/* Suggestions Dropdown */}
                   {showDropdown && suggestions.length > 0 && (
-                    <div className="absolute top-full left-0 right-0 mt-1.5 bg-white border border-[#E4E0F5] rounded-2xl shadow-xl overflow-hidden max-h-48 overflow-y-auto z-50 divide-y divide-[#F4F1FF]">
+                    <div className="addaddressmodal__card-001">
                       {suggestions.map((sug, i) => (
                         <div
                           key={i}
                           onClick={() => handleSelectSuggestion(sug)}
-                          className="p-3 hover:bg-[#F4F1FF] cursor-pointer transition-colors flex items-start gap-2.5 text-left"
+                          className="addaddressmodal__layout-005"
                         >
-                          <span className="text-sm mt-0.5 text-[#5B21F5] flex-shrink-0">📍</span>
-                          <div className="min-w-0 flex-1">
-                            <p className="text-xs font-bold text-[#1A1A2E] truncate">{sug.title}</p>
-                            <p className="text-[11px] text-[#7C6FA0] truncate">{sug.subtitle}</p>
+                          <span className="addaddressmodal__text-002">📍</span>
+                          <div className="addaddressmodal__container-005">
+                            <p className="addaddressmodal__copy-001">{sug.title}</p>
+                            <p className="addaddressmodal__copy-002">{sug.subtitle}</p>
                           </div>
                         </div>
                       ))}
@@ -445,7 +445,7 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                 </div>
 
                 {/* Real Google Map with Fixed Center Pin */}
-                <div className="w-full rounded-2xl overflow-hidden border border-[#E4E0F5] shadow-xs">
+                <div className="addaddressmodal__container-006">
                   <DeliveryLocationMap
                     currentGps={currentGps}
                     deliveryLat={selectedCoords?.lat ?? null}
@@ -460,22 +460,22 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                 </div>
 
                 {/* Detected Location Card & House Number + Area Inputs */}
-                <div className="p-4 sm:p-5 bg-white border border-[#E4E0F5] rounded-2xl shadow-xs space-y-4">
+                <div className="addaddressmodal__card-002">
                   {/* Detected Location Card */}
-                  <div className="flex items-start gap-3 p-3.5 bg-[#F8F5FF] border border-[#E8DFFF] rounded-xl">
-                    <span className="text-xl text-[#5B21F5] mt-0.5 flex-shrink-0">📍</span>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs sm:text-sm font-extrabold text-[#1A1A2E] leading-snug">
+                  <div className="addaddressmodal__layout-006">
+                    <span className="addaddressmodal__text-003">📍</span>
+                    <div className="addaddressmodal__container-005">
+                      <p className="addaddressmodal__copy-003">
                         {detectedAddressTitle || "Selected doorstep location"}
                       </p>
-                      <p className="text-[11px] sm:text-xs text-[#7C6FA0] mt-0.5 leading-snug">
+                      <p className="addaddressmodal__copy-004">
                         {detectedAddressSubtitle || "Position pin exactly where delivery partner should arrive"}
                       </p>
                     </div>
                   </div>
 
                   {formError && (
-                    <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl flex items-center gap-2 animate-fade-in">
+                    <div className="addaddressmodal__layout-007 animate-fade-in">
                       <span>⚠️</span>
                       <span>{formError}</span>
                     </div>
@@ -493,15 +493,15 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                         }
                       }
                     }}
-                    className="space-y-4 select-text"
+                    className="addaddressmodal__form-001"
                     style={{ userSelect: "text", WebkitUserSelect: "text" }}
                   >
                     {/* House Number and Area Inputs */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div className="addaddressmodal__grid-001">
                       {/* House / Flat No. */}
                       <div>
-                        <label className="block text-[11px] sm:text-xs font-bold text-[#1A1A2E] mb-1.5">
-                          House / Flat / Floor No. & Building <span className="text-rose-500">*</span>
+                        <label className="addaddressmodal__field-label-001">
+                          House / Flat / Floor No. & Building <span className="addaddressmodal__text-004">*</span>
                         </label>
                         <input
                           ref={houseInputRef}
@@ -521,15 +521,15 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                           enterKeyHint="next"
                           autoComplete="address-line1"
                           placeholder="e.g. Flat 402, Shivam Enclave, 3rd Floor"
-                          className="w-full px-3.5 py-2.5 bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl text-xs sm:text-sm text-[#1A1A2E] font-medium focus:border-[#5B21F5] focus:bg-white focus:outline-none placeholder-gray-400 transition-all shadow-2xs select-text"
+                          className="addaddressmodal__form-field-002"
                           style={{ userSelect: "text", WebkitUserSelect: "text" }}
                         />
                       </div>
 
                       {/* Area / Locality / Street */}
                       <div>
-                        <label className="block text-[11px] sm:text-xs font-bold text-[#1A1A2E] mb-1.5">
-                          Area, Street, Locality <span className="text-rose-500">*</span>
+                        <label className="addaddressmodal__field-label-001">
+                          Area, Street, Locality <span className="addaddressmodal__text-004">*</span>
                         </label>
                         <input
                           ref={areaInputRef}
@@ -549,7 +549,7 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                           enterKeyHint="next"
                           autoComplete="address-level2"
                           placeholder="e.g. 20/649 Tranch Road, Dattpura"
-                          className="w-full px-3.5 py-2.5 bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl text-xs sm:text-sm text-[#1A1A2E] font-medium focus:border-[#5B21F5] focus:bg-white focus:outline-none placeholder-gray-400 transition-all shadow-2xs select-text"
+                          className="addaddressmodal__form-field-002"
                           style={{ userSelect: "text", WebkitUserSelect: "text" }}
                         />
                       </div>
@@ -557,8 +557,8 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
 
                     {/* Landmark (Optional) */}
                     <div>
-                      <label className="block text-[11px] sm:text-xs font-bold text-[#5B5573] mb-1.5">
-                        Landmark <span className="text-gray-400 text-[11px] font-normal">(Optional)</span>
+                      <label className="addaddressmodal__field-label-002">
+                        Landmark <span className="addaddressmodal__text-005">(Optional)</span>
                       </label>
                       <input
                         ref={landmarkInputRef}
@@ -573,17 +573,17 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                         }}
                         enterKeyHint="next"
                         placeholder="e.g. Near Jain Temple, Opposite Water Tank"
-                        className="w-full px-3.5 py-2.5 bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl text-xs sm:text-sm text-[#1A1A2E] font-medium focus:border-[#5B21F5] focus:bg-white focus:outline-none placeholder-gray-400 transition-all shadow-2xs select-text"
+                        className="addaddressmodal__form-field-002"
                         style={{ userSelect: "text", WebkitUserSelect: "text" }}
                       />
                     </div>
 
                     {/* Save address as: Small compact option chips */}
-                    <div className="space-y-1.5 pt-1">
-                      <label className="block text-[11px] font-bold text-[#1A1A2E] uppercase tracking-wider">
+                    <div className="addaddressmodal__container-007">
+                      <label className="addaddressmodal__field-label-003">
                         Save address as:
                       </label>
-                      <div className="flex items-center gap-2">
+                      <div className="addaddressmodal__layout-008">
                         {[
                           { key: "Home", label: "Home", emoji: "🏠" },
                           { key: "Work", label: "Work / Office", emoji: "🏢" },
@@ -593,10 +593,10 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                             key={t.key}
                             type="button"
                             onClick={() => setTag(t.key)}
-                            className={`py-1.5 px-3 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition-all cursor-pointer ${
+                            className={`addaddressmodal__action-button-004 ${
                               tag === t.key
-                                ? "border-[#5B21F5] bg-[#F4F1FF] text-[#5B21F5] shadow-2xs"
-                                : "border-[#D4CEF2] bg-white text-[#5B5573] hover:border-[#5B21F5]/40"
+                                ? "addaddressmodal__action-button-005"
+                                : "addaddressmodal__action-button-006"
                             }`}
                           >
                             <span>{t.emoji}</span>
@@ -607,15 +607,15 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                     </div>
 
                     {/* Receiver Details (Myself or Someone Else) */}
-                    <div className="space-y-3 pt-2.5 border-t border-[#E4E0F5]">
-                      <div className="flex items-center justify-between">
-                        <label className="text-[11px] font-bold text-[#1A1A2E] uppercase tracking-wider">
+                    <div className="addaddressmodal__container-008">
+                      <div className="addaddressmodal__layout-009">
+                        <label className="addaddressmodal__field-label-004">
                           Receiver Details:
                         </label>
 
                         {/* Myself vs Someone Else Radio Selector */}
-                        <div className="flex items-center gap-3 text-xs font-semibold text-[#1A1A2E]">
-                          <label className="flex items-center gap-1.5 cursor-pointer">
+                        <div className="addaddressmodal__layout-010">
+                          <label className="addaddressmodal__field-label-005">
                             <input
                               type="radio"
                               name="receiverChoice"
@@ -625,12 +625,12 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                                 setReceiverName(user?.name || "");
                                 setReceiverPhone(user?.mobile || "");
                               }}
-                              className="accent-[#5B21F5] cursor-pointer"
+                              className="addaddressmodal__form-field-003"
                             />
                             <span>Myself</span>
                           </label>
 
-                          <label className="flex items-center gap-1.5 cursor-pointer">
+                          <label className="addaddressmodal__field-label-005">
                             <input
                               type="radio"
                               name="receiverChoice"
@@ -640,7 +640,7 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                                 setReceiverName("");
                                 setReceiverPhone("");
                               }}
-                              className="accent-[#5B21F5] cursor-pointer"
+                              className="addaddressmodal__form-field-003"
                             />
                             <span>Someone else</span>
                           </label>
@@ -648,10 +648,10 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                       </div>
 
                       {/* Receiver Name and Phone Inputs */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="addaddressmodal__grid-002">
                         <div>
-                          <label className="block text-[11px] font-bold text-[#1A1A2E] mb-1">
-                            Receiver's Name <span className="text-rose-500">*</span>
+                          <label className="addaddressmodal__field-label-006">
+                            Receiver's Name <span className="addaddressmodal__text-004">*</span>
                           </label>
                           <input
                             ref={receiverNameInputRef}
@@ -671,14 +671,14 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                             enterKeyHint="next"
                             autoComplete="name"
                             placeholder="Full name of person receiving order"
-                            className="w-full px-3.5 py-2.5 bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl text-xs sm:text-sm text-[#1A1A2E] font-medium focus:border-[#5B21F5] focus:bg-white focus:outline-none placeholder-gray-400 shadow-2xs select-text"
+                            className="addaddressmodal__form-field-004"
                             style={{ userSelect: "text", WebkitUserSelect: "text" }}
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[11px] font-bold text-[#1A1A2E] mb-1">
-                            Receiver's Contact Number <span className="text-rose-500">*</span>
+                          <label className="addaddressmodal__field-label-006">
+                            Receiver's Contact Number <span className="addaddressmodal__text-004">*</span>
                           </label>
                           <input
                             ref={receiverPhoneInputRef}
@@ -715,24 +715,24 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                             enterKeyHint="done"
                             autoComplete="tel"
                             placeholder="10-digit mobile number for rider"
-                            className="w-full px-3.5 py-2.5 bg-[#FAF9FF] border border-[#D4CEF2] rounded-xl text-xs sm:text-sm text-[#1A1A2E] font-medium focus:border-[#5B21F5] focus:bg-white focus:outline-none placeholder-gray-400 shadow-2xs select-text"
+                            className="addaddressmodal__form-field-004"
                             style={{ userSelect: "text", WebkitUserSelect: "text" }}
                           />
                         </div>
                       </div>
-                      <p className="text-[10.5px] text-[#7C6FA0]">
+                      <p className="addaddressmodal__copy-005">
                         📞 Delivery partner/rider will contact this number upon arrival.
                       </p>
                     </div>
 
                     {/* Default Address Checkbox */}
-                    <div className="pt-1">
-                      <label className="flex items-center gap-2 text-xs font-semibold text-[#1A1A2E] cursor-pointer">
+                    <div className="addaddressmodal__container-009">
+                      <label className="addaddressmodal__field-label-007">
                         <input
                           type="checkbox"
                           checked={isDefault}
                           onChange={(e) => setIsDefault(e.target.checked)}
-                          className="w-4 h-4 rounded-md accent-[#5B21F5] cursor-pointer"
+                          className="addaddressmodal__form-field-005"
                         />
                         <span>Make this my default delivery address</span>
                       </label>
@@ -743,11 +743,11 @@ export const AddAddressModal: React.FC<AddAddressModalProps> = ({
                       ref={submitBtnRef}
                       type="submit"
                       disabled={isSubmitting}
-                      className="w-full py-3.5 bg-[#5B21F5] hover:bg-[#4A17D4] active:scale-[0.98] disabled:opacity-60 text-white font-extrabold text-sm rounded-xl shadow-md shadow-[#5B21F5]/25 transition-all cursor-pointer flex items-center justify-center gap-2 mt-2"
+                      className="addaddressmodal__action-button-007"
                     >
                       {isSubmitting ? (
                         <>
-                          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                          <div className="addaddressmodal__pill-001" />
                           <span>Saving Address...</span>
                         </>
                       ) : (

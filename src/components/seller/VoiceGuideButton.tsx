@@ -56,27 +56,27 @@ export const VoiceGuideButton: React.FC<VoiceGuideButtonProps> = ({ text, stepTi
     <button
       type="button"
       onClick={toggleSpeech}
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer select-none ${
+      className={`sellervoiceguidebutton__action-button-001 ${
         isPlaying
-          ? "bg-[#5B21F5] border-[#5B21F5] text-white shadow-xs"
-          : "bg-white border-[#E2E8F0] hover:bg-[#F8FAFC] text-[#475569] hover:text-[#0F172A]"
+          ? "sellervoiceguidebutton__action-button-002"
+          : "sellervoiceguidebutton__action-button-003"
       } ${className}`}
       title={isPlaying ? "Stop Voice Guide" : `Voice Guide: ${stepTitle || "Listen to instructions"}`}
       aria-label={isPlaying ? "Stop Voice Guide" : "Voice Guide"}
     >
       {isPlaying ? (
-        <IconVolumeX className="w-3.5 h-3.5 text-white" size={14} />
+        <IconVolumeX className="sellervoiceguidebutton__iconvolumex-001" size={14} />
       ) : (
-        <IconVolume2 className="w-3.5 h-3.5 text-[#64748B]" size={14} />
+        <IconVolume2 className="sellervoiceguidebutton__iconvolume2-001" size={14} />
       )}
-      <span className="hidden sm:inline font-semibold">
+      <span className="sellervoiceguidebutton__text-001">
         {isPlaying ? "Stop" : "Voice Guide"}
       </span>
       {isPlaying && (
-        <span className="flex items-center gap-0.5 ml-0.5" aria-hidden="true">
-          <span className="w-0.5 h-2.5 bg-white rounded-full animate-bounce [animation-delay:-0.3s]" />
-          <span className="w-0.5 h-3.5 bg-white rounded-full animate-bounce [animation-delay:-0.15s]" />
-          <span className="w-0.5 h-2 bg-white rounded-full animate-bounce" />
+        <span className="sellervoiceguidebutton__text-002" aria-hidden="true">
+          <span className="sellervoiceguidebutton__status-badge-001" />
+          <span className="sellervoiceguidebutton__status-badge-002" />
+          <span className="sellervoiceguidebutton__status-badge-003" />
         </span>
       )}
     </button>

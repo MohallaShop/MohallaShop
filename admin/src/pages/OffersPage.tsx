@@ -125,44 +125,44 @@ export const OffersPage: React.FC<OffersPageProps> = ({ initialAction }) => {
   };
 
   return (
-    <div className="space-y-3 sm:space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+    <div className="admin-offers-page__section-a55dccf">
+      <div className="admin-offers-page__layout-9bafd69">
         <div>
           <h2 className="admin-heading">Offers & Promotions</h2>
-          <p className="admin-desc mt-0.5">
+          <p className="admin-offers-page__body-text-83a99e7 admin-desc">
             Platform promotional coupons, discount rules, minimum order caps, and schedules.
           </p>
         </div>
         <button
           onClick={handleOpenCreate}
-          className="admin-btn-action bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-[11px] font-bold transition-colors cursor-pointer self-start sm:self-auto shadow-xs"
+          className="admin-offers-page__action-d05ae15 admin-btn-action"
         >
           + Create New Promo Code
         </button>
       </div>
 
-      <div className="admin-card overflow-hidden">
+      <div className="admin-offers-page__section-1bbe72d admin-card">
         {loading ? (
-          <div className="p-8 text-center text-xs text-slate-400">Loading offers...</div>
+          <div className="admin-offers-page__section-22b46a9">Loading offers...</div>
         ) : offers.length === 0 ? (
-          <div className="p-12 text-center text-xs text-slate-400">
+          <div className="admin-offers-page__section-9363b6c">
             No promotional campaigns active yet. Create one to get started.
           </div>
         ) : (
           <>
             {/* Mobile View */}
-            <div className="block md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="admin-offers-page__section-5969af4">
               {offers.map((o) => (
-                <div key={o.id} className="p-2 sm:p-2.5 space-y-1.5 hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-mono font-bold text-slate-900 dark:text-white px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px]">
+                <div key={o.id} className="admin-offers-page__section-5050a3e">
+                  <div className="admin-offers-page__layout-53f1ceb">
+                    <div className="admin-offers-page__section-4ad4c54">
+                      <div className="admin-offers-page__layout-942dfa8">
+                        <span className="admin-offers-page__text-2b72935">
                           {o.code}
                         </span>
-                        <span className="font-medium text-slate-700 dark:text-slate-300 text-[11.5px] truncate">{o.title}</span>
+                        <span className="admin-offers-page__text-38588cf">{o.title}</span>
                       </div>
-                      <div className="text-[9.5px] text-slate-500 dark:text-slate-400 mt-1">
+                      <div className="admin-offers-page__section-0390a43">
                         {o.discount_type === "percentage" ? `${o.discount_value}% OFF` : `₹${o.discount_value} FLAT OFF`}
                         {o.max_discount && ` (up to ₹${o.max_discount})`} · Min ₹{o.min_order}
                       </div>
@@ -170,28 +170,28 @@ export const OffersPage: React.FC<OffersPageProps> = ({ initialAction }) => {
                     <StatusBadge status={o.is_active === 1 ? "active" : "inactive"} size="sm" />
                   </div>
 
-                  <div className="flex items-center justify-between text-[10px] pt-1 border-t border-slate-100 dark:border-slate-800">
-                    <span className="text-[9px] text-slate-500 dark:text-slate-400">{o.usage_count ?? 0} redeemed</span>
-                    <div className="flex items-center gap-1.5">
+                  <div className="admin-offers-page__layout-c517d2f">
+                    <span className="admin-offers-page__text-c9088f5">{o.usage_count ?? 0} redeemed</span>
+                    <div className="admin-offers-page__layout-942dfa8">
                       <button
                         onClick={() => handleToggleActive(o)}
-                        className={`px-2 py-0.5 text-[9.5px] font-semibold rounded border cursor-pointer ${
+                        className={`admin-offers-page__action-add03db ${
                           o.is_active === 1
-                            ? "text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-900/60"
-                            : "text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900/60"
+                            ? "admin-offers-page__action-ab25197"
+                            : "admin-offers-page__action-bf91f39"
                         }`}
                       >
                         {o.is_active === 1 ? "Disable" : "Enable"}
                       </button>
                       <button
                         onClick={() => handleOpenEdit(o)}
-                        className="px-2 py-0.5 text-[9.5px] font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded border border-slate-200 dark:border-slate-700 cursor-pointer"
+                        className="admin-offers-page__action-4e060a7"
                       >
                         Edit
                       </button>
                       <button
                         onClick={() => handleDelete(o.id)}
-                        className="px-2 py-0.5 text-[9.5px] font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded border border-rose-200 dark:border-rose-900/60 cursor-pointer"
+                        className="admin-offers-page__action-e919e65"
                       >
                         Delete
                       </button>
@@ -202,61 +202,61 @@ export const OffersPage: React.FC<OffersPageProps> = ({ initialAction }) => {
             </div>
 
             {/* Desktop Table View */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
+            <div className="admin-offers-page__section-97c4884">
+              <table className="admin-offers-page__table-0bf6b22">
                 <thead>
-                  <tr className="bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[10.5px]">
-                    <th className="px-3.5 py-2.5">Code & Campaign</th>
-                    <th className="px-3.5 py-2.5">Discount Type</th>
-                    <th className="px-3.5 py-2.5">Value</th>
-                    <th className="px-3.5 py-2.5">Min Order</th>
-                    <th className="px-3.5 py-2.5">Usage Count</th>
-                    <th className="px-3.5 py-2.5">Status</th>
-                    <th className="px-3.5 py-2.5 text-right">Actions</th>
+                  <tr className="admin-offers-page__row-f3d569c">
+                    <th className="admin-offers-page__column-heading-f49ede1">Code & Campaign</th>
+                    <th className="admin-offers-page__column-heading-f49ede1">Discount Type</th>
+                    <th className="admin-offers-page__column-heading-f49ede1">Value</th>
+                    <th className="admin-offers-page__column-heading-f49ede1">Min Order</th>
+                    <th className="admin-offers-page__column-heading-f49ede1">Usage Count</th>
+                    <th className="admin-offers-page__column-heading-f49ede1">Status</th>
+                    <th className="admin-offers-page__column-heading-9f9c370">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 bg-white dark:bg-[#131B2E]">
+                <tbody className="admin-offers-page__tbody-efa89d9">
                   {offers.map((o) => (
-                    <tr key={o.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
-                      <td className="px-3.5 py-2.5">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono font-bold text-slate-900 dark:text-white px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <tr key={o.id} className="admin-offers-page__row-321426a">
+                      <td className="admin-offers-page__cell-fb30df0">
+                        <div className="admin-offers-page__layout-30d82ad">
+                          <span className="admin-offers-page__text-0c75aea">
                             {o.code}
                           </span>
-                          <div className="font-medium text-slate-700 dark:text-slate-300">{o.title}</div>
+                          <div className="admin-offers-page__section-e42dd78">{o.title}</div>
                         </div>
                       </td>
-                      <td className="px-3.5 py-2.5 capitalize text-slate-600 dark:text-slate-400 font-medium">{o.discount_type}</td>
-                      <td className="px-3.5 py-2.5 font-bold text-slate-900 dark:text-white">
+                      <td className="admin-offers-page__cell-68e90fc">{o.discount_type}</td>
+                      <td className="admin-offers-page__cell-09cb1e0">
                         {o.discount_type === "percentage" ? `${o.discount_value}%` : `₹${o.discount_value}`}
-                        {o.max_discount && <span className="ml-1 text-[11px] text-slate-400 font-normal">(up to ₹{o.max_discount})</span>}
+                        {o.max_discount && <span className="admin-offers-page__text-cb024fa">(up to ₹{o.max_discount})</span>}
                       </td>
-                      <td className="px-3.5 py-2.5 text-slate-600 dark:text-slate-400">₹{o.min_order}</td>
-                      <td className="px-3.5 py-2.5 text-slate-600 dark:text-slate-400 font-medium">{o.usage_count ?? 0} redeemed</td>
-                      <td className="px-3.5 py-2.5">
+                      <td className="admin-offers-page__cell-06e5f00">₹{o.min_order}</td>
+                      <td className="admin-offers-page__cell-30a647b">{o.usage_count ?? 0} redeemed</td>
+                      <td className="admin-offers-page__cell-fb30df0">
                         <StatusBadge status={o.is_active === 1 ? "active" : "inactive"} size="sm" />
                       </td>
-                      <td className="px-3.5 py-2.5 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
+                      <td className="admin-offers-page__cell-b8a441f">
+                        <div className="admin-offers-page__layout-39ec64f">
                           <button
                             onClick={() => handleToggleActive(o)}
-                            className={`px-2 py-1 text-xs font-semibold rounded border cursor-pointer ${
+                            className={`admin-offers-page__action-339d009 ${
                               o.is_active === 1
-                                ? "text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-900/60"
-                                : "text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900/60"
+                                ? "admin-offers-page__action-ab25197"
+                                : "admin-offers-page__action-bf91f39"
                             }`}
                           >
                             {o.is_active === 1 ? "Disable" : "Enable"}
                           </button>
                           <button
                             onClick={() => handleOpenEdit(o)}
-                            className="px-2 py-1 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded border border-slate-200 dark:border-slate-700 cursor-pointer"
+                            className="admin-offers-page__action-81784be"
                           >
                             Edit
                           </button>
                           <button
                             onClick={() => handleDelete(o.id)}
-                            className="px-2 py-1 text-xs font-semibold text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded border border-rose-200 dark:border-rose-900/60 cursor-pointer"
+                            className="admin-offers-page__action-da4772f"
                           >
                             Delete
                           </button>
@@ -273,35 +273,35 @@ export const OffersPage: React.FC<OffersPageProps> = ({ initialAction }) => {
 
       {/* Modal Form */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="w-full max-w-md bg-white rounded-lg border border-slate-200 shadow-2xl overflow-hidden">
-            <div className="p-4 border-b border-slate-100 flex items-center justify-between">
-              <h3 className="font-bold text-slate-900 text-sm">
+        <div className="admin-offers-page__layout-2d4a901">
+          <div className="admin-offers-page__panel-63e6ab2">
+            <div className="admin-offers-page__layout-98b2d8f">
+              <h3 className="admin-offers-page__heading-e685a52">
                 {editingOffer ? "Edit Promotional Code" : "Create Promotional Code"}
               </h3>
-              <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setShowModal(false)} className="admin-offers-page__action-0fff2c2">
                 ✕
               </button>
             </div>
-            <form onSubmit={handleSave} className="p-4 space-y-3 text-xs">
-              <div className="grid grid-cols-2 gap-2">
+            <form onSubmit={handleSave} className="admin-offers-page__form-3f28071">
+              <div className="admin-offers-page__layout-6c21391">
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Coupon Code *</label>
+                  <label className="admin-offers-page__field-label-62e199a">Coupon Code *</label>
                   <input
                     type="text"
                     value={code}
                     onChange={(e) => setCode(e.target.value.toUpperCase())}
                     required
                     placeholder="e.g. MOHALLA20"
-                    className="w-full p-2 bg-slate-50 border border-slate-200 rounded font-mono font-bold text-slate-900 uppercase"
+                    className="admin-offers-page__field-b9dd02d"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Discount Type</label>
+                  <label className="admin-offers-page__field-label-62e199a">Discount Type</label>
                   <select
                     value={discountType}
                     onChange={(e: any) => setDiscountType(e.target.value)}
-                    className="w-full p-2 bg-slate-50 border border-slate-200 rounded font-medium text-slate-800"
+                    className="admin-offers-page__field-d85e1b5"
                   >
                     <option value="percentage">Percentage (%)</option>
                     <option value="fixed">Flat Amount (₹)</option>
@@ -310,59 +310,59 @@ export const OffersPage: React.FC<OffersPageProps> = ({ initialAction }) => {
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Campaign Title *</label>
+                <label className="admin-offers-page__field-label-62e199a">Campaign Title *</label>
                 <input
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   required
                   placeholder="e.g. 20% Off on First Grocery Order"
-                  className="w-full p-2 bg-slate-50 border border-slate-200 rounded text-slate-900"
+                  className="admin-offers-page__field-09fe8c5"
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-2">
+              <div className="admin-offers-page__layout-354ee1f">
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Value *</label>
+                  <label className="admin-offers-page__field-label-62e199a">Value *</label>
                   <input
                     type="number"
                     value={discountValue}
                     onChange={(e) => setDiscountValue(Number(e.target.value))}
                     required
-                    className="w-full p-2 bg-slate-50 border border-slate-200 rounded font-bold text-slate-900"
+                    className="admin-offers-page__field-d521fc3"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Min Order (₹)</label>
+                  <label className="admin-offers-page__field-label-62e199a">Min Order (₹)</label>
                   <input
                     type="number"
                     value={minOrder}
                     onChange={(e) => setMinOrder(Number(e.target.value))}
-                    className="w-full p-2 bg-slate-50 border border-slate-200 rounded text-slate-900"
+                    className="admin-offers-page__field-09fe8c5"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Max Cap (₹)</label>
+                  <label className="admin-offers-page__field-label-62e199a">Max Cap (₹)</label>
                   <input
                     type="number"
                     value={maxDiscount}
                     onChange={(e) => setMaxDiscount(Number(e.target.value))}
-                    className="w-full p-2 bg-slate-50 border border-slate-200 rounded text-slate-900"
+                    className="admin-offers-page__field-09fe8c5"
                   />
                 </div>
               </div>
 
-              <div className="pt-2 flex justify-end gap-2 border-t border-slate-100">
+              <div className="admin-offers-page__layout-cfc9747">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-3 py-1.5 bg-slate-100 text-slate-600 rounded font-medium"
+                  className="admin-offers-page__action-b1a7776"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 bg-emerald-600 text-white rounded font-bold shadow-xs hover:bg-emerald-700"
+                  className="admin-offers-page__action-3694aec"
                 >
                   {editingOffer ? "Save Changes" : "Create Code"}
                 </button>

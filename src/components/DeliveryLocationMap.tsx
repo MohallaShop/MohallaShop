@@ -229,45 +229,45 @@ export const DeliveryLocationMap: React.FC<DeliveryLocationMapProps> = ({
   };
 
   return (
-    <div className="relative w-full rounded-2xl overflow-hidden border border-[#E4E0F5] shadow-sm bg-[#1A1A2E]">
+    <div className="deliverylocationmap__container-001">
       {/* Top Floating Controls */}
-      <div className="absolute top-2.5 right-2.5 z-[400] flex items-center pointer-events-none">
+      <div className="deliverylocationmap__layout-001">
         {/* Current Location Button */}
         <button
           type="button"
           onClick={handleUseCurrentLocation}
           disabled={isDetecting}
-          className="pointer-events-auto bg-[#5B21F5] hover:bg-[#4A17D4] active:bg-[#3B11B8] text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-lg shadow-[#5B21F5]/25 flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-60 active:scale-95"
+          className="deliverylocationmap__action-button-001"
           title="Move map to your live GPS position"
         >
           <span>{isDetecting ? "⏳" : "🎯"}</span>
-          <span className="whitespace-nowrap font-bold">My Location</span>
+          <span className="deliverylocationmap__text-001">My Location</span>
         </button>
       </div>
 
       {/* Map Canvas */}
       <div
         ref={mapContainerRef}
-        className={`w-full ${heightClass} z-0 outline-none cursor-grab active:cursor-grabbing`}
+        className={`deliverylocationmap__container-002 ${heightClass} deliverylocationmap__container-003`}
       />
 
       {/* ─── FIXED CENTER DELIVERY PIN & BADGE ─── */}
-      <div className="absolute inset-0 z-[450] pointer-events-none flex flex-col items-center justify-center">
+      <div className="deliverylocationmap__positioned-layer-001">
         {/* Speech Bubble: "Your order will be delivered here" */}
-        <div className="mb-2 px-3 py-1 bg-[#1A1A2E]/95 text-white rounded-full text-[11px] font-bold shadow-lg border border-white/20 flex items-center gap-1.5 animate-bounce">
-          <span className="text-emerald-400 text-xs">●</span>
+        <div className="deliverylocationmap__pill-001">
+          <span className="deliverylocationmap__text-002">●</span>
           <span>Your order will be delivered here</span>
         </div>
 
         {/* Center Pin Icon */}
-        <div className="relative flex flex-col items-center -translate-y-5">
+        <div className="deliverylocationmap__layout-002">
           <svg
             width="38"
             height="46"
             viewBox="0 0 38 46"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            className="filter drop-shadow-[0_4px_8px_rgba(0,0,0,0.35)]"
+            className="deliverylocationmap__icon-001"
           >
             <path
               d="M19 0C8.50659 0 0 8.50659 0 19C0 29.8 19 46 19 46C19 46 38 29.8 38 19C38 8.50659 29.4934 0 19 0Z"
@@ -279,28 +279,28 @@ export const DeliveryLocationMap: React.FC<DeliveryLocationMapProps> = ({
             <circle cx="19" cy="18" r="3.5" fill="#059669" />
           </svg>
           {/* Ground Contact Pulse / Shadow */}
-          <div className="w-4 h-1.5 bg-black/40 rounded-full blur-[1px] mt-0.5" />
+          <div className="deliverylocationmap__pill-002" />
         </div>
       </div>
 
       {/* Detecting Overlay when GPS is first acquiring */}
       {isDetecting && (
-        <div className="absolute inset-0 z-[480] bg-black/40 backdrop-blur-xs flex flex-col items-center justify-center text-white pointer-events-none animate-fade-in">
-          <div className="w-9 h-9 border-3 border-[#5B21F5] border-t-transparent rounded-full animate-spin mb-2" />
-          <span className="text-xs font-bold tracking-wide">Acquiring High-Accuracy GPS...</span>
-          <span className="text-[10px] text-white/80 mt-0.5">Connecting directly to device satellite</span>
+        <div className="deliverylocationmap__positioned-layer-002 animate-fade-in">
+          <div className="deliverylocationmap__pill-003" />
+          <span className="deliverylocationmap__text-003">Acquiring High-Accuracy GPS...</span>
+          <span className="deliverylocationmap__text-004">Connecting directly to device satellite</span>
         </div>
       )}
 
       {/* Bottom Floating Info Helper */}
-      <div className="absolute bottom-2.5 left-2.5 right-2.5 z-[400] flex items-center justify-between pointer-events-none gap-2">
-        <div className="bg-[#1A1A2E]/90 backdrop-blur-sm text-white px-2.5 py-1 rounded-lg text-[10.5px] font-medium flex items-center gap-1.5 shadow-sm border border-white/10">
+      <div className="deliverylocationmap__layout-003">
+        <div className="deliverylocationmap__layout-004">
           <span>👆</span>
           <span>Pan or zoom map to position pin on your doorstep</span>
         </div>
 
         {gpsAccuracyNotice && (
-          <div className="bg-white/95 text-[#1A1A2E] px-2.5 py-1 rounded-lg text-[10px] font-bold shadow-sm border border-[#E4E0F5] hidden sm:flex items-center gap-1">
+          <div className="deliverylocationmap__container-004">
             <span>📡</span>
             <span>{gpsAccuracyNotice}</span>
           </div>

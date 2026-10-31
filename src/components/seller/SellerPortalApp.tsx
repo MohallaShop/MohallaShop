@@ -95,24 +95,24 @@ class ModuleErrorBoundary extends React.Component<ModuleErrorBoundaryProps, Modu
   render() {
     if (this.state.hasError) {
       return (
-        <div className="p-6 md:p-8 max-w-xl mx-auto my-8 bg-white rounded-3xl border border-slate-200/90 shadow-sm text-center">
-          <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl mx-auto mb-4 border border-amber-200">
+        <div className="sellersellerportalapp__card-001">
+          <div className="sellersellerportalapp__layout-001">
             ⚠️
           </div>
-          <h3 className="text-lg font-bold text-slate-900 mb-1">
+          <h3 className="sellersellerportalapp__heading-001">
             Unable to load {this.props.moduleName}
           </h3>
-          <p className="text-xs text-slate-500 mb-4 max-w-md mx-auto">
+          <p className="sellersellerportalapp__copy-001">
             {this.state.error?.message || "A temporary issue occurred while rendering this module."}
           </p>
-          <div className="flex items-center justify-center gap-3">
+          <div className="sellersellerportalapp__layout-002">
             <button
               type="button"
               onClick={() => {
                 this.setState({ hasError: false, error: null });
                 if (this.props.onRetry) this.props.onRetry();
               }}
-              className="px-4 py-2 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white text-xs font-bold transition-colors cursor-pointer"
+              className="sellersellerportalapp__action-button-001"
             >
               Retry Module
             </button>
@@ -502,62 +502,62 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
   ];
 
   return (
-    <div className="min-h-screen bg-[#F1F5F9] text-[#0F172A] font-sans flex flex-col lg:flex-row antialiased">
+    <div className="sellersellerportalapp__layout-003">
       {/* Mobile Top Navigation Bar */}
-      <div className="lg:hidden sticky top-0 z-40 bg-[#0B0F19] text-white border-b border-white/10 px-3 sm:px-4 h-14 flex items-center justify-between">
-        <div className="flex items-center gap-2 min-w-0">
+      <div className="sellersellerportalapp__layout-004">
+        <div className="sellersellerportalapp__layout-005">
           <button
             type="button"
             onClick={() => setIsMobileSidebarOpen(true)}
-            className="p-2 rounded-lg text-purple-200 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="sellersellerportalapp__primary-button-001"
             aria-label="Open menu"
           >
-            <IconMenu className="w-5 h-5 text-white" size={20} />
+            <IconMenu className="sellersellerportalapp__iconmenu-001" size={20} />
           </button>
 
           {/* Mobile Top Left: Shop Name, DP & Shop ID in Compact Rounded Radius Box */}
-          <div className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-white/10 border border-white/15 backdrop-blur-xs min-w-0">
-            <div className="w-6 h-6 rounded-lg bg-white text-[#4A148C] flex items-center justify-center font-black text-[11px] shrink-0 shadow-xs overflow-hidden">
+          <div className="sellersellerportalapp__layout-006">
+            <div className="sellersellerportalapp__layout-007">
               {seller.logo_url ? (
-                <img src={seller.logo_url} alt="" className="w-full h-full object-cover" />
+                <img src={seller.logo_url} alt="" className="sellersellerportalapp__image-001" />
               ) : (
                 (seller.store_name?.[0]?.toUpperCase() || "B")
               )}
             </div>
-            <div className="truncate">
-              <div className="font-extrabold text-[11px] sm:text-xs text-white truncate max-w-[110px] sm:max-w-[150px] leading-tight">
+            <div className="sellersellerportalapp__container-001">
+              <div className="sellersellerportalapp__container-002">
                 {seller.display_name || seller.store_name || "Seller Hub"}
               </div>
-              <div className="text-[9px] font-semibold text-purple-200 leading-none mt-0.5">
+              <div className="sellersellerportalapp__container-003">
                 MS00{seller.shop_id || seller.id || "124"}
               </div>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="sellersellerportalapp__layout-008">
           {/* Mobile Online / Offline Toggle Button */}
           <button
             type="button"
             onClick={handleToggleStoreStatus}
-            className={`px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer ${
+            className={`sellersellerportalapp__action-button-002 ${
               isStoreOnline
-                ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
-                : "bg-rose-500/20 text-rose-300 border border-rose-500/40"
+                ? "sellersellerportalapp__success-button-001"
+                : "sellersellerportalapp__danger-button-001"
             }`}
             title="Toggle Shop Online / Offline"
           >
-            <span className={`w-2 h-2 rounded-full ${isStoreOnline ? "bg-emerald-400 animate-pulse" : "bg-rose-400"}`} />
+            <span className={`sellersellerportalapp__status-badge-001 ${isStoreOnline ? "sellersellerportalapp__text-001" : "sellersellerportalapp__text-002"}`} />
             <span>{isStoreOnline ? "Online" : "Offline"}</span>
           </button>
 
           <button
             type="button"
             onClick={handleLogout}
-            className="p-1.5 rounded-lg text-rose-300 hover:text-white hover:bg-rose-500/20 transition-colors cursor-pointer"
+            className="sellersellerportalapp__danger-button-002"
             title="Log Out"
           >
-            <IconLogOut className="w-4 h-4" size={16} />
+            <IconLogOut className="sellersellerportalapp__iconlogout-001" size={16} />
           </button>
         </div>
       </div>
@@ -565,29 +565,29 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
       {/* Backdrop for mobile drawer */}
       {isMobileSidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-2xs lg:hidden animate-in fade-in duration-150"
+          className="sellersellerportalapp__overlay-001 backdrop-blur-2xs animate-in fade-in"
           onClick={() => setIsMobileSidebarOpen(false)}
         />
       )}
 
       {/* DESKTOP & MOBILE SIDEBAR (FIXED ON DESKTOP, NEVER SCROLLS OUT OF VIEW) */}
       <aside
-        className={`fixed top-0 left-0 z-40 h-screen w-[275px] bg-gradient-to-b from-[#4A148C] via-[#351070] to-[#240A50] text-white border-r border-purple-900/40 shadow-2xl p-4 flex flex-col justify-between transition-transform duration-200 overflow-y-auto select-none ${
-          isMobileSidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+        className={`sellersellerportalapp__sidebar-001 ${
+          isMobileSidebarOpen ? "sellersellerportalapp__sidebar-002" : "sellersellerportalapp__sidebar-003"
         }`}
       >
         <div>
           {/* Brand Header with White Square Logo (Matching Admin Style) */}
-          <div className="flex items-center justify-between pb-3.5 mb-3 border-b border-white/10">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-white text-[#4A148C] flex items-center justify-center font-black text-lg shrink-0 shadow-md shadow-purple-950/30">
+          <div className="sellersellerportalapp__layout-009">
+            <div className="sellersellerportalapp__layout-010">
+              <div className="sellersellerportalapp__layout-011">
                 M
               </div>
-              <div className="truncate">
-                <div className="text-[15px] font-extrabold text-white tracking-tight leading-tight">
+              <div className="sellersellerportalapp__container-001">
+                <div className="sellersellerportalapp__container-004">
                   MohallaShop
                 </div>
-                <div className="text-[10px] text-purple-200 font-bold tracking-widest uppercase mt-0.5">
+                <div className="sellersellerportalapp__container-005">
                   Merchant Portal
                 </div>
               </div>
@@ -596,21 +596,21 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
             <button
               type="button"
               onClick={() => setIsMobileSidebarOpen(false)}
-              className="lg:hidden p-1.5 text-purple-200 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
+              className="sellersellerportalapp__primary-button-002"
             >
-              <IconClose className="w-4 h-4 text-white" size={16} />
+              <IconClose className="sellersellerportalapp__iconclose-001" size={16} />
             </button>
           </div>
 
           {/* Store Info & Live Status Bar with Online/Offline Toggle */}
-          <div className="mb-3 p-3 rounded-2xl bg-white/10 border border-white/10 text-white backdrop-blur-xs shadow-xs">
-            <div className="flex items-center justify-between gap-2">
-              <div className="truncate">
-                <div className="text-xs font-extrabold text-white truncate tracking-tight">
+          <div className="sellersellerportalapp__container-006">
+            <div className="sellersellerportalapp__layout-012">
+              <div className="sellersellerportalapp__container-001">
+                <div className="sellersellerportalapp__container-007">
                   {seller.display_name || seller.store_name || "My Store"}
                 </div>
-                <div className={`text-[10px] font-semibold mt-0.5 flex items-center gap-1.5 ${isStoreOnline ? "text-emerald-300" : "text-rose-300"}`}>
-                  <span className={`w-2 h-2 rounded-full shrink-0 ${isStoreOnline ? "bg-emerald-400 animate-pulse" : "bg-rose-400"}`} />
+                <div className={`sellersellerportalapp__layout-013 ${isStoreOnline ? "sellersellerportalapp__container-008" : "sellersellerportalapp__container-009"}`}>
+                  <span className={`sellersellerportalapp__status-badge-002 ${isStoreOnline ? "sellersellerportalapp__text-001" : "sellersellerportalapp__text-002"}`} />
                   <span>{isStoreOnline ? "Online & Open" : "Offline / Closed"}</span>
                 </div>
               </div>
@@ -619,13 +619,13 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
                 onClick={handleToggleStoreStatus}
                 title={isStoreOnline ? "Switch Store to Offline" : "Switch Store to Online"}
                 aria-label="Toggle store online status"
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ${
-                  isStoreOnline ? "bg-emerald-500" : "bg-white/20"
+                className={`sellersellerportalapp__action-button-003 ${
+                  isStoreOnline ? "sellersellerportalapp__success-button-002" : "sellersellerportalapp__action-button-004"
                 }`}
               >
                 <span
-                  className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-md transform ring-0 transition duration-200 ease-in-out ${
-                    isStoreOnline ? "translate-x-5" : "translate-x-0"
+                  className={`sellersellerportalapp__status-badge-003 ${
+                    isStoreOnline ? "sellersellerportalapp__text-003" : "sellersellerportalapp__text-004"
                   }`}
                 />
               </button>
@@ -633,7 +633,7 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
           </div>
 
           {/* Continuous Navigation List (Without Category Headings) */}
-          <nav className="space-y-1 pt-1">
+          <nav className="sellersellerportalapp__navigation-001">
             {SIDEBAR_ITEMS.map((item) => {
               const isActive = activeTab === item.id;
               const ItemIcon = item.Icon;
@@ -646,28 +646,28 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
                     setActiveTab(item.id as SellerTab);
                     setIsMobileSidebarOpen(false);
                   }}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13.5px] font-semibold transition-all duration-150 cursor-pointer group ${
+                  className={`sellersellerportalapp__action-button-005 ${
                     isActive
-                      ? "bg-white text-[#4A148C] font-extrabold shadow-md shadow-purple-950/20"
-                      : "text-purple-100/90 hover:text-white hover:bg-white/10"
+                      ? "sellersellerportalapp__primary-button-003"
+                      : "sellersellerportalapp__primary-button-004"
                   }`}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="sellersellerportalapp__layout-010">
                     <ItemIcon
-                      className={`w-[18px] h-[18px] shrink-0 transition-transform group-hover:scale-110 ${
-                        isActive ? "text-[#4A148C]" : "text-purple-200 group-hover:text-white"
+                      className={`sellersellerportalapp__itemicon-001 ${
+                        isActive ? "sellersellerportalapp__itemicon-002" : "sellersellerportalapp__itemicon-003"
                       }`}
                       size={18}
                     />
-                    <span className="truncate leading-snug">{item.label}</span>
+                    <span className="sellersellerportalapp__text-005">{item.label}</span>
                   </div>
 
                   {item.badge !== undefined && item.badge > 0 && (
                     <span
-                      className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
+                      className={`sellersellerportalapp__status-badge-004 py-0.2 ${
                         isActive
-                          ? "bg-[#5B21F5] text-white"
-                          : "bg-white/20 text-white"
+                          ? "sellersellerportalapp__text-006"
+                          : "sellersellerportalapp__text-007"
                       }`}
                     >
                       {item.badge}
@@ -680,7 +680,7 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
         </div>
 
         {/* Sidebar Bottom: Need Assistance & Quick Actions */}
-        <div className="pt-3 border-t border-white/10 space-y-2 shrink-0 mt-4">
+        <div className="sellersellerportalapp__container-010">
           {/* Need Assistance Card (Matching Image 2 Reference) */}
           <button
             type="button"
@@ -688,10 +688,10 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
               setActiveTab("help");
               setIsMobileSidebarOpen(false);
             }}
-            className="w-full flex items-center gap-3 p-3 rounded-2xl bg-white/10 hover:bg-white/15 transition-colors border border-white/10 text-white group cursor-pointer text-left"
+            className="sellersellerportalapp__action-button-006"
           >
-            <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center text-white shrink-0 group-hover:scale-105 transition-transform">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="sellersellerportalapp__layout-014">
+              <svg className="sellersellerportalapp__icon-001" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -700,11 +700,11 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
                 />
               </svg>
             </div>
-            <div className="flex-1 min-w-0">
-              <div className="text-xs font-bold text-white leading-tight">Need assistance?</div>
-              <div className="text-[10px] text-purple-200 truncate mt-0.5">Contact seller support</div>
+            <div className="sellersellerportalapp__container-011">
+              <div className="sellersellerportalapp__container-012">Need assistance?</div>
+              <div className="sellersellerportalapp__container-013">Contact seller support</div>
             </div>
-            <span className="text-purple-200 group-hover:translate-x-0.5 transition-transform text-sm font-bold">
+            <span className="sellersellerportalapp__text-008">
               ›
             </span>
           </button>
@@ -712,39 +712,39 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full py-2.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/30 text-rose-200 hover:text-white text-xs font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer"
+            className="sellersellerportalapp__danger-button-003"
           >
-            <IconLogOut className="w-3.5 h-3.5" size={14} />
+            <IconLogOut className="sellersellerportalapp__iconlogout-002" size={14} />
             <span>Sign Out</span>
           </button>
         </div>
       </aside>
 
       {/* MAIN CONTENT AREA */}
-      <main className="flex-1 min-w-0 lg:ml-[275px] p-3 sm:p-4 lg:p-5 lg:pt-3.5 lg:pl-4">
+      <main className="sellersellerportalapp__main-001">
         {/* Desktop Top Header Bar (Matching Image 3: Standalone Search, Standalone Bell, Standalone Shop Profile — No enclosing white container behind them) */}
-        <header className="hidden lg:flex items-center justify-between gap-4 mb-4 select-none">
+        <header className="sellersellerportalapp__header-001">
           {/* 1. Standalone Search Bar */}
-          <div className="relative flex items-center w-80 xl:w-96 bg-white rounded-xl border border-slate-200/90 shadow-2xs px-3.5 py-2 text-slate-700 focus-within:border-[#5B21F5] focus-within:ring-2 focus-within:ring-[#5B21F5]/10 transition-all">
-            <IconSearch className="w-4 h-4 text-slate-400 shrink-0 mr-2.5" size={16} />
+          <div className="sellersellerportalapp__card-002">
+            <IconSearch className="sellersellerportalapp__iconsearch-001" size={16} />
             <input
               type="text"
               placeholder="Search orders, products, customers..."
-              className="w-full bg-transparent text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-hidden"
+              className="sellersellerportalapp__form-field-001"
             />
           </div>
 
           {/* Right Group: Standalone Notification Bell & Standalone Shop Profile */}
-          <div className="flex items-center gap-3">
+          <div className="sellersellerportalapp__layout-015">
             {/* 2. Standalone Notification Bell */}
             <button
               type="button"
               onClick={() => setActiveTab("notifications")}
-              className="relative p-2.5 rounded-xl bg-white border border-slate-200/90 shadow-2xs text-slate-600 hover:text-[#5B21F5] hover:border-purple-200 hover:shadow-xs transition-all cursor-pointer"
+              className="sellersellerportalapp__primary-button-005"
               title="Notifications"
             >
-              <IconBell className="w-4 h-4" size={16} />
-              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center shadow-xs">
+              <IconBell className="sellersellerportalapp__iconbell-001" size={16} />
+              <span className="sellersellerportalapp__status-badge-005">
                 4
               </span>
             </button>
@@ -752,21 +752,21 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
             {/* 3. Standalone Shop Profile Card */}
             <div
               onClick={() => setActiveTab("settings")}
-              className="bg-white rounded-xl border border-slate-200/90 shadow-2xs px-3 py-1.5 flex items-center gap-2.5 cursor-pointer hover:border-purple-200 hover:shadow-xs transition-all"
+              className="sellersellerportalapp__card-003"
               title="Shop Settings"
             >
-              <div className="w-8 h-8 rounded-full bg-[#5B21F5]/10 text-[#5B21F5] flex items-center justify-center font-black text-xs shrink-0 overflow-hidden border border-purple-200">
+              <div className="sellersellerportalapp__pill-001">
                 {seller.logo_url ? (
-                  <img src={seller.logo_url} alt="" className="w-full h-full object-cover" />
+                  <img src={seller.logo_url} alt="" className="sellersellerportalapp__image-001" />
                 ) : (
                   (seller.store_name?.[0]?.toUpperCase() || "B")
                 )}
               </div>
-              <div className="text-left">
-                <div className="text-xs font-bold text-slate-900 leading-tight truncate max-w-[150px]">
+              <div className="sellersellerportalapp__container-014">
+                <div className="sellersellerportalapp__container-015">
                   {seller.display_name || seller.store_name || "Bhanu Kirana & Daily Needs"}
                 </div>
-                <div className="text-[10px] font-semibold text-slate-400">
+                <div className="sellersellerportalapp__container-016">
                   Store ID: MS00{seller.shop_id || seller.id || "124"}
                 </div>
               </div>
@@ -887,10 +887,10 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
 
       {/* STORE STATUS TOGGLE WARNING CONFIRMATION MODAL */}
       {statusConfirmModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="sellersellerportalapp__overlay-002">
           {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+            className="sellersellerportalapp__overlay-003 animate-in fade-in"
             onClick={() => {
               if (!isUpdatingStatus) setStatusConfirmModalOpen(false);
             }}
@@ -900,15 +900,15 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
           <div
             role="dialog"
             aria-modal="true"
-            className="relative z-10 w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100 p-6 animate-in zoom-in-95 duration-200"
+            className="sellersellerportalapp__card-004 animate-in zoom-in-95"
           >
             {/* Warning Icon Badge */}
-            <div className="flex justify-center mb-4">
+            <div className="sellersellerportalapp__layout-016">
               <div
-                className={`w-14 h-14 rounded-2xl flex items-center justify-center text-2xl shadow-sm ${
+                className={`sellersellerportalapp__layout-017 ${
                   isStoreOnline
-                    ? "bg-rose-50 text-rose-600 border border-rose-200"
-                    : "bg-emerald-50 text-emerald-600 border border-emerald-200"
+                    ? "sellersellerportalapp__container-017"
+                    : "sellersellerportalapp__container-018"
                 }`}
               >
                 {isStoreOnline ? "⚠️" : "🟢"}
@@ -916,11 +916,11 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
             </div>
 
             {/* Modal Heading */}
-            <div className="text-center mb-4">
-              <h3 className="font-display font-extrabold text-lg text-slate-900 tracking-tight">
+            <div className="sellersellerportalapp__container-019">
+              <h3 className="sellersellerportalapp__heading-002">
                 {isStoreOnline ? "Close Store for Now?" : "Open Store for Customers?"}
               </h3>
-              <p className="text-xs font-semibold text-slate-500 mt-0.5">
+              <p className="sellersellerportalapp__copy-002">
                 {isStoreOnline
                   ? "क्या आप दुकान को बंद (Offline) करना चाहते हैं?"
                   : "क्या आप दुकान को चालू (Online) करना चाहते हैं?"}
@@ -929,28 +929,28 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
 
             {/* Warning Points Card */}
             <div
-              className={`rounded-2xl p-4 mb-5 border text-xs leading-relaxed space-y-2 ${
+              className={`sellersellerportalapp__container-020 ${
                 isStoreOnline
-                  ? "bg-rose-50/70 border-rose-200/70 text-rose-950"
-                  : "bg-emerald-50/70 border-emerald-200/70 text-emerald-950"
+                  ? "sellersellerportalapp__container-021"
+                  : "sellersellerportalapp__container-022"
               }`}
             >
               {isStoreOnline ? (
                 <>
-                  <div className="flex items-start gap-2 font-medium">
-                    <span className="text-rose-600 font-bold shrink-0">•</span>
+                  <div className="sellersellerportalapp__layout-018">
+                    <span className="sellersellerportalapp__text-009">•</span>
                     <span>
                       Customers will <strong>not be able to place new orders</strong> while your store is offline.
                     </span>
                   </div>
-                  <div className="flex items-start gap-2 font-medium">
-                    <span className="text-rose-600 font-bold shrink-0">•</span>
+                  <div className="sellersellerportalapp__layout-018">
+                    <span className="sellersellerportalapp__text-009">•</span>
                     <span>
                       Your store badge will appear as <strong>"Offline / Closed"</strong> on the customer app.
                     </span>
                   </div>
-                  <div className="flex items-start gap-2 font-medium">
-                    <span className="text-rose-600 font-bold shrink-0">•</span>
+                  <div className="sellersellerportalapp__layout-018">
+                    <span className="sellersellerportalapp__text-009">•</span>
                     <span>
                       Any existing pending orders must still be accepted and prepared.
                     </span>
@@ -958,20 +958,20 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
                 </>
               ) : (
                 <>
-                  <div className="flex items-start gap-2 font-medium">
-                    <span className="text-emerald-700 font-bold shrink-0">•</span>
+                  <div className="sellersellerportalapp__layout-018">
+                    <span className="sellersellerportalapp__text-010">•</span>
                     <span>
                       Your store will be <strong>immediately visible</strong> to all nearby customers.
                     </span>
                   </div>
-                  <div className="flex items-start gap-2 font-medium">
-                    <span className="text-emerald-700 font-bold shrink-0">•</span>
+                  <div className="sellersellerportalapp__layout-018">
+                    <span className="sellersellerportalapp__text-010">•</span>
                     <span>
                       You will receive instant alerts for incoming delivery and pickup orders.
                     </span>
                   </div>
-                  <div className="flex items-start gap-2 font-medium">
-                    <span className="text-emerald-700 font-bold shrink-0">•</span>
+                  <div className="sellersellerportalapp__layout-018">
+                    <span className="sellersellerportalapp__text-010">•</span>
                     <span>
                       Please make sure you or your staff are ready to fulfill incoming requests.
                     </span>
@@ -981,12 +981,12 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
             </div>
 
             {/* Action Buttons */}
-            <div className="flex items-center gap-3">
+            <div className="sellersellerportalapp__layout-015">
               <button
                 type="button"
                 disabled={isUpdatingStatus}
                 onClick={() => setStatusConfirmModalOpen(false)}
-                className="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition-colors cursor-pointer disabled:opacity-50"
+                className="sellersellerportalapp__action-button-007"
               >
                 {isStoreOnline ? "Keep Store Open" : "Cancel"}
               </button>
@@ -995,10 +995,10 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
                 type="button"
                 disabled={isUpdatingStatus}
                 onClick={confirmToggleStoreStatus}
-                className={`flex-1 py-2.5 px-4 rounded-xl text-white font-extrabold text-xs sm:text-sm shadow-md transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 ${
+                className={`sellersellerportalapp__action-button-008 ${
                   isStoreOnline
-                    ? "bg-rose-600 hover:bg-rose-700 shadow-rose-600/20 active:scale-98"
-                    : "bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/20 active:scale-98"
+                    ? "sellersellerportalapp__danger-button-004"
+                    : "sellersellerportalapp__success-button-003"
                 }`}
               >
                 {isUpdatingStatus ? (

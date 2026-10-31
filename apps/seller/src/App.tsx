@@ -5,7 +5,7 @@ export default function App() {
   const [session, setSession] = useState<any>(null);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans">
+    <div className="seller-app seller-sizing-min-h-screen seller-type-bg-slate-50 seller-color-text-slate-900 seller-type-font-sans">
       <SellerPortalApp
         isDedicatedHost={true}
         onBackToStore={() => {

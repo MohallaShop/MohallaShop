@@ -162,23 +162,23 @@ export function NearbyShops({
   };
 
   return (
-    <section id="nearby-shops" className={`animate-slide-up stagger-1 ${isFiltered ? "pt-1.5 sm:pt-2" : ""}`}>
+    <section id="nearby-shops" className={`animate-slide-up stagger-1 ${isFiltered ? "homesections__section-001" : ""}`}>
       {/* SECTION HEADER */}
-      <div className="flex items-center justify-between mb-1.5 sm:mb-2 flex-wrap gap-1.5 sm:gap-2">
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-[#E9DFFF] text-[#6C2BD9] flex items-center justify-center text-xs sm:text-sm shadow-2xs">
+      <div className="homesections__layout-001">
+        <div className="homesections__layout-002">
+          <div className="homesections__layout-003">
             🏪
           </div>
           <div>
-            <div className="flex items-center gap-1 sm:gap-1.5">
-              <h2 className="font-display font-black text-[#171329] text-[12px] sm:text-[13.5px] md:text-base leading-tight tracking-tight">
+            <div className="homesections__layout-004">
+              <h2 className="homesections__heading-001">
                 Nearby Shops for You
               </h2>
               {isFiltered && (
                 <button
                   type="button"
                   onClick={onResetCategory}
-                  className="text-[8.5px] sm:text-[9.5px] bg-[#E9DFFF] hover:bg-[#E8DFFF] text-[#6C2BD9] font-black px-1.5 py-0.2 rounded-full flex items-center gap-0.5 transition-colors"
+                  className="homesections__action-button-001 py-0.2"
                   title="Reset category filter"
                 >
                   <span>{activeCategoryLabel?.replace(/\n/g, " ")}</span>
@@ -186,22 +186,22 @@ export function NearbyShops({
                 </button>
               )}
             </div>
-            <p className="text-[8.5px] sm:text-[9.5px] text-[#6B6580] leading-none mt-0.5">
+            <p className="homesections__copy-001">
               Fresh products from trusted local shops
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="homesections__layout-002">
           {/* Desktop Left/Right Scroll Arrows */}
-          <div className="hidden sm:flex items-center gap-1">
+          <div className="homesections__container-001">
             <button
               type="button"
               onClick={() => scrollShops("left")}
               aria-label="Scroll shops left"
-              className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-xs active:scale-95 cursor-pointer"
+              className="homesections__action-button-002"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="homesections__icon-001">
                 <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
@@ -209,9 +209,9 @@ export function NearbyShops({
               type="button"
               onClick={() => scrollShops("right")}
               aria-label="Scroll shops right"
-              className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full bg-[#E9DFFF]/70 hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white border border-[#E8DFFF] transition-all shadow-xs active:scale-95 cursor-pointer"
+              className="homesections__action-button-002"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3 h-3 sm:w-3.5 sm:h-3.5">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="homesections__icon-001">
                 <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
@@ -220,7 +220,7 @@ export function NearbyShops({
           <button
             type="button"
             onClick={onViewAllShops}
-            className="text-[10.5px] sm:text-xs text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-0.5"
+            className="homesections__action-button-003"
           >
             <span>View all shops</span>
             <span>→</span>
@@ -231,12 +231,12 @@ export function NearbyShops({
       {/* HORIZONTAL SCROLL SHOP CARDS */}
       <div
         ref={shopScrollRef}
-        className="flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory pt-2 pb-2.5 px-0.5"
+        className="homesections__layout-005"
         style={{ scrollbarWidth: "none" }}
       >
         {displayShops.length === 0 ? (
-          <div className="py-4 px-3 w-full text-center">
-            <p className="text-xs text-slate-500 font-medium">No shops found matching &quot;{activeCategoryLabel?.replace(/\n/g, " ")}&quot; in this area.</p>
+          <div className="homesections__container-002">
+            <p className="homesections__copy-002">No shops found matching &quot;{activeCategoryLabel?.replace(/\n/g, " ")}&quot; in this area.</p>
           </div>
         ) : (
           displayShops.map((shop) => {
@@ -250,25 +250,25 @@ export function NearbyShops({
                 if (onShopDetail) onShopDetail(shop);
                 else onShopSelect(shop);
               }}
-              className={`flex w-[140px] min-w-[135px] max-w-[155px] sm:w-[170px] lg:w-[190px] flex-shrink-0 snap-start flex-col bg-white rounded-xl sm:rounded-2xl border overflow-hidden transition-all cursor-pointer group hover-lift shadow-2xs ${
+              className={`homesections__card-001 hover-lift ${
                 isSelected
-                  ? "border-[#6C2BD9] ring-2 ring-[#6C2BD9]/25 shadow-md shadow-[#6C2BD9]/15"
-                  : "border-[#D8C7FB] hover:border-[#6C2BD9]/40"
+                  ? "homesections__container-003"
+                  : "homesections__container-004"
               }`}
             >
               {/* 1. Real Shop Image with Delivery Time & Wishlist Overlay */}
-              <div className="relative h-18 sm:h-22 bg-[#F8F5FF] overflow-hidden">
+              <div className="homesections__container-005">
                 <img
                   src={shop.img || shop.image_url || "/images/1655522060985-6769176edff7.jpg"}
                   alt={shop.name}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  className="homesections__image-001"
                   onError={(e) => {
                     (e.currentTarget as HTMLImageElement).src = "/images/1655522060985-6769176edff7.jpg";
                   }}
                 />
 
                 {/* Delivery Time Badge (Top Left Pill) */}
-                <div className="absolute top-1.5 left-1.5 bg-white/95 backdrop-blur-xs text-[8px] sm:text-[9px] font-extrabold text-[#171329] px-1.5 py-0.2 rounded-full shadow-2xs border border-[#E8DFFF] leading-tight">
+                <div className="homesections__pill-001 py-0.2">
                   {shop.time || "10–15 min"}
                 </div>
 
@@ -276,41 +276,41 @@ export function NearbyShops({
                 <button
                   type="button"
                   onClick={(e) => toggleFavorite(shop.name, e)}
-                  className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-black/35 hover:bg-black/55 backdrop-blur-xs flex items-center justify-center text-[10px] text-white transition-transform active:scale-90 cursor-pointer"
+                  className="homesections__action-button-004"
                   title="Save shop to wishlist"
                 >
                   {isFav ? "❤️" : "🤍"}
                 </button>
 
                 {/* Shop Category Badge (Bottom Left) */}
-                <div className="absolute bottom-1.5 left-1.5 bg-black/50 backdrop-blur-xs text-[7.5px] sm:text-[8px] font-bold text-white px-1.5 py-0.2 rounded-full leading-none">
+                <div className="homesections__pill-002 py-0.2">
                   {shop.tag}
                 </div>
               </div>
 
               {/* 2. Shop Details */}
-              <div className="p-2 text-left flex flex-col gap-0.5">
-                <h3 className="font-display font-black text-[#171329] text-[11.5px] sm:text-xs group-hover:text-[#6C2BD9] transition-colors leading-tight truncate">
+              <div className="homesections__layout-006">
+                <h3 className="homesections__heading-002">
                   {shop.name}
                 </h3>
 
                 {/* Rating + Open Status */}
-                <div className="flex items-center justify-between text-[8px] sm:text-[8.5px]">
-                  <div className="flex items-center gap-0.5 font-bold text-[#6C2BD9]">
-                    <span className="text-amber-500 text-[9px]">★</span>
+                <div className="homesections__layout-007">
+                  <div className="homesections__layout-008">
+                    <span className="homesections__text-001">★</span>
                     <span>{shop.rating}</span>
-                    <span className="text-gray-400 font-normal text-[7.5px]">({getReviewCount(shop.name)})</span>
+                    <span className="homesections__text-002">({getReviewCount(shop.name)})</span>
                   </div>
-                  <span className="bg-[#DCFCE7] text-[#16A34A] font-extrabold text-[7.5px] px-1.5 py-0.2 rounded-full border border-emerald-200 leading-none">
+                  <span className="homesections__status-badge-001 py-0.2">
                     Open
                   </span>
                 </div>
 
                 {/* Distance & Delivery Info */}
-                <div className="flex items-center gap-1 text-[8px] sm:text-[8.5px] text-[#6B6580] leading-none">
+                <div className="homesections__layout-009">
                   <span>📍 {formatDistance(shop.dist)}</span>
                 </div>
-                <div className="text-[8px] sm:text-[8.5px] text-[#16A34A] font-bold truncate leading-none">
+                <div className="homesections__container-006">
                   🛵 Free delivery above {shop.name.includes("Fresh") ? "₹79" : "₹99"}
                 </div>
               </div>
@@ -322,7 +322,7 @@ export function NearbyShops({
                   e.stopPropagation();
                   onShopDetail(shop);
                 }}
-                className="w-full border-t border-[#E8DFFF] bg-[#FAF8FF] hover:bg-[#6C2BD9] text-[#6C2BD9] hover:text-white py-1.5 text-[9px] sm:text-[9.5px] font-extrabold transition-colors flex items-center justify-center gap-0.5 cursor-pointer"
+                className="homesections__action-button-005"
               >
                 <span>View Detail</span>
                 <span>→</span>
@@ -652,47 +652,47 @@ export function ShopByCategory({
             handleCardClick(cat);
           }
         }}
-        className={`relative flex flex-col items-center justify-between rounded-2xl border transition-all cursor-pointer group hover-lift text-center w-full flex-shrink-0 shadow-2xs ${
+        className={`homesections__action-button-006 hover-lift ${
           isMobile
-            ? "p-1.5 pt-2 pb-2 min-[390px]:p-2 h-[98px] min-[360px]:h-[102px] min-[390px]:h-[108px]"
-            : "p-1.5 sm:p-2 md:p-2.5 h-[105px] sm:h-[118px] md:h-[128px] lg:h-[138px]"
+            ? "homesections__action-button-007"
+            : "homesections__action-button-008"
         } ${cat.bgColor} ${cat.borderColor} ${cat.hoverBg} ${
           isSelected
-            ? "ring-2 ring-[#6C2BD9] shadow-sm shadow-[#6C2BD9]/25 !border-[#6C2BD9] scale-[1.02]"
-            : "hover:border-[#6C2BD9]/40 hover:shadow-xs"
+            ? "homesections__action-button-009"
+            : "homesections__action-button-010"
         }`}
       >
         {/* Badge in corner (Fresh or Popular) */}
         {cat.badge && (
           <span
-            className={`absolute ${
+            className={`homesections__text-003 ${
               cat.badge === "Fresh"
-                ? "top-1 left-1 sm:top-1.5 sm:left-1.5 bg-[#10B981]"
-                : "top-1 left-1 sm:top-1.5 sm:left-1.5 bg-[#EF4444]"
-            } text-white text-[7px] sm:text-[7.5px] md:text-[8px] font-extrabold px-1.5 py-0.2 md:px-2 md:py-0.5 rounded-full shadow-2xs z-10 leading-tight tracking-wide`}
+                ? "homesections__text-004"
+                : "homesections__text-005"
+            } homesections__status-badge-002 py-0.2`}
           >
             {cat.badge}
           </span>
         )}
 
         {/* Product / Category Image - Proportional, and crisp */}
-        <div className={`w-full flex-1 flex items-center justify-center my-0.5 overflow-hidden ${
-          isMobile ? "min-h-[44px] max-h-[54px] min-[390px]:max-h-[60px]" : "min-h-[44px] sm:min-h-[54px] md:min-h-[64px] lg:min-h-[72px]"
+        <div className={`homesections__layout-010 ${
+          isMobile ? "homesections__container-007" : "homesections__container-008"
         }`}>
           {cat.isMore ? (
-            <div className={`${isMobile ? "w-8 h-8 min-[390px]:w-9 min-[390px]:h-9" : "w-7 h-7 sm:w-9 sm:h-9 md:w-12 md:h-12"} rounded-xl bg-[#E9DFFF]/80 flex items-center justify-center shadow-2xs`}>
-              <div className="grid grid-cols-2 gap-1 md:gap-1.5">
-                <div className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-[#6C2BD9]" />
-                <div className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-[#6C2BD9]" />
-                <div className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-[#6C2BD9]" />
-                <div className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-[#6C2BD9]" />
+            <div className={`${isMobile ? "homesections__container-009" : "homesections__container-010"} homesections__layout-011`}>
+              <div className="homesections__grid-001">
+                <div className="homesections__pill-003" />
+                <div className="homesections__pill-003" />
+                <div className="homesections__pill-003" />
+                <div className="homesections__pill-003" />
               </div>
             </div>
           ) : (
             <img
               src={cat.image}
               alt={cat.name.replace(/\n/g, " ")}
-              className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-108 transition-transform duration-200"
+              className="homesections__image-002"
               style={{ mixBlendMode: "multiply" }}
               loading="eager"
               decoding="async"
@@ -712,12 +712,12 @@ export function ShopByCategory({
 
         {/* Category Name - Clean, readable typography with controlled 2-line wrapping */}
         <div
-          className={`font-bold text-center flex items-center justify-center w-full px-0.5 tracking-tight ${
+          className={`homesections__layout-012 ${
             isMobile
-              ? "text-[10px] min-[390px]:text-[10.5px] leading-[1.18] line-clamp-2"
-              : "text-[8.5px] sm:text-[9.5px] md:text-[10.5px] lg:text-[11.5px] leading-[1.18] md:font-extrabold whitespace-pre-line"
+              ? "homesections__container-011"
+              : "homesections__container-012"
           } ${
-            isSelected ? "text-[#6C2BD9] font-black" : "text-[#171329]"
+            isSelected ? "homesections__container-013" : "homesections__container-014"
           }`}
         >
           {cat.name.replace(/\n/g, " ")}
@@ -727,18 +727,18 @@ export function ShopByCategory({
   };
 
   return (
-    <section id="categories" className="hidden md:block animate-slide-up stagger-2 w-full">
+    <section id="categories" className="homesections__section-002 animate-slide-up stagger-2">
       {/* SECTION HEADER */}
-      <div className="flex items-center justify-between mb-2.5 sm:mb-3 flex-wrap gap-2">
-        <div className="flex items-center gap-2">
-          <svg className="w-5 h-5 sm:w-6 sm:h-6 text-[#6C2BD9] flex-shrink-0" viewBox="0 0 24 24" fill="currentColor">
+      <div className="homesections__layout-013">
+        <div className="homesections__layout-014">
+          <svg className="homesections__icon-002" viewBox="0 0 24 24" fill="currentColor">
             <path d="M4 4h16a1 1 0 0 1 1 1v2a3 3 0 0 1-3 3 3 3 0 0 1-3-3 3 3 0 0 1-3-3 3 3 0 0 1-3-3 3 3 0 0 1-3-3V5a1 1 0 0 1 1-1zm0 8v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a4.98 4.98 0 0 0-2 .42V18H6v-5.58A4.98 4.98 0 0 0 4 12zm5 1a1 1 0 0 1 1 1v3a1 1 0 0 1-2 0v-3a1 1 0 0 1 1-1z"/>
           </svg>
           <div>
-            <h2 className="font-display font-black text-[#171329] text-sm sm:text-base md:text-lg leading-tight tracking-tight">
+            <h2 className="homesections__heading-003">
               Shop by Category
             </h2>
-            <p className="text-[9.5px] sm:text-[10.5px] text-[#6B6580] leading-none mt-0.5">
+            <p className="homesections__copy-003">
               Everything you need, in one place
             </p>
           </div>
@@ -747,7 +747,7 @@ export function ShopByCategory({
         <button
           type="button"
           onClick={onViewAll}
-          className="text-xs sm:text-sm text-[#6C2BD9] font-black hover:underline cursor-pointer flex items-center gap-1"
+          className="homesections__action-button-011"
         >
           <span>View all</span>
           <span>→</span>
@@ -755,15 +755,15 @@ export function ShopByCategory({
       </div>
 
       {/* ─── DESKTOP & TABLET (>= 640px): 2-ROW GRID (6 CARDS IN ROW 1, 6 CARDS IN ROW 2) ─── */}
-      <div className="hidden sm:block">
-        <div className="grid grid-cols-6 gap-2 sm:gap-2.5 md:gap-3 lg:gap-3.5">
+      <div className="homesections__container-015">
+        <div className="homesections__grid-002">
           {ROW_1_CATEGORIES.map((cat) => (
-            <div key={`desktop-r1-${cat.name}`} className="w-full">
+            <div key={`desktop-r1-${cat.name}`} className="homesections__container-016">
               {renderCard(cat, false)}
             </div>
           ))}
           {ROW_2_CATEGORIES.map((cat) => (
-            <div key={`desktop-r2-${cat.name}`} className="w-full">
+            <div key={`desktop-r2-${cat.name}`} className="homesections__container-016">
               {renderCard(cat, false)}
             </div>
           ))}
@@ -771,21 +771,21 @@ export function ShopByCategory({
       </div>
 
       {/* ─── MOBILE (PHONE ONLY, < 640px): BLINKIT-STYLE CLEAN HORIZONTAL CAROUSEL ─── */}
-      <div className="block sm:hidden">
+      <div className="homesections__container-017">
         <div
           ref={scrollContainerRef}
           onScroll={handleScroll}
-          className="category-scroll-container w-full overflow-x-auto overflow-y-hidden pt-1 pb-1 scroll-smooth select-none -mx-1 px-1"
+          className="category-scroll-container homesections__container-018"
           style={{
             scrollbarWidth: "none",
             msOverflowStyle: "none",
           }}
         >
-          <div className="flex items-stretch flex-nowrap gap-2 sm:gap-2.5 w-max">
+          <div className="homesections__layout-015">
             {orderedCategories.map((cat, idx) => (
               <div
                 key={`mobile-${cat.name}-${idx}`}
-                className="w-[86px] min-[360px]:w-[88px] min-[390px]:w-[94px] flex-shrink-0 flex flex-col"
+                className="homesections__layout-016"
               >
                 {renderCard(cat, true)}
               </div>
@@ -794,11 +794,11 @@ export function ShopByCategory({
         </div>
 
         {/* ─── MOBILE SMOOTH PROGRESS INDICATOR (NO DOTS, CLEAN PURPLE TRACK) ─── */}
-        <div className="flex items-center justify-center pt-2 pb-0.5">
-          <div className="w-14 h-1 bg-[#E8DFFF] rounded-full overflow-hidden relative">
+        <div className="homesections__layout-017">
+          <div className="homesections__pill-004">
             <div
               ref={indicatorThumbRef}
-              className="h-full w-[22px] bg-[#6C2BD9] rounded-full will-change-transform"
+              className="homesections__pill-005"
               style={{ transform: "translateX(0px)" }}
             />
           </div>

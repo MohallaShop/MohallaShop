@@ -359,69 +359,42 @@ export default function CategoriesPage({
   };
 
   return (
-    <div className="w-full min-h-[85vh] animate-fade-in pb-16 px-1 sm:pl-2 sm:pr-6 pt-1">
+    <div className="categoriespage__container-001 animate-fade-in">
       {/* ─── 1. TOP HEADER ROW ─── */}
-      <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4 bg-white/80 backdrop-blur-md rounded-2xl p-2.5 sm:p-3 border border-[#E8DFFF] shadow-xs">
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={onBack}
-            className="hidden sm:flex w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3EDFF] hover:bg-[#E9DFFF] text-[#6C2BD9] items-center justify-center font-bold transition-all active:scale-95 border border-[#E8DFFF] cursor-pointer"
-            title="Go back"
-            aria-label="Go back"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-4 h-4">
-              <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
+      <div className="categoriespage__layout-001">
+        <div className="categoriespage__layout-002">
           <div>
-            <h1 className="font-display font-black text-sm sm:text-base text-[#171329] leading-tight flex items-center gap-1.5">
+            <h1 className="categoriespage__heading-001">
               <span>Shop by Category</span>
-              <span className="text-[10px] sm:text-xs bg-[#6C2BD9] text-white font-bold px-2 py-0.5 rounded-full shadow-2xs">
+              <span className="categoriespage__status-badge-001">
                 {ALL_DETAILED_CATEGORIES.length} Categories
               </span>
             </h1>
-            <p className="text-[10px] sm:text-[11px] text-[#6B6580]">
+            <p className="categoriespage__copy-001">
               Explore all daily grocery and neighborhood store departments
             </p>
           </div>
         </div>
-
-        {/* Right Cart Pill */}
-        <button
-          type="button"
-          onClick={onCartClick}
-          className="relative hidden sm:flex items-center gap-1.5 bg-[#6C2BD9] hover:bg-[#5B21B6] text-white px-3 py-1.5 rounded-xl font-bold text-xs shadow-xs transition-transform active:scale-95 cursor-pointer shrink-0"
-          title="View cart"
-        >
-          <CartIcon className="w-4 h-4 text-white" />
-          <span className="hidden sm:inline">Cart</span>
-          {cartCount > 0 && (
-            <span className="bg-white text-[#6C2BD9] text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center leading-none">
-              {cartCount}
-            </span>
-          )}
-        </button>
       </div>
 
       {/* ─── 2. SEARCH CATEGORIES ─── */}
-      <div className="mb-4">
-        <div className="relative w-full max-w-md">
+      <div className="categoriespage__container-002">
+        <div className="categoriespage__container-003">
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search categories (e.g. dairy, fruits, oil, snacks, medicines)..."
-            className="w-full bg-white border border-[#E8DFFF] focus:border-[#6C2BD9] rounded-xl pl-9 pr-8 py-2 text-xs sm:text-sm text-[#171329] placeholder:text-[#8E88A8] outline-none shadow-2xs transition-all"
+            className="categoriespage__form-field-001"
           />
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8E88A8] text-xs">
+          <span className="categoriespage__text-002">
             🔍
           </span>
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs font-bold w-5 h-5 flex items-center justify-center cursor-pointer"
+              className="categoriespage__action-button-003"
             >
               ✕
             </button>
@@ -432,30 +405,30 @@ export default function CategoriesPage({
       {/* ─── 3. CATEGORIES SECTIONS / SEARCH RESULTS ─── */}
       {filteredItems !== null ? (
         filteredItems.length === 0 ? (
-          <div className="rounded-2xl bg-white border border-[#E8DFFF] p-8 text-center max-w-md mx-auto my-6 shadow-xs">
-            <div className="text-4xl mb-2">🔍</div>
-            <h3 className="font-display font-extrabold text-[#171329] text-sm sm:text-base mb-1">
+          <div className="categoriespage__card-001">
+            <div className="categoriespage__container-004">🔍</div>
+            <h3 className="categoriespage__heading-002">
               No Categories Found
             </h3>
-            <p className="text-xs text-[#6B6580] mb-4">
+            <p className="categoriespage__copy-002">
               No category matching "{searchQuery}". Try searching for fruits, milk, atta, snacks, or medicines.
             </p>
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="bg-[#6C2BD9] hover:bg-[#5B21B6] text-white text-xs font-bold px-4 py-2 rounded-xl transition-colors cursor-pointer"
+              className="categoriespage__action-button-004"
             >
               Clear Search
             </button>
           </div>
         ) : (
-          <div className="space-y-3">
-            <div className="flex items-center justify-between px-0.5">
-              <h2 className="font-display font-extrabold text-xs sm:text-sm text-[#171329] tracking-tight">
+          <div className="categoriespage__container-005">
+            <div className="categoriespage__layout-003">
+              <h2 className="categoriespage__heading-003">
                 Search Results ({filteredItems.length})
               </h2>
             </div>
-            <div className="grid grid-cols-4 gap-2 sm:gap-3 md:gap-3.5 max-w-[640px]">
+            <div className="categoriespage__grid-001">
               {filteredItems.map((cat) => (
                 <CategoryCard key={cat.id} cat={cat} onClick={() => handleCardClick(cat)} />
               ))}
@@ -463,18 +436,18 @@ export default function CategoriesPage({
           </div>
         )
       ) : (
-        <div className="space-y-6 sm:space-y-8">
+        <div className="categoriespage__container-006">
           {CATEGORY_SECTIONS.map((section) => (
-            <section key={section.id} className="space-y-2 sm:space-y-2.5">
-              <div className="flex items-center justify-between px-0.5">
-                <h2 className="font-display font-black text-[13px] sm:text-base text-[#171329] tracking-tight">
+            <section key={section.id} className="categoriespage__section-001">
+              <div className="categoriespage__layout-003">
+                <h2 className="categoriespage__heading-004">
                   {section.title}
                 </h2>
-                <span className="text-[10px] sm:text-[11px] text-[#7C6FA0] font-semibold">
+                <span className="categoriespage__text-003">
                   {section.items.length} items
                 </span>
               </div>
-              <div className="grid grid-cols-4 gap-2 sm:gap-3 md:gap-3.5 max-w-[640px]">
+              <div className="categoriespage__grid-001">
                 {section.items.map((cat) => (
                   <CategoryCard key={cat.id} cat={cat} onClick={() => handleCardClick(cat)} />
                 ))}
@@ -500,26 +473,26 @@ function CategoryCard({
     <button
       type="button"
       onClick={onClick}
-      className="flex flex-col items-center justify-between p-2 sm:p-2.5 rounded-2xl bg-[#F0F5FA]/80 hover:bg-white border border-[#E2E8F0]/70 hover:border-[#6C2BD9]/30 transition-all duration-200 cursor-pointer group active:scale-95 shadow-2xs hover:shadow-xs aspect-[0.88] text-center w-full focus:outline-hidden"
+      className="categoriespage__action-button-005"
       aria-label={`View ${cleanName}`}
     >
       {/* Product Image Centered in Clean Transparent/Soft Frame */}
-      <div className="w-full flex-1 flex items-center justify-center p-1 relative overflow-hidden">
+      <div className="categoriespage__layout-004">
         <img
           src={cat.image}
           alt={cleanName}
-          className="max-h-[64px] sm:max-h-[82px] w-auto max-w-full object-contain group-hover:scale-105 transition-transform duration-200 drop-shadow-2xs"
+          className="categoriespage__image-001 drop-shadow-2xs"
           loading="lazy"
         />
         {cat.badge && (
-          <span className="hidden sm:inline absolute top-0.5 left-0.5 bg-[#6C2BD9] text-white text-[8px] font-black px-1.5 py-0.5 rounded shadow-2xs leading-none">
+          <span className="categoriespage__text-004">
             {cat.badge}
           </span>
         )}
       </div>
 
       {/* Title */}
-      <span className="font-display font-bold text-[#171329] text-[10px] sm:text-xs leading-snug text-center mt-1 line-clamp-2 group-hover:text-[#6C2BD9] transition-colors w-full">
+      <span className="categoriespage__text-005">
         {cleanName}
       </span>
     </button>

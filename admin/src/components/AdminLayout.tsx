@@ -67,7 +67,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   }, []);
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#F8F9FD] dark:bg-[#0B0F19] font-sans text-[#1E1B4B] dark:text-slate-100 transition-colors duration-200">
+    <div className="admin-admin-layout__layout-f10151f">
       {/* Desktop Collapsible Sidebar */}
       <Sidebar
         currentRoute={currentRoute}
@@ -87,11 +87,11 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
       />
 
       {/* Main Column */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
+      <div className="admin-admin-layout__layout-2f0f54f">
         {/* Top Progress Loading Bar for Navigation */}
         {isPageLoading && (
-          <div className="absolute top-0 left-0 right-0 h-1 z-50 overflow-hidden bg-purple-100 dark:bg-purple-950/50">
-            <div className="h-full w-full bg-gradient-to-r from-[#6C2BD9] via-[#A855F7] to-[#EC4899] animate-page-loading" />
+          <div className="admin-admin-layout__section-e9a9ecd">
+            <div className="admin-admin-layout__section-1f7b77b animate-page-loading" />
           </div>
         )}
 
@@ -110,8 +110,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         />
 
         {/* Scrollable Page Body with smooth transition and full available width */}
-        <main className="flex-1 overflow-y-auto p-3 sm:p-5 lg:p-6 min-w-0">
-          <div key={currentRoute} className="w-full min-w-0 animate-page-fade">
+        <main className="admin-admin-layout__main-0aec082">
+          <div key={currentRoute} className="admin-admin-layout__section-21ba759 animate-page-fade">
             {children}
           </div>
         </main>

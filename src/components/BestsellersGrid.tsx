@@ -148,20 +148,20 @@ export default function BestsellersGrid({
   return (
     <section
       aria-label="Bestsellers Category Showcase"
-      className={`bestsellers-section w-full !mt-0 sm:!mt-0.5 pt-0 mb-3 sm:mb-4 px-0 ${className}`}
+      className={`bestsellers-section bestsellersgrid__section-001 ${className}`}
     >
       {/* Section Title */}
-      <div className="mb-2 sm:mb-2.5 px-0.5">
-        <h2 className="font-display font-black text-[#171329] text-base sm:text-lg md:text-xl tracking-tight leading-tight">
+      <div className="bestsellersgrid__container-001">
+        <h2 className="bestsellersgrid__heading-001">
           Bestsellers
         </h2>
       </div>
 
       {/* Responsive Grid: 3 cols (2 rows of 3) on mobile, scaling to 4 on sm, 5 on md, 6 on lg */}
-      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 sm:gap-2.5 md:gap-3.5">
+      <div className="bestsellersgrid__grid-001">
         {BESTSELLER_CATEGORIES.map((item, index) => {
           // Responsive visibility so each screen size gets 2 clean balanced rows
-          let visibilityClass = "flex";
+          let visibilityClass = "bestsellersgrid__action-button-002";
           if (index >= 6 && index < 8) {
             visibilityClass = "hidden sm:flex"; // visible on tablet (sm: 4 cols x 2 rows = 8)
           } else if (index >= 8 && index < 10) {
@@ -175,17 +175,17 @@ export default function BestsellersGrid({
               key={item.id}
               type="button"
               onClick={() => onSelectCategory(item.categoryQuery, item.label)}
-              className={`group bg-[#EAF3FD] hover:bg-[#E2F0FD] active:bg-[#D9EBFB] rounded-2xl p-2 sm:p-2.5 md:p-3 pb-2.5 sm:pb-3 ${visibilityClass} flex-col items-center justify-between text-center cursor-pointer transition-all duration-200 border border-[#D6E6F9] hover:border-[#BFDBFE] hover:shadow-xs active:scale-[0.98] select-none`}
+              className={`bestsellersgrid__action-button-001 ${visibilityClass} bestsellersgrid__action-button-003`}
               title={`Browse ${item.label}`}
             >
               {/* Top: 2 Square Images side-by-side with overlapping pill badge */}
-              <div className="relative w-full flex items-center justify-center gap-1 sm:gap-1.5 pt-0.5 pb-2">
+              <div className="bestsellersgrid__layout-001">
                 {/* Left Image Box */}
-                <div className="w-[38px] h-[38px] min-[360px]:w-[42px] min-[360px]:h-[42px] sm:w-[50px] sm:h-[50px] md:w-[56px] md:h-[56px] bg-white rounded-lg sm:rounded-xl p-1 flex items-center justify-center shadow-2xs border border-white/80 overflow-hidden flex-shrink-0 group-hover:scale-105 transition-transform duration-200">
+                <div className="bestsellersgrid__card-001">
                   <img
                     src={item.img1}
                     alt={item.label}
-                    className="w-full h-full object-contain"
+                    className="bestsellersgrid__image-001"
                     loading="lazy"
                     onError={(e) => {
                       e.currentTarget.style.display = "none";
@@ -201,11 +201,11 @@ export default function BestsellersGrid({
                 </div>
 
                 {/* Right Image Box */}
-                <div className="w-[38px] h-[38px] min-[360px]:w-[42px] min-[360px]:h-[42px] sm:w-[50px] sm:h-[50px] md:w-[56px] md:h-[56px] bg-white rounded-lg sm:rounded-xl p-1 flex items-center justify-center shadow-2xs border border-white/80 overflow-hidden flex-shrink-0 group-hover:scale-105 transition-transform duration-200">
+                <div className="bestsellersgrid__card-001">
                   <img
                     src={item.img2}
                     alt={item.label}
-                    className="w-full h-full object-contain"
+                    className="bestsellersgrid__image-001"
                     loading="lazy"
                     onError={(e) => {
                       e.currentTarget.style.display = "none";
@@ -221,13 +221,13 @@ export default function BestsellersGrid({
                 </div>
 
                 {/* Overlapping Pill Badge: e.g. "+10 more", "+6 more" */}
-                <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur-xs text-[#374151] text-[7.5px] min-[360px]:text-[8.5px] sm:text-[9.5px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full shadow-2xs border border-slate-200/70 whitespace-nowrap z-10 leading-none">
+                <span className="bestsellersgrid__status-badge-001">
                   {item.badge}
                 </span>
               </div>
 
               {/* Category Name Label */}
-              <span className="text-[10px] min-[360px]:text-[11px] sm:text-[12px] md:text-[13px] font-bold text-[#111827] group-hover:text-[#0284C7] transition-colors leading-tight text-center mt-2 sm:mt-2.5 px-0.5 line-clamp-2">
+              <span className="bestsellersgrid__text-001">
                 {item.label}
               </span>
             </button>
@@ -239,11 +239,11 @@ export default function BestsellersGrid({
       <button
         type="button"
         onClick={onViewAllProducts}
-        className="w-full bg-[#EAF3FD] hover:bg-[#E0EEFC] active:bg-[#D5E8FA] text-[#111827] text-xs sm:text-[13.5px] font-bold py-2.5 sm:py-3 px-4 rounded-xl sm:rounded-2xl flex items-center justify-center gap-1.5 transition-colors border border-[#D6E6F9] hover:border-[#BFDBFE] cursor-pointer mt-2.5 sm:mt-3 active:scale-[0.99] shadow-2xs"
+        className="bestsellersgrid__action-button-004"
         title="See all products"
       >
         <span>See all products</span>
-        <span className="text-[#374151] font-extrabold text-sm leading-none">›</span>
+        <span className="bestsellersgrid__text-002">›</span>
       </button>
     </section>
   );

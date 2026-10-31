@@ -272,7 +272,7 @@ function Icon({ name }: { name: string }) {
       strokeWidth={1.75}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="w-5 h-5"
+      className="app__icon-001"
     >
       {(icons[name] || "")
         .split("M")
@@ -304,9 +304,9 @@ const SIDEBAR_EXPANDED = 220;
 function SidebarCategories({ expanded }: { expanded: boolean }) {
   const [active, setActive] = useState(0);
   return (
-    <div className="border-t border-[#E4E0F5] pt-2 pb-2">
+    <div className="app__container-001">
       {expanded && (
-        <div className="px-4 py-1 text-[9px] font-bold text-[#7C6FA0] uppercase tracking-wider">
+        <div className="app__container-002">
           Categories
         </div>
       )}
@@ -315,23 +315,23 @@ function SidebarCategories({ expanded }: { expanded: boolean }) {
           key={i}
           onClick={() => setActive(i)}
           title={!expanded ? cat.label.replace("\n", " ") : undefined}
-          className={`w-full flex items-center transition-all duration-200 relative ${active === i ? "text-[#5B21F5]" : "text-[#7C6FA0] hover:text-[#5B21F5]"}`}
+          className={`app__action-button-001 ${active === i ? "app__action-button-002" : "app__action-button-003"}`}
         >
           {active === i && (
-            <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-[#5B21F5] rounded-r-full" />
+            <div className="app__container-003" />
           )}
           <span
             style={{ width: SIDEBAR_COLLAPSED, minWidth: SIDEBAR_COLLAPSED }}
-            className={`flex items-center justify-center py-2.5 text-lg transition-colors ${active === i ? "bg-[#EDE9FE]" : "hover:bg-[#F0EEFF]"}`}
+            className={`app__text-001 ${active === i ? "app__text-002" : "app__text-003"}`}
           >
             {cat.emoji === "•••" ? (
-              <span className="text-xs font-bold">•••</span>
+              <span className="app__text-004">•••</span>
             ) : (
               cat.emoji
             )}
           </span>
           {expanded && (
-            <span className="flex-1 text-left py-2.5 pr-3 text-xs font-medium whitespace-nowrap animate-fade-in leading-tight">
+            <span className="app__text-005 animate-fade-in">
               {cat.label.replace("\n", " ")}
             </span>
           )}
@@ -354,7 +354,7 @@ function Sidebar({
     <>
       {/* Backdrop - show on mobile when expanded */}
       {expanded && isMobile && (
-        <div className="fixed inset-0 z-20 bg-black/20" onClick={onToggle} />
+        <div className="app__overlay-001" onClick={onToggle} />
       )}
 
       <aside
@@ -366,58 +366,58 @@ function Sidebar({
             }
             : { width: expanded ? SIDEBAR_EXPANDED : SIDEBAR_COLLAPSED }
         }
-        className="fixed top-16 left-0 h-[calc(100%-4rem)] bg-white border-r border-[#E4E0F5] z-30 flex flex-col transition-all duration-300 overflow-hidden"
+        className="app__sidebar-001"
       >
         {/* Hamburger toggle row - fixed at top, no logo here */}
-        <div className="h-16 flex items-center border-b border-[#E4E0F5] flex-shrink-0">
+        <div className="app__layout-001">
           <button
             onClick={onToggle}
             style={{ width: SIDEBAR_COLLAPSED, minWidth: SIDEBAR_COLLAPSED }}
-            className="flex items-center justify-center h-full text-[#7C6FA0] hover:text-[#5B21F5] hover:bg-[#F0EEFF] transition-colors flex-shrink-0"
+            className="app__action-button-004"
           >
             <svg
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
               strokeWidth={2}
-              className="w-5 h-5"
+              className="app__icon-001"
             >
               <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
             </svg>
           </button>
           {expanded && (
-            <span className="font-display font-bold text-[#1A1A2E] text-sm whitespace-nowrap animate-fade-in">
+            <span className="app__text-006 animate-fade-in">
               Menu
             </span>
           )}
         </div>
 
         {/* Nav items */}
-        <nav className="flex-1 py-2 overflow-y-auto overflow-x-hidden flex flex-col">
+        <nav className="app__navigation-001">
           <div>
             {NAV_ITEMS.map((item) => (
               <button
                 key={item.label}
                 title={!expanded ? item.label : undefined}
-                className={`w-full flex items-center transition-all duration-200 relative group ${item.active ? "text-[#5B21F5]" : "text-[#7C6FA0] hover:text-[#5B21F5]"}`}
+                className={`app__action-button-005 ${item.active ? "app__action-button-002" : "app__action-button-003"}`}
               >
                 {item.active && (
-                  <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-7 bg-[#5B21F5] rounded-r-full" />
+                  <div className="app__container-004" />
                 )}
                 <span
                   style={{
                     width: SIDEBAR_COLLAPSED,
                     minWidth: SIDEBAR_COLLAPSED,
                   }}
-                  className={`flex items-center justify-center py-3 transition-colors ${item.active ? "bg-[#EDE9FE]" : "hover:bg-[#F0EEFF]"}`}
+                  className={`app__text-007 ${item.active ? "app__text-002" : "app__text-003"}`}
                 >
                   <Icon name={item.icon} />
                 </span>
                 {expanded && (
-                  <span className="flex-1 flex items-center justify-between pr-3 py-3 text-sm font-medium whitespace-nowrap animate-fade-in">
+                  <span className="app__text-008 animate-fade-in">
                     {item.label}
                     {item.badge && (
-                      <span className="text-[9px] font-bold bg-[#5B21F5] text-white px-1.5 py-0.5 rounded-full">
+                      <span className="app__status-badge-001">
                         {item.badge}
                       </span>
                     )}
@@ -457,43 +457,43 @@ function ProfileDropdown({
 
   return (
     <>
-      <div className="fixed inset-0 z-40" onClick={onClose} />
-      <div className="absolute right-0 top-12 z-50 w-72 bg-white rounded-2xl shadow-2xl border border-[#E4E0F5] overflow-hidden">
-        <div className="flex items-center gap-4 px-5 py-5">
-          <div className="w-14 h-14 rounded-full bg-[#1A1A2E] flex items-center justify-center text-white text-xl font-bold flex-shrink-0 overflow-hidden">
+      <div className="app__overlay-002" onClick={onClose} />
+      <div className="app__card-001">
+        <div className="app__layout-002">
+          <div className="app__pill-001">
             {user?.avatar ? (
-              <img src={user.avatar} alt={displayName} className="w-full h-full object-cover" />
+              <img src={user.avatar} alt={displayName} className="app__image-001" />
             ) : (
               avatarInitial
             )}
           </div>
-          <div className="min-w-0">
-            <div className="font-display font-bold text-[#1A1A2E] text-base truncate">
+          <div className="app__container-005">
+            <div className="app__container-006">
               {displayName}
             </div>
-            <div className="text-sm text-[#7C6FA0] mt-0.5 truncate">{displayContact}</div>
+            <div className="app__container-007">{displayContact}</div>
           </div>
         </div>
-        <div className="h-px bg-[#E4E0F5] mx-4" />
-        <div className="py-2">
+        <div className="app__container-008" />
+        <div className="app__container-009">
           {PROFILE_MENU.map((item) => (
             <button
               key={item.label}
-              className="w-full flex items-center gap-4 px-5 py-3.5 hover:bg-[#F0EEFF] transition-colors text-left group"
+              className="app__action-button-006"
             >
-              <span className="text-xl w-6 text-center">{item.icon}</span>
-              <span className="text-sm font-semibold text-[#1A1A2E] group-hover:text-[#5B21F5] transition-colors">
+              <span className="app__text-009">{item.icon}</span>
+              <span className="app__text-010">
                 {item.label}
               </span>
             </button>
           ))}
-          <div className="h-px bg-[#E4E0F5] mx-4 my-1" />
+          <div className="app__container-010" />
           <button
             onClick={onSignOut}
-            className="w-full flex items-center gap-4 px-5 py-3.5 hover:bg-red-50 transition-colors text-left cursor-pointer"
+            className="app__danger-button-001"
           >
-            <span className="text-xl w-6 text-center">🚪</span>
-            <span className="text-sm font-semibold text-red-500">Logout</span>
+            <span className="app__text-009">🚪</span>
+            <span className="app__text-011">Logout</span>
           </button>
         </div>
       </div>
@@ -534,22 +534,22 @@ function Header({
   const [profileOpen, setProfileOpen] = useState(false);
   return (
     <header
-      className="fixed top-0 right-0 z-20 h-16 bg-white border-b border-[#E4E0F5] flex items-center px-4 gap-3 transition-all duration-300"
+      className="app__header-001"
       style={{ left: 0 }}
     >
       {/* Logo always in header */}
       {view === "home" ? (
-        <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="app__layout-003">
           <button
             onClick={onMenuOpen}
-            className="hidden md:flex p-2 rounded-xl hover:bg-[#F0EEFF] transition-colors text-[#7C6FA0] flex-shrink-0"
+            className="app__action-button-007"
           >
             <svg
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
               strokeWidth={2}
-              className="w-5 h-5"
+              className="app__icon-001"
             >
               <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
             </svg>
@@ -557,10 +557,10 @@ function Header({
           <img
             src={logoImg}
             alt="MohallaShop"
-            className="w-8 h-8 rounded-full object-cover flex-shrink-0"
+            className="app__image-002"
             style={LOGO_STYLE}
           />
-          <span className="font-display font-bold text-sm text-[#1A1A2E] hidden sm:block">
+          <span className="app__text-012">
             MohallaShop
           </span>
         </div>
@@ -571,14 +571,14 @@ function Header({
       {/* Location */}
       <button
         onClick={onRequestLocation}
-        className="hidden sm:flex items-center gap-2 border border-[#E4E0F5] rounded-xl px-3 py-2 hover:border-[#5B21F5]/40 hover:bg-[#F0EEFF] transition-all flex-shrink-0"
+        className="app__action-button-008"
       >
         <svg
           viewBox="0 0 24 24"
           fill="none"
           stroke="#5B21F5"
           strokeWidth={2}
-          className="w-4 h-4 flex-shrink-0"
+          className="app__icon-002"
         >
           <path
             d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
@@ -591,11 +591,11 @@ function Header({
             strokeLinejoin="round"
           />
         </svg>
-        <div className="text-left">
-          <div className="text-[9px] font-bold text-[#16A34A] uppercase tracking-wider leading-none mb-0.5">
+        <div className="app__container-011">
+          <div className="app__container-012">
             Delivering To
           </div>
-          <div className="text-sm font-bold text-[#1A1A2E] leading-none">
+          <div className="app__container-013">
             {locationStatus === "granted"
               ? "Location enabled"
               : locationStatus === "denied"
@@ -608,7 +608,7 @@ function Header({
           fill="none"
           stroke="currentColor"
           strokeWidth={2}
-          className="w-3.5 h-3.5 text-[#7C6FA0]"
+          className="app__icon-003"
         >
           <path
             d="M19 9l-7 7-7-7"
@@ -618,14 +618,14 @@ function Header({
         </svg>
       </button>
       {/* Search */}
-      <div className="flex-1 relative max-w-xl">
-        <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[#7C6FA0]">
+      <div className="app__container-014">
+        <div className="app__container-015">
           <svg
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
             strokeWidth={2}
-            className="w-4 h-4"
+            className="app__icon-004"
           >
             <path
               d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
@@ -635,16 +635,16 @@ function Header({
           </svg>
         </div>
         <input
-          className="w-full pl-9 pr-4 py-2.5 bg-[#F0EEFF] rounded-xl text-sm text-[#1A1A2E] placeholder:text-[#7C6FA0] focus:outline-none focus:ring-2 focus:ring-[#5B21F5]/30 border border-transparent focus:border-[#5B21F5]/30"
+          className="app__form-field-001"
           placeholder="Search for anything (milk, apple, medicine...)"
         />
-        <button className="absolute right-2 top-1/2 -translate-y-1/2 bg-[#5B21F5] text-white p-1.5 rounded-lg hover:bg-[#4A17D4] transition-colors">
+        <button className="app__action-button-009">
           <svg
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
             strokeWidth={2}
-            className="w-3.5 h-3.5"
+            className="app__icon-005"
           >
             <path
               d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
@@ -655,16 +655,16 @@ function Header({
         </button>
       </div>
 
-      <div className="flex items-center gap-3 ml-auto flex-shrink-0">
+      <div className="app__layout-004">
         {/* Cart */}
         <button
           onClick={onCartClick}
-          className="relative p-2 rounded-xl hover:bg-[#F0EEFF] transition-colors text-[#7C6FA0] group flex items-center justify-center"
+          className="app__action-button-010"
           title="Shopping Cart"
         >
-          <CartIcon className="w-6 h-6 drop-shadow-sm transition-transform group-hover:scale-110" />
+          <CartIcon className="app__carticon-001" />
           {cartCount > 0 && (
-            <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-[#5B21F5] text-white text-[9px] font-bold rounded-full flex items-center justify-center shadow-sm">
+            <span className="app__status-badge-002">
               {cartCount}
             </span>
           )}
@@ -672,20 +672,20 @@ function Header({
 
         {/* User */}
         {user ? (
-          <div className="relative">
+          <div className="app__container-016">
             <button
               onClick={() => setProfileOpen(!profileOpen)}
-              className="flex items-center gap-2.5 hover:bg-[#F0EEFF] rounded-xl px-2 py-1.5 transition-colors animate-fade-in"
+              className="app__action-button-011 animate-fade-in"
             >
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#5B21F5] to-[#7C3AED] flex items-center justify-center text-white text-xs font-bold shadow-md shadow-[#5B21F5]/30 overflow-hidden">
+              <div className="app__pill-002">
                 {user.avatar ? (
-                  <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
+                  <img src={user.avatar} alt={user.name} className="app__image-001" />
                 ) : (
                   (user.name || user.email || "C").charAt(0).toUpperCase()
                 )}
               </div>
-              <div className="hidden sm:block text-left">
-                <div className="text-xs font-semibold text-[#1A1A2E]">
+              <div className="app__container-017">
+                <div className="app__container-018">
                   Hi, {(user.name || user.email?.split("@")[0] || "Customer").split(" ")[0]}
                 </div>
               </div>
@@ -694,7 +694,7 @@ function Header({
                 fill="none"
                 stroke="currentColor"
                 strokeWidth={2}
-                className="w-3.5 h-3.5 text-[#7C6FA0]"
+                className="app__icon-003"
               >
                 <path
                   d="M19 9l-7 7-7-7"
@@ -717,7 +717,7 @@ function Header({
         ) : (
           <button
             onClick={onSignIn}
-            className="flex items-center gap-2 bg-gradient-to-r from-[#5B21F5] to-[#7C3AED] text-white text-sm font-bold px-4 py-2 rounded-xl hover:opacity-90 hover:-translate-y-0.5 transition-all shadow-md shadow-[#5B21F5]/25 animate-fade-in"
+            className="app__action-button-012 animate-fade-in"
           >
             Login
             <svg
@@ -725,7 +725,7 @@ function Header({
               fill="none"
               stroke="currentColor"
               strokeWidth={2}
-              className="w-3.5 h-3.5"
+              className="app__icon-005"
             >
               <path
                 d="M11 16l-4-4m0 0l4-4m-4 4h14"
@@ -761,8 +761,8 @@ function HeroBanner() {
         {/* Left Side: Headline, Subtext, Action Buttons & Features */}
         <div className="hero-content-col">
           <h1 className="hero-main-heading">
-            <span className="block mb-0.5 sm:mb-1 sm:whitespace-nowrap">Your Neighborhood Store.</span>
-            <span className="block sm:whitespace-nowrap">
+            <span className="app__text-013">Your Neighborhood Store.</span>
+            <span className="app__text-014">
               Now On Your <span className="hero-brand-highlight">Mobile.</span>
             </span>
           </h1>
@@ -782,7 +782,7 @@ function HeroBanner() {
                 fill="none"
                 stroke="currentColor"
                 strokeWidth={2.5}
-                className="w-3.5 h-3.5 sm:w-4 sm:h-4"
+                className="app__icon-006"
               >
                 <path
                   d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
@@ -794,10 +794,10 @@ function HeroBanner() {
             </button>
           </div>
 
-          <div className="hero-features-flow flex items-center flex-wrap gap-1 sm:gap-1.5 pt-0.5 sm:pt-1">
+          <div className="hero-features-flow app__layout-005">
             <div className="hero-feature-item">
-              <span className="hero-feature-icon text-[#15803D]">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5">
+              <span className="hero-feature-icon app__text-015">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="app__icon-005">
                   <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
                   <polyline points="9 22 9 12 15 12 15 22" />
                 </svg>
@@ -805,19 +805,19 @@ function HeroBanner() {
               <span>Verified Stores</span>
             </div>
             <div className="hero-feature-item">
-              <span className="hero-feature-icon text-[#2563EB]">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3.5 h-3.5">
+              <span className="hero-feature-icon app__text-016">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="app__icon-005">
                   <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </span>
               <span>
-                <span className="inline min-[370px]:hidden">15-30 Min</span>
-                <span className="hidden min-[370px]:inline">15-30 Min Delivery</span>
+                <span className="app__text-017">15-30 Min</span>
+                <span className="app__text-018">15-30 Min Delivery</span>
               </span>
             </div>
-            <div className="hero-feature-item hidden sm:inline-flex">
-              <span className="hero-feature-icon text-[#059669]">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5">
+            <div className="hero-feature-item app__container-019">
+              <span className="hero-feature-icon app__text-019">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="app__icon-005">
                   <path d="M12 2a10 10 0 0 1 10 10c0 5.523-4.477 10-10 10S2 17.523 2 12c0-2.5 1-4.8 2.6-6.6L12 2z" />
                   <path d="M12 2v20" />
                 </svg>
@@ -861,8 +861,8 @@ function HeroBanner() {
 
           {/* Floating 15-30 Min Fast Delivery Badge */}
           <div className="hero-delivery-badge hero-badge-float">
-            <div className="hero-badge-bolt text-[#15803D]">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3.5 h-3.5">
+            <div className="hero-badge-bolt app__container-020">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="app__icon-005">
                 <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
@@ -879,17 +879,17 @@ function HeroBanner() {
   const [active, setActive] = useState(0);
   return (
     <div
-      className="flex gap-2 overflow-x-auto py-2.5 -my-2.5 px-2 animate-slide-up stagger-2"
+      className="app__layout-006 animate-slide-up stagger-2"
       style={{ scrollbarWidth: "none" }}
     >
       {CATEGORIES.map((cat, i) => (
         <button
           key={i}
           onClick={() => setActive(i)}
-          className={`flex flex-col items-center gap-2 p-3 rounded-xl flex-shrink-0 w-20 transition-all hover-lift ${active === i ? "bg-[#EDE9FE] border-2 border-[#5B21F5]" : "bg-white border-2 border-[#E4E0F5] hover:border-[#5B21F5]/40"}`}
+          className={`app__action-button-013 hover-lift ${active === i ? "app__action-button-014" : "app__action-button-015"}`}
         >
-          <div className="text-2xl">{cat.emoji}</div>
-          <div className="text-[10px] font-medium text-[#1A1A2E] text-center leading-tight whitespace-pre-line">
+          <div className="app__container-021">{cat.emoji}</div>
+          <div className="app__container-022">
             {cat.label}
           </div>
         </button>
@@ -928,8 +928,8 @@ function OtpInput({
   };
 
   return (
-    <div className="w-full flex flex-col items-center">
-      <div className="relative w-full max-w-[280px]">
+    <div className="app__layout-007">
+      <div className="app__container-023">
         <input
           ref={inputRef}
           type="text"
@@ -941,10 +941,10 @@ function OtpInput({
           value={value}
           onChange={handleChange}
           placeholder="••••••"
-          className="w-full h-14 text-center text-2xl sm:text-3xl font-black tracking-[0.45em] sm:tracking-[0.55em] border-2 rounded-2xl outline-none transition-all border-[#E4E0F5] focus:border-[#5B21F5] focus:bg-white bg-[#F8F6FF] text-[#1A1A2E] placeholder:text-[#C4BEDE] placeholder:tracking-[0.3em] shadow-inner focus:shadow-lg focus:shadow-[#5B21F5]/10 cursor-text select-all"
+          className="app__form-field-002"
         />
       </div>
-      <p className="text-[11px] text-[#7C6FA0] mt-2 font-medium">
+      <p className="app__copy-001">
         Enter all 6 digits in the box above
       </p>
     </div>
@@ -1306,13 +1306,13 @@ function LoginPage({
         height: viewportHeight ? `${viewportHeight}px` : "100dvh",
         contain: "paint",
       }}
-      className="w-full max-w-full relative flex flex-col items-center bg-[#FAF9FF] bg-gradient-to-br from-[#FAF9FF] via-[#F4F1FD] to-[#EDE9FE] overflow-y-auto overflow-x-hidden selection:bg-[#5B21F5]/20 no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+      className="app__layout-008 no-scrollbar"
     >
       {/* Decorative curved shapes strictly contained within bounds */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none z-0" style={{ contain: "paint" }}>
-        <div className="absolute top-0 right-0 w-48 h-48 sm:w-64 sm:h-64 rounded-full bg-gradient-to-br from-[#DDD6FE]/35 to-[#C4B5FD]/15 blur-xl pointer-events-none transform translate-x-8 -translate-y-8" />
+      <div className="app__positioned-layer-001" style={{ contain: "paint" }}>
+        <div className="app__pill-003" />
         <svg
-          className="absolute top-0 right-0 w-48 h-48 sm:w-64 sm:h-64 text-[#E9E4FA]/60 pointer-events-none"
+          className="app__icon-007"
           viewBox="0 0 200 200"
           fill="currentColor"
         >
@@ -1322,7 +1322,7 @@ function LoginPage({
       </div>
 
       {/* Top Bar with Safe-area Aware Circular Back Button */}
-      <div className="w-full px-5 sm:px-8 lg:px-12 pt-5 sm:pt-6 z-20 shrink-0 flex items-center justify-start">
+      <div className="app__layout-009">
         <button
           type="button"
           onClick={() => {
@@ -1337,71 +1337,71 @@ function LoginPage({
             }
           }}
           aria-label="Go back"
-          className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white shadow-md shadow-[#5B21F5]/10 border border-[#F0ECFC] flex items-center justify-center text-[#5B21F5] hover:bg-[#F9F7FF] active:scale-95 transition-all cursor-pointer"
+          className="app__action-button-016"
         >
-          <svg className="w-5 h-5 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <svg className="app__icon-008" viewBox="0 0 24 24" fill="none" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
         </button>
       </div>
 
       {/* Main Container */}
-      <div className="w-full max-w-sm sm:max-w-md mx-auto flex-1 flex flex-col justify-between px-5 sm:px-6 pb-6 z-10 sm:justify-center sm:my-auto sm:py-8">
+      <div className="app__layout-010">
         {step === "details" ? (
           <form
             onSubmit={(event) => {
               event.preventDefault();
               sendOtp();
             }}
-            className="flex-1 flex flex-col justify-between"
+            className="app__form-001"
           >
             {/* Top/Main Content Area */}
-            <div className="flex flex-col items-center w-full">
+            <div className="app__layout-011">
               {/* Centered Logo Area */}
               <div
-                className={`flex flex-col items-center transition-all duration-200 ${isKeyboardOpen ? "mt-1 mb-2.5" : "mt-2 sm:mt-4 mb-6 sm:mb-8"
+                className={`app__layout-012 ${isKeyboardOpen ? "app__container-024" : "app__container-025"
                   }`}
               >
-                <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-[22px] bg-[#008037] flex items-center justify-center overflow-hidden shadow-lg shadow-[#008037]/25">
+                <div className="app__layout-013">
                   <img
                     src={logoImg}
                     alt="MohallaShop"
-                    className="w-full h-full object-cover"
+                    className="app__image-001"
                     style={LOGO_STYLE}
                   />
                 </div>
-                <div className="font-display font-extrabold text-[22px] sm:text-[24px] tracking-tight text-[#1A162B] mt-2">
-                  Mohalla<span className="text-[#5B21F5]">Shop</span>
+                <div className="app__container-026">
+                  Mohalla<span className="app__text-020">Shop</span>
                 </div>
               </div>
 
               {/* Login Heading (Centered for balanced mobile layout) */}
               <div
-                className={`w-full text-center transition-all duration-200 ${isKeyboardOpen ? "mb-2.5" : "mb-5 sm:mb-6"
+                className={`app__container-027 ${isKeyboardOpen ? "app__container-028" : "app__container-029"
                   }`}
               >
-                <h2 className="font-display font-extrabold text-[22px] sm:text-[26px] text-[#111827] leading-snug tracking-tight">
+                <h2 className="app__heading-001">
                   Enter your mobile number or Email ID
                 </h2>
-                <p className="text-[12px] sm:text-[13px] text-[#6B5E87] mt-1.5 font-medium">
+                <p className="app__copy-002">
                   We'll send a 6-digit verification code to log you in
                 </p>
               </div>
 
               {/* Single Login Input: [ 👤 | Mobile number / Email ID ] */}
-              <div className="w-full">
+              <div className="app__container-030">
                 <div
-                  className={`w-full flex items-center px-4 h-[54px] rounded-2xl bg-white overflow-hidden transition-all ${isInputFocused
-                      ? "border-2 border-[#5B21F5] ring-2 ring-[#5B21F5]/10 shadow-sm"
-                      : "border border-[#DFD7F7] hover:border-[#C4B5FD]"
+                  className={`app__layout-014 ${isInputFocused
+                      ? "app__container-031"
+                      : "app__container-032"
                     }`}
                 >
-                  <span className="text-[#6B7280] select-none flex items-center justify-center shrink-0">
-                    <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
+                  <span className="app__text-021">
+                    <svg className="app__icon-001" viewBox="0 0 20 20" fill="currentColor">
                       <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
                     </svg>
                   </span>
-                  <div className="w-[1.5px] h-5 bg-[#D1D5DB] mx-3.5 shrink-0" />
+                  <div className="app__container-033" />
                   <input
                     id="login-identifier"
                     value={identifier}
@@ -1415,18 +1415,18 @@ function LoginPage({
                     type="text"
                     autoComplete="username"
                     autoFocus
-                    className="flex-1 min-w-0 w-full bg-transparent text-[#111827] text-[15px] font-medium placeholder-[#9CA3AF] focus:outline-none"
+                    className="app__form-field-003"
                   />
                 </div>
               </div>
 
               {/* Terms & Conditions (Directly below input, centered) */}
-              <p className="text-center text-[12px] sm:text-[13px] text-[#6B5E87] leading-relaxed mt-3 px-2">
+              <p className="app__copy-003">
                 By continuing, you agree to our<br />
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new CustomEvent('MohallShop-open-policy', { detail: 'terms' }))}
-                  className="text-[#5B21F5] font-semibold underline hover:text-[#4A17D4] cursor-pointer"
+                  className="app__action-button-017"
                 >
                   Terms of Service
                 </button>
@@ -1434,7 +1434,7 @@ function LoginPage({
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new CustomEvent('MohallShop-open-policy', { detail: 'privacy' }))}
-                  className="text-[#5B21F5] font-semibold underline hover:text-[#4A17D4] cursor-pointer"
+                  className="app__action-button-017"
                 >
                   Privacy Policy
                 </button>
@@ -1443,13 +1443,13 @@ function LoginPage({
 
               {/* Dynamic Error / Notice Messages */}
               {newUserNotice && (
-                <div className="w-full mt-3 bg-amber-50 border border-amber-300 text-amber-900 rounded-xl px-4 py-2.5 text-center text-xs font-bold animate-fade-in shadow-xs">
+                <div className="app__container-034 animate-fade-in">
                   👋 No account found. Redirecting to registration…
                 </div>
               )}
 
               {error && (
-                <p className="w-full mt-3 text-red-500 text-xs font-semibold text-center flex items-center justify-center gap-1.5 animate-shake">
+                <p className="app__copy-004 animate-shake">
                   <span>⚠️</span>
                   <span>{error}</span>
                 </p>
@@ -1458,31 +1458,31 @@ function LoginPage({
 
             {/* Flexible Spacer: Pushes button to bottom in State A (keyboard closed), collapses in State B (keyboard open) */}
             <div
-              className={`transition-all duration-200 ${isKeyboardOpen
-                  ? "h-3 sm:h-4 flex-none"
-                  : "flex-1 min-h-[40px] sm:min-h-0 sm:flex-none sm:h-8"
+              className={`app__container-035 ${isKeyboardOpen
+                  ? "app__container-036"
+                  : "app__container-037"
                 }`}
             />
 
             {/* Primary CTA: Continue Button */}
-            <div className="w-full pt-1">
+            <div className="app__container-038">
               <button
                 type="submit"
                 disabled={loading || !identifier.trim()}
-                className="w-full bg-[#5B21F5] hover:bg-[#4E17DC] active:scale-[0.99] text-white font-bold h-[54px] rounded-2xl transition-all shadow-lg shadow-[#5B21F5]/25 disabled:opacity-50 flex items-center justify-center gap-2 text-base cursor-pointer"
+                className="app__action-button-018"
               >
                 {loading ? (
                   <>
-                    <svg className="animate-spin w-5 h-5 text-white" viewBox="0 0 24 24" fill="none">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                    <svg className="app__icon-009" viewBox="0 0 24 24" fill="none">
+                      <circle className="app__circle-001" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="app__path-001" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                     </svg>
                     <span>Sending OTP…</span>
                   </>
                 ) : (
                   <>
                     <span>Continue</span>
-                    <span className="text-lg font-bold leading-none">→</span>
+                    <span className="app__text-022">→</span>
                   </>
                 )}
               </button>
@@ -1490,32 +1490,32 @@ function LoginPage({
           </form>
         ) : (
           /* OTP Verification Step */
-          <div className="flex-1 flex flex-col justify-between">
-            <div className="flex flex-col items-center w-full">
+          <div className="app__layout-015">
+            <div className="app__layout-011">
               {/* Centered Logo Area */}
-              <div className="flex flex-col items-center mt-2 sm:mt-4 mb-6">
-                <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-[22px] bg-[#008037] flex items-center justify-center overflow-hidden shadow-lg shadow-[#008037]/25">
+              <div className="app__layout-016">
+                <div className="app__layout-013">
                   <img
                     src={logoImg}
                     alt="MohallaShop"
-                    className="w-full h-full object-cover"
+                    className="app__image-001"
                     style={LOGO_STYLE}
                   />
                 </div>
-                <div className="font-display font-extrabold text-[22px] sm:text-[24px] tracking-tight text-[#1A162B] mt-2">
-                  Mohalla<span className="text-[#5B21F5]">Shop</span>
+                <div className="app__container-026">
+                  Mohalla<span className="app__text-020">Shop</span>
                 </div>
               </div>
 
               {/* Heading */}
-              <div className="w-full text-center mb-5">
-                <h2 className="font-display font-extrabold text-[24px] sm:text-[28px] text-[#111827] leading-tight">
+              <div className="app__container-039">
+                <h2 className="app__heading-002">
                   Verify Your Email
                 </h2>
-                <div className="mt-2.5 bg-[#FAF7FF] border border-[#E9DFFC] rounded-2xl px-4 py-2.5 inline-block max-w-full">
-                  <p className="text-xs text-[#5B21F5] font-semibold flex items-center justify-center gap-1.5 truncate">
+                <div className="app__container-040">
+                  <p className="app__copy-005">
                     <span>📩</span>
-                    <span className="truncate">Verification code sent to {resolvedEmail || identifier}</span>
+                    <span className="app__text-023">Verification code sent to {resolvedEmail || identifier}</span>
                   </p>
                 </div>
               </div>
@@ -1526,10 +1526,10 @@ function LoginPage({
                   event.preventDefault();
                   verifyOtp();
                 }}
-                className="w-full flex flex-col items-center"
+                className="app__form-002"
               >
-                <div className="w-full mb-4">
-                  <label className="text-xs font-bold text-[#1A1A2E] mb-2.5 block text-center">
+                <div className="app__container-041">
+                  <label className="app__field-label-001">
                     Enter the 6-digit OTP sent to your email
                   </label>
                   <OtpInput
@@ -1542,23 +1542,23 @@ function LoginPage({
                 </div>
 
                 {/* Helpful Spam / Promotions note */}
-                <div className="w-full mb-3 px-3 py-2 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-[11px] sm:text-xs flex items-center justify-between gap-1.5 text-left">
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="flex-shrink-0">💡</span>
-                    <span className="truncate">Not in inbox? Check <b>Spam</b> or <b>Updates</b> folder</span>
+                <div className="app__layout-017">
+                  <div className="app__layout-018">
+                    <span className="app__text-024">💡</span>
+                    <span className="app__text-023">Not in inbox? Check <b>Spam</b> or <b>Updates</b> folder</span>
                   </div>
                   <a
                     href="https://mail.google.com"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#B45309] hover:underline font-bold text-[11px] whitespace-nowrap flex-shrink-0"
+                    className="app__a-001"
                   >
                     Open Gmail ↗
                   </a>
                 </div>
 
                 {error && (
-                  <p className="text-red-500 text-xs font-medium text-center flex items-center justify-center gap-1.5 mb-3">
+                  <p className="app__copy-006">
                     <span>⚠️</span>
                     <span>{error}</span>
                   </p>
@@ -1567,32 +1567,32 @@ function LoginPage({
                 <button
                   type="submit"
                   disabled={loading || otp.length !== 6}
-                  className="w-full bg-[#5B21F5] hover:bg-[#4E17DC] active:scale-[0.99] text-white font-bold h-[54px] rounded-2xl transition-all shadow-lg shadow-[#5B21F5]/25 disabled:opacity-50 flex items-center justify-center gap-2 text-base cursor-pointer"
+                  className="app__action-button-018"
                 >
                   {loading ? (
                     <>
-                      <svg className="animate-spin w-4 h-4 text-white" viewBox="0 0 24 24" fill="none">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                      <svg className="app__icon-010" viewBox="0 0 24 24" fill="none">
+                        <circle className="app__circle-001" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                        <path className="app__path-001" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                       </svg>
                       <span>Verifying…</span>
                     </>
                   ) : (
                     <>
                       <span>Verify Email</span>
-                      <span className="text-lg leading-none">→</span>
+                      <span className="app__text-025">→</span>
                     </>
                   )}
                 </button>
 
-                <div className="flex flex-col items-center justify-center gap-2 text-xs text-[#7C6FA0] pt-4">
+                <div className="app__layout-019">
                   {timer > 0 ? (
                     <span>Resend OTP in ({timer}s)</span>
                   ) : (
                     <button
                       type="button"
                       onClick={sendOtp}
-                      className="text-[#5B21F5] font-bold hover:underline cursor-pointer"
+                      className="app__action-button-019"
                     >
                       Resend OTP
                     </button>
@@ -1606,7 +1606,7 @@ function LoginPage({
                       setError("");
                       setInfoMsg("");
                     }}
-                    className="text-[#7C6FA0] hover:text-[#1A1A2E] underline mt-1 cursor-pointer"
+                    className="app__action-button-020"
                   >
                     Change email / mobile
                   </button>
@@ -1922,13 +1922,13 @@ function RegisterPage({
         height: viewportHeight ? `${viewportHeight}px` : "100dvh",
         contain: "paint",
       }}
-      className="w-full max-w-full relative flex flex-col items-center bg-[#FAF9FF] bg-gradient-to-br from-[#FAF9FF] via-[#F4F1FD] to-[#EDE9FE] overflow-y-auto overflow-x-hidden selection:bg-[#5B21F5]/20 no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+      className="app__layout-008 no-scrollbar"
     >
       {/* Decorative curved shapes strictly contained within bounds */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none z-0" style={{ contain: "paint" }}>
-        <div className="absolute top-0 right-0 w-48 h-48 sm:w-64 sm:h-64 rounded-full bg-gradient-to-br from-[#DDD6FE]/35 to-[#C4B5FD]/15 blur-xl pointer-events-none transform translate-x-8 -translate-y-8" />
+      <div className="app__positioned-layer-001" style={{ contain: "paint" }}>
+        <div className="app__pill-003" />
         <svg
-          className="absolute top-0 right-0 w-48 h-48 sm:w-64 sm:h-64 text-[#E9E4FA]/60 pointer-events-none"
+          className="app__icon-007"
           viewBox="0 0 200 200"
           fill="currentColor"
         >
@@ -1938,7 +1938,7 @@ function RegisterPage({
       </div>
 
       {/* Top Bar with Safe-area Aware Circular Back Button */}
-      <div className="w-full max-w-sm sm:max-w-md mx-auto px-5 sm:px-6 pt-5 sm:pt-6 z-10 shrink-0">
+      <div className="app__container-042">
         <button
           type="button"
           onClick={() => {
@@ -1952,59 +1952,59 @@ function RegisterPage({
             }
           }}
           aria-label="Go back"
-          className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white shadow-md shadow-[#5B21F5]/10 border border-[#F0ECFC] flex items-center justify-center text-[#5B21F5] hover:bg-[#F9F7FF] active:scale-95 transition-all cursor-pointer"
+          className="app__action-button-016"
         >
-          <svg className="w-5 h-5 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <svg className="app__icon-008" viewBox="0 0 24 24" fill="none" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
         </button>
       </div>
 
       {/* Main Container */}
-      <div className="w-full max-w-sm sm:max-w-md mx-auto flex-1 flex flex-col justify-start px-5 sm:px-6 pb-6 z-10 sm:justify-center sm:my-auto sm:py-8">
+      <div className="app__layout-020">
         {step === "details" ? (
           <form
             onSubmit={(event) => {
               event.preventDefault();
               sendOtp();
             }}
-            className="flex-1 flex flex-col justify-between"
+            className="app__form-001"
           >
-            <div className="flex flex-col items-center w-full">
+            <div className="app__layout-011">
               {/* Centered Logo Area */}
               <div
-                className={`flex flex-col items-center transition-all duration-200 ${isKeyboardOpen ? "mt-1 mb-2" : "mt-2 sm:mt-4 mb-5 sm:mb-6"
+                className={`app__layout-012 ${isKeyboardOpen ? "app__container-043" : "app__container-044"
                   }`}
               >
-                <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-[22px] bg-[#008037] flex items-center justify-center overflow-hidden shadow-lg shadow-[#008037]/25">
+                <div className="app__layout-013">
                   <img
                     src={logoImg}
                     alt="MohallaShop"
-                    className="w-full h-full object-cover"
+                    className="app__image-001"
                     style={LOGO_STYLE}
                   />
                 </div>
-                <div className="font-display font-extrabold text-[22px] sm:text-[24px] tracking-tight text-[#1A162B] mt-2">
-                  Mohalla<span className="text-[#5B21F5]">Shop</span>
+                <div className="app__container-026">
+                  Mohalla<span className="app__text-020">Shop</span>
                 </div>
               </div>
 
               {/* Heading & Subheading (Centered as in reference) */}
               <div
-                className={`w-full text-center transition-all duration-200 ${isKeyboardOpen ? "mb-3" : "mb-5 sm:mb-6"
+                className={`app__container-027 ${isKeyboardOpen ? "app__container-045" : "app__container-029"
                   }`}
               >
-                <h2 className="font-display font-extrabold text-[24px] sm:text-[28px] text-[#111827] leading-tight">
+                <h2 className="app__heading-002">
                   Create Account
                 </h2>
-                <p className="text-[13px] sm:text-[14px] text-[#6B5E87] mt-1 font-medium">
+                <p className="app__copy-007">
                   Fill in your details to get started
                 </p>
               </div>
 
               {initialEmail && (
-                <div className="w-full bg-purple-50 border border-purple-200 text-purple-900 rounded-xl px-4 py-2 text-center animate-fade-in shadow-xs mb-3">
-                  <p className="text-xs font-semibold flex items-center justify-center gap-1.5">
+                <div className="app__container-046 animate-fade-in">
+                  <p className="app__copy-008">
                     <span>👋</span>
                     <span>Welcome! Complete your details to register:</span>
                   </p>
@@ -2012,26 +2012,26 @@ function RegisterPage({
               )}
 
               {/* Input Fields */}
-              <div className="w-full space-y-3.5">
+              <div className="app__container-047">
                 {/* 1. Full Name * */}
                 <div>
-                  <label htmlFor="reg-name" className="text-xs font-bold text-[#1A1A2E] mb-1.5 block cursor-pointer text-left">
+                  <label htmlFor="reg-name" className="app__field-label-002">
                     Full Name *
                   </label>
                   <div
-                    className={`w-full flex items-center px-4 h-[52px] rounded-2xl bg-white overflow-hidden transition-all ${errors.name
-                        ? "border-2 border-red-400 bg-red-50/40"
+                    className={`app__layout-021 ${errors.name
+                        ? "app__container-048"
                         : focusedField === "name"
-                          ? "border-2 border-[#5B21F5] ring-2 ring-[#5B21F5]/10 shadow-sm"
-                          : "border border-[#DFD7F7] hover:border-[#C4B5FD]"
+                          ? "app__container-031"
+                          : "app__container-032"
                       }`}
                   >
-                    <span className="text-[#6B7280] select-none flex items-center justify-center shrink-0">
-                      <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
+                    <span className="app__text-021">
+                      <svg className="app__icon-001" viewBox="0 0 20 20" fill="currentColor">
                         <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
                       </svg>
                     </span>
-                    <div className="w-[1.5px] h-5 bg-[#D1D5DB] mx-3.5 shrink-0" />
+                    <div className="app__container-033" />
                     <input
                       id="reg-name"
                       value={name}
@@ -2045,11 +2045,11 @@ function RegisterPage({
                       placeholder="Enter your full name"
                       autoComplete="name"
                       autoFocus
-                      className="flex-1 min-w-0 w-full bg-transparent text-[#111827] text-[15px] font-medium placeholder-[#9CA3AF] focus:outline-none"
+                      className="app__form-field-003"
                     />
                   </div>
                   {errors.name && (
-                    <p className="text-red-500 text-[11px] font-medium mt-1 flex items-center gap-1">
+                    <p className="app__copy-009">
                       <span>⚠️</span>
                       <span>{errors.name}</span>
                     </p>
@@ -2058,24 +2058,24 @@ function RegisterPage({
 
                 {/* 2. Email ID (OTP will be sent here) * */}
                 <div>
-                  <label htmlFor="reg-email" className="text-xs font-bold text-[#1A1A2E] mb-1.5 block cursor-pointer text-left">
+                  <label htmlFor="reg-email" className="app__field-label-002">
                     Email ID (OTP will be sent here) *
                   </label>
                   <div
-                    className={`w-full flex items-center px-4 h-[52px] rounded-2xl bg-white overflow-hidden transition-all ${errors.email
-                        ? "border-2 border-red-400 bg-red-50/40"
+                    className={`app__layout-021 ${errors.email
+                        ? "app__container-048"
                         : focusedField === "email"
-                          ? "border-2 border-[#5B21F5] ring-2 ring-[#5B21F5]/10 shadow-sm"
-                          : "border border-[#DFD7F7] hover:border-[#C4B5FD]"
+                          ? "app__container-031"
+                          : "app__container-032"
                       }`}
                   >
-                    <span className="text-[#6B7280] select-none flex items-center justify-center shrink-0">
-                      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <span className="app__text-021">
+                      <svg className="app__icon-001" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         <rect x="3" y="5" width="18" height="14" rx="2" />
                         <polyline points="3 7 12 13 21 7" />
                       </svg>
                     </span>
-                    <div className="w-[1.5px] h-5 bg-[#D1D5DB] mx-3.5 shrink-0" />
+                    <div className="app__container-033" />
                     <input
                       id="reg-email"
                       value={email}
@@ -2088,11 +2088,11 @@ function RegisterPage({
                       type="email"
                       placeholder="Enter your email address"
                       autoComplete="email"
-                      className="flex-1 min-w-0 w-full bg-transparent text-[#111827] text-[15px] font-medium placeholder-[#9CA3AF] focus:outline-none"
+                      className="app__form-field-003"
                     />
                   </div>
                   {errors.email && (
-                    <p className="text-red-500 text-[11px] font-medium mt-1 flex items-center gap-1">
+                    <p className="app__copy-009">
                       <span>⚠️</span>
                       <span>{errors.email}</span>
                     </p>
@@ -2101,27 +2101,27 @@ function RegisterPage({
 
                 {/* 3. Mobile Number * */}
                 <div>
-                  <label htmlFor="reg-mobile" className="text-xs font-bold text-[#1A1A2E] mb-1.5 block cursor-pointer text-left">
+                  <label htmlFor="reg-mobile" className="app__field-label-002">
                     Mobile Number *
                   </label>
                   <div
-                    className={`w-full flex items-center px-4 h-[52px] rounded-2xl bg-white overflow-hidden transition-all ${errors.mobile
-                        ? "border-2 border-red-400 bg-red-50/40"
+                    className={`app__layout-021 ${errors.mobile
+                        ? "app__container-048"
                         : focusedField === "mobile"
-                          ? "border-2 border-[#5B21F5] ring-2 ring-[#5B21F5]/10 shadow-sm"
-                          : "border border-[#DFD7F7] hover:border-[#C4B5FD]"
+                          ? "app__container-031"
+                          : "app__container-032"
                       }`}
                   >
-                    <span className="text-[#6B7280] select-none flex items-center justify-center shrink-0">
-                      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <span className="app__text-021">
+                      <svg className="app__icon-001" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                       </svg>
                     </span>
-                    <div className="w-[1.5px] h-5 bg-[#D1D5DB] mx-3.5 shrink-0" />
-                    <span className="text-[15px] font-bold text-[#5B21F5] shrink-0 select-none">
+                    <div className="app__container-033" />
+                    <span className="app__text-026">
                       +91
                     </span>
-                    <div className="w-[1.5px] h-5 bg-[#D1D5DB] mx-3 shrink-0" />
+                    <div className="app__container-049" />
                     <input
                       id="reg-mobile"
                       value={mobile}
@@ -2135,11 +2135,11 @@ function RegisterPage({
                       maxLength={10}
                       placeholder="Enter 10-digit mobile number"
                       autoComplete="tel"
-                      className="flex-1 min-w-0 w-full bg-transparent text-[#111827] text-[15px] font-medium placeholder-[#9CA3AF] focus:outline-none"
+                      className="app__form-field-003"
                     />
                   </div>
                   {errors.mobile && (
-                    <p className="text-red-500 text-[11px] font-medium mt-1 flex items-center gap-1">
+                    <p className="app__copy-009">
                       <span>⚠️</span>
                       <span>{errors.mobile}</span>
                     </p>
@@ -2148,36 +2148,36 @@ function RegisterPage({
               </div>
 
               {/* Send OTP to Email Button */}
-              <div className="w-full pt-4">
+              <div className="app__container-050">
                 <button
                   type="submit"
                   disabled={loading || !name.trim() || !email.trim() || mobile.replace(/\D/g, "").length !== 10}
-                  className="w-full bg-[#5B21F5] hover:bg-[#4E17DC] active:scale-[0.99] text-white font-bold h-[54px] rounded-2xl transition-all shadow-lg shadow-[#5B21F5]/25 disabled:opacity-50 flex items-center justify-center gap-2 text-base cursor-pointer"
+                  className="app__action-button-018"
                 >
                   {loading ? (
                     <>
-                      <svg className="animate-spin w-5 h-5 text-white" viewBox="0 0 24 24" fill="none">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                      <svg className="app__icon-009" viewBox="0 0 24 24" fill="none">
+                        <circle className="app__circle-001" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                        <path className="app__path-001" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                       </svg>
                       <span>Sending OTP to Email…</span>
                     </>
                   ) : (
                     <>
                       <span>Send OTP to Email</span>
-                      <span className="text-lg font-bold leading-none">→</span>
+                      <span className="app__text-022">→</span>
                     </>
                   )}
                 </button>
               </div>
 
               {/* Terms of Service */}
-              <p className="text-center text-[12px] text-[#6B5E87] leading-relaxed mt-4 px-2">
+              <p className="app__copy-010">
                 By registering, you agree to our<br />
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new CustomEvent('MohallShop-open-policy', { detail: 'terms' }))}
-                  className="text-[#5B21F5] font-semibold underline hover:text-[#4A17D4] cursor-pointer"
+                  className="app__action-button-017"
                 >
                   Terms of Service
                 </button>
@@ -2185,7 +2185,7 @@ function RegisterPage({
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new CustomEvent('MohallShop-open-policy', { detail: 'privacy' }))}
-                  className="text-[#5B21F5] font-semibold underline hover:text-[#4A17D4] cursor-pointer"
+                  className="app__action-button-017"
                 >
                   Privacy Policy
                 </button>
@@ -2193,7 +2193,7 @@ function RegisterPage({
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new CustomEvent('MohallShop-open-policy', { detail: 'cookie' }))}
-                  className="text-[#5B21F5] font-semibold underline hover:text-[#4A17D4] cursor-pointer"
+                  className="app__action-button-017"
                 >
                   Cookie Policy
                 </button>
@@ -2201,14 +2201,14 @@ function RegisterPage({
               </p>
 
               {/* Already have an account? Login */}
-              <div className="mt-4 text-center">
-                <span className="text-xs text-[#6B5E87]">
+              <div className="app__container-051">
+                <span className="app__text-027">
                   Already have an account?{" "}
                 </span>
                 <button
                   type="button"
                   onClick={onGoLogin}
-                  className="text-xs font-bold text-[#5B21F5] hover:underline cursor-pointer"
+                  className="app__action-button-021"
                 >
                   Login
                 </button>
@@ -2217,49 +2217,49 @@ function RegisterPage({
           </form>
         ) : (
           /* SCREEN 2 — OTP VERIFICATION */
-          <div className="flex-1 flex flex-col justify-start">
-            <div className="flex flex-col items-center w-full">
+          <div className="app__layout-022">
+            <div className="app__layout-011">
               {/* Centered Logo Area */}
               <div
-                className={`flex flex-col items-center transition-all duration-200 ${isKeyboardOpen ? "mt-1 mb-2" : "mt-2 sm:mt-4 mb-5 sm:mb-6"
+                className={`app__layout-012 ${isKeyboardOpen ? "app__container-043" : "app__container-044"
                   }`}
               >
-                <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-[22px] bg-[#008037] flex items-center justify-center overflow-hidden shadow-lg shadow-[#008037]/25">
+                <div className="app__layout-013">
                   <img
                     src={logoImg}
                     alt="MohallaShop"
-                    className="w-full h-full object-cover"
+                    className="app__image-001"
                     style={LOGO_STYLE}
                   />
                 </div>
-                <div className="font-display font-extrabold text-[22px] sm:text-[24px] tracking-tight text-[#1A162B] mt-2">
-                  Mohalla<span className="text-[#5B21F5]">Shop</span>
+                <div className="app__container-026">
+                  Mohalla<span className="app__text-020">Shop</span>
                 </div>
               </div>
 
               {/* Heading & Subheading */}
-              <div className="w-full text-center mb-5">
-                <h2 className="font-display font-extrabold text-[24px] sm:text-[28px] text-[#111827] leading-tight">
+              <div className="app__container-039">
+                <h2 className="app__heading-002">
                   Verify Your Email
                 </h2>
-                <p className="text-[13px] sm:text-[14px] text-[#6B5E87] mt-1 font-medium">
+                <p className="app__copy-007">
                   Enter the 6-digit OTP sent to your email
                 </p>
               </div>
 
               {/* Email Verification Info Card (Exact match with reference) */}
-              <div className="w-full bg-white border border-[#E9DFFC] rounded-2xl p-4 shadow-xs flex items-center gap-3.5 mb-5">
-                <div className="w-10 h-10 rounded-xl bg-[#FAF5FF] border border-[#E9DFFC] flex items-center justify-center text-[#5B21F5] shrink-0">
-                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <div className="app__card-002">
+                <div className="app__layout-023">
+                  <svg className="app__icon-001" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <rect x="3" y="5" width="18" height="14" rx="2" />
                     <polyline points="3 7 12 13 21 7" />
                   </svg>
                 </div>
-                <div className="flex-1 min-w-0 text-left">
-                  <p className="text-[12px] text-[#5B21F5] font-semibold leading-tight">
+                <div className="app__container-052">
+                  <p className="app__copy-011">
                     Verification code sent to
                   </p>
-                  <p className="text-xs sm:text-sm font-bold text-[#5B21F5] truncate mt-0.5">
+                  <p className="app__copy-012">
                     {email}
                   </p>
                 </div>
@@ -2271,10 +2271,10 @@ function RegisterPage({
                   event.preventDefault();
                   verifyAndRegister();
                 }}
-                className="w-full flex flex-col items-center"
+                className="app__form-002"
               >
-                <div className="w-full mb-3 text-left">
-                  <label className="text-xs font-bold text-[#1A1A2E] mb-2 block">
+                <div className="app__container-053">
+                  <label className="app__field-label-003">
                     Enter the 6-digit OTP
                   </label>
                   <OtpInput
@@ -2287,61 +2287,61 @@ function RegisterPage({
                 </div>
 
                 {/* Helpful Spam / Promotions note */}
-                <div className="w-full mb-3 px-3 py-2 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-[11px] sm:text-xs flex items-center justify-between gap-1.5 text-left">
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="flex-shrink-0">💡</span>
-                    <span className="truncate">Not in inbox? Check <b>Spam</b> or <b>Updates</b> folder</span>
+                <div className="app__layout-017">
+                  <div className="app__layout-018">
+                    <span className="app__text-024">💡</span>
+                    <span className="app__text-023">Not in inbox? Check <b>Spam</b> or <b>Updates</b> folder</span>
                   </div>
                   <a
                     href="https://mail.google.com"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#B45309] hover:underline font-bold text-[11px] whitespace-nowrap flex-shrink-0"
+                    className="app__a-001"
                   >
                     Open Gmail ↗
                   </a>
                 </div>
 
                 {errors.otp && (
-                  <p className="text-red-500 text-xs font-medium text-center flex items-center justify-center gap-1.5 my-2 animate-shake">
+                  <p className="app__copy-013 animate-shake">
                     <span>⚠️</span>
                     <span>{errors.otp}</span>
                   </p>
                 )}
 
                 {/* Verify Email Button */}
-                <div className="w-full pt-2">
+                <div className="app__container-054">
                   <button
                     type="submit"
                     disabled={loading || otp.length !== 6}
-                    className="w-full bg-[#5B21F5] hover:bg-[#4E17DC] active:scale-[0.99] text-white font-bold h-[54px] rounded-2xl transition-all shadow-lg shadow-[#5B21F5]/25 disabled:opacity-50 flex items-center justify-center gap-2 text-base cursor-pointer"
+                    className="app__action-button-018"
                   >
                     {loading ? (
                       <>
-                        <svg className="animate-spin w-5 h-5 text-white" viewBox="0 0 24 24" fill="none">
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                        <svg className="app__icon-009" viewBox="0 0 24 24" fill="none">
+                          <circle className="app__circle-001" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                          <path className="app__path-001" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                         </svg>
                         <span>Verifying…</span>
                       </>
                     ) : (
                       <>
                         <span>Verify Email</span>
-                        <span className="text-lg font-bold leading-none">→</span>
+                        <span className="app__text-022">→</span>
                       </>
                     )}
                   </button>
                 </div>
 
                 {/* Resend OTP & Change email / mobile */}
-                <div className="flex flex-col items-center justify-center gap-2 text-xs text-[#7C6FA0] pt-4">
+                <div className="app__layout-019">
                   {timer > 0 ? (
-                    <span className="font-medium text-[#7C6FA0]">Resend OTP in ({timer}s)</span>
+                    <span className="app__text-028">Resend OTP in ({timer}s)</span>
                   ) : (
                     <button
                       type="button"
                       onClick={sendOtp}
-                      className="text-[#5B21F5] font-bold hover:underline cursor-pointer"
+                      className="app__action-button-019"
                     >
                       Resend OTP
                     </button>
@@ -2354,7 +2354,7 @@ function RegisterPage({
                       setOtp("");
                       setErrors({});
                     }}
-                    className="text-[#7C6FA0] hover:text-[#1A1A2E] underline mt-1 cursor-pointer"
+                    className="app__action-button-020"
                   >
                     Change email / mobile
                   </button>
@@ -2398,34 +2398,34 @@ function CookieConsentBanner({ onOpenPolicy }: { onOpenPolicy: (tab: PolicyTab) 
 
   return (
     <div className="cookie-consent-banner" role="dialog" aria-label="Cookie consent" aria-describedby="cookie-consent-text">
-      <div className="max-w-3xl mx-auto bg-[#1A1A2E] border border-[#3E3A68] rounded-2xl shadow-2xl px-5 py-4 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
-        <div className="flex-1" id="cookie-consent-text">
-          <p className="text-xs sm:text-sm text-white font-semibold mb-1 flex items-center gap-1.5">
+      <div className="app__layout-024">
+        <div className="app__container-055" id="cookie-consent-text">
+          <p className="app__copy-014">
             <span>🍪</span> We value your privacy
           </p>
-          <p className="text-[11px] sm:text-xs text-[#A198BD] leading-relaxed">
+          <p className="app__copy-015">
             MohallaShop uses browser storage (not tracking cookies) for essential functions like keeping you logged in and saving your cart. No third-party analytics or advertising trackers are used.{" "}
             <button
               type="button"
               onClick={() => onOpenPolicy("cookie")}
-              className="text-[#A78BFA] underline hover:text-white transition-colors"
+              className="app__action-button-022"
             >
               Read our Cookie Policy
             </button>
           </p>
         </div>
-        <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+        <div className="app__layout-025">
           <button
             type="button"
             onClick={handleDecline}
-            className="flex-1 sm:flex-none px-4 py-2 text-xs font-bold text-[#A198BD] hover:text-white border border-[#3E3A68] rounded-xl transition-colors cursor-pointer"
+            className="app__action-button-023"
           >
             Decline
           </button>
           <button
             type="button"
             onClick={handleAccept}
-            className="flex-1 sm:flex-none px-5 py-2 text-xs font-bold text-white bg-[#5B21F5] hover:bg-[#4A17D4] rounded-xl transition-colors cursor-pointer shadow-lg shadow-[#5B21F5]/30"
+            className="app__action-button-024"
           >
             Accept
           </button>
@@ -2539,18 +2539,7 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [view]);
 
-  // Initial page load smooth skeleton state: Prevents blank white screen while assets/state initialize
-  const [isInitialLoading, setIsInitialLoading] = useState<boolean>(() => {
-    return typeof window !== "undefined" && (!window.location.pathname || window.location.pathname === "/" || window.location.pathname === "/home");
-  });
-
-  useEffect(() => {
-    if (!isInitialLoading) return;
-    const timer = setTimeout(() => {
-      setIsInitialLoading(false);
-    }, 280);
-    return () => clearTimeout(timer);
-  }, [isInitialLoading]);
+  const [isInitialLoading] = useState<boolean>(false);
 
   const [headerHeight, setHeaderHeight] = useState<number>(view === "home" ? 140 : 60);
 
@@ -4335,8 +4324,8 @@ export default function App() {
   if (view === "login") {
     if (authInitializing) {
       return (
-        <div className="min-h-screen bg-[#F8F7FF] flex items-center justify-center p-4">
-          <div className="w-10 h-10 rounded-full border-3 border-[#EDE9FE] border-t-[#5B21F5] animate-spin" />
+        <div className="app__layout-026">
+          <div className="app__pill-004" />
         </div>
       );
     }
@@ -4370,8 +4359,8 @@ export default function App() {
   if (view === "register") {
     if (authInitializing) {
       return (
-        <div className="min-h-screen bg-[#F8F7FF] flex items-center justify-center p-4">
-          <div className="w-10 h-10 rounded-full border-3 border-[#EDE9FE] border-t-[#5B21F5] animate-spin" />
+        <div className="app__layout-026">
+          <div className="app__pill-004" />
         </div>
       );
     }
@@ -4471,16 +4460,9 @@ export default function App() {
     );
   }
 
-  if (isInitialLoading && (view === "home" || !view)) {
-    return (
-      <div className="w-full min-h-screen bg-transparent flex flex-col flex-1">
-        <FullPageSkeleton includeHeader={true} />
-      </div>
-    );
-  }
 
   return (
-    <div className="w-full min-h-screen bg-transparent flex flex-col flex-1">
+    <div className="app__layout-027">
       <AppSidebar
         expanded={sidebarExpanded}
         onToggle={() => setSidebarExpanded((v) => !v)}
@@ -4601,7 +4583,7 @@ export default function App() {
 
       <main
         id="main-content"
-        className="w-full flex-1 transition-all duration-300 ease-in-out pt-0 sm:pt-1 flex flex-col min-h-screen"
+        className="app__layout-028"
         style={{
           marginLeft: effectiveSidebarWidth,
           width: isMobile ? "100%" : `calc(100% - ${effectiveSidebarWidth}px)`,
@@ -4609,17 +4591,17 @@ export default function App() {
         }}
       >
         <div
-          className={`w-full flex-1 ${view === "cart" || view === "payment" || view === "track-order" || view === "all-shops" || view === "product-detail"
-              ? "px-0 pt-0 pb-0"
+          className={`app__container-056 ${view === "cart" || view === "payment" || view === "track-order" || view === "all-shops" || view === "product-detail"
+              ? "app__container-057"
               : view === "shop"
-                ? "px-0 pt-0 pb-2"
+                ? "app__container-058"
                 : view === "account" || (view as string) === "orders"
-                  ? "px-1.5 sm:pl-3 sm:pr-6 pt-1 sm:pt-2 space-y-2 sm:space-y-3 pb-2 sm:pb-3"
+                  ? "app__container-059"
                   : view === "search"
-                    ? "px-2.5 min-[380px]:px-3 sm:pl-3 sm:pr-6 pt-1 sm:pt-2 space-y-2.5 sm:space-y-4 pb-2 sm:pb-3"
+                    ? "app__container-060"
                     : view === "home" && selectedNavCategory !== "all"
-                      ? "px-3 min-[380px]:px-3.5 sm:pl-3 sm:pr-6 pt-3 min-[380px]:pt-3.5 sm:pt-4 space-y-3 sm:space-y-4 pb-3 sm:pb-4"
-                      : "px-3 min-[380px]:px-3.5 sm:pl-3 sm:pr-6 pt-2.5 min-[380px]:pt-3 sm:pt-4 space-y-2.5 sm:space-y-4 pb-3 sm:pb-4"
+                      ? "app__container-061"
+                      : "app__container-062"
             }`}
         >
           {/* Halfway Fake Layout / Skeleton Screen (Ghost UI) */}
@@ -5358,14 +5340,14 @@ export default function App() {
       {cartError && (
         <div
           role="alert"
-          className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-rose-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 animate-fade-in max-w-[90vw]"
+          className="app__layout-029 animate-fade-in"
         >
           <span>⚠️</span>
           <span>{cartError}</span>
           <button
             type="button"
             onClick={() => setCartError(null)}
-            className="ml-2 text-white/80 hover:text-white cursor-pointer"
+            className="app__action-button-025"
             aria-label="Dismiss cart error"
           >
             ✕

@@ -82,60 +82,60 @@ export default function Footer({
 
   return (
     <footer
-      className="bg-[#121224] text-[#A198BD] text-xs pt-6 sm:pt-10 pb-20 sm:pb-8 border-t border-[#232338] transition-all select-none print:hidden mt-auto mb-0"
+      className="footer__footer-001"
       role="contentinfo"
       aria-label="MohallaShop Website Footer"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="footer__container-001">
         {/* COMPACT TOP BRAND & REGISTERED OFFICE BAR */}
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-6 border-b border-[#232338]">
+        <div className="footer__layout-001">
           {/* Brand Identity */}
-          <div className="space-y-1">
-            <div className="flex items-center gap-2.5">
+          <div className="footer__container-002">
+            <div className="footer__layout-002">
               <img
                 src={logoImg}
                 alt="MohallaShop Logo"
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover border border-[#373554] shadow-xs"
+                className="footer__image-001"
               />
               <div>
-                <span className="font-display font-black text-lg sm:text-xl text-white tracking-tight leading-none block">
-                  Mohalla<span className="text-[#10B981]">Shop</span>
+                <span className="footer__text-001">
+                  Mohalla<span className="footer__text-002">Shop</span>
                 </span>
-                <span className="text-[9px] sm:text-[10px] text-[#A198BD] font-semibold tracking-wide uppercase block">
+                <span className="footer__text-003">
                   Local Shops • Fast Delivery • Stronger Communities
                 </span>
               </div>
             </div>
-            <p className="text-[11px] sm:text-xs text-[#8F87A8] leading-tight max-w-lg hidden sm:block">
+            <p className="footer__copy-001">
               Shop from trusted neighborhood stores around you and get your everyday essentials delivered quickly.
             </p>
           </div>
 
           {/* Registered Office & Quick Support Info - Consolidated in One Unified Block */}
-          <div className="bg-[#181830] border border-[#2C294A] px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] sm:text-[11px] text-[#A198BD] shadow-xs">
-            <div className="flex items-center gap-1.5 shrink-0">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5 text-[#10B981]">
+          <div className="footer__layout-003">
+            <div className="footer__layout-004">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="footer__icon-001">
                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                 <circle cx="12" cy="10" r="3" />
               </svg>
-              <span className="text-white font-medium">395, Singhal Basti, Nai Aabadi, Morena (M.P.)</span>
+              <span className="footer__text-004">395, Singhal Basti, Nai Aabadi, Morena (M.P.)</span>
             </div>
-            <span className="hidden md:inline text-[#3E3A68] select-none">•</span>
-            <div className="flex items-center gap-1.5 shrink-0">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5 text-[#10B981]">
+            <span className="footer__text-005">•</span>
+            <div className="footer__layout-004">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="footer__icon-001">
                 <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
               </svg>
-              <a href="tel:+916263266817" className="text-white font-medium hover:text-[#34D399] transition-colors">
+              <a href="tel:+916263266817" className="footer__a-001">
                 +91 6263266817
               </a>
             </div>
-            <span className="hidden md:inline text-[#3E3A68] select-none">•</span>
-            <div className="flex items-center gap-1.5 shrink-0">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5 text-[#F59E0B]">
+            <span className="footer__text-005">•</span>
+            <div className="footer__layout-004">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="footer__icon-002">
                 <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
                 <polyline points="22,6 12,13 2,6" />
               </svg>
-              <a href="mailto:Mohallashop2026@gmail.com" className="text-white font-medium hover:text-[#34D399] transition-colors">
+              <a href="mailto:Mohallashop2026@gmail.com" className="footer__a-001">
                 Mohallashop2026@gmail.com
               </a>
             </div>
@@ -143,21 +143,21 @@ export default function Footer({
         </div>
 
         {/* MIDDLE MULTI-COLUMN LINK SECTIONS (Desktop: 5 Columns, Mobile: Accordion) */}
-        <div className="py-4 sm:py-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-6 lg:gap-8 border-b border-[#232338]">
+        <div className="footer__grid-001">
           
           {/* Col 1: Quick Links */}
-          <div className="border-b sm:border-b-0 border-[#232338]/60 pb-2 sm:pb-0">
+          <div className="footer__container-003">
             <button
               type="button"
               onClick={() => toggleSection("quick")}
-              className="w-full sm:pointer-events-none flex items-center justify-between py-2 sm:py-0 font-bold text-xs sm:text-sm text-white uppercase tracking-wider mb-0 sm:mb-3 cursor-pointer"
+              className="footer__action-button-001"
             >
               <span>Quick Links</span>
-              <span className="sm:hidden text-xs text-[#8B5CF6] font-bold px-2 py-0.5 rounded-md bg-[#1D1B36]">
+              <span className="footer__text-006">
                 {openSections.quick ? "▲" : "▼"}
               </span>
             </button>
-            <div className={`space-y-1.5 sm:space-y-2.5 pt-2 sm:pt-0 ${openSections.quick ? "block" : "hidden sm:block"}`}>
+            <div className={`footer__container-004 ${openSections.quick ? "footer__container-005" : "footer__container-006"}`}>
               <div>
                 <a
                   href="/"
@@ -166,7 +166,7 @@ export default function Footer({
                     onNavigate("home");
                     window.scrollTo({ top: 0, behavior: "smooth" });
                   }}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left block"
+                  className="footer__a-002"
                 >
                   Home
                 </a>
@@ -178,7 +178,7 @@ export default function Footer({
                     e.preventDefault();
                     onNavigate("all-shops");
                   }}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left block"
+                  className="footer__a-002"
                 >
                   Nearby Shops & Kiranas
                 </a>
@@ -190,7 +190,7 @@ export default function Footer({
                     e.preventDefault();
                     handleCategoriesClick();
                   }}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left block"
+                  className="footer__a-002"
                 >
                   Shop by Categories
                 </a>
@@ -202,7 +202,7 @@ export default function Footer({
                     e.preventDefault();
                     onNavigate("products");
                   }}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left block"
+                  className="footer__a-002"
                 >
                   Explore All Products
                 </a>
@@ -214,7 +214,7 @@ export default function Footer({
                     e.preventDefault();
                     onNavigate("combo-offers");
                   }}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left block"
+                  className="footer__a-002"
                 >
                   Offers & Daily Deals
                 </a>
@@ -226,11 +226,11 @@ export default function Footer({
                     e.preventDefault();
                     onNavigate("cart");
                   }}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left flex items-center gap-1.5"
+                  className="footer__layout-005"
                 >
                   <span>My Cart</span>
                   {cartCount > 0 && (
-                    <span className="px-1.5 py-0.2 rounded-md bg-[#15803D] text-white text-[10px] font-bold">
+                    <span className="footer__text-007 py-0.2">
                       {cartCount}
                     </span>
                   )}
@@ -240,7 +240,7 @@ export default function Footer({
                 <button
                   type="button"
                   onClick={onTrackActiveOrder}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left text-[#34D399] font-medium"
+                  className="footer__action-button-002"
                 >
                   Track Live Order
                 </button>
@@ -249,23 +249,23 @@ export default function Footer({
           </div>
 
           {/* Col 2: Customer Support */}
-          <div className="border-b sm:border-b-0 border-[#232338]/60 pb-2 sm:pb-0">
+          <div className="footer__container-003">
             <button
               type="button"
               onClick={() => toggleSection("support")}
-              className="w-full sm:pointer-events-none flex items-center justify-between py-2 sm:py-0 font-bold text-xs sm:text-sm text-white uppercase tracking-wider mb-0 sm:mb-3 cursor-pointer"
+              className="footer__action-button-001"
             >
               <span>Customer Support</span>
-              <span className="sm:hidden text-xs text-[#8B5CF6] font-bold px-2 py-0.5 rounded-md bg-[#1D1B36]">
+              <span className="footer__text-006">
                 {openSections.support ? "▲" : "▼"}
               </span>
             </button>
-            <div className={`space-y-1.5 sm:space-y-2.5 pt-2 sm:pt-0 ${openSections.support ? "block" : "hidden sm:block"}`}>
+            <div className={`footer__container-004 ${openSections.support ? "footer__container-005" : "footer__container-006"}`}>
               <div>
                 <button
                   type="button"
                   onClick={() => onAccountPage("help")}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
+                  className="footer__action-button-003"
                 >
                   24x7 Help & Support
                 </button>
@@ -274,7 +274,7 @@ export default function Footer({
                 <button
                   type="button"
                   onClick={() => onOpenPolicy("contact")}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
+                  className="footer__action-button-003"
                 >
                   Contact Us
                 </button>
@@ -283,7 +283,7 @@ export default function Footer({
                 <button
                   type="button"
                   onClick={() => onAccountPage("faq")}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
+                  className="footer__action-button-003"
                 >
                   Frequently Asked Questions
                 </button>
@@ -292,7 +292,7 @@ export default function Footer({
                 <button
                   type="button"
                   onClick={() => onOpenPolicy("cancellation")}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
+                  className="footer__action-button-003"
                 >
                   Cancellation Policy
                 </button>
@@ -301,7 +301,7 @@ export default function Footer({
                 <button
                   type="button"
                   onClick={() => onOpenPolicy("refund")}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
+                  className="footer__action-button-003"
                 >
                   Refund & Return Policy
                 </button>
@@ -310,7 +310,7 @@ export default function Footer({
                 <button
                   type="button"
                   onClick={() => onOpenPolicy("delivery")}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
+                  className="footer__action-button-003"
                 >
                   Hyperlocal Delivery Info
                 </button>
@@ -319,7 +319,7 @@ export default function Footer({
                 <button
                   type="button"
                   onClick={() => onOpenPolicy("terms")}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
+                  className="footer__action-button-003"
                 >
                   Terms & Conditions
                 </button>
@@ -328,7 +328,7 @@ export default function Footer({
                 <button
                   type="button"
                   onClick={() => onOpenPolicy("privacy")}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
+                  className="footer__action-button-003"
                 >
                   Privacy Policy
                 </button>
@@ -337,18 +337,18 @@ export default function Footer({
           </div>
 
           {/* Col 3: For Shop Owners */}
-          <div className="border-b sm:border-b-0 border-[#232338]/60 pb-2 sm:pb-0">
+          <div className="footer__container-003">
             <button
               type="button"
               onClick={() => toggleSection("merchant")}
-              className="w-full sm:pointer-events-none flex items-center justify-between py-2 sm:py-0 font-bold text-xs sm:text-sm text-white uppercase tracking-wider mb-0 sm:mb-3 cursor-pointer"
+              className="footer__action-button-001"
             >
               <span>For Shop Owners</span>
-              <span className="sm:hidden text-xs text-[#8B5CF6] font-bold px-2 py-0.5 rounded-md bg-[#1D1B36]">
+              <span className="footer__text-006">
                 {openSections.merchant ? "▲" : "▼"}
               </span>
             </button>
-            <div className={`space-y-1.5 sm:space-y-2.5 pt-2 sm:pt-0 ${openSections.merchant ? "block" : "hidden sm:block"}`}>
+            <div className={`footer__container-004 ${openSections.merchant ? "footer__container-005" : "footer__container-006"}`}>
               <div>
                 <a
                   href="https://seller.mohallashop.in/"
@@ -356,7 +356,7 @@ export default function Footer({
                     e.preventDefault();
                     onNavigate("seller");
                   }}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left text-white font-semibold block"
+                  className="footer__a-003"
                 >
                   Become a Partner (Register Store)
                 </a>
@@ -365,7 +365,7 @@ export default function Footer({
                 <button
                   type="button"
                   onClick={() => onNavigate("seller")}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
+                  className="footer__action-button-003"
                 >
                   Merchant Dashboard
                 </button>
@@ -374,7 +374,7 @@ export default function Footer({
                 <button
                   type="button"
                   onClick={() => onNavigate("seller")}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
+                  className="footer__action-button-003"
                 >
                   Manage Products & Inventory
                 </button>
@@ -383,7 +383,7 @@ export default function Footer({
                 <button
                   type="button"
                   onClick={() => onNavigate("seller")}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
+                  className="footer__action-button-003"
                 >
                   Store Live Orders
                 </button>
@@ -392,7 +392,7 @@ export default function Footer({
                 <button
                   type="button"
                   onClick={() => onNavigate("seller")}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
+                  className="footer__action-button-003"
                 >
                   Merchant Support & Guidelines
                 </button>
@@ -401,18 +401,18 @@ export default function Footer({
           </div>
 
           {/* Col 4: Delivery Partners */}
-          <div className="border-b sm:border-b-0 border-[#232338]/60 pb-2 sm:pb-0">
+          <div className="footer__container-003">
             <button
               type="button"
               onClick={() => toggleSection("delivery")}
-              className="w-full sm:pointer-events-none flex items-center justify-between py-2 sm:py-0 font-bold text-xs sm:text-sm text-white uppercase tracking-wider mb-0 sm:mb-3 cursor-pointer"
+              className="footer__action-button-001"
             >
               <span>Delivery Partners</span>
-              <span className="sm:hidden text-xs text-[#8B5CF6] font-bold px-2 py-0.5 rounded-md bg-[#1D1B36]">
+              <span className="footer__text-006">
                 {openSections.delivery ? "▲" : "▼"}
               </span>
             </button>
-            <div className={`space-y-1.5 sm:space-y-2.5 pt-2 sm:pt-0 ${openSections.delivery ? "block" : "hidden sm:block"}`}>
+            <div className={`footer__container-004 ${openSections.delivery ? "footer__container-005" : "footer__container-006"}`}>
               <div>
                 <a
                   href="https://partner.mohallashop.in/"
@@ -420,7 +420,7 @@ export default function Footer({
                     e.preventDefault();
                     onNavigate("rider");
                   }}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left text-white font-semibold block"
+                  className="footer__a-003"
                 >
                   Join Mohalla Delivery Fleet (Rider App)
                 </a>
@@ -429,7 +429,7 @@ export default function Footer({
                 <button
                   type="button"
                   onClick={() => onNavigate("rider")}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
+                  className="footer__action-button-003"
                 >
                   Rider Dashboard & Shifts
                 </button>
@@ -438,7 +438,7 @@ export default function Footer({
                 <button
                   type="button"
                   onClick={() => onNavigate("rider")}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
+                  className="footer__action-button-003"
                 >
                   Earnings & Per-Order Payouts
                 </button>
@@ -447,7 +447,7 @@ export default function Footer({
                 <button
                   type="button"
                   onClick={() => onOpenPolicy("delivery")}
-                  className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
+                  className="footer__action-button-003"
                 >
                   Rider Safety & Delivery Terms
                 </button>
@@ -460,21 +460,21 @@ export default function Footer({
             <button
               type="button"
               onClick={() => toggleSection("account")}
-              className="w-full sm:pointer-events-none flex items-center justify-between py-2 sm:py-0 font-bold text-xs sm:text-sm text-white uppercase tracking-wider mb-0 sm:mb-3 cursor-pointer"
+              className="footer__action-button-001"
             >
               <span>{user ? `Account (${user.name.split(" ")[0]})` : "My Account"}</span>
-              <span className="sm:hidden text-xs text-[#8B5CF6] font-bold px-2 py-0.5 rounded-md bg-[#1D1B36]">
+              <span className="footer__text-006">
                 {openSections.account ? "▲" : "▼"}
               </span>
             </button>
-            <div className={`space-y-1.5 sm:space-y-2.5 pt-2 sm:pt-0 ${openSections.account ? "block" : "hidden sm:block"}`}>
+            <div className={`footer__container-004 ${openSections.account ? "footer__container-005" : "footer__container-006"}`}>
               {user ? (
                 <>
                   <div>
                     <button
                       type="button"
                       onClick={() => onAccountPage("profile")}
-                      className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
+                      className="footer__action-button-003"
                     >
                       Personal Profile
                     </button>
@@ -483,7 +483,7 @@ export default function Footer({
                     <button
                       type="button"
                       onClick={() => onAccountPage("addresses")}
-                      className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
+                      className="footer__action-button-003"
                     >
                       Saved Delivery Addresses
                     </button>
@@ -492,7 +492,7 @@ export default function Footer({
                     <button
                       type="button"
                       onClick={() => onAccountPage("orders")}
-                      className="hover:text-white hover:underline transition-colors cursor-pointer text-left font-semibold text-white"
+                      className="footer__action-button-004"
                     >
                       My Orders & History
                     </button>
@@ -501,7 +501,7 @@ export default function Footer({
                     <button
                       type="button"
                       onClick={() => onAccountPage("udhar")}
-                      className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
+                      className="footer__action-button-003"
                     >
                       Digital Udhar Khata
                     </button>
@@ -510,7 +510,7 @@ export default function Footer({
                     <button
                       type="button"
                       onClick={() => onAccountPage("wallet")}
-                      className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
+                      className="footer__action-button-003"
                     >
                       MohallaShop Wallet
                     </button>
@@ -519,18 +519,18 @@ export default function Footer({
                     <button
                       type="button"
                       onClick={() => onAccountPage("security")}
-                      className="hover:text-white hover:underline transition-colors cursor-pointer text-left"
+                      className="footer__action-button-003"
                     >
                       Account Security & Privacy
                     </button>
                   </div>
-                  <div className="pt-2 border-t border-[#232338]">
+                  <div className="footer__container-007">
                     <button
                       type="button"
                       onClick={onSignOut}
-                      className="text-red-400 hover:text-red-300 font-bold transition-colors cursor-pointer text-left flex items-center gap-1.5"
+                      className="footer__danger-button-001"
                     >
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="footer__icon-003">
                         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
                         <polyline points="16 17 21 12 16 7" />
                         <line x1="21" y1="12" x2="9" y2="12" />
@@ -541,23 +541,23 @@ export default function Footer({
                 </>
               ) : (
                 <>
-                  <div className="flex gap-2 sm:block">
+                  <div className="footer__layout-006">
                     <button
                       type="button"
                       onClick={() => onSignIn()}
-                      className="flex-1 sm:w-full px-3 py-1.5 sm:py-2 bg-[#15803D] hover:bg-[#166534] text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer text-center sm:mb-2"
+                      className="footer__action-button-005"
                     >
                       Login
                     </button>
                     <button
                       type="button"
                       onClick={onRegister}
-                      className="flex-1 sm:w-full px-3 py-1.5 sm:py-2 bg-[#1E1C38] hover:bg-[#2B284E] text-white font-bold text-xs rounded-xl border border-[#3E3A68] transition-colors cursor-pointer text-center"
+                      className="footer__action-button-006"
                     >
                       Register
                     </button>
                   </div>
-                  <div className="pt-1.5 text-[10px] sm:text-[11px] text-[#8F87A8] hidden sm:block">
+                  <div className="footer__container-008">
                     Log in to track orders, save multiple addresses, and access instant store credit.
                   </div>
                 </>
@@ -568,17 +568,17 @@ export default function Footer({
         </div>
 
         {/* BOTTOM LEGAL & COPYRIGHT BAR */}
-        <div className="pt-4 sm:pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[10px] sm:text-[11px] text-[#787291]">
+        <div className="footer__layout-007">
           <div>
             © 2026 <b>MohallaShop Technologies</b> All rights reserved.
           </div>
 
           {/* Policy Links */}
-          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6">
+          <div className="footer__layout-008">
             <button
               type="button"
               onClick={() => onOpenPolicy("privacy")}
-              className="hover:text-white hover:underline transition-colors cursor-pointer"
+              className="footer__action-button-007"
             >
               Privacy Policy
             </button>
@@ -586,7 +586,7 @@ export default function Footer({
             <button
               type="button"
               onClick={() => onOpenPolicy("terms")}
-              className="hover:text-white hover:underline transition-colors cursor-pointer"
+              className="footer__action-button-007"
             >
               Terms & Conditions
             </button>
@@ -594,7 +594,7 @@ export default function Footer({
             <button
               type="button"
               onClick={() => onOpenPolicy("cookie")}
-              className="hover:text-white hover:underline transition-colors cursor-pointer"
+              className="footer__action-button-007"
             >
               Cookie Policy
             </button>
@@ -602,7 +602,7 @@ export default function Footer({
             <button
               type="button"
               onClick={() => onOpenPolicy("cancellation")}
-              className="hover:text-white hover:underline transition-colors cursor-pointer"
+              className="footer__action-button-007"
             >
               Refund & Cancellation
             </button>
@@ -610,7 +610,7 @@ export default function Footer({
             <button
               type="button"
               onClick={() => onOpenPolicy("delivery")}
-              className="hover:text-white hover:underline transition-colors cursor-pointer"
+              className="footer__action-button-007"
             >
               Delivery Terms
             </button>

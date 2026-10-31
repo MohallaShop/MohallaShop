@@ -85,63 +85,63 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-xs animate-in fade-in duration-150">
+    <div className="admin-global-search-modal__layout-d48bcd7">
       <div
-        className="w-full max-w-2xl bg-white dark:bg-[#131B2E] rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150"
+        className="admin-global-search-modal__panel-375d187"
         style={{ width: "calc(100% - 24px)" }}
       >
         {/* Search input bar */}
-        <div className="p-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center gap-3 bg-slate-50/50 dark:bg-slate-800/40">
-          <span className="text-slate-400 text-sm">🔍</span>
+        <div className="admin-global-search-modal__layout-404278b">
+          <span className="admin-global-search-modal__text-0692191">🔍</span>
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search across Sellers, Products, Orders, Customers, Categories..."
-            className="flex-1 bg-transparent text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none font-medium"
+            className="admin-global-search-modal__field-bdd5925"
           />
-          {loading && <span className="text-xs text-slate-400 animate-pulse">Searching...</span>}
+          {loading && <span className="admin-global-search-modal__text-6d079db">Searching...</span>}
           <button
             onClick={onClose}
-            className="px-1.5 py-0.5 text-xs text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 bg-slate-200/60 dark:bg-slate-700/60 rounded cursor-pointer"
+            className="admin-global-search-modal__action-697c8ab"
           >
             ESC
           </button>
         </div>
 
         {/* Results area */}
-        <div className="max-h-[60vh] overflow-y-auto p-3 space-y-4">
+        <div className="admin-global-search-modal__section-83d093d">
           {!query.trim() && (
-            <div className="py-8 text-center text-xs text-slate-400">
+            <div className="admin-global-search-modal__section-4f4b4b6">
               Type a name, store name, order number, product, or mobile number to search...
             </div>
           )}
 
           {query.trim() && !loading && totalResults === 0 && (
-            <div className="py-8 text-center text-xs text-slate-500">
-              No results found for &ldquo;<strong className="text-slate-800">{query}</strong>&rdquo;
+            <div className="admin-global-search-modal__section-1b36382">
+              No results found for &ldquo;<strong className="admin-global-search-modal__strong-557121f">{query}</strong>&rdquo;
             </div>
           )}
 
           {/* Sellers group */}
           {results.sellers.length > 0 && (
             <div>
-              <div className="px-2 py-1 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+              <div className="admin-global-search-modal__section-83ce903">
                 Sellers & Stores ({results.sellers.length})
               </div>
-              <div className="divide-y divide-slate-100">
+              <div className="admin-global-search-modal__section-584648d">
                 {results.sellers.map((s) => (
                   <div
                     key={s.id}
                     onClick={() => handleSelect("/sellers", s)}
-                    className="p-2.5 hover:bg-slate-50 rounded-lg flex items-center justify-between cursor-pointer transition-colors"
+                    className="admin-global-search-modal__layout-3825306"
                   >
                     <div>
-                      <div className="text-xs font-semibold text-slate-900">{s.title}</div>
-                      <div className="text-[11px] text-slate-500">{s.subtitle} · {s.category}</div>
+                      <div className="admin-global-search-modal__section-ae2fb14">{s.title}</div>
+                      <div className="admin-global-search-modal__section-0bc1e24">{s.subtitle} · {s.category}</div>
                     </div>
-                    <span className="text-[11px] px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium capitalize">
+                    <span className="admin-global-search-modal__text-c626b6b">
                       {s.status}
                     </span>
                   </div>
@@ -153,21 +153,21 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
           {/* Products group */}
           {results.products.length > 0 && (
             <div>
-              <div className="px-2 py-1 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+              <div className="admin-global-search-modal__section-83ce903">
                 Products ({results.products.length})
               </div>
-              <div className="divide-y divide-slate-100">
+              <div className="admin-global-search-modal__section-584648d">
                 {results.products.map((p) => (
                   <div
                     key={p.id}
                     onClick={() => handleSelect("/products", p)}
-                    className="p-2.5 hover:bg-slate-50 rounded-lg flex items-center justify-between cursor-pointer transition-colors"
+                    className="admin-global-search-modal__layout-3825306"
                   >
                     <div>
-                      <div className="text-xs font-semibold text-slate-900">{p.title}</div>
-                      <div className="text-[11px] text-slate-500">{p.subtitle}</div>
+                      <div className="admin-global-search-modal__section-ae2fb14">{p.title}</div>
+                      <div className="admin-global-search-modal__section-0bc1e24">{p.subtitle}</div>
                     </div>
-                    <span className="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 font-medium capitalize">
+                    <span className="admin-global-search-modal__text-a553a6a">
                       {p.status}
                     </span>
                   </div>
@@ -179,21 +179,21 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
           {/* Orders group */}
           {results.orders.length > 0 && (
             <div>
-              <div className="px-2 py-1 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+              <div className="admin-global-search-modal__section-83ce903">
                 Orders ({results.orders.length})
               </div>
-              <div className="divide-y divide-slate-100">
+              <div className="admin-global-search-modal__section-584648d">
                 {results.orders.map((o) => (
                   <div
                     key={o.id}
                     onClick={() => handleSelect("/orders", o)}
-                    className="p-2.5 hover:bg-slate-50 rounded-lg flex items-center justify-between cursor-pointer transition-colors"
+                    className="admin-global-search-modal__layout-3825306"
                   >
                     <div>
-                      <div className="text-xs font-semibold text-slate-900">{o.title}</div>
-                      <div className="text-[11px] text-slate-500">{o.subtitle}</div>
+                      <div className="admin-global-search-modal__section-ae2fb14">{o.title}</div>
+                      <div className="admin-global-search-modal__section-0bc1e24">{o.subtitle}</div>
                     </div>
-                    <span className="text-[11px] px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 font-medium capitalize">
+                    <span className="admin-global-search-modal__text-86e1dd5">
                       {o.status}
                     </span>
                   </div>
@@ -205,21 +205,21 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
           {/* Customers group */}
           {results.customers.length > 0 && (
             <div>
-              <div className="px-2 py-1 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+              <div className="admin-global-search-modal__section-83ce903">
                 Customers ({results.customers.length})
               </div>
-              <div className="divide-y divide-slate-100">
+              <div className="admin-global-search-modal__section-584648d">
                 {results.customers.map((c) => (
                   <div
                     key={c.id}
                     onClick={() => handleSelect("/customers", c)}
-                    className="p-2.5 hover:bg-slate-50 rounded-lg flex items-center justify-between cursor-pointer transition-colors"
+                    className="admin-global-search-modal__layout-3825306"
                   >
                     <div>
-                      <div className="text-xs font-semibold text-slate-900">{c.title}</div>
-                      <div className="text-[11px] text-slate-500">{c.subtitle}</div>
+                      <div className="admin-global-search-modal__section-ae2fb14">{c.title}</div>
+                      <div className="admin-global-search-modal__section-0bc1e24">{c.subtitle}</div>
                     </div>
-                    <span className="text-[11px] text-slate-400 font-medium">Customer</span>
+                    <span className="admin-global-search-modal__text-c09b52d">Customer</span>
                   </div>
                 ))}
               </div>
@@ -229,21 +229,21 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
           {/* Categories group */}
           {results.categories.length > 0 && (
             <div>
-              <div className="px-2 py-1 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+              <div className="admin-global-search-modal__section-83ce903">
                 Categories ({results.categories.length})
               </div>
-              <div className="divide-y divide-slate-100">
+              <div className="admin-global-search-modal__section-584648d">
                 {results.categories.map((cat) => (
                   <div
                     key={cat.id}
                     onClick={() => handleSelect("/categories", cat)}
-                    className="p-2.5 hover:bg-slate-50 rounded-lg flex items-center justify-between cursor-pointer transition-colors"
+                    className="admin-global-search-modal__layout-3825306"
                   >
                     <div>
-                      <div className="text-xs font-semibold text-slate-900">{cat.title}</div>
-                      <div className="text-[11px] text-slate-500">/{cat.subtitle}</div>
+                      <div className="admin-global-search-modal__section-ae2fb14">{cat.title}</div>
+                      <div className="admin-global-search-modal__section-0bc1e24">/{cat.subtitle}</div>
                     </div>
-                    <span className="text-[11px] text-slate-400 font-medium">Taxonomy</span>
+                    <span className="admin-global-search-modal__text-c09b52d">Taxonomy</span>
                   </div>
                 ))}
               </div>
@@ -252,7 +252,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         </div>
 
         {/* Footer shortcuts */}
-        <div className="p-2.5 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-400 flex items-center justify-between">
+        <div className="admin-global-search-modal__layout-abf9f7b">
           <span>Navigate using search results</span>
           <span>MohallaShop Central Operations</span>
         </div>

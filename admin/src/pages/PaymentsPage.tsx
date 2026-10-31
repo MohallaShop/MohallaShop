@@ -95,7 +95,7 @@ export const PaymentsPage: React.FC<PaymentsPageProps> = ({ initialStatus }) => 
       key: "transaction_id",
       header: "Transaction ID",
       render: (p) => (
-        <span className="font-mono text-xs font-semibold text-slate-700 dark:text-slate-300">
+        <span className="admin-payments-page__text-8b03bef">
           {p.transaction_id || `TXN-${p.id * 8921}`}
         </span>
       ),
@@ -104,7 +104,7 @@ export const PaymentsPage: React.FC<PaymentsPageProps> = ({ initialStatus }) => 
       key: "order_number",
       header: "Order Reference",
       render: (p) => (
-        <span className="font-mono font-bold text-slate-900 dark:text-white">
+        <span className="admin-payments-page__text-3cc23a3">
           {p.order_number || `#${p.order_id}`}
         </span>
       ),
@@ -113,7 +113,7 @@ export const PaymentsPage: React.FC<PaymentsPageProps> = ({ initialStatus }) => 
       key: "shop_name",
       header: "Merchant Store",
       render: (p) => (
-        <span className="font-medium text-slate-800 dark:text-slate-200">
+        <span className="admin-payments-page__text-2e72f5a">
           {p.shop_name || "Merchant"}
         </span>
       ),
@@ -122,7 +122,7 @@ export const PaymentsPage: React.FC<PaymentsPageProps> = ({ initialStatus }) => 
       key: "amount",
       header: "Amount",
       render: (p) => (
-        <span className="font-bold text-slate-900 dark:text-white">
+        <span className="admin-payments-page__text-a8f11d6">
           ₹{(p.amount || 0).toLocaleString("en-IN")}
         </span>
       ),
@@ -131,7 +131,7 @@ export const PaymentsPage: React.FC<PaymentsPageProps> = ({ initialStatus }) => 
       key: "payment_method",
       header: "Method",
       render: (p) => (
-        <span className="uppercase text-[11px] font-bold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
+        <span className="admin-payments-page__text-ad6eb83">
           {p.payment_method || "UPI"}
         </span>
       ),
@@ -146,7 +146,7 @@ export const PaymentsPage: React.FC<PaymentsPageProps> = ({ initialStatus }) => 
       header: "Timestamp",
       align: "right",
       render: (p) => (
-        <span className="text-slate-500 dark:text-slate-400 text-[11.5px]">
+        <span className="admin-payments-page__text-5e93612">
           {new Date(p.created_at).toLocaleString("en-IN", {
             month: "short",
             day: "numeric",
@@ -166,7 +166,7 @@ export const PaymentsPage: React.FC<PaymentsPageProps> = ({ initialStatus }) => 
             e.stopPropagation();
             handleOpenDetail(p);
           }}
-          className="px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 rounded border border-emerald-200 dark:border-emerald-800 transition-colors cursor-pointer"
+          className="admin-payments-page__action-764441f"
         >
           Inspect
         </button>
@@ -175,26 +175,26 @@ export const PaymentsPage: React.FC<PaymentsPageProps> = ({ initialStatus }) => 
   ];
 
   const mobileCardRender = (p: AdminPayment) => (
-    <div className="p-3 space-y-2">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0 flex-1">
-          <div className="font-mono font-bold text-slate-900 dark:text-white text-xs truncate">
+    <div className="admin-payments-page__section-02450ae">
+      <div className="admin-payments-page__layout-c3d48ad">
+        <div className="admin-payments-page__section-7389dd1">
+          <div className="admin-payments-page__section-836cf64">
             {p.order_number || `#${p.order_id}`}
           </div>
-          <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-            {p.shop_name || "Merchant"} · <span className="font-mono">{p.transaction_id || `TXN-${p.id * 8921}`}</span>
+          <div className="admin-payments-page__section-39559d1">
+            {p.shop_name || "Merchant"} · <span className="admin-payments-page__text-fce39b8">{p.transaction_id || `TXN-${p.id * 8921}`}</span>
           </div>
         </div>
         <StatusBadge status={p.status} size="sm" />
       </div>
 
-      <div className="flex items-center justify-between text-xs pt-1.5 border-t border-slate-100 dark:border-slate-800">
-        <div className="text-slate-600 dark:text-slate-300">
-          Amount: <strong className="text-slate-900 dark:text-slate-100 font-bold">₹{p.amount}</strong>
-          <span className="mx-1 text-slate-300 dark:text-slate-600">·</span>
-          <span className="uppercase text-[10px] text-slate-500 dark:text-slate-400 font-semibold">{p.payment_method}</span>
+      <div className="admin-payments-page__layout-785370d">
+        <div className="admin-payments-page__section-a092f3c">
+          Amount: <strong className="admin-payments-page__strong-1bc4457">₹{p.amount}</strong>
+          <span className="admin-payments-page__text-b6a208a">·</span>
+          <span className="admin-payments-page__text-bf502f3">{p.payment_method}</span>
         </div>
-        <span className="text-[10px] text-slate-400">
+        <span className="admin-payments-page__text-5594735">
           {new Date(p.created_at).toLocaleDateString("en-IN", { month: "short", day: "numeric" })}
         </span>
       </div>
@@ -202,31 +202,31 @@ export const PaymentsPage: React.FC<PaymentsPageProps> = ({ initialStatus }) => 
   );
 
   return (
-    <div className="space-y-4">
+    <div className="admin-payments-page__section-12797a8">
       <div>
         <h2 className="admin-heading">Payment Transactions Audit</h2>
-        <p className="admin-desc mt-0.5">
+        <p className="admin-payments-page__body-text-ce75699 admin-desc">
           Central settlement log, gateway transactions, platform fee withholdings, and real-time refunds.
         </p>
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="admin-card p-3">
-          <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase">Settled Volume</span>
-          <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">₹{totalVolume.toLocaleString("en-IN")}</div>
+      <div className="admin-payments-page__layout-6fd7f7a">
+        <div className="admin-payments-page__section-62966fa admin-card">
+          <span className="admin-payments-page__text-0fa9611">Settled Volume</span>
+          <div className="admin-payments-page__section-789c224">₹{totalVolume.toLocaleString("en-IN")}</div>
         </div>
-        <div className="admin-card p-3">
-          <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase">Total Transactions</span>
-          <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">{total}</div>
+        <div className="admin-payments-page__section-62966fa admin-card">
+          <span className="admin-payments-page__text-0fa9611">Total Transactions</span>
+          <div className="admin-payments-page__section-789c224">{total}</div>
         </div>
-        <div className="admin-card p-3">
-          <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase">Successful</span>
-          <div className="text-lg font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">{successCount}</div>
+        <div className="admin-payments-page__section-62966fa admin-card">
+          <span className="admin-payments-page__text-0fa9611">Successful</span>
+          <div className="admin-payments-page__section-ff5e57c">{successCount}</div>
         </div>
-        <div className="admin-card p-3">
-          <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase">Refunded</span>
-          <div className="text-lg font-bold text-amber-600 dark:text-amber-400 mt-0.5">{refundedCount}</div>
+        <div className="admin-payments-page__section-62966fa admin-card">
+          <span className="admin-payments-page__text-0fa9611">Refunded</span>
+          <div className="admin-payments-page__section-8f0a222">{refundedCount}</div>
         </div>
       </div>
 
@@ -281,16 +281,16 @@ export const PaymentsPage: React.FC<PaymentsPageProps> = ({ initialStatus }) => 
         title={selectedPayment?.transaction_id || `Transaction #${selectedPayment?.id || ""}`}
         subtitle={`Recorded at ${selectedPayment ? new Date(selectedPayment.created_at).toLocaleString() : ""}`}
         badge={selectedPayment ? <StatusBadge status={selectedPayment.status} size="sm" /> : undefined}
-        widthClass="max-w-2xl sm:max-w-3xl"
+        widthClass="admin-payments-page__drawer-width-67a3b59"
         footer={
-          <div className="flex items-center justify-between w-full">
-            <span className="text-xs text-slate-500">
-              Ref: <span className="font-mono">{selectedPayment?.order_number || `#${selectedPayment?.order_id}`}</span>
+          <div className="admin-payments-page__layout-d466213">
+            <span className="admin-payments-page__text-5f20c63">
+              Ref: <span className="admin-payments-page__text-fce39b8">{selectedPayment?.order_number || `#${selectedPayment?.order_id}`}</span>
             </span>
             {selectedPayment && selectedPayment.status === "success" && (
               <button
                 onClick={() => promptRefund(selectedPayment.id, selectedPayment.amount)}
-                className="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded text-xs font-bold transition-colors cursor-pointer shadow-xs"
+                className="admin-payments-page__action-f804b1a"
               >
                 Issue Full Refund
               </button>
@@ -299,46 +299,46 @@ export const PaymentsPage: React.FC<PaymentsPageProps> = ({ initialStatus }) => 
         }
       >
         {selectedPayment && (
-          <div className="space-y-4 text-xs">
+          <div className="admin-payments-page__section-7674170">
             {/* Financial Ledger Details */}
-            <div className="bg-white dark:bg-slate-800/60 p-4 rounded-lg border border-slate-200 dark:border-slate-700 space-y-2.5">
-              <h4 className="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px] border-b border-slate-100 dark:border-slate-700 pb-2">
+            <div className="admin-payments-page__panel-5ea4125">
+              <h4 className="admin-payments-page__heading-a93b113">
                 Transaction Breakdown
               </h4>
-              <div className="flex justify-between text-slate-600 dark:text-slate-300">
+              <div className="admin-payments-page__layout-ec3d996">
                 <span>Transaction Reference:</span>
-                <span className="font-mono font-bold text-slate-900 dark:text-white">
+                <span className="admin-payments-page__text-3cc23a3">
                   {selectedPayment.transaction_id || `TXN-${selectedPayment.id * 8921}`}
                 </span>
               </div>
-              <div className="flex justify-between text-slate-600 dark:text-slate-300">
+              <div className="admin-payments-page__layout-ec3d996">
                 <span>Associated Order:</span>
-                <span className="font-mono font-bold text-slate-900 dark:text-white">
+                <span className="admin-payments-page__text-3cc23a3">
                   {selectedPayment.order_number || `#${selectedPayment.order_id}`}
                 </span>
               </div>
-              <div className="flex justify-between text-slate-600 dark:text-slate-300">
+              <div className="admin-payments-page__layout-ec3d996">
                 <span>Merchant / Store:</span>
-                <span className="font-semibold text-slate-900 dark:text-white">{selectedPayment.shop_name || "Merchant"}</span>
+                <span className="admin-payments-page__text-a3c3518">{selectedPayment.shop_name || "Merchant"}</span>
               </div>
-              <div className="flex justify-between text-slate-600 dark:text-slate-300">
+              <div className="admin-payments-page__layout-ec3d996">
                 <span>Payment Method:</span>
-                <span className="uppercase font-bold text-slate-900 dark:text-white">{selectedPayment.payment_method}</span>
+                <span className="admin-payments-page__text-57ae789">{selectedPayment.payment_method}</span>
               </div>
-              <div className="flex justify-between text-slate-600 dark:text-slate-300">
+              <div className="admin-payments-page__layout-ec3d996">
                 <span>Transaction Status:</span>
                 <StatusBadge status={selectedPayment.status} size="sm" />
               </div>
-              <div className="flex justify-between pt-2 border-t border-slate-100 dark:border-slate-700 font-bold text-sm text-slate-900 dark:text-white">
+              <div className="admin-payments-page__layout-aaf16db">
                 <span>Amount Paid:</span>
                 <span>₹{selectedPayment.amount}</span>
               </div>
             </div>
 
             {/* Reconciliation Note */}
-            <div className="p-3.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 text-xs">
-              <div className="font-bold text-[11px] uppercase tracking-wider">Settlement & Audit Note</div>
-              <div className="mt-1 leading-relaxed">
+            <div className="admin-payments-page__panel-73a1c1d">
+              <div className="admin-payments-page__section-3216e5c">Settlement & Audit Note</div>
+              <div className="admin-payments-page__section-d891e18">
                 Transactions are recorded with idempotency keys. Any refund issued here will automatically update the linked order status and adjust the merchant's gross settlement calculation.
               </div>
             </div>

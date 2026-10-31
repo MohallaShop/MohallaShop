@@ -60,32 +60,32 @@ export const MobileSidebar: React.FC<MobileSidebarProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true">
+    <div className="admin-mobile-sidebar__section-d630de9" role="dialog" aria-modal="true">
       {/* Backdrop */}
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-slate-950/70 transition-opacity animate-in fade-in duration-200"
+        className="admin-mobile-sidebar__section-5291cb4"
         aria-hidden="true"
       />
 
       {/* Drawer */}
-      <div className="fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-gradient-to-b from-[#4A148C] via-[#351070] to-[#240A50] text-white shadow-2xl flex flex-col border-r border-purple-900/50 animate-in slide-in-from-left duration-250">
+      <div className="admin-mobile-sidebar__layout-ede8a52">
         {/* Header */}
-        <div className="h-16 px-4 flex items-center justify-between border-b border-white/10 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-white text-[#4A148C] flex items-center justify-center font-black text-base shrink-0 shadow-md shadow-purple-950/30">
+        <div className="admin-mobile-sidebar__layout-642ba92">
+          <div className="admin-mobile-sidebar__layout-42a53f9">
+            <div className="admin-mobile-sidebar__layout-88d340f">
               M
             </div>
             <div>
-              <div className="text-sm font-extrabold text-white tracking-tight">MohallaShop</div>
-              <div className="text-[9px] text-purple-200 font-semibold uppercase tracking-widest">
+              <div className="admin-mobile-sidebar__section-6e7b576">MohallaShop</div>
+              <div className="admin-mobile-sidebar__section-2d46f46">
                 Admin Control Center
               </div>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-purple-200 hover:text-white flex items-center justify-center cursor-pointer transition-colors"
+            className="admin-mobile-sidebar__action-d4d2dc8"
             aria-label="Close navigation"
           >
             ✕
@@ -93,18 +93,18 @@ export const MobileSidebar: React.FC<MobileSidebarProps> = ({
         </div>
 
         {/* Navigation list */}
-        <div className="flex-1 overflow-y-auto py-3 px-2.5 space-y-3 sidebar-scroll">
+        <div className="admin-mobile-sidebar__section-4c99717 sidebar-scroll">
           {ADMIN_NAV_GROUPS.map((group) => {
             const visibleItems = group.items.filter((it) => !it.permission || can(it.permission));
             if (visibleItems.length === 0) return null;
 
             return (
-              <div key={group.group} className="space-y-1">
-                <div className="px-2 pt-1 pb-0.5 text-[9px] font-bold text-purple-200/70 tracking-widest uppercase">
+              <div key={group.group} className="admin-mobile-sidebar__section-160eed7">
+                <div className="admin-mobile-sidebar__section-07cdd24">
                   {group.group}
                 </div>
 
-                <div className="space-y-0.5">
+                <div className="admin-mobile-sidebar__section-97905b6">
                   {visibleItems.map((item) => {
                     const hasChildren = Boolean(item.children && item.children.length > 0);
                     const isExpanded = Boolean(expandedParents[item.id]);
@@ -113,28 +113,28 @@ export const MobileSidebar: React.FC<MobileSidebarProps> = ({
 
                     if (hasChildren) {
                       return (
-                        <div key={item.id} className="space-y-0.5">
+                        <div key={item.id} className="admin-mobile-sidebar__section-97905b6">
                           <button
                             type="button"
                             onClick={(e) => toggleParent(item.id, e)}
-                            className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[12px] font-medium transition-colors cursor-pointer ${
+                            className={`admin-mobile-sidebar__action-a7d74e2 ${
                               parentActive
-                                ? "bg-white/15 text-white font-semibold"
-                                : "text-purple-100/90 hover:text-white hover:bg-white/10"
+                                ? "admin-mobile-sidebar__action-ef73cc8"
+                                : "admin-mobile-sidebar__action-b9bcba7"
                             }`}
                           >
-                            <span className="text-[15px] shrink-0">{item.icon}</span>
-                            <span className="truncate flex-1 text-left tracking-tight leading-tight">
+                            <span className="admin-mobile-sidebar__text-86e335b">{item.icon}</span>
+                            <span className="admin-mobile-sidebar__text-7734579">
                               {item.name}
                             </span>
                             {badge > 0 && (
-                              <span className="px-1.5 py-0.2 text-[9px] font-bold rounded-full bg-rose-500 text-white">
+                              <span className="admin-mobile-sidebar__badge-c768b3e">
                                 {badge}
                               </span>
                             )}
                             <svg
-                              className={`w-3.5 h-3.5 text-purple-300 transition-transform duration-200 shrink-0 ${
-                                isExpanded ? "transform rotate-180" : ""
+                              className={`admin-mobile-sidebar__icon-071f027 ${
+                                isExpanded ? "admin-mobile-sidebar__icon-fb47cc9" : ""
                               }`}
                               fill="none"
                               stroke="currentColor"
@@ -145,7 +145,7 @@ export const MobileSidebar: React.FC<MobileSidebarProps> = ({
                           </button>
 
                           {isExpanded && item.children && (
-                            <div className="ml-3 pl-3 border-l border-white/15 space-y-0.5 pt-0.5 pb-1">
+                            <div className="admin-mobile-sidebar__section-5e36f84">
                               {item.children.map((child) => {
                                 if (child.permission && !can(child.permission)) return null;
                                 const active = isRouteActive(child.route);
@@ -156,15 +156,15 @@ export const MobileSidebar: React.FC<MobileSidebarProps> = ({
                                     key={child.id}
                                     type="button"
                                     onClick={() => handleSelect(child.route)}
-                                    className={`w-full flex items-center justify-between px-2 py-1.5 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
+                                    className={`admin-mobile-sidebar__action-ac1f1ba ${
                                       active
-                                        ? "bg-white text-[#4A148C] font-bold shadow-sm"
-                                        : "text-purple-200 hover:text-white hover:bg-white/10"
+                                        ? "admin-mobile-sidebar__action-99faa7c"
+                                        : "admin-mobile-sidebar__action-0b1392f"
                                     }`}
                                   >
-                                    <span className="truncate text-left">{child.name}</span>
+                                    <span className="admin-mobile-sidebar__text-10d265e">{child.name}</span>
                                     {childBadge > 0 && (
-                                      <span className="ml-1.5 px-1.5 py-0.2 text-[9px] font-bold rounded-full bg-rose-500 text-white">
+                                      <span className="admin-mobile-sidebar__badge-a7a1ea1">
                                         {childBadge}
                                       </span>
                                     )}
@@ -184,18 +184,18 @@ export const MobileSidebar: React.FC<MobileSidebarProps> = ({
                         key={item.id}
                         type="button"
                         onClick={() => item.route && handleSelect(item.route)}
-                        className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[12px] font-medium transition-colors cursor-pointer ${
+                        className={`admin-mobile-sidebar__action-a7d74e2 ${
                           isActive
-                            ? "bg-white text-[#4A148C] font-bold shadow-sm shadow-purple-950/20"
-                            : "text-purple-100/90 hover:text-white hover:bg-white/10"
+                            ? "admin-mobile-sidebar__action-d681e6b"
+                            : "admin-mobile-sidebar__action-b9bcba7"
                         }`}
                       >
-                        <span className="text-[15px] shrink-0">{item.icon}</span>
-                        <span className="truncate flex-1 text-left tracking-tight leading-tight">
+                        <span className="admin-mobile-sidebar__text-86e335b">{item.icon}</span>
+                        <span className="admin-mobile-sidebar__text-7734579">
                           {item.name}
                         </span>
                         {badge > 0 && (
-                          <span className="ml-auto px-1.5 py-0.2 text-[9px] font-extrabold rounded-full bg-rose-500 text-white shadow-xs">
+                          <span className="admin-mobile-sidebar__badge-fc32238">
                             {badge}
                           </span>
                         )}
@@ -209,18 +209,18 @@ export const MobileSidebar: React.FC<MobileSidebarProps> = ({
         </div>
 
         {/* User profile & Logout footer */}
-        <div className="p-3.5 border-t border-white/10 bg-purple-950/40 shrink-0">
-          <div className="flex items-center justify-between gap-2">
-            <div className="truncate pr-2">
-              <div className="text-xs font-bold text-white truncate">{user?.name || "Admin"}</div>
-              <div className="text-[10px] text-purple-200 truncate">{user?.email}</div>
+        <div className="admin-mobile-sidebar__section-c60d4ab">
+          <div className="admin-mobile-sidebar__layout-bb4f152">
+            <div className="admin-mobile-sidebar__section-eca4e23">
+              <div className="admin-mobile-sidebar__section-f76b9eb">{user?.name || "Admin"}</div>
+              <div className="admin-mobile-sidebar__section-25c3802">{user?.email}</div>
             </div>
             <button
               onClick={() => {
                 onClose();
                 logout();
               }}
-              className="px-2.5 py-1.5 text-xs font-bold text-rose-300 hover:text-white bg-rose-500/20 hover:bg-rose-500/40 rounded-lg border border-rose-500/30 cursor-pointer shrink-0 transition-colors"
+              className="admin-mobile-sidebar__action-b21d3d0"
             >
               Sign Out
             </button>

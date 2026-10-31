@@ -138,25 +138,25 @@ export const LocationPickerStep: React.FC<LocationPickerStepProps> = ({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="seller-spacing-space-y-5">
       {/* Map Card */}
-      <div className="rounded-2xl border border-[#E2E8F0] overflow-hidden bg-white shadow-xs">
-        <div className="p-3 bg-[#F8FAFC] border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="text-base">📍</span>
-            <span className="text-xs font-semibold text-[#1E1B4B]">
+      <div className="seller-surface-rounded-2xl seller-surface-border seller-color-border-e2e8f0 seller-layout-overflow-hidden seller-type-bg-white seller-surface-shadow-xs">
+        <div className="seller-spacing-p-3 seller-type-bg-f8fafc seller-color-border-b seller-color-border-e2e8f0 seller-layout-flex seller-layout-flex-wrap seller-layout-items-center seller-layout-justify-between seller-spacing-gap-2">
+          <div className="seller-layout-flex seller-layout-items-center seller-spacing-gap-2">
+            <span className="seller-type-text-base">📍</span>
+            <span className="seller-type-text-xs seller-type-font-semibold seller-color-text-1e1b4b">
               Drag marker to your exact shop entrance
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="seller-layout-flex seller-layout-items-center seller-spacing-gap-2">
             {/* Satellite / Road toggle */}
-            <div className="flex bg-white rounded-lg border border-[#CBD5E1] p-0.5 text-[11px] font-medium">
+            <div className="seller-layout-flex seller-type-bg-white seller-surface-rounded-lg seller-surface-border seller-color-border-cbd5e1 seller-spacing-p-0-5 seller-color-text-11px seller-type-font-medium">
               <button
                 type="button"
                 onClick={() => setMapType("roadmap")}
-                className={`px-2 py-0.5 rounded-md transition-colors ${
-                  mapType === "roadmap" ? "bg-[#5B21F5] text-white font-semibold" : "text-[#64748B]"
+                className={`seller-spacing-px-2 seller-spacing-py-0-5 seller-surface-rounded-md seller-interaction-transition-colors ${
+                  mapType === "roadmap" ? "seller-type-bg-5b21f5 seller-color-text-white seller-type-font-semibold" : "seller-color-text-64748b"
                 }`}
               >
                 Map
@@ -164,8 +164,8 @@ export const LocationPickerStep: React.FC<LocationPickerStepProps> = ({
               <button
                 type="button"
                 onClick={() => setMapType("satellite")}
-                className={`px-2 py-0.5 rounded-md transition-colors ${
-                  mapType === "satellite" ? "bg-[#5B21F5] text-white font-semibold" : "text-[#64748B]"
+                className={`seller-spacing-px-2 seller-spacing-py-0-5 seller-surface-rounded-md seller-interaction-transition-colors ${
+                  mapType === "satellite" ? "seller-type-bg-5b21f5 seller-color-text-white seller-type-font-semibold" : "seller-color-text-64748b"
                 }`}
               >
                 Satellite
@@ -177,16 +177,16 @@ export const LocationPickerStep: React.FC<LocationPickerStepProps> = ({
               type="button"
               onClick={handleDetectGps}
               disabled={isLocating}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#5B21F5] hover:bg-[#4C1D95] text-white text-xs font-medium transition-colors shadow-xs cursor-pointer disabled:opacity-50"
+              className="seller-layout-inline-flex seller-layout-items-center seller-spacing-gap-1-5 seller-spacing-px-3 seller-spacing-py-1 seller-surface-rounded-lg seller-type-bg-5b21f5 seller-hover-type-bg-4c1d95 seller-color-text-white seller-type-text-xs seller-type-font-medium seller-interaction-transition-colors seller-surface-shadow-xs seller-interaction-cursor-pointer seller-disabled-effect-opacity-50"
             >
               {isLocating ? (
                 <>
-                  <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <span className="seller-sizing-w-3 seller-sizing-h-3 seller-surface-border-2 seller-color-border-white seller-color-border-t-transparent seller-surface-rounded-full seller-interaction-animate-spin" />
                   Locating...
                 </>
               ) : (
                 <>
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="seller-sizing-w-3-5 seller-sizing-h-3-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                   </svg>
@@ -198,24 +198,24 @@ export const LocationPickerStep: React.FC<LocationPickerStepProps> = ({
         </div>
 
         {/* Map Container */}
-        <div ref={mapContainerRef} className="w-full h-64 sm:h-72 z-0 relative" />
+        <div ref={mapContainerRef} className="seller-sizing-w-full seller-sizing-h-64 seller-sm-sizing-h-72 seller-layout-z-0 seller-layout-relative" />
 
-        <div className="px-3 py-2 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-between text-[11px] text-[#64748B]">
+        <div className="seller-spacing-px-3 seller-spacing-py-2 seller-type-bg-f8fafc seller-color-border-t seller-color-border-e2e8f0 seller-layout-flex seller-layout-items-center seller-layout-justify-between seller-color-text-11px seller-color-text-64748b">
           <span>Coordinates: {currentLat.toFixed(5)}, {currentLng.toFixed(5)}</span>
-          <span className="text-[#16A34A] font-medium">✓ Store location verified</span>
+          <span className="seller-color-text-16a34a seller-type-font-medium">✓ Store location verified</span>
         </div>
       </div>
 
       {gpsError && (
-        <p className="text-xs text-amber-600 bg-amber-50 p-2.5 rounded-xl border border-amber-200">
+        <p className="seller-type-text-xs seller-color-text-amber-600 seller-type-bg-amber-50 seller-spacing-p-2-5 seller-surface-rounded-xl seller-surface-border seller-color-border-amber-200">
           ⚠️ {gpsError}
         </p>
       )}
 
       {/* Address Form Inputs */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-        <div className="sm:col-span-2">
-          <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
+      <div className="seller-layout-grid seller-layout-grid-cols-1 seller-sm-layout-grid-cols-2 seller-spacing-gap-3-5">
+        <div className="seller-sm-layout-col-span-2">
+          <label className="seller-type-text-xs seller-type-font-bold seller-color-text-1e1b4b seller-layout-block seller-spacing-mb-1">
             Shop Number & Building / Landmark *
           </label>
           <input
@@ -223,12 +223,12 @@ export const LocationPickerStep: React.FC<LocationPickerStepProps> = ({
             value={address}
             onChange={(e) => onAddressChange("address", e.target.value)}
             placeholder="e.g. Shop No. 4, Ground Floor, Sharma Complex"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#CBD5E1] text-xs sm:text-sm focus:outline-none focus:border-[#5B21F5] bg-white"
+            className="seller-sizing-w-full seller-spacing-px-3-5 seller-spacing-py-2-5 seller-surface-rounded-xl seller-surface-border seller-color-border-cbd5e1 seller-type-text-xs seller-sm-type-text-sm seller-focus-surface-outline-none seller-focus-color-border-5b21f5 seller-type-bg-white"
           />
         </div>
 
         <div>
-          <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
+          <label className="seller-type-text-xs seller-type-font-bold seller-color-text-1e1b4b seller-layout-block seller-spacing-mb-1">
             Street / Main Road *
           </label>
           <input
@@ -236,12 +236,12 @@ export const LocationPickerStep: React.FC<LocationPickerStepProps> = ({
             value={streetValue}
             onChange={(e) => onAddressChange("street", e.target.value)}
             placeholder="e.g. Station Road / Civil Lines"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#CBD5E1] text-xs sm:text-sm focus:outline-none focus:border-[#5B21F5] bg-white"
+            className="seller-sizing-w-full seller-spacing-px-3-5 seller-spacing-py-2-5 seller-surface-rounded-xl seller-surface-border seller-color-border-cbd5e1 seller-type-text-xs seller-sm-type-text-sm seller-focus-surface-outline-none seller-focus-color-border-5b21f5 seller-type-bg-white"
           />
         </div>
 
         <div>
-          <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
+          <label className="seller-type-text-xs seller-type-font-bold seller-color-text-1e1b4b seller-layout-block seller-spacing-mb-1">
             Area / Mohalla / Colony *
           </label>
           <input
@@ -249,39 +249,39 @@ export const LocationPickerStep: React.FC<LocationPickerStepProps> = ({
             value={areaValue}
             onChange={(e) => onAddressChange("area", e.target.value)}
             placeholder="e.g. Mahavirpura / Duttpura"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#CBD5E1] text-xs sm:text-sm focus:outline-none focus:border-[#5B21F5] bg-white"
+            className="seller-sizing-w-full seller-spacing-px-3-5 seller-spacing-py-2-5 seller-surface-rounded-xl seller-surface-border seller-color-border-cbd5e1 seller-type-text-xs seller-sm-type-text-sm seller-focus-surface-outline-none seller-focus-color-border-5b21f5 seller-type-bg-white"
           />
         </div>
 
         <div>
-          <label className="text-xs font-bold text-[#1E1B4B] block mb-1">
+          <label className="seller-type-text-xs seller-type-font-bold seller-color-text-1e1b4b seller-layout-block seller-spacing-mb-1">
             Nearby Landmark
           </label>
           <input
             value={landmarkValue}
             onChange={(e) => onAddressChange("landmark", e.target.value)}
             placeholder="e.g. Opposite District Hospital / Near SBI"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#CBD5E1] text-xs sm:text-sm focus:outline-none focus:border-[#5B21F5] bg-white"
+            className="seller-sizing-w-full seller-spacing-px-3-5 seller-spacing-py-2-5 seller-surface-rounded-xl seller-surface-border seller-color-border-cbd5e1 seller-type-text-xs seller-sm-type-text-sm seller-focus-surface-outline-none seller-focus-color-border-5b21f5 seller-type-bg-white"
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="seller-layout-grid seller-layout-grid-cols-2 seller-spacing-gap-2">
           <div>
-            <label className="text-xs font-bold text-[#1E1B4B] block mb-1">City</label>
+            <label className="seller-type-text-xs seller-type-font-bold seller-color-text-1e1b4b seller-layout-block seller-spacing-mb-1">City</label>
             <input
               value={city || "Morena"}
               onChange={(e) => onAddressChange("city", e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] text-xs sm:text-sm focus:outline-none focus:border-[#5B21F5] bg-[#F8FAFC]"
+              className="seller-sizing-w-full seller-spacing-px-3 seller-spacing-py-2 seller-surface-rounded-xl seller-surface-border seller-color-border-cbd5e1 seller-type-text-xs seller-sm-type-text-sm seller-focus-surface-outline-none seller-focus-color-border-5b21f5 seller-type-bg-f8fafc"
             />
           </div>
           <div>
-            <label className="text-xs font-bold text-[#1E1B4B] block mb-1">Pincode *</label>
+            <label className="seller-type-text-xs seller-type-font-bold seller-color-text-1e1b4b seller-layout-block seller-spacing-mb-1">Pincode *</label>
             <input
               required
               maxLength={6}
               value={pincode || "476001"}
               onChange={(e) => onAddressChange("pincode", e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] text-xs sm:text-sm focus:outline-none focus:border-[#5B21F5] bg-white"
+              className="seller-sizing-w-full seller-spacing-px-3 seller-spacing-py-2 seller-surface-rounded-xl seller-surface-border seller-color-border-cbd5e1 seller-type-text-xs seller-sm-type-text-sm seller-focus-surface-outline-none seller-focus-color-border-5b21f5 seller-type-bg-white"
             />
           </div>
         </div>

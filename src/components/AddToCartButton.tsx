@@ -24,14 +24,14 @@ export default function AddToCartButton({
 
   const sizeClasses =
     size === "sm"
-      ? "text-[11px] h-7 px-2.5"
-      : "text-xs h-7 sm:h-8 px-3 sm:px-3.5";
+      ? "addtocartbutton__container-001"
+      : "addtocartbutton__container-002";
 
   // STATE 2: STEPPER (Item in cart, user can adjust quantity)
   if (cartQty > 0) {
     return (
       <div
-        className={`w-full bg-[#6C2BD9] text-white font-bold rounded-full flex items-center justify-between shadow-xs transition-all duration-200 select-none overflow-hidden ${sizeClasses} ${className}`}
+        className={`addtocartbutton__pill-001 ${sizeClasses} ${className}`}
       >
         <button
           type="button"
@@ -39,12 +39,12 @@ export default function AddToCartButton({
             e.stopPropagation();
             onRemove();
           }}
-          className="w-6 h-full flex items-center justify-center hover:bg-white/20 active:scale-90 transition-transform cursor-pointer text-sm font-black"
+          className="addtocartbutton__action-button-001"
           aria-label="Decrease quantity"
         >
           −
         </button>
-        <span className="stepper-count text-xs font-black px-1 min-w-[18px] text-center">
+        <span className="stepper-count addtocartbutton__text-001">
           {cartQty}
         </span>
         <button
@@ -53,7 +53,7 @@ export default function AddToCartButton({
             e.stopPropagation();
             onAdd(e);
           }}
-          className="w-6 h-full flex items-center justify-center hover:bg-white/20 active:scale-90 transition-transform cursor-pointer text-sm font-black"
+          className="addtocartbutton__action-button-001"
           aria-label="Increase quantity"
         >
           +
@@ -67,11 +67,11 @@ export default function AddToCartButton({
     <button
       type="button"
       onClick={handleAddClick}
-      className={`btn-add-morph btn-add-morph-default w-full font-bold rounded-full flex items-center justify-center gap-1 bg-[#E9DFFF]/70 hover:bg-[#E9DFFF] text-[#6C2BD9] hover:text-[#5B21B6] border border-[#E8DFFF] transition-all duration-200 active:scale-95 shadow-2xs cursor-pointer select-none ${sizeClasses} ${className}`}
+      className={`btn-add-morph btn-add-morph-default addtocartbutton__action-button-002 ${sizeClasses} ${className}`}
       aria-label="Add to Cart"
     >
-      <span className="text-sm leading-none font-black text-[#6C2BD9]">+</span>
-      {!iconOnly && <span className="font-display tracking-wide">Add</span>}
+      <span className="addtocartbutton__text-002">+</span>
+      {!iconOnly && <span className="addtocartbutton__text-003">Add</span>}
     </button>
   );
 }

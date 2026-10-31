@@ -47,18 +47,18 @@ export default function PartnerPortalModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto animate-fade-in">
-      <div className="bg-white rounded-2xl sm:rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-hidden shadow-2xl border border-[#E4E0F5] flex flex-col relative">
+    <div className="partnerportalmodal__overlay-001 animate-fade-in">
+      <div className="partnerportalmodal__card-001">
 
         {/* Header */}
-        <div className="px-5 py-4 border-b border-[#E4E0F5] flex items-center justify-between bg-[#FAF9FF] flex-shrink-0">
-          <div className="flex items-center gap-2.5">
-            <span className="text-2xl">{isMerchant ? "🏪" : "🛵"}</span>
+        <div className="partnerportalmodal__layout-001">
+          <div className="partnerportalmodal__layout-002">
+            <span className="partnerportalmodal__text-001">{isMerchant ? "🏪" : "🛵"}</span>
             <div>
-              <h2 className="text-base font-black text-[#1A1A2E] font-display">
+              <h2 className="partnerportalmodal__heading-001">
                 {isMerchant ? "MohallShop Merchant Partner Portal" : "MohallShop Delivery Partner Hub"}
               </h2>
-              <p className="text-[11px] text-[#7C6FA0]">
+              <p className="partnerportalmodal__copy-001">
                 {isMerchant
                   ? "Manage your local store, inventory & live customer orders"
                   : "Hyperlocal delivery network • Earn ₹40+ per delivery in Morena"}
@@ -68,7 +68,7 @@ export default function PartnerPortalModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-[#F0EEFF] hover:bg-[#E4E0F5] text-[#524B66] font-bold text-sm flex items-center justify-center transition-colors cursor-pointer"
+            className="partnerportalmodal__action-button-001"
             aria-label="Close"
           >
             ✕
@@ -76,13 +76,13 @@ export default function PartnerPortalModal({
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-2 px-5 py-2.5 bg-white border-b border-[#E4E0F5] text-xs font-bold flex-shrink-0">
+        <div className="partnerportalmodal__layout-003">
           <button
             type="button"
             onClick={() => setActiveTab("dashboard")}
-            className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${activeTab === "dashboard"
-                ? "bg-[#5B21F5] text-white shadow-xs"
-                : "text-[#524B66] hover:bg-[#F0EEFF]"
+            className={`partnerportalmodal__action-button-002 ${activeTab === "dashboard"
+                ? "partnerportalmodal__action-button-003"
+                : "partnerportalmodal__action-button-004"
               }`}
           >
             {isMerchant ? "Shop Dashboard" : "Rider Dashboard"}
@@ -98,9 +98,9 @@ export default function PartnerPortalModal({
                 setActiveTab("register");
               }
             }}
-            className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${activeTab === "register"
-                ? "bg-[#5B21F5] text-white shadow-xs"
-                : "text-[#524B66] hover:bg-[#F0EEFF]"
+            className={`partnerportalmodal__action-button-002 ${activeTab === "register"
+                ? "partnerportalmodal__action-button-003"
+                : "partnerportalmodal__action-button-004"
               }`}
           >
             {isMerchant ? "Become a Partner" : "Apply as Delivery Partner"}
@@ -109,9 +109,9 @@ export default function PartnerPortalModal({
           <button
             type="button"
             onClick={() => setActiveTab("help")}
-            className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${activeTab === "help"
-                ? "bg-[#5B21F5] text-white shadow-xs"
-                : "text-[#524B66] hover:bg-[#F0EEFF]"
+            className={`partnerportalmodal__action-button-002 ${activeTab === "help"
+                ? "partnerportalmodal__action-button-003"
+                : "partnerportalmodal__action-button-004"
               }`}
           >
             Partner Support & Terms
@@ -119,50 +119,50 @@ export default function PartnerPortalModal({
         </div>
 
         {/* Content Body */}
-        <div className="p-5 sm:p-6 overflow-y-auto text-xs text-[#334155] space-y-4">
+        <div className="partnerportalmodal__container-001">
           {/* MERCHANT VIEWS */}
           {isMerchant && activeTab === "dashboard" && (
-            <div className="space-y-4 animate-fade-in">
+            <div className="partnerportalmodal__container-002 animate-fade-in">
               {/* Stat Cards */}
-              <div className="grid grid-cols-3 gap-2.5">
-                <div className="p-3 bg-[#FAF9FF] border border-[#EDE9FE] rounded-xl text-center">
-                  <span className="text-[10px] text-[#7C6FA0] block font-bold uppercase">Today's Orders</span>
-                  <span className="text-lg font-black text-[#5B21F5]">24</span>
-                  <span className="text-[10px] text-[#16A34A] block font-medium">+18% vs yesterday</span>
+              <div className="partnerportalmodal__grid-001">
+                <div className="partnerportalmodal__container-003">
+                  <span className="partnerportalmodal__text-002">Today's Orders</span>
+                  <span className="partnerportalmodal__text-003">24</span>
+                  <span className="partnerportalmodal__text-004">+18% vs yesterday</span>
                 </div>
-                <div className="p-3 bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl text-center">
-                  <span className="text-[10px] text-[#166534] block font-bold uppercase">Today's Revenue</span>
-                  <span className="text-lg font-black text-[#166534]">₹4,820</span>
-                  <span className="text-[10px] text-[#166534] block font-medium">Settled to Bank</span>
+                <div className="partnerportalmodal__container-004">
+                  <span className="partnerportalmodal__text-005">Today's Revenue</span>
+                  <span className="partnerportalmodal__text-006">₹4,820</span>
+                  <span className="partnerportalmodal__text-007">Settled to Bank</span>
                 </div>
-                <div className="p-3 bg-[#EFF6FF] border border-[#BFDBFE] rounded-xl text-center">
-                  <span className="text-[10px] text-[#1E40AF] block font-bold uppercase">Store Status</span>
-                  <span className="text-lg font-black text-[#1E40AF]">Live</span>
-                  <span className="text-[10px] text-[#1E40AF] block font-medium">Verified Partner</span>
+                <div className="partnerportalmodal__container-005">
+                  <span className="partnerportalmodal__text-008">Store Status</span>
+                  <span className="partnerportalmodal__text-009">Live</span>
+                  <span className="partnerportalmodal__text-010">Verified Partner</span>
                 </div>
               </div>
 
               {/* Quick Inventory Stock Toggle */}
-              <div className="bg-white border border-[#E4E0F5] rounded-xl p-4 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-bold text-xs text-[#1A1A2E] uppercase tracking-wider">
+              <div className="partnerportalmodal__card-002">
+                <div className="partnerportalmodal__layout-004">
+                  <h3 className="partnerportalmodal__heading-002">
                     Quick Stock Availability (Instant On/Off)
                   </h3>
-                  <span className="text-[10px] text-[#7C6FA0]">Changes sync immediately</span>
+                  <span className="partnerportalmodal__text-011">Changes sync immediately</span>
                 </div>
-                <div className="divide-y divide-[#F0EEFF]">
+                <div className="partnerportalmodal__container-006">
                   {merchantProducts.map((p) => (
-                    <div key={p.id} className="py-2 flex items-center justify-between gap-3">
+                    <div key={p.id} className="partnerportalmodal__layout-005">
                       <div>
-                        <div className="font-bold text-[#1A1A2E]">{p.name}</div>
-                        <div className="text-[10px] text-[#7C6FA0]">₹{p.price} • {p.salesToday} units sold today</div>
+                        <div className="partnerportalmodal__container-007">{p.name}</div>
+                        <div className="partnerportalmodal__container-008">₹{p.price} • {p.salesToday} units sold today</div>
                       </div>
                       <button
                         type="button"
                         onClick={() => toggleStock(p.id)}
-                        className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${p.inStock
-                            ? "bg-[#DCFCE7] text-[#16A34A] border border-[#BBF7D0]"
-                            : "bg-[#FEE2E2] text-[#DC2626] border border-[#FECACA]"
+                        className={`partnerportalmodal__action-button-005 ${p.inStock
+                            ? "partnerportalmodal__action-button-006"
+                            : "partnerportalmodal__action-button-007"
                           }`}
                       >
                         {p.inStock ? "✓ In Stock" : "✕ Out of Stock"}
@@ -176,26 +176,26 @@ export default function PartnerPortalModal({
 
           {/* DELIVERY PARTNER VIEWS */}
           {!isMerchant && activeTab === "dashboard" && (
-            <div className="space-y-4 animate-fade-in">
-              <div className="grid grid-cols-3 gap-2.5">
-                <div className="p-3 bg-[#FAF9FF] border border-[#EDE9FE] rounded-xl text-center">
-                  <span className="text-[10px] text-[#7C6FA0] block font-bold uppercase">Completed Today</span>
-                  <span className="text-lg font-black text-[#5B21F5]">11 Deliveries</span>
+            <div className="partnerportalmodal__container-002 animate-fade-in">
+              <div className="partnerportalmodal__grid-001">
+                <div className="partnerportalmodal__container-003">
+                  <span className="partnerportalmodal__text-002">Completed Today</span>
+                  <span className="partnerportalmodal__text-003">11 Deliveries</span>
                 </div>
-                <div className="p-3 bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl text-center">
-                  <span className="text-[10px] text-[#166534] block font-bold uppercase">Today's Payout</span>
-                  <span className="text-lg font-black text-[#166534]">₹560</span>
-                  <span className="text-[10px] text-[#166534] block font-medium">Daily Direct UPI</span>
+                <div className="partnerportalmodal__container-004">
+                  <span className="partnerportalmodal__text-005">Today's Payout</span>
+                  <span className="partnerportalmodal__text-006">₹560</span>
+                  <span className="partnerportalmodal__text-007">Daily Direct UPI</span>
                 </div>
-                <div className="p-3 bg-[#EFF6FF] border border-[#BFDBFE] rounded-xl text-center">
-                  <span className="text-[10px] text-[#1E40AF] block font-bold uppercase">Avg Delivery Time</span>
-                  <span className="text-lg font-black text-[#1E40AF]">12 mins</span>
+                <div className="partnerportalmodal__container-005">
+                  <span className="partnerportalmodal__text-008">Avg Delivery Time</span>
+                  <span className="partnerportalmodal__text-009">12 mins</span>
                 </div>
               </div>
 
-              <div className="p-4 bg-[#FAF9FF] border border-[#EDE9FE] rounded-xl space-y-2">
-                <h3 className="font-bold text-xs text-[#1A1A2E]">Why Deliver with MohallShop in Morena?</h3>
-                <ul className="list-disc list-inside space-y-1 text-[#475569]">
+              <div className="partnerportalmodal__container-009">
+                <h3 className="partnerportalmodal__heading-003">Why Deliver with MohallShop in Morena?</h3>
+                <ul className="partnerportalmodal__ul-001">
                   <li><b>₹40 per order</b> base fee + peak surge bonuses.</li>
                   <li>Hyperlocal short distance trips (average delivery radius under 2 km).</li>
                   <li>Flexible working hours: choose your own shifts morning, evening, or weekend.</li>
@@ -207,49 +207,49 @@ export default function PartnerPortalModal({
 
           {/* APPLICATION FORM */}
           {activeTab === "register" && (
-            <div className="space-y-3 animate-fade-in">
+            <div className="partnerportalmodal__container-010 animate-fade-in">
               {applicationSubmitted ? (
-                <div className="p-6 text-center bg-[#DCFCE7] border border-[#16A34A]/30 rounded-2xl">
-                  <div className="text-4xl mb-2">🎉</div>
-                  <h3 className="font-bold text-base text-[#166534]">Application Submitted!</h3>
-                  <p className="text-xs text-[#166534] mt-1">
+                <div className="partnerportalmodal__container-011">
+                  <div className="partnerportalmodal__container-012">🎉</div>
+                  <h3 className="partnerportalmodal__heading-004">Application Submitted!</h3>
+                  <p className="partnerportalmodal__copy-002">
                     Our Morena operations manager will contact you at <b>{applicantPhone || "your mobile"}</b> within 24 hours for quick ID check and onboarding kit.
                   </p>
                 </div>
               ) : (
-                <form onSubmit={handleDeliverySubmit} className="space-y-3">
-                  <h3 className="font-bold text-sm text-[#1A1A2E]">
+                <form onSubmit={handleDeliverySubmit} className="partnerportalmodal__form-001">
+                  <h3 className="partnerportalmodal__heading-005">
                     {isMerchant ? "Register Store With MohallShop" : "Join MohallShop Delivery Fleet"}
                   </h3>
                   <div>
-                    <label className="text-xs font-bold text-[#1A1A2E] block mb-1">Full Name *</label>
+                    <label className="partnerportalmodal__field-label-001">Full Name *</label>
                     <input
                       required
                       placeholder="e.g. Ramesh Kumar"
                       value={applicantName}
                       onChange={(e) => setApplicantName(e.target.value)}
-                      className="w-full px-3 py-2 border border-[#E4E0F5] rounded-xl text-xs outline-none focus:border-[#5B21F5]"
+                      className="partnerportalmodal__form-field-001"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-[#1A1A2E] block mb-1">Mobile Number (WhatsApp) *</label>
+                    <label className="partnerportalmodal__field-label-001">Mobile Number (WhatsApp) *</label>
                     <input
                       required
                       type="tel"
                       placeholder="10-digit mobile number"
                       value={applicantPhone}
                       onChange={(e) => setApplicantPhone(e.target.value)}
-                      className="w-full px-3 py-2 border border-[#E4E0F5] rounded-xl text-xs outline-none focus:border-[#5B21F5]"
+                      className="partnerportalmodal__form-field-001"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-[#1A1A2E] block mb-1">
+                    <label className="partnerportalmodal__field-label-001">
                       {isMerchant ? "Store Category" : "Vehicle Owned"}
                     </label>
                     <select
                       value={vehicleType}
                       onChange={(e) => setVehicleType(e.target.value)}
-                      className="w-full px-3 py-2 border border-[#E4E0F5] rounded-xl text-xs outline-none bg-white"
+                      className="partnerportalmodal__form-field-002"
                     >
                       {isMerchant ? (
                         <>
@@ -270,7 +270,7 @@ export default function PartnerPortalModal({
                   </div>
                   <button
                     type="submit"
-                    className="w-full py-2.5 rounded-xl bg-[#5B21F5] hover:bg-[#4A17D4] text-white font-bold text-xs transition-colors shadow-xs cursor-pointer"
+                    className="partnerportalmodal__action-button-008"
                   >
                     Submit Application →
                   </button>
@@ -281,22 +281,22 @@ export default function PartnerPortalModal({
 
           {/* SUPPORT & TERMS */}
           {activeTab === "help" && (
-            <div className="space-y-3 animate-fade-in">
-              <h3 className="font-bold text-sm text-[#1A1A2E]">Partner Code of Conduct & Support</h3>
+            <div className="partnerportalmodal__container-010 animate-fade-in">
+              <h3 className="partnerportalmodal__heading-005">Partner Code of Conduct & Support</h3>
               <p>
                 MohallShop is built to empower local retailers and independent delivery partners. We maintain transparent terms with zero lock-in contracts.
               </p>
-              <div className="p-3 bg-[#FAF9FF] border border-[#EDE9FE] rounded-xl space-y-1">
-                <div className="font-bold text-[#5B21F5]">Direct Partner Helpline:</div>
-                <p className="text-[11px] text-[#334155]">
-                  Call Morena Dispatch Control: <a href="tel:+919876543210" className="underline font-bold">+91 98765 43210</a>
+              <div className="partnerportalmodal__container-013">
+                <div className="partnerportalmodal__container-014">Direct Partner Helpline:</div>
+                <p className="partnerportalmodal__copy-003">
+                  Call Morena Dispatch Control: <a href="tel:+919876543210" className="partnerportalmodal__a-001">+91 98765 43210</a>
                 </p>
-                <p className="text-[11px] text-[#334155]">
-                  Email: <a href="mailto:partner@MohallShop.com" className="underline font-bold">partner@MohallShop.com</a>
+                <p className="partnerportalmodal__copy-003">
+                  Email: <a href="mailto:partner@MohallShop.com" className="partnerportalmodal__a-001">partner@MohallShop.com</a>
                 </p>
               </div>
-              <h4 className="font-bold text-[#1A1A2E] pt-1">Key Principles:</h4>
-              <ul className="list-disc list-inside space-y-1 text-[#475569]">
+              <h4 className="partnerportalmodal__heading-006">Key Principles:</h4>
+              <ul className="partnerportalmodal__ul-001">
                 <li>Zero commission for local shops on initial starter phase.</li>
                 <li>Respectful customer interaction at doorstep.</li>
                 <li>Hygienic safe bag handling for dairy and food items.</li>
@@ -307,12 +307,12 @@ export default function PartnerPortalModal({
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 bg-[#F8F6FF] border-t border-[#E4E0F5] flex items-center justify-between text-[11px] text-[#7C6FA0] flex-shrink-0">
+        <div className="partnerportalmodal__layout-006">
           <span>MohallShop Partner Network • Morena Hub</span>
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 bg-[#5B21F5] hover:bg-[#4A17D4] text-white font-bold rounded-lg cursor-pointer"
+            className="partnerportalmodal__action-button-009"
           >
             Close
           </button>

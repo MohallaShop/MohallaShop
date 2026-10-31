@@ -65,60 +65,60 @@ export const RiderActiveDelivery: React.FC<RiderActiveDeliveryProps> = ({
 
   if (completedSummary) {
     return (
-      <div className="max-w-md mx-auto px-4 py-6 w-full space-y-5 animate-fade-in text-center">
+      <div className="rider-maximum-width-md rider-margin-inline-auto rider-padding-inline-4 rider-padding-block-6 rider-width-full rider-children-space-block-5 rider-animation-fade-in rider-text-align-">
         {/* Celebration Trophy & Checkmark */}
-        <div className="w-20 h-20 rounded-3xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white mx-auto flex items-center justify-center shadow-2xl shadow-emerald-500/30">
-          <Trophy className="w-10 h-10 animate-bounce" />
+        <div className="rider-width-20 rider-height-20 rider-border-radius- rider-background-gradient-to-tr rider-gradient-from-emerald-500 rider-gradient-to-teal-400 rider-text-color-white rider-margin-inline-auto rider-display-flex rider-align-items-center rider-justify-content-center rider-box-shadow- rider-box-shadow--2f3330">
+          <Trophy className="rider-width-10 rider-height-10 rider-animation-bounce" />
         </div>
 
         <div>
-          <span className="bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-black px-3 py-1 rounded-full uppercase tracking-wider">
+          <span className="rider-background-emerald-100 rider-dark-theme-background-emerald-950 rider-text-color-emerald-700 rider-dark-theme-text-color-emerald-300 rider-font-size- rider-font-weight-black rider-padding-inline-3 rider-padding-block-1 rider-border-radius--756c6c rider-text-transform-uppercase rider-letter-spacing-wider">
             Delivery Complete
           </span>
-          <h2 className="text-2xl font-black text-slate-900 dark:text-white mt-2">
+          <h2 className="rider-font-size--32786c rider-font-weight-black rider-text-color-slate-900 rider-dark-theme-text-color-white rider-margin-top-2">
             शानदार काम! Trip Completed
           </h2>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="rider-font-size- rider-text-color-slate-500 rider-margin-top-1">
             Order #{completedSummary.orderNumber} successfully delivered to customer.
           </p>
         </div>
 
         {/* Earnings Breakdown Card */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm text-left space-y-3">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-            <span className="text-xs font-bold text-slate-500">Trip Earnings Credited</span>
-            <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
+        <div className="rider-background-white rider-dark-theme-background-slate-900 rider-border-width-default rider-style-border-slate-200 rider-dark-theme-style-border-slate-800 rider-border-radius- rider-padding-5 rider-box-shadow--2d736d rider-text-align--656674 rider-children-space-block-3">
+          <div className="rider-display-flex rider-align-items-center rider-justify-content-between rider-border-bottom-width-default rider-style-border-slate-100 rider-dark-theme-style-border-slate-800 rider-padding-bottom-3">
+            <span className="rider-font-size- rider-font-weight-bold rider-text-color-slate-500">Trip Earnings Credited</span>
+            <span className="rider-font-size--32786c rider-font-weight-black rider-text-color-emerald-600 rider-dark-theme-text-color-emerald-400">
               ₹{completedSummary.totalEarned}
             </span>
           </div>
 
-          <div className="space-y-2 text-xs">
-            <div className="flex justify-between text-slate-600 dark:text-slate-400">
+          <div className="rider-children-space-block-2 rider-font-size-">
+            <div className="rider-display-flex rider-justify-content-between rider-text-color-slate-600 rider-dark-theme-text-color-slate-400">
               <span>Base Delivery Pay:</span>
-              <span className="font-semibold text-slate-900 dark:text-slate-100">₹{completedSummary.baseFare}</span>
+              <span className="rider-font-weight-semibold rider-text-color-slate-900 rider-dark-theme-text-color-slate-100">₹{completedSummary.baseFare}</span>
             </div>
-            <div className="flex justify-between text-slate-600 dark:text-slate-400">
+            <div className="rider-display-flex rider-justify-content-between rider-text-color-slate-600 rider-dark-theme-text-color-slate-400">
               <span>Distance Travelled Pay:</span>
-              <span className="font-semibold text-slate-900 dark:text-slate-100">₹{completedSummary.distancePay}</span>
+              <span className="rider-font-weight-semibold rider-text-color-slate-900 rider-dark-theme-text-color-slate-100">₹{completedSummary.distancePay}</span>
             </div>
-            <div className="flex justify-between text-slate-600 dark:text-slate-400">
+            <div className="rider-display-flex rider-justify-content-between rider-text-color-slate-600 rider-dark-theme-text-color-slate-400">
               <span>Hexagonal Zone Surge Bonus:</span>
-              <span className="font-semibold text-amber-500">₹{completedSummary.surgePay}</span>
+              <span className="rider-font-weight-semibold rider-text-color-amber-500">₹{completedSummary.surgePay}</span>
             </div>
             {completedSummary.tip > 0 && (
-              <div className="flex justify-between text-slate-600 dark:text-slate-400">
+              <div className="rider-display-flex rider-justify-content-between rider-text-color-slate-600 rider-dark-theme-text-color-slate-400">
                 <span>Customer Tip:</span>
-                <span className="font-semibold text-purple-600">₹{completedSummary.tip}</span>
+                <span className="rider-font-weight-semibold rider-text-color-purple-600">₹{completedSummary.tip}</span>
               </div>
             )}
           </div>
 
-          <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
-            <span className="flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+          <div className="rider-padding-top-2 rider-border-top-width-default rider-style-border-slate-100 rider-dark-theme-style-border-slate-800 rider-display-flex rider-align-items-center rider-justify-content-between rider-font-size--70785d rider-text-color-slate-500">
+            <span className="rider-display-flex rider-align-items-center rider-gap-1">
+              <CheckCircle2 className="rider-width-3-5 rider-height-3-5 rider-text-color-emerald-500" />
               Credited to Rider Wallet
             </span>
-            <span className="font-bold">Instant Payout Available</span>
+            <span className="rider-font-weight-bold">Instant Payout Available</span>
           </div>
         </div>
 
@@ -129,10 +129,10 @@ export const RiderActiveDelivery: React.FC<RiderActiveDeliveryProps> = ({
             setCompletedSummary(null);
             onDeliveryCompleted(completedSummary.totalEarned);
           }}
-          className="w-full py-3.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold rounded-2xl shadow-lg shadow-purple-600/25 text-xs flex items-center justify-center gap-2 transition-all transform active:scale-95"
+          className="rider-width-full rider-padding-block-3-5 rider-background-gradient-to-r rider-gradient-from-purple-600 rider-gradient-to-indigo-600 rider-hover-gradient-from-purple-500 rider-hover-gradient-to-indigo-500 rider-text-color-white rider-font-weight-bold rider-border-radius--32786c rider-box-shadow--2d6c67 rider-box-shadow--2f3235 rider-font-size- rider-display-flex rider-align-items-center rider-justify-content-center rider-gap-2 rider-transition-all rider-style-transform rider-active-transform-scale-95"
         >
           <span>Find Next Order on Dashboard</span>
-          <ArrowRight className="w-4 h-4" />
+          <ArrowRight className="rider-width-4 rider-height-4" />
         </button>
       </div>
     );
@@ -140,24 +140,24 @@ export const RiderActiveDelivery: React.FC<RiderActiveDeliveryProps> = ({
 
   if (!delivery) {
     return (
-      <div className="max-w-md mx-auto px-4 py-8 w-full text-center space-y-4">
-        <div className="w-16 h-16 rounded-3xl bg-purple-500/10 text-purple-600 mx-auto flex items-center justify-center">
-          <Bike className="w-8 h-8" />
+      <div className="rider-maximum-width-md rider-margin-inline-auto rider-padding-inline-4 rider-padding-block-8 rider-width-full rider-text-align- rider-children-space-block-4">
+        <div className="rider-width-16 rider-height-16 rider-border-radius- rider-background-purple-500-10 rider-text-color-purple-600 rider-margin-inline-auto rider-display-flex rider-align-items-center rider-justify-content-center">
+          <Bike className="rider-width-8 rider-height-8" />
         </div>
         <div>
-          <h3 className="font-bold text-base text-slate-900 dark:text-white">
+          <h3 className="rider-font-weight-bold rider-font-size--617365 rider-text-color-slate-900 rider-dark-theme-text-color-white">
             No Active Delivery Right Now
           </h3>
-          <p className="text-xs text-slate-500 max-w-xs mx-auto mt-1">
+          <p className="rider-font-size- rider-text-color-slate-500 rider-maximum-width-xs rider-margin-inline-auto rider-margin-top-1">
             You don't have an ongoing trip. Check the <strong>Orders</strong> tab or keep your duty online on the Dashboard to receive alerts.
           </p>
         </div>
         <button
           type="button"
           onClick={onRefresh}
-          className="px-5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl shadow-md transition-all inline-flex items-center gap-1.5"
+          className="rider-padding-inline-5 rider-padding-block-2-5 rider-background-purple-600 rider-hover-background-purple-700 rider-text-color-white rider-font-size- rider-font-weight-bold rider-border-radius--2d786c rider-box-shadow--2d6d64 rider-transition-all rider-display-inline-flex rider-align-items-center rider-gap-1-5"
         >
-          <RefreshCw className="w-3.5 h-3.5" />
+          <RefreshCw className="rider-width-3-5 rider-height-3-5" />
           Refresh Status
         </button>
       </div>
@@ -266,38 +266,38 @@ export const RiderActiveDelivery: React.FC<RiderActiveDeliveryProps> = ({
   };
 
   return (
-    <div className="max-w-md mx-auto px-4 py-4 w-full space-y-4 pb-20">
+    <div className="rider-maximum-width-md rider-margin-inline-auto rider-padding-inline-4 rider-padding-block-4 rider-width-full rider-children-space-block-4 rider-padding-bottom-20">
       {/* Top Delivery Stage Tracker */}
-      <div className="bg-slate-900 text-white rounded-3xl p-4 border border-slate-800 shadow-md">
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
-            <span className="text-[10px] font-black uppercase tracking-wider text-purple-300">
+      <div className="rider-background-slate-900 rider-text-color-white rider-border-radius- rider-padding-4 rider-border-width-default rider-style-border-slate-800 rider-box-shadow--2d6d64">
+        <div className="rider-display-flex rider-align-items-center rider-justify-content-between rider-margin-bottom-2">
+          <div className="rider-display-flex rider-align-items-center rider-gap-1-5">
+            <span className="rider-width-2-5 rider-height-2-5 rider-border-radius--756c6c rider-background-emerald-400 rider-animation-ping" />
+            <span className="rider-font-size--70785d rider-font-weight-black rider-text-transform-uppercase rider-letter-spacing-wider rider-text-color-purple-300">
               Trip In Progress
             </span>
           </div>
-          <span className="font-mono text-xs font-bold text-amber-400">
+          <span className="rider-font-family- rider-font-size- rider-font-weight-bold rider-text-color-amber-400">
             #{delivery.order_number}
           </span>
         </div>
 
         {/* 4-Phase Progress Bar */}
-        <div className="grid grid-cols-4 gap-1.5 text-center mt-2">
+        <div className="rider-display-grid rider-grid-columns-4 rider-gap-1-5 rider-text-align- rider-margin-top-2">
           {[
             { step: 1, label: "To Store", active: true },
             { step: 2, label: "At Store", active: !isHeadingToStore },
             { step: 3, label: "To Customer", active: isHeadingToCustomer },
             { step: 4, label: "Handover", active: isAtDoorstep },
           ].map((s) => (
-            <div key={s.step} className="flex flex-col items-center">
+            <div key={s.step} className="rider-display-flex rider-flex-direction-column rider-align-items-center">
               <div
-                className={`w-full h-1.5 rounded-full transition-all ${
+                className={`rider-width-full rider-height-1-5 rider-border-radius--756c6c rider-transition-all ${
                   s.active
                     ? "bg-gradient-to-r from-amber-400 to-amber-500"
                     : "bg-slate-800"
                 }`}
               />
-              <span className={`text-[9px] mt-1 font-semibold ${s.active ? "text-white" : "text-slate-500"}`}>
+              <span className={`rider-font-size--70785d rider-margin-top-1 rider-font-weight-semibold ${s.active ? "text-white" : "text-slate-500"}`}>
                 {s.label}
               </span>
             </div>
@@ -306,8 +306,8 @@ export const RiderActiveDelivery: React.FC<RiderActiveDeliveryProps> = ({
       </div>
 
       {error && (
-        <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-2xl flex items-center gap-2 text-xs text-red-600 dark:text-red-400">
-          <AlertCircle className="w-4 h-4 shrink-0" />
+        <div className="rider-padding-3 rider-background-red-500-10 rider-border-width-default rider-style-border-red-500-30 rider-border-radius--32786c rider-display-flex rider-align-items-center rider-gap-2 rider-font-size- rider-text-color-red-600 rider-dark-theme-text-color-red-400">
+          <AlertCircle className="rider-width-4 rider-height-4 rider-flex-shrink-" />
           <span>{error}</span>
         </div>
       )}
@@ -316,59 +316,59 @@ export const RiderActiveDelivery: React.FC<RiderActiveDeliveryProps> = ({
           PHASE 1: HEADING TO STORE (PICKUP)
       ────────────────────────────────────────────────────────────────────────── */}
       {isHeadingToStore && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-600 flex items-center justify-center">
-                <Store className="w-4 h-4" />
+        <div className="rider-background-white rider-dark-theme-background-slate-900 rider-border-width-default rider-style-border-slate-200 rider-dark-theme-style-border-slate-800 rider-border-radius- rider-padding-5 rider-box-shadow--2d736d rider-children-space-block-4">
+          <div className="rider-display-flex rider-align-items-center rider-justify-content-between rider-border-bottom-width-default rider-style-border-slate-100 rider-dark-theme-style-border-slate-800 rider-padding-bottom-2-5">
+            <div className="rider-display-flex rider-align-items-center rider-gap-2">
+              <div className="rider-width-8 rider-height-8 rider-border-radius--2d786c rider-background-purple-500-10 rider-text-color-purple-600 rider-display-flex rider-align-items-center rider-justify-content-center">
+                <Store className="rider-width-4 rider-height-4" />
               </div>
               <div>
-                <span className="text-[10px] text-purple-600 font-bold uppercase tracking-wider block">
+                <span className="rider-font-size--70785d rider-text-color-purple-600 rider-font-weight-bold rider-text-transform-uppercase rider-letter-spacing-wider rider-display-block">
                   Pickup Location
                 </span>
-                <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+                <h3 className="rider-font-weight-bold rider-font-size--2d736d rider-text-color-slate-900 rider-dark-theme-text-color-white">
                   {delivery.shop_name}
                 </h3>
               </div>
             </div>
-            <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 rounded-lg">
+            <span className="rider-font-size- rider-font-family- rider-font-weight-bold rider-text-color-emerald-600 rider-background-emerald-50 rider-dark-theme-background-emerald-950 rider-padding-inline-2 rider-padding-block-0-5 rider-border-radius--2d6c67">
               ~1.2 km
             </span>
           </div>
 
-          <div className="text-xs text-slate-600 dark:text-slate-400 flex items-start gap-2">
-            <MapPin className="w-4 h-4 text-purple-500 shrink-0 mt-0.5" />
-            <p className="leading-snug">{delivery.shop_address}</p>
+          <div className="rider-font-size- rider-text-color-slate-600 rider-dark-theme-text-color-slate-400 rider-display-flex rider-align-items-start rider-gap-2">
+            <MapPin className="rider-width-4 rider-height-4 rider-text-color-purple-500 rider-flex-shrink- rider-margin-top-0-5" />
+            <p className="rider-line-height-snug">{delivery.shop_address}</p>
           </div>
 
           {/* Action Buttons: Navigate & Call */}
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="rider-display-grid rider-grid-columns-2 rider-gap-2-5">
             <a
               href={storeMapUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all"
+              className="rider-padding-block-2-5 rider-background-slate-100 rider-dark-theme-background-slate-800 rider-hover-background-slate-200 rider-dark-theme-hover-background-slate-700 rider-text-color-slate-800 rider-dark-theme-text-color-slate-200 rider-font-weight-bold rider-border-radius--2d786c rider-font-size- rider-display-flex rider-align-items-center rider-justify-content-center rider-gap-1-5 rider-transition-all"
             >
-              <Navigation className="w-3.5 h-3.5 text-purple-600" />
+              <Navigation className="rider-width-3-5 rider-height-3-5 rider-text-color-purple-600" />
               Google Maps
             </a>
 
             <a
               href={`tel:${delivery.shop_phone || "+919876543210"}`}
-              className="py-2.5 bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all border border-purple-200 dark:border-purple-800"
+              className="rider-padding-block-2-5 rider-background-purple-50 rider-dark-theme-background-purple-950-40 rider-text-color-purple-700 rider-dark-theme-text-color-purple-300 rider-font-weight-bold rider-border-radius--2d786c rider-font-size- rider-display-flex rider-align-items-center rider-justify-content-center rider-gap-1-5 rider-transition-all rider-border-width-default rider-style-border-purple-200 rider-dark-theme-style-border-purple-800"
             >
-              <Phone className="w-3.5 h-3.5" />
+              <Phone className="rider-width-3-5 rider-height-3-5" />
               Call Store Manager
             </a>
           </div>
 
           {/* Item count preview */}
-          <div className="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-2xl flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
-            <span className="flex items-center gap-1.5">
-              <Package className="w-3.5 h-3.5 text-purple-500" />
+          <div className="rider-padding-3 rider-background-slate-50 rider-dark-theme-background-slate-800-40 rider-border-radius--32786c rider-display-flex rider-align-items-center rider-justify-content-between rider-font-size- rider-text-color-slate-600 rider-dark-theme-text-color-slate-400">
+            <span className="rider-display-flex rider-align-items-center rider-gap-1-5">
+              <Package className="rider-width-3-5 rider-height-3-5 rider-text-color-purple-500" />
               {orderItems.length} items to collect
             </span>
-            <span className="font-bold text-slate-900 dark:text-white">₹{delivery.total} total</span>
+            <span className="rider-font-weight-bold rider-text-color-slate-900 rider-dark-theme-text-color-white">₹{delivery.total} total</span>
           </div>
 
           {/* Primary Action Button */}
@@ -376,14 +376,14 @@ export const RiderActiveDelivery: React.FC<RiderActiveDeliveryProps> = ({
             type="button"
             disabled={loading}
             onClick={() => handleNextStage("ARRIVED_AT_PICKUP")}
-            className="w-full py-3.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold rounded-2xl shadow-lg shadow-purple-600/25 text-xs flex items-center justify-center gap-2 transition-all transform active:scale-95"
+            className="rider-width-full rider-padding-block-3-5 rider-background-gradient-to-r rider-gradient-from-purple-600 rider-gradient-to-indigo-600 rider-hover-gradient-from-purple-500 rider-hover-gradient-to-indigo-500 rider-text-color-white rider-font-weight-bold rider-border-radius--32786c rider-box-shadow--2d6c67 rider-box-shadow--2f3235 rider-font-size- rider-display-flex rider-align-items-center rider-justify-content-center rider-gap-2 rider-transition-all rider-style-transform rider-active-transform-scale-95"
           >
             {loading ? (
-              <RefreshCw className="w-4 h-4 animate-spin" />
+              <RefreshCw className="rider-width-4 rider-height-4 rider-animation-spin" />
             ) : (
               <>
                 <span>I HAVE ARRIVED AT STORE (दुकान पर पहुंच गए)</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="rider-width-4 rider-height-4" />
               </>
             )}
           </button>
@@ -394,27 +394,27 @@ export const RiderActiveDelivery: React.FC<RiderActiveDeliveryProps> = ({
           PHASE 2: AT STORE - ITEM CHECKLIST & HANDOVER
       ────────────────────────────────────────────────────────────────────────── */}
       {isAtStore && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
+        <div className="rider-background-white rider-dark-theme-background-slate-900 rider-border-width-default rider-style-border-slate-200 rider-dark-theme-style-border-slate-800 rider-border-radius- rider-padding-5 rider-box-shadow--2d736d rider-children-space-block-4">
+          <div className="rider-display-flex rider-align-items-center rider-justify-content-between rider-border-bottom-width-default rider-style-border-slate-100 rider-dark-theme-style-border-slate-800 rider-padding-bottom-2-5">
             <div>
-              <span className="text-[10px] text-amber-500 font-bold uppercase tracking-wider block">
+              <span className="rider-font-size--70785d rider-text-color-amber-500 rider-font-weight-bold rider-text-transform-uppercase rider-letter-spacing-wider rider-display-block">
                 At Merchant Counter
               </span>
-              <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+              <h3 className="rider-font-weight-bold rider-font-size--2d736d rider-text-color-slate-900 rider-dark-theme-text-color-white">
                 Verify Order Items ({delivery.shop_name})
               </h3>
             </div>
-            <span className="text-[10px] font-bold bg-amber-50 dark:bg-amber-950 text-amber-600 px-2 py-0.5 rounded-full">
+            <span className="rider-font-size--70785d rider-font-weight-bold rider-background-amber-50 rider-dark-theme-background-amber-950 rider-text-color-amber-600 rider-padding-inline-2 rider-padding-block-0-5 rider-border-radius--756c6c">
               Verification
             </span>
           </div>
 
-          <p className="text-xs text-slate-500">
+          <p className="rider-font-size- rider-text-color-slate-500">
             Check off each item with the store merchant to ensure nothing is missing before you leave:
           </p>
 
           {/* Interactive Checklist */}
-          <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+          <div className="rider-children-space-block-2 rider-maximum-height-60 rider-overflow-y-auto rider-padding-right-1">
             {orderItems.map((item) => {
               const isChecked = Boolean(checkedItems[item.id]);
               return (
@@ -423,31 +423,31 @@ export const RiderActiveDelivery: React.FC<RiderActiveDeliveryProps> = ({
                   onClick={() =>
                     setCheckedItems((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
                   }
-                  className={`p-2.5 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
+                  className={`rider-padding-2-5 rider-border-radius--2d786c rider-border-width-default rider-display-flex rider-align-items-center rider-justify-content-between rider-cursor-pointer rider-transition-all ${
                     isChecked
                       ? "bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200"
                       : "bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200"
                   }`}
                 >
-                  <div className="flex items-center gap-2.5">
+                  <div className="rider-display-flex rider-align-items-center rider-gap-2-5">
                     {isChecked ? (
-                      <CheckSquare className="w-4 h-4 text-emerald-500 shrink-0" />
+                      <CheckSquare className="rider-width-4 rider-height-4 rider-text-color-emerald-500 rider-flex-shrink-" />
                     ) : (
-                      <Square className="w-4 h-4 text-slate-400 shrink-0" />
+                      <Square className="rider-width-4 rider-height-4 rider-text-color-slate-400 rider-flex-shrink-" />
                     )}
                     <div>
-                      <p className="text-xs font-semibold leading-tight">{item.product_name}</p>
-                      <span className="text-[10px] text-slate-500">Qty: {item.quantity}</span>
+                      <p className="rider-font-size- rider-font-weight-semibold rider-line-height-tight">{item.product_name}</p>
+                      <span className="rider-font-size--70785d rider-text-color-slate-500">Qty: {item.quantity}</span>
                     </div>
                   </div>
-                  <span className="text-xs font-mono font-bold">₹{item.price * item.quantity}</span>
+                  <span className="rider-font-size- rider-font-family- rider-font-weight-bold">₹{item.price * item.quantity}</span>
                 </div>
               );
             })}
           </div>
 
-          <div className="p-3 bg-purple-50 dark:bg-purple-950/20 border border-purple-200 dark:border-purple-900/40 rounded-2xl flex items-center gap-2 text-xs text-purple-800 dark:text-purple-300">
-            <ShieldCheck className="w-4 h-4 text-purple-600 shrink-0" />
+          <div className="rider-padding-3 rider-background-purple-50 rider-dark-theme-background-purple-950-20 rider-border-width-default rider-style-border-purple-200 rider-dark-theme-style-border-purple-900-40 rider-border-radius--32786c rider-display-flex rider-align-items-center rider-gap-2 rider-font-size- rider-text-color-purple-800 rider-dark-theme-text-color-purple-300">
+            <ShieldCheck className="rider-width-4 rider-height-4 rider-text-color-purple-600 rider-flex-shrink-" />
             <span>Bag packaging sealed & secured in delivery box.</span>
           </div>
 
@@ -456,13 +456,13 @@ export const RiderActiveDelivery: React.FC<RiderActiveDeliveryProps> = ({
             type="button"
             disabled={loading}
             onClick={() => handleNextStage("PICKED_UP")}
-            className="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold rounded-2xl shadow-lg shadow-emerald-600/25 text-xs flex items-center justify-center gap-2 transition-all transform active:scale-95"
+            className="rider-width-full rider-padding-block-3-5 rider-background-gradient-to-r rider-gradient-from-emerald-600 rider-gradient-to-teal-600 rider-hover-gradient-from-emerald-500 rider-hover-gradient-to-teal-500 rider-text-color-white rider-font-weight-bold rider-border-radius--32786c rider-box-shadow--2d6c67 rider-box-shadow--2f3235 rider-font-size- rider-display-flex rider-align-items-center rider-justify-content-center rider-gap-2 rider-transition-all rider-style-transform rider-active-transform-scale-95"
           >
             {loading ? (
-              <RefreshCw className="w-4 h-4 animate-spin" />
+              <RefreshCw className="rider-width-4 rider-height-4 rider-animation-spin" />
             ) : (
               <>
-                <CheckCircle2 className="w-4 h-4" />
+                <CheckCircle2 className="rider-width-4 rider-height-4" />
                 <span>CONFIRM PICKED UP & START TRIP (सामान ले लिया)</span>
               </>
             )}
@@ -474,94 +474,94 @@ export const RiderActiveDelivery: React.FC<RiderActiveDeliveryProps> = ({
           PHASE 3 & 4: HEADING TO CUSTOMER / DOORSTEP HANDOVER
       ────────────────────────────────────────────────────────────────────────── */}
       {isHeadingToCustomer && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
-                <Bike className="w-4 h-4" />
+        <div className="rider-background-white rider-dark-theme-background-slate-900 rider-border-width-default rider-style-border-slate-200 rider-dark-theme-style-border-slate-800 rider-border-radius- rider-padding-5 rider-box-shadow--2d736d rider-children-space-block-4">
+          <div className="rider-display-flex rider-align-items-center rider-justify-content-between rider-border-bottom-width-default rider-style-border-slate-100 rider-dark-theme-style-border-slate-800 rider-padding-bottom-2-5">
+            <div className="rider-display-flex rider-align-items-center rider-gap-2">
+              <div className="rider-width-8 rider-height-8 rider-border-radius--2d786c rider-background-emerald-500-10 rider-text-color-emerald-600 rider-display-flex rider-align-items-center rider-justify-content-center">
+                <Bike className="rider-width-4 rider-height-4" />
               </div>
               <div>
-                <span className="text-[10px] text-emerald-600 font-bold uppercase tracking-wider block">
+                <span className="rider-font-size--70785d rider-text-color-emerald-600 rider-font-weight-bold rider-text-transform-uppercase rider-letter-spacing-wider rider-display-block">
                   Customer Drop Location
                 </span>
-                <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+                <h3 className="rider-font-weight-bold rider-font-size--2d736d rider-text-color-slate-900 rider-dark-theme-text-color-white">
                   {delivery.customer_name}
                 </h3>
               </div>
             </div>
-            <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 rounded-lg">
+            <span className="rider-font-size- rider-font-family- rider-font-weight-bold rider-text-color-emerald-600 rider-background-emerald-50 rider-dark-theme-background-emerald-950 rider-padding-inline-2 rider-padding-block-0-5 rider-border-radius--2d6c67">
               ~2.4 km
             </span>
           </div>
 
           {/* Customer Address & Landmark */}
-          <div className="text-xs text-slate-600 dark:text-slate-400 space-y-1">
-            <div className="flex items-start gap-2">
-              <MapPin className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-              <p className="leading-snug font-medium text-slate-900 dark:text-slate-100">
+          <div className="rider-font-size- rider-text-color-slate-600 rider-dark-theme-text-color-slate-400 rider-children-space-block-1">
+            <div className="rider-display-flex rider-align-items-start rider-gap-2">
+              <MapPin className="rider-width-4 rider-height-4 rider-text-color-emerald-500 rider-flex-shrink- rider-margin-top-0-5" />
+              <p className="rider-line-height-snug rider-font-weight-medium rider-text-color-slate-900 rider-dark-theme-text-color-slate-100">
                 {delivery.delivery_address}
               </p>
             </div>
           </div>
 
           {/* Action Buttons: Navigate & Call */}
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="rider-display-grid rider-grid-columns-2 rider-gap-2-5">
             <a
               href={dropMapUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all"
+              className="rider-padding-block-2-5 rider-background-slate-100 rider-dark-theme-background-slate-800 rider-hover-background-slate-200 rider-dark-theme-hover-background-slate-700 rider-text-color-slate-800 rider-dark-theme-text-color-slate-200 rider-font-weight-bold rider-border-radius--2d786c rider-font-size- rider-display-flex rider-align-items-center rider-justify-content-center rider-gap-1-5 rider-transition-all"
             >
-              <Navigation className="w-3.5 h-3.5 text-emerald-600" />
+              <Navigation className="rider-width-3-5 rider-height-3-5 rider-text-color-emerald-600" />
               Google Maps Drop
             </a>
 
             <a
               href={`tel:${delivery.customer_phone || "+919179945678"}`}
-              className="py-2.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all border border-emerald-200 dark:border-emerald-800"
+              className="rider-padding-block-2-5 rider-background-emerald-50 rider-dark-theme-background-emerald-950-40 rider-text-color-emerald-700 rider-dark-theme-text-color-emerald-300 rider-font-weight-bold rider-border-radius--2d786c rider-font-size- rider-display-flex rider-align-items-center rider-justify-content-center rider-gap-1-5 rider-transition-all rider-border-width-default rider-style-border-emerald-200 rider-dark-theme-style-border-emerald-800"
             >
-              <Phone className="w-3.5 h-3.5" />
+              <Phone className="rider-width-3-5 rider-height-3-5" />
               Call Customer
             </a>
           </div>
 
           {/* ──────────────── PAYMENT WARNING BANNER ──────────────── */}
           {delivery.payment_method === "cod" ? (
-            <div className="p-4 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 rounded-2xl shadow-md space-y-1 animate-pulse">
-              <div className="flex items-center justify-between font-black text-sm">
+            <div className="rider-padding-4 rider-background-gradient-to-r rider-gradient-from-amber-500 rider-gradient-to-orange-500 rider-text-color-slate-950 rider-border-radius--32786c rider-box-shadow--2d6d64 rider-children-space-block-1 rider-animation-pulse">
+              <div className="rider-display-flex rider-align-items-center rider-justify-content-between rider-font-weight-black rider-font-size--2d736d">
                 <span>💰 CASH ON DELIVERY (नकद लें)</span>
-                <span className="text-base font-black">₹{delivery.total}</span>
+                <span className="rider-font-size--617365 rider-font-weight-black">₹{delivery.total}</span>
               </div>
-              <p className="text-[11px] font-bold text-slate-900/90 leading-tight">
+              <p className="rider-font-size--70785d rider-font-weight-bold rider-text-color-slate-900-90 rider-line-height-tight">
                 Warning: Collect ₹{delivery.total} cash in hand before handing over items!
               </p>
             </div>
           ) : (
-            <div className="p-3.5 bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 rounded-2xl flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+            <div className="rider-padding-3-5 rider-background-emerald-500-15 rider-border-width-default rider-style-border-emerald-500-30 rider-text-color-emerald-700 rider-dark-theme-text-color-emerald-300 rider-border-radius--32786c rider-display-flex rider-align-items-center rider-justify-content-between rider-font-size-">
+              <div className="rider-display-flex rider-align-items-center rider-gap-2">
+                <CheckCircle2 className="rider-width-4 rider-height-4 rider-text-color-emerald-500 rider-flex-shrink-" />
                 <div>
-                  <p className="font-extrabold">PREPAID ORDER (ऑनलाइन पेड)</p>
-                  <p className="text-[10px] opacity-80">Do NOT collect any cash from customer.</p>
+                  <p className="rider-font-weight-extrabold">PREPAID ORDER (ऑनलाइन पेड)</p>
+                  <p className="rider-font-size--70785d rider-opacity-80">Do NOT collect any cash from customer.</p>
                 </div>
               </div>
-              <span className="font-bold text-xs">₹{delivery.total} PAID</span>
+              <span className="rider-font-weight-bold rider-font-size-">₹{delivery.total} PAID</span>
             </div>
           )}
 
           {/* Customer OTP Handover Card */}
-          <form onSubmit={handleVerifyOtpDelivery} className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
-            <div className="text-center">
-              <label className="block text-xs font-bold text-slate-900 dark:text-white mb-0.5">
+          <form onSubmit={handleVerifyOtpDelivery} className="rider-padding-4 rider-background-slate-50 rider-dark-theme-background-slate-800-60 rider-border-radius--32786c rider-border-width-default rider-style-border-slate-200 rider-dark-theme-style-border-slate-700 rider-children-space-block-3">
+            <div className="rider-text-align-">
+              <label className="rider-display-block rider-font-size- rider-font-weight-bold rider-text-color-slate-900 rider-dark-theme-text-color-white rider-margin-bottom-0-5">
                 Enter 4-Digit Customer Delivery OTP
               </label>
-              <p className="text-[10px] text-slate-500">
+              <p className="rider-font-size--70785d rider-text-color-slate-500">
                 Ask the customer for the 4-digit code shown on their MohallaShop screen
               </p>
             </div>
 
             {/* 4-Box Pin Input */}
-            <div className="flex justify-center gap-2">
+            <div className="rider-display-flex rider-justify-content-center rider-gap-2">
               {[0, 1, 2, 3].map((index) => (
                 <input
                   key={index}
@@ -585,19 +585,19 @@ export const RiderActiveDelivery: React.FC<RiderActiveDeliveryProps> = ({
                       document.getElementById(`otp-box-${index - 1}`)?.focus();
                     }
                   }}
-                  className="w-12 h-12 text-center text-xl font-bold font-mono rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-600 focus:border-purple-600 focus:outline-none"
+                  className="rider-width-12 rider-height-12 rider-text-align- rider-text-color-xl rider-font-weight-bold rider-font-family- rider-border-radius--2d786c rider-background-white rider-dark-theme-background-slate-900 rider-border-width-2 rider-style-border-slate-300 rider-dark-theme-style-border-slate-600 rider-focus-style-border-purple-600 rider-focus-outline-none"
                 />
               ))}
             </div>
 
             {/* COD Cash Collected Confirmation */}
             {delivery.payment_method === "cod" && (
-              <label className="flex items-center gap-2.5 pt-1 cursor-pointer text-xs font-bold text-slate-800 dark:text-slate-200">
+              <label className="rider-display-flex rider-align-items-center rider-gap-2-5 rider-padding-top-1 rider-cursor-pointer rider-font-size- rider-font-weight-bold rider-text-color-slate-800 rider-dark-theme-text-color-slate-200">
                 <input
                   type="checkbox"
                   checked={cashCollectedChecked}
                   onChange={(e) => setCashCollectedChecked(e.target.checked)}
-                  className="rounded border-slate-300 text-purple-600 focus:ring-purple-500 w-4 h-4"
+                  className="rider-border-radius--646564 rider-style-border-slate-300 rider-text-color-purple-600 rider-focus-ring-purple-500 rider-width-4 rider-height-4"
                 />
                 <span>I have collected ₹{delivery.total} cash from customer</span>
               </label>
@@ -607,13 +607,13 @@ export const RiderActiveDelivery: React.FC<RiderActiveDeliveryProps> = ({
             <button
               type="submit"
               disabled={loading || otpDigits.join("").length !== 4}
-              className="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black rounded-2xl shadow-lg shadow-emerald-600/30 text-xs flex items-center justify-center gap-2 transition-all transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="rider-width-full rider-padding-block-3-5 rider-background-gradient-to-r rider-gradient-from-emerald-600 rider-gradient-to-teal-600 rider-hover-gradient-from-emerald-500 rider-hover-gradient-to-teal-500 rider-text-color-white rider-font-weight-black rider-border-radius--32786c rider-box-shadow--2d6c67 rider-box-shadow--2f3330 rider-font-size- rider-display-flex rider-align-items-center rider-justify-content-center rider-gap-2 rider-transition-all rider-style-transform rider-active-transform-scale-95 rider-disabled-opacity-50 rider-disabled-cursor-not-allowed"
             >
               {loading ? (
-                <RefreshCw className="w-4 h-4 animate-spin" />
+                <RefreshCw className="rider-width-4 rider-height-4 rider-animation-spin" />
               ) : (
                 <>
-                  <CheckCircle2 className="w-4 h-4" />
+                  <CheckCircle2 className="rider-width-4 rider-height-4" />
                   <span>COMPLETE ORDER DELIVERY (ऑर्डर डिलीवर करें)</span>
                 </>
               )}
@@ -621,13 +621,13 @@ export const RiderActiveDelivery: React.FC<RiderActiveDeliveryProps> = ({
           </form>
 
           {/* Incident / Unable to Deliver */}
-          <div className="pt-1 text-center">
+          <div className="rider-padding-top-1 rider-text-align-">
             <button
               type="button"
               onClick={() => setShowFailModal(true)}
-              className="text-[11px] text-red-500 hover:underline font-semibold flex items-center justify-center gap-1 mx-auto"
+              className="rider-font-size--70785d rider-text-color-red-500 rider-hover-style-underline rider-font-weight-semibold rider-display-flex rider-align-items-center rider-justify-content-center rider-gap-1 rider-margin-inline-auto"
             >
-              <AlertTriangle className="w-3.5 h-3.5" />
+              <AlertTriangle className="rider-width-3-5 rider-height-3-5" />
               Customer Unreachable / Problem Delivering?
             </button>
           </div>
@@ -636,17 +636,17 @@ export const RiderActiveDelivery: React.FC<RiderActiveDeliveryProps> = ({
 
       {/* Failure Reporting Modal */}
       {showFailModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 max-w-sm w-full space-y-3.5 shadow-2xl">
-            <div className="flex items-center gap-2 text-red-600">
-              <AlertTriangle className="w-5 h-5" />
-              <h3 className="font-bold text-sm">Report Delivery Incident</h3>
+        <div className="rider-position-fixed rider-inset-0 rider-stacking-order-50 rider-background-black-60 rider-style-backdrop-blur-sm rider-display-flex rider-align-items-center rider-justify-content-center rider-padding-4">
+          <div className="rider-background-white rider-dark-theme-background-slate-900 rider-border-width-default rider-style-border-slate-200 rider-dark-theme-style-border-slate-800 rider-border-radius- rider-padding-5 rider-maximum-width-sm rider-width-full rider-children-space-block-3-5 rider-box-shadow-">
+            <div className="rider-display-flex rider-align-items-center rider-gap-2 rider-text-color-red-600">
+              <AlertTriangle className="rider-width-5 rider-height-5" />
+              <h3 className="rider-font-weight-bold rider-font-size--2d736d">Report Delivery Incident</h3>
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="rider-font-size- rider-text-color-slate-500">
               If customer is not picking up or refusing delivery, choose a reason. Fleet control will review the case.
             </p>
 
-            <div className="space-y-1.5">
+            <div className="rider-children-space-block-1-5">
               {[
                 "Customer phone switched off / not answering after 3 calls",
                 "Customer address incorrect / locked door",
@@ -657,7 +657,7 @@ export const RiderActiveDelivery: React.FC<RiderActiveDeliveryProps> = ({
                   type="button"
                   key={reason}
                   onClick={() => setFailReason(reason)}
-                  className={`w-full p-2.5 rounded-xl border text-left text-xs transition-all ${
+                  className={`rider-width-full rider-padding-2-5 rider-border-radius--2d786c rider-border-width-default rider-text-align--656674 rider-font-size- rider-transition-all ${
                     failReason === reason
                       ? "bg-red-50 dark:bg-red-950/40 border-red-500 text-red-700 dark:text-red-300 font-bold"
                       : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
@@ -668,11 +668,11 @@ export const RiderActiveDelivery: React.FC<RiderActiveDeliveryProps> = ({
               ))}
             </div>
 
-            <div className="flex gap-2 pt-2">
+            <div className="rider-display-flex rider-gap-2 rider-padding-top-2">
               <button
                 type="button"
                 onClick={() => setShowFailModal(false)}
-                className="w-1/2 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold rounded-xl text-xs"
+                className="rider-width-1-2 rider-padding-block-2-5 rider-background-slate-100 rider-dark-theme-background-slate-800 rider-text-color-slate-700 rider-dark-theme-text-color-slate-300 rider-font-weight-bold rider-border-radius--2d786c rider-font-size-"
               >
                 Cancel
               </button>
@@ -680,7 +680,7 @@ export const RiderActiveDelivery: React.FC<RiderActiveDeliveryProps> = ({
                 type="button"
                 disabled={loading || !failReason}
                 onClick={handleReportFailure}
-                className="w-1/2 py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl text-xs disabled:opacity-50"
+                className="rider-width-1-2 rider-padding-block-2-5 rider-background-red-600 rider-hover-background-red-700 rider-text-color-white rider-font-weight-bold rider-border-radius--2d786c rider-font-size- rider-disabled-opacity-50"
               >
                 {loading ? "Reporting..." : "Submit Incident"}
               </button>

@@ -168,18 +168,18 @@ export default function PhonePeGatewayModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+    <div className="phonepegatewaymodal__overlay-001 animate-fade-in">
       <div
-        className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-purple-100 animate-scale-up"
+        className="phonepegatewaymodal__card-001 animate-scale-up"
         onClick={(e) => e.stopPropagation()}
       >
         {/* PhonePe Branded Header */}
-        <div className="bg-gradient-to-r from-[#5f259f] via-[#6d2ea9] to-[#4c1c80] text-white p-4 sm:p-5 relative">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
+        <div className="phonepegatewaymodal__container-001">
+          <div className="phonepegatewaymodal__layout-001">
+            <div className="phonepegatewaymodal__layout-002">
               {/* PhonePe Iconic Logo Badge */}
-              <div className="w-10 h-10 rounded-2xl bg-white flex items-center justify-center shadow-md p-1.5 flex-shrink-0">
-                <svg viewBox="0 0 48 48" fill="none" className="w-full h-full">
+              <div className="phonepegatewaymodal__layout-003">
+                <svg viewBox="0 0 48 48" fill="none" className="phonepegatewaymodal__icon-001">
                   <rect width="48" height="48" rx="12" fill="#5F259F" />
                   <path
                     d="M34.8 20.8H26.2V13.5C26.2 12.7 25.5 12 24.7 12H21.3C20.5 12 19.8 12.7 19.8 13.5V20.8H15.2C14.4 20.8 13.8 21.5 13.8 22.3V25.7C13.8 26.5 14.4 27.2 15.2 27.2H19.8V34.5C19.8 35.3 20.5 36 21.3 36H24.7C25.5 36 26.2 35.3 26.2 34.5V27.2H34.8C35.6 27.2 36.2 26.5 36.2 25.7V22.3C36.2 21.5 35.6 20.8 34.8 20.8Z"
@@ -190,13 +190,13 @@ export default function PhonePeGatewayModal({
               </div>
 
               <div>
-                <div className="flex items-center gap-1.5">
-                  <span className="font-extrabold text-base tracking-tight font-display">PhonePe</span>
-                  <span className="text-[10px] font-bold bg-white/20 backdrop-blur-xs px-2 py-0.5 rounded-full uppercase tracking-wider text-purple-100">
+                <div className="phonepegatewaymodal__layout-004">
+                  <span className="phonepegatewaymodal__text-001">PhonePe</span>
+                  <span className="phonepegatewaymodal__status-badge-001">
                     Gateway
                   </span>
                 </div>
-                <div className="text-[11px] text-purple-200 flex items-center gap-1">
+                <div className="phonepegatewaymodal__layout-005">
                   <span>100% Safe UPI Payment</span>
                   <span>•</span>
                   <span>MohallShop</span>
@@ -209,7 +209,7 @@ export default function PhonePeGatewayModal({
               type="button"
               onClick={onClose}
               disabled={processingState === "authorizing"}
-              className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-colors cursor-pointer text-sm"
+              className="phonepegatewaymodal__action-button-001"
               title="Close PhonePe Gateway"
             >
               ✕
@@ -217,29 +217,29 @@ export default function PhonePeGatewayModal({
           </div>
 
           {/* Amount Badge */}
-          <div className="mt-4 pt-3 border-t border-white/15 flex items-baseline justify-between">
-            <span className="text-xs text-purple-200">Amount to Pay</span>
-            <span className="text-2xl font-black tracking-tight text-white font-display">
+          <div className="phonepegatewaymodal__layout-006">
+            <span className="phonepegatewaymodal__text-002">Amount to Pay</span>
+            <span className="phonepegatewaymodal__text-003">
               ₹{amount}
             </span>
           </div>
         </div>
 
         {/* Modal Body */}
-        <div className="p-4 sm:p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+        <div className="phonepegatewaymodal__container-002">
           {/* PROCESSING / AUTHORIZATION OVERLAY STATE */}
           {processingState === "authorizing" && (
-            <div className="py-8 text-center space-y-3 animate-fade-in">
-              <div className="w-16 h-16 mx-auto rounded-2xl bg-purple-50 flex items-center justify-center text-[#5f259f] border-2 border-purple-200 animate-pulse">
-                <svg className="animate-spin h-8 w-8 text-[#5f259f]" viewBox="0 0 24 24" fill="none">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+            <div className="phonepegatewaymodal__container-003 animate-fade-in">
+              <div className="phonepegatewaymodal__layout-007">
+                <svg className="phonepegatewaymodal__icon-002" viewBox="0 0 24 24" fill="none">
+                  <circle className="phonepegatewaymodal__circle-001" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="phonepegatewaymodal__path-001" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                 </svg>
               </div>
-              <h3 className="font-extrabold text-base text-gray-900 font-display">
+              <h3 className="phonepegatewaymodal__heading-001">
                 {statusMessage}
               </h3>
-              <p className="text-xs text-gray-500 max-w-xs mx-auto">
+              <p className="phonepegatewaymodal__copy-001">
                 Please do not close or refresh this window while we verify your transaction with PhonePe.
               </p>
             </div>
@@ -247,14 +247,14 @@ export default function PhonePeGatewayModal({
 
           {/* SUCCESS STATE */}
           {processingState === "success" && (
-            <div className="py-8 text-center space-y-3 animate-fade-in">
-              <div className="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl font-black shadow-inner">
+            <div className="phonepegatewaymodal__container-003 animate-fade-in">
+              <div className="phonepegatewaymodal__pill-001">
                 ✓
               </div>
-              <h3 className="font-extrabold text-lg text-gray-900 font-display">
+              <h3 className="phonepegatewaymodal__heading-002">
                 Payment Authorized!
               </h3>
-              <p className="text-xs text-emerald-700 font-semibold">
+              <p className="phonepegatewaymodal__copy-002">
                 {statusMessage}
               </p>
             </div>
@@ -264,18 +264,18 @@ export default function PhonePeGatewayModal({
           {processingState !== "authorizing" && processingState !== "success" && (
             <>
               {errorMsg && (
-                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium flex items-center gap-2">
+                <div className="phonepegatewaymodal__layout-008">
                   <span>⚠️</span>
                   <span>{errorMsg}</span>
                 </div>
               )}
 
               {/* Sub-tabs: UPI Apps | Scan QR | UPI ID */}
-              <div className="grid grid-cols-3 gap-1.5 p-1 bg-gray-100 rounded-xl text-xs font-bold text-gray-600">
+              <div className="phonepegatewaymodal__grid-001">
                 <button
                   type="button"
                   onClick={() => setActiveTab("app")}
-                  className={`py-2 px-1.5 rounded-lg transition-all text-center cursor-pointer ${activeTab === "app" ? "bg-white text-[#5f259f] shadow-xs" : "hover:text-gray-900"
+                  className={`phonepegatewaymodal__action-button-002 ${activeTab === "app" ? "phonepegatewaymodal__action-button-003" : "phonepegatewaymodal__action-button-004"
                     }`}
                 >
                   {isMobile ? "⚡ UPI Apps" : "PhonePe App"}
@@ -283,7 +283,7 @@ export default function PhonePeGatewayModal({
                 <button
                   type="button"
                   onClick={() => setActiveTab("qr")}
-                  className={`py-2 px-1.5 rounded-lg transition-all text-center cursor-pointer ${activeTab === "qr" ? "bg-white text-[#5f259f] shadow-xs" : "hover:text-gray-900"
+                  className={`phonepegatewaymodal__action-button-002 ${activeTab === "qr" ? "phonepegatewaymodal__action-button-003" : "phonepegatewaymodal__action-button-004"
                     }`}
                 >
                   {isMobile ? "Scan QR" : "Scan QR"}
@@ -291,7 +291,7 @@ export default function PhonePeGatewayModal({
                 <button
                   type="button"
                   onClick={() => setActiveTab("upi_id")}
-                  className={`py-2 px-1.5 rounded-lg transition-all text-center cursor-pointer ${activeTab === "upi_id" ? "bg-white text-[#5f259f] shadow-xs" : "hover:text-gray-900"
+                  className={`phonepegatewaymodal__action-button-002 ${activeTab === "upi_id" ? "phonepegatewaymodal__action-button-003" : "phonepegatewaymodal__action-button-004"
                     }`}
                 >
                   UPI ID
@@ -300,48 +300,48 @@ export default function PhonePeGatewayModal({
 
               {/* TAB 1: QR CODE */}
               {activeTab === "qr" && (
-                <div className="text-center space-y-3 py-1">
-                  <div className="inline-block p-3.5 bg-white rounded-2xl border-2 border-purple-200 shadow-md relative group">
+                <div className="phonepegatewaymodal__container-004">
+                  <div className="phonepegatewaymodal__container-005">
                     {/* PhonePe QR Image Display */}
-                    <div className="w-52 h-auto max-w-[220px] mx-auto flex items-center justify-center p-1">
+                    <div className="phonepegatewaymodal__layout-009">
                       <img
                         src="/phonepe-qr.png"
                         alt="PhonePe Accepted Here QR Code"
-                        className="w-full h-auto rounded-xl object-contain shadow-xs"
+                        className="phonepegatewaymodal__image-001"
                       />
                     </div>
 
                     {/* Scan Badge */}
-                    <div className="text-[11px] font-bold text-gray-700 mt-2">
+                    <div className="phonepegatewaymodal__container-006">
                       Scan with PhonePe, GPay, Paytm or any UPI App
                     </div>
-                    <div className="text-[11px] font-extrabold text-[#5f259f]">
+                    <div className="phonepegatewaymodal__container-007">
                       BHANU PRATAP JONWAR
                     </div>
                   </div>
 
                   {/* Direct UPI Apps: Click to open app & auto scan/pay */}
-                  <div className="w-full pt-2">
-                    <div className="flex items-center justify-center gap-2 mb-2">
-                      <div className="h-px bg-purple-200 flex-1" />
-                      <span className="text-[10px] font-extrabold text-[#7C6FA0] uppercase tracking-wider px-1">
+                  <div className="phonepegatewaymodal__container-008">
+                    <div className="phonepegatewaymodal__layout-010">
+                      <div className="phonepegatewaymodal__container-009" />
+                      <span className="phonepegatewaymodal__text-004">
                         Tap to Pay via App
                       </span>
-                      <div className="h-px bg-purple-200 flex-1" />
+                      <div className="phonepegatewaymodal__container-009" />
                     </div>
 
-                    <div className="grid grid-cols-4 gap-2 w-full">
+                    <div className="phonepegatewaymodal__grid-002">
                       {/* 1. PhonePe */}
                       <button
                         type="button"
                         onClick={() => handleLaunchUpiApp("phonepe")}
-                        className="flex flex-col items-center justify-center p-2 rounded-xl border border-[#5f259f]/30 bg-[#5f259f]/5 hover:bg-[#5f259f]/10 active:scale-95 transition-all cursor-pointer shadow-2xs group"
+                        className="phonepegatewaymodal__action-button-005"
                         title="Open PhonePe with payment pre-filled"
                       >
-                        <div className="w-8 h-8 rounded-full bg-[#5f259f] text-white flex items-center justify-center text-sm font-black shadow-xs group-hover:scale-110 transition-transform">
+                        <div className="phonepegatewaymodal__pill-002">
                           पे
                         </div>
-                        <span className="text-[10px] font-extrabold text-[#1A1A2E] mt-1">
+                        <span className="phonepegatewaymodal__text-005">
                           PhonePe
                         </span>
                       </button>
@@ -350,14 +350,14 @@ export default function PhonePeGatewayModal({
                       <button
                         type="button"
                         onClick={() => handleLaunchUpiApp("gpay")}
-                        className="flex flex-col items-center justify-center p-2 rounded-xl border border-blue-200 bg-blue-50/50 hover:bg-blue-100/70 active:scale-95 transition-all cursor-pointer shadow-2xs group"
+                        className="phonepegatewaymodal__action-button-006"
                         title="Open Google Pay with payment pre-filled"
                       >
-                        <div className="w-8 h-8 rounded-full bg-white border border-gray-200 flex items-center justify-center text-xs font-black shadow-xs group-hover:scale-110 transition-transform overflow-hidden">
-                          <span className="text-[#4285F4] font-black">G</span>
-                          <span className="text-[#EA4335] font-black">P</span>
+                        <div className="phonepegatewaymodal__card-002">
+                          <span className="phonepegatewaymodal__text-006">G</span>
+                          <span className="phonepegatewaymodal__text-007">P</span>
                         </div>
-                        <span className="text-[10px] font-extrabold text-[#1A1A2E] mt-1">
+                        <span className="phonepegatewaymodal__text-005">
                           GPay
                         </span>
                       </button>
@@ -366,13 +366,13 @@ export default function PhonePeGatewayModal({
                       <button
                         type="button"
                         onClick={() => handleLaunchUpiApp("paytm")}
-                        className="flex flex-col items-center justify-center p-2 rounded-xl border border-cyan-200 bg-cyan-50/50 hover:bg-cyan-100/70 active:scale-95 transition-all cursor-pointer shadow-2xs group"
+                        className="phonepegatewaymodal__action-button-007"
                         title="Open Paytm with payment pre-filled"
                       >
-                        <div className="w-8 h-8 rounded-full bg-[#002E6E] text-white flex items-center justify-center text-[8px] font-black tracking-tight shadow-xs group-hover:scale-110 transition-transform">
+                        <div className="phonepegatewaymodal__pill-003">
                           Paytm
                         </div>
-                        <span className="text-[10px] font-extrabold text-[#1A1A2E] mt-1">
+                        <span className="phonepegatewaymodal__text-005">
                           Paytm
                         </span>
                       </button>
@@ -381,22 +381,22 @@ export default function PhonePeGatewayModal({
                       <button
                         type="button"
                         onClick={() => handleLaunchUpiApp("any")}
-                        className="flex flex-col items-center justify-center p-2 rounded-xl border border-purple-200 bg-purple-50/50 hover:bg-purple-100/70 active:scale-95 transition-all cursor-pointer shadow-2xs group"
+                        className="phonepegatewaymodal__primary-button-001"
                         title="Open Any UPI App"
                       >
-                        <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#5B21F5] to-purple-600 text-white flex items-center justify-center text-sm font-black shadow-xs group-hover:scale-110 transition-transform">
+                        <div className="phonepegatewaymodal__pill-004">
                           ⚡
                         </div>
-                        <span className="text-[10px] font-extrabold text-[#1A1A2E] mt-1">
+                        <span className="phonepegatewaymodal__text-005">
                           Any UPI
                         </span>
                       </button>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-center gap-2 text-xs text-gray-500 font-medium pt-1">
+                  <div className="phonepegatewaymodal__layout-011">
                     <span>Session expires in:</span>
-                    <span className="font-extrabold text-[#5f259f] bg-purple-50 px-2 py-0.5 rounded-md border border-purple-100">
+                    <span className="phonepegatewaymodal__text-008">
                       ⏱ {formattedTime}
                     </span>
                   </div>
@@ -405,32 +405,32 @@ export default function PhonePeGatewayModal({
 
               {/* TAB 2: PHONEPE APP DIRECT */}
               {activeTab === "app" && (
-                <div className="space-y-3 py-1">
-                  <div className="p-3.5 rounded-2xl bg-gradient-to-br from-purple-50 to-indigo-50/60 border border-purple-200/80 text-center">
-                    <div className="w-10 h-10 mx-auto rounded-2xl bg-[#5f259f] text-white flex items-center justify-center text-lg font-bold shadow-md mb-1.5">
+                <div className="phonepegatewaymodal__container-010">
+                  <div className="phonepegatewaymodal__container-011">
+                    <div className="phonepegatewaymodal__layout-012">
                       पे
                     </div>
-                    <h4 className="font-extrabold text-sm text-gray-900">
+                    <h4 className="phonepegatewaymodal__heading-003">
                       Tap App to Pay Instantly
                     </h4>
-                    <p className="text-xs text-gray-500 mt-0.5">
+                    <p className="phonepegatewaymodal__copy-003">
                       Select your installed UPI app to pay ₹{amount} directly on this phone
                     </p>
                   </div>
 
                   {/* 4 1-Tap UPI Apps */}
-                  <div className="grid grid-cols-4 gap-2 w-full">
+                  <div className="phonepegatewaymodal__grid-002">
                     {/* 1. PhonePe */}
                     <button
                       type="button"
                       onClick={() => handleLaunchUpiApp("phonepe")}
-                      className="flex flex-col items-center justify-center p-2 rounded-xl border border-[#5f259f]/40 bg-[#5f259f]/5 hover:bg-[#5f259f]/15 active:scale-95 transition-all cursor-pointer shadow-2xs group"
+                      className="phonepegatewaymodal__action-button-008"
                       title="Open PhonePe app"
                     >
-                      <div className="w-8 h-8 rounded-full bg-[#5f259f] text-white flex items-center justify-center text-xs font-black shadow-xs group-hover:scale-110 transition-transform">
+                      <div className="phonepegatewaymodal__pill-005">
                         पे
                       </div>
-                      <span className="text-[10px] font-extrabold text-[#1A1A2E] mt-1">
+                      <span className="phonepegatewaymodal__text-005">
                         PhonePe
                       </span>
                     </button>
@@ -439,14 +439,14 @@ export default function PhonePeGatewayModal({
                     <button
                       type="button"
                       onClick={() => handleLaunchUpiApp("gpay")}
-                      className="flex flex-col items-center justify-center p-2 rounded-xl border border-blue-200 bg-blue-50/50 hover:bg-blue-100/70 active:scale-95 transition-all cursor-pointer shadow-2xs group"
+                      className="phonepegatewaymodal__action-button-006"
                       title="Open Google Pay"
                     >
-                      <div className="w-8 h-8 rounded-full bg-white border border-gray-200 flex items-center justify-center text-xs font-black shadow-xs group-hover:scale-110 transition-transform overflow-hidden">
-                        <span className="text-[#4285F4] font-black">G</span>
-                        <span className="text-[#EA4335] font-black">P</span>
+                      <div className="phonepegatewaymodal__card-002">
+                        <span className="phonepegatewaymodal__text-006">G</span>
+                        <span className="phonepegatewaymodal__text-007">P</span>
                       </div>
-                      <span className="text-[10px] font-extrabold text-[#1A1A2E] mt-1">
+                      <span className="phonepegatewaymodal__text-005">
                         GPay
                       </span>
                     </button>
@@ -455,13 +455,13 @@ export default function PhonePeGatewayModal({
                     <button
                       type="button"
                       onClick={() => handleLaunchUpiApp("paytm")}
-                      className="flex flex-col items-center justify-center p-2 rounded-xl border border-cyan-200 bg-cyan-50/50 hover:bg-cyan-100/70 active:scale-95 transition-all cursor-pointer shadow-2xs group"
+                      className="phonepegatewaymodal__action-button-007"
                       title="Open Paytm"
                     >
-                      <div className="w-8 h-8 rounded-full bg-[#002E6E] text-white flex items-center justify-center text-[8px] font-black tracking-tight shadow-xs group-hover:scale-110 transition-transform">
+                      <div className="phonepegatewaymodal__pill-003">
                         Paytm
                       </div>
-                      <span className="text-[10px] font-extrabold text-[#1A1A2E] mt-1">
+                      <span className="phonepegatewaymodal__text-005">
                         Paytm
                       </span>
                     </button>
@@ -470,21 +470,21 @@ export default function PhonePeGatewayModal({
                     <button
                       type="button"
                       onClick={() => handleLaunchUpiApp("any")}
-                      className="flex flex-col items-center justify-center p-2 rounded-xl border border-purple-200 bg-purple-50/50 hover:bg-purple-100/70 active:scale-95 transition-all cursor-pointer shadow-2xs group"
+                      className="phonepegatewaymodal__primary-button-001"
                       title="Open Any UPI App"
                     >
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#5B21F5] to-purple-600 text-white flex items-center justify-center text-sm font-black shadow-xs group-hover:scale-110 transition-transform">
+                      <div className="phonepegatewaymodal__pill-004">
                         ⚡
                       </div>
-                      <span className="text-[10px] font-extrabold text-[#1A1A2E] mt-1">
+                      <span className="phonepegatewaymodal__text-005">
                         Any UPI
                       </span>
                     </button>
                   </div>
 
-                  <div className="flex items-center justify-center gap-2 text-[11px] text-gray-500 font-medium">
+                  <div className="phonepegatewaymodal__layout-013">
                     <span>Session valid for:</span>
-                    <span className="font-extrabold text-[#5f259f] bg-purple-50 px-2 py-0.5 rounded-md border border-purple-100">
+                    <span className="phonepegatewaymodal__text-008">
                       ⏱ {formattedTime}
                     </span>
                   </div>
@@ -493,24 +493,24 @@ export default function PhonePeGatewayModal({
 
               {/* TAB 3: ENTER UPI ID */}
               {activeTab === "upi_id" && (
-                <div className="space-y-3 p-1">
+                <div className="phonepegatewaymodal__container-012">
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">
+                    <label className="phonepegatewaymodal__field-label-001">
                       Enter PhonePe / Bank UPI ID
                     </label>
-                    <div className="relative">
+                    <div className="phonepegatewaymodal__container-013">
                       <input
                         type="text"
                         value={upiId}
                         onChange={(e) => setUpiId(e.target.value)}
                         placeholder="e.g. mobile@ybl, username@ibl"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#5f259f]/30 focus:border-[#5f259f]"
+                        className="phonepegatewaymodal__form-field-001"
                       />
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded">
+                      <span className="phonepegatewaymodal__text-009">
                         PhonePe
                       </span>
                     </div>
-                    <p className="text-[10px] text-gray-400 mt-1">
+                    <p className="phonepegatewaymodal__copy-004">
                       A payment request will be sent to your PhonePe mobile app.
                     </p>
                   </div>
@@ -521,23 +521,23 @@ export default function PhonePeGatewayModal({
               <button
                 type="button"
                 onClick={handlePayNow}
-                className="w-full bg-[#5f259f] hover:bg-[#501c87] active:bg-[#431475] text-white font-extrabold py-3.5 px-4 rounded-2xl shadow-lg shadow-purple-900/25 flex items-center justify-center gap-2 transition-all cursor-pointer text-base font-display active:scale-[0.98]"
+                className="phonepegatewaymodal__primary-button-002"
               >
                 <span>Pay ₹{amount} via PhonePe</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-5 h-5">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="phonepegatewaymodal__icon-003">
                   <path d="M5 12h14M12 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </button>
 
               {/* Alternate method link: "us ammound per click krne ke bad payment page khule" */}
-              <div className="pt-2 border-t border-gray-100 text-center">
+              <div className="phonepegatewaymodal__container-014">
                 <button
                   type="button"
                   onClick={() => {
                     onClose();
                     onChangePaymentMethod();
                   }}
-                  className="text-xs font-bold text-[#5f259f] hover:text-[#431475] hover:underline cursor-pointer py-1 inline-flex items-center gap-1"
+                  className="phonepegatewaymodal__action-button-009"
                 >
                   <span>Pay via Cash on Delivery, Card, or Net Banking instead</span>
                   <span>→</span>
@@ -545,7 +545,7 @@ export default function PhonePeGatewayModal({
               </div>
 
               {/* Security Footnote */}
-              <div className="text-[10px] text-gray-400 text-center flex items-center justify-center gap-2 pt-1">
+              <div className="phonepegatewaymodal__layout-014">
                 <span>🔒 256-bit Encrypted</span>
                 <span>•</span>
                 <span>NPCI / RBI Authorized</span>

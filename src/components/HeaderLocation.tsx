@@ -22,27 +22,27 @@ export default function HeaderLocation({
     <button
       type="button"
       onClick={onRequestLocation}
-      className="header-location-btn flex items-center gap-1.5 sm:gap-2 text-left p-0.5 sm:p-1 rounded-xl hover:bg-black/5 transition-colors cursor-pointer min-w-0"
+      className="header-location-btn headerlocation__action-button-001"
       title="Click to select or change delivery location"
       aria-label="Change delivery location"
     >
       {/* Delivery Time & Delivery Location */}
-      <div className="min-w-0 text-left flex flex-col justify-center leading-none">
-        <div className="header-location-title font-black text-[11.5px] min-[360px]:text-[12px] sm:text-[13px] text-[#0F172A] leading-tight flex items-center gap-1 whitespace-nowrap">
+      <div className="headerlocation__layout-001">
+        <div className="header-location-title headerlocation__layout-002">
           {isLocating ? (
-            <span className="header-location-pulse-wrap flex items-center gap-1 text-[#6C2BD9]">
-              <span className="w-2 h-2 rounded-full bg-[#6C2BD9] animate-ping inline-block" />
+            <span className="header-location-pulse-wrap headerlocation__text-001">
+              <span className="headerlocation__status-badge-001" />
               Locating GPS...
             </span>
           ) : (
             <span>{displayEta}</span>
           )}
         </div>
-        <div className="header-location-sub text-[9.5px] min-[360px]:text-[10px] sm:text-[11px] text-[#475569] font-semibold flex items-center gap-0.5 mt-0.5 whitespace-nowrap">
-          <span className="header-location-text truncate max-w-[110px] min-[340px]:max-w-[135px] min-[375px]:max-w-[170px] sm:max-w-[220px]">
+        <div className="header-location-sub headerlocation__layout-003">
+          <span className="header-location-text headerlocation__text-002">
             {isLocating ? "Detecting live location..." : deliveryAddress}
           </span>
-          <span className="header-location-arrow text-[9px] text-[#475569] font-bold">▾</span>
+          <span className="header-location-arrow headerlocation__text-003">▾</span>
         </div>
       </div>
     </button>

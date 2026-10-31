@@ -127,17 +127,17 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ initialStatus }) => 
       key: "name",
       header: "Product Details",
       render: (p) => (
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-md bg-slate-100 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
+        <div className="admin-products-page__layout-2370313">
+          <div className="admin-products-page__layout-01b4301">
             {p.image_url ? (
-              <img src={p.image_url} alt="" className="w-full h-full object-cover" />
+              <img src={p.image_url} alt="" className="admin-products-page__img-c6316b7" />
             ) : (
-              <span className="text-slate-400 text-xs">📦</span>
+              <span className="admin-products-page__text-869ecc5">📦</span>
             )}
           </div>
           <div>
-            <div className="font-bold text-slate-900">{p.name}</div>
-            <div className="text-[11px] text-slate-500">{p.shop_name} · {p.category}</div>
+            <div className="admin-products-page__section-865cf44">{p.name}</div>
+            <div className="admin-products-page__section-060f676">{p.shop_name} · {p.category}</div>
           </div>
         </div>
       ),
@@ -147,8 +147,8 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ initialStatus }) => 
       header: "Price",
       render: (p) => (
         <div>
-          <span className="font-bold text-slate-900">₹{p.price}</span>
-          {p.old_price && <span className="ml-1 text-slate-400 line-through text-[11px]">₹{p.old_price}</span>}
+          <span className="admin-products-page__text-1c3d4f1">₹{p.price}</span>
+          {p.old_price && <span className="admin-products-page__text-28b83c7">₹{p.old_price}</span>}
         </div>
       ),
     },
@@ -157,8 +157,8 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ initialStatus }) => 
       header: "Stock Level",
       render: (p) => (
         <span
-          className={`font-semibold ${
-            p.stock === 0 ? "text-rose-600 font-bold" : p.stock <= 10 ? "text-amber-600 font-bold" : "text-slate-800"
+          className={`admin-products-page__text-f7a1b60 ${
+            p.stock === 0 ? "admin-products-page__text-75fabb2" : p.stock <= 10 ? "admin-products-page__text-987ee75" : "admin-products-page__text-40e175b"
           }`}
         >
           {p.stock === 0 ? "Out of Stock" : `${p.stock} units`}
@@ -173,31 +173,31 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ initialStatus }) => 
     {
       key: "total_sold",
       header: "Units Sold",
-      render: (p) => <span className="font-medium text-slate-700">{p.total_sold ?? 0}</span>,
+      render: (p) => <span className="admin-products-page__text-07b2a02">{p.total_sold ?? 0}</span>,
     },
     {
       key: "actions",
       header: "Actions",
       align: "right",
       render: (p) => (
-        <div className="flex items-center justify-end gap-1.5">
+        <div className="admin-products-page__layout-3870cb9">
           <button
             onClick={() => handleOpenProduct(p)}
-            className="px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 rounded border border-slate-200 cursor-pointer"
+            className="admin-products-page__action-23cec23"
           >
             Edit
           </button>
           {p.status === "published" ? (
             <button
               onClick={() => promptStatusChange(p.id, "unpublished")}
-              className="px-2 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50 rounded border border-rose-200 cursor-pointer"
+              className="admin-products-page__action-b87de89"
             >
               Unpublish
             </button>
           ) : (
             <button
               onClick={() => promptStatusChange(p.id, "published")}
-              className="px-2 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 rounded border border-emerald-200 cursor-pointer"
+              className="admin-products-page__action-c8ce71f"
             >
               Publish
             </button>
@@ -208,40 +208,40 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ initialStatus }) => 
   ];
 
   const mobileCardRender = (p: AdminProduct) => (
-    <div className="p-2 sm:p-2.5 flex items-center justify-between gap-2.5 hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
-      <div className="flex items-center gap-2.5 min-w-0 flex-1">
-        <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 overflow-hidden shrink-0 flex items-center justify-center text-xs">
+    <div className="admin-products-page__layout-da00fdf">
+      <div className="admin-products-page__layout-3ae79d9">
+        <div className="admin-products-page__layout-7691002">
           {p.image_url ? (
-            <img src={p.image_url} alt="" className="w-full h-full object-cover" />
+            <img src={p.image_url} alt="" className="admin-products-page__img-c6316b7" />
           ) : (
-            <span className="text-slate-400">📦</span>
+            <span className="admin-products-page__text-6d9eb02">📦</span>
           )}
         </div>
-        <div className="min-w-0 flex-1">
-          <div className="font-bold text-slate-900 dark:text-white text-[11px] leading-tight truncate">
+        <div className="admin-products-page__section-582f016">
+          <div className="admin-products-page__section-ac77498">
             {p.name}
           </div>
-          <div className="text-[8.5px] text-slate-500 dark:text-slate-400 truncate mt-0.5 leading-tight">
+          <div className="admin-products-page__section-2738ff6">
             {p.shop_name} · {p.category}
           </div>
-          <div className="text-[9.5px] text-slate-600 dark:text-slate-300 mt-0.5 leading-tight">
-            <span className="font-bold text-slate-900 dark:text-slate-100">₹{p.price}</span>
-            <span className="mx-1 text-slate-300 dark:text-slate-600">·</span>
-            <span className={p.stock <= 10 ? "text-amber-600 dark:text-amber-400 font-semibold" : "text-slate-500 dark:text-slate-400"}>
+          <div className="admin-products-page__section-b704ba8">
+            <span className="admin-products-page__text-5a39015">₹{p.price}</span>
+            <span className="admin-products-page__text-ac1c5bb">·</span>
+            <span className={p.stock <= 10 ? "admin-products-page__text-c4e79d4" : "admin-products-page__text-00ebfd4"}>
               Stock: {p.stock}
             </span>
           </div>
         </div>
       </div>
 
-      <div className="flex flex-col items-end gap-1.5 shrink-0">
+      <div className="admin-products-page__layout-76724d5">
         <StatusBadge status={p.status || "published"} size="sm" />
         <button
           onClick={(e) => {
             e.stopPropagation();
             handleOpenProduct(p);
           }}
-          className="text-[9.5px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+          className="admin-products-page__action-3498ee7"
         >
           Inspect →
         </button>
@@ -250,10 +250,10 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ initialStatus }) => 
   );
 
   return (
-    <div className="space-y-3 sm:space-y-4">
+    <div className="admin-products-page__section-ba18999">
       <div>
         <h2 className="admin-heading">Product Catalog Management</h2>
-        <p className="admin-desc mt-0.5">
+        <p className="admin-products-page__body-text-daa6dec admin-desc">
           Global product moderation, pricing audit, inventory control, and visibility.
         </p>
       </div>
@@ -345,18 +345,18 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ initialStatus }) => 
         title={selectedProduct?.name || "Product Inspection"}
         subtitle={`Store: ${selectedProduct?.shop_name || "Merchant"} · Category: ${selectedProduct?.category}`}
         badge={<StatusBadge status={selectedProduct?.status || "published"} />}
-        widthClass="max-w-2xl sm:max-w-3xl"
+        widthClass="admin-products-page__drawer-width-879934e"
         footer={
-          <div className="flex items-center gap-2">
+          <div className="admin-products-page__layout-a385e64">
             <button
               onClick={() => setDrawerOpen(false)}
-              className="px-3.5 py-2 text-xs text-slate-600 hover:bg-slate-100 rounded border border-slate-200"
+              className="admin-products-page__action-f996533"
             >
               Cancel
             </button>
             <button
               onClick={handleSaveEdits}
-              className="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded shadow-xs"
+              className="admin-products-page__action-24f2794"
             >
               Save Changes
             </button>
@@ -364,66 +364,66 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ initialStatus }) => 
         }
       >
         {selectedProduct && (
-          <div className="space-y-4 text-xs">
+          <div className="admin-products-page__section-81ccc6e">
             {selectedProduct.image_url && (
-              <div className="w-full h-44 rounded-lg overflow-hidden bg-slate-100 border border-slate-200">
-                <img src={selectedProduct.image_url} alt="" className="w-full h-full object-cover" />
+              <div className="admin-products-page__panel-6838154">
+                <img src={selectedProduct.image_url} alt="" className="admin-products-page__img-c6316b7" />
               </div>
             )}
 
-            <div className="bg-white p-4 rounded-lg border border-slate-200 space-y-3">
-              <h4 className="font-bold text-slate-900 uppercase tracking-wider text-[11px]">
+            <div className="admin-products-page__panel-640031f">
+              <h4 className="admin-products-page__heading-79603fa">
                 Product Parameters
               </h4>
-              <div className="space-y-3">
+              <div className="admin-products-page__section-6dafd0b">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                  <label className="admin-products-page__field-label-4f7cda9">
                     Selling Price (₹)
                   </label>
                   <input
                     type="number"
                     value={editPrice}
                     onChange={(e) => setEditPrice(Number(e.target.value))}
-                    className="w-full p-2 bg-slate-50 border border-slate-200 rounded text-slate-900 font-bold"
+                    className="admin-products-page__field-d56011c"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                  <label className="admin-products-page__field-label-4f7cda9">
                     Available Stock Quantity
                   </label>
                   <input
                     type="number"
                     value={editStock}
                     onChange={(e) => setEditStock(Number(e.target.value))}
-                    className="w-full p-2 bg-slate-50 border border-slate-200 rounded text-slate-900 font-bold"
+                    className="admin-products-page__field-d56011c"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="bg-white p-4 rounded-lg border border-slate-200 space-y-2">
-              <h4 className="font-bold text-slate-900 uppercase tracking-wider text-[11px]">
+            <div className="admin-products-page__panel-69dd8a0">
+              <h4 className="admin-products-page__heading-79603fa">
                 Moderation Actions
               </h4>
-              <div className="flex items-center gap-2">
+              <div className="admin-products-page__layout-a385e64">
                 {selectedProduct.status === "published" ? (
                   <button
                     onClick={() => promptStatusChange(selectedProduct.id, "unpublished")}
-                    className="flex-1 py-2 bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 font-semibold rounded"
+                    className="admin-products-page__action-27ed02b"
                   >
                     Unpublish from Customer App
                   </button>
                 ) : (
                   <button
                     onClick={() => promptStatusChange(selectedProduct.id, "published")}
-                    className="flex-1 py-2 bg-emerald-600 text-white hover:bg-emerald-700 font-semibold rounded"
+                    className="admin-products-page__action-cb8e2bb"
                   >
                     Publish to Customer App
                   </button>
                 )}
                 <button
                   onClick={() => promptStatusChange(selectedProduct.id, "archived")}
-                  className="px-3 py-2 bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 font-semibold rounded"
+                  className="admin-products-page__action-1170fd4"
                 >
                   Archive
                 </button>

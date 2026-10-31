@@ -87,52 +87,52 @@ export const AdminUsersPage: React.FC<AdminUsersPageProps> = ({ initialAction })
   };
 
   return (
-    <div className="space-y-3 sm:space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+    <div className="admin-admin-users-page__section-1060b16">
+      <div className="admin-admin-users-page__layout-4535d0b">
         <div>
           <h2 className="admin-heading">Internal Admin User Management</h2>
-          <p className="admin-desc mt-0.5">
+          <p className="admin-admin-users-page__body-text-53f6e2a admin-desc">
             Internal administrator provisioning and RBAC assignments. (Public admin registration is strictly disabled).
           </p>
         </div>
         <button
           onClick={() => setShowCreateModal(true)}
-          className="admin-btn-action bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-[11px] font-bold transition-colors cursor-pointer self-start sm:self-auto shadow-xs"
+          className="admin-admin-users-page__action-6348c40 admin-btn-action"
         >
           + Provision Admin User
         </button>
       </div>
 
-      <div className="admin-card overflow-hidden">
+      <div className="admin-admin-users-page__section-018080a admin-card">
         {loading ? (
-          <div className="p-8 text-center text-xs text-slate-400">Loading administrators...</div>
+          <div className="admin-admin-users-page__section-2639137">Loading administrators...</div>
         ) : (
           <>
             {/* Mobile View */}
-            <div className="block md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="admin-admin-users-page__section-fbf4c41">
               {users.map((u) => (
-                <div key={u.id} className="p-2 sm:p-2.5 space-y-1.5 hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0 flex-1">
-                      <div className="font-bold text-slate-900 dark:text-white text-[12px] truncate">{u.name}</div>
-                      <div className="text-[9.5px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                        {u.email} · <span className="font-mono">@{u.username}</span>
+                <div key={u.id} className="admin-admin-users-page__section-1faebfe">
+                  <div className="admin-admin-users-page__layout-1644f34">
+                    <div className="admin-admin-users-page__section-d3e1311">
+                      <div className="admin-admin-users-page__section-8d2f550">{u.name}</div>
+                      <div className="admin-admin-users-page__section-9f4fa9f">
+                        {u.email} · <span className="admin-admin-users-page__text-f046618">@{u.username}</span>
                       </div>
                     </div>
                     <StatusBadge status={u.status} size="sm" />
                   </div>
 
-                  <div className="flex items-center justify-between text-[10px] pt-1 border-t border-slate-100 dark:border-slate-800">
-                    <span className="font-semibold text-purple-600 dark:text-purple-400 text-[10px]">
+                  <div className="admin-admin-users-page__layout-5806594">
+                    <span className="admin-admin-users-page__text-56c6db4">
                       {ROLE_LABELS[u.role] || u.role}
                     </span>
                     {u.username !== "admin" && (
                       <button
                         onClick={() => handleToggleStatus(u)}
-                        className={`px-2 py-0.5 text-[9.5px] font-semibold rounded border cursor-pointer transition-colors ${
+                        className={`admin-admin-users-page__action-3dfb0ac ${
                           u.status === "active"
-                            ? "text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900/60 hover:bg-rose-100"
-                            : "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900/60 hover:bg-emerald-100"
+                            ? "admin-admin-users-page__action-2b1a3ac"
+                            : "admin-admin-users-page__action-6332ecf"
                         }`}
                       >
                         {u.status === "active" ? "Suspend" : "Reactivate"}
@@ -144,45 +144,45 @@ export const AdminUsersPage: React.FC<AdminUsersPageProps> = ({ initialAction })
             </div>
 
             {/* Desktop Table View */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
+            <div className="admin-admin-users-page__section-d56b3de">
+              <table className="admin-admin-users-page__table-7283dde">
                 <thead>
-                  <tr className="bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[10.5px]">
-                    <th className="px-3.5 py-2.5">Administrator</th>
-                    <th className="px-3.5 py-2.5">Username</th>
-                    <th className="px-3.5 py-2.5">System Role</th>
-                    <th className="px-3.5 py-2.5">Status</th>
-                    <th className="px-3.5 py-2.5">Last Login</th>
-                    <th className="px-3.5 py-2.5 text-right">Actions</th>
+                  <tr className="admin-admin-users-page__row-a25b0e4">
+                    <th className="admin-admin-users-page__column-heading-a36d2d4">Administrator</th>
+                    <th className="admin-admin-users-page__column-heading-a36d2d4">Username</th>
+                    <th className="admin-admin-users-page__column-heading-a36d2d4">System Role</th>
+                    <th className="admin-admin-users-page__column-heading-a36d2d4">Status</th>
+                    <th className="admin-admin-users-page__column-heading-a36d2d4">Last Login</th>
+                    <th className="admin-admin-users-page__column-heading-91b1ff1">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 bg-white dark:bg-[#131B2E]">
+                <tbody className="admin-admin-users-page__tbody-906f731">
                   {users.map((u) => (
-                    <tr key={u.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
-                      <td className="px-3.5 py-2.5">
-                        <div className="font-bold text-slate-900 dark:text-white">{u.name}</div>
-                        <div className="text-[10px] text-slate-500 dark:text-slate-400">{u.email}</div>
+                    <tr key={u.id} className="admin-admin-users-page__row-e349dba">
+                      <td className="admin-admin-users-page__cell-5932287">
+                        <div className="admin-admin-users-page__section-4bc2cce">{u.name}</div>
+                        <div className="admin-admin-users-page__section-8cc2228">{u.email}</div>
                       </td>
-                      <td className="px-3.5 py-2.5 font-mono text-slate-700 dark:text-slate-300">@{u.username}</td>
-                      <td className="px-3.5 py-2.5">
-                        <span className="font-semibold text-slate-800 dark:text-slate-200">
+                      <td className="admin-admin-users-page__cell-8b21719">@{u.username}</td>
+                      <td className="admin-admin-users-page__cell-5932287">
+                        <span className="admin-admin-users-page__text-a371144">
                           {ROLE_LABELS[u.role] || u.role}
                         </span>
                       </td>
-                      <td className="px-3.5 py-2.5">
+                      <td className="admin-admin-users-page__cell-5932287">
                         <StatusBadge status={u.status} size="sm" />
                       </td>
-                      <td className="px-3.5 py-2.5 text-slate-500 dark:text-slate-400 text-[10px]">
+                      <td className="admin-admin-users-page__cell-ba68f89">
                         {u.last_login_at ? new Date(u.last_login_at).toLocaleString() : "Never"}
                       </td>
-                      <td className="px-3.5 py-2.5 text-right">
+                      <td className="admin-admin-users-page__cell-498cb1b">
                         {u.username !== "admin" && (
                           <button
                             onClick={() => handleToggleStatus(u)}
-                            className={`px-2.5 py-1 text-xs font-semibold rounded border cursor-pointer transition-colors ${
+                            className={`admin-admin-users-page__action-a9279e8 ${
                               u.status === "active"
-                                ? "text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900/60 hover:bg-rose-100"
-                                : "text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900/60 hover:bg-emerald-100"
+                                ? "admin-admin-users-page__action-35b7a80"
+                                : "admin-admin-users-page__action-5d21969"
                             }`}
                           >
                             {u.status === "active" ? "Suspend" : "Reactivate"}
@@ -202,64 +202,64 @@ export const AdminUsersPage: React.FC<AdminUsersPageProps> = ({ initialAction })
       {showCreateModal &&
         createPortal(
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150"
+            className="admin-admin-users-page__layout-e93d623"
             role="dialog"
             aria-modal="true"
           >
             <div
-              className="w-full max-w-md bg-white dark:bg-[#131B2E] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150 text-slate-900 dark:text-white"
+              className="admin-admin-users-page__panel-5fdb6b9"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-[#131B2E]">
+              <div className="admin-admin-users-page__layout-bde24cc">
                 <div>
-                  <h3 className="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base">
+                  <h3 className="admin-admin-users-page__heading-67fb48b">
                     Provision New Administrator
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="admin-admin-users-page__body-text-bc5a131">
                     Internal authorization and credential setup.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-white transition-colors cursor-pointer text-sm"
+                  className="admin-admin-users-page__action-0a981e9"
                   aria-label="Close modal"
                 >
                   ✕
                 </button>
               </div>
 
-              <form onSubmit={handleCreate} className="p-4 sm:p-5 space-y-3.5 text-xs">
+              <form onSubmit={handleCreate} className="admin-admin-users-page__form-b589d11">
                 <div>
-                  <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Full Name *</label>
+                  <label className="admin-admin-users-page__field-label-5e2c2be">Full Name *</label>
                   <input
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     required
                     placeholder="e.g. Rahul Sharma"
-                    className="w-full h-9 px-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-1 focus:ring-purple-600"
+                    className="admin-admin-users-page__field-38fd681"
                   />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="admin-admin-users-page__layout-671d137">
                   <div>
-                    <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Username *</label>
+                    <label className="admin-admin-users-page__field-label-5e2c2be">Username *</label>
                     <input
                       type="text"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
                       required
                       placeholder="e.g. rahul_admin"
-                      className="w-full h-9 px-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-purple-600"
+                      className="admin-admin-users-page__field-734e8f0"
                     />
                   </div>
                   <div>
-                    <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Assigned Role *</label>
+                    <label className="admin-admin-users-page__field-label-5e2c2be">Assigned Role *</label>
                     <select
                       value={role}
                       onChange={(e: any) => setRole(e.target.value)}
-                      className="w-full h-9 px-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-purple-600 cursor-pointer"
+                      className="admin-admin-users-page__field-95a61d6"
                     >
                       {rolesList.length > 0 ? (
                         rolesList.map((r) => (
@@ -279,40 +279,40 @@ export const AdminUsersPage: React.FC<AdminUsersPageProps> = ({ initialAction })
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Work Email *</label>
+                  <label className="admin-admin-users-page__field-label-5e2c2be">Work Email *</label>
                   <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
                     placeholder="rahul@mohallashop.in"
-                    className="w-full h-9 px-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-1 focus:ring-purple-600"
+                    className="admin-admin-users-page__field-38fd681"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Temporary Password *</label>
+                  <label className="admin-admin-users-page__field-label-5e2c2be">Temporary Password *</label>
                   <input
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
                     placeholder="••••••••••••"
-                    className="w-full h-9 px-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-purple-600"
+                    className="admin-admin-users-page__field-920e261"
                   />
                 </div>
 
-                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2">
+                <div className="admin-admin-users-page__layout-ed3cdfb">
                   <button
                     type="button"
                     onClick={() => setShowCreateModal(false)}
-                    className="px-3.5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg font-semibold transition-colors cursor-pointer"
+                    className="admin-admin-users-page__action-8f77683"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-4.5 py-2 bg-[#6C2BD9] hover:bg-[#5B21B6] text-white rounded-lg font-bold shadow-xs transition-colors cursor-pointer"
+                    className="admin-admin-users-page__action-cf8829d"
                   >
                     Create Admin Account
                   </button>

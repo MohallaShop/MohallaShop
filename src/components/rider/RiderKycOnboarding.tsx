@@ -333,25 +333,25 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
   // Application decisions are made by the fleet admin only. No client-side approval.
 
   return (
-    <div className="max-w-md mx-auto px-4 py-5 w-full">
+    <div className="riderriderkyconboarding__container-001">
       {/* Header Banner */}
-      <div className="text-center mb-5">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 text-xs font-bold mb-1.5">
-          <ShieldCheck className="w-4 h-4" />
+      <div className="riderriderkyconboarding__container-002">
+        <div className="riderriderkyconboarding__pill-001">
+          <ShieldCheck className="riderriderkyconboarding__shieldcheck-001" />
           <span>Official Partner Registration</span>
         </div>
-        <h2 className="text-xl font-black text-slate-900 dark:text-white">
+        <h2 className="riderriderkyconboarding__heading-001">
           Delivery Partner Onboarding
         </h2>
-        <p className="text-xs text-slate-500 mt-0.5">
+        <p className="riderriderkyconboarding__copy-001">
           Complete mandatory vehicle, identity & payout details to start deliveries
         </p>
       </div>
 
       {/* 5-Step Compact Indicator */}
       {currentStep <= 5 && (
-        <div className="mb-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-2.5 shadow-sm">
-          <div className="grid grid-cols-5 gap-1.5 text-center">
+        <div className="riderriderkyconboarding__card-001">
+          <div className="riderriderkyconboarding__grid-001">
             {[
               { num: 1, label: "Personal" },
               { num: 2, label: "Vehicle" },
@@ -368,18 +368,18 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
                   onClick={() => {
                     if (isDone) setCurrentStep(s.num);
                   }}
-                  className={`py-1.5 rounded-xl transition-all flex flex-col items-center justify-center ${
+                  className={`riderriderkyconboarding__action-button-001 ${
                     isDone
-                      ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold"
+                      ? "riderriderkyconboarding__success-button-001"
                       : isCurrent
-                      ? "bg-purple-600 text-white font-extrabold shadow-sm"
-                      : "bg-slate-100 dark:bg-slate-800 text-slate-400"
+                      ? "riderriderkyconboarding__primary-button-001"
+                      : "riderriderkyconboarding__action-button-002"
                   }`}
                 >
-                  <span className="text-[11px] leading-tight">
+                  <span className="riderriderkyconboarding__text-001">
                     {isDone ? "✓" : s.num}
                   </span>
-                  <span className="text-[9px] tracking-tight">{s.label}</span>
+                  <span className="riderriderkyconboarding__text-002">{s.label}</span>
                 </button>
               );
             })}
@@ -388,15 +388,15 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
       )}
 
       {error && (
-        <div className="mb-4 p-3 bg-red-500/10 border border-red-500/30 rounded-2xl text-red-600 dark:text-red-400 text-xs flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 shrink-0" />
+        <div className="riderriderkyconboarding__layout-001">
+          <AlertTriangle className="riderriderkyconboarding__alerttriangle-001" />
           <span>{error}</span>
         </div>
       )}
 
       {successMsg && (
-        <div className="mb-4 p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl text-emerald-600 dark:text-emerald-400 text-xs flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
+        <div className="riderriderkyconboarding__layout-002">
+          <CheckCircle2 className="riderriderkyconboarding__checkcircle2-001" />
           <span>{successMsg}</span>
         </div>
       )}
@@ -405,20 +405,20 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
           STEP 1: PERSONAL & CONTACT DETAILS
       ────────────────────────────────────────────────────────────────────────── */}
       {currentStep === 1 && (
-        <form onSubmit={handleSaveStep1} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-3.5">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
-            <h3 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
-              <User className="w-4 h-4 text-purple-600" />
+        <form onSubmit={handleSaveStep1} className="riderriderkyconboarding__form-001">
+          <div className="riderriderkyconboarding__layout-003">
+            <h3 className="riderriderkyconboarding__heading-002">
+              <User className="riderriderkyconboarding__user-001" />
               1. Personal Details (व्यक्तिगत विवरण)
             </h3>
-            <span className="text-[10px] text-purple-600 font-semibold bg-purple-50 dark:bg-purple-950 px-2 py-0.5 rounded-full">
+            <span className="riderriderkyconboarding__status-badge-001">
               Step 1 of 5
             </span>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Full Legal Name (as per Govt ID) <span className="text-red-500">*</span>
+            <label className="riderriderkyconboarding__field-label-001">
+              Full Legal Name (as per Govt ID) <span className="riderriderkyconboarding__text-003">*</span>
             </label>
             <input
               type="text"
@@ -426,14 +426,14 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Ramesh Singh Tomar"
-              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:border-purple-600"
+              className="riderriderkyconboarding__form-field-001"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="riderriderkyconboarding__grid-002">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Father / Guardian Name <span className="text-red-500">*</span>
+              <label className="riderriderkyconboarding__field-label-001">
+                Father / Guardian Name <span className="riderriderkyconboarding__text-003">*</span>
               </label>
               <input
                 type="text"
@@ -441,32 +441,32 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
                 value={fatherName}
                 onChange={(e) => setFatherName(e.target.value)}
                 placeholder="Father's full name"
-                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:border-purple-600"
+                className="riderriderkyconboarding__form-field-001"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Date of Birth (DOB) <span className="text-red-500">*</span>
+              <label className="riderriderkyconboarding__field-label-001">
+                Date of Birth (DOB) <span className="riderriderkyconboarding__text-003">*</span>
               </label>
               <input
                 type="date"
                 required
                 value={dob}
                 onChange={(e) => setDob(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:border-purple-600"
+                className="riderriderkyconboarding__form-field-001"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="riderriderkyconboarding__grid-002">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="riderriderkyconboarding__field-label-001">
                 Gender
               </label>
               <select
                 value={gender}
                 onChange={(e) => setGender(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:border-purple-600"
+                className="riderriderkyconboarding__form-field-002"
               >
                 <option value="male">Male (पुरुष)</option>
                 <option value="female">Female (महिला)</option>
@@ -474,13 +474,13 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="riderriderkyconboarding__field-label-001">
                 Blood Group (ब्लड ग्रुप)
               </label>
               <select
                 value={bloodGroup}
                 onChange={(e) => setBloodGroup(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:border-purple-600"
+                className="riderriderkyconboarding__form-field-002"
               >
                 {["O+", "O-", "A+", "A-", "B+", "B-", "AB+", "AB-"].map((bg) => (
                   <option key={bg} value={bg}>{bg}</option>
@@ -490,24 +490,24 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
           </div>
 
           {/* Emergency Contact */}
-          <div className="p-3 bg-purple-50/60 dark:bg-purple-950/20 border border-purple-200 dark:border-purple-900/40 rounded-2xl space-y-2.5">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-purple-700 dark:text-purple-300">
-              <Heart className="w-3.5 h-3.5 text-red-500 fill-red-500" />
+          <div className="riderriderkyconboarding__container-003">
+            <div className="riderriderkyconboarding__layout-004">
+              <Heart className="riderriderkyconboarding__heart-001" />
               <span>Emergency Contact Person (आपातकालीन संपर्क)</span>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="riderriderkyconboarding__grid-003">
               <input
                 type="text"
                 required
                 placeholder="Contact Name"
                 value={emergencyName}
                 onChange={(e) => setEmergencyName(e.target.value)}
-                className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:border-purple-600"
+                className="riderriderkyconboarding__form-field-003"
               />
               <select
                 value={emergencyRelation}
                 onChange={(e) => setEmergencyRelation(e.target.value)}
-                className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:border-purple-600"
+                className="riderriderkyconboarding__form-field-004"
               >
                 <option value="Father">Father (पिताजी)</option>
                 <option value="Mother">Mother (माताजी)</option>
@@ -516,8 +516,8 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
                 <option value="Friend">Friend (दोस्त)</option>
               </select>
             </div>
-            <div className="relative">
-              <span className="absolute left-3 top-2.5 text-xs text-slate-400 font-bold">+91</span>
+            <div className="riderriderkyconboarding__container-004">
+              <span className="riderriderkyconboarding__text-004">+91</span>
               <input
                 type="tel"
                 maxLength={10}
@@ -525,14 +525,14 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
                 placeholder="10-digit Emergency Phone"
                 value={emergencyPhone}
                 onChange={(e) => setEmergencyPhone(e.target.value.replace(/[^0-9]/g, ""))}
-                className="w-full pl-11 pr-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono focus:outline-none focus:border-purple-600"
+                className="riderriderkyconboarding__form-field-005"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Current Residential Address (स्थानीय पता) <span className="text-red-500">*</span>
+            <label className="riderriderkyconboarding__field-label-001">
+              Current Residential Address (स्थानीय पता) <span className="riderriderkyconboarding__text-003">*</span>
             </label>
             <textarea
               rows={2}
@@ -540,24 +540,24 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
               value={currentAddress}
               onChange={(e) => setCurrentAddress(e.target.value)}
               placeholder="House/Plot no, Gali number, Mohalla, Landmark"
-              className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:border-purple-600 resize-none"
+              className="riderriderkyconboarding__form-field-006"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="riderriderkyconboarding__grid-002">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="riderriderkyconboarding__field-label-001">
                 Operating City
               </label>
               <input
                 type="text"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold"
+                className="riderriderkyconboarding__form-field-007"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="riderriderkyconboarding__field-label-001">
                 Pincode
               </label>
               <input
@@ -565,7 +565,7 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
                 maxLength={6}
                 value={pincode}
                 onChange={(e) => setPincode(e.target.value.replace(/[^0-9]/g, ""))}
-                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono"
+                className="riderriderkyconboarding__form-field-008"
               />
             </div>
           </div>
@@ -573,13 +573,13 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl shadow-md shadow-purple-600/20 flex items-center justify-center gap-2 text-xs transition-all mt-2"
+            className="riderriderkyconboarding__primary-button-002"
           >
             {loading ? (
-              <RefreshCw className="w-4 h-4 animate-spin" />
+              <RefreshCw className="riderriderkyconboarding__refreshcw-001" />
             ) : (
               <>
-                Next: Vehicle & Driving License <ArrowRight className="w-4 h-4" />
+                Next: Vehicle & Driving License <ArrowRight className="riderriderkyconboarding__arrowright-001" />
               </>
             )}
           </button>
@@ -590,22 +590,22 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
           STEP 2: VEHICLE & DRIVING LICENSE
       ────────────────────────────────────────────────────────────────────────── */}
       {currentStep === 2 && (
-        <form onSubmit={handleSaveStep2} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-3.5">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
-            <h3 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
-              <FileText className="w-4 h-4 text-purple-600" />
+        <form onSubmit={handleSaveStep2} className="riderriderkyconboarding__form-001">
+          <div className="riderriderkyconboarding__layout-003">
+            <h3 className="riderriderkyconboarding__heading-002">
+              <FileText className="riderriderkyconboarding__filetext-001" />
               2. Vehicle & Driving License (वाहन व लाइसेंस)
             </h3>
-            <span className="text-[10px] text-purple-600 font-semibold bg-purple-50 dark:bg-purple-950 px-2 py-0.5 rounded-full">
+            <span className="riderriderkyconboarding__status-badge-001">
               Step 2 of 5
             </span>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="riderriderkyconboarding__field-label-002">
               Select Delivery Vehicle Type (डिलीवरी वाहन चुनें)
             </label>
-            <div className="grid grid-cols-4 gap-1.5">
+            <div className="riderriderkyconboarding__grid-004">
               {[
                 { id: "bike", label: "Motorcycle", icon: "🏍️" },
                 { id: "scooter", label: "Scooter", icon: "🛵" },
@@ -616,22 +616,22 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
                   type="button"
                   key={v.id}
                   onClick={() => setVehicleType(v.id as any)}
-                  className={`p-2 rounded-xl border text-center transition-all ${
+                  className={`riderriderkyconboarding__action-button-003 ${
                     vehicleType === v.id
-                      ? "bg-purple-600 text-white border-purple-500 shadow-sm"
-                      : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
+                      ? "riderriderkyconboarding__primary-button-003"
+                      : "riderriderkyconboarding__action-button-004"
                   }`}
                 >
-                  <span className="text-base block mb-0.5">{v.icon}</span>
-                  <span className="text-[10px] font-bold block">{v.label}</span>
+                  <span className="riderriderkyconboarding__text-005">{v.icon}</span>
+                  <span className="riderriderkyconboarding__text-006">{v.label}</span>
                 </button>
               ))}
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Vehicle Registration Number (गाड़ी नंबर) <span className="text-red-500">*</span>
+            <label className="riderriderkyconboarding__field-label-001">
+              Vehicle Registration Number (गाड़ी नंबर) <span className="riderriderkyconboarding__text-003">*</span>
             </label>
             <input
               type="text"
@@ -639,16 +639,16 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
               value={vehicleNumber}
               onChange={(e) => setVehicleNumber(e.target.value.toUpperCase())}
               placeholder="e.g. MP 06 AB 1234"
-              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono font-bold uppercase tracking-wider focus:outline-none focus:border-purple-600"
+              className="riderriderkyconboarding__form-field-009"
             />
           </div>
 
           {vehicleType !== "bicycle" && (
             <>
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="riderriderkyconboarding__grid-002">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Driving License No. <span className="text-red-500">*</span>
+                  <label className="riderriderkyconboarding__field-label-001">
+                    Driving License No. <span className="riderriderkyconboarding__text-003">*</span>
                   </label>
                   <input
                     type="text"
@@ -656,25 +656,25 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
                     value={dlNumber}
                     onChange={(e) => setDlNumber(e.target.value.toUpperCase())}
                     placeholder="MP06 20220012345"
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono uppercase focus:outline-none focus:border-purple-600"
+                    className="riderriderkyconboarding__form-field-010"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="riderriderkyconboarding__field-label-001">
                     DL Valid Till (वैधता)
                   </label>
                   <input
                     type="date"
                     value={dlExpiry}
                     onChange={(e) => setDlExpiry(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:border-purple-600"
+                    className="riderriderkyconboarding__form-field-011"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="riderriderkyconboarding__grid-002">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="riderriderkyconboarding__field-label-001">
                     RC Smart Card No.
                   </label>
                   <input
@@ -682,17 +682,17 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
                     value={rcNumber}
                     onChange={(e) => setRcNumber(e.target.value.toUpperCase())}
                     placeholder="MP06RC1234"
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono uppercase focus:outline-none focus:border-purple-600"
+                    className="riderriderkyconboarding__form-field-010"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="riderriderkyconboarding__field-label-001">
                     Vehicle Ownership
                   </label>
                   <select
                     value={vehicleOwnership}
                     onChange={(e) => setVehicleOwnership(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:border-purple-600"
+                    className="riderriderkyconboarding__form-field-012"
                   >
                     <option value="Self">Self (खुद की गाड़ी)</option>
                     <option value="Family">Father / Family (परिवार की)</option>
@@ -703,24 +703,24 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
             </>
           )}
 
-          <div className="flex gap-2 pt-2">
+          <div className="riderriderkyconboarding__layout-005">
             <button
               type="button"
               onClick={() => setCurrentStep(1)}
-              className="w-1/3 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold rounded-xl text-xs"
+              className="riderriderkyconboarding__action-button-005"
             >
               Back
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="w-2/3 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl shadow-md shadow-purple-600/20 flex items-center justify-center gap-1.5 text-xs transition-all"
+              className="riderriderkyconboarding__primary-button-004"
             >
               {loading ? (
-                <RefreshCw className="w-4 h-4 animate-spin" />
+                <RefreshCw className="riderriderkyconboarding__refreshcw-001" />
               ) : (
                 <>
-                  Next: Document Uploads <ArrowRight className="w-4 h-4" />
+                  Next: Document Uploads <ArrowRight className="riderriderkyconboarding__arrowright-001" />
                 </>
               )}
             </button>
@@ -732,19 +732,19 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
           STEP 3: DOCUMENT VERIFICATION UPLOADS
       ────────────────────────────────────────────────────────────────────────── */}
       {currentStep === 3 && (
-        <form onSubmit={handleSaveStep3} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-3.5">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
-            <h3 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
-              <Camera className="w-4 h-4 text-purple-600" />
+        <form onSubmit={handleSaveStep3} className="riderriderkyconboarding__form-001">
+          <div className="riderriderkyconboarding__layout-003">
+            <h3 className="riderriderkyconboarding__heading-002">
+              <Camera className="riderriderkyconboarding__camera-001" />
               3. Document Uploads (दस्तावेज़ फोटो)
             </h3>
-            <span className="text-[10px] text-purple-600 font-semibold bg-purple-50 dark:bg-purple-950 px-2 py-0.5 rounded-full">
+            <span className="riderriderkyconboarding__status-badge-001">
               Step 3 of 5
             </span>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="riderriderkyconboarding__field-label-001">
               PAN Card Number (पैन कार्ड नंबर)
             </label>
             <input
@@ -753,122 +753,122 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
               value={panNumber}
               onChange={(e) => setPanNumber(e.target.value.toUpperCase())}
               placeholder="e.g. ABCDE1234F"
-              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono font-bold uppercase tracking-wider focus:outline-none focus:border-purple-600"
+              className="riderriderkyconboarding__form-field-009"
             />
-            <p className="text-[10px] text-slate-500 mt-1">Needed for TDS and payout tax reporting.</p>
+            <p className="riderriderkyconboarding__copy-002">Needed for TDS and payout tax reporting.</p>
           </div>
 
           {/* 6 Document Upload Slots */}
-          <div className="grid grid-cols-2 gap-2.5 pt-1">
+          <div className="riderriderkyconboarding__grid-005">
             {/* Selfie */}
-            <label className="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-purple-500 rounded-2xl p-3 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-1 bg-slate-50/50 dark:bg-slate-800/30">
-              <Camera className={`w-5 h-5 ${docsUploaded.profile_photo ? "text-emerald-500" : "text-purple-600"}`} />
-              <span className="text-[11px] font-bold text-slate-800 dark:text-slate-200">
+            <label className="riderriderkyconboarding__upload-area-001">
+              <Camera className={`riderriderkyconboarding__camera-002 ${docsUploaded.profile_photo ? "riderriderkyconboarding__camera-003" : "riderriderkyconboarding__camera-004"}`} />
+              <span className="riderriderkyconboarding__text-007">
                 {docsUploaded.profile_photo ? "✓ Selfie Added" : "Live Selfie Photo"}
               </span>
-              <span className="text-[9px] text-slate-400">Clear face photo</span>
+              <span className="riderriderkyconboarding__text-008">Clear face photo</span>
               <input
                 type="file"
                 accept="image/*"
-                className="hidden"
+                className="riderriderkyconboarding__form-field-013"
                 onChange={(e) => e.target.files?.[0] && handleFileUpload("profile_photo", e.target.files[0])}
               />
             </label>
 
             {/* Aadhaar Front */}
-            <label className="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-purple-500 rounded-2xl p-3 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-1 bg-slate-50/50 dark:bg-slate-800/30">
-              <Upload className={`w-5 h-5 ${docsUploaded.id_card_front ? "text-emerald-500" : "text-purple-600"}`} />
-              <span className="text-[11px] font-bold text-slate-800 dark:text-slate-200">
+            <label className="riderriderkyconboarding__upload-area-001">
+              <Upload className={`riderriderkyconboarding__upload-001 ${docsUploaded.id_card_front ? "riderriderkyconboarding__upload-002" : "riderriderkyconboarding__upload-003"}`} />
+              <span className="riderriderkyconboarding__text-007">
                 {docsUploaded.id_card_front ? "✓ Aadhaar Front" : "Aadhaar Card Front"}
               </span>
-              <span className="text-[9px] text-slate-400">Front side photo</span>
+              <span className="riderriderkyconboarding__text-008">Front side photo</span>
               <input
                 type="file"
                 accept="image/*,application/pdf"
-                className="hidden"
+                className="riderriderkyconboarding__form-field-013"
                 onChange={(e) => e.target.files?.[0] && handleFileUpload("id_card_front", e.target.files[0])}
               />
             </label>
 
             {/* Aadhaar Back */}
-            <label className="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-purple-500 rounded-2xl p-3 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-1 bg-slate-50/50 dark:bg-slate-800/30">
-              <Upload className={`w-5 h-5 ${docsUploaded.id_card_back ? "text-emerald-500" : "text-purple-600"}`} />
-              <span className="text-[11px] font-bold text-slate-800 dark:text-slate-200">
+            <label className="riderriderkyconboarding__upload-area-001">
+              <Upload className={`riderriderkyconboarding__upload-001 ${docsUploaded.id_card_back ? "riderriderkyconboarding__upload-002" : "riderriderkyconboarding__upload-003"}`} />
+              <span className="riderriderkyconboarding__text-007">
                 {docsUploaded.id_card_back ? "✓ Aadhaar Back" : "Aadhaar Card Back"}
               </span>
-              <span className="text-[9px] text-slate-400">Back with address</span>
+              <span className="riderriderkyconboarding__text-008">Back with address</span>
               <input
                 type="file"
                 accept="image/*,application/pdf"
-                className="hidden"
+                className="riderriderkyconboarding__form-field-013"
                 onChange={(e) => e.target.files?.[0] && handleFileUpload("id_card_back", e.target.files[0])}
               />
             </label>
 
             {/* Driving License */}
-            <label className="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-purple-500 rounded-2xl p-3 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-1 bg-slate-50/50 dark:bg-slate-800/30">
-              <Upload className={`w-5 h-5 ${docsUploaded.driving_license ? "text-emerald-500" : "text-purple-600"}`} />
-              <span className="text-[11px] font-bold text-slate-800 dark:text-slate-200">
+            <label className="riderriderkyconboarding__upload-area-001">
+              <Upload className={`riderriderkyconboarding__upload-001 ${docsUploaded.driving_license ? "riderriderkyconboarding__upload-002" : "riderriderkyconboarding__upload-003"}`} />
+              <span className="riderriderkyconboarding__text-007">
                 {docsUploaded.driving_license ? "✓ DL Photo" : "Driving License"}
               </span>
-              <span className="text-[9px] text-slate-400">Valid DL photo</span>
+              <span className="riderriderkyconboarding__text-008">Valid DL photo</span>
               <input
                 type="file"
                 accept="image/*,application/pdf"
-                className="hidden"
+                className="riderriderkyconboarding__form-field-013"
                 onChange={(e) => e.target.files?.[0] && handleFileUpload("driving_license", e.target.files[0])}
               />
             </label>
 
             {/* Vehicle RC */}
-            <label className="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-purple-500 rounded-2xl p-3 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-1 bg-slate-50/50 dark:bg-slate-800/30">
-              <Upload className={`w-5 h-5 ${docsUploaded.rc_book ? "text-emerald-500" : "text-purple-600"}`} />
-              <span className="text-[11px] font-bold text-slate-800 dark:text-slate-200">
+            <label className="riderriderkyconboarding__upload-area-001">
+              <Upload className={`riderriderkyconboarding__upload-001 ${docsUploaded.rc_book ? "riderriderkyconboarding__upload-002" : "riderriderkyconboarding__upload-003"}`} />
+              <span className="riderriderkyconboarding__text-007">
                 {docsUploaded.rc_book ? "✓ RC Uploaded" : "Vehicle RC Copy"}
               </span>
-              <span className="text-[9px] text-slate-400">Smart card / slip</span>
+              <span className="riderriderkyconboarding__text-008">Smart card / slip</span>
               <input
                 type="file"
                 accept="image/*,application/pdf"
-                className="hidden"
+                className="riderriderkyconboarding__form-field-013"
                 onChange={(e) => e.target.files?.[0] && handleFileUpload("rc_book", e.target.files[0])}
               />
             </label>
 
             {/* PAN Card */}
-            <label className="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-purple-500 rounded-2xl p-3 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-1 bg-slate-50/50 dark:bg-slate-800/30">
-              <Upload className={`w-5 h-5 ${docsUploaded.pan_card ? "text-emerald-500" : "text-purple-600"}`} />
-              <span className="text-[11px] font-bold text-slate-800 dark:text-slate-200">
+            <label className="riderriderkyconboarding__upload-area-001">
+              <Upload className={`riderriderkyconboarding__upload-001 ${docsUploaded.pan_card ? "riderriderkyconboarding__upload-002" : "riderriderkyconboarding__upload-003"}`} />
+              <span className="riderriderkyconboarding__text-007">
                 {docsUploaded.pan_card ? "✓ PAN Uploaded" : "PAN Card Photo"}
               </span>
-              <span className="text-[9px] text-slate-400">Clear card photo</span>
+              <span className="riderriderkyconboarding__text-008">Clear card photo</span>
               <input
                 type="file"
                 accept="image/*,application/pdf"
-                className="hidden"
+                className="riderriderkyconboarding__form-field-013"
                 onChange={(e) => e.target.files?.[0] && handleFileUpload("pan_card", e.target.files[0])}
               />
             </label>
           </div>
 
-          <div className="flex gap-2 pt-2">
+          <div className="riderriderkyconboarding__layout-005">
             <button
               type="button"
               onClick={() => setCurrentStep(2)}
-              className="w-1/3 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold rounded-xl text-xs"
+              className="riderriderkyconboarding__action-button-005"
             >
               Back
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="w-2/3 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl shadow-md shadow-purple-600/20 flex items-center justify-center gap-1.5 text-xs transition-all"
+              className="riderriderkyconboarding__primary-button-004"
             >
               {loading ? (
-                <RefreshCw className="w-4 h-4 animate-spin" />
+                <RefreshCw className="riderriderkyconboarding__refreshcw-001" />
               ) : (
                 <>
-                  Next: Payout Details <ArrowRight className="w-4 h-4" />
+                  Next: Payout Details <ArrowRight className="riderriderkyconboarding__arrowright-001" />
                 </>
               )}
             </button>
@@ -880,19 +880,19 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
           STEP 4: BANK ACCOUNT & UPI PAYOUT DETAILS
       ────────────────────────────────────────────────────────────────────────── */}
       {currentStep === 4 && (
-        <form onSubmit={handleSaveStep4} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-3.5">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
-            <h3 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
-              <CreditCard className="w-4 h-4 text-purple-600" />
+        <form onSubmit={handleSaveStep4} className="riderriderkyconboarding__form-001">
+          <div className="riderriderkyconboarding__layout-003">
+            <h3 className="riderriderkyconboarding__heading-002">
+              <CreditCard className="riderriderkyconboarding__creditcard-001" />
               4. Payout Accounts (दैनिक कमाई भुगतान)
             </h3>
-            <span className="text-[10px] text-purple-600 font-semibold bg-purple-50 dark:bg-purple-950 px-2 py-0.5 rounded-full">
+            <span className="riderriderkyconboarding__status-badge-001">
               Step 4 of 5
             </span>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="riderriderkyconboarding__field-label-001">
               UPI ID (Google Pay, PhonePe, Paytm, BHIM)
             </label>
             <input
@@ -900,19 +900,19 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
               value={upiId}
               onChange={(e) => setUpiId(e.target.value)}
               placeholder="e.g. 9876543210@upi or yourname@okhdfcbank"
-              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono font-medium focus:outline-none focus:border-purple-600"
+              className="riderriderkyconboarding__form-field-014"
             />
-            <p className="text-[10px] text-slate-500 mt-1">Recommended: instant withdrawal into your account.</p>
+            <p className="riderriderkyconboarding__copy-002">Recommended: instant withdrawal into your account.</p>
           </div>
 
-          <div className="relative flex py-1 items-center">
-            <div className="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
-            <span className="flex-shrink mx-3 text-[10px] font-bold text-slate-400 uppercase">Or Direct Bank Transfer</span>
-            <div className="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+          <div className="riderriderkyconboarding__layout-006">
+            <div className="riderriderkyconboarding__container-005"></div>
+            <span className="riderriderkyconboarding__text-009">Or Direct Bank Transfer</span>
+            <div className="riderriderkyconboarding__container-005"></div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="riderriderkyconboarding__field-label-001">
               Account Holder Name
             </label>
             <input
@@ -920,12 +920,12 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
               value={accountHolder}
               onChange={(e) => setAccountHolder(e.target.value)}
               placeholder="As per bank passbook"
-              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:border-purple-600"
+              className="riderriderkyconboarding__form-field-015"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="riderriderkyconboarding__field-label-001">
               Bank Name
             </label>
             <input
@@ -933,13 +933,13 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
               value={bankName}
               onChange={(e) => setBankName(e.target.value)}
               placeholder="State Bank of India, HDFC, Punjab National Bank..."
-              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:border-purple-600"
+              className="riderriderkyconboarding__form-field-015"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="riderriderkyconboarding__grid-002">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="riderriderkyconboarding__field-label-001">
                 Account Number
               </label>
               <input
@@ -947,11 +947,11 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
                 value={accountNumber}
                 onChange={(e) => setAccountNumber(e.target.value)}
                 placeholder="Account number"
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono focus:outline-none focus:border-purple-600"
+                className="riderriderkyconboarding__form-field-016"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="riderriderkyconboarding__field-label-001">
                 Confirm Account No.
               </label>
               <input
@@ -959,13 +959,13 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
                 value={confirmAccountNumber}
                 onChange={(e) => setConfirmAccountNumber(e.target.value)}
                 placeholder="Re-enter account"
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono focus:outline-none focus:border-purple-600"
+                className="riderriderkyconboarding__form-field-016"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="riderriderkyconboarding__field-label-001">
               Bank IFSC Code
             </label>
             <input
@@ -974,28 +974,28 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
               value={ifsc}
               onChange={(e) => setIfsc(e.target.value.toUpperCase())}
               placeholder="e.g. SBIN0001234"
-              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono font-bold uppercase focus:outline-none focus:border-purple-600"
+              className="riderriderkyconboarding__form-field-017"
             />
           </div>
 
-          <div className="flex gap-2 pt-2">
+          <div className="riderriderkyconboarding__layout-005">
             <button
               type="button"
               onClick={() => setCurrentStep(3)}
-              className="w-1/3 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold rounded-xl text-xs"
+              className="riderriderkyconboarding__action-button-005"
             >
               Back
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="w-2/3 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl shadow-md shadow-purple-600/20 flex items-center justify-center gap-1.5 text-xs transition-all"
+              className="riderriderkyconboarding__primary-button-004"
             >
               {loading ? (
-                <RefreshCw className="w-4 h-4 animate-spin" />
+                <RefreshCw className="riderriderkyconboarding__refreshcw-001" />
               ) : (
                 <>
-                  Next: Gear & Safety Pledge <ArrowRight className="w-4 h-4" />
+                  Next: Gear & Safety Pledge <ArrowRight className="riderriderkyconboarding__arrowright-001" />
                 </>
               )}
             </button>
@@ -1007,31 +1007,31 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
           STEP 5: GEAR SELECTION, UNIFORM & SAFETY DECLARATION
       ────────────────────────────────────────────────────────────────────────── */}
       {currentStep === 5 && (
-        <form onSubmit={handleSubmitFinalKyc} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
-            <h3 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
-              <Shirt className="w-4 h-4 text-purple-600" />
+        <form onSubmit={handleSubmitFinalKyc} className="riderriderkyconboarding__form-002">
+          <div className="riderriderkyconboarding__layout-003">
+            <h3 className="riderriderkyconboarding__heading-002">
+              <Shirt className="riderriderkyconboarding__shirt-001" />
               5. Delivery Kit & Safety Code of Conduct
             </h3>
-            <span className="text-[10px] text-purple-600 font-semibold bg-purple-50 dark:bg-purple-950 px-2 py-0.5 rounded-full">
+            <span className="riderriderkyconboarding__status-badge-001">
               Final Step
             </span>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="riderriderkyconboarding__field-label-002">
               MohallaRider Official T-Shirt Size
             </label>
-            <div className="grid grid-cols-5 gap-1.5">
+            <div className="riderriderkyconboarding__grid-006">
               {["S", "M", "L", "XL", "XXL"].map((size) => (
                 <button
                   type="button"
                   key={size}
                   onClick={() => setTshirtSize(size)}
-                  className={`py-2 rounded-xl border text-center text-xs font-bold transition-all ${
+                  className={`riderriderkyconboarding__action-button-006 ${
                     tshirtSize === size
-                      ? "bg-purple-600 text-white border-purple-500 shadow-sm"
-                      : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
+                      ? "riderriderkyconboarding__primary-button-003"
+                      : "riderriderkyconboarding__action-button-004"
                   }`}
                 >
                   {size}
@@ -1041,102 +1041,102 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="riderriderkyconboarding__field-label-002">
               Delivery Bag Type
             </label>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="riderriderkyconboarding__grid-003">
               <button
                 type="button"
                 onClick={() => setBagType("insulated_box")}
-                className={`p-2.5 rounded-xl border text-left text-xs transition-all ${
+                className={`riderriderkyconboarding__action-button-007 ${
                   bagType === "insulated_box"
-                    ? "bg-purple-50 dark:bg-purple-950/40 border-purple-500 text-purple-700 dark:text-purple-300"
-                    : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400"
+                    ? "riderriderkyconboarding__primary-button-005"
+                    : "riderriderkyconboarding__action-button-008"
                 }`}
               >
-                <p className="font-bold">Hot & Cold Insulated Box</p>
-                <p className="text-[10px] opacity-80 mt-0.5">Best for grocery, milk & meals</p>
+                <p className="riderriderkyconboarding__copy-003">Hot & Cold Insulated Box</p>
+                <p className="riderriderkyconboarding__copy-004">Best for grocery, milk & meals</p>
               </button>
               <button
                 type="button"
                 onClick={() => setBagType("standard_backpack")}
-                className={`p-2.5 rounded-xl border text-left text-xs transition-all ${
+                className={`riderriderkyconboarding__action-button-007 ${
                   bagType === "standard_backpack"
-                    ? "bg-purple-50 dark:bg-purple-950/40 border-purple-500 text-purple-700 dark:text-purple-300"
-                    : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400"
+                    ? "riderriderkyconboarding__primary-button-005"
+                    : "riderriderkyconboarding__action-button-008"
                 }`}
               >
-                <p className="font-bold">Ergonomic Backpack</p>
-                <p className="text-[10px] opacity-80 mt-0.5">Compact & light for city alleys</p>
+                <p className="riderriderkyconboarding__copy-003">Ergonomic Backpack</p>
+                <p className="riderriderkyconboarding__copy-004">Compact & light for city alleys</p>
               </button>
             </div>
           </div>
 
           {/* Safety Pledges */}
-          <div className="space-y-2 pt-1 border-t border-slate-100 dark:border-slate-800">
-            <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">
+          <div className="riderriderkyconboarding__container-006">
+            <span className="riderriderkyconboarding__text-010">
               Partner Safety & Service Pledge (सुरक्षा प्रतिज्ञा)
             </span>
 
-            <label className="flex items-start gap-2.5 cursor-pointer text-xs text-slate-600 dark:text-slate-400">
+            <label className="riderriderkyconboarding__field-label-003">
               <input
                 type="checkbox"
                 checked={safetyHelmetPledge}
                 onChange={(e) => setSafetyHelmetPledge(e.target.checked)}
-                className="mt-0.5 rounded border-slate-300 text-purple-600 focus:ring-purple-500"
+                className="riderriderkyconboarding__form-field-018"
               />
               <span>I pledge to wear an ISI-certified helmet and follow all road traffic rules at all times.</span>
             </label>
 
-            <label className="flex items-start gap-2.5 cursor-pointer text-xs text-slate-600 dark:text-slate-400">
+            <label className="riderriderkyconboarding__field-label-003">
               <input
                 type="checkbox"
                 checked={safetySpeedPledge}
                 onChange={(e) => setSafetySpeedPledge(e.target.checked)}
-                className="mt-0.5 rounded border-slate-300 text-purple-600 focus:ring-purple-500"
+                className="riderriderkyconboarding__form-field-018"
               />
               <span>I will adhere to the 40 km/h safe city speed limit in residential and commercial areas.</span>
             </label>
 
-            <label className="flex items-start gap-2.5 cursor-pointer text-xs text-slate-600 dark:text-slate-400">
+            <label className="riderriderkyconboarding__field-label-003">
               <input
                 type="checkbox"
                 checked={safetyHygienePledge}
                 onChange={(e) => setSafetyHygienePledge(e.target.checked)}
-                className="mt-0.5 rounded border-slate-300 text-purple-600 focus:ring-purple-500"
+                className="riderriderkyconboarding__form-field-018"
               />
               <span>I will ensure strict packaging hygiene, clean delivery bags, and polite customer handover.</span>
             </label>
 
-            <label className="flex items-start gap-2.5 cursor-pointer text-xs text-slate-600 dark:text-slate-400">
+            <label className="riderriderkyconboarding__field-label-003">
               <input
                 type="checkbox"
                 checked={partnerTermsPledge}
                 onChange={(e) => setPartnerTermsPledge(e.target.checked)}
-                className="mt-0.5 rounded border-slate-300 text-purple-600 focus:ring-purple-500"
+                className="riderriderkyconboarding__form-field-018"
               />
               <span>I confirm all provided documents and bank accounts are genuine and belong to me.</span>
             </label>
           </div>
 
-          <div className="flex gap-2 pt-2">
+          <div className="riderriderkyconboarding__layout-005">
             <button
               type="button"
               onClick={() => setCurrentStep(4)}
-              className="w-1/3 py-3 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold rounded-xl text-xs"
+              className="riderriderkyconboarding__action-button-009"
             >
               Back
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="w-2/3 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold rounded-xl shadow-lg shadow-purple-600/25 flex items-center justify-center gap-2 text-xs transition-all"
+              className="riderriderkyconboarding__primary-button-006"
             >
               {loading ? (
-                <RefreshCw className="w-4 h-4 animate-spin" />
+                <RefreshCw className="riderriderkyconboarding__refreshcw-001" />
               ) : (
                 <>
-                  Submit Application For Approval <CheckCircle2 className="w-4 h-4" />
+                  Submit Application For Approval <CheckCircle2 className="riderriderkyconboarding__checkcircle2-002" />
                 </>
               )}
             </button>
@@ -1148,38 +1148,38 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
           STEP 6: APPLICATION TRACKING & APPROVAL STATUS SCREEN
       ────────────────────────────────────────────────────────────────────────── */}
       {currentStep === 6 && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 text-center shadow-sm space-y-4">
+        <div className="riderriderkyconboarding__card-002">
           {rider.kyc_status === "approved" ? (
-            <div className="py-2 space-y-3">
-              <div className="w-16 h-16 rounded-full bg-emerald-500/10 border-2 border-emerald-500/30 text-emerald-500 mx-auto flex items-center justify-center animate-bounce">
-                <CheckCircle2 className="w-8 h-8" />
+            <div className="riderriderkyconboarding__container-007">
+              <div className="riderriderkyconboarding__pill-002">
+                <CheckCircle2 className="riderriderkyconboarding__checkcircle2-003" />
               </div>
               <div>
-                <span className="bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full">
+                <span className="riderriderkyconboarding__status-badge-002">
                   Verified Partner ID
                 </span>
-                <h3 className="text-xl font-black text-slate-900 dark:text-white mt-1">
+                <h3 className="riderriderkyconboarding__heading-003">
                   KYC Verification Approved!
                 </h3>
-                <p className="text-xs text-slate-500 max-w-xs mx-auto mt-1">
+                <p className="riderriderkyconboarding__copy-005">
                   Congratulations! You are an active MohallaShop Delivery Partner. Toggle your duty online to start receiving nearby orders.
                 </p>
               </div>
 
-              <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 text-xs text-left space-y-1.5">
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Partner ID:</span>
-                  <span className="font-mono font-bold text-purple-600 dark:text-purple-400">
+              <div className="riderriderkyconboarding__container-008">
+                <div className="riderriderkyconboarding__layout-007">
+                  <span className="riderriderkyconboarding__text-011">Partner ID:</span>
+                  <span className="riderriderkyconboarding__text-012">
                     MHL-RDR-{String(rider.id).padStart(4, "0")}
                   </span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Operating City:</span>
-                  <span className="font-semibold text-slate-800 dark:text-slate-200">{rider.city}</span>
+                <div className="riderriderkyconboarding__layout-007">
+                  <span className="riderriderkyconboarding__text-011">Operating City:</span>
+                  <span className="riderriderkyconboarding__text-013">{rider.city}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Vehicle:</span>
-                  <span className="font-semibold text-slate-800 dark:text-slate-200">
+                <div className="riderriderkyconboarding__layout-007">
+                  <span className="riderriderkyconboarding__text-011">Vehicle:</span>
+                  <span className="riderriderkyconboarding__text-013">
                     {rider.vehicle_type.toUpperCase()} ({rider.vehicle_number || "Verified"})
                   </span>
                 </div>
@@ -1188,85 +1188,85 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
               <button
                 type="button"
                 onClick={onKycCompleted}
-                className="w-full py-3 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold rounded-xl shadow-lg shadow-emerald-600/25 text-xs transition-all"
+                className="riderriderkyconboarding__success-button-002"
               >
                 Go to Partner Duty Dashboard →
               </button>
             </div>
           ) : rider.kyc_status === "rejected" ? (
-            <div className="py-2 space-y-3">
-              <div className="w-16 h-16 rounded-full bg-red-500/10 border-2 border-red-500/30 text-red-500 mx-auto flex items-center justify-center">
-                <AlertTriangle className="w-8 h-8" />
+            <div className="riderriderkyconboarding__container-007">
+              <div className="riderriderkyconboarding__pill-003">
+                <AlertTriangle className="riderriderkyconboarding__alerttriangle-002" />
               </div>
-              <h3 className="text-lg font-black text-slate-900 dark:text-white">
+              <h3 className="riderriderkyconboarding__heading-004">
                 Verification Resubmission Needed
               </h3>
-              <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-left text-xs text-red-600 dark:text-red-400">
-                <span className="font-bold block mb-1">Reason from Fleet Admin:</span>
+              <div className="riderriderkyconboarding__container-009">
+                <span className="riderriderkyconboarding__text-014">Reason from Fleet Admin:</span>
                 {rider.kyc_rejection_reason || "Document was blurry or driving license expired."}
               </div>
               <button
                 type="button"
                 onClick={() => setCurrentStep(1)}
-                className="w-full py-3 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-xl shadow-md text-xs transition-all"
+                className="riderriderkyconboarding__primary-button-007"
               >
                 Re-upload & Correct Documents
               </button>
             </div>
           ) : (
-            <div className="py-2 space-y-4">
-              <div className="w-16 h-16 rounded-full bg-amber-500/10 border-2 border-amber-500/30 text-amber-500 mx-auto flex items-center justify-center">
-                <Clock className="w-8 h-8 animate-pulse" />
+            <div className="riderriderkyconboarding__container-010">
+              <div className="riderriderkyconboarding__pill-004">
+                <Clock className="riderriderkyconboarding__clock-001" />
               </div>
               <div>
-                <span className="bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full">
+                <span className="riderriderkyconboarding__status-badge-003">
                   Under Fleet Review
                 </span>
-                <h3 className="text-lg font-black text-slate-900 dark:text-white mt-1">
+                <h3 className="riderriderkyconboarding__heading-005">
                   Application Under Verification
                 </h3>
-                <p className="text-xs text-slate-500 max-w-xs mx-auto mt-1">
+                <p className="riderriderkyconboarding__copy-005">
                   Our fleet manager is verifying your DL, Aadhaar, and vehicle details. Average approval turnaround is <strong>1–2 hours</strong>.
                 </p>
               </div>
 
               {/* 4-Stage Tracking Stepper */}
-              <div className="bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 p-3 text-left space-y-2.5 text-xs">
-                <div className="flex items-center gap-2.5 text-emerald-600 dark:text-emerald-400 font-semibold">
-                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <div className="riderriderkyconboarding__container-011">
+                <div className="riderriderkyconboarding__layout-008">
+                  <CheckCircle2 className="riderriderkyconboarding__checkcircle2-001" />
                   <span>1. Application & Documents Submitted</span>
                 </div>
-                <div className="flex items-center gap-2.5 text-amber-600 dark:text-amber-400 font-semibold">
-                  <RefreshCw className="w-4 h-4 shrink-0 animate-spin" />
+                <div className="riderriderkyconboarding__layout-009">
+                  <RefreshCw className="riderriderkyconboarding__refreshcw-002" />
                   <span>2. Govt ID & Driving License Verification</span>
                 </div>
-                <div className="flex items-center gap-2.5 text-slate-400">
-                  <span className="w-4 h-4 rounded-full border border-slate-400 flex items-center justify-center text-[9px] shrink-0 font-bold">3</span>
+                <div className="riderriderkyconboarding__layout-010">
+                  <span className="riderriderkyconboarding__status-badge-004">3</span>
                   <span>3. Fleet Onboarding & Payout Setup</span>
                 </div>
-                <div className="flex items-center gap-2.5 text-slate-400">
-                  <span className="w-4 h-4 rounded-full border border-slate-400 flex items-center justify-center text-[9px] shrink-0 font-bold">4</span>
+                <div className="riderriderkyconboarding__layout-010">
+                  <span className="riderriderkyconboarding__status-badge-004">4</span>
                   <span>4. Account Activation & Order Dispatch Ready</span>
                 </div>
               </div>
 
               {/* Status is driven by the fleet admin — riders can only refresh it */}
-              <div className="pt-1 flex items-center justify-between text-xs text-slate-500 border-t border-slate-100 dark:border-slate-800">
-                <span className="flex items-center gap-1">
-                  <HelpCircle className="w-3.5 h-3.5" /> Need Help?
+              <div className="riderriderkyconboarding__layout-011">
+                <span className="riderriderkyconboarding__text-015">
+                  <HelpCircle className="riderriderkyconboarding__helpcircle-001" /> Need Help?
                 </span>
                 <a
                   href="tel:+919179945678"
-                  className="font-bold text-purple-600 hover:underline flex items-center gap-1"
+                  className="riderriderkyconboarding__layout-012"
                 >
-                  <Phone className="w-3 h-3" /> Call +91 91799 45678
+                  <Phone className="riderriderkyconboarding__phone-001" /> Call +91 91799 45678
                 </a>
               </div>
 
               <button
                 type="button"
                 onClick={onKycCompleted}
-                className="w-full py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold rounded-xl text-xs hover:bg-slate-200 transition-all"
+                className="riderriderkyconboarding__action-button-010"
               >
                 Refresh Application Status
               </button>

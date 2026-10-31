@@ -77,12 +77,12 @@ export const DocumentUploadCard: React.FC<DocumentUploadCardProps> = ({
 
   return (
     <div
-      className={`relative rounded-2xl border-2 transition-all p-4 sm:p-5 ${
+      className={`seller-layout-relative seller-surface-rounded-2xl seller-surface-border-2 seller-interaction-transition-all seller-spacing-p-4 seller-sm-spacing-p-5 ${
         previewUrl
-          ? "border-[#5B21F5]/40 bg-[#F5F3FF]/50"
+          ? "seller-color-border-5b21f5-40 seller-type-bg-f5f3ff-50"
           : isDragging
-          ? "border-[#5B21F5] bg-[#F5F3FF]"
-          : "border-dashed border-[#CBD5E1] hover:border-[#5B21F5]/60 bg-white"
+          ? "seller-color-border-5b21f5 seller-type-bg-f5f3ff"
+          : "seller-surface-border-dashed seller-color-border-cbd5e1 seller-hover-color-border-5b21f5-60 seller-type-bg-white"
       }`}
       onDragOver={(e) => {
         e.preventDefault();
@@ -92,48 +92,48 @@ export const DocumentUploadCard: React.FC<DocumentUploadCardProps> = ({
       onDrop={handleDrop}
     >
       {/* Header row */}
-      <div className="flex items-start justify-between gap-3 mb-2">
+      <div className="seller-layout-flex seller-layout-items-start seller-layout-justify-between seller-spacing-gap-3 seller-spacing-mb-2">
         <div>
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <h4 className="font-semibold text-sm sm:text-base text-[#1E1B4B]">
+          <div className="seller-layout-flex seller-layout-items-center seller-spacing-gap-1-5 seller-layout-flex-wrap">
+            <h4 className="seller-type-font-semibold seller-type-text-sm seller-sm-type-text-base seller-color-text-1e1b4b">
               {title}
             </h4>
             {required && (
-              <span className="text-red-500 font-bold text-xs" title="Required">
+              <span className="seller-color-text-red-500 seller-type-font-bold seller-type-text-xs" title="Required">
                 *
               </span>
             )}
             {/* Info popover button matching Reference Image 3 */}
-            <div className="relative inline-block">
+            <div className="seller-layout-relative seller-layout-inline-block">
               <button
                 type="button"
                 aria-label="Document info"
                 onClick={() => setShowTooltip(!showTooltip)}
                 onMouseEnter={() => setShowTooltip(true)}
                 onMouseLeave={() => setShowTooltip(false)}
-                className="w-4 h-4 rounded-full bg-[#E0E7FF] text-[#4338CA] hover:bg-[#C7D2FE] flex items-center justify-center text-[10px] font-bold transition-colors cursor-pointer"
+                className="seller-sizing-w-4 seller-sizing-h-4 seller-surface-rounded-full seller-type-bg-e0e7ff seller-color-text-4338ca seller-hover-type-bg-c7d2fe seller-layout-flex seller-layout-items-center seller-layout-justify-center seller-color-text-10px seller-type-font-bold seller-interaction-transition-colors seller-interaction-cursor-pointer"
               >
                 ⓘ
               </button>
 
               {/* Popover Bubble */}
               {showTooltip && (
-                <div className="absolute z-30 bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-3 bg-[#1E1B4B] text-white text-xs rounded-xl shadow-xl pointer-events-none animate-fadeIn">
-                  <p className="font-medium">
+                <div className="seller-layout-absolute seller-layout-z-30 seller-layout-bottom-full seller-layout-left-1-2 seller-utility-translate-x-1-2 seller-spacing-mb-2 seller-sizing-w-64 seller-spacing-p-3 seller-type-bg-1e1b4b seller-color-text-white seller-type-text-xs seller-surface-rounded-xl seller-surface-shadow-xl seller-interaction-pointer-events-none seller-animation-fade-in-36626c">
+                  <p className="seller-type-font-medium">
                     {infoTooltip ||
                       `Accepted: ${acceptedFormats.join(", ")}. Max size: ${maxSizeMb}MB. Make sure photo/text is clearly visible.`}
                   </p>
-                  <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-[#1E1B4B]" />
+                  <div className="seller-layout-absolute seller-layout-top-full seller-layout-left-1-2 seller-utility-translate-x-1-2 seller-surface-border-4 seller-color-border-transparent seller-color-border-t-1e1b4b" />
                 </div>
               )}
             </div>
           </div>
-          <p className="text-xs text-[#64748B] mt-0.5">{description}</p>
+          <p className="seller-type-text-xs seller-color-text-64748b seller-spacing-mt-0-5">{description}</p>
         </div>
 
         {/* Status indicator */}
         {previewUrl && (
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#4C1D95] bg-[#EDE9FE] px-2.5 py-1 rounded-full shrink-0">
+          <span className="seller-layout-inline-flex seller-layout-items-center seller-spacing-gap-1 seller-color-text-11px seller-type-font-semibold seller-color-text-4c1d95 seller-type-bg-ede9fe seller-spacing-px-2-5 seller-spacing-py-1 seller-surface-rounded-full seller-layout-shrink-0">
             ✓ Uploaded
           </span>
         )}
@@ -149,53 +149,53 @@ export const DocumentUploadCard: React.FC<DocumentUploadCardProps> = ({
             handleFile(e.target.files[0]);
           }
         }}
-        className="hidden"
+        className="seller-layout-hidden"
       />
 
       {/* Content body */}
       {!previewUrl ? (
-        <div className="mt-3 flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="seller-spacing-mt-3 seller-layout-flex seller-layout-flex-col seller-sm-layout-flex-row seller-sm-layout-items-center seller-spacing-gap-3">
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-white border border-[#CBD5E1] hover:border-[#5B21F5] text-xs font-semibold text-[#1E1B4B] shadow-xs transition-colors cursor-pointer"
+            className="seller-layout-inline-flex seller-layout-items-center seller-layout-justify-center seller-spacing-gap-2 seller-spacing-px-4 seller-spacing-py-2 seller-surface-rounded-xl seller-type-bg-white seller-surface-border seller-color-border-cbd5e1 seller-hover-color-border-5b21f5 seller-type-text-xs seller-type-font-semibold seller-color-text-1e1b4b seller-surface-shadow-xs seller-interaction-transition-colors seller-interaction-cursor-pointer"
           >
-            <svg className="w-4 h-4 text-[#5B21F5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="seller-sizing-w-4 seller-sizing-h-4 seller-color-text-5b21f5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
             </svg>
             Choose File
           </button>
-          <span className="text-xs text-[#94A3B8] italic truncate">
+          <span className="seller-type-text-xs seller-color-text-94a3b8 seller-type-italic seller-type-truncate">
             No file chosen (Drag & drop here)
           </span>
         </div>
       ) : (
-        <div className="mt-3 flex items-center justify-between gap-3 bg-white p-2.5 rounded-xl border border-[#E2E8F0]">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="seller-spacing-mt-3 seller-layout-flex seller-layout-items-center seller-layout-justify-between seller-spacing-gap-3 seller-type-bg-white seller-spacing-p-2-5 seller-surface-rounded-xl seller-surface-border seller-color-border-e2e8f0">
+          <div className="seller-layout-flex seller-layout-items-center seller-spacing-gap-3 seller-sizing-min-w-0">
             {isPdf ? (
-              <div className="w-10 h-10 rounded-lg bg-[#FEE2E2] text-[#DC2626] font-bold text-xs flex items-center justify-center shrink-0">
+              <div className="seller-sizing-w-10 seller-sizing-h-10 seller-surface-rounded-lg seller-type-bg-fee2e2 seller-color-text-dc2626 seller-type-font-bold seller-type-text-xs seller-layout-flex seller-layout-items-center seller-layout-justify-center seller-layout-shrink-0">
                 PDF
               </div>
             ) : (
               <img
                 src={previewUrl}
                 alt={title}
-                className="w-10 h-10 rounded-lg object-cover border border-[#E2E8F0] shrink-0"
+                className="seller-sizing-w-10 seller-sizing-h-10 seller-surface-rounded-lg seller-layout-object-cover seller-surface-border seller-color-border-e2e8f0 seller-layout-shrink-0"
               />
             )}
-            <div className="min-w-0">
-              <div className="text-xs font-medium text-[#1E1B4B] truncate max-w-[200px] sm:max-w-xs">
+            <div className="seller-sizing-min-w-0">
+              <div className="seller-type-text-xs seller-type-font-medium seller-color-text-1e1b4b seller-type-truncate seller-sizing-max-w-200px seller-sm-sizing-max-w-xs">
                 {fileName || "Document attached"}
               </div>
-              <div className="text-[10px] text-[#64748B]">Ready for verification</div>
+              <div className="seller-color-text-10px seller-color-text-64748b">Ready for verification</div>
             </div>
           </div>
 
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="seller-layout-flex seller-layout-items-center seller-spacing-gap-1 seller-layout-shrink-0">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="p-1.5 text-xs text-[#4338CA] hover:bg-[#EEF2FF] rounded-lg font-medium transition-colors cursor-pointer"
+              className="seller-spacing-p-1-5 seller-type-text-xs seller-color-text-4338ca seller-hover-type-bg-eef2ff seller-surface-rounded-lg seller-type-font-medium seller-interaction-transition-colors seller-interaction-cursor-pointer"
               title="Replace file"
             >
               Replace
@@ -203,7 +203,7 @@ export const DocumentUploadCard: React.FC<DocumentUploadCardProps> = ({
             <button
               type="button"
               onClick={handleRemove}
-              className="p-1.5 text-xs text-red-600 hover:bg-red-50 rounded-lg font-medium transition-colors cursor-pointer"
+              className="seller-spacing-p-1-5 seller-type-text-xs seller-color-text-red-600 seller-hover-type-bg-red-50 seller-surface-rounded-lg seller-type-font-medium seller-interaction-transition-colors seller-interaction-cursor-pointer"
               title="Remove file"
             >
               Remove
@@ -214,7 +214,7 @@ export const DocumentUploadCard: React.FC<DocumentUploadCardProps> = ({
 
       {/* Error message */}
       {error && (
-        <p className="text-xs text-red-600 mt-2 font-medium flex items-center gap-1">
+        <p className="seller-type-text-xs seller-color-text-red-600 seller-spacing-mt-2 seller-type-font-medium seller-layout-flex seller-layout-items-center seller-spacing-gap-1">
           <span>⚠️</span> {error}
         </p>
       )}

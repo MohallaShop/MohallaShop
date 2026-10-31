@@ -185,15 +185,15 @@ export const SellersPage: React.FC<SellersPageProps> = ({ initialSellerId, initi
       header: "Store & Owner",
       render: (s) => (
         <div>
-          <div className="font-bold text-slate-900 dark:text-white leading-tight">{s.store_name}</div>
-          <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{s.full_name} · {s.mobile}</div>
+          <div className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-leading-tight-e9fad">{s.store_name}</div>
+          <div className="admin-font-size-11px-d058c admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027 admin-margin-top-0-5-15e1b">{s.full_name} · {s.mobile}</div>
         </div>
       ),
     },
     {
       key: "category",
       header: "Category",
-      render: (s) => <span className="font-medium text-slate-700 dark:text-slate-300">{s.category || "Grocery"}</span>,
+      render: (s) => <span className="admin-font-medium-2689f admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110">{s.category || "Grocery"}</span>,
     },
     {
       key: "status",
@@ -203,13 +203,13 @@ export const SellersPage: React.FC<SellersPageProps> = ({ initialSellerId, initi
     {
       key: "products_count",
       header: "Products",
-      render: (s) => <span className="font-medium text-slate-800 dark:text-slate-200">{s.products_count ?? 0}</span>,
+      render: (s) => <span className="admin-font-medium-2689f admin-text-color-slate-800-c6979 admin-dark-text-slate-200-7b1a9">{s.products_count ?? 0}</span>,
     },
     {
       key: "total_sales",
       header: "Sales GMV",
       render: (s) => (
-        <span className="font-bold text-slate-900 dark:text-white">
+        <span className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">
           ₹{(s.total_sales ?? 0).toLocaleString("en-IN")}
         </span>
       ),
@@ -218,11 +218,11 @@ export const SellersPage: React.FC<SellersPageProps> = ({ initialSellerId, initi
       key: "documents",
       header: "KYC Compliance",
       render: (s) => (
-        <div className="flex items-center gap-1.5">
-          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold ${
+        <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-1-5-58284">
+          <span className={`admin-display-inline-flex-52083 admin-align-items-center-3960f admin-padding-inline-2-d5eab admin-padding-block-0-5-46560 admin-border-radius-full-ac204 admin-font-size-10-5px-b486a admin-font-bold-69450 ${
             (s.approved_docs ?? 0) === (s.total_docs ?? 0) && (s.total_docs ?? 0) > 0
-              ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-              : "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
+              ? "admin-background-emerald-100-4d874 admin-text-color-emerald-800-ad1a0 admin-dark-bg-emerald-950-7d329 admin-dark-text-emerald-300-97840"
+              : "admin-background-amber-100-735dd admin-text-color-amber-800-5c623 admin-dark-bg-amber-950-14291 admin-dark-text-amber-300-c2f75"
           }`}>
             {s.approved_docs ?? 0}/{s.total_docs ?? 0} verified
           </span>
@@ -239,7 +239,7 @@ export const SellersPage: React.FC<SellersPageProps> = ({ initialSellerId, initi
             e.stopPropagation();
             openSellerProfile(s.id);
           }}
-          className="px-3 py-1.5 text-xs font-bold bg-[#6C2BD9] hover:bg-[#5B21B6] text-white rounded-lg shadow-2xs transition-colors cursor-pointer"
+          className="admin-padding-inline-3-0e17f admin-padding-block-1-5-ec009 admin-font-size-xs-35909 admin-font-bold-69450 admin-background-6c2bd9-ccb16 admin-hover-bg-5b21b6-2e747 admin-text-color-white-72a4c admin-border-radius-lg-5f22e admin-box-shadow-2xs-ea11c admin-transition-colors-ceb69 admin-cursor-pointer-34516"
         >
           Seller 360 →
         </button>
@@ -248,37 +248,37 @@ export const SellersPage: React.FC<SellersPageProps> = ({ initialSellerId, initi
   ];
 
   const mobileCardRender = (s: AdminSeller) => (
-    <div className="p-3 space-y-2 hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0 flex-1">
-          <h4 className="font-bold text-slate-900 dark:text-white text-[12.5px] leading-tight truncate">{s.store_name}</h4>
-          <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">{s.full_name} · {s.mobile}</div>
+    <div className="admin-padding-3-eb6e8 admin-vertical-space-2-6f7e0 admin-hover-bg-slate-50-50-c63a0 admin-dark-hover-bg-slate-800-40-b1c92 admin-transition-colors-ceb69">
+      <div className="admin-display-flex-60fbb admin-align-items-start-60541 admin-justify-content-between-8ef22 admin-gap-2-77a2a">
+        <div className="admin-min-width-0-7e0b7 admin-flex-1-36e57">
+          <h4 className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-font-size-12-5px-827c1 admin-leading-tight-e9fad admin-truncate-f283e">{s.store_name}</h4>
+          <div className="admin-font-size-10px-1dc57 admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027 admin-margin-top-0-5-15e1b admin-truncate-f283e">{s.full_name} · {s.mobile}</div>
         </div>
         <StatusBadge status={s.status} size="sm" />
       </div>
 
-      <div className="grid grid-cols-3 gap-1.5 p-2 bg-slate-50 dark:bg-slate-800/60 rounded-lg text-[10px]">
+      <div className="admin-display-grid-f3c54 admin-grid-cols-3-be2e8 admin-gap-1-5-58284 admin-padding-2-7660b admin-background-slate-50-f97e9 admin-dark-bg-slate-800-60-40905 admin-border-radius-lg-5f22e admin-font-size-10px-1dc57">
         <div>
-          <span className="text-[9px] text-slate-400 dark:text-slate-500 uppercase font-semibold block truncate">Category</span>
-          <span className="font-medium text-slate-800 dark:text-slate-200 truncate block">{s.category}</span>
+          <span className="admin-font-size-9px-e0988 admin-text-color-slate-400-8d44c admin-dark-text-slate-500-15b16 admin-uppercase-117ec admin-font-semibold-e83a7 admin-display-block-0214b admin-truncate-f283e">Category</span>
+          <span className="admin-font-medium-2689f admin-text-color-slate-800-c6979 admin-dark-text-slate-200-7b1a9 admin-truncate-f283e admin-display-block-0214b">{s.category}</span>
         </div>
         <div>
-          <span className="text-[9px] text-slate-400 dark:text-slate-500 uppercase font-semibold block">Products</span>
-          <span className="font-bold text-slate-900 dark:text-slate-100">{s.products_count ?? 0}</span>
+          <span className="admin-font-size-9px-e0988 admin-text-color-slate-400-8d44c admin-dark-text-slate-500-15b16 admin-uppercase-117ec admin-font-semibold-e83a7 admin-display-block-0214b">Products</span>
+          <span className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-slate-100-e1d41">{s.products_count ?? 0}</span>
         </div>
         <div>
-          <span className="text-[9px] text-slate-400 dark:text-slate-500 uppercase font-semibold block">Sales</span>
-          <span className="font-bold text-slate-900 dark:text-slate-100">₹{(s.total_sales ?? 0).toLocaleString("en-IN")}</span>
+          <span className="admin-font-size-9px-e0988 admin-text-color-slate-400-8d44c admin-dark-text-slate-500-15b16 admin-uppercase-117ec admin-font-semibold-e83a7 admin-display-block-0214b">Sales</span>
+          <span className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-slate-100-e1d41">₹{(s.total_sales ?? 0).toLocaleString("en-IN")}</span>
         </div>
       </div>
 
-      <div className="flex items-center justify-between pt-1">
-        <span className="text-[10px] text-slate-500 dark:text-slate-400">
+      <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22 admin-padding-top-1-6b7d6">
+        <span className="admin-font-size-10px-1dc57 admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027">
           Docs: {s.approved_docs ?? 0}/{s.total_docs ?? 0} verified
         </span>
         <button
           onClick={() => openSellerProfile(s.id)}
-          className="text-[11px] font-bold text-purple-600 dark:text-purple-400 hover:underline cursor-pointer"
+          className="admin-font-size-11px-d058c admin-font-bold-69450 admin-text-color-purple-600-14313 admin-dark-text-purple-400-a7f27 admin-hover-underline-f673f admin-cursor-pointer-34516"
         >
           Seller 360 →
         </button>
@@ -297,39 +297,39 @@ export const SellersPage: React.FC<SellersPageProps> = ({ initialSellerId, initi
     const auditLogs = sellerDetail.auditLogs || [];
 
     return (
-      <div className="space-y-4 w-full min-w-0 animate-page-fade">
+      <div className="admin-vertical-space-4-3e7ce admin-width-full-6da6a admin-min-width-0-7e0b7 animate-page-fade">
         {/* Navigation Breadcrumb & Back Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#131B2E] p-3.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs">
-          <div className="flex items-center gap-3">
+        <div className="admin-display-flex-60fbb admin-flex-col-8ddde admin-sm-flex-row-020ba admin-sm-items-center-9f76a admin-justify-content-between-8ef22 admin-gap-3-1004c admin-background-white-5e10c admin-dark-bg-131b2e-90728 admin-padding-3-5-56796 admin-sm-p-4-18845 admin-border-radius-xl-a217b admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-box-shadow-2xs-ea11c">
+          <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-3-1004c">
             <button
               type="button"
               onClick={() => {
                 setIsFullProfileView(false);
                 setSelectedSellerId(null);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition-colors cursor-pointer"
+              className="admin-display-inline-flex-52083 admin-align-items-center-3960f admin-gap-1-5-58284 admin-padding-inline-3-0e17f admin-padding-block-1-5-ec009 admin-border-radius-lg-5f22e admin-background-slate-100-34d54 admin-dark-bg-slate-800-16ce4 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110 admin-hover-bg-slate-200-70656 admin-dark-hover-bg-slate-700-dff06 admin-font-size-xs-35909 admin-font-bold-69450 admin-transition-colors-ceb69 admin-cursor-pointer-34516"
             >
               <span>←</span>
               <span>Back to Directory</span>
             </button>
-            <div className="h-4 w-px bg-slate-200 dark:bg-slate-700 hidden sm:block" />
+            <div className="admin-height-4-11e59 admin-width-px-47a69 admin-background-slate-200-5793d admin-dark-bg-slate-700-3423e admin-display-none-99d72 admin-sm-block-676c9" />
             <div>
-              <div className="text-[11px] font-bold text-purple-600 dark:text-purple-400 uppercase tracking-widest">
+              <div className="admin-font-size-11px-d058c admin-font-bold-69450 admin-text-color-purple-600-14313 admin-dark-text-purple-400-a7f27 admin-uppercase-117ec admin-tracking-widest-08cc9">
                 Seller 360 Dossier & KYC Verification
               </div>
-              <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight">
-                {s.store_name} <span className="font-mono text-slate-400 text-sm font-semibold">#SELLER-{s.id}</span>
+              <h1 className="admin-font-size-base-4ee73 admin-sm-text-lg-12f38 admin-font-black-7fbb8 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-leading-tight-e9fad">
+                {s.store_name} <span className="admin-font-mono-0e657 admin-text-color-slate-400-8d44c admin-font-size-sm-fc747 admin-font-semibold-e83a7">#SELLER-{s.id}</span>
               </h1>
             </div>
           </div>
 
           {/* Action Controls */}
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-2-77a2a admin-flex-wrap-1eb5c">
             {s.status !== "approved" && (
               <button
                 type="button"
                 onClick={() => promptSellerStatusChange("approved")}
-                className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-colors cursor-pointer shadow-xs"
+                className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-03b4d admin-background-emerald-600-0e4e3 admin-hover-bg-emerald-700-5e6d7 admin-text-color-white-72a4c admin-border-radius-lg-5f22e admin-font-size-xs-35909 admin-font-bold-69450 admin-transition-colors-ceb69 admin-cursor-pointer-34516 admin-box-shadow-xs-cef5b"
               >
                 ✓ Approve Seller & Store
               </button>
@@ -338,7 +338,7 @@ export const SellersPage: React.FC<SellersPageProps> = ({ initialSellerId, initi
               <button
                 type="button"
                 onClick={() => promptSellerStatusChange("changes_requested")}
-                className="px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-03b4d admin-background-amber-50-67d22 admin-hover-bg-amber-100-fab25 admin-text-color-amber-800-5c623 admin-border-ca6bc admin-border-amber-300-06f21 admin-border-radius-lg-5f22e admin-font-size-xs-35909 admin-font-bold-69450 admin-transition-colors-ceb69 admin-cursor-pointer-34516"
               >
                 Request Corrections
               </button>
@@ -347,7 +347,7 @@ export const SellersPage: React.FC<SellersPageProps> = ({ initialSellerId, initi
               <button
                 type="button"
                 onClick={() => promptSellerStatusChange("rejected")}
-                className="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-03b4d admin-background-rose-50-0759a admin-hover-bg-rose-100-c29b4 admin-text-color-rose-700-b5442 admin-border-ca6bc admin-border-rose-200-959f4 admin-border-radius-lg-5f22e admin-font-size-xs-35909 admin-font-bold-69450 admin-transition-colors-ceb69 admin-cursor-pointer-34516"
               >
                 Reject Application
               </button>
@@ -356,7 +356,7 @@ export const SellersPage: React.FC<SellersPageProps> = ({ initialSellerId, initi
               <button
                 type="button"
                 onClick={() => promptSellerStatusChange("suspended")}
-                className="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold transition-colors cursor-pointer shadow-xs"
+                className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-03b4d admin-background-rose-600-25f65 admin-hover-bg-rose-700-498fa admin-text-color-white-72a4c admin-border-radius-lg-5f22e admin-font-size-xs-35909 admin-font-bold-69450 admin-transition-colors-ceb69 admin-cursor-pointer-34516 admin-box-shadow-xs-cef5b"
               >
                 Suspend Store Operations
               </button>
@@ -365,7 +365,7 @@ export const SellersPage: React.FC<SellersPageProps> = ({ initialSellerId, initi
               <button
                 type="button"
                 onClick={() => promptSellerStatusChange("active")}
-                className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-03b4d admin-background-emerald-600-0e4e3 admin-hover-bg-emerald-700-5e6d7 admin-text-color-white-72a4c admin-border-radius-lg-5f22e admin-font-size-xs-35909 admin-font-bold-69450 admin-transition-colors-ceb69 admin-cursor-pointer-34516"
               >
                 Reactivate Store
               </button>
@@ -375,89 +375,89 @@ export const SellersPage: React.FC<SellersPageProps> = ({ initialSellerId, initi
 
         {/* Rejection / Note Notice */}
         {s.rejection_reason && (
-          <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs">
-            <div className="font-bold uppercase tracking-wider text-[11px]">Administrative Notice / Reason on Record:</div>
-            <div className="mt-1">{s.rejection_reason}</div>
+          <div className="admin-padding-3-5-56796 admin-border-radius-xl-a217b admin-background-amber-50-67d22 admin-dark-bg-amber-950-40-2c252 admin-border-ca6bc admin-border-amber-200-97f24 admin-dark-border-amber-800-a76b7 admin-text-color-amber-900-67e74 admin-dark-text-amber-200-ee609 admin-font-size-xs-35909">
+            <div className="admin-font-bold-69450 admin-uppercase-117ec admin-tracking-wider-09ace admin-font-size-11px-d058c">Administrative Notice / Reason on Record:</div>
+            <div className="admin-margin-top-1-b6b02">{s.rejection_reason}</div>
           </div>
         )}
 
         {/* Seller Hero Card & KPI Metrics */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="admin-display-grid-f3c54 admin-grid-cols-1-d7c83 admin-lg-grid-cols-3-19d9b admin-gap-4-0c3bc">
           {/* Identity Card */}
-          <div className="bg-white dark:bg-[#131B2E] p-4 sm:p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-3.5">
-            <div className="flex items-center gap-3.5">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#6C2BD9] to-[#EC4899] text-white font-black text-xl flex items-center justify-center shrink-0 shadow-md">
+          <div className="admin-background-white-5e10c admin-dark-bg-131b2e-90728 admin-padding-4-8e634 admin-sm-p-5-f704b admin-border-radius-xl-a217b admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-box-shadow-2xs-ea11c admin-vertical-space-3-5-9c6cd">
+            <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-3-5-ef22b">
+              <div className="admin-width-14-7e74e admin-height-14-73a13 admin-border-radius-2xl-68f2d admin-background-gradient-to-br-39b2e admin-from-6c2bd9-d6b8c admin-to-ec4899-fbb0a admin-text-color-white-72a4c admin-font-black-7fbb8 admin-font-size-xl-d5c9b admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-center-86843 admin-shrink-0-012fb admin-box-shadow-md-febc3">
                 {s.store_name ? s.store_name.charAt(0).toUpperCase() : "S"}
               </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <h3 className="font-extrabold text-slate-900 dark:text-white text-base truncate">{s.store_name}</h3>
+              <div className="admin-min-width-0-7e0b7 admin-flex-1-36e57">
+                <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-2-77a2a">
+                  <h3 className="admin-font-extrabold-0ce2a admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-font-size-base-4ee73 admin-truncate-f283e">{s.store_name}</h3>
                   <StatusBadge status={s.status} size="sm" />
                 </div>
-                <div className="text-xs text-slate-500 font-mono mt-0.5">{s.full_name} · {s.mobile}</div>
-                <div className="text-xs text-slate-500 truncate">{s.email || "No email on record"}</div>
+                <div className="admin-font-size-xs-35909 admin-text-color-slate-500-30426 admin-font-mono-0e657 admin-margin-top-0-5-15e1b">{s.full_name} · {s.mobile}</div>
+                <div className="admin-font-size-xs-35909 admin-text-color-slate-500-30426 admin-truncate-f283e">{s.email || "No email on record"}</div>
               </div>
             </div>
 
-            <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
+            <div className="admin-padding-top-3-ce335 admin-border-t-b950d admin-border-slate-100-e4888 admin-dark-border-slate-800-80-5f0ea admin-vertical-space-1-5-5a250 admin-font-size-xs-35909 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110">
               <div>
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Store Location</span>
-                <span className="font-medium text-slate-900 dark:text-white">
+                <span className="admin-font-size-10px-1dc57 admin-uppercase-117ec admin-font-bold-69450 admin-text-color-slate-400-8d44c admin-display-block-0214b">Store Location</span>
+                <span className="admin-font-medium-2689f admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">
                   {s.address ? `${s.address}, ` : ""}{s.city}, {s.state} - {s.pincode}
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-2 pt-1">
+              <div className="admin-display-grid-f3c54 admin-grid-cols-2-8e75e admin-gap-2-77a2a admin-padding-top-1-6b7d6">
                 <div>
-                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Category</span>
-                  <span className="font-bold text-purple-700 dark:text-purple-300">{s.category || "Grocery"}</span>
+                  <span className="admin-font-size-10px-1dc57 admin-uppercase-117ec admin-font-bold-69450 admin-text-color-slate-400-8d44c admin-display-block-0214b">Category</span>
+                  <span className="admin-font-bold-69450 admin-text-color-purple-700-afc96 admin-dark-text-purple-300-f5003">{s.category || "Grocery"}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Operating Hours</span>
-                  <span className="font-medium text-slate-800 dark:text-slate-200">{s.open_time} - {s.close_time}</span>
+                  <span className="admin-font-size-10px-1dc57 admin-uppercase-117ec admin-font-bold-69450 admin-text-color-slate-400-8d44c admin-display-block-0214b">Operating Hours</span>
+                  <span className="admin-font-medium-2689f admin-text-color-slate-800-c6979 admin-dark-text-slate-200-7b1a9">{s.open_time} - {s.close_time}</span>
                 </div>
               </div>
             </div>
           </div>
 
           {/* KPI Metrics */}
-          <div className="lg:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="bg-white dark:bg-[#131B2E] p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col justify-between">
-              <span className="text-[10.5px] font-extrabold text-slate-400 uppercase tracking-wider">Total Sales GMV</span>
-              <div className="text-2xl font-black text-slate-900 dark:text-white my-1">
+          <div className="admin-lg-col-span-2-422d1 admin-display-grid-f3c54 admin-grid-cols-2-8e75e admin-sm-grid-cols-4-898c0 admin-gap-3-1004c">
+            <div className="admin-background-white-5e10c admin-dark-bg-131b2e-90728 admin-padding-4-8e634 admin-border-radius-xl-a217b admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-box-shadow-2xs-ea11c admin-display-flex-60fbb admin-flex-col-8ddde admin-justify-content-between-8ef22">
+              <span className="admin-font-size-10-5px-b486a admin-font-extrabold-0ce2a admin-text-color-slate-400-8d44c admin-uppercase-117ec admin-tracking-wider-09ace">Total Sales GMV</span>
+              <div className="admin-font-size-2xl-3febe admin-font-black-7fbb8 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-margin-block-1-93b32">
                 ₹{(s.total_sales ?? 0).toLocaleString("en-IN")}
               </div>
-              <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">Gross Fulfilled</span>
+              <span className="admin-font-size-11px-d058c admin-text-color-emerald-600-22f3f admin-dark-text-emerald-400-1c641 admin-font-semibold-e83a7">Gross Fulfilled</span>
             </div>
 
-            <div className="bg-white dark:bg-[#131B2E] p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col justify-between">
-              <span className="text-[10.5px] font-extrabold text-slate-400 uppercase tracking-wider">Active Products</span>
-              <div className="text-2xl font-black text-slate-900 dark:text-white my-1">
+            <div className="admin-background-white-5e10c admin-dark-bg-131b2e-90728 admin-padding-4-8e634 admin-border-radius-xl-a217b admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-box-shadow-2xs-ea11c admin-display-flex-60fbb admin-flex-col-8ddde admin-justify-content-between-8ef22">
+              <span className="admin-font-size-10-5px-b486a admin-font-extrabold-0ce2a admin-text-color-slate-400-8d44c admin-uppercase-117ec admin-tracking-wider-09ace">Active Products</span>
+              <div className="admin-font-size-2xl-3febe admin-font-black-7fbb8 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-margin-block-1-93b32">
                 {s.products_count ?? 0}
               </div>
-              <span className="text-[11px] text-purple-600 dark:text-purple-400 font-semibold">Catalog Listings</span>
+              <span className="admin-font-size-11px-d058c admin-text-color-purple-600-14313 admin-dark-text-purple-400-a7f27 admin-font-semibold-e83a7">Catalog Listings</span>
             </div>
 
-            <div className="bg-white dark:bg-[#131B2E] p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col justify-between">
-              <span className="text-[10.5px] font-extrabold text-slate-400 uppercase tracking-wider">KYC Compliance</span>
-              <div className="text-2xl font-black text-slate-900 dark:text-white my-1">
+            <div className="admin-background-white-5e10c admin-dark-bg-131b2e-90728 admin-padding-4-8e634 admin-border-radius-xl-a217b admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-box-shadow-2xs-ea11c admin-display-flex-60fbb admin-flex-col-8ddde admin-justify-content-between-8ef22">
+              <span className="admin-font-size-10-5px-b486a admin-font-extrabold-0ce2a admin-text-color-slate-400-8d44c admin-uppercase-117ec admin-tracking-wider-09ace">KYC Compliance</span>
+              <div className="admin-font-size-2xl-3febe admin-font-black-7fbb8 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-margin-block-1-93b32">
                 {s.approved_docs ?? 0}/{s.total_docs ?? 0}
               </div>
-              <span className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold">Docs Verified</span>
+              <span className="admin-font-size-11px-d058c admin-text-color-amber-600-47d65 admin-dark-text-amber-400-fd09e admin-font-semibold-e83a7">Docs Verified</span>
             </div>
 
-            <div className="bg-white dark:bg-[#131B2E] p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col justify-between">
-              <span className="text-[10.5px] font-extrabold text-slate-400 uppercase tracking-wider">Min Order Value</span>
-              <div className="text-2xl font-black text-slate-900 dark:text-white my-1">
+            <div className="admin-background-white-5e10c admin-dark-bg-131b2e-90728 admin-padding-4-8e634 admin-border-radius-xl-a217b admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-box-shadow-2xs-ea11c admin-display-flex-60fbb admin-flex-col-8ddde admin-justify-content-between-8ef22">
+              <span className="admin-font-size-10-5px-b486a admin-font-extrabold-0ce2a admin-text-color-slate-400-8d44c admin-uppercase-117ec admin-tracking-wider-09ace">Min Order Value</span>
+              <div className="admin-font-size-2xl-3febe admin-font-black-7fbb8 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-margin-block-1-93b32">
                 ₹{s.min_order_amount || 99}
               </div>
-              <span className="text-[11px] text-slate-400 font-medium">Per checkout</span>
+              <span className="admin-font-size-11px-d058c admin-text-color-slate-400-8d44c admin-font-medium-2689f">Per checkout</span>
             </div>
           </div>
         </div>
 
         {/* Tab Navigation Strip */}
-        <div className="bg-white dark:bg-[#131B2E] rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs overflow-hidden">
-          <div className="flex items-center gap-1 border-b border-slate-200 dark:border-slate-800 px-3 pt-2 overflow-x-auto">
+        <div className="admin-background-white-5e10c admin-dark-bg-131b2e-90728 admin-border-radius-xl-a217b admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-box-shadow-2xs-ea11c admin-overflow-hidden-2cd02">
+          <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-1-44ee8 admin-border-b-65fdb admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-padding-inline-3-0e17f admin-padding-top-2-f46b6 admin-overflow-x-auto-1384f">
             {[
               { id: "kyc", label: `KYC & Compliance Docs (${docs.length})`, icon: "📑" },
               { id: "bank", label: "Bank & Tax Identifiers", icon: "🏦" },
@@ -469,10 +469,10 @@ export const SellersPage: React.FC<SellersPageProps> = ({ initialSellerId, initi
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveProfileTab(tab.id as any)}
-                className={`px-4 py-2.5 rounded-t-lg font-bold text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 ${
+                className={`admin-padding-inline-4-f0fae admin-padding-block-2-5-e7ee5 admin-border-radius-t-lg-bc0d7 admin-font-bold-69450 admin-font-size-xs-35909 admin-transition-all-0fe7d admin-cursor-pointer-34516 admin-whitespace-nowrap-e82ae admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-2-77a2a ${
                   activeProfileTab === tab.id
-                    ? "bg-purple-50 dark:bg-purple-950/50 text-[#6C2BD9] dark:text-purple-300 border-b-2 border-[#6C2BD9] font-extrabold"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    ? "admin-background-purple-50-89298 admin-dark-bg-purple-950-50-bd181 admin-font-size-6c2bd9-4f037 admin-dark-text-purple-300-f5003 admin-border-b-2-65ac0 admin-border-6c2bd9-97982 admin-font-extrabold-0ce2a"
+                    : "admin-text-color-slate-600-2d6fb admin-dark-text-slate-400-cc027 admin-hover-text-slate-900-82ef9 admin-dark-hover-text-white-48a4d"
                 }`}
               >
                 <span>{tab.icon}</span>
@@ -481,50 +481,50 @@ export const SellersPage: React.FC<SellersPageProps> = ({ initialSellerId, initi
             ))}
           </div>
 
-          <div className="p-4 sm:p-5">
+          <div className="admin-padding-4-8e634 admin-sm-p-5-f704b">
             {/* Tab 1: KYC Documents & Review */}
             {activeProfileTab === "kyc" && (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+              <div className="admin-vertical-space-4-3e7ce">
+                <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22 admin-padding-bottom-2-f4cc5 admin-border-b-65fdb admin-border-slate-100-e4888 admin-dark-border-slate-800-2072c">
                   <div>
-                    <h4 className="font-bold text-slate-900 dark:text-white text-xs uppercase tracking-wider">
+                    <h4 className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-font-size-xs-35909 admin-uppercase-117ec admin-tracking-wider-09ace">
                       Merchant KYC Verification Dossier
                     </h4>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
+                    <p className="admin-font-size-11px-d058c admin-text-color-slate-500-30426 admin-margin-top-0-5-15e1b">
                       Verify merchant identity, business registration, GSTIN, and banking proofs. Mandatory reason required for rejections.
                     </p>
                   </div>
-                  <span className="text-[11px] font-bold text-purple-600 dark:text-purple-400">
+                  <span className="admin-font-size-11px-d058c admin-font-bold-69450 admin-text-color-purple-600-14313 admin-dark-text-purple-400-a7f27">
                     {docs.filter((d) => d.status === "approved").length} of {docs.length} Approved
                   </span>
                 </div>
 
                 {docs.length === 0 ? (
-                  <div className="py-12 text-center text-slate-400 text-xs">
+                  <div className="admin-padding-block-12-61357 admin-text-color-center-ca6bf admin-text-color-slate-400-8d44c admin-font-size-xs-35909">
                     No documents uploaded by merchant yet.
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="admin-display-grid-f3c54 admin-grid-cols-1-d7c83 admin-md-grid-cols-2-e4d6f admin-gap-4-0c3bc">
                     {docs.map((doc) => (
                       <div
                         key={doc.id}
-                        className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 space-y-3"
+                        className="admin-padding-4-8e634 admin-border-radius-xl-a217b admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-background-slate-50-50-dc229 admin-dark-bg-slate-900-40-c50b8 admin-vertical-space-3-6ed54"
                       >
-                        <div className="flex items-center justify-between">
+                        <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22">
                           <div>
-                            <span className="font-bold text-slate-900 dark:text-white uppercase text-xs">{doc.doc_type}</span>
-                            <span className="text-slate-500 dark:text-slate-400 ml-2 text-[11px] font-mono">{doc.file_name}</span>
+                            <span className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-uppercase-117ec admin-font-size-xs-35909">{doc.doc_type}</span>
+                            <span className="admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027 admin-margin-left-2-c68af admin-font-size-11px-d058c admin-font-mono-0e657">{doc.file_name}</span>
                           </div>
                           <StatusBadge status={doc.status} size="sm" />
                         </div>
 
                         {doc.file_url && (
-                          <div className="flex items-center gap-2 text-xs">
+                          <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-2-77a2a admin-font-size-xs-35909">
                             <a
                               href={doc.file_url}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-purple-600 dark:text-purple-400 font-bold hover:bg-purple-50 transition-colors"
+                              className="admin-display-inline-flex-52083 admin-align-items-center-3960f admin-gap-1-5-58284 admin-padding-inline-3-0e17f admin-padding-block-1-5-ec009 admin-border-radius-lg-5f22e admin-background-white-5e10c admin-dark-bg-slate-800-16ce4 admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-text-color-purple-600-14313 admin-dark-text-purple-400-a7f27 admin-font-bold-69450 admin-hover-bg-purple-50-7694d admin-transition-colors-ceb69"
                             >
                               <span>🔍</span> View Document File
                             </a>
@@ -532,17 +532,17 @@ export const SellersPage: React.FC<SellersPageProps> = ({ initialSellerId, initi
                         )}
 
                         {doc.rejection_reason && (
-                          <div className="text-[11px] text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 p-2.5 rounded-lg border border-rose-200 dark:border-rose-800">
+                          <div className="admin-font-size-11px-d058c admin-text-color-rose-700-b5442 admin-dark-text-rose-300-4947b admin-background-rose-50-0759a admin-dark-bg-rose-950-40-363d8 admin-padding-2-5-9fe52 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-rose-200-959f4 admin-dark-border-rose-800-b33ba">
                             <strong>Feedback:</strong> {doc.rejection_reason}
                           </div>
                         )}
 
-                        <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200/60 dark:border-slate-800">
+                        <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-end-77c08 admin-gap-2-77a2a admin-padding-top-2-f46b6 admin-border-t-b950d admin-border-slate-200-60-31108 admin-dark-border-slate-800-2072c">
                           {doc.status !== "approved" && (
                             <button
                               type="button"
                               onClick={() => promptDocStatusChange(doc.id, "approved")}
-                              className="px-3 py-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 bg-white dark:bg-slate-800 rounded-lg border border-emerald-300 dark:border-emerald-800 transition-colors cursor-pointer"
+                              className="admin-padding-inline-3-0e17f admin-padding-block-1-5-ec009 admin-font-size-xs-35909 admin-font-bold-69450 admin-text-color-emerald-700-cf2c3 admin-dark-text-emerald-300-97840 admin-hover-bg-emerald-50-8d177 admin-dark-hover-bg-emerald-950-50-ed8b9 admin-background-white-5e10c admin-dark-bg-slate-800-16ce4 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-emerald-300-66f42 admin-dark-border-emerald-800-1e2c8 admin-transition-colors-ceb69 admin-cursor-pointer-34516"
                             >
                               ✓ Verify Document
                             </button>
@@ -550,14 +550,14 @@ export const SellersPage: React.FC<SellersPageProps> = ({ initialSellerId, initi
                           <button
                             type="button"
                             onClick={() => promptDocStatusChange(doc.id, "replacement_requested")}
-                            className="px-3 py-1.5 text-xs font-bold text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/50 bg-white dark:bg-slate-800 rounded-lg border border-amber-300 dark:border-amber-800 transition-colors cursor-pointer"
+                            className="admin-padding-inline-3-0e17f admin-padding-block-1-5-ec009 admin-font-size-xs-35909 admin-font-bold-69450 admin-text-color-amber-700-85d79 admin-dark-text-amber-300-c2f75 admin-hover-bg-amber-50-3e162 admin-dark-hover-bg-amber-950-50-ffe5f admin-background-white-5e10c admin-dark-bg-slate-800-16ce4 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-amber-300-06f21 admin-dark-border-amber-800-a76b7 admin-transition-colors-ceb69 admin-cursor-pointer-34516"
                           >
                             Request Correction
                           </button>
                           <button
                             type="button"
                             onClick={() => promptDocStatusChange(doc.id, "rejected")}
-                            className="px-3 py-1.5 text-xs font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/50 bg-white dark:bg-slate-800 rounded-lg border border-rose-300 dark:border-rose-800 transition-colors cursor-pointer"
+                            className="admin-padding-inline-3-0e17f admin-padding-block-1-5-ec009 admin-font-size-xs-35909 admin-font-bold-69450 admin-text-color-rose-700-b5442 admin-dark-text-rose-300-4947b admin-hover-bg-rose-50-85cfc admin-dark-hover-bg-rose-950-50-2f506 admin-background-white-5e10c admin-dark-bg-slate-800-16ce4 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-rose-300-3b7f9 admin-dark-border-rose-800-b33ba admin-transition-colors-ceb69 admin-cursor-pointer-34516"
                           >
                             Reject
                           </button>
@@ -571,31 +571,31 @@ export const SellersPage: React.FC<SellersPageProps> = ({ initialSellerId, initi
 
             {/* Tab 2: Bank & Tax Identifiers */}
             {activeProfileTab === "bank" && (
-              <div className="space-y-4 max-w-3xl">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
-                    <span className="text-slate-400 text-[10px] font-bold uppercase block mb-0.5">Bank Name</span>
-                    <span className="font-bold text-slate-900 dark:text-white text-sm">{s.bank_name || "—"}</span>
+              <div className="admin-vertical-space-4-3e7ce admin-max-width-3xl-fa3f7">
+                <div className="admin-display-grid-f3c54 admin-grid-cols-1-d7c83 admin-sm-grid-cols-2-e00ad admin-gap-3-1004c admin-font-size-xs-35909">
+                  <div className="admin-padding-3-5-56796 admin-border-radius-xl-a217b admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-background-slate-50-50-dc229 admin-dark-bg-slate-900-40-c50b8">
+                    <span className="admin-text-color-slate-400-8d44c admin-font-size-10px-1dc57 admin-font-bold-69450 admin-uppercase-117ec admin-display-block-0214b admin-margin-bottom-0-5-166af">Bank Name</span>
+                    <span className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-font-size-sm-fc747">{s.bank_name || "—"}</span>
                   </div>
-                  <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
-                    <span className="text-slate-400 text-[10px] font-bold uppercase block mb-0.5">Account Number</span>
-                    <span className="font-mono font-bold text-slate-900 dark:text-white text-sm">{s.account_number || "—"}</span>
+                  <div className="admin-padding-3-5-56796 admin-border-radius-xl-a217b admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-background-slate-50-50-dc229 admin-dark-bg-slate-900-40-c50b8">
+                    <span className="admin-text-color-slate-400-8d44c admin-font-size-10px-1dc57 admin-font-bold-69450 admin-uppercase-117ec admin-display-block-0214b admin-margin-bottom-0-5-166af">Account Number</span>
+                    <span className="admin-font-mono-0e657 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-font-size-sm-fc747">{s.account_number || "—"}</span>
                   </div>
-                  <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
-                    <span className="text-slate-400 text-[10px] font-bold uppercase block mb-0.5">IFSC Code</span>
-                    <span className="font-mono font-bold text-slate-900 dark:text-white text-sm">{s.ifsc_code || "—"}</span>
+                  <div className="admin-padding-3-5-56796 admin-border-radius-xl-a217b admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-background-slate-50-50-dc229 admin-dark-bg-slate-900-40-c50b8">
+                    <span className="admin-text-color-slate-400-8d44c admin-font-size-10px-1dc57 admin-font-bold-69450 admin-uppercase-117ec admin-display-block-0214b admin-margin-bottom-0-5-166af">IFSC Code</span>
+                    <span className="admin-font-mono-0e657 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-font-size-sm-fc747">{s.ifsc_code || "—"}</span>
                   </div>
-                  <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
-                    <span className="text-slate-400 text-[10px] font-bold uppercase block mb-0.5">UPI ID</span>
-                    <span className="font-mono font-bold text-slate-900 dark:text-white text-sm">{s.upi_id || "—"}</span>
+                  <div className="admin-padding-3-5-56796 admin-border-radius-xl-a217b admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-background-slate-50-50-dc229 admin-dark-bg-slate-900-40-c50b8">
+                    <span className="admin-text-color-slate-400-8d44c admin-font-size-10px-1dc57 admin-font-bold-69450 admin-uppercase-117ec admin-display-block-0214b admin-margin-bottom-0-5-166af">UPI ID</span>
+                    <span className="admin-font-mono-0e657 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-font-size-sm-fc747">{s.upi_id || "—"}</span>
                   </div>
-                  <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
-                    <span className="text-slate-400 text-[10px] font-bold uppercase block mb-0.5">GSTIN</span>
-                    <span className="font-mono font-bold text-slate-900 dark:text-white text-sm">{s.gstin || "—"}</span>
+                  <div className="admin-padding-3-5-56796 admin-border-radius-xl-a217b admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-background-slate-50-50-dc229 admin-dark-bg-slate-900-40-c50b8">
+                    <span className="admin-text-color-slate-400-8d44c admin-font-size-10px-1dc57 admin-font-bold-69450 admin-uppercase-117ec admin-display-block-0214b admin-margin-bottom-0-5-166af">GSTIN</span>
+                    <span className="admin-font-mono-0e657 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-font-size-sm-fc747">{s.gstin || "—"}</span>
                   </div>
-                  <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
-                    <span className="text-slate-400 text-[10px] font-bold uppercase block mb-0.5">PAN Number</span>
-                    <span className="font-mono font-bold text-slate-900 dark:text-white text-sm">{s.pan_number || "—"}</span>
+                  <div className="admin-padding-3-5-56796 admin-border-radius-xl-a217b admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-background-slate-50-50-dc229 admin-dark-bg-slate-900-40-c50b8">
+                    <span className="admin-text-color-slate-400-8d44c admin-font-size-10px-1dc57 admin-font-bold-69450 admin-uppercase-117ec admin-display-block-0214b admin-margin-bottom-0-5-166af">PAN Number</span>
+                    <span className="admin-font-mono-0e657 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-font-size-sm-fc747">{s.pan_number || "—"}</span>
                   </div>
                 </div>
               </div>
@@ -605,29 +605,29 @@ export const SellersPage: React.FC<SellersPageProps> = ({ initialSellerId, initi
             {activeProfileTab === "products" && (
               <div>
                 {products.length === 0 ? (
-                  <div className="py-12 text-center text-slate-400 text-xs">
+                  <div className="admin-padding-block-12-61357 admin-text-color-center-ca6bf admin-text-color-slate-400-8d44c admin-font-size-xs-35909">
                     No products cataloged under this store yet.
                   </div>
                 ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs border-collapse">
+                  <div className="admin-overflow-x-auto-1384f">
+                    <table className="admin-width-full-6da6a admin-text-color-left-2eba0 admin-font-size-xs-35909 admin-border-collapse-4583f">
                       <thead>
-                        <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/40 text-[10px] font-bold text-slate-500 uppercase">
-                          <th className="px-4 py-3">Product Name</th>
-                          <th className="px-4 py-3">Price</th>
-                          <th className="px-4 py-3">Stock Quantity</th>
-                          <th className="px-4 py-3">Category</th>
-                          <th className="px-4 py-3">Listing Status</th>
+                        <tr className="admin-border-b-65fdb admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-background-slate-50-75-3f7dd admin-dark-bg-slate-800-40-f7b29 admin-font-size-10px-1dc57 admin-font-bold-69450 admin-text-color-slate-500-30426 admin-uppercase-117ec">
+                          <th className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5">Product Name</th>
+                          <th className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5">Price</th>
+                          <th className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5">Stock Quantity</th>
+                          <th className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5">Category</th>
+                          <th className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5">Listing Status</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      <tbody className="admin-divide-y-fa6ac admin-divide-slate-100-dd26e admin-dark-divide-slate-800-40a18">
                         {products.map((p) => (
-                          <tr key={p.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
-                            <td className="px-4 py-3 font-bold text-slate-900 dark:text-white">{p.name}</td>
-                            <td className="px-4 py-3 font-mono font-bold text-slate-900 dark:text-white">₹{p.price}</td>
-                            <td className="px-4 py-3 font-semibold text-slate-700 dark:text-slate-300">{p.stock}</td>
-                            <td className="px-4 py-3 text-slate-500">{p.category}</td>
-                            <td className="px-4 py-3"><StatusBadge status={p.status || "published"} size="sm" /></td>
+                          <tr key={p.id} className="admin-hover-bg-slate-50-50-c63a0 admin-dark-hover-bg-slate-800-40-b1c92">
+                            <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">{p.name}</td>
+                            <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5 admin-font-mono-0e657 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">₹{p.price}</td>
+                            <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5 admin-font-semibold-e83a7 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110">{p.stock}</td>
+                            <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5 admin-text-color-slate-500-30426">{p.category}</td>
+                            <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5"><StatusBadge status={p.status || "published"} size="sm" /></td>
                           </tr>
                         ))}
                       </tbody>
@@ -641,29 +641,29 @@ export const SellersPage: React.FC<SellersPageProps> = ({ initialSellerId, initi
             {activeProfileTab === "orders" && (
               <div>
                 {recentOrders.length === 0 ? (
-                  <div className="py-12 text-center text-slate-400 text-xs">
+                  <div className="admin-padding-block-12-61357 admin-text-color-center-ca6bf admin-text-color-slate-400-8d44c admin-font-size-xs-35909">
                     No orders fulfilled by this merchant yet.
                   </div>
                 ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs border-collapse">
+                  <div className="admin-overflow-x-auto-1384f">
+                    <table className="admin-width-full-6da6a admin-text-color-left-2eba0 admin-font-size-xs-35909 admin-border-collapse-4583f">
                       <thead>
-                        <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/40 text-[10px] font-bold text-slate-500 uppercase">
-                          <th className="px-4 py-3">Order Number</th>
-                          <th className="px-4 py-3">Date</th>
-                          <th className="px-4 py-3">Total Amount</th>
-                          <th className="px-4 py-3">Payment</th>
-                          <th className="px-4 py-3">Status</th>
+                        <tr className="admin-border-b-65fdb admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-background-slate-50-75-3f7dd admin-dark-bg-slate-800-40-f7b29 admin-font-size-10px-1dc57 admin-font-bold-69450 admin-text-color-slate-500-30426 admin-uppercase-117ec">
+                          <th className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5">Order Number</th>
+                          <th className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5">Date</th>
+                          <th className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5">Total Amount</th>
+                          <th className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5">Payment</th>
+                          <th className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5">Status</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      <tbody className="admin-divide-y-fa6ac admin-divide-slate-100-dd26e admin-dark-divide-slate-800-40a18">
                         {recentOrders.map((o) => (
-                          <tr key={o.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
-                            <td className="px-4 py-3 font-mono font-bold text-slate-900 dark:text-white">{o.order_number}</td>
-                            <td className="px-4 py-3 text-slate-500">{new Date(o.created_at).toLocaleString()}</td>
-                            <td className="px-4 py-3 font-bold text-slate-900 dark:text-white">₹{o.total}</td>
-                            <td className="px-4 py-3 uppercase text-[10px]">{o.payment_method} · {o.payment_status}</td>
-                            <td className="px-4 py-3"><StatusBadge status={o.order_status} size="sm" /></td>
+                          <tr key={o.id} className="admin-hover-bg-slate-50-50-c63a0 admin-dark-hover-bg-slate-800-40-b1c92">
+                            <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5 admin-font-mono-0e657 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">{o.order_number}</td>
+                            <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5 admin-text-color-slate-500-30426">{new Date(o.created_at).toLocaleString()}</td>
+                            <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">₹{o.total}</td>
+                            <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5 admin-uppercase-117ec admin-font-size-10px-1dc57">{o.payment_method} · {o.payment_status}</td>
+                            <td className="admin-padding-inline-4-f0fae admin-padding-block-3-1b2d5"><StatusBadge status={o.order_status} size="sm" /></td>
                           </tr>
                         ))}
                       </tbody>
@@ -675,19 +675,19 @@ export const SellersPage: React.FC<SellersPageProps> = ({ initialSellerId, initi
 
             {/* Tab 5: Audit Trail */}
             {activeProfileTab === "audit" && (
-              <div className="space-y-3">
+              <div className="admin-vertical-space-3-6ed54">
                 {auditLogs.length === 0 ? (
-                  <div className="py-12 text-center text-slate-400 text-xs">
+                  <div className="admin-padding-block-12-61357 admin-text-color-center-ca6bf admin-text-color-slate-400-8d44c admin-font-size-xs-35909">
                     No administrative audit records logged for this seller.
                   </div>
                 ) : (
                   auditLogs.map((log) => (
-                    <div key={log.id} className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 space-y-1 text-xs">
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-purple-700 dark:text-purple-300">{log.action}</span>
-                        <span className="text-[11px] text-slate-400">{new Date(log.created_at).toLocaleString()}</span>
+                    <div key={log.id} className="admin-padding-3-5-56796 admin-border-radius-xl-a217b admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-background-slate-50-50-dc229 admin-dark-bg-slate-900-40-c50b8 admin-vertical-space-1-da7c3 admin-font-size-xs-35909">
+                      <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22">
+                        <span className="admin-font-bold-69450 admin-text-color-purple-700-afc96 admin-dark-text-purple-300-f5003">{log.action}</span>
+                        <span className="admin-font-size-11px-d058c admin-text-color-slate-400-8d44c">{new Date(log.created_at).toLocaleString()}</span>
                       </div>
-                      <div className="text-slate-600 dark:text-slate-300">
+                      <div className="admin-text-color-slate-600-2d6fb admin-dark-text-slate-300-ca110">
                         Admin: <strong>{log.admin_name}</strong> · Reason: {log.reason || "Operational review"}
                       </div>
                     </div>
@@ -716,10 +716,10 @@ export const SellersPage: React.FC<SellersPageProps> = ({ initialSellerId, initi
   // RENDER: FULL-WIDTH SELLERS DIRECTORY TABLE VIEW
   // ─────────────────────────────────────────────────────────────
   return (
-    <div className="space-y-4 w-full min-w-0">
+    <div className="admin-vertical-space-4-3e7ce admin-width-full-6da6a admin-min-width-0-7e0b7">
       <div>
         <h2 className="admin-heading">Seller Management & KYC Verification</h2>
-        <p className="admin-desc mt-0.5">
+        <p className="admin-desc admin-margin-top-0-5-15e1b">
           Merchant store approvals, compliance verification, GSTIN checks, and operational controls.
         </p>
       </div>

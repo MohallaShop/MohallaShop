@@ -396,14 +396,14 @@ export default function CartPage({
     if (!showLocationBanner) return null;
 
     return (
-      <div className="w-full bg-[#FFF5F1] border border-[#FED7AA]/80 rounded-2xl p-2.5 sm:p-3 mb-2.5 shadow-2xs animate-fade-in">
-        <div className="flex items-center justify-between gap-2.5 sm:gap-3">
+      <div className="cartpage__container-001 animate-fade-in">
+        <div className="cartpage__layout-001">
           {/* Left: Location Pin Icon with Alert Badge */}
-          <div className="relative flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#FFE4E6] flex items-center justify-center shadow-2xs">
+          <div className="cartpage__pill-001">
             <svg
               viewBox="0 0 24 24"
               fill="currentColor"
-              className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-[#EF4444]"
+              className="cartpage__icon-001"
             >
               <path
                 fillRule="evenodd"
@@ -411,19 +411,19 @@ export default function CartPage({
                 clipRule="evenodd"
               />
             </svg>
-            <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[#F97316] text-white text-[8px] font-black flex items-center justify-center border border-white leading-none shadow-2xs">
+            <span className="cartpage__status-badge-001">
               !
             </span>
           </div>
 
           {/* Center: Title & Subtitle */}
-          <div className="min-w-0 flex-1">
-            <h4 className="text-xs sm:text-[13px] font-black text-[#1A1A2E] leading-tight">
+          <div className="cartpage__container-002">
+            <h4 className="cartpage__heading-001">
               {locationPermissionState === "unavailable"
                 ? "Location not available"
                 : "Location access is off"}
             </h4>
-            <p className="text-[10px] sm:text-[11px] text-[#6B6580] leading-tight mt-0.5">
+            <p className="cartpage__copy-001">
               {locationPermissionState === "unavailable"
                 ? "Please enter your delivery address to continue."
                 : "Allow location to find nearby shops & delivery options."}
@@ -432,7 +432,7 @@ export default function CartPage({
               <button
                 type="button"
                 onClick={handleEnterAddressClick}
-                className="text-[9.5px] sm:text-[10px] text-[#5B21F5] hover:text-[#4A17D4] font-bold mt-1 inline-flex items-center gap-0.5 cursor-pointer hover:underline"
+                className="cartpage__action-button-001"
               >
                 <span>Enter address manually</span>
                 <span>→</span>
@@ -445,7 +445,7 @@ export default function CartPage({
             <button
               type="button"
               onClick={handleEnterAddressClick}
-              className="px-3.5 sm:px-4 py-1.5 rounded-full bg-[#5B21F5] hover:bg-[#4A17D4] active:bg-[#3B11B8] text-white font-extrabold text-[11px] sm:text-xs shadow-2xs transition-all cursor-pointer flex-shrink-0 active:scale-95 whitespace-nowrap"
+              className="cartpage__action-button-002"
             >
               Enter Address
             </button>
@@ -454,11 +454,11 @@ export default function CartPage({
               type="button"
               onClick={handleAllowLocationClick}
               disabled={isDetectingLocation}
-              className="px-3.5 sm:px-4 py-1.5 rounded-full bg-white hover:bg-[#F5F3FF] active:bg-[#EDE9FE] border border-[#DDD6FE] text-[#5B21F5] font-extrabold text-[11px] sm:text-xs shadow-2xs transition-all cursor-pointer flex-shrink-0 flex items-center gap-1 active:scale-95 disabled:opacity-75 whitespace-nowrap"
+              className="cartpage__action-button-003"
             >
               {isDetectingLocation ? (
                 <>
-                  <span className="w-3 h-3 border-2 border-[#5B21F5] border-t-transparent rounded-full animate-spin" />
+                  <span className="cartpage__status-badge-002" />
                   <span>Allowing...</span>
                 </>
               ) : (
@@ -470,12 +470,12 @@ export default function CartPage({
 
         {/* Helpful notice if permission was previously blocked in browser settings */}
         {locationErrorNotice && (
-          <div className="mt-2 pt-1.5 border-t border-[#FED7AA]/60 text-[10px] text-[#C2410C] font-semibold flex items-center justify-between gap-2">
-            <span className="truncate">{locationErrorNotice}</span>
+          <div className="cartpage__layout-002">
+            <span className="cartpage__text-001">{locationErrorNotice}</span>
             <button
               type="button"
               onClick={handleEnterAddressClick}
-              className="underline font-bold text-[#5B21F5] cursor-pointer flex-shrink-0 whitespace-nowrap"
+              className="cartpage__action-button-004"
             >
               Enter Address
             </button>
@@ -571,20 +571,20 @@ export default function CartPage({
   // ─── EMPTY CART STATE ──────────────────────────────────────────────────────────
   if (cartItems.length === 0) {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-16 sm:py-24 text-center animate-fade-in relative">
-        <div className="w-24 h-24 sm:w-28 sm:h-28 mx-auto mb-6 bg-[#F0EEFF] rounded-3xl flex items-center justify-center p-4 shadow-inner border border-[#E4E0F5]">
-          <CartIcon className="w-16 h-16 sm:w-20 sm:h-20 text-[#5B21F5] drop-shadow-md" />
+      <div className="cartpage__container-003 animate-fade-in">
+        <div className="cartpage__layout-003">
+          <CartIcon className="cartpage__carticon-001" />
         </div>
-        <h1 className="text-2xl sm:text-3xl font-black text-[#1A1A2E] font-display mb-2">
+        <h1 className="cartpage__heading-002">
           Your cart is empty
         </h1>
-        <p className="text-sm sm:text-base text-[#7C6FA0] mb-8 max-w-md mx-auto leading-relaxed">
+        <p className="cartpage__copy-002">
           Explore local neighborhood stores near you and add daily essentials with superfast 10–15 min Mohalla delivery.
         </p>
         <button
           type="button"
           onClick={onContinueShopping}
-          className="inline-flex items-center justify-center gap-2.5 bg-[#5B21F5] hover:bg-[#4A17D4] active:scale-[0.98] text-white font-bold px-8 py-3.5 rounded-2xl shadow-lg shadow-[#5B21F5]/25 transition-all text-sm sm:text-base cursor-pointer"
+          className="cartpage__action-button-005"
         >
           <span>🏪</span>
           <span>Explore Neighborhood Shops</span>
@@ -595,16 +595,16 @@ export default function CartPage({
 
   // ─── DEDICATED CART PAGE ───────────────────────────────────────────────────────
   return (
-    <div className="w-full max-w-[1560px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 pt-2 sm:pt-4 pb-36 lg:pb-12 animate-fade-in">
+    <div className="cartpage__container-004 animate-fade-in">
       {/* Page Title & Compact Back Action */}
-      <div className="flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-4 px-0.5 sm:px-0">
+      <div className="cartpage__layout-004">
 
-        <div className="flex items-center gap-2 min-w-0">
-          <h1 className="text-lg sm:text-xl font-black text-[#1A1A2E] font-display tracking-tight truncate">
+        <div className="cartpage__layout-005">
+          <h1 className="cartpage__heading-003">
             Shopping Cart
           </h1>
           {totalQty > 0 && (
-            <span className="text-[10.5px] sm:text-xs font-bold bg-[#EDE9FE] text-[#5B21F5] px-2 py-0.5 rounded-full flex-shrink-0">
+            <span className="cartpage__status-badge-003">
               {totalQty} {totalQty === 1 ? "item" : "items"}
             </span>
           )}
@@ -612,9 +612,9 @@ export default function CartPage({
       </div>
 
       {/* Main Grid: Left Items / Right Bill Summary */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-6 lg:gap-8 items-start">
+      <div className="cartpage__grid-001">
         {/* LEFT: Cart Items Grouped by Shop (lg:col-span-7) */}
-        <div className="lg:col-span-7 space-y-3 sm:space-y-4">
+        <div className="cartpage__container-005">
           {/* ⚡ TOP DELIVERY OPTIONS SELECTOR (Instant, Schedule, Self Pickup) */}
           <DeliveryOptionsSelector
             value={delivery}
@@ -623,69 +623,69 @@ export default function CartPage({
           />
 
           {/* Free Delivery Banner with Progress Bar (Rounded box, perfectly justified & padded) */}
-          <div className="w-full bg-[#FAF9FF] border border-[#D4CEF2] rounded-2xl p-3 sm:p-3.5 shadow-2xs">
-            <div className="flex items-center justify-between gap-2.5">
-              <div className="flex items-center gap-2 min-w-0 flex-1">
-                <span className="text-sm sm:text-base flex-shrink-0 leading-none">
+          <div className="cartpage__container-006">
+            <div className="cartpage__layout-006">
+              <div className="cartpage__layout-007">
+                <span className="cartpage__text-002">
                   {amountForFreeDelivery > 0 ? "🛵" : "🎉"}
                 </span>
-                <div className="min-w-0 flex-1">
+                <div className="cartpage__container-002">
                   {amountForFreeDelivery > 0 ? (
-                    <span className="text-[10px] sm:text-[11px] font-bold text-[#1A1A2E] leading-tight block">
-                      Add <span className="text-[#5B21F5]">₹{amountForFreeDelivery}</span> for <span className="text-[#16A34A]">FREE Delivery</span>
+                    <span className="cartpage__text-003">
+                      Add <span className="cartpage__text-004">₹{amountForFreeDelivery}</span> for <span className="cartpage__text-005">FREE Delivery</span>
                     </span>
                   ) : (
-                    <span className="text-[10px] sm:text-[11px] font-bold text-[#16A34A] leading-tight block">
+                    <span className="cartpage__text-006">
                       FREE Delivery Unlocked!
                     </span>
                   )}
                 </div>
               </div>
-              <span className="text-[9px] sm:text-[9.5px] font-extrabold text-[#5B21F5] flex-shrink-0 bg-[#EDE9FE] px-2 py-0.5 rounded-full leading-normal">
+              <span className="cartpage__status-badge-004">
                 ₹{itemTotal}/₹199
               </span>
             </div>
 
             {/* Progress track */}
-            <div className="w-full bg-[#E8E4F8] h-1 rounded-full overflow-hidden mt-2">
+            <div className="cartpage__pill-002">
               <div
-                className="h-full bg-gradient-to-r from-[#7C3AED] to-[#5B21F5] rounded-full transition-all duration-300"
+                className="cartpage__pill-003"
                 style={{ width: `${freeDeliveryProgress}%` }}
               />
             </div>
           </div>
 
           {/* Unified Product Section for All Shops (Square, Edge-to-Edge) */}
-          <div className="bg-white rounded-none border-y border-x-0 sm:border sm:rounded-none border-[#E4E0F5] -mx-3 sm:mx-0 overflow-hidden shadow-none sm:shadow-2xs divide-y divide-[#E4E0F5]">
+          <div className="cartpage__container-007">
             {Object.entries(byShop).map(([shopName, items]) => (
               <div
                 key={shopName}
-                className="divide-y divide-[#F0EEFF]"
+                className="cartpage__container-008"
               >
               {/* Shop Header */}
-              <div className="bg-[#FAF9FF] px-3 sm:px-4 py-2 sm:py-2.5 border-b border-[#E4E0F5] flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0 flex-1">
-                  <div className="w-7 h-7 rounded-lg bg-white border border-[#E4E0F5] flex items-center justify-center text-sm flex-shrink-0 shadow-2xs">
+              <div className="cartpage__layout-008">
+                <div className="cartpage__layout-007">
+                  <div className="cartpage__card-001">
                     🏪
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <h2 className="text-[11.5px] sm:text-sm font-bold text-[#1A1A2E] leading-tight truncate">
+                  <div className="cartpage__container-002">
+                    <h2 className="cartpage__heading-004">
                       {shopName}
                     </h2>
-                    <p className="text-[9px] sm:text-[9.5px] text-[#7C6FA0] flex items-center gap-1 mt-0.5 leading-none">
-                      <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#16A34A] flex-shrink-0" />
+                    <p className="cartpage__copy-003">
+                      <span className="cartpage__status-badge-005" />
                       <span>Instant Delivery · 10–15 mins</span>
                     </p>
                   </div>
                 </div>
 
-                <span className="text-[8.5px] sm:text-[9.5px] font-bold bg-[#DCFCE7] text-[#15803D] px-2 py-0.5 rounded-full flex-shrink-0 whitespace-nowrap">
+                <span className="cartpage__status-badge-006">
                   ✓ Verified
                 </span>
               </div>
 
               {/* Items in this shop */}
-              <div className="divide-y divide-[#F0EEFF]">
+              <div className="cartpage__container-008">
                 {items.map((item) => {
                   const { displayName, displayUnit } = getProductDisplay(item);
                   const validPrice = Math.max(0, Number(item.price) || 0);
@@ -700,46 +700,46 @@ export default function CartPage({
                   return (
                     <article
                       key={`${item.shop || "shop"}-${item.name}`}
-                      className="p-2.5 pr-3.5 sm:p-3.5 hover:bg-[#FAF9FF]/60 transition-colors"
+                      className="cartpage__article-001"
                     >
-                      <div className="flex items-center justify-between gap-2 sm:gap-3.5">
+                      <div className="cartpage__layout-009">
                         {/* Image & Product Info */}
-                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-                          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-[#F8F7FF] overflow-hidden flex-shrink-0 relative border border-[#E4E0F5] flex items-center justify-center shadow-2xs">
+                        <div className="cartpage__layout-010">
+                          <div className="cartpage__layout-011">
                             {item.img ? (
                               <img
                                 src={item.img}
                                 alt={item.name}
-                                className="w-full h-full object-cover"
+                                className="cartpage__image-001"
                                 loading="lazy"
                               />
                             ) : (
-                              <span className="text-xl sm:text-2xl">{item.emoji || "🛍️"}</span>
+                              <span className="cartpage__text-007">{item.emoji || "🛍️"}</span>
                             )}
                           </div>
 
-                          <div className="min-w-0 flex-1">
+                          <div className="cartpage__container-002">
                             <h3
-                              className="text-[11px] sm:text-[12.5px] font-bold text-[#1A1A2E] leading-tight break-words line-clamp-2"
+                              className="cartpage__heading-005"
                               title={item.name}
                             >
                               {displayName}
                             </h3>
 
                             {displayUnit ? (
-                              <div className="mt-0.5">
-                                <span className="inline-flex items-center text-[8.5px] sm:text-[9.5px] font-semibold text-[#5B21F5] bg-[#EDE9FE] px-1.5 py-0.5 rounded leading-none">
+                              <div className="cartpage__container-009">
+                                <span className="cartpage__text-008">
                                   {displayUnit}
                                 </span>
                               </div>
                             ) : null}
 
-                            <div className="flex items-baseline gap-1.5 mt-0.5">
-                              <span className="text-[11px] sm:text-[12.5px] font-extrabold text-[#1A1A2E]">
+                            <div className="cartpage__layout-012">
+                              <span className="cartpage__text-009">
                                 ₹{validPrice}
                               </span>
                               {hasSavings && (
-                                <span className="text-[9px] sm:text-[10px] text-[#9E93BE] line-through">
+                                <span className="cartpage__text-010">
                                   ₹{mrp}
                                 </span>
                               )}
@@ -748,33 +748,33 @@ export default function CartPage({
                         </div>
 
                         {/* Quantity Stepper & Subtotal (Compact Pill) */}
-                        <div className="flex flex-col items-end gap-1 flex-shrink-0 mr-1 sm:mr-0">
-                          <div className="flex items-center border border-[#D4CEF2] rounded-full bg-white shadow-2xs overflow-hidden">
+                        <div className="cartpage__layout-013">
+                          <div className="cartpage__card-002">
                             <button
                               type="button"
                               onClick={() => {
                                 if (validQty === 1) onRemove(item.name);
                                 else onUpdateQty(item.name, validQty - 1);
                               }}
-                              className="w-5.5 h-5.5 sm:w-6.5 sm:h-6.5 flex items-center justify-center text-[#5B21F5] hover:bg-[#F0EEFF] font-bold text-xs transition-colors cursor-pointer"
+                              className="cartpage__action-button-006"
                               aria-label="Decrease quantity"
                             >
                               −
                             </button>
-                            <span className="w-5 sm:w-6 text-center text-[10.5px] sm:text-xs font-black text-[#1A1A2E]">
+                            <span className="cartpage__text-011">
                               {validQty}
                             </span>
                             <button
                               type="button"
                               onClick={() => onUpdateQty(item.name, validQty + 1)}
-                              className="w-5.5 h-5.5 sm:w-6.5 sm:h-6.5 flex items-center justify-center text-[#5B21F5] hover:bg-[#F0EEFF] font-bold text-xs transition-colors cursor-pointer"
+                              className="cartpage__action-button-006"
                               aria-label="Increase quantity"
                             >
                               +
                             </button>
                           </div>
 
-                          <span className="text-[10.5px] sm:text-[11.5px] font-extrabold text-[#1A1A2E]">
+                          <span className="cartpage__text-012">
                             ₹{validPrice * validQty}
                           </span>
                         </div>
@@ -789,7 +789,7 @@ export default function CartPage({
         </div>
 
         {/* RIGHT: Bill Summary (lg:col-span-5) - STABLE / STICKY ON DESKTOP */}
-        <aside className="lg:col-span-5 space-y-4 lg:sticky lg:top-20 self-start">
+        <aside className="cartpage__sidebar-001">
           {/* 🎟️ APPLY COUPONS (Above Payment Summary, Below Products on Mobile) */}
           <CouponSection
             appliedCoupon={activeCoupon}
@@ -800,22 +800,22 @@ export default function CartPage({
           />
 
           {/* 🧾 BILL DETAILS (Payment Summary with image receipt style) */}
-          <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E4E0F5] overflow-hidden shadow-xs flex flex-col">
-            <div className="p-3.5 sm:p-5 pb-3 space-y-3">
-              <h2 className="text-xs sm:text-sm font-bold text-[#1A1A2E] uppercase tracking-wider flex items-center gap-2">
+          <div className="cartpage__card-003">
+            <div className="cartpage__container-010">
+              <h2 className="cartpage__heading-006">
                 <span>🧾</span>
                 <span>Bill Details</span>
               </h2>
 
-              <div className="space-y-2 sm:space-y-2.5 text-xs sm:text-sm">
-                <div className="flex justify-between text-[#524B66]">
+              <div className="cartpage__container-011">
+                <div className="cartpage__layout-014">
                   <span>Items Subtotal</span>
-                  <span className="font-semibold text-[#1A1A2E]">₹{itemTotal}</span>
+                  <span className="cartpage__text-013">₹{itemTotal}</span>
                 </div>
 
                 {activeCoupon && (couponDiscount > 0 || activeCoupon.discountType === "free_delivery") && (
-                  <div className="flex justify-between items-center text-[#15803D] font-bold bg-[#DCFCE7]/80 px-2.5 py-1.5 rounded-xl text-xs sm:text-sm animate-fade-in">
-                    <span className="flex items-center gap-1.5">
+                  <div className="cartpage__layout-015 animate-fade-in">
+                    <span className="cartpage__text-014">
                       <span>🏷️</span>
                       <span>Discount ({activeCoupon.code})</span>
                     </span>
@@ -827,47 +827,47 @@ export default function CartPage({
                   </div>
                 )}
 
-                <div className="flex justify-between text-[#524B66]">
-                  <div className="flex items-center gap-1">
+                <div className="cartpage__layout-014">
+                  <div className="cartpage__layout-016">
                     <span>Delivery Partner Fee</span>
                     {deliveryFee === 0 && (
-                      <span className="text-[10px] text-[#16A34A] font-bold bg-[#DCFCE7] px-1.5 py-0.2 rounded">
+                      <span className="cartpage__text-015 py-0.2">
                         OFFER
                       </span>
                     )}
                   </div>
                   {deliveryFee === 0 ? (
-                    <span className="font-bold text-[#16A34A]">FREE</span>
+                    <span className="cartpage__text-016">FREE</span>
                   ) : (
-                    <span className="font-semibold text-[#1A1A2E]">₹{deliveryFee}</span>
+                    <span className="cartpage__text-013">₹{deliveryFee}</span>
                   )}
                 </div>
 
-                <div className="flex justify-between text-[#524B66]">
+                <div className="cartpage__layout-014">
                   <span>Platform Support Fee</span>
-                  <span className="font-semibold text-[#1A1A2E]">₹{platformFee}</span>
+                  <span className="cartpage__text-013">₹{platformFee}</span>
                 </div>
 
-                <div className="h-px bg-[#E4E0F5] my-2" />
+                <div className="cartpage__container-012" />
 
                 {/* Grand total row (matching user's image) */}
-                <div className="flex justify-between items-center text-base sm:text-lg font-black text-[#1A1A2E] font-display">
-                  <div className="relative flex items-center gap-1.5">
+                <div className="cartpage__layout-017">
+                  <div className="cartpage__layout-018">
                     <span>Grand total</span>
                     <button
                       type="button"
                       onClick={() => setShowBillInfo(!showBillInfo)}
-                      className="inline-flex items-center justify-center w-4 h-4 rounded-full text-[#6C2BD9] hover:bg-[#EDE9FE] transition-colors cursor-pointer"
+                      className="cartpage__action-button-007"
                       aria-label="Bill information"
                       title="Inclusive of all taxes & fees"
                     >
-                      <svg viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5">
+                      <svg viewBox="0 0 20 20" fill="currentColor" className="cartpage__icon-002">
                         <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
                       </svg>
                     </button>
                     {showBillInfo && (
-                      <div className="absolute left-0 bottom-full mb-1.5 z-30 w-60 bg-[#1A1A2E] text-white text-[11px] leading-snug rounded-xl p-3 shadow-xl border border-white/10 animate-in fade-in zoom-in-95">
-                        <div className="flex items-start justify-between gap-1 mb-1 font-bold">
+                      <div className="cartpage__container-013 animate-in fade-in zoom-in-95">
+                        <div className="cartpage__layout-019">
                           <span>Final Payable Amount</span>
                           <button
                             type="button"
@@ -875,18 +875,18 @@ export default function CartPage({
                               e.stopPropagation();
                               setShowBillInfo(false);
                             }}
-                            className="text-gray-400 hover:text-white text-xs leading-none p-0.5"
+                            className="cartpage__action-button-008"
                           >
                             ✕
                           </button>
                         </div>
-                        <p className="text-gray-300 font-normal">
+                        <p className="cartpage__copy-004">
                           Inclusive of all item totals, delivery partner fee, platform support fee, and applicable taxes after applied discounts.
                         </p>
                       </div>
                     )}
                   </div>
-                  <span className="text-base sm:text-lg font-black text-[#1A1A2E]">
+                  <span className="cartpage__text-017">
                     ₹{totalPayable}
                   </span>
                 </div>
@@ -894,11 +894,11 @@ export default function CartPage({
             </div>
 
             {/* Wavy scalloped cut separator (as in user's image) */}
-            <div className="w-full overflow-hidden leading-none select-none bg-white -mb-[1px]">
+            <div className="cartpage__container-014">
               <svg
                 viewBox="0 0 600 12"
                 preserveAspectRatio="none"
-                className="w-full h-2.5 sm:h-3 block text-[#EFF6FF] fill-current"
+                className="cartpage__icon-003"
                 aria-hidden="true"
               >
                 <path d="M 0 12 C 6 1, 14 1, 20 12 C 26 1, 34 1, 40 12 C 46 1, 54 1, 60 12 C 66 1, 74 1, 80 12 C 86 1, 94 1, 100 12 C 106 1, 114 1, 120 12 C 126 1, 134 1, 140 12 C 146 1, 154 1, 160 12 C 166 1, 174 1, 180 12 C 186 1, 194 1, 200 12 C 206 1, 214 1, 220 12 C 226 1, 234 1, 240 12 C 246 1, 254 1, 260 12 C 266 1, 274 1, 280 12 C 286 1, 294 1, 300 12 C 306 1, 314 1, 320 12 C 326 1, 334 1, 340 12 C 346 1, 354 1, 360 12 C 366 1, 374 1, 380 12 C 386 1, 394 1, 400 12 C 406 1, 414 1, 420 12 C 426 1, 434 1, 440 12 C 446 1, 454 1, 460 12 C 466 1, 474 1, 480 12 C 486 1, 494 1, 500 12 C 506 1, 514 1, 520 12 C 526 1, 534 1, 540 12 C 546 1, 554 1, 560 12 C 566 1, 574 1, 580 12 C 586 1, 594 1, 600 12 L 600 12 L 0 12 Z" />
@@ -906,22 +906,22 @@ export default function CartPage({
             </div>
 
             {/* Light Blue Savings Banner (Exact layout and colors from user's image) */}
-            <div className="bg-[#EFF6FF] px-4 sm:px-6 py-3 sm:py-3.5 flex justify-between items-center">
-              <span className="text-xs sm:text-sm font-bold text-[#1D4ED8]">
+            <div className="cartpage__layout-020">
+              <span className="cartpage__text-018">
                 Your total savings
               </span>
-              <span className="text-xs sm:text-sm font-extrabold text-[#1D4ED8]">
+              <span className="cartpage__text-019">
                 ₹{finalSavings}
               </span>
             </div>
 
             {/* Desktop Proceed Button */}
-            <div className="hidden lg:flex flex-col gap-2 p-4 sm:p-5 pt-3 bg-white border-t border-[#E4E0F5]">
+            <div className="cartpage__container-015">
               {renderLocationBanner()}
               <button
                 type="button"
                 onClick={handleProceedClick}
-                className="w-full bg-[#5B21F5] hover:bg-[#4A17D4] active:bg-[#3B11B8] text-white font-extrabold py-3.5 sm:py-4 px-4 rounded-xl sm:rounded-2xl shadow-lg shadow-[#5B21F5]/25 flex items-center justify-center gap-2.5 transition-all cursor-pointer text-sm sm:text-base font-display active:scale-[0.98]"
+                className="cartpage__action-button-009"
               >
                 <span>{user ? "Proceed to Checkout" : "Login to Proceed"}</span>
                 <svg
@@ -929,13 +929,13 @@ export default function CartPage({
                   fill="none"
                   stroke="currentColor"
                   strokeWidth={2.5}
-                  className="w-4 h-4 sm:w-5 sm:h-5"
+                  className="cartpage__icon-004"
                 >
                   <path d="M5 12h14M12 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </button>
 
-              <p className="text-[11px] text-[#7C6FA0] text-center">
+              <p className="cartpage__copy-005">
                 {user
                   ? hasSavedAddress
                     ? "Proceed to review delivery slot and payment method"
@@ -950,20 +950,20 @@ export default function CartPage({
       {/* ══════════════════════════════════════════════════════
           MOBILE STICKY ACTION BAR (With Compact Address in State A)
          ══════════════════════════════════════════════════════ */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E4E0F5] px-4 py-3 shadow-lg shadow-black/10 transition-all pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <div className="max-w-md mx-auto">
+      <div className="cartpage__container-016">
+        <div className="cartpage__container-017">
           {/* Mobile Address Strip (Shown in State A) */}
           {hasSavedAddress && activeAddress && (
-            <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[#E4E0F5]/70 text-xs">
-              <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                <span className="text-sm text-[#5B21F5] flex-shrink-0">
+            <div className="cartpage__layout-021">
+              <div className="cartpage__layout-022">
+                <span className="cartpage__text-020">
                   {getTagEmoji(activeAddress.tag)}
                 </span>
-                <div className="min-w-0 flex-1">
-                  <span className="font-extrabold text-[#1A1A2E] leading-snug block">
+                <div className="cartpage__container-002">
+                  <span className="cartpage__text-021">
                     Delivering to {activeAddress.tag || "Home"}
                   </span>
-                  <p className="text-[10px] text-[#7C6FA0] truncate mt-1 leading-normal">
+                  <p className="cartpage__copy-006">
                     {formatAddressDisplay(activeAddress)}
                   </p>
                 </div>
@@ -972,7 +972,7 @@ export default function CartPage({
               <button
                 type="button"
                 onClick={() => setIsSelectModalOpen(true)}
-                className="text-[11px] font-extrabold text-[#5B21F5] bg-[#F4F1FF] hover:bg-[#EDE9FE] px-2.5 py-1 rounded-lg flex-shrink-0 cursor-pointer shadow-2xs border border-[#E4E0F5]"
+                className="cartpage__action-button-010"
               >
                 Change
               </button>
@@ -983,23 +983,23 @@ export default function CartPage({
           {renderLocationBanner()}
 
           {/* Action Row */}
-          <div className="flex items-center justify-between gap-3">
+          <div className="cartpage__layout-023">
             {/* AREA 1: Amount section on the LEFT. Clicking opens Payment Page */}
             <div
               onClick={handleAmountClick}
-              className="cursor-pointer hover:opacity-90 active:scale-[0.98] transition-all group min-w-0"
+              className="cartpage__container-018"
               title="Click to inspect or change payment method"
             >
-              <div className="text-[10px] font-bold text-[#7C6FA0] uppercase tracking-wider flex items-center gap-1.5">
+              <div className="cartpage__layout-024">
                 <span>Total to Pay</span>
                 {activeCoupon && (
-                  <span className="text-[9px] font-extrabold text-[#16A34A] bg-[#DCFCE7] px-1 py-0.2 rounded">
+                  <span className="cartpage__text-022 py-0.2">
                     SAVED
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                <span className="text-lg sm:text-xl font-black text-[#1A1A2E] font-display leading-none">
+              <div className="cartpage__layout-025">
+                <span className="cartpage__text-023">
                   ₹{totalPayable}
                 </span>
 
@@ -1010,19 +1010,19 @@ export default function CartPage({
                     e.stopPropagation();
                     handleAmountClick();
                   }}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 sm:py-1 rounded-xl bg-[#F4F1FF] hover:bg-[#EDE9FE] border border-[#E4E0F5] transition-all cursor-pointer group/btn active:scale-95 shadow-2xs"
+                  className="cartpage__action-button-011"
                   title="Tap to change payment method"
                 >
                   {selectedPaymentMethod === "cod" ? (
-                    <span className="text-sm">💵</span>
+                    <span className="cartpage__text-024">💵</span>
                   ) : selectedPaymentMethod === "card" ? (
-                    <span className="text-sm">💳</span>
+                    <span className="cartpage__text-024">💳</span>
                   ) : (
-                    <span className="w-6 h-6 rounded-full bg-[#5f259f] text-white flex items-center justify-center text-xs font-black shadow-xs flex-shrink-0">
+                    <span className="cartpage__status-badge-007">
                       पे
                     </span>
                   )}
-                  <span className="text-[10px] text-gray-500 group-hover/btn:text-[#5B21F5] font-bold">▾</span>
+                  <span className="cartpage__text-025">▾</span>
                 </button>
               </div>
             </div>
@@ -1031,7 +1031,7 @@ export default function CartPage({
             <button
               type="button"
               onClick={handlePayClick}
-              className="flex-1 max-w-[200px] bg-[#5B21F5] hover:bg-[#4A17D4] active:bg-[#3B11B8] text-white font-extrabold py-3 px-6 rounded-xl shadow-md shadow-[#5B21F5]/25 flex items-center justify-center gap-1.5 transition-all cursor-pointer text-sm sm:text-base font-display active:scale-[0.98]"
+              className="cartpage__action-button-012"
             >
               <span>
                 {!user ? "Login to Proceed" : "Pay"}

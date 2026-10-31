@@ -69,43 +69,43 @@ export const RiderMarketplace: React.FC<RiderMarketplaceProps> = ({
   }
 
   return (
-    <div className="max-w-md mx-auto px-4 py-3 w-full space-y-4 pb-20">
+    <div className="riderridermarketplace__container-001">
       {/* Top Header */}
-      <div className="flex items-center justify-between">
+      <div className="riderridermarketplace__layout-001">
         <div>
-          <span className="text-[10px] text-purple-600 dark:text-purple-400 font-extrabold uppercase tracking-wider block">
+          <span className="riderridermarketplace__text-001">
             Delivery Marketplace
           </span>
-          <h2 className="text-xl font-black text-slate-900 dark:text-white leading-tight">
+          <h2 className="riderridermarketplace__heading-001">
             Available Orders ({visibleOffers.length})
           </h2>
         </div>
         <button
           type="button"
           onClick={onRefresh}
-          className="p-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl hover:bg-slate-200 transition-all flex items-center gap-1.5 text-xs font-bold"
+          className="riderridermarketplace__action-button-001"
         >
-          <RefreshCw className="w-3.5 h-3.5" />
+          <RefreshCw className="riderridermarketplace__refreshcw-001" />
           Refresh
         </button>
       </div>
 
       {error && (
-        <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-2xl flex items-center gap-2 text-xs text-red-600 dark:text-red-400">
-          <AlertCircle className="w-4 h-4 shrink-0" />
+        <div className="riderridermarketplace__layout-002">
+          <AlertCircle className="riderridermarketplace__alertcircle-001" />
           <span>{error}</span>
         </div>
       )}
 
       {/* Offline Alert */}
       {!rider.is_online && (
-        <div className="p-3 bg-amber-500/15 border border-amber-500/30 rounded-2xl flex items-center justify-between text-xs text-amber-800 dark:text-amber-300">
+        <div className="riderridermarketplace__layout-003">
           <span>You are currently OFFLINE. Switch online on Dashboard to auto-receive dispatches.</span>
         </div>
       )}
 
       {/* Filter Tabs */}
-      <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs text-center font-bold">
+      <div className="riderridermarketplace__grid-001">
         {[
           { id: "all", label: "All Orders" },
           { id: "high_payout", label: "Highest Pay" },
@@ -115,10 +115,10 @@ export const RiderMarketplace: React.FC<RiderMarketplaceProps> = ({
             type="button"
             key={f.id}
             onClick={() => setFilterMode(f.id as any)}
-            className={`py-1.5 rounded-xl transition-all ${
+            className={`riderridermarketplace__action-button-002 ${
               filterMode === f.id
-                ? "bg-white dark:bg-slate-800 text-purple-600 dark:text-purple-400 shadow-sm"
-                : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                ? "riderridermarketplace__primary-button-001"
+                : "riderridermarketplace__action-button-003"
             }`}
           >
             {f.label}
@@ -128,100 +128,100 @@ export const RiderMarketplace: React.FC<RiderMarketplaceProps> = ({
 
       {/* Offers List */}
       {visibleOffers.length === 0 ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 text-center space-y-4 shadow-sm">
+        <div className="riderridermarketplace__card-001">
           {/* Radar animation for Hex Zone */}
-          <div className="relative w-16 h-16 mx-auto flex items-center justify-center">
-            <div className="absolute inset-0 rounded-full bg-purple-500/20 animate-ping pointer-events-none" />
-            <div className="w-14 h-14 rounded-full bg-purple-500/10 text-purple-600 flex items-center justify-center">
-              <Hexagon className="w-7 h-7" />
+          <div className="riderridermarketplace__layout-004">
+            <div className="riderridermarketplace__positioned-layer-001" />
+            <div className="riderridermarketplace__pill-001">
+              <Hexagon className="riderridermarketplace__hexagon-001" />
             </div>
           </div>
           <div>
-            <h3 className="font-bold text-base text-slate-900 dark:text-white">
+            <h3 className="riderridermarketplace__heading-002">
               Scanning Sector for Customer Orders
             </h3>
-            <p className="text-xs text-slate-500 max-w-xs mx-auto mt-1">
+            <p className="riderridermarketplace__copy-001">
               Active in Morena Commercial Zone. When customers checkout on MohallaShop, instant delivery offers will appear here!
             </p>
           </div>
           <button
             type="button"
             onClick={onRefresh}
-            className="px-5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl text-xs transition-all shadow-md shadow-purple-600/20 inline-flex items-center gap-1.5"
+            className="riderridermarketplace__primary-button-002"
           >
-            <RefreshCw className="w-3.5 h-3.5" />
+            <RefreshCw className="riderridermarketplace__refreshcw-001" />
             Scan for New Orders
           </button>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="riderridermarketplace__container-002">
           {visibleOffers.map((offer) => {
             const isAccepting = acceptingId === offer.id;
             return (
               <div
                 key={offer.id}
-                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-sm space-y-3 hover:border-purple-500/40 transition-all"
+                className="riderridermarketplace__card-002"
               >
                 {/* Top Row: Payout & Order Number */}
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-xl text-emerald-600 dark:text-emerald-400 font-black text-sm">
-                    <Coins className="w-4 h-4" />
+                <div className="riderridermarketplace__layout-001">
+                  <div className="riderridermarketplace__layout-005">
+                    <Coins className="riderridermarketplace__coins-001" />
                     <span>₹{offer.payoutAmount} Payout</span>
                   </div>
-                  <div className="text-right">
-                    <span className="text-[11px] font-mono text-slate-400 font-bold block">
+                  <div className="riderridermarketplace__container-003">
+                    <span className="riderridermarketplace__text-002">
                       #{offer.orderNumber}
                     </span>
-                    <span className="text-[10px] text-slate-500">
+                    <span className="riderridermarketplace__text-003">
                       ₹{offer.orderTotal} ({offer.paymentMethod.toUpperCase()})
                     </span>
                   </div>
                 </div>
 
                 {/* Pickup & Drop Points */}
-                <div className="space-y-2 pt-1 border-t border-slate-100 dark:border-slate-800 text-xs">
+                <div className="riderridermarketplace__container-004">
                   {/* Store Pickup */}
-                  <div className="flex items-start gap-2">
-                    <span className="w-2 h-2 rounded-full bg-purple-500 mt-1 shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <p className="font-bold text-slate-900 dark:text-white truncate">
+                  <div className="riderridermarketplace__layout-006">
+                    <span className="riderridermarketplace__status-badge-001" />
+                    <div className="riderridermarketplace__container-005">
+                      <p className="riderridermarketplace__copy-002">
                         {offer.shopName}
                       </p>
-                      <p className="text-[10px] text-slate-500 truncate">{offer.shopAddress}</p>
+                      <p className="riderridermarketplace__copy-003">{offer.shopAddress}</p>
                     </div>
-                    <span className="text-[10px] font-semibold text-slate-500 shrink-0">
+                    <span className="riderridermarketplace__text-004">
                       {offer.pickupDistanceKm} km
                     </span>
                   </div>
 
                   {/* Customer Drop */}
-                  <div className="flex items-start gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 mt-1 shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <p className="font-bold text-slate-900 dark:text-white truncate">
+                  <div className="riderridermarketplace__layout-006">
+                    <span className="riderridermarketplace__status-badge-002" />
+                    <div className="riderridermarketplace__container-005">
+                      <p className="riderridermarketplace__copy-002">
                         {offer.customerName}
                       </p>
-                      <p className="text-[10px] text-slate-500 truncate">{offer.customerAddress}</p>
+                      <p className="riderridermarketplace__copy-003">{offer.customerAddress}</p>
                     </div>
-                    <span className="text-[10px] font-semibold text-slate-500 shrink-0">
+                    <span className="riderridermarketplace__text-004">
                       {offer.deliveryDistanceKm} km
                     </span>
                   </div>
                 </div>
 
                 {/* Total trip metric & Actions */}
-                <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2 text-[11px] text-slate-500 font-semibold">
+                <div className="riderridermarketplace__layout-007">
+                  <div className="riderridermarketplace__layout-008">
                     <span>Trip: {offer.totalDistanceKm} km</span>
                     <span>•</span>
                     <span>~{offer.estTravelTimeMins} mins</span>
                   </div>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="riderridermarketplace__layout-009">
                     <button
                       type="button"
                       onClick={() => handleDecline(offer.id)}
-                      className="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-600 dark:text-slate-400 font-bold rounded-xl text-xs"
+                      className="riderridermarketplace__action-button-004"
                     >
                       Decline
                     </button>
@@ -229,14 +229,14 @@ export const RiderMarketplace: React.FC<RiderMarketplaceProps> = ({
                       type="button"
                       disabled={isAccepting}
                       onClick={() => handleAccept(offer.id)}
-                      className="px-4 py-1.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 text-white font-extrabold rounded-xl text-xs flex items-center gap-1 shadow-sm transition-all transform active:scale-95"
+                      className="riderridermarketplace__success-button-001"
                     >
                       {isAccepting ? (
-                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                        <RefreshCw className="riderridermarketplace__refreshcw-002" />
                       ) : (
                         <>
                           <span>Accept</span>
-                          <ArrowRight className="w-3 h-3" />
+                          <ArrowRight className="riderridermarketplace__arrowright-001" />
                         </>
                       )}
                     </button>

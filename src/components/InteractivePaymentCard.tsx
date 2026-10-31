@@ -41,11 +41,11 @@ export default function InteractivePaymentCard({
 
   return (
     <div
-      className="w-full max-w-[380px] sm:max-w-[400px] h-[215px] sm:h-[230px] mx-auto select-none"
+      className="interactivepaymentcard__container-001"
       style={{ perspective: "1200px" }}
     >
       <div
-        className="w-full h-full relative transition-transform duration-700 ease-[cubic-bezier(0.34,1.56,0.64,1)] shadow-2xl rounded-2xl"
+        className="interactivepaymentcard__container-002"
         style={{
           transformStyle: "preserve-3d",
           transform: isFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
@@ -55,7 +55,7 @@ export default function InteractivePaymentCard({
             FRONT FACE OF CARD (Ice-Blue Metallic from Reference)
            */}
         <div
-          className="absolute inset-0 w-full h-full rounded-2xl p-5 flex flex-col justify-between overflow-hidden border border-white/80"
+          className="interactivepaymentcard__positioned-layer-001"
           style={{
             backfaceVisibility: "hidden",
             WebkitBackfaceVisibility: "hidden",
@@ -65,7 +65,7 @@ export default function InteractivePaymentCard({
         >
           {/* Subtle metallic diagonal sheen */}
           <div
-            className="absolute inset-0 pointer-events-none rounded-2xl"
+            className="interactivepaymentcard__positioned-layer-002"
             style={{
               background:
                 "linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.6) 45%, rgba(255,255,255,0.1) 60%, transparent 80%)",
@@ -73,19 +73,19 @@ export default function InteractivePaymentCard({
           />
 
           {/* Top Row: Chip + Contactless + Brand */}
-          <div className="flex items-center justify-between relative z-10">
-            <div className="flex items-center gap-2.5">
+          <div className="interactivepaymentcard__layout-001">
+            <div className="interactivepaymentcard__layout-002">
               {/* EMV Chip */}
-              <div className="w-10 h-7 rounded-md bg-gradient-to-br from-amber-200 via-amber-300 to-amber-500 p-0.5 shadow-sm flex items-center justify-center relative overflow-hidden border border-amber-600/30">
-                <div className="w-full h-full border border-amber-800/30 rounded-xs flex items-center justify-around">
-                  <div className="w-px h-full bg-amber-800/30" />
-                  <div className="w-px h-full bg-amber-800/30" />
+              <div className="interactivepaymentcard__layout-003">
+                <div className="interactivepaymentcard__layout-004">
+                  <div className="interactivepaymentcard__container-003" />
+                  <div className="interactivepaymentcard__container-003" />
                 </div>
               </div>
 
               {/* NFC Contactless Wave */}
               <svg
-                className="w-5 h-5 text-slate-600/80"
+                className="interactivepaymentcard__icon-001"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -99,41 +99,41 @@ export default function InteractivePaymentCard({
             </div>
 
             {/* MohallaPay / Network brand */}
-            <div className="text-right">
-              <span className="text-[11px] font-mono font-black tracking-widest text-[#1E1B4B] block">
+            <div className="interactivepaymentcard__container-004">
+              <span className="interactivepaymentcard__text-001">
                 MohallaPay
               </span>
-              <span className="text-[9px] font-extrabold text-[#5B21F5] uppercase tracking-wider">
+              <span className="interactivepaymentcard__text-002">
                 {brand}
               </span>
             </div>
           </div>
 
           {/* Middle Row: Card Number */}
-          <div className="relative z-10 my-auto">
-            <div className="font-mono text-base sm:text-lg font-black tracking-widest text-slate-800 drop-shadow-xs flex justify-between px-0.5">
+          <div className="interactivepaymentcard__container-005">
+            <div className="interactivepaymentcard__layout-005">
               {formattedGroups.map((group) => (
-                <span key={group.slot} className="drop-shadow-xs">{group.value}</span>
+                <span key={group.slot} className="interactivepaymentcard__text-003">{group.value}</span>
               ))}
             </div>
           </div>
 
           {/* Bottom Row: Holder Name + Expiry */}
-          <div className="flex items-end justify-between relative z-10 text-xs">
-            <div className="max-w-[70%]">
-              <span className="text-[8.5px] uppercase font-extrabold text-slate-500 tracking-wider block">
+          <div className="interactivepaymentcard__layout-006">
+            <div className="interactivepaymentcard__container-006">
+              <span className="interactivepaymentcard__text-004">
                 Cardholder Name
               </span>
-              <span className="font-black text-slate-900 truncate block text-[11px] tracking-wide">
+              <span className="interactivepaymentcard__text-005">
                 {displayName}
               </span>
             </div>
 
-            <div className="text-right">
-              <span className="text-[8.5px] uppercase font-extrabold text-slate-500 tracking-wider block">
+            <div className="interactivepaymentcard__container-004">
+              <span className="interactivepaymentcard__text-004">
                 Expires
               </span>
-              <span className="font-mono font-black text-slate-900 block text-[11px]">
+              <span className="interactivepaymentcard__text-006">
                 {displayExpiry}
               </span>
             </div>
@@ -144,7 +144,7 @@ export default function InteractivePaymentCard({
             BACK FACE OF CARD (Silver / White Back from Reference)
            ════════════════════════════════════════════════════════════ */}
         <div
-          className="absolute inset-0 w-full h-full rounded-2xl overflow-hidden border border-slate-200 flex flex-col justify-between py-4"
+          className="interactivepaymentcard__positioned-layer-003"
           style={{
             backfaceVisibility: "hidden",
             WebkitBackfaceVisibility: "hidden",
@@ -154,27 +154,27 @@ export default function InteractivePaymentCard({
           }}
         >
           {/* Black Magnetic Stripe */}
-          <div className="w-full h-10 bg-[#0F172A] shadow-inner mt-0.5" />
+          <div className="interactivepaymentcard__container-007" />
 
           {/* Signature Panel + CVV */}
-          <div className="px-5 space-y-1">
-            <div className="flex items-center gap-2">
-              <div className="flex-1 h-7 bg-white rounded-sm flex items-center justify-end px-2 border border-slate-300 shadow-inner">
-                <span className="text-[8.5px] text-slate-400 font-mono tracking-tighter">
+          <div className="interactivepaymentcard__container-008">
+            <div className="interactivepaymentcard__layout-007">
+              <div className="interactivepaymentcard__card-001">
+                <span className="interactivepaymentcard__text-007">
                   Authorized Signature
                 </span>
               </div>
-              <div className="w-12 h-7 bg-white rounded-sm border border-slate-300 flex items-center justify-center font-mono font-black text-xs text-[#1A1A2E] shadow-inner">
+              <div className="interactivepaymentcard__card-002">
                 {displayCvv}
               </div>
             </div>
-            <div className="text-[8px] text-slate-500 font-bold text-right pr-1">
+            <div className="interactivepaymentcard__container-009">
               CVV / CVC (3 or 4 digits)
             </div>
           </div>
 
           {/* Security & Regulatory footer */}
-          <div className="px-5 text-[7.5px] text-slate-600 font-medium leading-tight">
+          <div className="interactivepaymentcard__container-010">
             Protected with 256-bit encryption under RBI security directives.
             Never share your OTP or CVV with anyone.
           </div>

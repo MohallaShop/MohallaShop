@@ -447,9 +447,9 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
       header: "Zone & Locality",
       render: (z) => (
         <div>
-          <div className="font-bold text-slate-900 dark:text-white leading-tight">{z.name}</div>
-          <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-            {z.area}, {z.city} — <span className="font-mono font-semibold">{z.pincode}</span>
+          <div className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-leading-tight-e9fad">{z.name}</div>
+          <div className="admin-font-size-11px-d058c admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027 admin-margin-top-0-5-15e1b">
+            {z.area}, {z.city} — <span className="admin-font-mono-0e657 admin-font-semibold-e83a7">{z.pincode}</span>
           </div>
         </div>
       ),
@@ -457,18 +457,18 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
     {
       key: "delivery_fee",
       header: "Delivery Fee",
-      render: (z) => <span className="font-bold text-slate-900 dark:text-white">₹{z.delivery_fee}</span>,
+      render: (z) => <span className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">₹{z.delivery_fee}</span>,
     },
     {
       key: "min_order",
       header: "Min Order",
-      render: (z) => <span className="font-medium text-slate-700 dark:text-slate-300">₹{z.min_order}</span>,
+      render: (z) => <span className="admin-font-medium-2689f admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110">₹{z.min_order}</span>,
     },
     {
       key: "estimated_time",
       header: "ETA SLA",
       render: (z) => (
-        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-purple-50 dark:bg-purple-950/40 text-[#6C2BD9] dark:text-purple-300 border border-purple-200 dark:border-purple-800">
+        <span className="admin-display-inline-flex-52083 admin-align-items-center-3960f admin-padding-inline-2-d5eab admin-padding-block-0-5-46560 admin-border-radius-full-ac204 admin-font-size-xs-35909 admin-font-semibold-e83a7 admin-background-purple-50-89298 admin-dark-bg-purple-950-40-77eec admin-font-size-6c2bd9-4f037 admin-dark-text-purple-300-f5003 admin-border-ca6bc admin-border-purple-200-369fa admin-dark-border-purple-800-ad1c9">
           ⏱️ {z.estimated_time}
         </span>
       ),
@@ -483,16 +483,16 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
       header: "Actions",
       align: "right",
       render: (z) => (
-        <div className="flex items-center justify-end gap-1.5">
+        <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-end-77c08 admin-gap-1-5-58284">
           <button
             onClick={() => handleOpenEditZone(z)}
-            className="px-2.5 py-1 text-xs font-bold text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/40 rounded border border-purple-200 dark:border-purple-800 cursor-pointer"
+            className="admin-padding-inline-2-5-0b914 admin-padding-block-1-660d2 admin-font-size-xs-35909 admin-font-bold-69450 admin-text-color-purple-600-14313 admin-dark-text-purple-400-a7f27 admin-hover-bg-purple-50-7694d admin-dark-hover-bg-purple-950-40-c44c5 admin-border-radius-07389 admin-border-ca6bc admin-border-purple-200-369fa admin-dark-border-purple-800-ad1c9 admin-cursor-pointer-34516"
           >
             Edit
           </button>
           <button
             onClick={() => handlePromptDeleteZone(z)}
-            className="px-2.5 py-1 text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded border border-rose-200 dark:border-rose-800 cursor-pointer"
+            className="admin-padding-inline-2-5-0b914 admin-padding-block-1-660d2 admin-font-size-xs-35909 admin-font-bold-69450 admin-text-color-rose-600-595fc admin-dark-text-rose-400-897de admin-hover-bg-rose-50-85cfc admin-dark-hover-bg-rose-950-40-f5e6f admin-border-radius-07389 admin-border-ca6bc admin-border-rose-200-959f4 admin-dark-border-rose-800-b33ba admin-cursor-pointer-34516"
           >
             Delete
           </button>
@@ -506,23 +506,23 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
       key: "name",
       header: "Rider Name & Phone",
       render: (p) => (
-        <div className="flex items-center gap-2.5">
-          <div className="relative">
-            <div className="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-black text-xs flex items-center justify-center shrink-0 border border-emerald-200 dark:border-emerald-800">
+        <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-2-5-7e9a2">
+          <div className="admin-relative-d8997">
+            <div className="admin-width-8-2bbcf admin-height-8-ed8a5 admin-border-radius-full-ac204 admin-background-emerald-100-4d874 admin-dark-bg-emerald-950-7d329 admin-text-color-emerald-700-cf2c3 admin-dark-text-emerald-300-97840 admin-font-black-7fbb8 admin-font-size-xs-35909 admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-center-86843 admin-shrink-0-012fb admin-border-ca6bc admin-border-emerald-200-5d261 admin-dark-border-emerald-800-1e2c8">
               {p.name ? p.name.charAt(0).toUpperCase() : "R"}
             </div>
             <span
-              className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border border-white dark:border-slate-900 ${
-                p.is_online ? "bg-emerald-500" : "bg-slate-400"
+              className={`admin-absolute-da4db admin-bottom-0-5-f40d3 admin-right-0-5-4c15f admin-width-2-5-65075 admin-height-2-5-9b3d0 admin-border-radius-full-ac204 admin-border-ca6bc admin-border-white-2fe59 admin-dark-border-slate-900-09ee5 ${
+                p.is_online ? "admin-background-emerald-500-1d40a" : "admin-background-slate-400-d0cd9"
               }`}
             />
           </div>
           <div>
-            <div className="font-bold text-slate-900 dark:text-white leading-tight flex items-center gap-1.5">
+            <div className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-leading-tight-e9fad admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-1-5-58284">
               <span>{p.name}</span>
-              {p.kyc_status === "approved" && <span title="KYC Approved" className="text-emerald-500">✓</span>}
+              {p.kyc_status === "approved" && <span title="KYC Approved" className="admin-text-color-emerald-500-ab398">✓</span>}
             </div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">{p.phone}</div>
+            <div className="admin-font-size-11px-d058c admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027 admin-font-mono-0e657 admin-margin-top-0-5-15e1b">{p.phone}</div>
           </div>
         </div>
       ),
@@ -532,14 +532,14 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
       header: "Vehicle & Index",
       render: (p) => (
         <div>
-          <span className="capitalize font-semibold text-slate-800 dark:text-slate-200">
+          <span className="admin-capitalize-d01a3 admin-font-semibold-e83a7 admin-text-color-slate-800-c6979 admin-dark-text-slate-200-7b1a9">
             {p.vehicle_type}
           </span>
           {p.vehicle_number && (
-            <div className="text-[11px] font-mono text-slate-500">{p.vehicle_number}</div>
+            <div className="admin-font-size-11px-d058c admin-font-mono-0e657 admin-text-color-slate-500-30426">{p.vehicle_number}</div>
           )}
           {p.h3_index && (
-            <div className="text-[9px] font-mono text-purple-600 dark:text-purple-400">
+            <div className="admin-font-size-9px-e0988 admin-font-mono-0e657 admin-text-color-purple-600-14313 admin-dark-text-purple-400-a7f27">
               H3: {p.h3_index.slice(0, 10)}…
             </div>
           )}
@@ -551,12 +551,12 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
       header: "KYC Status",
       render: (p) => (
         <span
-          className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+          className={`admin-display-inline-block-bb0c4 admin-padding-inline-2-d5eab admin-padding-block-0-5-46560 admin-border-radius-full-ac204 admin-font-size-10px-1dc57 admin-font-bold-69450 admin-uppercase-117ec ${
             p.kyc_status === "approved"
-              ? "bg-emerald-500/10 text-emerald-600"
+              ? "admin-background-emerald-500-10-9acc1 admin-text-color-emerald-600-22f3f"
               : p.kyc_status === "rejected"
-              ? "bg-red-500/10 text-red-600"
-              : "bg-amber-500/10 text-amber-600"
+              ? "admin-background-red-500-10-b5ae5 admin-text-color-red-600-421d4"
+              : "admin-background-amber-500-10-c6ce0 admin-text-color-amber-600-47d65"
           }`}
         >
           {p.kyc_status || "pending"}
@@ -568,10 +568,10 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
       header: "Trips & Rating",
       render: (p) => (
         <div>
-          <span className="text-xs font-bold text-slate-900 dark:text-white">
+          <span className="admin-font-size-xs-35909 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">
             ★ {(p.rating || 4.9).toFixed(2)}
           </span>
-          <div className="text-[10px] text-slate-500">
+          <div className="admin-font-size-10px-1dc57 admin-text-color-slate-500-30426">
             {p.active_orders_count || 0} active / {p.completed_orders_count || 0} done
           </div>
         </div>
@@ -581,7 +581,7 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
       key: "wallet_balance",
       header: "Wallet Balance",
       render: (p) => (
-        <span className="font-bold text-slate-900 dark:text-white text-xs">
+        <span className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-font-size-xs-35909">
           ₹{p.wallet_balance || 0}
         </span>
       ),
@@ -596,19 +596,19 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
       header: "Actions",
       align: "right",
       render: (p) => (
-        <div className="flex items-center justify-end gap-1.5">
+        <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-end-77c08 admin-gap-1-5-58284">
           <button
             onClick={() => handleViewRiderDetails(p.id)}
-            className="px-2.5 py-1 text-xs font-bold text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/40 rounded border border-purple-200 dark:border-purple-800 cursor-pointer"
+            className="admin-padding-inline-2-5-0b914 admin-padding-block-1-660d2 admin-font-size-xs-35909 admin-font-bold-69450 admin-text-color-purple-600-14313 admin-dark-text-purple-400-a7f27 admin-hover-bg-purple-50-7694d admin-dark-hover-bg-purple-950-40-c44c5 admin-border-radius-07389 admin-border-ca6bc admin-border-purple-200-369fa admin-dark-border-purple-800-ad1c9 admin-cursor-pointer-34516"
           >
             Review Docs →
           </button>
           <button
             onClick={() => handleToggleSuspendRider(p.id, p.status)}
-            className={`px-2 py-1 text-xs font-bold rounded border cursor-pointer ${
+            className={`admin-padding-inline-2-d5eab admin-padding-block-1-660d2 admin-font-size-xs-35909 admin-font-bold-69450 admin-border-radius-07389 admin-border-ca6bc admin-cursor-pointer-34516 ${
               p.status === "suspended"
-                ? "text-emerald-600 border-emerald-300 hover:bg-emerald-50"
-                : "text-rose-600 border-rose-300 hover:bg-rose-50"
+                ? "admin-text-color-emerald-600-22f3f admin-border-emerald-300-66f42 admin-hover-bg-emerald-50-8d177"
+                : "admin-text-color-rose-600-595fc admin-border-rose-300-3b7f9 admin-hover-bg-rose-50-85cfc"
             }`}
           >
             {p.status === "suspended" ? "Unsuspend" : "Suspend"}
@@ -621,20 +621,20 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
   const onlineCount = partners.filter((p) => p.is_online).length;
 
   return (
-    <div className="space-y-3 sm:space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+    <div className="admin-vertical-space-3-6ed54 admin-sm-space-y-4-9e77d">
+      <div className="admin-display-flex-60fbb admin-flex-col-8ddde admin-sm-flex-row-020ba admin-sm-items-center-9f76a admin-justify-content-between-8ef22 admin-gap-2-5-7e9a2">
         <div>
           <h2 className="admin-heading">Delivery Fleet Operations & Partner Management</h2>
-          <p className="admin-desc mt-0.5">
+          <p className="admin-desc admin-margin-top-0-5-15e1b">
             Uber H3 location index matching, rider KYC verifications, manual and automatic order dispatches, and daily payouts.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-2-77a2a">
           {activeTab === "zones" && (
             <button
               onClick={handleOpenCreateZone}
-              className="admin-btn-action bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-[11px] font-bold transition-colors cursor-pointer shadow-xs"
+              className="admin-btn-action admin-background-emerald-600-0e4e3 admin-hover-bg-emerald-700-5e6d7 admin-text-color-white-72a4c admin-border-radius-md-421ac admin-font-size-11px-d058c admin-font-bold-69450 admin-transition-colors-ceb69 admin-cursor-pointer-34516 admin-box-shadow-xs-cef5b"
             >
               + Add Delivery Zone
             </button>
@@ -642,7 +642,7 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
           {activeTab === "partners" && (
             <button
               onClick={handleOpenCreatePartner}
-              className="admin-btn-action bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-[11px] font-bold transition-colors cursor-pointer shadow-xs"
+              className="admin-btn-action admin-background-emerald-600-0e4e3 admin-hover-bg-emerald-700-5e6d7 admin-text-color-white-72a4c admin-border-radius-md-421ac admin-font-size-11px-d058c admin-font-bold-69450 admin-transition-colors-ceb69 admin-cursor-pointer-34516 admin-box-shadow-xs-cef5b"
             >
               + Enrol Partner Directly
             </button>
@@ -651,36 +651,36 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
       </div>
 
       {/* Overview Metric Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-        <div className="admin-card p-3">
-          <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Total Fleet</span>
-          <div className="text-xl font-black text-slate-900 dark:text-white mt-1">{partners.length}</div>
-          <span className="text-[10px] text-purple-600 dark:text-purple-400 font-semibold">{onlineCount} Online Now</span>
+      <div className="admin-display-grid-f3c54 admin-grid-cols-2-8e75e admin-sm-grid-cols-5-022b0 admin-gap-2-5-7e9a2">
+        <div className="admin-card admin-padding-3-eb6e8">
+          <span className="admin-font-size-10px-1dc57 admin-font-extrabold-0ce2a admin-text-color-slate-400-8d44c admin-dark-text-slate-500-15b16 admin-uppercase-117ec admin-tracking-wider-09ace admin-display-block-0214b">Total Fleet</span>
+          <div className="admin-font-size-xl-d5c9b admin-font-black-7fbb8 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-margin-top-1-b6b02">{partners.length}</div>
+          <span className="admin-font-size-10px-1dc57 admin-text-color-purple-600-14313 admin-dark-text-purple-400-a7f27 admin-font-semibold-e83a7">{onlineCount} Online Now</span>
         </div>
-        <div className="admin-card p-3">
-          <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Pending KYC</span>
-          <div className="text-xl font-black text-amber-500 mt-1">{pendingKycRiders.length}</div>
-          <span className="text-[10px] text-slate-500 font-medium">Awaiting Review</span>
+        <div className="admin-card admin-padding-3-eb6e8">
+          <span className="admin-font-size-10px-1dc57 admin-font-extrabold-0ce2a admin-text-color-slate-400-8d44c admin-dark-text-slate-500-15b16 admin-uppercase-117ec admin-tracking-wider-09ace admin-display-block-0214b">Pending KYC</span>
+          <div className="admin-font-size-xl-d5c9b admin-font-black-7fbb8 admin-text-color-amber-500-1dd48 admin-margin-top-1-b6b02">{pendingKycRiders.length}</div>
+          <span className="admin-font-size-10px-1dc57 admin-text-color-slate-500-30426 admin-font-medium-2689f">Awaiting Review</span>
         </div>
-        <div className="admin-card p-3">
-          <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Live Deliveries</span>
-          <div className="text-xl font-black text-blue-600 dark:text-blue-400 mt-1">{assignments.length}</div>
-          <span className="text-[10px] text-slate-400 font-medium">In Transit / Ready</span>
+        <div className="admin-card admin-padding-3-eb6e8">
+          <span className="admin-font-size-10px-1dc57 admin-font-extrabold-0ce2a admin-text-color-slate-400-8d44c admin-dark-text-slate-500-15b16 admin-uppercase-117ec admin-tracking-wider-09ace admin-display-block-0214b">Live Deliveries</span>
+          <div className="admin-font-size-xl-d5c9b admin-font-black-7fbb8 admin-text-color-blue-600-4c3a8 admin-dark-text-blue-400-dd9ba admin-margin-top-1-b6b02">{assignments.length}</div>
+          <span className="admin-font-size-10px-1dc57 admin-text-color-slate-400-8d44c admin-font-medium-2689f">In Transit / Ready</span>
         </div>
-        <div className="admin-card p-3">
-          <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Pending Payouts</span>
-          <div className="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-1">{payouts.filter((p) => p.status === "pending").length}</div>
-          <span className="text-[10px] text-slate-500 font-medium">Withdrawal Requests</span>
+        <div className="admin-card admin-padding-3-eb6e8">
+          <span className="admin-font-size-10px-1dc57 admin-font-extrabold-0ce2a admin-text-color-slate-400-8d44c admin-dark-text-slate-500-15b16 admin-uppercase-117ec admin-tracking-wider-09ace admin-display-block-0214b">Pending Payouts</span>
+          <div className="admin-font-size-xl-d5c9b admin-font-black-7fbb8 admin-text-color-emerald-600-22f3f admin-dark-text-emerald-400-1c641 admin-margin-top-1-b6b02">{payouts.filter((p) => p.status === "pending").length}</div>
+          <span className="admin-font-size-10px-1dc57 admin-text-color-slate-500-30426 admin-font-medium-2689f">Withdrawal Requests</span>
         </div>
-        <div className="admin-card p-3">
-          <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Service Zones</span>
-          <div className="text-xl font-black text-slate-900 dark:text-white mt-1">{zones.length}</div>
-          <span className="text-[10px] text-emerald-600 font-semibold">Morena Hubs</span>
+        <div className="admin-card admin-padding-3-eb6e8">
+          <span className="admin-font-size-10px-1dc57 admin-font-extrabold-0ce2a admin-text-color-slate-400-8d44c admin-dark-text-slate-500-15b16 admin-uppercase-117ec admin-tracking-wider-09ace admin-display-block-0214b">Service Zones</span>
+          <div className="admin-font-size-xl-d5c9b admin-font-black-7fbb8 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-margin-top-1-b6b02">{zones.length}</div>
+          <span className="admin-font-size-10px-1dc57 admin-text-color-emerald-600-22f3f admin-font-semibold-e83a7">Morena Hubs</span>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-1.5 border-b border-slate-200 dark:border-slate-800 pt-1 overflow-x-auto">
+      <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-1-5-58284 admin-border-b-65fdb admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-padding-top-1-6b7d6 admin-overflow-x-auto-1384f">
         {[
           { id: "partners", label: `Delivery Fleet (${partners.length})`, icon: "🛵" },
           { id: "kyc", label: `KYC Approvals (${pendingKycRiders.length})`, icon: "📋" },
@@ -692,10 +692,10 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
             key={tab.id}
             type="button"
             onClick={() => setActiveTab(tab.id as any)}
-            className={`px-3.5 py-2 rounded-t-lg font-extrabold text-xs transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
+            className={`admin-padding-inline-3-5-e0d9c admin-padding-block-2-03b4d admin-border-radius-t-lg-bc0d7 admin-font-extrabold-0ce2a admin-font-size-xs-35909 admin-transition-all-0fe7d admin-cursor-pointer-34516 admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-1-5-58284 admin-shrink-0-012fb ${
               activeTab === tab.id
-                ? "bg-white dark:bg-[#131B2E] text-[#6C2BD9] dark:text-purple-400 border-t-2 border-[#6C2BD9] shadow-2xs"
-                : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                ? "admin-background-white-5e10c admin-dark-bg-131b2e-90728 admin-font-size-6c2bd9-4f037 admin-dark-text-purple-400-a7f27 admin-border-t-2-bee68 admin-border-6c2bd9-97982 admin-box-shadow-2xs-ea11c"
+                : "admin-text-color-slate-500-30426 admin-hover-text-slate-800-eeb53 admin-dark-hover-text-slate-200-7f6c8"
             }`}
           >
             <span>{tab.icon}</span>
@@ -706,7 +706,7 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
 
       {/* TAB 1: FLEET DIRECTORY */}
       {activeTab === "partners" && (
-        <div className="space-y-3">
+        <div className="admin-vertical-space-3-6ed54">
           <FilterBar
             searchQuery={partnerSearch}
             onSearchChange={setPartnerSearch}
@@ -734,50 +734,50 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
 
       {/* TAB 2: PENDING KYC QUEUE */}
       {activeTab === "kyc" && (
-        <div className="space-y-3">
+        <div className="admin-vertical-space-3-6ed54">
           {pendingKycRiders.length === 0 ? (
-            <div className="admin-card p-12 text-center text-xs text-slate-400">
-              <div className="text-3xl mb-2">🎉</div>
-              <h4 className="font-bold text-slate-800 dark:text-slate-200 text-sm">All Rider KYCs Processed!</h4>
-              <p className="text-[11px] text-slate-500 mt-1">There are no pending documents waiting for admin review right now.</p>
+            <div className="admin-card admin-padding-12-16a58 admin-text-color-center-ca6bf admin-font-size-xs-35909 admin-text-color-slate-400-8d44c">
+              <div className="admin-font-size-3xl-751fb admin-margin-bottom-2-a77ed">🎉</div>
+              <h4 className="admin-font-bold-69450 admin-text-color-slate-800-c6979 admin-dark-text-slate-200-7b1a9 admin-font-size-sm-fc747">All Rider KYCs Processed!</h4>
+              <p className="admin-font-size-11px-d058c admin-text-color-slate-500-30426 admin-margin-top-1-b6b02">There are no pending documents waiting for admin review right now.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="admin-display-grid-f3c54 admin-grid-cols-1-d7c83 admin-md-grid-cols-2-e4d6f admin-gap-3-1004c">
               {pendingKycRiders.map((rider) => (
-                <div key={rider.id} className="admin-card p-4 space-y-3">
-                  <div className="flex items-center justify-between">
+                <div key={rider.id} className="admin-card admin-padding-4-8e634 admin-vertical-space-3-6ed54">
+                  <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22">
                     <div>
-                      <h4 className="font-bold text-slate-900 dark:text-white text-sm">{rider.name}</h4>
-                      <p className="text-[11px] font-mono text-slate-500">+91 {rider.phone}</p>
+                      <h4 className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-font-size-sm-fc747">{rider.name}</h4>
+                      <p className="admin-font-size-11px-d058c admin-font-mono-0e657 admin-text-color-slate-500-30426">+91 {rider.phone}</p>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-600 uppercase">
+                    <span className="admin-padding-inline-2-d5eab admin-padding-block-0-5-46560 admin-border-radius-full-ac204 admin-font-size-10px-1dc57 admin-font-bold-69450 admin-background-amber-500-10-c6ce0 admin-text-color-amber-600-47d65 admin-uppercase-117ec">
                       {rider.kyc_status}
                     </span>
                   </div>
 
-                  <div className="text-xs text-slate-600 dark:text-slate-400 space-y-1 bg-slate-50 dark:bg-slate-800/50 p-2.5 rounded-xl">
+                  <div className="admin-font-size-xs-35909 admin-text-color-slate-600-2d6fb admin-dark-text-slate-400-cc027 admin-vertical-space-1-da7c3 admin-background-slate-50-f97e9 admin-dark-bg-slate-800-50-5bc0d admin-padding-2-5-9fe52 admin-border-radius-xl-a217b">
                     <p>Vehicle: <strong>{rider.vehicle_type?.toUpperCase()} ({rider.vehicle_number || "Not given"})</strong></p>
                     <p>Driving Licence: <strong>{rider.driving_license_number || "Not provided"}</strong></p>
                     <p>Payout Method: <strong>{rider.upi_id || rider.bank_account_number || "Not provided"}</strong></p>
                   </div>
 
-                  <div className="flex items-center gap-2 pt-1">
+                  <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-2-77a2a admin-padding-top-1-6b7d6">
                     <button
                       onClick={() => handleViewRiderDetails(rider.id)}
-                      className="w-1/3 py-2 text-xs font-bold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/40 rounded-xl hover:bg-purple-100"
+                      className="admin-width-1-3-c76f9 admin-padding-block-2-03b4d admin-font-size-xs-35909 admin-font-bold-69450 admin-text-color-purple-600-14313 admin-dark-text-purple-400-a7f27 admin-background-purple-50-89298 admin-dark-bg-purple-950-40-77eec admin-border-radius-xl-a217b admin-hover-bg-purple-100-7d8ae"
                     >
                       View Uploads
                     </button>
                     <button
                       onClick={() => handleApproveKyc(rider.id, rider.name)}
                       disabled={processingKycId === rider.id}
-                      className="w-1/3 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-xl shadow-xs"
+                      className="admin-width-1-3-c76f9 admin-padding-block-2-03b4d admin-font-size-xs-35909 admin-font-bold-69450 admin-text-color-white-72a4c admin-background-emerald-600-0e4e3 admin-hover-bg-emerald-500-26f1f admin-border-radius-xl-a217b admin-box-shadow-xs-cef5b"
                     >
                       {processingKycId === rider.id ? "Approving..." : "Approve ✓"}
                     </button>
                     <button
                       onClick={() => handleOpenRejectKycModal(rider.id)}
-                      className="w-1/3 py-2 text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 rounded-xl hover:bg-rose-100"
+                      className="admin-width-1-3-c76f9 admin-padding-block-2-03b4d admin-font-size-xs-35909 admin-font-bold-69450 admin-text-color-rose-600-595fc admin-dark-text-rose-400-897de admin-background-rose-50-0759a admin-dark-bg-rose-950-40-363d8 admin-border-radius-xl-a217b admin-hover-bg-rose-100-c29b4"
                     >
                       Reject ✕
                     </button>
@@ -791,63 +791,63 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
 
       {/* TAB 3: LIVE DISPATCHES & PROXIMITY ASSIGNMENT */}
       {activeTab === "assignments" && (
-        <div className="space-y-3">
-          <div className="admin-card overflow-hidden">
+        <div className="admin-vertical-space-3-6ed54">
+          <div className="admin-card admin-overflow-hidden-2cd02">
             {loadingAssignments ? (
-              <div className="p-8 text-center text-xs text-slate-400">Loading active dispatches...</div>
+              <div className="admin-padding-8-845f5 admin-text-color-center-ca6bf admin-font-size-xs-35909 admin-text-color-slate-400-8d44c">Loading active dispatches...</div>
             ) : assignments.length === 0 ? (
-              <div className="p-12 text-center text-xs text-slate-400">
-                <div className="text-3xl mb-2">🛵</div>
-                <h4 className="font-bold text-slate-800 dark:text-slate-200 text-xs">No Active Dispatches</h4>
-                <p className="text-[11px] text-slate-400 mt-1">All orders fulfilled or no orders in transit.</p>
+              <div className="admin-padding-12-16a58 admin-text-color-center-ca6bf admin-font-size-xs-35909 admin-text-color-slate-400-8d44c">
+                <div className="admin-font-size-3xl-751fb admin-margin-bottom-2-a77ed">🛵</div>
+                <h4 className="admin-font-bold-69450 admin-text-color-slate-800-c6979 admin-dark-text-slate-200-7b1a9 admin-font-size-xs-35909">No Active Dispatches</h4>
+                <p className="admin-font-size-11px-d058c admin-text-color-slate-400-8d44c admin-margin-top-1-b6b02">All orders fulfilled or no orders in transit.</p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
+              <div className="admin-overflow-x-auto-1384f">
+                <table className="admin-width-full-6da6a admin-text-color-left-2eba0 admin-font-size-xs-35909 admin-border-collapse-4583f">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/40 text-[10px] font-bold text-slate-500 uppercase">
-                      <th className="px-3.5 py-2.5">Order ID</th>
-                      <th className="px-3.5 py-2.5">Merchant</th>
-                      <th className="px-3.5 py-2.5">Customer & Phone</th>
-                      <th className="px-3.5 py-2.5">Assigned Rider</th>
-                      <th className="px-3.5 py-2.5">Delivery OTP</th>
-                      <th className="px-3.5 py-2.5">Status</th>
-                      <th className="px-3.5 py-2.5 text-right">Dispatch Action</th>
+                    <tr className="admin-border-b-65fdb admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-background-slate-50-75-3f7dd admin-dark-bg-slate-800-40-f7b29 admin-font-size-10px-1dc57 admin-font-bold-69450 admin-text-color-slate-500-30426 admin-uppercase-117ec">
+                      <th className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">Order ID</th>
+                      <th className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">Merchant</th>
+                      <th className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">Customer & Phone</th>
+                      <th className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">Assigned Rider</th>
+                      <th className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">Delivery OTP</th>
+                      <th className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">Status</th>
+                      <th className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5 admin-text-color-right-308fc">Dispatch Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="admin-divide-y-fa6ac admin-divide-slate-100-dd26e admin-dark-divide-slate-800-40a18">
                     {assignments.map((ord) => (
-                      <tr key={ord.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
-                        <td className="px-3.5 py-2.5 font-mono font-bold text-slate-900 dark:text-white text-[11px]">
+                      <tr key={ord.id} className="admin-hover-bg-slate-50-50-c63a0 admin-dark-hover-bg-slate-800-40-b1c92">
+                        <td className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5 admin-font-mono-0e657 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-font-size-11px-d058c">
                           {ord.order_number || `#${ord.id}`}
                         </td>
-                        <td className="px-3.5 py-2.5 font-medium text-slate-700 dark:text-slate-300">
+                        <td className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5 admin-font-medium-2689f admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110">
                           {ord.shop_name}
                         </td>
-                        <td className="px-3.5 py-2.5">
-                          <div className="font-bold text-slate-900 dark:text-white">{ord.customer_name || "Customer"}</div>
-                          <div className="text-[10px] font-mono text-slate-500">{ord.customer_phone || "—"}</div>
+                        <td className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">
+                          <div className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">{ord.customer_name || "Customer"}</div>
+                          <div className="admin-font-size-10px-1dc57 admin-font-mono-0e657 admin-text-color-slate-500-30426">{ord.customer_phone || "—"}</div>
                         </td>
-                        <td className="px-3.5 py-2.5">
+                        <td className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">
                           {ord.rider_name ? (
                             <div>
-                              <div className="font-bold text-slate-900 dark:text-white">{ord.rider_name}</div>
-                              <div className="text-[10px] font-mono text-slate-500">{ord.rider_phone}</div>
+                              <div className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">{ord.rider_name}</div>
+                              <div className="admin-font-size-10px-1dc57 admin-font-mono-0e657 admin-text-color-slate-500-30426">{ord.rider_phone}</div>
                             </div>
                           ) : (
-                            <span className="text-amber-600 font-bold text-[11px]">Unassigned</span>
+                            <span className="admin-text-color-amber-600-47d65 admin-font-bold-69450 admin-font-size-11px-d058c">Unassigned</span>
                           )}
                         </td>
-                        <td className="px-3.5 py-2.5 font-mono font-bold text-purple-600 dark:text-purple-400">
+                        <td className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5 admin-font-mono-0e657 admin-font-bold-69450 admin-text-color-purple-600-14313 admin-dark-text-purple-400-a7f27">
                           {ord.delivery_otp || "—"}
                         </td>
-                        <td className="px-3.5 py-2.5">
+                        <td className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">
                           <StatusBadge status={ord.delivery_status || ord.order_status} size="sm" />
                         </td>
-                        <td className="px-3.5 py-2.5 text-right">
+                        <td className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5 admin-text-color-right-308fc">
                           <button
                             onClick={() => handleOpenDispatchModal(ord)}
-                            className="px-2.5 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 rounded border border-emerald-300 dark:border-emerald-800 cursor-pointer"
+                            className="admin-padding-inline-2-5-0b914 admin-padding-block-1-660d2 admin-font-size-xs-35909 admin-font-bold-69450 admin-text-color-emerald-600-22f3f admin-dark-text-emerald-400-1c641 admin-hover-bg-emerald-50-8d177 admin-dark-hover-bg-emerald-950-40-2d04c admin-border-radius-07389 admin-border-ca6bc admin-border-emerald-300-66f42 admin-dark-border-emerald-800-1e2c8 admin-cursor-pointer-34516"
                           >
                             {ord.rider_name ? "Reassign →" : "Assign Rider →"}
                           </button>
@@ -864,57 +864,57 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
 
       {/* TAB 4: RIDER PAYOUTS QUEUE */}
       {activeTab === "payouts" && (
-        <div className="space-y-3">
-          <div className="admin-card overflow-hidden">
+        <div className="admin-vertical-space-3-6ed54">
+          <div className="admin-card admin-overflow-hidden-2cd02">
             {loadingPayouts ? (
-              <div className="p-8 text-center text-xs text-slate-400">Loading payout records...</div>
+              <div className="admin-padding-8-845f5 admin-text-color-center-ca6bf admin-font-size-xs-35909 admin-text-color-slate-400-8d44c">Loading payout records...</div>
             ) : payouts.length === 0 ? (
-              <div className="p-12 text-center text-xs text-slate-400">
-                <h4 className="font-bold text-slate-800 dark:text-slate-200 text-xs">No Payout Requests</h4>
-                <p className="text-[11px] text-slate-400 mt-1">No withdrawals requested by riders yet.</p>
+              <div className="admin-padding-12-16a58 admin-text-color-center-ca6bf admin-font-size-xs-35909 admin-text-color-slate-400-8d44c">
+                <h4 className="admin-font-bold-69450 admin-text-color-slate-800-c6979 admin-dark-text-slate-200-7b1a9 admin-font-size-xs-35909">No Payout Requests</h4>
+                <p className="admin-font-size-11px-d058c admin-text-color-slate-400-8d44c admin-margin-top-1-b6b02">No withdrawals requested by riders yet.</p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
+              <div className="admin-overflow-x-auto-1384f">
+                <table className="admin-width-full-6da6a admin-text-color-left-2eba0 admin-font-size-xs-35909 admin-border-collapse-4583f">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/40 text-[10px] font-bold text-slate-500 uppercase">
-                      <th className="px-3.5 py-2.5">Payout Reference</th>
-                      <th className="px-3.5 py-2.5">Rider Details</th>
-                      <th className="px-3.5 py-2.5">Amount</th>
-                      <th className="px-3.5 py-2.5">Method & Account Snapshot</th>
-                      <th className="px-3.5 py-2.5">Status</th>
-                      <th className="px-3.5 py-2.5 text-right">Actions</th>
+                    <tr className="admin-border-b-65fdb admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-background-slate-50-75-3f7dd admin-dark-bg-slate-800-40-f7b29 admin-font-size-10px-1dc57 admin-font-bold-69450 admin-text-color-slate-500-30426 admin-uppercase-117ec">
+                      <th className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">Payout Reference</th>
+                      <th className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">Rider Details</th>
+                      <th className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">Amount</th>
+                      <th className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">Method & Account Snapshot</th>
+                      <th className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">Status</th>
+                      <th className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5 admin-text-color-right-308fc">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="admin-divide-y-fa6ac admin-divide-slate-100-dd26e admin-dark-divide-slate-800-40a18">
                     {payouts.map((p) => (
-                      <tr key={p.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
-                        <td className="px-3.5 py-2.5 font-mono font-bold text-slate-900 dark:text-white">
+                      <tr key={p.id} className="admin-hover-bg-slate-50-50-c63a0 admin-dark-hover-bg-slate-800-40-b1c92">
+                        <td className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5 admin-font-mono-0e657 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">
                           {p.payout_number}
                         </td>
-                        <td className="px-3.5 py-2.5">
-                          <div className="font-bold text-slate-900 dark:text-white">{p.rider_name}</div>
-                          <div className="text-[10px] font-mono text-slate-500">{p.rider_phone}</div>
+                        <td className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">
+                          <div className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">{p.rider_name}</div>
+                          <div className="admin-font-size-10px-1dc57 admin-font-mono-0e657 admin-text-color-slate-500-30426">{p.rider_phone}</div>
                         </td>
-                        <td className="px-3.5 py-2.5 font-bold text-slate-900 dark:text-white">
+                        <td className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">
                           ₹{p.amount}
                         </td>
-                        <td className="px-3.5 py-2.5 font-mono text-[11px] text-slate-600 dark:text-slate-400 max-w-xs truncate">
+                        <td className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5 admin-font-mono-0e657 admin-font-size-11px-d058c admin-text-color-slate-600-2d6fb admin-dark-text-slate-400-cc027 admin-max-width-xs-3acf6 admin-truncate-f283e">
                           {p.account_details_snapshot || p.method}
                         </td>
-                        <td className="px-3.5 py-2.5">
+                        <td className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">
                           <StatusBadge status={p.status} size="sm" />
                         </td>
-                        <td className="px-3.5 py-2.5 text-right">
+                        <td className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5 admin-text-color-right-308fc">
                           {p.status === "pending" ? (
                             <button
                               onClick={() => handleOpenPayoutModal(p)}
-                              className="px-2.5 py-1 text-xs font-bold text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/40 rounded border border-purple-200 dark:border-purple-800 cursor-pointer"
+                              className="admin-padding-inline-2-5-0b914 admin-padding-block-1-660d2 admin-font-size-xs-35909 admin-font-bold-69450 admin-text-color-purple-600-14313 admin-dark-text-purple-400-a7f27 admin-hover-bg-purple-50-7694d admin-dark-hover-bg-purple-950-40-c44c5 admin-border-radius-07389 admin-border-ca6bc admin-border-purple-200-369fa admin-dark-border-purple-800-ad1c9 admin-cursor-pointer-34516"
                             >
                               Process Transfer →
                             </button>
                           ) : (
-                            <span className="text-slate-400 text-[11px]">Settled</span>
+                            <span className="admin-text-color-slate-400-8d44c admin-font-size-11px-d058c">Settled</span>
                           )}
                         </td>
                       </tr>
@@ -929,7 +929,7 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
 
       {/* TAB 5: SERVICE ZONES */}
       {activeTab === "zones" && (
-        <div className="space-y-3">
+        <div className="admin-vertical-space-3-6ed54">
           <FilterBar
             searchQuery={zoneSearch}
             onSearchChange={setZoneSearch}
@@ -957,30 +957,30 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
 
       {/* MODAL: Reject Rider KYC with mandatory reason */}
       {kycRejectModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#131B2E] w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl p-5 text-xs space-y-3">
-            <h3 className="font-bold text-sm text-slate-900 dark:text-white">Reject Rider KYC Application</h3>
-            <p className="text-slate-500">Provide an exact reason so the partner can correct and resubmit valid documents:</p>
-            <form onSubmit={handleConfirmRejectKyc} className="space-y-3">
+        <div className="admin-fixed-7bc55 admin-inset-0-7b7df admin-z-50-181b2 admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-center-86843 admin-padding-4-8e634 admin-background-slate-950-60-d3538 admin-backdrop-blur-xs-1839a">
+          <div className="admin-background-white-5e10c admin-dark-bg-131b2e-90728 admin-width-full-6da6a admin-max-width-md-9794a admin-border-radius-2xl-68f2d admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-box-shadow-xl-a7398 admin-padding-5-c07e5 admin-font-size-xs-35909 admin-vertical-space-3-6ed54">
+            <h3 className="admin-font-bold-69450 admin-font-size-sm-fc747 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">Reject Rider KYC Application</h3>
+            <p className="admin-text-color-slate-500-30426">Provide an exact reason so the partner can correct and resubmit valid documents:</p>
+            <form onSubmit={handleConfirmRejectKyc} className="admin-vertical-space-3-6ed54">
               <textarea
                 required
                 rows={3}
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
                 placeholder="e.g. Driving licence photo blurred. Please upload clear photo showing validity date."
-                className="w-full text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600"
+                className="admin-width-full-6da6a admin-font-size-xs-35909 admin-padding-2-5-9fe52 admin-border-radius-xl-a217b admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-background-slate-50-f97e9 admin-dark-bg-slate-900-f2a0c admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-focus-outline-none-55d04 admin-focus-ring-2-608dd admin-focus-ring-purple-600-7414a"
               />
-              <div className="flex gap-2 justify-end">
+              <div className="admin-display-flex-60fbb admin-gap-2-77a2a admin-justify-content-end-77c08">
                 <button
                   type="button"
                   onClick={() => setKycRejectModalOpen(false)}
-                  className="px-3 py-1.5 rounded-lg border text-slate-600 font-bold"
+                  className="admin-padding-inline-3-0e17f admin-padding-block-1-5-ec009 admin-border-radius-lg-5f22e admin-border-ca6bc admin-text-color-slate-600-2d6fb admin-font-bold-69450"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 rounded-lg bg-rose-600 text-white font-bold"
+                  className="admin-padding-inline-4-f0fae admin-padding-block-1-5-ec009 admin-border-radius-lg-5f22e admin-background-rose-600-25f65 admin-text-color-white-72a4c admin-font-bold-69450"
                 >
                   Confirm Rejection
                 </button>
@@ -995,36 +995,36 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
         isOpen={riderDrawerOpen}
         onClose={() => setRiderDrawerOpen(false)}
         title="Delivery Partner Fleet Dossier"
-        widthClass="max-w-3xl"
+        panelSize="wide"
       >
         {loadingDetails ? (
-          <div className="p-8 text-center text-xs text-slate-400">Loading rider profile & documents...</div>
+          <div className="admin-padding-8-845f5 admin-text-color-center-ca6bf admin-font-size-xs-35909 admin-text-color-slate-400-8d44c">Loading rider profile & documents...</div>
         ) : riderDetails?.rider ? (
-          <div className="space-y-5 text-xs">
+          <div className="admin-vertical-space-5-b43b4 admin-font-size-xs-35909">
             {/* Header Details */}
-            <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-2xl space-y-2">
-              <div className="flex items-center justify-between">
+            <div className="admin-padding-4-8e634 admin-background-slate-50-f97e9 admin-dark-bg-slate-800-60-40905 admin-border-radius-2xl-68f2d admin-vertical-space-2-6f7e0">
+              <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22">
                 <div>
-                  <h3 className="font-black text-slate-900 dark:text-white text-base">
+                  <h3 className="admin-font-black-7fbb8 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-font-size-base-4ee73">
                     {riderDetails.rider.name}
                   </h3>
-                  <p className="font-mono text-slate-500">+91 {riderDetails.rider.phone}</p>
+                  <p className="admin-font-mono-0e657 admin-text-color-slate-500-30426">+91 {riderDetails.rider.phone}</p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-2-77a2a">
                   <span
-                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                    className={`admin-padding-inline-2-5-0b914 admin-padding-block-0-5-46560 admin-border-radius-full-ac204 admin-font-size-10px-1dc57 admin-font-bold-69450 admin-uppercase-117ec ${
                       riderDetails.rider.kyc_status === "approved"
-                        ? "bg-emerald-500/10 text-emerald-600"
-                        : "bg-amber-500/10 text-amber-600"
+                        ? "admin-background-emerald-500-10-9acc1 admin-text-color-emerald-600-22f3f"
+                        : "admin-background-amber-500-10-c6ce0 admin-text-color-amber-600-47d65"
                     }`}
                   >
                     KYC: {riderDetails.rider.kyc_status}
                   </span>
                   <span
-                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                    className={`admin-padding-inline-2-5-0b914 admin-padding-block-0-5-46560 admin-border-radius-full-ac204 admin-font-size-10px-1dc57 admin-font-bold-69450 admin-uppercase-117ec ${
                       riderDetails.rider.is_online
-                        ? "bg-emerald-500 text-white"
-                        : "bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300"
+                        ? "admin-background-emerald-500-1d40a admin-text-color-white-72a4c"
+                        : "admin-background-slate-200-5793d admin-dark-bg-slate-700-3423e admin-text-color-slate-600-2d6fb admin-dark-text-slate-300-ca110"
                     }`}
                   >
                     {riderDetails.rider.is_online ? "Online" : "Offline"}
@@ -1032,22 +1032,22 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200 dark:border-slate-700 text-[11px]">
+              <div className="admin-display-grid-f3c54 admin-grid-cols-3-be2e8 admin-gap-2-77a2a admin-padding-top-2-f46b6 admin-border-t-b950d admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-font-size-11px-d058c">
                 <div>
-                  <span className="text-slate-400">Vehicle:</span>
-                  <p className="font-bold text-slate-800 dark:text-slate-200 uppercase">
+                  <span className="admin-text-color-slate-400-8d44c">Vehicle:</span>
+                  <p className="admin-font-bold-69450 admin-text-color-slate-800-c6979 admin-dark-text-slate-200-7b1a9 admin-uppercase-117ec">
                     {riderDetails.rider.vehicle_type} ({riderDetails.rider.vehicle_number || "None"})
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-400">Wallet Balance:</span>
-                  <p className="font-bold text-slate-800 dark:text-slate-200">
+                  <span className="admin-text-color-slate-400-8d44c">Wallet Balance:</span>
+                  <p className="admin-font-bold-69450 admin-text-color-slate-800-c6979 admin-dark-text-slate-200-7b1a9">
                     ₹{riderDetails.rider.wallet_balance || 0}
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-400">Rating & Trips:</span>
-                  <p className="font-bold text-slate-800 dark:text-slate-200">
+                  <span className="admin-text-color-slate-400-8d44c">Rating & Trips:</span>
+                  <p className="admin-font-bold-69450 admin-text-color-slate-800-c6979 admin-dark-text-slate-200-7b1a9">
                     ★ {riderDetails.rider.rating || 4.9} ({riderDetails.rider.completed_orders_count || 0} trips)
                   </p>
                 </div>
@@ -1056,23 +1056,23 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
 
             {/* KYC Documents Review */}
             <div>
-              <h4 className="font-bold text-sm text-slate-900 dark:text-white mb-2">
+              <h4 className="admin-font-bold-69450 admin-font-size-sm-fc747 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-margin-bottom-2-a77ed">
                 Uploaded Identity Proofs ({riderDetails.documents?.length || 0})
               </h4>
               {riderDetails.documents?.length === 0 ? (
-                <p className="text-slate-400 italic">No document uploads found for this partner.</p>
+                <p className="admin-text-color-slate-400-8d44c admin-italic-90665">No document uploads found for this partner.</p>
               ) : (
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="admin-display-grid-f3c54 admin-grid-cols-2-8e75e admin-gap-2-5-7e9a2">
                   {riderDetails.documents?.map((doc: any) => (
                     <div
                       key={doc.id}
-                      className="p-3 border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900 space-y-1.5"
+                      className="admin-padding-3-eb6e8 admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-border-radius-xl-a217b admin-background-white-5e10c admin-dark-bg-slate-900-f2a0c admin-vertical-space-1-5-5a250"
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-slate-800 dark:text-slate-200 capitalize">
+                      <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22">
+                        <span className="admin-font-bold-69450 admin-text-color-slate-800-c6979 admin-dark-text-slate-200-7b1a9 admin-capitalize-d01a3">
                           {doc.doc_type?.replace(/_/g, " ")}
                         </span>
-                        <span className="text-[10px] font-bold uppercase text-purple-600">
+                        <span className="admin-font-size-10px-1dc57 admin-font-bold-69450 admin-uppercase-117ec admin-text-color-purple-600-14313">
                           {doc.status}
                         </span>
                       </div>
@@ -1080,7 +1080,7 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
                         href={doc.file_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[11px] text-purple-600 hover:underline block truncate"
+                        className="admin-font-size-11px-d058c admin-text-color-purple-600-14313 admin-hover-underline-f673f admin-display-block-0214b admin-truncate-f283e"
                       >
                         🔗 View Uploaded File
                       </a>
@@ -1091,16 +1091,16 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
             </div>
 
             {/* Action Bar */}
-            <div className="flex gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+            <div className="admin-display-flex-60fbb admin-gap-2-77a2a admin-padding-top-3-ce335 admin-border-t-b950d admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c">
               <button
                 onClick={() => handleApproveKyc(riderDetails.rider.id, riderDetails.rider.name)}
-                className="w-1/2 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs shadow-md"
+                className="admin-width-1-2-b7ce0 admin-padding-block-2-5-e7ee5 admin-background-emerald-600-0e4e3 admin-hover-bg-emerald-500-26f1f admin-text-color-white-72a4c admin-font-bold-69450 admin-border-radius-xl-a217b admin-font-size-xs-35909 admin-box-shadow-md-febc3"
               >
                 Approve KYC
               </button>
               <button
                 onClick={() => handleOpenRejectKycModal(riderDetails.rider.id)}
-                className="w-1/2 py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl text-xs shadow-md"
+                className="admin-width-1-2-b7ce0 admin-padding-block-2-5-e7ee5 admin-background-rose-600-25f65 admin-hover-bg-rose-500-f8acc admin-text-color-white-72a4c admin-font-bold-69450 admin-border-radius-xl-a217b admin-font-size-xs-35909 admin-box-shadow-md-febc3"
               >
                 Reject KYC
               </button>
@@ -1111,53 +1111,53 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
 
       {/* MODAL: H3 Proximity Order Dispatch */}
       {dispatchModalOpen && dispatchOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#131B2E] w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl p-5 text-xs space-y-3">
-            <div className="flex items-center justify-between border-b pb-2">
+        <div className="admin-fixed-7bc55 admin-inset-0-7b7df admin-z-50-181b2 admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-center-86843 admin-padding-4-8e634 admin-background-slate-950-60-d3538 admin-backdrop-blur-xs-1839a">
+          <div className="admin-background-white-5e10c admin-dark-bg-131b2e-90728 admin-width-full-6da6a admin-max-width-lg-61998 admin-border-radius-2xl-68f2d admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-box-shadow-xl-a7398 admin-padding-5-c07e5 admin-font-size-xs-35909 admin-vertical-space-3-6ed54">
+            <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22 admin-border-b-65fdb admin-padding-bottom-2-f4cc5">
               <div>
-                <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+                <h3 className="admin-font-bold-69450 admin-font-size-sm-fc747 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">
                   Dispatch Order #{dispatchOrder.order_number || dispatchOrder.id}
                 </h3>
-                <p className="text-slate-500">
+                <p className="admin-text-color-slate-500-30426">
                   Pickup: {dispatchOrder.shop_name} · Drop: {dispatchOrder.customer_name}
                 </p>
               </div>
-              <button onClick={() => setDispatchModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setDispatchModalOpen(false)} className="admin-text-color-slate-400-8d44c admin-hover-text-slate-600-51506">
                 ✕
               </button>
             </div>
 
             <div>
-              <p className="font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+              <p className="admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110 admin-margin-bottom-1-5-d7c13">
                 Online Riders Ranked by H3 Hexagonal Proximity:
               </p>
               {loadingCandidates ? (
-                <div className="p-6 text-center text-slate-400">Searching active GPS rings...</div>
+                <div className="admin-padding-6-0478c admin-text-color-center-ca6bf admin-text-color-slate-400-8d44c">Searching active GPS rings...</div>
               ) : availableCandidates.length === 0 ? (
-                <div className="p-6 text-center text-slate-400 italic">
+                <div className="admin-padding-6-0478c admin-text-color-center-ca6bf admin-text-color-slate-400-8d44c admin-italic-90665">
                   No online KYC-approved riders found nearby in Morena.
                 </div>
               ) : (
-                <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-60 overflow-y-auto">
+                <div className="admin-divide-y-fa6ac admin-divide-slate-100-dd26e admin-dark-divide-slate-800-40a18 admin-max-height-60-67d7e admin-overflow-y-auto-92bf8">
                   {availableCandidates.map((c) => (
-                    <div key={c.id} className="py-2.5 flex items-center justify-between">
+                    <div key={c.id} className="admin-padding-block-2-5-e7ee5 admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22">
                       <div>
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-slate-900 dark:text-white">{c.name}</span>
+                        <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-1-5-58284">
+                          <span className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">{c.name}</span>
                           {c.inHexagonalCluster && (
-                            <span className="bg-purple-100 text-purple-700 text-[9px] font-black px-1.5 py-0.2 rounded">
+                            <span className="admin-background-purple-100-e4340 admin-text-color-purple-700-afc96 admin-font-size-9px-e0988 admin-font-black-7fbb8 admin-padding-inline-1-5-45d82 admin-border-radius-07389">
                               H3 CLUSTER
                             </span>
                           )}
                         </div>
-                        <p className="text-[10px] text-slate-500">
+                        <p className="admin-font-size-10px-1dc57 admin-text-color-slate-500-30426">
                           {c.distanceToPickupKm} km from store · ★ {c.rating} · {c.active_orders_count} orders active
                         </p>
                       </div>
                       <button
                         onClick={() => handleConfirmAssign(c.id, c.name)}
                         disabled={assigningRiderId === c.id}
-                        className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-xs"
+                        className="admin-padding-inline-3-0e17f admin-padding-block-1-5-ec009 admin-background-emerald-600-0e4e3 admin-hover-bg-emerald-500-26f1f admin-text-color-white-72a4c admin-font-bold-69450 admin-border-radius-lg-5f22e admin-font-size-xs-35909"
                       >
                         {assigningRiderId === c.id ? "Assigning..." : "Assign Order"}
                       </button>
@@ -1172,38 +1172,38 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
 
       {/* MODAL: Process Payout */}
       {payoutActionModalOpen && selectedPayout && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#131B2E] w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl p-5 text-xs space-y-3">
-            <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+        <div className="admin-fixed-7bc55 admin-inset-0-7b7df admin-z-50-181b2 admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-center-86843 admin-padding-4-8e634 admin-background-slate-950-60-d3538 admin-backdrop-blur-xs-1839a">
+          <div className="admin-background-white-5e10c admin-dark-bg-131b2e-90728 admin-width-full-6da6a admin-max-width-sm-2472e admin-border-radius-2xl-68f2d admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-box-shadow-xl-a7398 admin-padding-5-c07e5 admin-font-size-xs-35909 admin-vertical-space-3-6ed54">
+            <h3 className="admin-font-bold-69450 admin-font-size-sm-fc747 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">
               Process Payout #{selectedPayout.payout_number}
             </h3>
-            <p className="text-slate-500">
+            <p className="admin-text-color-slate-500-30426">
               Rider: <strong>{selectedPayout.rider_name}</strong> · Amount: <strong>₹{selectedPayout.amount}</strong>
             </p>
 
-            <div className="space-y-3">
+            <div className="admin-vertical-space-3-6ed54">
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                <label className="admin-display-block-0214b admin-font-size-11px-d058c admin-font-bold-69450 admin-text-color-slate-600-2d6fb admin-dark-text-slate-400-cc027 admin-margin-bottom-1-65281">
                   Bank / IMPS Transaction Reference
                 </label>
                 <input
                   type="text"
                   value={payoutTxRef}
                   onChange={(e) => setPayoutTxRef(e.target.value)}
-                  className="w-full text-xs p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-mono"
+                  className="admin-width-full-6da6a admin-font-size-xs-35909 admin-padding-2-5-9fe52 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-background-slate-50-f97e9 admin-dark-bg-slate-900-f2a0c admin-font-mono-0e657"
                 />
               </div>
 
-              <div className="flex gap-2 pt-2">
+              <div className="admin-display-flex-60fbb admin-gap-2-77a2a admin-padding-top-2-f46b6">
                 <button
                   onClick={() => handleConfirmPayoutAction("reject")}
-                  className="w-1/2 py-2 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl text-xs"
+                  className="admin-width-1-2-b7ce0 admin-padding-block-2-03b4d admin-background-rose-600-25f65 admin-hover-bg-rose-500-f8acc admin-text-color-white-72a4c admin-font-bold-69450 admin-border-radius-xl-a217b admin-font-size-xs-35909"
                 >
                   Reject & Refund
                 </button>
                 <button
                   onClick={() => handleConfirmPayoutAction("complete")}
-                  className="w-1/2 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs"
+                  className="admin-width-1-2-b7ce0 admin-padding-block-2-03b4d admin-background-emerald-600-0e4e3 admin-hover-bg-emerald-500-26f1f admin-text-color-white-72a4c admin-font-bold-69450 admin-border-radius-xl-a217b admin-font-size-xs-35909"
                 >
                   Mark Completed
                 </button>
@@ -1215,20 +1215,20 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
 
       {/* Zone Create / Edit Modal */}
       {zoneModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#131B2E] w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden text-xs">
-            <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-              <h3 className="font-bold text-slate-900 dark:text-white text-sm">
+        <div className="admin-fixed-7bc55 admin-inset-0-7b7df admin-z-50-181b2 admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-center-86843 admin-padding-4-8e634 admin-background-slate-950-60-d3538 admin-backdrop-blur-xs-1839a">
+          <div className="admin-background-white-5e10c admin-dark-bg-131b2e-90728 admin-width-full-6da6a admin-max-width-lg-61998 admin-border-radius-2xl-68f2d admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-box-shadow-xl-a7398 admin-overflow-hidden-2cd02 admin-font-size-xs-35909">
+            <div className="admin-padding-4-8e634 admin-border-b-65fdb admin-border-slate-100-e4888 admin-dark-border-slate-800-2072c admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22">
+              <h3 className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-font-size-sm-fc747">
                 {selectedZone ? "Edit Delivery Zone" : "Configure New Delivery Zone"}
               </h3>
-              <button onClick={() => setZoneModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setZoneModalOpen(false)} className="admin-text-color-slate-400-8d44c admin-hover-text-slate-600-51506">
                 ✕
               </button>
             </div>
 
-            <form onSubmit={handleSaveZone} className="p-4 space-y-3">
+            <form onSubmit={handleSaveZone} className="admin-padding-4-8e634 admin-vertical-space-3-6ed54">
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="admin-display-block-0214b admin-font-size-11px-d058c admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110 admin-margin-bottom-1-65281">
                   Zone / Cluster Name *
                 </label>
                 <input
@@ -1237,79 +1237,79 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
                   value={zoneForm.name}
                   onChange={(e) => setZoneForm({ ...zoneForm, name: e.target.value })}
                   placeholder="e.g. Civil Lines & Collectorate"
-                  className="w-full text-xs p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900"
+                  className="admin-width-full-6da6a admin-font-size-xs-35909 admin-padding-2-5-9fe52 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-background-slate-50-f97e9 admin-dark-bg-slate-900-f2a0c"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="admin-display-grid-f3c54 admin-grid-cols-2-8e75e admin-gap-2-5-7e9a2">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Pincode *</label>
+                  <label className="admin-display-block-0214b admin-font-size-11px-d058c admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110 admin-margin-bottom-1-65281">Pincode *</label>
                   <input
                     type="text"
                     required
                     value={zoneForm.pincode}
                     onChange={(e) => setZoneForm({ ...zoneForm, pincode: e.target.value })}
-                    className="w-full text-xs p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-mono"
+                    className="admin-width-full-6da6a admin-font-size-xs-35909 admin-padding-2-5-9fe52 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-background-slate-50-f97e9 admin-dark-bg-slate-900-f2a0c admin-font-mono-0e657"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">City *</label>
+                  <label className="admin-display-block-0214b admin-font-size-11px-d058c admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110 admin-margin-bottom-1-65281">City *</label>
                   <input
                     type="text"
                     required
                     value={zoneForm.city}
                     onChange={(e) => setZoneForm({ ...zoneForm, city: e.target.value })}
-                    className="w-full text-xs p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900"
+                    className="admin-width-full-6da6a admin-font-size-xs-35909 admin-padding-2-5-9fe52 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-background-slate-50-f97e9 admin-dark-bg-slate-900-f2a0c"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Area Landmarks *</label>
+                <label className="admin-display-block-0214b admin-font-size-11px-d058c admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110 admin-margin-bottom-1-65281">Area Landmarks *</label>
                 <input
                   type="text"
                   required
                   value={zoneForm.area}
                   onChange={(e) => setZoneForm({ ...zoneForm, area: e.target.value })}
-                  className="w-full text-xs p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900"
+                  className="admin-width-full-6da6a admin-font-size-xs-35909 admin-padding-2-5-9fe52 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-background-slate-50-f97e9 admin-dark-bg-slate-900-f2a0c"
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className="admin-display-grid-f3c54 admin-grid-cols-3-be2e8 admin-gap-2-5-7e9a2">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Delivery Fee (₹)</label>
+                  <label className="admin-display-block-0214b admin-font-size-11px-d058c admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110 admin-margin-bottom-1-65281">Delivery Fee (₹)</label>
                   <input
                     type="number"
                     value={zoneForm.delivery_fee}
                     onChange={(e) => setZoneForm({ ...zoneForm, delivery_fee: Number(e.target.value) })}
-                    className="w-full text-xs p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900"
+                    className="admin-width-full-6da6a admin-font-size-xs-35909 admin-padding-2-5-9fe52 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-background-slate-50-f97e9 admin-dark-bg-slate-900-f2a0c"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Min Order (₹)</label>
+                  <label className="admin-display-block-0214b admin-font-size-11px-d058c admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110 admin-margin-bottom-1-65281">Min Order (₹)</label>
                   <input
                     type="number"
                     value={zoneForm.min_order}
                     onChange={(e) => setZoneForm({ ...zoneForm, min_order: Number(e.target.value) })}
-                    className="w-full text-xs p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900"
+                    className="admin-width-full-6da6a admin-font-size-xs-35909 admin-padding-2-5-9fe52 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-background-slate-50-f97e9 admin-dark-bg-slate-900-f2a0c"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">ETA SLA</label>
+                  <label className="admin-display-block-0214b admin-font-size-11px-d058c admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110 admin-margin-bottom-1-65281">ETA SLA</label>
                   <input
                     type="text"
                     value={zoneForm.estimated_time}
                     onChange={(e) => setZoneForm({ ...zoneForm, estimated_time: e.target.value })}
-                    className="w-full text-xs p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900"
+                    className="admin-width-full-6da6a admin-font-size-xs-35909 admin-padding-2-5-9fe52 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-background-slate-50-f97e9 admin-dark-bg-slate-900-f2a0c"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                <button type="button" onClick={() => setZoneModalOpen(false)} className="px-3.5 py-1.5 rounded-lg border text-slate-600 font-bold">
+              <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-end-77c08 admin-gap-2-77a2a admin-padding-top-2-f46b6 admin-border-t-b950d admin-border-slate-100-e4888 admin-dark-border-slate-800-2072c">
+                <button type="button" onClick={() => setZoneModalOpen(false)} className="admin-padding-inline-3-5-e0d9c admin-padding-block-1-5-ec009 admin-border-radius-lg-5f22e admin-border-ca6bc admin-text-color-slate-600-2d6fb admin-font-bold-69450">
                   Cancel
                 </button>
-                <button type="submit" className="px-4 py-1.5 rounded-lg bg-emerald-600 text-white font-bold shadow-xs">
+                <button type="submit" className="admin-padding-inline-4-f0fae admin-padding-block-1-5-ec009 admin-border-radius-lg-5f22e admin-background-emerald-600-0e4e3 admin-text-color-white-72a4c admin-font-bold-69450 admin-box-shadow-xs-cef5b">
                   Save Zone
                 </button>
               </div>
@@ -1320,49 +1320,49 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
 
       {/* Partner Enrol Modal */}
       {partnerModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#131B2E] w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden text-xs">
-            <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-              <h3 className="font-bold text-slate-900 dark:text-white text-sm">
+        <div className="admin-fixed-7bc55 admin-inset-0-7b7df admin-z-50-181b2 admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-center-86843 admin-padding-4-8e634 admin-background-slate-950-60-d3538 admin-backdrop-blur-xs-1839a">
+          <div className="admin-background-white-5e10c admin-dark-bg-131b2e-90728 admin-width-full-6da6a admin-max-width-md-9794a admin-border-radius-2xl-68f2d admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-box-shadow-xl-a7398 admin-overflow-hidden-2cd02 admin-font-size-xs-35909">
+            <div className="admin-padding-4-8e634 admin-border-b-65fdb admin-border-slate-100-e4888 admin-dark-border-slate-800-2072c admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22">
+              <h3 className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-font-size-sm-fc747">
                 {selectedPartner ? "Edit Partner Fleet Member" : "Enrol Delivery Partner Directly"}
               </h3>
-              <button onClick={() => setPartnerModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setPartnerModalOpen(false)} className="admin-text-color-slate-400-8d44c admin-hover-text-slate-600-51506">
                 ✕
               </button>
             </div>
 
-            <form onSubmit={handleSavePartner} className="p-4 space-y-3">
+            <form onSubmit={handleSavePartner} className="admin-padding-4-8e634 admin-vertical-space-3-6ed54">
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Rider Full Name *</label>
+                <label className="admin-display-block-0214b admin-font-size-11px-d058c admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110 admin-margin-bottom-1-65281">Rider Full Name *</label>
                 <input
                   type="text"
                   required
                   value={partnerForm.name}
                   onChange={(e) => setPartnerForm({ ...partnerForm, name: e.target.value })}
                   placeholder="e.g. Ramesh Kumar"
-                  className="w-full text-xs p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900"
+                  className="admin-width-full-6da6a admin-font-size-xs-35909 admin-padding-2-5-9fe52 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-background-slate-50-f97e9 admin-dark-bg-slate-900-f2a0c"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Mobile Number (10 digits) *</label>
+                <label className="admin-display-block-0214b admin-font-size-11px-d058c admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110 admin-margin-bottom-1-65281">Mobile Number (10 digits) *</label>
                 <input
                   type="tel"
                   required
                   value={partnerForm.phone}
                   onChange={(e) => setPartnerForm({ ...partnerForm, phone: e.target.value })}
                   placeholder="9826012345"
-                  className="w-full text-xs p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-mono"
+                  className="admin-width-full-6da6a admin-font-size-xs-35909 admin-padding-2-5-9fe52 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-background-slate-50-f97e9 admin-dark-bg-slate-900-f2a0c admin-font-mono-0e657"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="admin-display-grid-f3c54 admin-grid-cols-2-8e75e admin-gap-2-5-7e9a2">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Vehicle Type</label>
+                  <label className="admin-display-block-0214b admin-font-size-11px-d058c admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110 admin-margin-bottom-1-65281">Vehicle Type</label>
                   <select
                     value={partnerForm.vehicle_type}
                     onChange={(e) => setPartnerForm({ ...partnerForm, vehicle_type: e.target.value })}
-                    className="w-full text-xs p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900"
+                    className="admin-width-full-6da6a admin-font-size-xs-35909 admin-padding-2-5-9fe52 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-background-slate-50-f97e9 admin-dark-bg-slate-900-f2a0c"
                   >
                     <option value="bike">Motorcycle</option>
                     <option value="scooter">Scooter</option>
@@ -1371,22 +1371,22 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({ initialTab }) => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Vehicle Number</label>
+                  <label className="admin-display-block-0214b admin-font-size-11px-d058c admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110 admin-margin-bottom-1-65281">Vehicle Number</label>
                   <input
                     type="text"
                     value={partnerForm.vehicle_number}
                     onChange={(e) => setPartnerForm({ ...partnerForm, vehicle_number: e.target.value.toUpperCase() })}
                     placeholder="MP 06 AB 1234"
-                    className="w-full text-xs p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-mono"
+                    className="admin-width-full-6da6a admin-font-size-xs-35909 admin-padding-2-5-9fe52 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-background-slate-50-f97e9 admin-dark-bg-slate-900-f2a0c admin-font-mono-0e657"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                <button type="button" onClick={() => setPartnerModalOpen(false)} className="px-3.5 py-1.5 rounded-lg border text-slate-600 font-bold">
+              <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-end-77c08 admin-gap-2-77a2a admin-padding-top-2-f46b6 admin-border-t-b950d admin-border-slate-100-e4888 admin-dark-border-slate-800-2072c">
+                <button type="button" onClick={() => setPartnerModalOpen(false)} className="admin-padding-inline-3-5-e0d9c admin-padding-block-1-5-ec009 admin-border-radius-lg-5f22e admin-border-ca6bc admin-text-color-slate-600-2d6fb admin-font-bold-69450">
                   Cancel
                 </button>
-                <button type="submit" className="px-4 py-1.5 rounded-lg bg-emerald-600 text-white font-bold shadow-xs">
+                <button type="submit" className="admin-padding-inline-4-f0fae admin-padding-block-1-5-ec009 admin-border-radius-lg-5f22e admin-background-emerald-600-0e4e3 admin-text-color-white-72a4c admin-font-bold-69450 admin-box-shadow-xs-cef5b">
                   Save Partner
                 </button>
               </div>

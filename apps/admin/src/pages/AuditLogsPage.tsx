@@ -44,10 +44,10 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ initialAction }) =
   }, [actionFilter, targetTypeFilter, page]);
 
   return (
-    <div className="space-y-3 sm:space-y-4">
+    <div className="admin-vertical-space-3-6ed54 admin-sm-space-y-4-9e77d">
       <div>
         <h2 className="admin-heading">System Audit Log Trail</h2>
-        <p className="admin-desc mt-0.5">
+        <p className="admin-desc admin-margin-top-0-5-15e1b">
           Immutable forensic ledger recording every administrative decision, moderation action, and status mutation.
         </p>
       </div>
@@ -87,34 +87,34 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ initialAction }) =
         ]}
       />
 
-      <div className="admin-card overflow-hidden">
+      <div className="admin-card admin-overflow-hidden-2cd02">
         {loading ? (
-          <div className="p-8 text-center text-xs text-slate-400">Querying immutable audit ledger...</div>
+          <div className="admin-padding-8-845f5 admin-text-color-center-ca6bf admin-font-size-xs-35909 admin-text-color-slate-400-8d44c">Querying immutable audit ledger...</div>
         ) : logs.length === 0 ? (
-          <div className="p-12 text-center text-xs text-slate-400">No audit log records match your filter.</div>
+          <div className="admin-padding-12-16a58 admin-text-color-center-ca6bf admin-font-size-xs-35909 admin-text-color-slate-400-8d44c">No audit log records match your filter.</div>
         ) : (
           <>
             {/* Mobile View */}
-            <div className="block md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="admin-display-block-0214b admin-md-hidden-e477a admin-divide-y-fa6ac admin-divide-slate-100-dd26e admin-dark-divide-slate-800-40a18">
               {logs.map((log) => (
-                <div key={log.id} className="p-2 sm:p-2.5 space-y-1 hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="font-mono font-bold text-purple-700 dark:text-purple-300 text-[11px] truncate">
+                <div key={log.id} className="admin-padding-2-7660b admin-sm-p-2-5-5b444 admin-vertical-space-1-da7c3 admin-hover-bg-slate-50-50-c63a0 admin-dark-hover-bg-slate-800-40-b1c92">
+                  <div className="admin-display-flex-60fbb admin-align-items-start-60541 admin-justify-content-between-8ef22 admin-gap-2-77a2a">
+                    <span className="admin-font-mono-0e657 admin-font-bold-69450 admin-text-color-purple-700-afc96 admin-dark-text-purple-300-f5003 admin-font-size-11px-d058c admin-truncate-f283e">
                       {log.action}
                     </span>
-                    <span className="text-[9px] text-slate-400 shrink-0">
+                    <span className="admin-font-size-9px-e0988 admin-text-color-slate-400-8d44c admin-shrink-0-012fb">
                       {new Date(log.created_at).toLocaleDateString("en-IN", { month: "short", day: "numeric" })}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-1.5 text-[9.5px] text-slate-500 dark:text-slate-400">
-                    <span className="font-semibold text-slate-700 dark:text-slate-300">{log.admin_name}</span>
+                  <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-1-5-58284 admin-font-size-9-5px-0a1f8 admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027">
+                    <span className="admin-font-semibold-e83a7 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110">{log.admin_name}</span>
                     <span>·</span>
-                    <span className="font-mono uppercase">{log.target_type} #{log.target_id}</span>
+                    <span className="admin-font-mono-0e657 admin-uppercase-117ec">{log.target_type} #{log.target_id}</span>
                   </div>
 
                   {log.reason && (
-                    <p className="text-[10.5px] text-slate-600 dark:text-slate-300 line-clamp-2 italic">
+                    <p className="admin-font-size-10-5px-b486a admin-text-color-slate-600-2d6fb admin-dark-text-slate-300-ca110 admin-line-clamp-2-054cb admin-italic-90665">
                       "{log.reason}"
                     </p>
                   )}
@@ -123,42 +123,42 @@ export const AuditLogsPage: React.FC<AuditLogsPageProps> = ({ initialAction }) =
             </div>
 
             {/* Desktop Table View */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
+            <div className="admin-display-none-99d72 admin-md-block-9d60b admin-overflow-x-auto-1384f">
+              <table className="admin-width-full-6da6a admin-text-color-left-2eba0 admin-font-size-xs-35909 admin-border-collapse-4583f">
                 <thead>
-                  <tr className="bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[10.5px]">
-                    <th className="px-3.5 py-2.5">Timestamp</th>
-                    <th className="px-3.5 py-2.5">Actor</th>
-                    <th className="px-3.5 py-2.5">Action</th>
-                    <th className="px-3.5 py-2.5">Target Entity</th>
-                    <th className="px-3.5 py-2.5">Operational Reason</th>
-                    <th className="px-3.5 py-2.5">IP Address</th>
+                  <tr className="admin-background-slate-50-f97e9 admin-dark-bg-slate-900-80-96db0 admin-border-b-65fdb admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027 admin-font-semibold-e83a7 admin-uppercase-117ec admin-tracking-wider-09ace admin-font-size-10-5px-b486a">
+                    <th className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">Timestamp</th>
+                    <th className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">Actor</th>
+                    <th className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">Action</th>
+                    <th className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">Target Entity</th>
+                    <th className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">Operational Reason</th>
+                    <th className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">IP Address</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 bg-white dark:bg-[#131B2E]">
+                <tbody className="admin-divide-y-fa6ac admin-divide-slate-100-dd26e admin-dark-divide-slate-800-60-8c28e admin-background-white-5e10c admin-dark-bg-131b2e-90728">
                   {logs.map((log) => (
-                    <tr key={log.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
-                      <td className="px-3.5 py-2.5 text-slate-500 dark:text-slate-400 font-mono text-[10.5px] whitespace-nowrap">
+                    <tr key={log.id} className="admin-hover-bg-slate-50-70-94624 admin-dark-hover-bg-slate-800-40-b1c92 admin-transition-colors-ceb69">
+                      <td className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5 admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027 admin-font-mono-0e657 admin-font-size-10-5px-b486a admin-whitespace-nowrap-e82ae">
                         {new Date(log.created_at).toLocaleString()}
                       </td>
-                      <td className="px-3.5 py-2.5 font-bold text-slate-900 dark:text-white">{log.admin_name}</td>
-                      <td className="px-3.5 py-2.5">
-                        <code className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-[10.5px] text-slate-800 dark:text-slate-200 font-semibold border border-slate-200 dark:border-slate-700">
+                      <td className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">{log.admin_name}</td>
+                      <td className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5">
+                        <code className="admin-padding-inline-2-d5eab admin-padding-block-0-5-46560 admin-border-radius-07389 admin-background-slate-100-34d54 admin-dark-bg-slate-800-16ce4 admin-font-mono-0e657 admin-font-size-10-5px-b486a admin-text-color-slate-800-c6979 admin-dark-text-slate-200-7b1a9 admin-font-semibold-e83a7 admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7">
                           {log.action}
                         </code>
                       </td>
-                      <td className="px-3.5 py-2.5 text-slate-700 dark:text-slate-300">
-                        <span className="font-semibold text-slate-900 dark:text-white">{log.target_type}</span>{" "}
-                        {log.target_id && <span className="font-mono text-slate-500 dark:text-slate-400">#{log.target_id}</span>}
+                      <td className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110">
+                        <span className="admin-font-semibold-e83a7 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">{log.target_type}</span>{" "}
+                        {log.target_id && <span className="admin-font-mono-0e657 admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027">#{log.target_id}</span>}
                       </td>
-                      <td className="px-3.5 py-2.5 text-slate-600 dark:text-slate-300 max-w-sm">
+                      <td className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5 admin-text-color-slate-600-2d6fb admin-dark-text-slate-300-ca110 admin-max-width-sm-2472e">
                         {log.reason ? (
-                          <span className="italic">&ldquo;{log.reason}&rdquo;</span>
+                          <span className="admin-italic-90665">&ldquo;{log.reason}&rdquo;</span>
                         ) : (
-                          <span className="text-slate-400">—</span>
+                          <span className="admin-text-color-slate-400-8d44c">—</span>
                         )}
                       </td>
-                      <td className="px-3.5 py-2.5 font-mono text-slate-400 text-[10.5px]">{log.ip_address || "127.0.0.1"}</td>
+                      <td className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-5-e7ee5 admin-font-mono-0e657 admin-text-color-slate-400-8d44c admin-font-size-10-5px-b486a">{log.ip_address || "127.0.0.1"}</td>
                     </tr>
                   ))}
                 </tbody>

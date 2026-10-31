@@ -67,7 +67,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   }, []);
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#F8F9FD] dark:bg-[#0B0F19] font-sans text-[#1E1B4B] dark:text-slate-100 transition-colors duration-200">
+    <div className="admin-display-flex-60fbb admin-height-screen-ef114 admin-width-screen-71ec5 admin-overflow-hidden-2cd02 admin-background-f8f9fd-ce5f4 admin-dark-bg-0b0f19-4036f admin-font-sans-79bf1 admin-font-size-1e1b4b-08601 admin-dark-text-slate-100-e1d41 admin-transition-colors-ceb69 admin-duration-200-625a4">
       {/* Desktop Collapsible Sidebar */}
       <Sidebar
         currentRoute={currentRoute}
@@ -87,11 +87,11 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
       />
 
       {/* Main Column */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
+      <div className="admin-flex-1-36e57 admin-display-flex-60fbb admin-flex-col-8ddde admin-min-width-0-7e0b7 admin-overflow-hidden-2cd02 admin-relative-d8997">
         {/* Top Progress Loading Bar for Navigation */}
         {isPageLoading && (
-          <div className="absolute top-0 left-0 right-0 h-1 z-50 overflow-hidden bg-purple-100 dark:bg-purple-950/50">
-            <div className="h-full w-full bg-gradient-to-r from-[#6C2BD9] via-[#A855F7] to-[#EC4899] animate-page-loading" />
+          <div className="admin-absolute-da4db admin-top-0-21674 admin-left-0-c78fa admin-right-0-d8cdc admin-height-1-3a126 admin-z-50-181b2 admin-overflow-hidden-2cd02 admin-background-purple-100-e4340 admin-dark-bg-purple-950-50-bd181">
+            <div className="admin-height-full-668b2 admin-width-full-6da6a admin-background-gradient-to-r-6ae7d admin-from-6c2bd9-d6b8c admin-via-a855f7-67c58 admin-to-ec4899-fbb0a animate-page-loading" />
           </div>
         )}
 
@@ -110,8 +110,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         />
 
         {/* Scrollable Page Body with smooth transition and full available width */}
-        <main className="flex-1 overflow-y-auto p-3 sm:p-5 lg:p-6 min-w-0">
-          <div key={currentRoute} className="w-full min-w-0 animate-page-fade">
+        <main className="admin-flex-1-36e57 admin-overflow-y-auto-92bf8 admin-padding-3-eb6e8 admin-sm-p-5-f704b admin-lg-p-6-cfebf admin-min-width-0-7e0b7">
+          <div key={currentRoute} className="admin-width-full-6da6a admin-min-width-0-7e0b7 animate-page-fade">
             {children}
           </div>
         </main>

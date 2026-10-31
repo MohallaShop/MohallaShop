@@ -95,7 +95,7 @@ export const PaymentsPage: React.FC<PaymentsPageProps> = ({ initialStatus }) => 
       key: "transaction_id",
       header: "Transaction ID",
       render: (p) => (
-        <span className="font-mono text-xs font-semibold text-slate-700 dark:text-slate-300">
+        <span className="admin-font-mono-0e657 admin-font-size-xs-35909 admin-font-semibold-e83a7 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110">
           {p.transaction_id || `TXN-${p.id * 8921}`}
         </span>
       ),
@@ -104,7 +104,7 @@ export const PaymentsPage: React.FC<PaymentsPageProps> = ({ initialStatus }) => 
       key: "order_number",
       header: "Order Reference",
       render: (p) => (
-        <span className="font-mono font-bold text-slate-900 dark:text-white">
+        <span className="admin-font-mono-0e657 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">
           {p.order_number || `#${p.order_id}`}
         </span>
       ),
@@ -113,7 +113,7 @@ export const PaymentsPage: React.FC<PaymentsPageProps> = ({ initialStatus }) => 
       key: "shop_name",
       header: "Merchant Store",
       render: (p) => (
-        <span className="font-medium text-slate-800 dark:text-slate-200">
+        <span className="admin-font-medium-2689f admin-text-color-slate-800-c6979 admin-dark-text-slate-200-7b1a9">
           {p.shop_name || "Merchant"}
         </span>
       ),
@@ -122,7 +122,7 @@ export const PaymentsPage: React.FC<PaymentsPageProps> = ({ initialStatus }) => 
       key: "amount",
       header: "Amount",
       render: (p) => (
-        <span className="font-bold text-slate-900 dark:text-white">
+        <span className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">
           ₹{(p.amount || 0).toLocaleString("en-IN")}
         </span>
       ),
@@ -131,7 +131,7 @@ export const PaymentsPage: React.FC<PaymentsPageProps> = ({ initialStatus }) => 
       key: "payment_method",
       header: "Method",
       render: (p) => (
-        <span className="uppercase text-[11px] font-bold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
+        <span className="admin-uppercase-117ec admin-font-size-11px-d058c admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110 admin-background-slate-100-34d54 admin-dark-bg-slate-800-16ce4 admin-padding-inline-2-d5eab admin-padding-block-0-5-46560 admin-border-radius-07389">
           {p.payment_method || "UPI"}
         </span>
       ),
@@ -146,7 +146,7 @@ export const PaymentsPage: React.FC<PaymentsPageProps> = ({ initialStatus }) => 
       header: "Timestamp",
       align: "right",
       render: (p) => (
-        <span className="text-slate-500 dark:text-slate-400 text-[11.5px]">
+        <span className="admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027 admin-font-size-11-5px-4563c">
           {new Date(p.created_at).toLocaleString("en-IN", {
             month: "short",
             day: "numeric",
@@ -166,7 +166,7 @@ export const PaymentsPage: React.FC<PaymentsPageProps> = ({ initialStatus }) => 
             e.stopPropagation();
             handleOpenDetail(p);
           }}
-          className="px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 rounded border border-emerald-200 dark:border-emerald-800 transition-colors cursor-pointer"
+          className="admin-padding-inline-2-5-0b914 admin-padding-block-1-660d2 admin-font-size-xs-35909 admin-font-semibold-e83a7 admin-text-color-emerald-700-cf2c3 admin-dark-text-emerald-400-1c641 admin-hover-bg-emerald-50-8d177 admin-dark-hover-bg-emerald-950-40-2d04c admin-border-radius-07389 admin-border-ca6bc admin-border-emerald-200-5d261 admin-dark-border-emerald-800-1e2c8 admin-transition-colors-ceb69 admin-cursor-pointer-34516"
         >
           Inspect
         </button>
@@ -175,26 +175,26 @@ export const PaymentsPage: React.FC<PaymentsPageProps> = ({ initialStatus }) => 
   ];
 
   const mobileCardRender = (p: AdminPayment) => (
-    <div className="p-3 space-y-2">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0 flex-1">
-          <div className="font-mono font-bold text-slate-900 dark:text-white text-xs truncate">
+    <div className="admin-padding-3-eb6e8 admin-vertical-space-2-6f7e0">
+      <div className="admin-display-flex-60fbb admin-align-items-start-60541 admin-justify-content-between-8ef22 admin-gap-2-77a2a">
+        <div className="admin-min-width-0-7e0b7 admin-flex-1-36e57">
+          <div className="admin-font-mono-0e657 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-font-size-xs-35909 admin-truncate-f283e">
             {p.order_number || `#${p.order_id}`}
           </div>
-          <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-            {p.shop_name || "Merchant"} · <span className="font-mono">{p.transaction_id || `TXN-${p.id * 8921}`}</span>
+          <div className="admin-font-size-10px-1dc57 admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027 admin-truncate-f283e admin-margin-top-0-5-15e1b">
+            {p.shop_name || "Merchant"} · <span className="admin-font-mono-0e657">{p.transaction_id || `TXN-${p.id * 8921}`}</span>
           </div>
         </div>
         <StatusBadge status={p.status} size="sm" />
       </div>
 
-      <div className="flex items-center justify-between text-xs pt-1.5 border-t border-slate-100 dark:border-slate-800">
-        <div className="text-slate-600 dark:text-slate-300">
-          Amount: <strong className="text-slate-900 dark:text-slate-100 font-bold">₹{p.amount}</strong>
-          <span className="mx-1 text-slate-300 dark:text-slate-600">·</span>
-          <span className="uppercase text-[10px] text-slate-500 dark:text-slate-400 font-semibold">{p.payment_method}</span>
+      <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22 admin-font-size-xs-35909 admin-padding-top-1-5-6874b admin-border-t-b950d admin-border-slate-100-e4888 admin-dark-border-slate-800-2072c">
+        <div className="admin-text-color-slate-600-2d6fb admin-dark-text-slate-300-ca110">
+          Amount: <strong className="admin-text-color-slate-900-f5f13 admin-dark-text-slate-100-e1d41 admin-font-bold-69450">₹{p.amount}</strong>
+          <span className="admin-margin-inline-1-0da48 admin-text-color-slate-300-02d45 admin-dark-text-slate-600-d8ef3">·</span>
+          <span className="admin-uppercase-117ec admin-font-size-10px-1dc57 admin-text-color-slate-500-30426 admin-dark-text-slate-400-cc027 admin-font-semibold-e83a7">{p.payment_method}</span>
         </div>
-        <span className="text-[10px] text-slate-400">
+        <span className="admin-font-size-10px-1dc57 admin-text-color-slate-400-8d44c">
           {new Date(p.created_at).toLocaleDateString("en-IN", { month: "short", day: "numeric" })}
         </span>
       </div>
@@ -202,31 +202,31 @@ export const PaymentsPage: React.FC<PaymentsPageProps> = ({ initialStatus }) => 
   );
 
   return (
-    <div className="space-y-4">
+    <div className="admin-vertical-space-4-3e7ce">
       <div>
         <h2 className="admin-heading">Payment Transactions Audit</h2>
-        <p className="admin-desc mt-0.5">
+        <p className="admin-desc admin-margin-top-0-5-15e1b">
           Central settlement log, gateway transactions, platform fee withholdings, and real-time refunds.
         </p>
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="admin-card p-3">
-          <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase">Settled Volume</span>
-          <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">₹{totalVolume.toLocaleString("en-IN")}</div>
+      <div className="admin-display-grid-f3c54 admin-grid-cols-2-8e75e admin-sm-grid-cols-4-898c0 admin-gap-3-1004c">
+        <div className="admin-card admin-padding-3-eb6e8">
+          <span className="admin-font-size-10px-1dc57 admin-font-semibold-e83a7 admin-text-color-slate-400-8d44c admin-dark-text-slate-500-15b16 admin-uppercase-117ec">Settled Volume</span>
+          <div className="admin-font-size-lg-42536 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-margin-top-0-5-15e1b">₹{totalVolume.toLocaleString("en-IN")}</div>
         </div>
-        <div className="admin-card p-3">
-          <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase">Total Transactions</span>
-          <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">{total}</div>
+        <div className="admin-card admin-padding-3-eb6e8">
+          <span className="admin-font-size-10px-1dc57 admin-font-semibold-e83a7 admin-text-color-slate-400-8d44c admin-dark-text-slate-500-15b16 admin-uppercase-117ec">Total Transactions</span>
+          <div className="admin-font-size-lg-42536 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-margin-top-0-5-15e1b">{total}</div>
         </div>
-        <div className="admin-card p-3">
-          <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase">Successful</span>
-          <div className="text-lg font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">{successCount}</div>
+        <div className="admin-card admin-padding-3-eb6e8">
+          <span className="admin-font-size-10px-1dc57 admin-font-semibold-e83a7 admin-text-color-slate-400-8d44c admin-dark-text-slate-500-15b16 admin-uppercase-117ec">Successful</span>
+          <div className="admin-font-size-lg-42536 admin-font-bold-69450 admin-text-color-emerald-600-22f3f admin-dark-text-emerald-400-1c641 admin-margin-top-0-5-15e1b">{successCount}</div>
         </div>
-        <div className="admin-card p-3">
-          <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase">Refunded</span>
-          <div className="text-lg font-bold text-amber-600 dark:text-amber-400 mt-0.5">{refundedCount}</div>
+        <div className="admin-card admin-padding-3-eb6e8">
+          <span className="admin-font-size-10px-1dc57 admin-font-semibold-e83a7 admin-text-color-slate-400-8d44c admin-dark-text-slate-500-15b16 admin-uppercase-117ec">Refunded</span>
+          <div className="admin-font-size-lg-42536 admin-font-bold-69450 admin-text-color-amber-600-47d65 admin-dark-text-amber-400-fd09e admin-margin-top-0-5-15e1b">{refundedCount}</div>
         </div>
       </div>
 
@@ -283,14 +283,14 @@ export const PaymentsPage: React.FC<PaymentsPageProps> = ({ initialStatus }) => 
         badge={selectedPayment ? <StatusBadge status={selectedPayment.status} size="sm" /> : undefined}
         widthClass="max-w-2xl sm:max-w-3xl"
         footer={
-          <div className="flex items-center justify-between w-full">
-            <span className="text-xs text-slate-500">
-              Ref: <span className="font-mono">{selectedPayment?.order_number || `#${selectedPayment?.order_id}`}</span>
+          <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22 admin-width-full-6da6a">
+            <span className="admin-font-size-xs-35909 admin-text-color-slate-500-30426">
+              Ref: <span className="admin-font-mono-0e657">{selectedPayment?.order_number || `#${selectedPayment?.order_id}`}</span>
             </span>
             {selectedPayment && selectedPayment.status === "success" && (
               <button
                 onClick={() => promptRefund(selectedPayment.id, selectedPayment.amount)}
-                className="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded text-xs font-bold transition-colors cursor-pointer shadow-xs"
+                className="admin-padding-inline-3-5-e0d9c admin-padding-block-2-03b4d admin-background-rose-600-25f65 admin-hover-bg-rose-700-498fa admin-text-color-white-72a4c admin-border-radius-07389 admin-font-size-xs-35909 admin-font-bold-69450 admin-transition-colors-ceb69 admin-cursor-pointer-34516 admin-box-shadow-xs-cef5b"
               >
                 Issue Full Refund
               </button>
@@ -299,46 +299,46 @@ export const PaymentsPage: React.FC<PaymentsPageProps> = ({ initialStatus }) => 
         }
       >
         {selectedPayment && (
-          <div className="space-y-4 text-xs">
+          <div className="admin-vertical-space-4-3e7ce admin-font-size-xs-35909">
             {/* Financial Ledger Details */}
-            <div className="bg-white dark:bg-slate-800/60 p-4 rounded-lg border border-slate-200 dark:border-slate-700 space-y-2.5">
-              <h4 className="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px] border-b border-slate-100 dark:border-slate-700 pb-2">
+            <div className="admin-background-white-5e10c admin-dark-bg-slate-800-60-40905 admin-padding-4-8e634 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-vertical-space-2-5-14dd4">
+              <h4 className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-uppercase-117ec admin-tracking-wider-09ace admin-font-size-11px-d058c admin-border-b-65fdb admin-border-slate-100-e4888 admin-dark-border-slate-700-30fb7 admin-padding-bottom-2-f4cc5">
                 Transaction Breakdown
               </h4>
-              <div className="flex justify-between text-slate-600 dark:text-slate-300">
+              <div className="admin-display-flex-60fbb admin-justify-content-between-8ef22 admin-text-color-slate-600-2d6fb admin-dark-text-slate-300-ca110">
                 <span>Transaction Reference:</span>
-                <span className="font-mono font-bold text-slate-900 dark:text-white">
+                <span className="admin-font-mono-0e657 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">
                   {selectedPayment.transaction_id || `TXN-${selectedPayment.id * 8921}`}
                 </span>
               </div>
-              <div className="flex justify-between text-slate-600 dark:text-slate-300">
+              <div className="admin-display-flex-60fbb admin-justify-content-between-8ef22 admin-text-color-slate-600-2d6fb admin-dark-text-slate-300-ca110">
                 <span>Associated Order:</span>
-                <span className="font-mono font-bold text-slate-900 dark:text-white">
+                <span className="admin-font-mono-0e657 admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">
                   {selectedPayment.order_number || `#${selectedPayment.order_id}`}
                 </span>
               </div>
-              <div className="flex justify-between text-slate-600 dark:text-slate-300">
+              <div className="admin-display-flex-60fbb admin-justify-content-between-8ef22 admin-text-color-slate-600-2d6fb admin-dark-text-slate-300-ca110">
                 <span>Merchant / Store:</span>
-                <span className="font-semibold text-slate-900 dark:text-white">{selectedPayment.shop_name || "Merchant"}</span>
+                <span className="admin-font-semibold-e83a7 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">{selectedPayment.shop_name || "Merchant"}</span>
               </div>
-              <div className="flex justify-between text-slate-600 dark:text-slate-300">
+              <div className="admin-display-flex-60fbb admin-justify-content-between-8ef22 admin-text-color-slate-600-2d6fb admin-dark-text-slate-300-ca110">
                 <span>Payment Method:</span>
-                <span className="uppercase font-bold text-slate-900 dark:text-white">{selectedPayment.payment_method}</span>
+                <span className="admin-uppercase-117ec admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">{selectedPayment.payment_method}</span>
               </div>
-              <div className="flex justify-between text-slate-600 dark:text-slate-300">
+              <div className="admin-display-flex-60fbb admin-justify-content-between-8ef22 admin-text-color-slate-600-2d6fb admin-dark-text-slate-300-ca110">
                 <span>Transaction Status:</span>
                 <StatusBadge status={selectedPayment.status} size="sm" />
               </div>
-              <div className="flex justify-between pt-2 border-t border-slate-100 dark:border-slate-700 font-bold text-sm text-slate-900 dark:text-white">
+              <div className="admin-display-flex-60fbb admin-justify-content-between-8ef22 admin-padding-top-2-f46b6 admin-border-t-b950d admin-border-slate-100-e4888 admin-dark-border-slate-700-30fb7 admin-font-bold-69450 admin-font-size-sm-fc747 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4">
                 <span>Amount Paid:</span>
                 <span>₹{selectedPayment.amount}</span>
               </div>
             </div>
 
             {/* Reconciliation Note */}
-            <div className="p-3.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 text-xs">
-              <div className="font-bold text-[11px] uppercase tracking-wider">Settlement & Audit Note</div>
-              <div className="mt-1 leading-relaxed">
+            <div className="admin-padding-3-5-56796 admin-border-radius-lg-5f22e admin-background-emerald-50-d01e7 admin-dark-bg-emerald-950-30-a321d admin-border-ca6bc admin-border-emerald-200-5d261 admin-dark-border-emerald-800-1e2c8 admin-text-color-emerald-900-bc1d1 admin-dark-text-emerald-200-678af admin-font-size-xs-35909">
+              <div className="admin-font-bold-69450 admin-font-size-11px-d058c admin-uppercase-117ec admin-tracking-wider-09ace">Settlement & Audit Note</div>
+              <div className="admin-margin-top-1-b6b02 admin-leading-relaxed-6b189">
                 Transactions are recorded with idempotency keys. Any refund issued here will automatically update the linked order status and adjust the merchant's gross settlement calculation.
               </div>
             </div>

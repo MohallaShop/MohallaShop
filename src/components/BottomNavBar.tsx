@@ -58,7 +58,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
       onClick: onNavigateHome,
       icon: (active: boolean) => (
         <svg
-          className="w-[21px] h-[21px] transition-transform duration-200"
+          className="bottomnavbar__icon-001"
           viewBox="0 0 24 24"
           fill={active ? "currentColor" : "none"}
           stroke="currentColor"
@@ -78,7 +78,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
       onClick: onNavigateSearch,
       icon: (active: boolean) => (
         <svg
-          className="w-[21px] h-[21px] transition-transform duration-200"
+          className="bottomnavbar__icon-001"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -99,7 +99,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
       onClick: onNavigateShops,
       icon: (active: boolean) => (
         <svg
-          className="w-[21px] h-[21px] transition-transform duration-200"
+          className="bottomnavbar__icon-001"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -121,7 +121,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
       onClick: onNavigateOrders,
       icon: (active: boolean) => (
         <svg
-          className="w-[21px] h-[21px] transition-transform duration-200"
+          className="bottomnavbar__icon-001"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -143,7 +143,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
       onClick: onNavigateProfile,
       icon: (active: boolean) => (
         <svg
-          className="w-[21px] h-[21px] transition-transform duration-200"
+          className="bottomnavbar__icon-001"
           viewBox="0 0 24 24"
           fill={active ? "currentColor" : "none"}
           stroke="currentColor"
@@ -163,8 +163,8 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
   return (
     <nav
       aria-label="Bottom Navigation"
-      className={`sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E8DFFF] shadow-[0_-4px_24px_rgba(108,43,217,0.06)] will-change-transform ${
-        isHidden ? "translate-y-full opacity-0 pointer-events-none" : "translate-y-0 opacity-100"
+      className={`bottomnavbar__navigation-001 ${
+        isHidden ? "bottomnavbar__navigation-002" : "bottomnavbar__navigation-003"
       }`}
       style={{
         paddingBottom: "max(0.35rem, env(safe-area-inset-bottom))",
@@ -173,10 +173,10 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
         transition: "transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), translate 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease",
       }}
     >
-      <div className="max-w-md md:max-w-xl mx-auto px-2 pt-1 pb-0.5 flex items-center justify-between">
+      <div className="bottomnavbar__layout-001">
         {navItems.map((item) => {
-          const activeTextColor = "text-[#6C2BD9]";
-          const activePillBg = "bg-[#E9DFFF] text-[#6C2BD9]";
+          const activeTextColor = "bottomnavbar__text-002";
+          const activePillBg = "bottomnavbar__container-001";
 
           return (
             <button
@@ -184,12 +184,12 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
               type="button"
               onClick={item.onClick}
               title={item.tooltip}
-              className="group flex-1 flex flex-col items-center justify-center py-1 px-1 transition-all cursor-pointer relative select-none active:scale-95"
+              className="bottomnavbar__action-button-001"
             >
               {/* Icon with modern active pill container */}
               <div
-                className={`relative flex items-center justify-center px-3.5 py-1 rounded-full transition-all duration-200 ${
-                  item.active ? activePillBg : "text-[#6B6580] group-hover:text-[#171329] group-hover:bg-[#E9DFFF]/40"
+                className={`bottomnavbar__pill-001 ${
+                  item.active ? activePillBg : "bottomnavbar__container-002"
                 }`}
               >
                 {item.icon(item.active)}
@@ -197,8 +197,8 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
 
               {/* Label */}
               <span
-                className={`text-[10.5px] sm:text-[11px] mt-0.5 tracking-tight transition-colors duration-150 leading-tight ${
-                  item.active ? `${activeTextColor} font-bold` : "text-[#6B6580] font-medium group-hover:text-[#171329]"
+                className={`bottomnavbar__text-001 ${
+                  item.active ? `${activeTextColor} bottomnavbar__text-003` : "bottomnavbar__text-004"
                 }`}
               >
                 {item.label}

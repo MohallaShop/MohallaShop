@@ -92,31 +92,31 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
   const filtered = notifications.filter((n) => typeFilter === "all" || n.type === typeFilter);
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="admin-vertical-space-4-3e7ce">
+      <div className="admin-display-flex-60fbb admin-flex-col-8ddde admin-sm-flex-row-020ba admin-sm-items-center-9f76a admin-justify-content-between-8ef22 admin-gap-3-1004c">
         <div>
           <h2 className="admin-heading">Notification & Communications Center</h2>
-          <p className="admin-desc mt-0.5">
+          <p className="admin-desc admin-margin-top-0-5-15e1b">
             Operational alerts, partner submissions, broadcast announcements, and real-time reminders.
           </p>
         </div>
-        <div className="flex items-center gap-2 self-start sm:self-auto">
+        <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-2-77a2a admin-self-start-5aae0 admin-sm-self-auto-ad5c9">
           <button
             onClick={() => setBroadcastOpen(true)}
-            className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-xs cursor-pointer transition-colors"
+            className="admin-padding-inline-3-0e17f admin-padding-block-1-5-ec009 admin-background-emerald-600-0e4e3 admin-hover-bg-emerald-700-5e6d7 admin-text-color-white-72a4c admin-font-size-xs-35909 admin-font-bold-69450 admin-border-radius-lg-5f22e admin-box-shadow-xs-cef5b admin-cursor-pointer-34516 admin-transition-colors-ceb69"
           >
             📢 Broadcast Announcement
           </button>
           <button
             onClick={handleMarkAllRead}
-            className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer transition-colors"
+            className="admin-padding-inline-3-0e17f admin-padding-block-1-5-ec009 admin-background-slate-100-34d54 admin-dark-bg-slate-800-16ce4 admin-hover-bg-slate-200-70656 admin-dark-hover-bg-slate-700-dff06 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110 admin-font-size-xs-35909 admin-font-semibold-e83a7 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-cursor-pointer-34516 admin-transition-colors-ceb69"
           >
             ✓ Mark All Read
           </button>
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+      <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-1-5-58284 admin-overflow-x-auto-1384f admin-padding-bottom-1-569eb admin-font-size-xs-35909">
         {[
           { id: "all", label: "All Alerts" },
           { id: "announcement", label: "Broadcasts" },
@@ -128,10 +128,10 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
           <button
             key={t.id}
             onClick={() => setTypeFilter(t.id)}
-            className={`px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+            className={`admin-padding-inline-3-0e17f admin-padding-block-1-660d2 admin-border-radius-full-ac204 admin-font-size-xs-35909 admin-font-medium-2689f admin-transition-colors-ceb69 admin-cursor-pointer-34516 admin-whitespace-nowrap-e82ae ${
               typeFilter === t.id
-                ? "bg-slate-900 dark:bg-purple-600 text-white font-bold"
-                : "bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
+                ? "admin-background-slate-900-15821 admin-dark-bg-purple-600-8262c admin-text-color-white-72a4c admin-font-bold-69450"
+                : "admin-background-white-5e10c admin-dark-bg-slate-800-16ce4 admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-text-color-slate-600-2d6fb admin-dark-text-slate-300-ca110 admin-hover-bg-slate-50-ec704 admin-dark-hover-bg-slate-700-dff06"
             }`}
           >
             {t.label}
@@ -139,39 +139,39 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
         ))}
       </div>
 
-      <div className="admin-card overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
+      <div className="admin-card admin-overflow-hidden-2cd02 admin-divide-y-fa6ac admin-divide-slate-100-dd26e admin-dark-divide-slate-800-40a18">
         {loading ? (
-          <div className="p-8 text-center text-xs text-slate-400">Loading notification stream...</div>
+          <div className="admin-padding-8-845f5 admin-text-color-center-ca6bf admin-font-size-xs-35909 admin-text-color-slate-400-8d44c">Loading notification stream...</div>
         ) : filtered.length === 0 ? (
-          <div className="p-10 text-center text-xs text-slate-400">No notifications found in this category.</div>
+          <div className="admin-padding-10-a4d0f admin-text-color-center-ca6bf admin-font-size-xs-35909 admin-text-color-slate-400-8d44c">No notifications found in this category.</div>
         ) : (
           filtered.map((n) => (
             <div
               key={n.id}
               onClick={() => handleNotificationClick(n)}
-              className={`p-3 sm:p-3.5 flex items-start justify-between gap-3 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 cursor-pointer transition-colors ${
-                !n.is_read ? "bg-emerald-50/30 dark:bg-emerald-950/20" : "bg-white dark:bg-[#131B2E]"
+              className={`admin-padding-3-eb6e8 admin-sm-p-3-5-1dde3 admin-display-flex-60fbb admin-align-items-start-60541 admin-justify-content-between-8ef22 admin-gap-3-1004c admin-hover-bg-slate-50-80-e13e6 admin-dark-hover-bg-slate-800-40-b1c92 admin-cursor-pointer-34516 admin-transition-colors-ceb69 ${
+                !n.is_read ? "admin-background-emerald-50-30-bd5ba admin-dark-bg-emerald-950-20-30f1f" : "admin-background-white-5e10c admin-dark-bg-131b2e-90728"
               }`}
             >
-              <div className="flex items-start gap-3 min-w-0 flex-1">
-                <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-sm shrink-0">
+              <div className="admin-display-flex-60fbb admin-align-items-start-60541 admin-gap-3-1004c admin-min-width-0-7e0b7 admin-flex-1-36e57">
+                <div className="admin-width-8-2bbcf admin-height-8-ed8a5 admin-border-radius-lg-5f22e admin-background-slate-100-34d54 admin-dark-bg-slate-800-16ce4 admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-center-86843 admin-font-size-sm-fc747 admin-shrink-0-012fb">
                   {n.type === "seller_application" ? "🏪" : n.type === "support_issue" ? "🎧" : n.type === "announcement" ? "📢" : "🔔"}
                 </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-slate-900 dark:text-white text-xs truncate">{n.title}</span>
+                <div className="admin-min-width-0-7e0b7 admin-flex-1-36e57">
+                  <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-2-77a2a">
+                    <span className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-font-size-xs-35909 admin-truncate-f283e">{n.title}</span>
                     {!n.is_read && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                      <span className="admin-width-1-5-c696a admin-height-1-5-095ac admin-border-radius-full-ac204 admin-background-emerald-500-1d40a admin-shrink-0-012fb" />
                     )}
                   </div>
-                  <p className="text-[11.5px] text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-2 leading-relaxed">{n.message}</p>
-                  <span className="text-[10px] text-slate-400 mt-1 block">
+                  <p className="admin-font-size-11-5px-4563c admin-text-color-slate-600-2d6fb admin-dark-text-slate-300-ca110 admin-margin-top-0-5-15e1b admin-line-clamp-2-054cb admin-leading-relaxed-6b189">{n.message}</p>
+                  <span className="admin-font-size-10px-1dc57 admin-text-color-slate-400-8d44c admin-margin-top-1-b6b02 admin-display-block-0214b">
                     {new Date(n.created_at).toLocaleString()}
                   </span>
                 </div>
               </div>
               {n.link && (
-                <span className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold shrink-0 self-center">
+                <span className="admin-font-size-xs-35909 admin-text-color-emerald-700-cf2c3 admin-dark-text-emerald-400-1c641 admin-font-semibold-e83a7 admin-shrink-0-012fb admin-self-center-dc60f">
                   Inspect →
                 </span>
               )}
@@ -186,17 +186,17 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
         onClose={() => setBroadcastOpen(false)}
         title="Broadcast Announcement"
         subtitle="Dispatch in-app notices and operational push updates across MohallaShop."
-        widthClass="max-w-xl sm:max-w-2xl"
+        panelSize="compact"
       >
-        <form onSubmit={handleSendBroadcast} className="space-y-4 text-xs">
+        <form onSubmit={handleSendBroadcast} className="admin-vertical-space-4-3e7ce admin-font-size-xs-35909">
           <div>
-            <label className="block font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider text-[11px] mb-1">
+            <label className="admin-display-block-0214b admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-200-7b1a9 admin-uppercase-117ec admin-tracking-wider-09ace admin-font-size-11px-d058c admin-margin-bottom-1-65281">
               Target Audience
             </label>
             <select
               value={broadcastData.target_audience}
               onChange={(e) => setBroadcastData({ ...broadcastData, target_audience: e.target.value })}
-              className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+              className="admin-width-full-6da6a admin-padding-inline-3-0e17f admin-padding-block-2-03b4d admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-border-radius-lg-5f22e admin-background-white-5e10c admin-dark-bg-slate-800-16ce4 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4"
             >
               <option value="all">Entire MohallaShop Community (All Users)</option>
               <option value="customers">Customers / Shoppers Only</option>
@@ -206,13 +206,13 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider text-[11px] mb-1">
+            <label className="admin-display-block-0214b admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-200-7b1a9 admin-uppercase-117ec admin-tracking-wider-09ace admin-font-size-11px-d058c admin-margin-bottom-1-65281">
               Announcement Category
             </label>
             <select
               value={broadcastData.type}
               onChange={(e) => setBroadcastData({ ...broadcastData, type: e.target.value })}
-              className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+              className="admin-width-full-6da6a admin-padding-inline-3-0e17f admin-padding-block-2-03b4d admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-border-radius-lg-5f22e admin-background-white-5e10c admin-dark-bg-slate-800-16ce4 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4"
             >
               <option value="announcement">📢 General Announcement</option>
               <option value="system_alert">⚠️ System Alert / Maintenance</option>
@@ -222,7 +222,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider text-[11px] mb-1">
+            <label className="admin-display-block-0214b admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-200-7b1a9 admin-uppercase-117ec admin-tracking-wider-09ace admin-font-size-11px-d058c admin-margin-bottom-1-65281">
               Headline Title *
             </label>
             <input
@@ -231,12 +231,12 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
               value={broadcastData.title}
               onChange={(e) => setBroadcastData({ ...broadcastData, title: e.target.value })}
               placeholder="e.g. Diwal Express Deliveries Now Live in Morena!"
-              className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium"
+              className="admin-width-full-6da6a admin-padding-inline-3-0e17f admin-padding-block-2-03b4d admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-border-radius-lg-5f22e admin-background-white-5e10c admin-dark-bg-slate-800-16ce4 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-font-medium-2689f"
             />
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider text-[11px] mb-1">
+            <label className="admin-display-block-0214b admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-200-7b1a9 admin-uppercase-117ec admin-tracking-wider-09ace admin-font-size-11px-d058c admin-margin-bottom-1-65281">
               Announcement Content / Body *
             </label>
             <textarea
@@ -245,12 +245,12 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
               value={broadcastData.message}
               onChange={(e) => setBroadcastData({ ...broadcastData, message: e.target.value })}
               placeholder="Detail the operational notice, discount policy, or system schedule..."
-              className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white leading-relaxed"
+              className="admin-width-full-6da6a admin-padding-inline-3-0e17f admin-padding-block-2-03b4d admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-border-radius-lg-5f22e admin-background-white-5e10c admin-dark-bg-slate-800-16ce4 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-leading-relaxed-6b189"
             />
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider text-[11px] mb-1">
+            <label className="admin-display-block-0214b admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-200-7b1a9 admin-uppercase-117ec admin-tracking-wider-09ace admin-font-size-11px-d058c admin-margin-bottom-1-65281">
               Action Deep Link
             </label>
             <input
@@ -258,22 +258,22 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
               value={broadcastData.link}
               onChange={(e) => setBroadcastData({ ...broadcastData, link: e.target.value })}
               placeholder="e.g. /offers or /sellers"
-              className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"
+              className="admin-width-full-6da6a admin-padding-inline-3-0e17f admin-padding-block-2-03b4d admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-border-radius-lg-5f22e admin-background-white-5e10c admin-dark-bg-slate-800-16ce4 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-font-mono-0e657"
             />
           </div>
 
-          <div className="pt-3 border-t border-slate-100 dark:border-slate-700 flex items-center justify-end gap-2">
+          <div className="admin-padding-top-3-ce335 admin-border-t-b950d admin-border-slate-100-e4888 admin-dark-border-slate-700-30fb7 admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-end-77c08 admin-gap-2-77a2a">
             <button
               type="button"
               onClick={() => setBroadcastOpen(false)}
-              className="px-3 py-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg cursor-pointer"
+              className="admin-padding-inline-3-0e17f admin-padding-block-2-03b4d admin-text-color-slate-600-2d6fb admin-dark-text-slate-300-ca110 admin-hover-bg-slate-100-f3653 admin-dark-hover-bg-slate-700-dff06 admin-border-radius-lg-5f22e admin-cursor-pointer-34516"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={sendingBroadcast}
-              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg cursor-pointer disabled:opacity-50 transition-colors shadow-xs"
+              className="admin-padding-inline-4-f0fae admin-padding-block-2-03b4d admin-background-emerald-600-0e4e3 admin-hover-bg-emerald-700-5e6d7 admin-text-color-white-72a4c admin-font-bold-69450 admin-border-radius-lg-5f22e admin-cursor-pointer-34516 admin-disabled-opacity-50-b29d8 admin-transition-colors-ceb69 admin-box-shadow-xs-cef5b"
             >
               {sendingBroadcast ? "Dispatching..." : "Send Announcement"}
             </button>

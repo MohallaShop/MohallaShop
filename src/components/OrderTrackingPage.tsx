@@ -683,9 +683,9 @@ export default function OrderTrackingPage({
 
   if (loading) {
     return (
-      <div className="w-full max-w-lg mx-auto px-4 py-24 text-center animate-fade-in bg-[#F4F5F8] min-h-screen">
-        <div className="w-12 h-12 border-4 border-[#5B21F5] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-        <h2 className="text-sm sm:text-base font-bold text-[#1A1A2E]">
+      <div className="ordertrackingpage__container-001 animate-fade-in">
+        <div className="ordertrackingpage__pill-001" />
+        <h2 className="ordertrackingpage__heading-001">
           Connecting to satellite GPS order tracking...
         </h2>
       </div>
@@ -694,15 +694,15 @@ export default function OrderTrackingPage({
 
   if (error || !data) {
     return (
-      <div className="w-full max-w-md mx-auto px-4 py-16 text-center animate-fade-in bg-[#F4F5F8] min-h-screen">
-        <div className="text-4xl mb-4">⚠️</div>
-        <h2 className="text-lg font-bold text-[#1A1A2E] mb-2">Tracking Unavailable</h2>
-        <p className="text-xs text-[#7C6FA0] mb-6">
+      <div className="ordertrackingpage__container-002 animate-fade-in">
+        <div className="ordertrackingpage__container-003">⚠️</div>
+        <h2 className="ordertrackingpage__heading-002">Tracking Unavailable</h2>
+        <p className="ordertrackingpage__copy-001">
           {error || "Could not retrieve live tracking details."}
         </p>
         <button
           onClick={onBack}
-          className="px-6 py-2.5 bg-[#5B21F5] text-white text-xs font-bold rounded-xl cursor-pointer shadow-xs"
+          className="ordertrackingpage__action-button-001"
         >
           ← Go Back
         </button>
@@ -744,16 +744,16 @@ export default function OrderTrackingPage({
     ) && isShopConfirmed;
 
   return (
-    <div className="w-full min-h-screen bg-[#F4F5F8] pt-[56px] sm:pt-[72px] lg:pt-[88px] pb-24 shadow-sm relative text-[#1A1A2E] animate-fade-in">
+    <div className="ordertrackingpage__container-004 animate-fade-in">
       {/* ─── TOAST NOTIFICATIONS ─────────────────────────────────────────── */}
       {actionNotice && (
-        <div className="fixed top-16 sm:top-20 left-1/2 -translate-x-1/2 z-50 p-2.5 sm:p-3 rounded-2xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-2 shadow-xl animate-fade-in max-w-[90vw]">
+        <div className="ordertrackingpage__layout-001 animate-fade-in">
           <span>✓</span>
           <span>{actionNotice}</span>
         </div>
       )}
       {tipNotice && (
-        <div className="fixed top-16 sm:top-20 left-1/2 -translate-x-1/2 z-50 p-2.5 sm:p-3 rounded-2xl bg-[#5B21F5] text-white text-xs font-bold flex items-center gap-2 shadow-xl animate-fade-in max-w-[90vw]">
+        <div className="ordertrackingpage__layout-002 animate-fade-in">
           <span>❤️</span>
           <span>{tipNotice}</span>
         </div>
@@ -762,18 +762,18 @@ export default function OrderTrackingPage({
       {/* =================================================================== */}
       {/* 1. TOP ORDER STATUS & ETA: FULL-WIDTH TOP NAVBAR (DESKTOP & TABLET) */}
       {/* =================================================================== */}
-      <header className="fixed top-0 left-0 right-0 w-full z-40 bg-[#180E38] sm:bg-gradient-to-r sm:from-[#180E38] sm:via-[#22124D] sm:to-[#180E38] text-white px-3 sm:px-8 py-2.5 sm:py-3.5 shadow-md select-none rounded-none border-b border-[#2A1B54]">
-        <div className="w-full max-w-[1560px] mx-auto flex items-center justify-between gap-2">
+      <header className="ordertrackingpage__header-001">
+        <div className="ordertrackingpage__layout-003">
           {/* Back Button */}
           <button
             type="button"
             onClick={handleBack}
-            className="p-1 -ml-1 text-white hover:opacity-80 active:scale-95 transition-all cursor-pointer flex items-center justify-center shrink-0"
+            className="ordertrackingpage__action-button-002"
             title="Go back"
             aria-label="Back"
           >
             <svg
-              className="w-5 h-5 sm:w-6 sm:h-6"
+              className="ordertrackingpage__icon-001"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -784,11 +784,11 @@ export default function OrderTrackingPage({
           </button>
 
           {/* Centered Compact Status & ETA */}
-          <div className="flex-1 text-center min-w-0 pr-4 sm:pr-0">
-            <div className="text-[10px] sm:text-xs font-bold text-purple-300 uppercase tracking-wider truncate leading-tight">
+          <div className="ordertrackingpage__container-005">
+            <div className="ordertrackingpage__container-006">
               {statusConfig.stage}
             </div>
-            <h1 className="text-xs min-[360px]:text-sm sm:text-2xl font-black text-white tracking-tight leading-tight truncate pt-0.5">
+            <h1 className="ordertrackingpage__heading-003">
               {data.status === "out_for_delivery"
                 ? `Arriving in ${data.estimatedDelivery || "5–10 minutes"}`
                 : statusConfig.headline}
@@ -800,39 +800,39 @@ export default function OrderTrackingPage({
       {/* =================================================================== */}
       {/* RESPONSIVE DESKTOP TWO-COLUMN / MOBILE SINGLE-COLUMN GRID          */}
       {/* =================================================================== */}
-      <main className="w-full max-w-[1560px] mx-auto px-0 sm:px-6 lg:px-8 py-3 sm:py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 sm:gap-6 items-start">
+      <main className="ordertrackingpage__main-001">
+        <div className="ordertrackingpage__grid-001">
           {/* ─── LEFT COLUMN: Map & Live Tracking Status (lg:col-span-7 xl:col-span-8) ─── */}
-          <div className="lg:col-span-7 xl:col-span-8 space-y-0 sm:space-y-4">
+          <div className="ordertrackingpage__container-007">
           {/* 2. FULL-SIZE OPENSTREETMAP (Square on mobile, reduced height) */}
-          <div className="w-full h-[210px] sm:h-[340px] lg:h-[420px] relative bg-[#E5E7EB] z-0 overflow-hidden rounded-none sm:rounded-2xl border-y sm:border border-slate-200/90 shadow-xs">
-            <div ref={mapContainerRef} className="w-full h-full z-0" />
+          <div className="ordertrackingpage__container-008">
+            <div ref={mapContainerRef} className="ordertrackingpage__container-009" />
 
             {/* Subtle Live GPS Overlay Badge */}
-            <div className="absolute top-3 right-3 z-[400] bg-white/95 backdrop-blur-xs px-2.5 py-1 rounded-full text-[10px] font-black text-[#1A1A2E] shadow-sm border border-slate-200 flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+            <div className="ordertrackingpage__pill-002">
+              <span className="ordertrackingpage__status-badge-001" />
               <span>Live GPS</span>
             </div>
           </div>
 
           {/* 3. PAYMENT STATUS PANEL (Square, flush against map bottom, full-width closed edges) */}
-          <div className="w-full bg-white p-4 rounded-none sm:rounded-2xl border-b border-x-0 sm:border border-slate-200/90 shadow-2xs mt-0">
-            <div className="flex items-start gap-3.5 min-w-0">
+          <div className="ordertrackingpage__container-010">
+            <div className="ordertrackingpage__layout-004">
               <div
-                className={`w-10 h-10 rounded-xl ${isOrderPaid
-                    ? "bg-emerald-50 text-emerald-600 border border-emerald-100"
-                    : "bg-purple-50 text-[#5B21F5] border border-purple-100"
-                  } flex items-center justify-center text-lg shrink-0`}
+                className={`ordertrackingpage__container-011 ${isOrderPaid
+                    ? "ordertrackingpage__container-012"
+                    : "ordertrackingpage__container-013"
+                  } ordertrackingpage__layout-005`}
               >
                 {isOrderPaid ? "✓" : "💳"}
               </div>
-              <div className="min-w-0 flex-1">
-                <h2 className="font-extrabold text-xs sm:text-sm text-[#1A1A2E] leading-snug">
+              <div className="ordertrackingpage__container-014">
+                <h2 className="ordertrackingpage__heading-004">
                   {isOrderPaid
                     ? `Paid ₹${orderTotal} online via ${data.paymentMethod || "UPI"}`
                     : `Pay ₹${orderTotal} before or on delivery`}
                 </h2>
-                <p className="text-[11px] sm:text-xs text-[#7C6FA0] mt-0.5 leading-relaxed">
+                <p className="ordertrackingpage__copy-002">
                   {isOrderPaid
                     ? "Payment verified. No cash needed upon delivery."
                     : `Please keep a change of ₹${orderTotal} handy or avoid the hassle by paying online.`}
@@ -842,7 +842,7 @@ export default function OrderTrackingPage({
 
             {/* Centered Pay Online Full Button for COD orders - Navigates directly to Payment Page */}
             {!isOrderPaid && (
-              <div className="mt-3.5 pt-3 border-t border-slate-100 flex justify-center">
+              <div className="ordertrackingpage__layout-006">
                 <button
                   type="button"
                   onClick={() => {
@@ -857,11 +857,11 @@ export default function OrderTrackingPage({
                       setIsOnlinePaymentModalOpen(true);
                     }
                   }}
-                  className="w-full sm:w-auto sm:min-w-[280px] py-2.5 px-6 rounded-xl bg-gradient-to-r from-[#5B21F5] to-[#7938FF] hover:from-[#4E1AD8] hover:to-[#6C2DE8] active:scale-[0.98] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-[#5B21F5]/25 transition-all cursor-pointer"
+                  className="ordertrackingpage__action-button-003"
                 >
                   <span>💳</span>
                   <span>Pay Online</span>
-                  <span className="opacity-75">·</span>
+                  <span className="ordertrackingpage__text-001">·</span>
                   <span>₹{orderTotal}</span>
                 </button>
               </div>
@@ -876,73 +876,73 @@ export default function OrderTrackingPage({
           {/* =================================================================== */}
           {!isShopConfirmed ? (
             // STATE 1: SHOP CONFIRMATION PENDING (Square, Screen-Flush)
-            <div className="w-full bg-white px-4 py-4 border-b border-slate-200/90 shadow-2xs space-y-3">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-amber-50 border border-amber-200/60 flex items-center justify-center text-xl shrink-0">
+            <div className="ordertrackingpage__container-015">
+              <div className="ordertrackingpage__layout-007">
+                <div className="ordertrackingpage__pill-003">
                   ⏳
                 </div>
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-black text-xs sm:text-sm text-[#1A1A2E] truncate">
+                <div className="ordertrackingpage__container-014">
+                  <h3 className="ordertrackingpage__heading-005">
                     Order received by {data.shop?.name || "Merchant Store"}
                   </h3>
-                  <p className="text-[11px] text-[#7C6FA0] mt-0.5">
+                  <p className="ordertrackingpage__copy-003">
                     Waiting for shopkeeper confirmation (~1–2 mins)
                   </p>
                 </div>
               </div>
-              <div className="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/50 text-xs font-semibold text-amber-900 flex items-center gap-2">
-                <span className="text-sm shrink-0">💬</span>
-                <span className="leading-relaxed">
+              <div className="ordertrackingpage__layout-008">
+                <span className="ordertrackingpage__text-002">💬</span>
+                <span className="ordertrackingpage__text-003">
                   &quot;Your order has reached the store. Shopkeeper will confirm and start packing soon.&quot;
                 </span>
               </div>
             </div>
           ) : !isRiderAssigned ? (
             // STATE 2: SHOP CONFIRMED, SEARCHING FOR DELIVERY PARTNER (Square, Screen-Flush)
-            <div className="w-full bg-white px-4 py-4 border-b border-slate-200/90 shadow-2xs space-y-3">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-purple-50 border border-purple-200/60 flex items-center justify-center text-xl shrink-0">
-                  <span className="inline-block animate-bounce">🛵</span>
+            <div className="ordertrackingpage__container-015">
+              <div className="ordertrackingpage__layout-007">
+                <div className="ordertrackingpage__pill-004">
+                  <span className="ordertrackingpage__text-004">🛵</span>
                 </div>
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-black text-xs sm:text-sm text-[#1A1A2E] truncate">
+                <div className="ordertrackingpage__container-014">
+                  <h3 className="ordertrackingpage__heading-005">
                     Finding your delivery partner
                   </h3>
-                  <p className="text-[11px] text-[#7C6FA0] mt-0.5">
+                  <p className="ordertrackingpage__copy-003">
                     Assigning the fastest delivery partner near store...
                   </p>
                 </div>
               </div>
-              <div className="p-2.5 rounded-xl bg-purple-50/70 border border-purple-200/50 text-xs font-semibold text-[#5B21F5] flex items-center gap-2">
-                <span className="text-sm shrink-0">💬</span>
-                <span className="leading-relaxed">
+              <div className="ordertrackingpage__layout-009">
+                <span className="ordertrackingpage__text-002">💬</span>
+                <span className="ordertrackingpage__text-003">
                   &quot;Store confirmed your order! Searching nearby delivery partner fleet for pickup...&quot;
                 </span>
               </div>
             </div>
           ) : (
             // STATE 3: RIDER ASSIGNED WITH CALL & CHAT ACTIONS (Square, Screen-Flush)
-            <div className="w-full bg-white px-4 py-4 border-b border-slate-200/90 shadow-2xs space-y-3.5 transition-all">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-purple-100 to-indigo-50 border border-purple-300/40 flex items-center justify-center text-2xl shrink-0">
+            <div className="ordertrackingpage__container-016">
+              <div className="ordertrackingpage__layout-010">
+                <div className="ordertrackingpage__layout-011">
+                  <div className="ordertrackingpage__pill-005">
                     🛵
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-black text-xs sm:text-sm text-[#1A1A2E] truncate">
+                  <div className="ordertrackingpage__container-014">
+                    <h3 className="ordertrackingpage__heading-005">
                       I&apos;m {data.rider.name.toUpperCase()}, your delivery partner
                     </h3>
-                    <div className="text-[10px] sm:text-[11px] text-[#7C6FA0] mt-0.5">
+                    <div className="ordertrackingpage__container-017">
                       {distanceText} · {data.rider.vehicle || "Motorcycle"}
                     </div>
                   </div>
                 </div>
 
                 {/* Direct Calling & Chat Actions */}
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="ordertrackingpage__layout-012">
                   <a
                     href={`tel:${data.rider.phone || "+916263266817"}`}
-                    className="w-9 h-9 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center justify-center text-sm font-bold shadow-2xs transition-all cursor-pointer"
+                    className="ordertrackingpage__pill-006"
                     title="Call delivery partner"
                     aria-label="Call delivery partner"
                   >
@@ -951,7 +951,7 @@ export default function OrderTrackingPage({
                   <button
                     type="button"
                     onClick={() => setIsRiderChatOpen(true)}
-                    className="w-9 h-9 rounded-full bg-purple-50 hover:bg-purple-100 text-[#5B21F5] border border-purple-200 flex items-center justify-center text-sm font-bold shadow-2xs transition-all cursor-pointer"
+                    className="ordertrackingpage__primary-button-001"
                     title="Chat with delivery partner"
                     aria-label="Chat with delivery partner"
                   >
@@ -961,29 +961,29 @@ export default function OrderTrackingPage({
               </div>
 
               {/* Rider Speech Status Bubble */}
-              <div className="p-2.5 rounded-xl bg-[#F0FDF4] border border-[#DCFCE7] text-xs font-semibold text-[#166534] flex items-center gap-2">
-                <span className="text-base shrink-0">💬</span>
-                <span className="leading-relaxed">
+              <div className="ordertrackingpage__layout-013">
+                <span className="ordertrackingpage__text-005">💬</span>
+                <span className="ordertrackingpage__text-003">
                   &quot;{statusConfig.riderStatusText}&quot;
                 </span>
               </div>
 
               {/* Tipping Delight Section (Matching Reference Image) */}
-              <div className="pt-2 border-t border-slate-100 space-y-2">
-                <div className="flex items-center justify-between">
+              <div className="ordertrackingpage__container-018">
+                <div className="ordertrackingpage__layout-014">
                   <div>
-                    <span className="text-xs font-extrabold text-[#1A1A2E] block">
+                    <span className="ordertrackingpage__text-006">
                       Delivering happiness at your doorstep!
                     </span>
-                    <span className="text-[11px] text-[#7C6FA0] block">
+                    <span className="ordertrackingpage__text-007">
                       Thank them by leaving a tip
                     </span>
                   </div>
-                  <span className="text-2xl">🛵</span>
+                  <span className="ordertrackingpage__text-008">🛵</span>
                 </div>
 
                 {/* Tip Selectable Chips */}
-                <div className="flex items-center gap-2 overflow-x-auto py-1">
+                <div className="ordertrackingpage__layout-015">
                   {[
                     { label: "₹20", emoji: "😊", amount: 20 },
                     { label: "₹30", emoji: "😃", amount: 30 },
@@ -996,9 +996,9 @@ export default function OrderTrackingPage({
                         key={chip.label}
                         type="button"
                         onClick={() => handleSelectTip(chip.amount)}
-                        className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer border ${isSelected
-                            ? "bg-[#5B21F5] text-white border-[#5B21F5] scale-105"
-                            : "bg-[#FAF9FF] text-[#1A1A2E] border-slate-200 hover:border-purple-300"
+                        className={`ordertrackingpage__action-button-004 ${isSelected
+                            ? "ordertrackingpage__action-button-005"
+                            : "ordertrackingpage__primary-button-002"
                           }`}
                       >
                         <span>{chip.emoji}</span>
@@ -1015,21 +1015,21 @@ export default function OrderTrackingPage({
           {/* 5. DOORSTEP VERIFICATION OTP CARD                                   */}
           {/* =================================================================== */}
           {data.delivery_otp && data.status !== "delivered" && data.status !== "cancelled" && (
-            <div className="mx-3 mt-2.5 p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/60 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg shrink-0">
+            <div className="ordertrackingpage__layout-016">
+              <div className="ordertrackingpage__layout-011">
+                <div className="ordertrackingpage__layout-017">
                   🔐
                 </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-black text-amber-900">
+                <div className="ordertrackingpage__container-019">
+                  <div className="ordertrackingpage__container-020">
                     Doorstep Verification OTP
                   </div>
-                  <p className="text-[11px] text-amber-700/90 mt-0.5">
+                  <p className="ordertrackingpage__copy-004">
                     Share this code with your delivery partner upon arrival.
                   </p>
                 </div>
               </div>
-              <div className="px-3.5 py-1.5 bg-white rounded-xl border border-amber-300 shadow-2xs font-mono font-black text-lg text-[#5B21F5] tracking-widest shrink-0">
+              <div className="ordertrackingpage__card-001">
                 {data.delivery_otp}
               </div>
             </div>
@@ -1038,122 +1038,122 @@ export default function OrderTrackingPage({
         </div>
 
         {/* ─── RIGHT COLUMN: Download Invoice, Need Help, Order Items & Bill (lg:col-span-5 xl:col-span-4) ─── */}
-        <div className="lg:col-span-5 xl:col-span-4 space-y-3 sm:space-y-4 px-3 sm:px-0 pt-3 sm:pt-0">
+        <div className="ordertrackingpage__container-021">
           {/* 6a. DOWNLOAD TAX INVOICE (Unified 1-Line Row matching Need Help) */}
-          <div className="rounded-2xl bg-white shadow-2xs border border-slate-200/90 overflow-hidden">
+          <div className="ordertrackingpage__card-002">
             <div
               onClick={() => setShowInvoiceModal(true)}
-              className="p-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-[#FAF9FF] transition-colors"
+              className="ordertrackingpage__layout-018"
             >
-              <div className="flex items-center gap-3 min-w-0 flex-1">
-                <div className="w-9 h-9 rounded-xl bg-purple-50 text-[#5B21F5] flex items-center justify-center text-lg font-bold shrink-0 border border-purple-100">
+              <div className="ordertrackingpage__layout-019">
+                <div className="ordertrackingpage__layout-020">
                   🧾
                 </div>
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-extrabold text-xs sm:text-sm text-[#1A1A2E] truncate">
+                <div className="ordertrackingpage__container-014">
+                  <h3 className="ordertrackingpage__heading-006">
                     Download Tax Invoice
                   </h3>
-                  <p className="text-[11px] text-[#7C6FA0] truncate mt-0.5">
+                  <p className="ordertrackingpage__copy-005">
                     Official store receipt with GST &amp; bill breakdown
                   </p>
                 </div>
               </div>
-              <span className="text-xs font-bold text-[#5B21F5] bg-purple-50 border border-purple-100 px-2.5 py-1 rounded-lg shrink-0">
+              <span className="ordertrackingpage__text-009">
                 Download →
               </span>
             </div>
           </div>
 
           {/* 6b. NEED HELP? SECTION (Clicking Opens Full Chatting Page) */}
-          <div className="rounded-2xl bg-white shadow-2xs border border-slate-200/90 overflow-hidden">
+          <div className="ordertrackingpage__card-002">
             <div
               onClick={() => setIsSupportChatOpen(true)}
-              className="p-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-[#FAF9FF] transition-colors"
+              className="ordertrackingpage__layout-018"
             >
-              <div className="flex items-center gap-3 min-w-0 flex-1">
-                <div className="w-9 h-9 rounded-xl bg-purple-50 text-[#5B21F5] flex items-center justify-center text-lg font-bold shrink-0">
+              <div className="ordertrackingpage__layout-019">
+                <div className="ordertrackingpage__layout-021">
                   🎧
                 </div>
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-extrabold text-xs sm:text-sm text-[#1A1A2E] truncate">
+                <div className="ordertrackingpage__container-014">
+                  <h3 className="ordertrackingpage__heading-006">
                     Need help with this order?
                   </h3>
-                  <p className="text-[11px] text-[#7C6FA0] truncate">
+                  <p className="ordertrackingpage__copy-006">
                     Connect with customer care, report issues or call support
                   </p>
                 </div>
               </div>
-              <span className="text-xs font-bold text-[#5B21F5] bg-purple-50 border border-purple-100 px-2.5 py-1 rounded-lg shrink-0">
+              <span className="ordertrackingpage__text-009">
                 Get Help →
               </span>
             </div>
           </div>
 
           {/* 7. ORDER DETAILS & INVOICE BREAKDOWN (Always Visible) */}
-          <div className="rounded-2xl bg-white shadow-2xs border border-slate-200/90 overflow-hidden">
-            <div className="p-4 flex items-center gap-3 border-b border-[#F0EEFF]">
-              <span className="text-base shrink-0">📦</span>
-              <div className="min-w-0 flex-1">
-                <h3 className="font-extrabold text-xs sm:text-sm text-[#1A1A2E] truncate">
+          <div className="ordertrackingpage__card-002">
+            <div className="ordertrackingpage__layout-022">
+              <span className="ordertrackingpage__text-005">📦</span>
+              <div className="ordertrackingpage__container-014">
+                <h3 className="ordertrackingpage__heading-006">
                   Order Items &amp; Details
                 </h3>
-                <p className="text-[11px] text-[#7C6FA0] truncate">
+                <p className="ordertrackingpage__copy-006">
                   Order #{data.orderNumber} · {data.items?.length || 1} item(s) · ₹{orderTotal}
                 </p>
               </div>
             </div>
 
-            <div className="p-4 bg-[#FAF9FF] space-y-3 text-xs">
+            <div className="ordertrackingpage__container-022">
               {/* Items breakdown */}
-              <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+              <div className="ordertrackingpage__container-023">
                 {data.items && data.items.length > 0 ? (
                   data.items.map((it: any, idx: number) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between py-1 border-b border-gray-100 last:border-none"
+                      className="ordertrackingpage__layout-023"
                     >
-                      <span className="text-[#1A1A2E] font-medium truncate max-w-[220px]">
+                      <span className="ordertrackingpage__text-010">
                         {it.quantity}x {it.product_name}
                       </span>
-                      <span className="font-bold text-[#0F172A] shrink-0">
+                      <span className="ordertrackingpage__text-011">
                         ₹{Number(it.price) * Number(it.quantity)}
                       </span>
                     </div>
                   ))
                 ) : (
-                  <div className="text-xs text-[#7C6FA0]">
+                  <div className="ordertrackingpage__container-024">
                     Daily grocery essentials packed fresh.
                   </div>
                 )}
 
                 {/* Total Amount directly under last order item */}
-                <div className="flex items-center justify-between pt-2.5 mt-2 border-t border-slate-200/90 font-bold text-xs sm:text-sm text-[#1A1A2E]">
-                  <span className="font-extrabold">Total Amount</span>
-                  <span className="font-black text-[#5B21F5] text-sm sm:text-base">₹{orderTotal}</span>
+                <div className="ordertrackingpage__layout-024">
+                  <span className="ordertrackingpage__text-012">Total Amount</span>
+                  <span className="ordertrackingpage__text-013">₹{orderTotal}</span>
                 </div>
               </div>
 
               {/* Store and Destination Info (Clean Address WITHOUT map location link) */}
-              <div className="pt-2 border-t border-[#F0EEFF] space-y-2.5 text-xs">
-                <div className="flex items-start gap-2">
-                  <span className="text-sm shrink-0">🏪</span>
-                  <div className="min-w-0">
-                    <span className="font-bold text-[#1A1A2E] block truncate">
+              <div className="ordertrackingpage__container-025">
+                <div className="ordertrackingpage__layout-025">
+                  <span className="ordertrackingpage__text-002">🏪</span>
+                  <div className="ordertrackingpage__container-019">
+                    <span className="ordertrackingpage__text-014">
                       {data.shop?.name || "Merchant Store"}
                     </span>
-                    <span className="text-[11px] text-[#7C6FA0] block truncate">
+                    <span className="ordertrackingpage__text-015">
                       {data.shop?.address || "Store dispatch point"}
                     </span>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-2">
-                  <span className="text-sm shrink-0 mt-0.5">🏠</span>
-                  <div className="min-w-0">
-                    <span className="font-bold text-[#1A1A2E] block">
+                <div className="ordertrackingpage__layout-025">
+                  <span className="ordertrackingpage__text-016">🏠</span>
+                  <div className="ordertrackingpage__container-019">
+                    <span className="ordertrackingpage__text-017">
                       Your Delivery Address
                     </span>
-                    <span className="text-[11px] text-[#7C6FA0] block leading-relaxed mt-0.5">
+                    <span className="ordertrackingpage__text-018">
                       {(() => {
                         const raw = data.deliveryAddress || data.customer?.address || data.order?.deliveryAddress;
                         let addrStr = "395, Singhal Basti, Nai Aabadi, Morena (M.P.) – 476001";
@@ -1189,29 +1189,29 @@ export default function OrderTrackingPage({
 
       {/* ─── CONFIRM CANCEL ORDER DIALOG MODAL ───────────────────────────── */}
       {isCancelConfirmOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-red-200 space-y-4 animate-scale-in">
-            <div className="flex items-center justify-between pb-2 border-b border-gray-100">
-              <div className="flex items-center gap-2">
-                <span className="text-xl">⚠️</span>
-                <h3 className="font-black text-sm text-red-600">Cancel this Order?</h3>
+        <div className="ordertrackingpage__overlay-001 animate-fade-in">
+          <div className="ordertrackingpage__card-003 animate-scale-in">
+            <div className="ordertrackingpage__layout-026">
+              <div className="ordertrackingpage__layout-027">
+                <span className="ordertrackingpage__text-019">⚠️</span>
+                <h3 className="ordertrackingpage__heading-007">Cancel this Order?</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsCancelConfirmOpen(false)}
-                className="w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 flex items-center justify-center text-xs font-bold cursor-pointer"
+                className="ordertrackingpage__action-button-006"
               >
                 ✕
               </button>
             </div>
 
-            <p className="text-xs text-[#7C6FA0] leading-relaxed">
+            <p className="ordertrackingpage__copy-007">
               Order #{data.orderNumber} will be cancelled immediately and your refund will be
               credited back to your original payment method.
             </p>
 
-            <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-[#7C6FA0] uppercase tracking-wider block">
+            <div className="ordertrackingpage__container-026">
+              <label className="ordertrackingpage__field-label-001">
                 Select reason for cancellation:
               </label>
               {[
@@ -1222,9 +1222,9 @@ export default function OrderTrackingPage({
               ].map((r) => (
                 <label
                   key={r}
-                  className={`flex items-center gap-2 p-2 rounded-xl border text-xs cursor-pointer transition-colors ${cancelReason === r
-                      ? "border-[#5B21F5] bg-purple-50 text-[#5B21F5] font-bold"
-                      : "border-gray-200 bg-white text-[#1A1A2E]"
+                  className={`ordertrackingpage__field-label-002 ${cancelReason === r
+                      ? "ordertrackingpage__field-label-003"
+                      : "ordertrackingpage__field-label-004"
                     }`}
                 >
                   <input
@@ -1232,18 +1232,18 @@ export default function OrderTrackingPage({
                     name="order_cancel_reason"
                     checked={cancelReason === r}
                     onChange={() => setCancelReason(r)}
-                    className="accent-[#5B21F5]"
+                    className="ordertrackingpage__form-field-001"
                   />
                   <span>{r}</span>
                 </label>
               ))}
             </div>
 
-            <div className="flex items-center gap-2 pt-2">
+            <div className="ordertrackingpage__layout-028">
               <button
                 type="button"
                 onClick={() => setIsCancelConfirmOpen(false)}
-                className="flex-1 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-bold text-[#7C6FA0] hover:bg-gray-50 cursor-pointer"
+                className="ordertrackingpage__action-button-007"
               >
                 Keep Order
               </button>
@@ -1251,7 +1251,7 @@ export default function OrderTrackingPage({
                 type="button"
                 onClick={handleConfirmCancelOrder}
                 disabled={isSubmittingSupport}
-                className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-xs cursor-pointer disabled:opacity-50 transition-colors"
+                className="ordertrackingpage__danger-button-001"
               >
                 {isSubmittingSupport ? "Cancelling..." : "Confirm Cancel"}
               </button>
@@ -1262,19 +1262,19 @@ export default function OrderTrackingPage({
 
       {/* ─── RIDER CHAT MODAL ────────────────────────────────────────────── */}
       {isRiderChatOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl flex flex-col h-[500px] animate-scale-in">
-            <div className="p-4 bg-gradient-to-r from-[#170E38] via-[#24124F] to-[#170E38] text-white flex items-center justify-between shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-xl font-bold">
+        <div className="ordertrackingpage__overlay-001 animate-fade-in">
+          <div className="ordertrackingpage__layout-029 animate-scale-in">
+            <div className="ordertrackingpage__layout-030">
+              <div className="ordertrackingpage__layout-007">
+                <div className="ordertrackingpage__layout-031">
                   🛵
                 </div>
                 <div>
-                  <div className="font-bold text-sm flex items-center gap-1.5">
+                  <div className="ordertrackingpage__layout-032">
                     <span>{data.rider?.name || "Delivery Partner"}</span>
-                    <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                    <span className="ordertrackingpage__status-badge-002" />
                   </div>
-                  <div className="text-[11px] text-purple-200">
+                  <div className="ordertrackingpage__container-027">
                     Live Chat · {data.rider?.vehicle || "Motorcycle"}
                   </div>
                 </div>
@@ -1282,14 +1282,14 @@ export default function OrderTrackingPage({
               <button
                 type="button"
                 onClick={() => setIsRiderChatOpen(false)}
-                className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-sm font-bold cursor-pointer"
+                className="ordertrackingpage__action-button-008"
               >
                 ✕
               </button>
             </div>
 
             {/* Quick Action Chips */}
-            <div className="p-2.5 bg-[#FAF9FF] border-b border-[#E4E0F5] overflow-x-auto flex gap-1.5 shrink-0">
+            <div className="ordertrackingpage__layout-033">
               {[
                 "Leave at door 🚪",
                 "Don't ring bell 🔕",
@@ -1300,7 +1300,7 @@ export default function OrderTrackingPage({
                   key={chip}
                   type="button"
                   onClick={() => handleSendRiderMessage(chip)}
-                  className="px-2.5 py-1 bg-white hover:bg-[#EDE9FE] border border-[#DDD6FE] text-[#5B21F5] rounded-lg text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors shrink-0"
+                  className="ordertrackingpage__action-button-009"
                 >
                   {chip}
                 </button>
@@ -1308,22 +1308,22 @@ export default function OrderTrackingPage({
             </div>
 
             {/* Messages Scroll Area */}
-            <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-[#F8F7FF]">
+            <div className="ordertrackingpage__container-028">
               {riderMessages.map((msg, i) => (
                 <div
                   key={i}
-                  className={`flex flex-col ${msg.sender === "user" ? "items-end" : "items-start"
+                  className={`ordertrackingpage__layout-034 ${msg.sender === "user" ? "ordertrackingpage__container-029" : "ordertrackingpage__container-030"
                     }`}
                 >
                   <div
-                    className={`max-w-[80%] px-3.5 py-2 rounded-2xl text-xs font-medium ${msg.sender === "user"
-                        ? "bg-[#5B21F5] text-white rounded-br-xs"
-                        : "bg-white text-[#1A1A2E] border border-[#E4E0F5] rounded-bl-xs shadow-2xs"
+                    className={`ordertrackingpage__container-031 ${msg.sender === "user"
+                        ? "ordertrackingpage__container-032"
+                        : "ordertrackingpage__card-004"
                       }`}
                   >
                     {msg.text}
                   </div>
-                  <span className="text-[9px] text-[#7C6FA0] mt-0.5 px-1">{msg.time}</span>
+                  <span className="ordertrackingpage__text-020">{msg.time}</span>
                 </div>
               ))}
             </div>
@@ -1334,18 +1334,18 @@ export default function OrderTrackingPage({
                 e.preventDefault();
                 handleSendRiderMessage(riderChatInput);
               }}
-              className="p-3 bg-white border-t border-[#E4E0F5] flex items-center gap-2 shrink-0"
+              className="ordertrackingpage__form-001"
             >
               <input
                 type="text"
                 value={riderChatInput}
                 onChange={(e) => setRiderChatInput(e.target.value)}
                 placeholder="Type a message to rider..."
-                className="flex-1 px-3.5 py-2.5 text-xs bg-[#FAF9FF] border border-[#E4E0F5] rounded-xl focus:outline-none focus:border-[#5B21F5]"
+                className="ordertrackingpage__form-field-002"
               />
               <button
                 type="submit"
-                className="px-4 py-2.5 bg-[#5B21F5] hover:bg-[#4A17D4] text-white text-xs font-bold rounded-xl cursor-pointer shadow-xs transition-colors"
+                className="ordertrackingpage__action-button-010"
               >
                 Send
               </button>
@@ -1356,19 +1356,19 @@ export default function OrderTrackingPage({
 
       {/* ─── FULL CUSTOMER CARE SUPPORT CHAT PAGE ───────────────────────── */}
       {isSupportChatOpen && (
-        <div className="fixed inset-0 z-50 bg-[#F4F5F8] flex flex-col max-w-lg mx-auto w-full h-full shadow-2xl animate-fade-in text-[#1A1A2E]">
+        <div className="ordertrackingpage__overlay-002 animate-fade-in">
           {/* Header */}
-          <div className="bg-gradient-to-r from-[#170E38] via-[#24124F] to-[#170E38] text-white p-3.5 flex items-center justify-between shrink-0 shadow-md">
-            <div className="flex items-center gap-2.5 min-w-0">
+          <div className="ordertrackingpage__layout-035">
+            <div className="ordertrackingpage__layout-036">
               <button
                 type="button"
                 onClick={() => setIsSupportChatOpen(false)}
-                className="p-1 -ml-1 text-white hover:opacity-80 active:scale-95 transition-all cursor-pointer flex items-center justify-center shrink-0"
+                className="ordertrackingpage__action-button-002"
                 title="Back to tracking"
                 aria-label="Back"
               >
                 <svg
-                  className="w-6 h-6"
+                  className="ordertrackingpage__icon-002"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -1377,22 +1377,22 @@ export default function OrderTrackingPage({
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
                 </svg>
               </button>
-              <div className="min-w-0">
-                <div className="font-extrabold text-sm flex items-center gap-1.5 truncate">
+              <div className="ordertrackingpage__container-019">
+                <div className="ordertrackingpage__layout-037">
                   <span>MohallaShop 24x7 Support</span>
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                  <span className="ordertrackingpage__status-badge-003" />
                 </div>
-                <div className="text-[11px] text-purple-200 truncate">
+                <div className="ordertrackingpage__container-033">
                   Order #{data.orderNumber} · ₹{orderTotal}
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="ordertrackingpage__layout-012">
               <button
                 type="button"
                 onClick={() => setIsSupportChatOpen(false)}
-                className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-xs font-bold cursor-pointer"
+                className="ordertrackingpage__action-button-011"
                 title="Close Support"
               >
                 ✕
@@ -1401,9 +1401,9 @@ export default function OrderTrackingPage({
           </div>
 
           {/* Chat Stream */}
-          <div className="flex-1 p-3.5 overflow-y-auto space-y-3 bg-[#F4F5F8]">
-            <div className="text-center my-1">
-              <span className="text-[10px] font-bold text-[#7C6FA0] bg-white/80 px-2.5 py-0.5 rounded-full border border-slate-200">
+          <div className="ordertrackingpage__container-034">
+            <div className="ordertrackingpage__container-035">
+              <span className="ordertrackingpage__status-badge-004">
                 Order Support Session #{data.orderNumber}
               </span>
             </div>
@@ -1411,38 +1411,38 @@ export default function OrderTrackingPage({
             {supportChatMessages.map((msg) => (
               <div
                 key={msg.id}
-                className={`flex flex-col ${msg.sender === "user" ? "items-end" : "items-start"
+                className={`ordertrackingpage__layout-034 ${msg.sender === "user" ? "ordertrackingpage__container-029" : "ordertrackingpage__container-030"
                   }`}
               >
                 {msg.sender === "agent" && msg.agentName && (
-                  <span className="text-[10px] font-bold text-[#5B21F5] mb-0.5 px-1 flex items-center gap-1">
+                  <span className="ordertrackingpage__text-021">
                     <span>👤</span>
                     <span>{msg.agentName} (Support Care)</span>
                   </span>
                 )}
                 {msg.sender === "bot" && (
-                  <span className="text-[10px] font-bold text-slate-500 mb-0.5 px-1 flex items-center gap-1">
+                  <span className="ordertrackingpage__text-022">
                     <span>🤖</span>
                     <span>MohallaShop Assistant</span>
                   </span>
                 )}
 
                 <div
-                  className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed whitespace-pre-line ${msg.sender === "user"
-                      ? "bg-[#5B21F5] text-white rounded-br-xs shadow-xs"
-                      : "bg-white text-[#1A1A2E] border border-slate-200 rounded-bl-xs shadow-2xs"
+                  className={`ordertrackingpage__container-036 ${msg.sender === "user"
+                      ? "ordertrackingpage__container-037"
+                      : "ordertrackingpage__card-005"
                     }`}
                 >
                   {msg.text}
 
                   {/* Inline Chat with Agent Action Button */}
                   {msg.showChatWithAgentButton && (
-                    <div className="mt-2.5 pt-2 border-t border-slate-100">
+                    <div className="ordertrackingpage__container-038">
                       <button
                         type="button"
                         onClick={handleConnectWithAgent}
                         disabled={isConnectingAgent}
-                        className="w-full py-2.5 px-3 bg-gradient-to-r from-[#5B21F5] to-[#7C3AED] hover:from-[#4E1AD8] hover:to-[#6C2DE8] text-white rounded-xl text-xs font-bold shadow-md shadow-[#5B21F5]/25 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 disabled:opacity-60"
+                        className="ordertrackingpage__action-button-012"
                       >
                         <span>💬</span>
                         <span>{isConnectingAgent ? "Connecting to Support Agent..." : "Chat with Agent"}</span>
@@ -1452,8 +1452,8 @@ export default function OrderTrackingPage({
 
                   {/* Inline Cancel Actions if requested */}
                   {msg.showCancelActions && (
-                    <div className="mt-3 pt-2.5 border-t border-slate-200 space-y-2">
-                      <label className="text-[11px] font-bold text-slate-600 block">
+                    <div className="ordertrackingpage__container-039">
+                      <label className="ordertrackingpage__field-label-005">
                         Select reason for cancellation:
                       </label>
                       {[
@@ -1464,9 +1464,9 @@ export default function OrderTrackingPage({
                       ].map((r) => (
                         <label
                           key={r}
-                          className={`flex items-center gap-2 p-1.5 rounded-lg border text-[11px] cursor-pointer transition-colors ${cancelReason === r
-                              ? "border-[#5B21F5] bg-purple-50 text-[#5B21F5] font-bold"
-                              : "border-gray-200 bg-white text-[#1A1A2E]"
+                          className={`ordertrackingpage__field-label-006 ${cancelReason === r
+                              ? "ordertrackingpage__field-label-003"
+                              : "ordertrackingpage__field-label-004"
                             }`}
                         >
                           <input
@@ -1474,18 +1474,18 @@ export default function OrderTrackingPage({
                             name="chat_order_cancel_reason"
                             checked={cancelReason === r}
                             onChange={() => setCancelReason(r)}
-                            className="accent-[#5B21F5]"
+                            className="ordertrackingpage__form-field-001"
                           />
                           <span>{r}</span>
                         </label>
                       ))}
 
-                      <div className="flex items-center gap-2 pt-1">
+                      <div className="ordertrackingpage__layout-038">
                         <button
                           type="button"
                           onClick={handleConfirmCancelOrder}
                           disabled={isSubmittingSupport}
-                          className="w-full py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer disabled:opacity-50 transition-colors"
+                          className="ordertrackingpage__danger-button-002"
                         >
                           {isSubmittingSupport ? "Cancelling Order..." : "Confirm & Cancel Order"}
                         </button>
@@ -1494,13 +1494,13 @@ export default function OrderTrackingPage({
                   )}
                 </div>
 
-                <span className="text-[9px] text-[#7C6FA0] mt-0.5 px-1">{msg.time}</span>
+                <span className="ordertrackingpage__text-020">{msg.time}</span>
               </div>
             ))}
 
             {/* Interactive Issue Categories Selector in Chat */}
-            <div className="pt-2 space-y-2">
-              <span className="text-[11px] font-bold text-slate-600 block px-1">
+            <div className="ordertrackingpage__container-040">
+              <span className="ordertrackingpage__text-023">
                 Select your issue to proceed:
               </span>
 
@@ -1553,41 +1553,41 @@ export default function OrderTrackingPage({
                 return (
                   <div
                     key={cat.category}
-                    className="rounded-xl border border-purple-200/60 bg-white overflow-hidden shadow-2xs"
+                    className="ordertrackingpage__card-006"
                   >
                     <button
                       type="button"
                       onClick={() =>
                         setSelectedCategory(isCatSelected ? null : cat.category)
                       }
-                      className="w-full p-2.5 flex items-center justify-between text-left hover:bg-purple-50/50 transition-colors cursor-pointer"
+                      className="ordertrackingpage__primary-button-003"
                     >
-                      <div className="flex items-center gap-2">
-                        <span className="text-base">{cat.icon}</span>
-                        <span className="text-xs font-bold text-[#1A1A2E]">
+                      <div className="ordertrackingpage__layout-027">
+                        <span className="ordertrackingpage__text-024">{cat.icon}</span>
+                        <span className="ordertrackingpage__text-025">
                           {cat.category}
                         </span>
                       </div>
-                      <span className="text-xs text-[#7C6FA0]">
+                      <span className="ordertrackingpage__text-026">
                         {isCatSelected ? "▲" : "▼"}
                       </span>
                     </button>
 
                     {isCatSelected && (
-                      <div className="p-2.5 bg-slate-50/80 border-t border-slate-100 space-y-1.5 animate-fade-in">
+                      <div className="ordertrackingpage__container-041 animate-fade-in">
                         {cat.subIssues.map((sub) => (
                           <button
                             key={sub}
                             type="button"
                             onClick={() => handleSupportChatSelectIssue(cat.category, sub)}
                             disabled={isSubmittingSupport}
-                            className={`w-full p-2 rounded-lg text-left text-xs font-medium flex items-center justify-between transition-all cursor-pointer ${sub === "Cancel Order"
-                                ? "bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 font-bold"
-                                : "bg-white text-[#1A1A2E] border border-slate-200 hover:border-purple-300"
+                            className={`ordertrackingpage__action-button-013 ${sub === "Cancel Order"
+                                ? "ordertrackingpage__danger-button-003"
+                                : "ordertrackingpage__primary-button-004"
                               }`}
                           >
                             <span>{sub}</span>
-                            <span className="text-[10px] text-slate-400">Select →</span>
+                            <span className="ordertrackingpage__text-027">Select →</span>
                           </button>
                         ))}
                       </div>
@@ -1604,18 +1604,18 @@ export default function OrderTrackingPage({
               e.preventDefault();
               handleSendCustomSupportMessage(supportChatInput);
             }}
-            className="p-3 bg-white border-t border-slate-200 flex items-center gap-2 shrink-0 shadow-lg"
+            className="ordertrackingpage__form-002"
           >
             <input
               type="text"
               value={supportChatInput}
               onChange={(e) => setSupportChatInput(e.target.value)}
               placeholder="Type your message to customer care..."
-              className="flex-1 px-3.5 py-2.5 text-xs bg-[#FAF9FF] border border-slate-200 rounded-xl focus:outline-none focus:border-[#5B21F5]"
+              className="ordertrackingpage__form-field-003"
             />
             <button
               type="submit"
-              className="px-4 py-2.5 bg-[#5B21F5] hover:bg-[#4A17D4] text-white text-xs font-bold rounded-xl cursor-pointer shadow-xs transition-colors shrink-0"
+              className="ordertrackingpage__action-button-014"
             >
               Send
             </button>
@@ -1625,16 +1625,16 @@ export default function OrderTrackingPage({
 
       {/* ─── ONLINE PAYMENT MODAL (Pay COD Order via UPI) ────────────────── */}
       {isOnlinePaymentModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-purple-200 space-y-4 animate-scale-in text-[#1A1A2E]">
-            <div className="flex items-center justify-between pb-2 border-b border-gray-100">
-              <div className="flex items-center gap-2.5">
-                <span className="text-xl">💳</span>
+        <div className="ordertrackingpage__overlay-001 animate-fade-in">
+          <div className="ordertrackingpage__card-007 animate-scale-in">
+            <div className="ordertrackingpage__layout-026">
+              <div className="ordertrackingpage__layout-039">
+                <span className="ordertrackingpage__text-019">💳</span>
                 <div>
-                  <h3 className="font-extrabold text-sm text-[#1A1A2E]">
+                  <h3 className="ordertrackingpage__heading-008">
                     Pay ₹{orderTotal} Online
                   </h3>
-                  <p className="text-[10px] text-[#7C6FA0]">
+                  <p className="ordertrackingpage__copy-008">
                     Order #{data.orderNumber}
                   </p>
                 </div>
@@ -1642,20 +1642,20 @@ export default function OrderTrackingPage({
               <button
                 type="button"
                 onClick={() => setIsOnlinePaymentModalOpen(false)}
-                className="w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 flex items-center justify-center text-xs font-bold cursor-pointer"
+                className="ordertrackingpage__action-button-006"
               >
                 ✕
               </button>
             </div>
 
             {/* Payment Tabs: UPI Apps or QR */}
-            <div className="flex rounded-xl bg-slate-100 p-1 text-xs font-bold">
+            <div className="ordertrackingpage__layout-040">
               <button
                 type="button"
                 onClick={() => setPaymentTab("apps")}
-                className={`flex-1 py-1.5 rounded-lg transition-all cursor-pointer ${paymentTab === "apps"
-                    ? "bg-[#5B21F5] text-white shadow-2xs"
-                    : "text-slate-600 hover:text-black"
+                className={`ordertrackingpage__action-button-015 ${paymentTab === "apps"
+                    ? "ordertrackingpage__action-button-016"
+                    : "ordertrackingpage__action-button-017"
                   }`}
               >
                 ⚡ UPI Apps
@@ -1663,9 +1663,9 @@ export default function OrderTrackingPage({
               <button
                 type="button"
                 onClick={() => setPaymentTab("qr")}
-                className={`flex-1 py-1.5 rounded-lg transition-all cursor-pointer ${paymentTab === "qr"
-                    ? "bg-[#5B21F5] text-white shadow-2xs"
-                    : "text-slate-600 hover:text-black"
+                className={`ordertrackingpage__action-button-015 ${paymentTab === "qr"
+                    ? "ordertrackingpage__action-button-016"
+                    : "ordertrackingpage__action-button-017"
                   }`}
               >
                 📱 Scan QR
@@ -1673,68 +1673,68 @@ export default function OrderTrackingPage({
             </div>
 
             {paymentTab === "apps" ? (
-              <div className="space-y-2">
+              <div className="ordertrackingpage__container-042">
                 <button
                   type="button"
                   onClick={() => handlePayOnlineSubmit("phonepe")}
                   disabled={isPayingOnline}
-                  className="w-full p-2.5 rounded-xl border border-purple-200 hover:border-[#5B21F5] bg-purple-50/50 hover:bg-purple-50 flex items-center justify-between cursor-pointer transition-all"
+                  className="ordertrackingpage__primary-button-005"
                 >
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-xl">🟣</span>
-                    <span className="text-xs font-bold text-[#1A1A2E]">PhonePe</span>
+                  <div className="ordertrackingpage__layout-039">
+                    <span className="ordertrackingpage__text-019">🟣</span>
+                    <span className="ordertrackingpage__text-025">PhonePe</span>
                   </div>
-                  <span className="text-xs font-bold text-[#5B21F5]">Pay ₹{orderTotal} →</span>
+                  <span className="ordertrackingpage__text-028">Pay ₹{orderTotal} →</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handlePayOnlineSubmit("gpay")}
                   disabled={isPayingOnline}
-                  className="w-full p-2.5 rounded-xl border border-blue-200 hover:border-blue-500 bg-blue-50/50 hover:bg-blue-50 flex items-center justify-between cursor-pointer transition-all"
+                  className="ordertrackingpage__action-button-018"
                 >
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-xl">🔵</span>
-                    <span className="text-xs font-bold text-[#1A1A2E]">Google Pay</span>
+                  <div className="ordertrackingpage__layout-039">
+                    <span className="ordertrackingpage__text-019">🔵</span>
+                    <span className="ordertrackingpage__text-025">Google Pay</span>
                   </div>
-                  <span className="text-xs font-bold text-blue-600">Pay ₹{orderTotal} →</span>
+                  <span className="ordertrackingpage__text-029">Pay ₹{orderTotal} →</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handlePayOnlineSubmit("paytm")}
                   disabled={isPayingOnline}
-                  className="w-full p-2.5 rounded-xl border border-cyan-200 hover:border-cyan-500 bg-cyan-50/50 hover:bg-cyan-50 flex items-center justify-between cursor-pointer transition-all"
+                  className="ordertrackingpage__action-button-019"
                 >
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-xl">🔷</span>
-                    <span className="text-xs font-bold text-[#1A1A2E]">Paytm</span>
+                  <div className="ordertrackingpage__layout-039">
+                    <span className="ordertrackingpage__text-019">🔷</span>
+                    <span className="ordertrackingpage__text-025">Paytm</span>
                   </div>
-                  <span className="text-xs font-bold text-cyan-700">Pay ₹{orderTotal} →</span>
+                  <span className="ordertrackingpage__text-030">Pay ₹{orderTotal} →</span>
                 </button>
               </div>
             ) : (
-              <div className="text-center py-2 space-y-2">
-                <div className="inline-block p-2 bg-white rounded-2xl border-2 border-[#5B21F5]/30 shadow-md">
+              <div className="ordertrackingpage__container-043">
+                <div className="ordertrackingpage__container-044">
                   <img
                     src={MERCHANT_UPI_CONFIG.qrImage}
                     alt="PhonePe QR Code"
-                    className="w-44 h-44 object-contain mx-auto rounded-lg"
+                    className="ordertrackingpage__image-001"
                   />
                 </div>
-                <p className="text-[11px] text-[#7C6FA0]">
+                <p className="ordertrackingpage__copy-009">
                   Scan with PhonePe, GPay, Paytm or any UPI App to pay ₹{orderTotal}
                 </p>
               </div>
             )}
 
             {/* Instant Verification & Confirm Button */}
-            <div className="pt-2 border-t border-slate-100">
+            <div className="ordertrackingpage__container-045">
               <button
                 type="button"
                 onClick={() => handlePayOnlineSubmit()}
                 disabled={isPayingOnline}
-                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-[0.98] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md shadow-emerald-600/25 cursor-pointer disabled:opacity-50 transition-all"
+                className="ordertrackingpage__success-button-001"
               >
                 {isPayingOnline ? (
                   <span>Verifying Payment...</span>

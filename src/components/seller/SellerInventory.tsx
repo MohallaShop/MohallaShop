@@ -235,26 +235,26 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
   };
 
   return (
-    <div className="w-full max-w-[1560px] space-y-4 text-[#0F172A] font-sans">
+    <div className="sellersellerinventory__container-001">
       {/* ── 1. HEADER (Image 4 Bottom Exact) ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="sellersellerinventory__layout-001">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">
+          <h1 className="sellersellerinventory__heading-001">
             Inventory Management
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="sellersellerinventory__copy-001">
             Track stock levels, manage inventory and get alerts for low-stock items.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="sellersellerinventory__layout-002">
           {/* Adjust Stock Button - Opens Product Picker */}
           <button
             type="button"
             onClick={() => setShowPickerModal(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-purple-50/50 text-[#5B21F5] border border-purple-200 text-xs font-bold transition-all shadow-2xs cursor-pointer"
+            className="sellersellerinventory__primary-button-001"
           >
-            <span className="text-sm">⚙</span>
+            <span className="sellersellerinventory__text-001">⚙</span>
             <span>Adjust Stock</span>
           </button>
 
@@ -262,37 +262,37 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
           <button
             type="button"
             onClick={() => setShowHistoryModal(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white text-xs font-bold shadow-md shadow-[#5B21F5]/25 transition-all cursor-pointer"
+            className="sellersellerinventory__action-button-001"
           >
-            <span className="text-sm">📜</span>
+            <span className="sellersellerinventory__text-001">📜</span>
             <span>Stock History</span>
           </button>
         </div>
       </div>
 
       {/* ── 2. INVENTORY SUMMARY CARDS (Orders-style) ── */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+      <div className="sellersellerinventory__grid-001">
         {/* Card 1: Total Stock Items */}
         <div
           onClick={() => {
             setActiveTab("all");
             setCurrentPage(1);
           }}
-          className={`bg-white p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs flex items-center gap-3 ${activeTab === "all" ? "border-[#5B21F5] ring-2 ring-[#5B21F5]/10 bg-purple-50/20" : "border-purple-200 hover:border-purple-400 hover:ring-2 hover:ring-purple-400/15"
+          className={`sellersellerinventory__card-001 ${activeTab === "all" ? "sellersellerinventory__container-002" : "sellersellerinventory__container-003"
             }`}
           title="Click to view all stock items"
         >
-          <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
-            <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="sellersellerinventory__layout-003">
+            <svg className="sellersellerinventory__icon-001" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
             </svg>
           </div>
-          <div className="min-w-0">
-            <div className="text-[11px] font-semibold text-slate-500 leading-none">Total Stock Items</div>
-            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
+          <div className="sellersellerinventory__container-004">
+            <div className="sellersellerinventory__container-005">Total Stock Items</div>
+            <div className="sellersellerinventory__container-006">
               <AnimatedCounter value={totalItems} />
             </div>
-            <div className="text-[10px] font-semibold text-[#5B21F5] mt-0.5 truncate">Across all products</div>
+            <div className="sellersellerinventory__container-007">Across all products</div>
           </div>
         </div>
 
@@ -302,21 +302,21 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
             setActiveTab("in_stock");
             setCurrentPage(1);
           }}
-          className={`bg-white p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs flex items-center gap-3 ${activeTab === "in_stock" ? "border-emerald-500 ring-2 ring-emerald-500/10 bg-emerald-50/20" : "border-emerald-200 hover:border-emerald-400 hover:ring-2 hover:ring-emerald-400/15"
+          className={`sellersellerinventory__card-001 ${activeTab === "in_stock" ? "sellersellerinventory__container-008" : "sellersellerinventory__container-009"
             }`}
           title="Click to filter In Stock items"
         >
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0">
-            <svg className="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="sellersellerinventory__layout-004">
+            <svg className="sellersellerinventory__icon-002" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
-          <div className="min-w-0">
-            <div className="text-[11px] font-semibold text-slate-500 leading-none">In Stock</div>
-            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
+          <div className="sellersellerinventory__container-004">
+            <div className="sellersellerinventory__container-005">In Stock</div>
+            <div className="sellersellerinventory__container-006">
               <AnimatedCounter value={inStockCount} />
             </div>
-            <div className="text-[10px] font-semibold text-emerald-600 mt-0.5 truncate">{inStockPct}% of total</div>
+            <div className="sellersellerinventory__container-010">{inStockPct}% of total</div>
           </div>
         </div>
 
@@ -326,21 +326,21 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
             setActiveTab("low_stock");
             setCurrentPage(1);
           }}
-          className={`bg-white p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs flex items-center gap-3 ${activeTab === "low_stock" ? "border-amber-500 ring-2 ring-amber-500/10 bg-amber-50/20" : "border-amber-200 hover:border-amber-400 hover:ring-2 hover:ring-amber-400/15"
+          className={`sellersellerinventory__card-001 ${activeTab === "low_stock" ? "sellersellerinventory__container-011" : "sellersellerinventory__container-012"
             }`}
           title="Click to filter Low Stock items"
         >
-          <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center shrink-0">
-            <svg className="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="sellersellerinventory__layout-005">
+            <svg className="sellersellerinventory__icon-003" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
           </div>
-          <div className="min-w-0">
-            <div className="text-[11px] font-semibold text-slate-500 leading-none">Low Stock</div>
-            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
+          <div className="sellersellerinventory__container-004">
+            <div className="sellersellerinventory__container-005">Low Stock</div>
+            <div className="sellersellerinventory__container-006">
               <AnimatedCounter value={lowStockCount} />
             </div>
-            <div className="text-[10px] font-semibold text-amber-600 mt-0.5 truncate">{lowStockPct}% of total</div>
+            <div className="sellersellerinventory__container-013">{lowStockPct}% of total</div>
           </div>
         </div>
 
@@ -350,21 +350,21 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
             setActiveTab("out_of_stock");
             setCurrentPage(1);
           }}
-          className={`bg-white p-3.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs flex items-center gap-3 ${activeTab === "out_of_stock" ? "border-rose-500 ring-2 ring-rose-500/10 bg-rose-50/20" : "border-rose-200 hover:border-rose-400 hover:ring-2 hover:ring-rose-400/15"
+          className={`sellersellerinventory__card-001 ${activeTab === "out_of_stock" ? "sellersellerinventory__container-014" : "sellersellerinventory__container-015"
             }`}
           title="Click to filter Out of Stock items"
         >
-          <div className="w-10 h-10 rounded-xl bg-rose-50 flex items-center justify-center shrink-0">
-            <svg className="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="sellersellerinventory__layout-006">
+            <svg className="sellersellerinventory__icon-004" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
-          <div className="min-w-0">
-            <div className="text-[11px] font-semibold text-slate-500 leading-none">Out of Stock</div>
-            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
+          <div className="sellersellerinventory__container-004">
+            <div className="sellersellerinventory__container-005">Out of Stock</div>
+            <div className="sellersellerinventory__container-006">
               <AnimatedCounter value={outOfStockCount} />
             </div>
-            <div className="text-[10px] font-semibold text-rose-600 mt-0.5 truncate">{outOfStockPct}% of total</div>
+            <div className="sellersellerinventory__container-016">{outOfStockPct}% of total</div>
           </div>
         </div>
 
@@ -374,26 +374,26 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
             setActiveTab("all");
             setCurrentPage(1);
           }}
-          className="bg-white p-3.5 rounded-2xl border border-purple-200 shadow-2xs hover:shadow-xs flex items-center gap-3 cursor-pointer hover:border-purple-400 transition-all"
+          className="sellersellerinventory__card-002"
           title="Total approx inventory valuation"
         >
-          <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center shrink-0">
-            <svg className="w-5 h-5 text-[#5B21F5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="sellersellerinventory__layout-007">
+            <svg className="sellersellerinventory__icon-005" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
-          <div className="min-w-0">
-            <div className="text-[11px] font-semibold text-slate-500 leading-none">Stock Value (Approx.)</div>
-            <div className="text-xl font-black text-slate-900 tracking-tight mt-1">
+          <div className="sellersellerinventory__container-004">
+            <div className="sellersellerinventory__container-005">Stock Value (Approx.)</div>
+            <div className="sellersellerinventory__container-006">
               <AnimatedCounter value={totalStockValue} prefix="₹" />
             </div>
-            <div className="text-[10px] font-semibold text-[#5B21F5] mt-0.5 truncate">Based on selling price</div>
+            <div className="sellersellerinventory__container-007">Based on selling price</div>
           </div>
         </div>
       </div>
 
       {/* ── 3. INVENTORY STATUS TABS ── */}
-      <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pt-1">
+      <div className="sellersellerinventory__layout-008">
         {[
           { id: "all", label: "All Items", count: totalItems },
           { id: "in_stock", label: "In Stock", count: inStockCount },
@@ -409,9 +409,9 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
                 setActiveTab(tab.id as any);
                 setCurrentPage(1);
               }}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${isActive
-                  ? "bg-[#5B21F5] text-white shadow-2xs"
-                  : "bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-slate-200/80"
+              className={`sellersellerinventory__action-button-002 ${isActive
+                  ? "sellersellerinventory__action-button-003"
+                  : "sellersellerinventory__action-button-004"
                 }`}
             >
               {tab.label} ({tab.count})
@@ -421,10 +421,10 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
       </div>
 
       {/* ── 4. SEARCH AND FILTERS (Image 4 Exact One Compact Row) ── */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-2.5">
+      <div className="sellersellerinventory__layout-009">
         {/* Search Input */}
-        <div className="relative flex-1 w-full">
-          <svg className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="sellersellerinventory__container-017">
+          <svg className="sellersellerinventory__icon-006" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <circle cx="11" cy="11" r="8" strokeWidth="2" />
             <path strokeLinecap="round" strokeWidth="2" d="m21 21-4.35-4.35" />
           </svg>
@@ -436,12 +436,12 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
               setCurrentPage(1);
             }}
             placeholder="Search products by name, SKU or category..."
-            className="w-full pl-9 pr-4 py-2 text-xs rounded-xl border border-slate-200 bg-white hover:bg-slate-50/50 focus:bg-white focus:outline-none focus:border-[#5B21F5] shadow-2xs text-slate-700 placeholder-slate-400"
+            className="sellersellerinventory__form-field-001"
           />
         </div>
 
         {/* Dropdowns & Filters */}
-        <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+        <div className="sellersellerinventory__layout-010">
           {/* All Categories */}
           <select
             value={selectedCategory}
@@ -449,7 +449,7 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
               setSelectedCategory(e.target.value);
               setCurrentPage(1);
             }}
-            className="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white text-slate-700 font-semibold focus:outline-none focus:border-[#5B21F5] shadow-2xs cursor-pointer shrink-0"
+            className="sellersellerinventory__form-field-002"
           >
             {categories.map((c) => (
               <option key={c} value={c}>
@@ -465,7 +465,7 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
               setSelectedStockLevel(e.target.value);
               setCurrentPage(1);
             }}
-            className="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white text-slate-700 font-semibold focus:outline-none focus:border-[#5B21F5] shadow-2xs cursor-pointer shrink-0"
+            className="sellersellerinventory__form-field-002"
           >
             <option value="All Stock Levels">All Stock Levels</option>
             <option value="In Stock">In Stock</option>
@@ -474,12 +474,12 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
           </select>
 
           {/* Sort By (Default Lowest Stock) */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            <span className="text-[11px] font-semibold text-slate-400">Sort By</span>
+          <div className="sellersellerinventory__layout-011">
+            <span className="sellersellerinventory__text-002">Sort By</span>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white text-slate-700 font-bold focus:outline-none focus:border-[#5B21F5] shadow-2xs cursor-pointer"
+              className="sellersellerinventory__form-field-003"
             >
               <option value="lowest">Lowest Stock</option>
               <option value="highest">Highest Stock</option>
@@ -499,9 +499,9 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
               setSortBy("lowest");
               setActiveTab("all");
             }}
-            className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-2xs cursor-pointer shrink-0"
+            className="sellersellerinventory__action-button-005"
           >
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="sellersellerinventory__icon-007" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
             </svg>
             <span>Filter</span>
@@ -510,29 +510,29 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
       </div>
 
       {/* ── 5. INVENTORY TABLE (Exact Image 4 Bottom) ── */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
+      <div className="sellersellerinventory__card-003">
+        <div className="sellersellerinventory__container-018">
+          <table className="sellersellerinventory__table-001">
             <thead>
-              <tr className="bg-slate-50/70 border-b border-slate-200/80 text-slate-600 font-bold">
-                <th className="py-3 px-3.5">Product</th>
-                <th className="py-3 px-3.5">SKU</th>
-                <th className="py-3 px-3.5">Category</th>
-                <th className="py-3 px-3.5">Current Stock</th>
-                <th className="py-3 px-3.5">Stock Status</th>
-                <th className="py-3 px-3.5">Selling Price</th>
-                <th className="py-3 px-3.5">MRP</th>
-                <th className="py-3 px-3.5 text-center">Actions</th>
+              <tr className="sellersellerinventory__tr-001">
+                <th className="sellersellerinventory__th-001">Product</th>
+                <th className="sellersellerinventory__th-001">SKU</th>
+                <th className="sellersellerinventory__th-001">Category</th>
+                <th className="sellersellerinventory__th-001">Current Stock</th>
+                <th className="sellersellerinventory__th-001">Stock Status</th>
+                <th className="sellersellerinventory__th-001">Selling Price</th>
+                <th className="sellersellerinventory__th-001">MRP</th>
+                <th className="sellersellerinventory__th-002">Actions</th>
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="sellersellerinventory__tbody-001">
               {paginatedProducts.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-500">
-                    <div className="text-3xl mb-1.5">📦</div>
-                    <div className="font-bold text-sm text-slate-800">No inventory items found</div>
-                    <div className="text-xs text-slate-400 mt-0.5">
+                  <td colSpan={8} className="sellersellerinventory__td-001">
+                    <div className="sellersellerinventory__container-019">📦</div>
+                    <div className="sellersellerinventory__container-020">No inventory items found</div>
+                    <div className="sellersellerinventory__container-021">
                       Try resetting your search query or status filters.
                     </div>
                   </td>
@@ -549,45 +549,45 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
                   return (
                     <tr
                       key={p.id}
-                      className="hover:bg-slate-50/70 transition-colors"
+                      className="sellersellerinventory__tr-002"
                     >
 
                       {/* Product (Thumb + Name) */}
-                      <td className="py-2.5 px-3.5">
-                        <div className="flex items-center gap-2.5">
+                      <td className="sellersellerinventory__td-002">
+                        <div className="sellersellerinventory__layout-012">
                           <img
                             src={p.image_url || "/images/1582284540020-8acbe03f4924.jpg"}
                             alt={p.name}
-                            className="w-8 h-8 rounded-lg object-cover border border-slate-200/80 shrink-0"
+                            className="sellersellerinventory__image-001"
                             onError={(e) => {
                               (e.target as HTMLImageElement).src =
                                 "/images/1582284540020-8acbe03f4924.jpg";
                             }}
                           />
-                          <div className="font-bold text-slate-900 truncate max-w-[180px] sm:max-w-[220px]">
+                          <div className="sellersellerinventory__container-022">
                             {p.name}
                           </div>
                         </div>
                       </td>
 
                       {/* SKU */}
-                      <td className="py-2.5 px-3.5 text-slate-500 font-mono text-[11px]">
+                      <td className="sellersellerinventory__td-003">
                         {sku}
                       </td>
 
                       {/* Category */}
-                      <td className="py-2.5 px-3.5 text-slate-600 font-medium">
+                      <td className="sellersellerinventory__td-004">
                         {p.category || "General"}
                       </td>
 
                       {/* Current Stock (with indicator) */}
-                      <td className="py-2.5 px-3.5">
+                      <td className="sellersellerinventory__td-002">
                         <span
-                          className={`font-black text-xs ${isOut
-                              ? "text-rose-600"
+                          className={`sellersellerinventory__text-003 ${isOut
+                              ? "sellersellerinventory__text-004"
                               : isLow
-                                ? "text-amber-600"
-                                : "text-slate-800"
+                                ? "sellersellerinventory__text-005"
+                                : "sellersellerinventory__text-006"
                             }`}
                         >
                           {stock} {unit.includes("kg") ? "kg" : "pcs"}
@@ -595,50 +595,50 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
                       </td>
 
                       {/* Stock Status Pill Badge */}
-                      <td className="py-2.5 px-3.5">
+                      <td className="sellersellerinventory__td-002">
                         <span
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${isOut
-                              ? "bg-rose-50 text-rose-600 border border-rose-200"
+                          className={`sellersellerinventory__status-badge-001 ${isOut
+                              ? "sellersellerinventory__text-007"
                               : isLow
-                                ? "bg-amber-50 text-amber-700 border border-amber-200"
-                                : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                ? "sellersellerinventory__text-008"
+                                : "sellersellerinventory__text-009"
                             }`}
                         >
                           <span
-                            className={`w-1.5 h-1.5 rounded-full ${isOut
-                                ? "bg-rose-500"
+                            className={`sellersellerinventory__status-badge-002 ${isOut
+                                ? "sellersellerinventory__text-010"
                                 : isLow
-                                  ? "bg-amber-500"
-                                  : "bg-emerald-500"
+                                  ? "sellersellerinventory__text-011"
+                                  : "sellersellerinventory__text-012"
                               }`}
                           />
-                          <span className="whitespace-nowrap">
+                          <span className="sellersellerinventory__text-013">
                             {isOut ? "Out of Stock" : isLow ? "Low Stock" : "In Stock"}
                           </span>
                         </span>
                       </td>
 
                       {/* Selling Price */}
-                      <td className="py-2.5 px-3.5 font-bold text-slate-900">
+                      <td className="sellersellerinventory__td-005">
                         ₹{p.price}
                       </td>
 
                       {/* MRP */}
-                      <td className="py-2.5 px-3.5 text-slate-400 line-through">
+                      <td className="sellersellerinventory__td-006">
                         ₹{p.mrp || Math.round(p.price * 1.15)}
                       </td>
 
                       {/* Actions: Edit, Clock (History), More ⋮ */}
-                      <td className="py-2.5 px-3.5 text-center">
-                        <div className="flex items-center justify-center gap-1.5">
+                      <td className="sellersellerinventory__td-007">
+                        <div className="sellersellerinventory__layout-013">
                           {/* Edit button */}
                           <button
                             type="button"
                             onClick={() => handleOpenAdjustModal(p)}
-                            className="p-1 rounded-lg text-slate-400 hover:text-[#5B21F5] hover:bg-purple-50 transition-colors cursor-pointer"
+                            className="sellersellerinventory__primary-button-002"
                             title="Edit Stock"
                           >
-                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="sellersellerinventory__icon-007" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                             </svg>
                           </button>
@@ -647,25 +647,25 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
                           <button
                             type="button"
                             onClick={() => setShowHistoryModal(true)}
-                            className="p-1 rounded-lg text-slate-400 hover:text-[#5B21F5] hover:bg-purple-50 transition-colors cursor-pointer"
+                            className="sellersellerinventory__primary-button-002"
                             title="View History"
                           >
-                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="sellersellerinventory__icon-007" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <circle cx="12" cy="12" r="9" strokeWidth="2" />
                               <path strokeLinecap="round" strokeWidth="2" d="M12 7v5l3 3" />
                             </svg>
                           </button>
 
                           {/* More Options ⋮ Dropdown */}
-                          <div className="relative">
+                          <div className="sellersellerinventory__container-023">
                             <button
                               type="button"
                               onClick={() =>
                                 setActiveMoreMenuId(activeMoreMenuId === p.id ? null : p.id)
                               }
-                              className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                              className="sellersellerinventory__action-button-006"
                             >
-                              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <svg className="sellersellerinventory__icon-007" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <circle cx="12" cy="5" r="1.5" fill="currentColor" />
                                 <circle cx="12" cy="12" r="1.5" fill="currentColor" />
                                 <circle cx="12" cy="19" r="1.5" fill="currentColor" />
@@ -673,25 +673,25 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
                             </button>
 
                             {activeMoreMenuId === p.id && (
-                              <div className="absolute right-0 mt-1 w-36 bg-white rounded-xl shadow-xl border border-slate-200 py-1 z-30 text-left text-xs">
+                              <div className="sellersellerinventory__card-004">
                                 <button
                                   type="button"
                                   onClick={() => handleQuickAdjust(p, 5)}
-                                  className="w-full px-3 py-1.5 text-slate-700 hover:bg-slate-50 flex items-center gap-1.5 cursor-pointer"
+                                  className="sellersellerinventory__action-button-007"
                                 >
                                   <span>+5 Units</span>
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => handleQuickAdjust(p, 10)}
-                                  className="w-full px-3 py-1.5 text-slate-700 hover:bg-slate-50 flex items-center gap-1.5 cursor-pointer"
+                                  className="sellersellerinventory__action-button-007"
                                 >
                                   <span>+10 Units</span>
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => handleQuickAdjust(p, -1)}
-                                  className="w-full px-3 py-1.5 text-rose-600 hover:bg-rose-50 flex items-center gap-1.5 cursor-pointer"
+                                  className="sellersellerinventory__danger-button-001"
                                 >
                                   <span>-1 Unit</span>
                                 </button>
@@ -709,22 +709,22 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
         </div>
 
         {/* ── 6. TABLE FOOTER (Rows per page + Pagination) ── */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-3.5 border-t border-slate-200/80 bg-slate-50/40 text-xs">
-          <div className="text-slate-500 font-medium">
+        <div className="sellersellerinventory__layout-014">
+          <div className="sellersellerinventory__container-024">
             Showing {paginatedProducts.length} of {filteredProducts.length} items
           </div>
 
           {/* Rows per page & Page numbers */}
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-1.5">
-              <span className="text-slate-500 font-medium">Rows per page:</span>
+          <div className="sellersellerinventory__layout-015">
+            <div className="sellersellerinventory__layout-016">
+              <span className="sellersellerinventory__text-014">Rows per page:</span>
               <select
                 value={pageSize}
                 onChange={(e) => {
                   setPageSize(Number(e.target.value));
                   setCurrentPage(1);
                 }}
-                className="px-2 py-0.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold cursor-pointer"
+                className="sellersellerinventory__form-field-004"
               >
                 <option value={10}>10</option>
                 <option value={20}>20</option>
@@ -732,7 +732,7 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
               </select>
             </div>
 
-            <span className="text-slate-500 font-medium">
+            <span className="sellersellerinventory__text-014">
               {filteredProducts.length === 0
                 ? "0-0 of 0"
                 : `${startIndex + 1}-${Math.min(
@@ -742,12 +742,12 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
             </span>
 
             {/* Pagination Controls */}
-            <div className="flex items-center gap-1">
+            <div className="sellersellerinventory__layout-017">
               <button
                 type="button"
                 disabled={currentPage <= 1}
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                className="p-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 disabled:opacity-30 cursor-pointer"
+                className="sellersellerinventory__action-button-008"
               >
                 ‹
               </button>
@@ -759,9 +759,9 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
                     key={pageNum}
                     type="button"
                     onClick={() => setCurrentPage(pageNum)}
-                    className={`w-6 h-6 rounded-lg text-xs font-bold transition-all cursor-pointer ${isCur
-                        ? "bg-[#5B21F5] text-white"
-                        : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+                    className={`sellersellerinventory__action-button-009 ${isCur
+                        ? "sellersellerinventory__action-button-010"
+                        : "sellersellerinventory__action-button-011"
                       }`}
                   >
                     {pageNum}
@@ -772,7 +772,7 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
                 type="button"
                 disabled={currentPage >= totalPages}
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                className="p-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 disabled:opacity-30 cursor-pointer"
+                className="sellersellerinventory__action-button-008"
               >
                 ›
               </button>
@@ -783,14 +783,14 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
 
       {/* ── PRODUCT SELECTOR MODAL (Select any product to adjust stock) ── */}
       {showPickerModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white rounded-3xl w-full max-w-lg shadow-2xl border border-slate-200 p-5 sm:p-6 space-y-4 max-h-[85vh] flex flex-col">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200 shrink-0">
-              <div className="flex items-center gap-2">
-                <span className="text-xl">📦</span>
+        <div className="sellersellerinventory__overlay-001 animate-fadeIn">
+          <div className="sellersellerinventory__card-005">
+            <div className="sellersellerinventory__layout-018">
+              <div className="sellersellerinventory__layout-019">
+                <span className="sellersellerinventory__text-015">📦</span>
                 <div>
-                  <h3 className="font-bold text-sm text-slate-900">Select Product to Adjust Stock</h3>
-                  <div className="text-[11px] text-slate-500">Pick any store item to increase or decrease inventory</div>
+                  <h3 className="sellersellerinventory__heading-002">Select Product to Adjust Stock</h3>
+                  <div className="sellersellerinventory__container-025">Pick any store item to increase or decrease inventory</div>
                 </div>
               </div>
               <button
@@ -799,26 +799,26 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
                   setShowPickerModal(false);
                   setPickerSearch("");
                 }}
-                className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-600 flex items-center justify-center cursor-pointer"
+                className="sellersellerinventory__action-button-012"
               >
                 ✕
               </button>
             </div>
 
             {/* Search Input */}
-            <div className="relative shrink-0">
-              <span className="absolute left-3 top-2.5 text-slate-400 text-xs">🔍</span>
+            <div className="sellersellerinventory__container-026">
+              <span className="sellersellerinventory__text-016">🔍</span>
               <input
                 type="text"
                 value={pickerSearch}
                 onChange={(e) => setPickerSearch(e.target.value)}
                 placeholder="Search products by name or category..."
-                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:border-[#5B21F5]"
+                className="sellersellerinventory__form-field-005"
               />
             </div>
 
             {/* Scrollable Products List */}
-            <div className="overflow-y-auto divide-y divide-slate-100 flex-1 space-y-1 pr-1">
+            <div className="sellersellerinventory__container-027">
               {safeProducts
                 .filter((p) => {
                   if (!pickerSearch.trim()) return true;
@@ -836,36 +836,36 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
                       setPickerSearch("");
                       handleOpenAdjustModal(product);
                     }}
-                    className="p-2.5 rounded-xl hover:bg-purple-50/50 flex items-center justify-between gap-3 cursor-pointer transition-colors border border-transparent hover:border-purple-200 group"
+                    className="sellersellerinventory__layout-020"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="sellersellerinventory__layout-021">
                       <img
                         src={product.image_url || "/images/1542838132-92c53300491e.jpg"}
                         alt={product.name}
-                        className="w-10 h-10 rounded-lg object-cover border border-slate-200 shrink-0"
+                        className="sellersellerinventory__image-002"
                       />
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold text-slate-900 group-hover:text-[#5B21F5] truncate transition-colors">
+                      <div className="sellersellerinventory__container-004">
+                        <div className="sellersellerinventory__container-028">
                           {product.name}
                         </div>
-                        <div className="text-[10px] text-slate-500">
+                        <div className="sellersellerinventory__container-029">
                           {product.category || "General"} · ₹{product.price}
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2.5 shrink-0">
+                    <div className="sellersellerinventory__layout-002">
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${(product.stock || 0) <= 0
-                            ? "bg-rose-100 text-rose-700"
+                        className={`sellersellerinventory__status-badge-003 ${(product.stock || 0) <= 0
+                            ? "sellersellerinventory__text-017"
                             : (product.stock || 0) < (product.low_stock_threshold || 10)
-                              ? "bg-amber-100 text-amber-700"
-                              : "bg-emerald-100 text-emerald-700"
+                              ? "sellersellerinventory__text-018"
+                              : "sellersellerinventory__text-019"
                           }`}
                       >
                         {product.stock || 0} in stock
                       </span>
-                      <span className="text-[#5B21F5] text-xs font-bold">
+                      <span className="sellersellerinventory__text-020">
                         Adjust →
                       </span>
                     </div>
@@ -878,34 +878,34 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
 
       {/* Adjust Stock Modal */}
       {adjustingProduct && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white rounded-3xl w-full max-w-md shadow-2xl border border-slate-200 p-6 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
-              <div className="flex items-center gap-2">
-                <span className="text-xl">📦</span>
+        <div className="sellersellerinventory__overlay-001 animate-fadeIn">
+          <div className="sellersellerinventory__card-006">
+            <div className="sellersellerinventory__layout-022">
+              <div className="sellersellerinventory__layout-019">
+                <span className="sellersellerinventory__text-015">📦</span>
                 <div>
-                  <h3 className="font-bold text-sm text-slate-900">Adjust Inventory</h3>
-                  <div className="text-[11px] text-slate-500 truncate max-w-xs">{adjustingProduct.name}</div>
+                  <h3 className="sellersellerinventory__heading-002">Adjust Inventory</h3>
+                  <div className="sellersellerinventory__container-030">{adjustingProduct.name}</div>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setAdjustingProduct(null)}
-                className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-600 flex items-center justify-center cursor-pointer"
+                className="sellersellerinventory__action-button-012"
               >
                 ✕
               </button>
             </div>
 
-            <form onSubmit={handleSaveModalAdjust} className="space-y-4">
-              <div className="grid grid-cols-2 gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
+            <form onSubmit={handleSaveModalAdjust} className="sellersellerinventory__form-001">
+              <div className="sellersellerinventory__grid-002">
                 <div>
-                  <span className="text-slate-500">Previous Stock:</span>
-                  <div className="text-base font-black text-slate-900">{adjustingProduct.stock || 0} units</div>
+                  <span className="sellersellerinventory__text-021">Previous Stock:</span>
+                  <div className="sellersellerinventory__container-031">{adjustingProduct.stock || 0} units</div>
                 </div>
                 <div>
-                  <span className="text-slate-500">Difference:</span>
-                  <div className={`text-base font-black ${(Number(newStockInput) - (adjustingProduct.stock || 0)) >= 0 ? "text-[#5B21F5]" : "text-rose-600"
+                  <span className="sellersellerinventory__text-021">Difference:</span>
+                  <div className={`sellersellerinventory__container-032 ${(Number(newStockInput) - (adjustingProduct.stock || 0)) >= 0 ? "sellersellerinventory__container-033" : "sellersellerinventory__container-034"
                     }`}>
                     {(Number(newStockInput) - (adjustingProduct.stock || 0)) >= 0 ? "+" : ""}
                     {Number(newStockInput) - (adjustingProduct.stock || 0)} units
@@ -914,16 +914,16 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-900 block mb-1">
+                <label className="sellersellerinventory__field-label-001">
                   New Stock Count *
                 </label>
-                <div className="flex items-center gap-2">
+                <div className="sellersellerinventory__layout-019">
                   <button
                     type="button"
                     onClick={() =>
                       setNewStockInput(String(Math.max(0, (parseInt(newStockInput, 10) || 0) - 1)))
                     }
-                    className="w-10 h-10 shrink-0 rounded-xl border border-slate-300 text-slate-700 text-lg font-black flex items-center justify-center hover:bg-slate-50 active:scale-95 transition-all cursor-pointer"
+                    className="sellersellerinventory__action-button-013"
                     aria-label="Decrease stock count"
                   >
                     −
@@ -934,14 +934,14 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
                     onChange={(e) => setNewStockInput(e.target.value)}
                     min="0"
                     required
-                    className="flex-1 min-w-0 px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:border-[#5B21F5] font-bold text-center"
+                    className="sellersellerinventory__form-field-006"
                   />
                   <button
                     type="button"
                     onClick={() =>
                       setNewStockInput(String((parseInt(newStockInput, 10) || 0) + 1))
                     }
-                    className="w-10 h-10 shrink-0 rounded-xl border border-slate-300 text-slate-700 text-lg font-black flex items-center justify-center hover:bg-slate-50 active:scale-95 transition-all cursor-pointer"
+                    className="sellersellerinventory__action-button-013"
                     aria-label="Increase stock count"
                   >
                     +
@@ -950,13 +950,13 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-900 block mb-1">
+                <label className="sellersellerinventory__field-label-001">
                   Reason for Adjustment *
                 </label>
                 <select
                   value={adjustReason}
                   onChange={(e) => setAdjustReason(e.target.value as any)}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-[#5B21F5]"
+                  className="sellersellerinventory__form-field-007"
                 >
                   {ADJUST_REASONS.map((r) => (
                     <option key={r} value={r}>
@@ -964,23 +964,23 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
                     </option>
                   ))}
                 </select>
-                <span className="text-[10px] text-slate-400 mt-0.5 block">
+                <span className="sellersellerinventory__text-022">
                   Logged in store audit history for inventory reconciliation
                 </span>
               </div>
 
-              <div className="pt-2 flex items-center justify-end gap-2.5">
+              <div className="sellersellerinventory__layout-023">
                 <button
                   type="button"
                   onClick={() => setAdjustingProduct(null)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-500 hover:text-slate-900 cursor-pointer"
+                  className="sellersellerinventory__action-button-014"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSavingAdjust}
-                  className="px-5 py-2.5 rounded-xl bg-[#5B21F5] hover:bg-[#4C1D95] text-white font-bold text-xs shadow-md transition-all cursor-pointer disabled:opacity-50"
+                  className="sellersellerinventory__action-button-015"
                 >
                   {isSavingAdjust ? "Saving..." : "Confirm & Update Stock"}
                 </button>
@@ -992,48 +992,48 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
 
       {/* Stock History Audit Modal */}
       {showHistoryModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white rounded-3xl w-full max-w-xl shadow-2xl border border-slate-200 p-6 space-y-4 max-h-[85vh] flex flex-col">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200 shrink-0">
-              <div className="flex items-center gap-2">
-                <span className="text-xl">📜</span>
+        <div className="sellersellerinventory__overlay-001 animate-fadeIn">
+          <div className="sellersellerinventory__card-007">
+            <div className="sellersellerinventory__layout-018">
+              <div className="sellersellerinventory__layout-019">
+                <span className="sellersellerinventory__text-015">📜</span>
                 <div>
-                  <h3 className="font-bold text-sm text-slate-900">Stock Adjustment Audit Log</h3>
-                  <div className="text-[11px] text-slate-500">Recent adjustments made by store manager</div>
+                  <h3 className="sellersellerinventory__heading-002">Stock Adjustment Audit Log</h3>
+                  <div className="sellersellerinventory__container-025">Recent adjustments made by store manager</div>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setShowHistoryModal(false)}
-                className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-600 flex items-center justify-center cursor-pointer"
+                className="sellersellerinventory__action-button-012"
               >
                 ✕
               </button>
             </div>
 
-            <div className="overflow-y-auto space-y-2 flex-1 pr-1">
+            <div className="sellersellerinventory__container-035">
               {historyLogs.length === 0 ? (
-                <div className="p-8 text-center text-xs text-slate-400">
+                <div className="sellersellerinventory__container-036">
                   No adjustment logs recorded yet. Changes will appear here.
                 </div>
               ) : (
                 historyLogs.map((log) => (
                   <div
                     key={log.id}
-                    className="p-3 rounded-2xl bg-slate-50 border border-slate-200/90 flex items-center justify-between text-xs"
+                    className="sellersellerinventory__layout-024"
                   >
                     <div>
-                      <div className="font-bold text-slate-900">{log.product_name}</div>
-                      <div className="text-[11px] text-slate-500 mt-0.5">
-                        Reason: <span className="font-semibold text-slate-800">{log.reason}</span> · {log.timestamp}
+                      <div className="sellersellerinventory__container-037">{log.product_name}</div>
+                      <div className="sellersellerinventory__container-038">
+                        Reason: <span className="sellersellerinventory__text-023">{log.reason}</span> · {log.timestamp}
                       </div>
                     </div>
 
-                    <div className="text-right">
-                      <div className={`font-black text-xs ${log.difference >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+                    <div className="sellersellerinventory__container-039">
+                      <div className={`sellersellerinventory__container-040 ${log.difference >= 0 ? "sellersellerinventory__container-041" : "sellersellerinventory__container-034"}`}>
                         {log.difference >= 0 ? `+${log.difference}` : log.difference}
                       </div>
-                      <div className="text-[10px] text-slate-400">
+                      <div className="sellersellerinventory__container-042">
                         {log.previous_qty} → {log.new_qty}
                       </div>
                     </div>
@@ -1042,11 +1042,11 @@ export const SellerInventory: React.FC<SellerInventoryProps> = ({
               )}
             </div>
 
-            <div className="pt-2 border-t border-slate-200 flex justify-end shrink-0">
+            <div className="sellersellerinventory__layout-025">
               <button
                 type="button"
                 onClick={() => setShowHistoryModal(false)}
-                className="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold text-slate-800 hover:bg-slate-200 cursor-pointer"
+                className="sellersellerinventory__action-button-016"
               >
                 Close
               </button>
