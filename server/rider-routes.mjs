@@ -70,17 +70,22 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
 
   // ─── 1. AUTHENTICATION & ONBOARDING ──────────────────────────────────────────
 
-  // Send OTP
+  // Send OTP (supports mobile number and/or email address, dispatches OTP to email)
   if (path === "/api/rider/auth/send-otp" && method === "POST") {
     const body = await readBody(request);
-    const phone = (body.phone || "").replace(/[^0-9]/g, "").slice(-10);
+    const rawIdentifier = (body.identifier || body.phone || body.email || "").toString().trim();
+    const isEmailInput = rawIdentifier.includes("@");
+    const inputEmail = (body.email || (isEmailInput ? rawIdentifier : "")).toString().trim().toLowerCase();
+    const phone = isEmailInput ? "" : rawIdentifier.replace(/[^0-9]/g, "").slice(-10);
 
-    if (!phone || phone.length !== 10) {
-      return send(response, 400, { success: false, error: "Valid 10-digit mobile number is required." });
+    if (!isEmailInput && (!phone || phone.length !== 10)) {
+      return send(response, 400, { success: false, error: "Valid 10-digit mobile number or email address is required." });
     }
 
+    const key = isEmailInput ? inputEmail : phone;
+
     // Cooldown check (60 seconds)
-    const existing = otpStore.get(phone);
+    const existing = otpStore.get(key) || (phone ? otpStore.get(phone) : null) || (inputEmail ? otpStore.get(inputEmail) : null);
     if (existing && existing.createdAt && Date.now() - existing.createdAt < 60000) {
       const waitSec = Math.ceil((60000 - (Date.now() - existing.createdAt)) / 1000);
       response.setHeader("Retry-After", String(waitSec));
@@ -95,13 +100,18 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
 
     // Generate 6-digit OTP
     const otp = crypto.randomInt(100000, 1000000).toString();
-    otpStore.set(phone, {
+    const otpRecord = {
       otp,
-      expiresAt: Date.now() + 5 * 60 * 1000, // 5 mins
+      expiresAt: Date.now() + 10 * 60 * 1000, // 10 mins
       createdAt: Date.now(),
       attempts: 0,
       lockedUntil: 0,
-    });
+      phone,
+      email: inputEmail,
+    };
+    otpStore.set(key, otpRecord);
+    if (phone && key !== phone) otpStore.set(phone, otpRecord);
+    if (inputEmail && key !== inputEmail) otpStore.set(inputEmail, otpRecord);
 
     try {
       const nowIso = new Date().toISOString();
@@ -109,15 +119,41 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
         INSERT INTO rider_otps (phone, otp, expires_at, attempts, locked_until, last_requested_at)
         VALUES (?, ?, ?, 0, 0, ?)
         ON CONFLICT(phone) DO UPDATE SET otp = excluded.otp, expires_at = excluded.expires_at, attempts = 0, locked_until = 0, last_requested_at = excluded.last_requested_at
-      `).run(phone, otp, Date.now() + 5 * 60 * 1000, nowIso);
+      `).run(phone || inputEmail, otp, Date.now() + 10 * 60 * 1000, nowIso);
     } catch { }
 
-    console.log(`[Rider Auth] OTP for ${phone}: ${otp}`);
+    // Resolve email recipient: if phone was given, check existing rider record for registered email
+    let targetEmail = inputEmail;
+    if (!targetEmail && phone) {
+      try {
+        const existingRider = db.prepare("SELECT email, name FROM delivery_partners WHERE phone LIKE ?").get(`%${phone.slice(-4)}`);
+        if (existingRider && existingRider.email) {
+          targetEmail = existingRider.email.trim().toLowerCase();
+        }
+      } catch { }
+    }
+
+    let emailDispatched = false;
+    if (targetEmail && targetEmail.includes("@")) {
+      try {
+        const emailRes = await sendOtpEmail(targetEmail, otp, body.name || "Delivery Partner", "rider_auth");
+        emailDispatched = Boolean(emailRes?.success || emailRes?.delivered || emailRes?.simulated);
+        console.log(`[Rider Auth] OTP ${otp} sent to rider email: ${targetEmail}`);
+      } catch (e) {
+        console.warn(`[Rider Auth] Email dispatch notice for ${targetEmail}:`, e.message);
+      }
+    }
+
+    console.log(`[Rider Auth] OTP for ${key}: ${otp} (Email: ${targetEmail || "none"})`);
 
     return send(response, 200, {
       success: true,
-      message: "OTP sent successfully to your mobile number.",
+      message: targetEmail
+        ? `Verification code sent to your email (${targetEmail}).`
+        : "OTP sent successfully.",
       phone,
+      email: targetEmail || undefined,
+      emailDispatched,
       ...(process.env.NODE_ENV !== "production" ? { devOtp: otp } : {}),
     });
   }
@@ -125,20 +161,24 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
   // Verify OTP
   if (path === "/api/rider/auth/verify-otp" && method === "POST") {
     const body = await readBody(request);
-    const phone = (body.phone || "").replace(/[^0-9]/g, "").slice(-10);
+    const rawIdentifier = (body.identifier || body.phone || body.email || "").toString().trim();
+    const isEmailInput = rawIdentifier.includes("@");
+    const inputEmail = (body.email || (isEmailInput ? rawIdentifier : "")).toString().trim().toLowerCase();
+    const phone = isEmailInput ? "" : rawIdentifier.replace(/[^0-9]/g, "").slice(-10);
     const otp = (body.otp || "").toString().trim();
 
-    if (!phone || phone.length !== 10) {
-      return send(response, 400, { success: false, error: "Valid 10-digit phone number is required." });
+    if (!isEmailInput && (!phone || phone.length !== 10)) {
+      return send(response, 400, { success: false, error: "Valid 10-digit phone number or email is required." });
     }
     if (!otp) {
       return send(response, 400, { success: false, error: "OTP is required." });
     }
 
-    let stored = otpStore.get(phone);
+    const key = isEmailInput ? inputEmail : phone;
+    let stored = otpStore.get(key) || (phone ? otpStore.get(phone) : null) || (inputEmail ? otpStore.get(inputEmail) : null);
     if (!stored) {
       try {
-        const row = db.prepare("SELECT * FROM rider_otps WHERE phone = ?").get(phone);
+        const row = db.prepare("SELECT * FROM rider_otps WHERE phone = ?").get(phone || inputEmail);
         if (row) {
           stored = {
             otp: row.otp,
@@ -146,7 +186,7 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
             attempts: Number(row.attempts || 0),
             lockedUntil: Number(row.locked_until || 0),
           };
-          otpStore.set(phone, stored);
+          otpStore.set(key, stored);
         }
       } catch { }
     }
@@ -172,50 +212,61 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
           stored.otp = "LOCKED";
         }
         try {
-          db.prepare("UPDATE rider_otps SET attempts = 3, locked_until = ?, otp = 'LOCKED' WHERE phone = ?").run(Date.now() + 15 * 60 * 1000, phone);
+          db.prepare("UPDATE rider_otps SET attempts = 3, locked_until = ?, otp = 'LOCKED' WHERE phone = ?").run(Date.now() + 15 * 60 * 1000, phone || inputEmail);
         } catch { }
         response.setHeader("Retry-After", "900");
         return send(response, 429, { success: false, error: "Maximum 3 verification attempts exceeded. For your security, this challenge is locked for 15 minutes. Please request a new code.", retryAfter: 900 });
       }
 
       try {
-        db.prepare("UPDATE rider_otps SET attempts = ? WHERE phone = ?").run(currentAttempts, phone);
+        db.prepare("UPDATE rider_otps SET attempts = ? WHERE phone = ?").run(currentAttempts, phone || inputEmail);
       } catch { }
 
       return send(response, 401, { success: false, error: `Invalid verification code. ${3 - currentAttempts} attempt(s) remaining.` });
     }
 
     // OTP consumed
-    otpStore.delete(phone);
+    otpStore.delete(key);
+    if (phone) otpStore.delete(phone);
+    if (inputEmail) otpStore.delete(inputEmail);
     try {
-      db.prepare("DELETE FROM rider_otps WHERE phone = ?").run(phone);
+      db.prepare("DELETE FROM rider_otps WHERE phone = ?").run(phone || inputEmail);
     } catch { }
 
-    // Find or create rider in delivery_partners.
-    // Stored phones are mixed format ("9826011122", "+91 98260 11122", "+919826011122"),
-    // so match on the last 10 digits instead of the raw column (prevents duplicate registrations).
+    // Find or create rider in delivery_partners
     const normalizedPhone = (value) => String(value || "").replace(/[^0-9]/g, "").slice(-10);
-    let rider =
-      db.prepare("SELECT * FROM delivery_partners WHERE phone LIKE ? ORDER BY id ASC")
+    let rider = null;
+    if (phone) {
+      rider = db.prepare("SELECT * FROM delivery_partners WHERE phone LIKE ? ORDER BY id ASC")
         .all(`%${phone.slice(-4)}`)
         .find((row) => normalizedPhone(row.phone) === phone) || null;
+    }
+    if (!rider && inputEmail) {
+      rider = db.prepare("SELECT * FROM delivery_partners WHERE LOWER(email) = ? ORDER BY id ASC").get(inputEmail) || null;
+    }
 
     let isNewRider = false;
     if (!rider) {
       isNewRider = true;
-      const initialName = body.name?.trim() || `Rider ${phone.slice(-4)}`;
+      const initialName = body.name?.trim() || `Rider ${phone ? phone.slice(-4) : "Partner"}`;
+      const fallbackPhone = phone || `91${Math.floor(10000000 + Math.random() * 90000000)}`;
       const res = db.prepare(`
         INSERT INTO delivery_partners (
-          name, phone, vehicle_type, city, service_pincode, status, is_online,
+          name, phone, email, vehicle_type, city, service_pincode, status, is_online,
           kyc_status, onboarding_step, rating, wallet_balance, total_earned, today_earned, active_orders_count
         ) VALUES (
-          ?, ?, 'bike', 'Morena', '476001', 'active', 0,
+          ?, ?, ?, 'bike', 'Morena', '476001', 'active', 0,
           'pending', 1, 4.90, 0, 0, 0, 0
         )
-      `).run(initialName, phone);
+      `).run(initialName, fallbackPhone, inputEmail || null);
 
       rider = db.prepare("SELECT * FROM delivery_partners WHERE id = ?").get(res.lastInsertRowid);
-      logRiderAudit("RIDER_REGISTERED", rider.id, rider.id, { phone, name: initialName });
+      logRiderAudit("RIDER_REGISTERED", rider.id, rider.id, { phone: fallbackPhone, email: inputEmail, name: initialName });
+    } else if (inputEmail && !rider.email) {
+      try {
+        db.prepare("UPDATE delivery_partners SET email = ? WHERE id = ?").run(inputEmail, rider.id);
+        rider.email = inputEmail;
+      } catch { }
     }
 
     // Generate secure session token

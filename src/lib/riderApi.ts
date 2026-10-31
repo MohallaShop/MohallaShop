@@ -100,31 +100,58 @@ export function getRiderPortalRoute(rider: Rider): RiderPortalRoute {
 
 // ─── AUTHENTICATION ──────────────────────────────────────────────────────────
 
-export async function sendRiderOtp(phone: string): Promise<{ success: boolean; message: string; devOtp?: string; error?: string }> {
+export async function sendRiderOtp(
+  identifier: string,
+  email?: string
+): Promise<{ success: boolean; message: string; devOtp?: string; error?: string; email?: string; phone?: string }> {
   try {
+    const isEmail = identifier.includes("@");
+    const payload: Record<string, string> = {
+      identifier: identifier.trim(),
+    };
+    if (isEmail) {
+      payload.email = identifier.trim().toLowerCase();
+    } else {
+      payload.phone = identifier.replace(/[^0-9]/g, "").slice(-10);
+      if (email) payload.email = email.trim().toLowerCase();
+    }
+
     const res = await fetch(`${API_BASE}/rider/auth/send-otp`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ phone }),
+      body: JSON.stringify(payload),
     });
     return await res.json();
   } catch (err: any) {
     const msg = err.message || "Network error. Please try again.";
     return { success: false, message: msg, error: msg };
   }
-
 }
 
 export async function verifyRiderOtp(
-  phone: string,
+  identifier: string,
   otp: string,
-  name?: string
+  name?: string,
+  email?: string
 ): Promise<{ success: boolean; token?: string; rider?: Rider; message?: string; error?: string; isNewRider?: boolean }> {
   try {
+    const isEmail = identifier.includes("@");
+    const payload: Record<string, string> = {
+      identifier: identifier.trim(),
+      otp: otp.trim(),
+    };
+    if (isEmail) {
+      payload.email = identifier.trim().toLowerCase();
+    } else {
+      payload.phone = identifier.replace(/[^0-9]/g, "").slice(-10);
+      if (email) payload.email = email.trim().toLowerCase();
+    }
+    if (name) payload.name = name.trim();
+
     const res = await fetch(`${API_BASE}/rider/auth/verify-otp`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ phone, otp, name }),
+      body: JSON.stringify(payload),
     });
     const data = await res.json();
     if (data.success && data.rider) {
