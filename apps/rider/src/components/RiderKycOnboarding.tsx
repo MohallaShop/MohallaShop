@@ -330,25 +330,7 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
     }
   };
 
-  // Fast-track demo auto-approval (humanized for instant testing)
-  const handleFastTrackApproval = async () => {
-    setLoading(true);
-    try {
-      const updatedRider: Rider = {
-        ...rider,
-        kyc_status: "approved",
-        status: "active",
-        onboarding_step: 5,
-      };
-      onUpdateRider(updatedRider);
-      setSuccessMsg("Partner account activated! Welcome to MohallaRider.");
-      setTimeout(() => {
-        onKycCompleted();
-      }, 1200);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Application decisions are made by the fleet admin only. No client-side approval.
 
   return (
     <div className="max-w-md mx-auto px-4 py-5 w-full">
@@ -1268,27 +1250,7 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
                 </div>
               </div>
 
-              {/* Fast-Track Demo Approval Button */}
-              <div className="p-3 bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-500/30 rounded-2xl text-left space-y-2">
-                <div className="flex items-center gap-1.5 text-amber-800 dark:text-amber-300 text-xs font-bold">
-                  <Sparkles className="w-4 h-4 text-amber-500" />
-                  <span>Testing Demo Fast-Track</span>
-                </div>
-                <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                  Want to test the full Rider experience right now? Activate instant approval without waiting.
-                </p>
-                <button
-                  type="button"
-                  onClick={handleFastTrackApproval}
-                  disabled={loading}
-                  className="w-full py-2 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all"
-                >
-                  {loading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
-                  Instant Activate Partner ID (Demo)
-                </button>
-              </div>
-
-              {/* Support helpline */}
+              {/* Status is driven by the fleet admin — riders can only refresh it */}
               <div className="pt-1 flex items-center justify-between text-xs text-slate-500 border-t border-slate-100 dark:border-slate-800">
                 <span className="flex items-center gap-1">
                   <HelpCircle className="w-3.5 h-3.5" /> Need Help?
@@ -1306,7 +1268,7 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
                 onClick={onKycCompleted}
                 className="w-full py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold rounded-xl text-xs hover:bg-slate-200 transition-all"
               >
-                Preview Partner Dashboard
+                Refresh Application Status
               </button>
             </div>
           )}
