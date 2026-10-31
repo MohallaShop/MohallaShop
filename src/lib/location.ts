@@ -1,5 +1,7 @@
 // ─── Pure English Location & Geocoding Service ──────────────────────────────
 
+export const DEFAULT_ENGLISH_ADDRESS = "Mahavirpura, Morena, Madhya Pradesh 476001";
+
 // Mapping dictionary for common Hindi/Devanagari place names to clean English
 const HINDI_TO_ENGLISH_MAP: Record<string, string> = {
   मुरैना: "Morena",
