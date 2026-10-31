@@ -209,6 +209,7 @@ export const RiderPortalApp: React.FC<RiderPortalAppProps> = ({
           // Pull the full profile so document status is real, not just the auth payload.
           void loadProfile();
         }}
+        onBackToStore={onBackToStore}
       />
     );
   }

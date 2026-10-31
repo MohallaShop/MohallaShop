@@ -4440,7 +4440,15 @@ export default function App() {
       (window.location.hostname || "").toLowerCase().startsWith("partner."));
 
   if (view === "rider" || isRiderSubdomain) {
-    return <RiderPortalApp />;
+    return (
+      <RiderPortalApp
+        isDedicatedHost={isRiderSubdomain}
+        onBackToStore={() => {
+          setView("home");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+      />
+    );
   }
 
   const isSellerSubdomain =
