@@ -261,9 +261,11 @@ export const RiderAuth: React.FC<RiderAuthProps> = ({
         <div className="rider-maximum-width-7xl rider-margin-inline-auto rider-display-flex rider-align-items-center rider-justify-content-between">
           {/* Logo & Branding */}
           <div className="rider-display-flex rider-align-items-center rider-gap-3">
-            <div className="rider-width-10 rider-height-10 rider-border-radius--32786c rider-background-gradient-to-tr rider-gradient-from-amber-400 rider-gradient-to-amber-500 rider-text-color-slate-950 rider-display-flex rider-align-items-center rider-justify-content-center rider-box-shadow--2d6c67 rider-box-shadow--2f3230 rider-font-weight-black">
-              <Bike className="rider-width-5 rider-height-5" />
-            </div>
+            <img
+              src="/mohallashop.jpg"
+              alt="MohallaShop"
+              className="rider-width-10 rider-height-10 rider-border-radius--32786c rider-object-fit-cover rider-border-width-default rider-style-border-purple-500-40 rider-box-shadow--2d6c67 shrink-0"
+            />
             <div>
               <div className="rider-display-flex rider-align-items-center rider-gap-2">
                 <span className="rider-font-size--2d6c67 rider-small-screen-text-color-xl rider-font-weight-black rider-letter-spacing-tight rider-text-color-white rider-line-height-none">
@@ -432,9 +434,11 @@ export const RiderAuth: React.FC<RiderAuthProps> = ({
                       : "Start earning in Morena in 3 easy steps"}
                   </p>
                 </div>
-                <div className="rider-width-10 rider-height-10 rider-border-radius--32786c rider-background-purple-900-60 rider-border-width-default rider-style-border-purple-600-50 rider-display-flex rider-align-items-center rider-justify-content-center rider-text-color-amber-400">
-                  <Bike className="rider-width-5 rider-height-5" />
-                </div>
+                <img
+                  src="/mohallashop.jpg"
+                  alt="MohallaShop"
+                  className="rider-width-10 rider-height-10 rider-border-radius--32786c rider-object-fit-cover rider-border-width-default rider-style-border-purple-600-50 shadow-md shrink-0"
+                />
               </div>
 
               {/* Mode Toggle (Apply vs Sign In) */}

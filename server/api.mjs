@@ -2134,6 +2134,85 @@ const server = createServer(async (request, response) => {
     }
 
     // ─── ADDRESSES ENDPOINTS ──────────────────────────────────────────────────────
+    if (url.pathname === "/api/delivery/serviceability" && request.method === "POST") {
+      const body = await readBody(request);
+      const latitude = Number(body.latitude);
+      const longitude = Number(body.longitude);
+      const area = String(body.area || "").trim();
+      const city = String(body.city || "").trim();
+      const state = String(body.state || "").trim();
+      const pincode = String(body.pincode || "").trim();
+      if (
+        typeof body.latitude !== "number" ||
+        !Number.isFinite(latitude) ||
+        Math.abs(latitude) > 90 ||
+        typeof body.longitude !== "number" ||
+        !Number.isFinite(longitude) ||
+        Math.abs(longitude) > 180 ||
+        !area ||
+        !city ||
+        !state ||
+        !/^\d{6}$/.test(pincode)
+      ) {
+        return send(response, 400, { error: "Choose a location with valid coordinates, locality, city, state, and PIN code." });
+      }
+
+      const normalizeArea = (value) => String(value || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      const areaCandidates = [
+        area,
+        body.locality,
+        body.subLocality,
+        body.district,
+        body.street,
+        body.fullAddress,
+      ]
+        .filter(Boolean)
+        .flatMap((value) => String(value).split(","))
+        .map(normalizeArea)
+        .filter(Boolean);
+
+      let zones = [];
+      try {
+        const { data, error } = await supabase
+          .from("delivery_zones")
+          .select("area, city, state, pincode, delivery_fee, min_order, estimated_time")
+          .eq("is_active", true)
+          .eq("pincode", pincode);
+        if (!error && data?.length) zones = data;
+      } catch (error) {
+        console.warn("Supabase delivery-zone lookup failed:", error?.message || error);
+      }
+      if (!zones.length) {
+        zones = sqliteDb
+          .prepare("SELECT area, city, state, pincode, delivery_fee, min_order, estimated_time FROM delivery_zones WHERE is_active = 1 AND pincode = ?")
+          .all(pincode);
+      }
+
+      if (!zones.length) {
+        return send(response, 503, { error: "Delivery areas are not configured, so availability cannot be verified." });
+      }
+
+      const zone = zones.find((candidate) =>
+        normalizeArea(candidate.city) === normalizeArea(city) &&
+        normalizeArea(candidate.state) === normalizeArea(state) &&
+        areaCandidates.includes(normalizeArea(candidate.area)),
+      );
+      if (!zone) {
+        return send(response, 200, {
+          serviceable: false,
+          message: "We don't currently deliver to this area.",
+        });
+      }
+      return send(response, 200, {
+        serviceable: true,
+        message: `Delivery is available in ${zone.area}.`,
+        area: zone.area,
+        estimatedTime: zone.estimated_time || undefined,
+        deliveryFee: Number(zone.delivery_fee),
+        minimumOrder: Number(zone.min_order),
+      });
+    }
+
     function normalizeAddressRecord(a) {
       if (!a) return null;
       const m = a.landmark?.match(/\[Map:\s*([^\]]+)\]/);
@@ -2244,9 +2323,12 @@ const server = createServer(async (request, response) => {
         const house = (body.house || body.complete_address || "").trim();
         const street = (body.street || body.area || "").trim();
         const area = (body.area || body.street || "").trim();
-        const city = (body.city || "Morena").trim();
-        const state = (body.state || "Madhya Pradesh").trim();
-        const pincode = (body.pincode || "476001").trim();
+        const city = (body.city || "").trim();
+        const state = (body.state || "").trim();
+        const pincode = (body.pincode || "").trim();
+        const apartment = (body.apartment || "").trim();
+        const floor = (body.floor || "").trim();
+        const deliveryInstructions = (body.delivery_instructions || "").trim();
         const landmark = (body.landmark || "").trim();
         const lat = body.latitude !== undefined && body.latitude !== null ? Number(body.latitude) : null;
         const lon = body.longitude !== undefined && body.longitude !== null ? Number(body.longitude) : null;
@@ -2259,8 +2341,11 @@ const server = createServer(async (request, response) => {
         const tag = body.tag || "Home";
         const isDefault = !!body.is_default;
 
-        if (!house && !area) {
-          return send(response, 400, { error: "Complete address and Area are required fields" });
+        if (!house || !street || !area || !city || !state || !/^\d{6}$/.test(pincode)) {
+          return send(response, 400, { error: "House, street, area, city, state, and a valid PIN code are required." });
+        }
+        if ((lat === null) !== (lon === null) || (lat !== null && (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lon) || Math.abs(lon) > 180))) {
+          return send(response, 400, { error: "Enter valid latitude and longitude coordinates." });
         }
 
         try {
@@ -2282,12 +2367,22 @@ const server = createServer(async (request, response) => {
             name,
             phone,
             house,
+            apartment,
+            floor,
             street,
             area,
             city,
             state,
             pincode,
             landmark: effectiveLandmark,
+            latitude: lat,
+            longitude: lon,
+            map_link: mapLink,
+            complete_address: completeAddress || house,
+            formatted_address: formattedAddress,
+            locality: body.locality || area,
+            district: body.district || "",
+            delivery_instructions: deliveryInstructions,
             tag,
             is_default: isDefault,
           }).select().single();
@@ -2297,13 +2392,14 @@ const server = createServer(async (request, response) => {
             try {
               const numericUserId = !isUuid(uId) && Number(uId) ? Number(uId) : 1;
               sqliteDb.prepare(`
-                INSERT OR REPLACE INTO addresses (id, user_id, name, phone, receiver_name, receiver_phone, house, street, area, city, state, pincode, landmark, map_link, tag, is_default, latitude, longitude, complete_address, formatted_address)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT OR REPLACE INTO addresses (id, user_id, name, phone, receiver_name, receiver_phone, house, apartment, floor, street, area, city, state, pincode, landmark, map_link, tag, is_default, latitude, longitude, complete_address, formatted_address, locality, district, delivery_instructions)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
               `).run(
                 newAddr.id, numericUserId, name, phone, name, phone,
-                house, street, area, city, state, pincode,
+                house, apartment, floor, street, area, city, state, pincode,
                 landmark, mapLink, tag, isDefault ? 1 : 0,
-                lat, lon, completeAddress || house, formattedAddress
+                lat, lon, completeAddress || house, formattedAddress,
+                body.locality || area, body.district || "", deliveryInstructions
               );
             } catch { }
 
@@ -2311,7 +2407,7 @@ const server = createServer(async (request, response) => {
             if (isUuid(uId)) allQuery = allQuery.eq("user_id", uId);
             else allQuery = allQuery.eq("legacy_user_id", Number(uId) || 0);
             const { data: allAddresses } = await allQuery;
-            const normNew = normalizeAddressRecord({ ...newAddr, latitude: lat, longitude: lon, complete_address: completeAddress || house, formatted_address: formattedAddress, map_link: mapLink });
+            const normNew = normalizeAddressRecord({ ...newAddr, apartment, floor, delivery_instructions: deliveryInstructions, latitude: lat, longitude: lon, complete_address: completeAddress || house, formatted_address: formattedAddress, map_link: mapLink, locality: body.locality || area, district: body.district || "" });
             const normAll = (allAddresses || [newAddr]).map(normalizeAddressRecord);
             return send(response, 201, { address: normNew, addresses: normAll });
           }
@@ -2322,14 +2418,15 @@ const server = createServer(async (request, response) => {
         // SQLite fallback
         const numericUserId = !isUuid(uId) && Number(uId) ? Number(uId) : 1;
         const insert = sqliteDb.prepare(`
-          INSERT INTO addresses (user_id, name, phone, receiver_name, receiver_phone, house, street, area, city, state, pincode, landmark, map_link, tag, is_default, latitude, longitude, complete_address, formatted_address)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          INSERT INTO addresses (user_id, name, phone, receiver_name, receiver_phone, house, apartment, floor, street, area, city, state, pincode, landmark, map_link, tag, is_default, latitude, longitude, complete_address, formatted_address, locality, district, delivery_instructions)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `);
         const res = insert.run(
           numericUserId, name, phone, name, phone,
-          house, street, area, city, state, pincode,
+          house, apartment, floor, street, area, city, state, pincode,
           landmark, mapLink, tag, isDefault ? 1 : 0,
-          lat, lon, completeAddress || house, formattedAddress
+          lat, lon, completeAddress || house, formattedAddress,
+          body.locality || area, body.district || "", deliveryInstructions
         );
         const newAddress = sqliteDb.prepare("SELECT * FROM addresses WHERE id = ?").get(Number(res.lastInsertRowid));
         const allAddresses = sqliteDb.prepare("SELECT * FROM addresses WHERE user_id = ? ORDER BY is_default DESC, id DESC").all(numericUserId);
@@ -2366,9 +2463,12 @@ const server = createServer(async (request, response) => {
         const house = (body.house || body.complete_address || "").trim();
         const street = (body.street || body.area || "").trim();
         const area = (body.area || body.street || "").trim();
-        const city = (body.city || "Morena").trim();
-        const state = (body.state || "Madhya Pradesh").trim();
-        const pincode = (body.pincode || "476001").trim();
+        const city = (body.city || "").trim();
+        const state = (body.state || "").trim();
+        const pincode = (body.pincode || "").trim();
+        const apartment = (body.apartment || "").trim();
+        const floor = (body.floor || "").trim();
+        const deliveryInstructions = (body.delivery_instructions || "").trim();
         const landmark = (body.landmark || "").trim();
         const lat = body.latitude !== undefined && body.latitude !== null ? Number(body.latitude) : null;
         const lon = body.longitude !== undefined && body.longitude !== null ? Number(body.longitude) : null;
@@ -2381,6 +2481,12 @@ const server = createServer(async (request, response) => {
         const effectiveLandmark = mapLink
           ? (landmark ? `${landmark} [Map: ${mapLink}]` : `[Map: ${mapLink}]`)
           : landmark;
+        if (!house || !street || !area || !city || !state || !/^\d{6}$/.test(pincode)) {
+          return send(response, 400, { error: "House, street, area, city, state, and a valid PIN code are required." });
+        }
+        if ((lat === null) !== (lon === null) || (lat !== null && (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lon) || Math.abs(lon) > 180))) {
+          return send(response, 400, { error: "Enter valid latitude and longitude coordinates." });
+        }
 
         try {
           if (body.is_default && uId) {
@@ -2394,12 +2500,22 @@ const server = createServer(async (request, response) => {
             name,
             phone,
             house: house || completeAddress,
+            apartment,
+            floor,
             street,
             area,
             city,
             state,
             pincode,
             landmark: effectiveLandmark,
+            latitude: lat,
+            longitude: lon,
+            map_link: mapLink,
+            complete_address: completeAddress,
+            formatted_address: formattedAddress,
+            locality: body.locality || area,
+            district: body.district || "",
+            delivery_instructions: deliveryInstructions,
             tag: body.tag || "Home",
             is_default: !!body.is_default,
           }).eq("id", addressId);
@@ -2415,13 +2531,14 @@ const server = createServer(async (request, response) => {
         } catch { }
 
         sqliteDb.prepare(`
-          UPDATE addresses SET name = ?, phone = ?, receiver_name = ?, receiver_phone = ?, house = ?, street = ?, area = ?, city = ?, state = ?, pincode = ?, landmark = ?, map_link = ?, tag = ?, is_default = ?, latitude = ?, longitude = ?, complete_address = ?, formatted_address = ?
+          UPDATE addresses SET name = ?, phone = ?, receiver_name = ?, receiver_phone = ?, house = ?, apartment = ?, floor = ?, street = ?, area = ?, city = ?, state = ?, pincode = ?, landmark = ?, map_link = ?, tag = ?, is_default = ?, latitude = ?, longitude = ?, complete_address = ?, formatted_address = ?, locality = ?, district = ?, delivery_instructions = ?
           WHERE id = ? AND (user_id = ? OR user_id IS NULL)
         `).run(
           name, phone, name, phone,
-          house || completeAddress, street, area, city, state, pincode,
+          house || completeAddress, apartment, floor, street, area, city, state, pincode,
           landmark, mapLink, body.tag || "Home", body.is_default ? 1 : 0,
           lat, lon, completeAddress, formattedAddress,
+          body.locality || area, body.district || "", deliveryInstructions,
           addressId, Number(uId) || 0
         );
 

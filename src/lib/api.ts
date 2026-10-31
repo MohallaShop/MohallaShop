@@ -1,6 +1,29 @@
 import type { Address, CartItem, OrderRecord } from "@/types";
 import { supabase } from "./supabase";
 
+export type DeliveryServiceabilityInput = {
+  latitude: number;
+  longitude: number;
+  area: string;
+  street?: string;
+  locality?: string;
+  subLocality?: string;
+  district?: string;
+  city: string;
+  state: string;
+  pincode: string;
+  fullAddress?: string;
+};
+
+export type DeliveryServiceabilityResult = {
+  serviceable: boolean;
+  message: string;
+  area?: string;
+  estimatedTime?: string;
+  deliveryFee?: number;
+  minimumOrder?: number;
+};
+
 const API_BASE =
   import.meta.env.VITE_API_BASE_URL ||
   (import.meta.env.PROD
@@ -272,6 +295,22 @@ export async function apiDeleteAddress(
   return data.addresses || [];
 }
 
+export async function apiCheckDeliveryServiceability(
+  location: DeliveryServiceabilityInput,
+): Promise<DeliveryServiceabilityResult> {
+  const headers = await getAuthHeaders();
+  const res = await fetch(`${API_BASE}/delivery/serviceability`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(location),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || "Could not verify delivery availability.");
+  }
+  return data as DeliveryServiceabilityResult;
+}
+
 // ─── ORDERS API ───────────────────────────────────────────────────────────────
 export type CreateOrderPayload = {
   userId?: string | number | null;
@@ -515,4 +554,3 @@ export async function apiFetchDiscoverySections(refresh = false): Promise<any> {
   }
   return null;
 }
-

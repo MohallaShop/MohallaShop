@@ -1,8 +1,5 @@
 // ─── Pure English Location & Geocoding Service ──────────────────────────────
 
-export const DEFAULT_ENGLISH_ADDRESS =
-  "Mahavirpura, Morena, Madhya Pradesh 476001";
-
 // Mapping dictionary for common Hindi/Devanagari place names to clean English
 const HINDI_TO_ENGLISH_MAP: Record<string, string> = {
   मुरैना: "Morena",
@@ -112,7 +109,7 @@ export async function reverseGeocodeToEnglish(
   } catch (err) {
     console.warn("Reverse geocode error:", err);
   }
-  return "Selected Location";
+  throw new Error("Could not resolve a readable address for this location.");
 }
 
 // ─── Verified Mohalla / Locality Autocomplete System ──────────────────────────
@@ -135,6 +132,34 @@ export interface LocationSuggestion {
   landmark?: string;
   fullAddress?: string;
   accuracyMeters?: number;
+}
+
+export function getCurrentDevicePosition(): Promise<GeolocationPosition> {
+  if (typeof navigator === "undefined" || !navigator.geolocation) {
+    return Promise.reject(new Error("This browser does not support device location."));
+  }
+
+  return new Promise((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(resolve, reject, {
+      enableHighAccuracy: true,
+      timeout: 15000,
+      maximumAge: 0,
+    });
+  });
+}
+
+export function getGeolocationErrorMessage(error: unknown): string {
+  if (typeof error === "object" && error !== null && "code" in error) {
+    switch (Number(error.code)) {
+      case 1:
+        return "Location permission was denied. Allow location access in your browser settings, or search for your address.";
+      case 2:
+        return "Your device could not determine its location. Search for your address or move the map pin.";
+      case 3:
+        return "Location detection timed out. Try again or search for your address.";
+    }
+  }
+  return error instanceof Error ? error.message : "Could not detect your location.";
 }
 
 export const POPULAR_LOCALITIES: LocationSuggestion[] = [
@@ -325,89 +350,87 @@ export const POPULAR_LOCALITIES: LocationSuggestion[] = [
  * Returns local matches instantly, falling back to Nominatim for custom areas.
  */
 export async function searchAddressSuggestions(
-  query: string
+  query: string,
+  signal?: AbortSignal,
 ): Promise<LocationSuggestion[]> {
-  const q = query.trim().toLowerCase();
-  if (!q) return POPULAR_LOCALITIES.slice(0, 6);
+  const q = query.trim();
+  if (q.length < 3) return [];
 
-  // Filter curated localities first
-  const localMatches = POPULAR_LOCALITIES.filter(
-    (item) =>
-      item.title.toLowerCase().includes(q) ||
-      item.subtitle.toLowerCase().includes(q) ||
-      item.area.toLowerCase().includes(q) ||
-      item.street.toLowerCase().includes(q)
-  );
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 6000);
+  const abortSearch = () => controller.abort();
+  signal?.addEventListener("abort", abortSearch, { once: true });
+  try {
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=in&limit=6&accept-language=en&q=${encodeURIComponent(q)}`,
+      {
+        headers: { "Accept-Language": "en-US,en;q=1.0" },
+        signal: controller.signal,
+      },
+    );
+    if (!res.ok) throw new Error("Location search is temporarily unavailable.");
 
-  // If query is 3+ characters, also search Nominatim
-  if (q.length >= 3) {
-    try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 2200);
-      const res = await fetch(
-        `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
-          query
-        )}&format=json&addressdetails=1&countrycodes=in&limit=6&accept-language=en`,
-        {
-          headers: {
-            "Accept-Language": "en-US,en;q=1.0",
-            "User-Agent": "MohallShop-App/1.0",
-          },
-          signal: controller.signal,
-        }
-      );
-      clearTimeout(timer);
-      if (res.ok) {
-        const data = await res.json();
-        const apiSuggestions: LocationSuggestion[] = data.map((d: any) => {
-          const a = d.address || {};
-          const locality =
-            a.suburb ||
-            a.neighbourhood ||
-            a.quarter ||
-            a.residential ||
-            a.village ||
-            a.road ||
-            d.name;
-          const city = a.city || a.town || a.county || a.state_district || "";
-          const state = a.state || "";
-          const pincode = a.postcode || "";
-          const cleanLocality = cleanEnglishAddress(locality) || "Locality";
-          const lat = Number(d.lat);
-          const lon = Number(d.lon);
-          const subtitleParts = [city, state, pincode].filter(Boolean);
-          return {
-            title: cleanLocality,
-            subtitle: cleanEnglishAddress(subtitleParts.join(", ")) || "Location",
-            area: cleanLocality,
-            street: cleanEnglishAddress(a.road || cleanLocality),
-            city: cleanEnglishAddress(city),
-            state: cleanEnglishAddress(state),
-            pincode,
-            lat,
-            lon,
-            mapLink: `https://www.google.com/maps?q=${lat},${lon}`,
-          };
-        });
-
-        const combined = [...localMatches];
-        for (const item of apiSuggestions) {
-          if (
-            !combined.some(
-              (c) => c.title.toLowerCase() === item.title.toLowerCase()
-            )
-          ) {
-            combined.push(item);
-          }
-        }
-        return combined.slice(0, 6);
+    const results = await res.json() as Array<{
+      display_name: string;
+      name?: string;
+      lat: string;
+      lon: string;
+      address?: Record<string, string>;
+    }>;
+    return results.flatMap((result) => {
+      const address = result.address || {};
+      const lat = Number(result.lat);
+      const lon = Number(result.lon);
+      if (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lon) || Math.abs(lon) > 180) {
+        return [];
       }
-    } catch {
-      // Fallback to local matches
-    }
-  }
 
-  return localMatches;
+      const area = cleanEnglishAddress(
+        address.neighbourhood ||
+        address.suburb ||
+        address.quarter ||
+        address.residential ||
+        address.village ||
+        address.hamlet ||
+        "",
+      );
+      const street = cleanEnglishAddress(
+        [address.house_number, address.road].filter(Boolean).join(" "),
+      );
+      const city = cleanEnglishAddress(
+        address.city ||
+        address.town ||
+        address.municipality ||
+        address.state_district ||
+        address.county ||
+        "",
+      );
+      const state = cleanEnglishAddress(address.state || "");
+      const pincode = address.postcode || "";
+      const title = area || street || cleanEnglishAddress(result.name || result.display_name.split(",")[0]);
+      const subtitle = cleanEnglishAddress([street, city, state, pincode].filter(Boolean).join(", "));
+      return [{
+        title,
+        subtitle,
+        area,
+        street,
+        city,
+        state,
+        pincode,
+        lat,
+        lon,
+        mapLink: `https://www.google.com/maps?q=${lat},${lon}`,
+        houseNumber: address.house_number,
+        subLocality: cleanEnglishAddress(address.city_district || address.suburb || ""),
+        district: cleanEnglishAddress(address.county || address.state_district || ""),
+        country: cleanEnglishAddress(address.country || ""),
+        fullAddress: cleanEnglishAddress(result.display_name),
+      }];
+    });
+  } finally {
+    clearTimeout(timeout);
+    signal?.removeEventListener("abort", abortSearch);
+  }
 }
 
 /**
@@ -777,10 +800,14 @@ export async function getDetailedLocationFromCoords(
   ].filter(Boolean);
   const fullAddress = cleanDuplicateAddressText(fullAddressParts.join(", "));
 
+  if (!title || title === "Select Location" || !cityPart && !areaPart && !primary) {
+    throw new Error("Could not resolve a readable address for this location.");
+  }
+
   const result: LocationSuggestion = {
     title,
     subtitle,
-    area: areaPart || primary || cityPart || "Selected Area",
+    area: areaPart || primary || cityPart,
     street: streetPart || areaPart || "",
     city: cityPart || "",
     state: state || "",
@@ -982,5 +1009,3 @@ export function formatAddressDisplay(addr: any): string {
 
   return cleanDuplicateAddressText(parts.join(", "));
 }
-
-

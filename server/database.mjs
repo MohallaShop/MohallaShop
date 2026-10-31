@@ -653,6 +653,9 @@ addColumnIfNotExists("addresses", "complete_address TEXT");
 addColumnIfNotExists("addresses", "formatted_address TEXT");
 addColumnIfNotExists("addresses", "locality TEXT");
 addColumnIfNotExists("addresses", "district TEXT");
+addColumnIfNotExists("addresses", "apartment TEXT");
+addColumnIfNotExists("addresses", "floor TEXT");
+addColumnIfNotExists("addresses", "delivery_instructions TEXT");
 addColumnIfNotExists("addresses", "created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP");
 
 addColumnIfNotExists("shops", "address TEXT DEFAULT 'Main Market, Civil Lines, Morena'");

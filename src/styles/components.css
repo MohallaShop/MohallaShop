@@ -1309,3 +1309,31 @@
     overscroll-behavior-y: contain;
   }
 }
+
+/* ── Disable hover zoom/scale-up on products and categories ── */
+.product-card:hover,
+.category-card:hover,
+[class*="group"]:hover .group-hover\:scale-105,
+[class*="group"]:hover .group-hover\:scale-108,
+[class*="group"]:hover .group-hover\:scale-110 {
+  transform: none !important;
+  scale: 1 !important;
+}
+
+/* ── Seller Onboarding 9-Step Timeline Sidebar ── */
+.seller-onboarding-timeline-line {
+  position: absolute;
+  left: 28px;
+  top: 16px;
+  bottom: 24px;
+  width: 2px;
+  background: rgba(192, 132, 252, 0.35);
+  z-index: 0;
+}
+
+.seller-assistance-widget {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 24px;
+  backdrop-filter: blur(8px);
+}

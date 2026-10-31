@@ -72,12 +72,15 @@ export type Address = {
   receiver_name?: string;
   receiver_phone?: string;
   house: string;
+  apartment?: string;
+  floor?: string;
   street: string;
   area: string;
   city: string;
   state?: string;
   pincode?: string;
   landmark?: string;
+  delivery_instructions?: string;
   map_link?: string;
   maps_link?: string;
   latitude?: number | null;

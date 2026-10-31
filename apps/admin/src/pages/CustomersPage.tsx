@@ -841,6 +841,98 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({
           </div>
         </div>
 
+        {/* Edit Customer Modal */}
+        {isEditCustomerModalOpen && (
+          <div className="admin-fixed-7bc55 admin-inset-0-7b7df admin-z-50-181b2 admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-center-86843 admin-padding-4-8e634 admin-background-slate-950-60-d3538 admin-backdrop-blur-xs-1839a">
+            <div className="admin-background-white-5e10c admin-dark-bg-131b2e-90728 admin-width-full-6da6a admin-max-width-md-9794a admin-border-radius-2xl-68f2d admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-800-2072c admin-box-shadow-xl-a7398 admin-overflow-hidden-2cd02 admin-font-size-xs-35909">
+              <div className="admin-padding-4-8e634 admin-border-b-65fdb admin-border-slate-100-e4888 admin-dark-border-slate-800-2072c admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22">
+                <h3 className="admin-font-bold-69450 admin-text-color-slate-900-f5f13 admin-dark-text-white-889e4 admin-font-size-sm-fc747">
+                  Edit Customer Account Details
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setIsEditCustomerModalOpen(false)}
+                  className="admin-text-color-slate-400-8d44c admin-hover-text-slate-600-51506"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <form onSubmit={handleSaveCustomerEdit} className="admin-padding-4-8e634 admin-vertical-space-3-6ed54">
+                <div>
+                  <label className="admin-display-block-0214b admin-font-size-11px-d058c admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110 admin-margin-bottom-1-65281">
+                    Customer Full Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editCustomerForm.name}
+                    onChange={(e) => setEditCustomerForm({ ...editCustomerForm, name: e.target.value })}
+                    className="admin-width-full-6da6a admin-font-size-xs-35909 admin-padding-2-5-9fe52 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-background-slate-50-f97e9 admin-dark-bg-slate-900-f2a0c"
+                  />
+                </div>
+
+                <div>
+                  <label className="admin-display-block-0214b admin-font-size-11px-d058c admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110 admin-margin-bottom-1-65281">
+                    Mobile Number *
+                  </label>
+                  <input
+                    type="tel"
+                    required
+                    value={editCustomerForm.mobile}
+                    onChange={(e) => setEditCustomerForm({ ...editCustomerForm, mobile: e.target.value })}
+                    className="admin-width-full-6da6a admin-font-size-xs-35909 admin-padding-2-5-9fe52 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-background-slate-50-f97e9 admin-dark-bg-slate-900-f2a0c admin-font-mono-0e657"
+                  />
+                </div>
+
+                <div>
+                  <label className="admin-display-block-0214b admin-font-size-11px-d058c admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110 admin-margin-bottom-1-65281">
+                    Email Address
+                  </label>
+                  <input
+                    type="email"
+                    value={editCustomerForm.email}
+                    onChange={(e) => setEditCustomerForm({ ...editCustomerForm, email: e.target.value })}
+                    className="admin-width-full-6da6a admin-font-size-xs-35909 admin-padding-2-5-9fe52 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-background-slate-50-f97e9 admin-dark-bg-slate-900-f2a0c"
+                  />
+                </div>
+
+                <div>
+                  <label className="admin-display-block-0214b admin-font-size-11px-d058c admin-font-bold-69450 admin-text-color-slate-700-bcbca admin-dark-text-slate-300-ca110 admin-margin-bottom-1-65281">
+                    Account Status
+                  </label>
+                  <select
+                    value={editCustomerForm.status}
+                    onChange={(e) => setEditCustomerForm({ ...editCustomerForm, status: e.target.value })}
+                    className="admin-width-full-6da6a admin-font-size-xs-35909 admin-padding-2-5-9fe52 admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-dark-border-slate-700-30fb7 admin-background-slate-50-f97e9 admin-dark-bg-slate-900-f2a0c"
+                  >
+                    <option value="active">Active</option>
+                    <option value="suspended">Suspended</option>
+                    <option value="flagged">Flagged</option>
+                  </select>
+                </div>
+
+                <div className="admin-display-flex-60fbb admin-justify-content-end-76ddb admin-gap-2-77a2a admin-padding-top-2-21151 admin-border-t-65fdb admin-border-slate-100-e4888 admin-dark-border-slate-800-2072c">
+                  <button
+                    type="button"
+                    onClick={() => setIsEditCustomerModalOpen(false)}
+                    className="admin-padding-inline-3-0e17f admin-padding-block-2-03b4d admin-border-radius-lg-5f22e admin-border-ca6bc admin-border-slate-200-52f4d admin-text-color-slate-600-2d6fb admin-hover-bg-slate-100-34d54 admin-cursor-pointer-34516"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingCustomerEdit}
+                    className="admin-padding-inline-4-8e634 admin-padding-block-2-03b4d admin-border-radius-lg-5f22e admin-background-purple-600-14313 admin-hover-bg-purple-700-a5fc0 admin-text-color-white-72a4c admin-font-bold-69450 admin-cursor-pointer-34516 admin-disabled-opacity-50-b29d8"
+                  >
+                    {savingCustomerEdit ? "Saving..." : "Save Customer Changes"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
         {/* Confirmation Dialog */}
         <ConfirmDialog
           isOpen={confirmDialog.isOpen}

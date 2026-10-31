@@ -333,7 +333,7 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
   // Application decisions are made by the fleet admin only. No client-side approval.
 
   return (
-    <div className="rider-maximum-width-md rider-margin-inline-auto rider-padding-inline-4 rider-padding-block-5 rider-width-full">
+    <div className="rider-width-full rider-padding-inline-4 rider-small-screen-padding-inline-8 rider-padding-block-6 rider-margin-inline-0">
       {/* Header Banner */}
       <div className="rider-text-align- rider-margin-bottom-5">
         <div className="rider-display-inline-flex rider-align-items-center rider-gap-1-5 rider-padding-inline-3 rider-padding-block-1 rider-border-radius--756c6c rider-background-purple-500-10 rider-text-color-purple-600 rider-dark-theme-text-color-purple-400 rider-font-size- rider-font-weight-bold rider-margin-bottom-1-5">

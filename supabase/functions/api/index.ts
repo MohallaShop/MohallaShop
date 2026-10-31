@@ -463,6 +463,82 @@ Deno.serve(async (req: Request) => {
       }
     }
 
+    if (path === "/api/delivery/serviceability" && req.method === "POST") {
+      const locationLimit = checkRateLimit(`serviceability:${clientIp}`, 30, 60000);
+      if (!locationLimit.allowed) {
+        return json({ error: "Too many location checks. Please wait.", retryAfter: locationLimit.retryAfter }, 429);
+      }
+
+      const payload = await body(req);
+      const latitude = payload.latitude;
+      const longitude = payload.longitude;
+      const area = String(payload.area || "").trim();
+      const city = String(payload.city || "").trim();
+      const state = String(payload.state || "").trim();
+      const pincode = String(payload.pincode || "").trim();
+      if (
+        typeof latitude !== "number" ||
+        !Number.isFinite(latitude) ||
+        Math.abs(latitude) > 90 ||
+        typeof longitude !== "number" ||
+        !Number.isFinite(longitude) ||
+        Math.abs(longitude) > 180 ||
+        !area ||
+        !city ||
+        !state ||
+        !/^\d{6}$/.test(pincode)
+      ) {
+        return json({ error: "Choose a location with valid coordinates, locality, city, state, and PIN code." }, 400);
+      }
+
+      const normalizeArea = (value: unknown) =>
+        String(value || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      const areaCandidates = [
+        area,
+        payload.locality,
+        payload.subLocality,
+        payload.district,
+        payload.street,
+        payload.fullAddress,
+      ]
+        .filter(Boolean)
+        .flatMap((value) => String(value).split(","))
+        .map(normalizeArea)
+        .filter(Boolean);
+
+      const { data: zones, error } = await supabase
+        .from("delivery_zones")
+        .select("area, city, state, pincode, delivery_fee, min_order, estimated_time")
+        .eq("is_active", true)
+        .eq("pincode", pincode);
+      if (error) {
+        return json({ error: "Could not verify delivery availability." }, 503);
+      }
+      if (!zones?.length) {
+        return json({ error: "Delivery areas are not configured, so availability cannot be verified." }, 503);
+      }
+
+      const zone = zones.find((candidate) =>
+        normalizeArea(candidate.city) === normalizeArea(city) &&
+        normalizeArea(candidate.state) === normalizeArea(state) &&
+        areaCandidates.includes(normalizeArea(candidate.area)),
+      );
+      if (!zone) {
+        return json({
+          serviceable: false,
+          message: "We don't currently deliver to this area.",
+        });
+      }
+      return json({
+        serviceable: true,
+        message: `Delivery is available in ${zone.area}.`,
+        area: zone.area,
+        estimatedTime: zone.estimated_time || undefined,
+        deliveryFee: Number(zone.delivery_fee),
+        minimumOrder: Number(zone.min_order),
+      });
+    }
+
     // ---------------------------------------------------------
     // HEALTH
     // ---------------------------------------------------------
@@ -1035,21 +1111,32 @@ Deno.serve(async (req: Request) => {
         const house = data.house?.trim();
         const street = data.street?.trim();
         const area = data.area?.trim();
-        const city = data.city?.trim() || "Morena";
-        const state = data.state?.trim() || "Madhya Pradesh";
-        const pincode = data.pincode?.trim() || "476001";
+        const city = data.city?.trim() || "";
+        const state = data.state?.trim() || "";
+        const pincode = data.pincode?.trim() || "";
+        const apartment = data.apartment?.trim() || "";
+        const floor = data.floor?.trim() || "";
+        const deliveryInstructions = data.delivery_instructions?.trim() || "";
         const landmark = data.landmark?.trim() || "";
+        const latitude = data.latitude == null ? null : Number(data.latitude);
+        const longitude = data.longitude == null ? null : Number(data.longitude);
         const tag = data.tag || "Home";
         const isDefault = Boolean(data.is_default);
 
-        if (!house || !street || !area) {
+        if (!house || !street || !area || !city || !state || !/^\d{6}$/.test(pincode)) {
           return json(
             {
               error:
-                "House, street, and area are required fields",
+                "House, street, area, city, state, and a valid PIN code are required.",
             },
             400,
           );
+        }
+        if (
+          (latitude === null) !== (longitude === null) ||
+          (latitude !== null && (!Number.isFinite(latitude) || Math.abs(latitude) > 90 || !Number.isFinite(longitude) || Math.abs(longitude) > 180))
+        ) {
+          return json({ error: "Enter valid latitude and longitude coordinates." }, 400);
         }
 
         if (isDefault && uId) {
@@ -1084,12 +1171,22 @@ Deno.serve(async (req: Request) => {
             name,
             phone,
             house,
+            apartment,
+            floor,
             street,
             area,
             city,
             state,
             pincode,
             landmark,
+            latitude,
+            longitude,
+            map_link: data.map_link || data.maps_link || null,
+            complete_address: data.complete_address || house,
+            formatted_address: data.formatted_address || null,
+            locality: data.locality || area,
+            district: data.district || null,
+            delivery_instructions: deliveryInstructions,
             tag,
             is_default: isDefault,
           })
@@ -1143,6 +1240,21 @@ Deno.serve(async (req: Request) => {
 
         const uId =
           getUserId(req, url, data) || userId;
+        if (!uId) {
+          return json({ error: "Authentication required to update address." }, 401);
+        }
+        if (!Number.isInteger(addressId) || addressId <= 0) {
+          return json({ error: "Invalid address ID." }, 400);
+        }
+
+        const latitude = data.latitude == null ? null : Number(data.latitude);
+        const longitude = data.longitude == null ? null : Number(data.longitude);
+        if (
+          (latitude === null) !== (longitude === null) ||
+          (latitude !== null && (!Number.isFinite(latitude) || Math.abs(latitude) > 90 || !Number.isFinite(longitude) || Math.abs(longitude) > 180))
+        ) {
+          return json({ error: "Enter valid latitude and longitude coordinates." }, 400);
+        }
 
         if (data.is_default && uId) {
           let reset = supabase
@@ -1165,22 +1277,38 @@ Deno.serve(async (req: Request) => {
           }
         }
 
-        const { error } = await supabase
+        let updateQuery = supabase
           .from("addresses")
           .update({
             name: data.name,
             phone: data.phone,
             house: data.house,
+            apartment: data.apartment || "",
+            floor: data.floor || "",
             street: data.street,
             area: data.area,
             city: data.city,
             state: data.state,
             pincode: data.pincode,
             landmark: data.landmark,
+            latitude,
+            longitude,
+            map_link: data.map_link || data.maps_link || null,
+            complete_address: data.complete_address || data.house,
+            formatted_address: data.formatted_address || null,
+            locality: data.locality || data.area,
+            district: data.district || null,
+            delivery_instructions: data.delivery_instructions || "",
             tag: data.tag,
             is_default: data.is_default,
           })
           .eq("id", addressId);
+        if (isUuid(uId)) {
+          updateQuery = updateQuery.eq("user_id", uId);
+        } else {
+          updateQuery = updateQuery.eq("legacy_user_id", Number(uId) || 0);
+        }
+        const { error } = await updateQuery;
 
         if (error) {
           return json({ error: error.message }, 500);
@@ -1209,10 +1337,22 @@ Deno.serve(async (req: Request) => {
       }
 
       if (req.method === "DELETE") {
-        const { error } = await supabase
+        if (!userId) {
+          return json({ error: "Authentication required to delete address." }, 401);
+        }
+        if (!Number.isInteger(addressId) || addressId <= 0) {
+          return json({ error: "Invalid address ID." }, 400);
+        }
+        let deleteQuery = supabase
           .from("addresses")
           .delete()
           .eq("id", addressId);
+        if (isUuid(userId)) {
+          deleteQuery = deleteQuery.eq("user_id", userId);
+        } else {
+          deleteQuery = deleteQuery.eq("legacy_user_id", Number(userId) || 0);
+        }
+        const { error } = await deleteQuery;
 
         if (error) {
           return json({ error: error.message }, 500);

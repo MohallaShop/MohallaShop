@@ -185,9 +185,11 @@ export const RiderPortalApp: React.FC<RiderPortalAppProps> = ({
   if (loading) {
     return (
       <div className="rider-minimum-height-screen rider-background-slate-950 rider-display-flex rider-flex-direction-column rider-align-items-center rider-justify-content-center rider-text-color-white rider-padding-inline-4 rider-font-family--616e73">
-        <div className="rider-width-16 rider-height-16 rider-border-radius- rider-background-amber-400 rider-text-color-slate-950 rider-display-flex rider-align-items-center rider-justify-content-center rider-margin-bottom-4 rider-box-shadow- rider-box-shadow--2f3230 rider-animation-bounce">
-          <Bike className="rider-width-9 rider-height-9" />
-        </div>
+        <img
+          src="/mohallashop.jpg"
+          alt="MohallaShop"
+          className="rider-width-16 rider-height-16 rider-border-radius- rider-object-fit-cover rider-margin-bottom-4 shadow-xl shadow-amber-400/20"
+        />
         <h2 className="rider-font-size--617365 rider-font-weight-black rider-letter-spacing-wide rider-text-color-white">
           Mohalla<span className="rider-text-color-amber-400">Rider</span>
         </h2>
@@ -244,9 +246,11 @@ export const RiderPortalApp: React.FC<RiderPortalAppProps> = ({
       <div className="rider-minimum-height-screen rider-background-slate-950 rider-text-color-slate-100 rider-display-flex rider-flex-direction-column rider-justify-content-between rider-font-family--616e73">
         <header className="rider-position-sticky rider-inset-top-0 rider-stacking-order-40 rider-background-slate-900-95 rider-style-backdrop-blur-md rider-border-bottom-width-default rider-style-border-slate-800 rider-padding-inline-4 rider-padding-block-3 rider-display-flex rider-align-items-center rider-justify-content-between">
           <div className="rider-display-flex rider-align-items-center rider-gap-2-5">
-            <div className="rider-width-8 rider-height-8 rider-border-radius--2d786c rider-background-purple-600 rider-text-color-white rider-display-flex rider-align-items-center rider-justify-content-center rider-font-weight-bold">
-              <Bike className="rider-width-4 rider-height-4" />
-            </div>
+            <img
+              src="/mohallashop.jpg"
+              alt="MohallaShop"
+              className="rider-width-8 rider-height-8 rider-border-radius--2d786c rider-object-fit-cover shadow-sm shrink-0"
+            />
             <div>
               <h1 className="rider-font-size--2d736d rider-font-weight-black rider-text-color-white rider-line-height-none">
                 Mohalla<span className="rider-text-color-amber-400">Rider</span>
@@ -332,9 +336,11 @@ export const RiderPortalApp: React.FC<RiderPortalAppProps> = ({
         <div className="rider-maximum-width-md rider-margin-inline-auto rider-display-flex rider-align-items-center rider-justify-content-between">
           {/* Brand & Partner info */}
           <div className="rider-display-flex rider-align-items-center rider-gap-2-5">
-            <div className="rider-width-8 rider-height-8 rider-border-radius--2d786c rider-background-gradient-to-tr rider-gradient-from-amber-400 rider-gradient-to-amber-500 rider-text-color-slate-950 rider-display-flex rider-align-items-center rider-justify-content-center rider-box-shadow--2d6d64 rider-box-shadow--2f3230 rider-font-weight-black">
-              <Bike className="rider-width-4 rider-height-4" />
-            </div>
+            <img
+              src="/mohallashop.jpg"
+              alt="MohallaShop"
+              className="rider-width-8 rider-height-8 rider-border-radius--2d786c rider-object-fit-cover shadow-sm shrink-0"
+            />
             <div>
               <div className="rider-display-flex rider-align-items-center rider-gap-1-5">
                 <span className="rider-font-size--2d736d rider-font-weight-black rider-letter-spacing-tight rider-text-color-white rider-line-height-none">
