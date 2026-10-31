@@ -557,15 +557,15 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
   const summaryStats = useMemo(() => {
     const todaySales = combinedOrders
       .filter((o) => o.order_status === "delivered" || o.payment_method === "Prepaid")
-      .reduce((sum, o) => sum + o.total, 0) || 2411;
+      .reduce((sum, o) => sum + o.total, 0);
 
-    const pendingCount = combinedOrders.filter((o) => o.order_status === "pending").length || 4;
-    const preparingCount = combinedOrders.filter((o) => o.order_status === "preparing").length || 2;
-    const outForDeliveryCount = combinedOrders.filter((o) => o.order_status === "out_for_delivery").length || 1;
-    const deliveredCount = combinedOrders.filter((o) => o.order_status === "delivered").length || 7;
+    const pendingCount = combinedOrders.filter((o) => o.order_status === "pending").length;
+    const preparingCount = combinedOrders.filter((o) => o.order_status === "preparing").length;
+    const outForDeliveryCount = combinedOrders.filter((o) => o.order_status === "out_for_delivery").length;
+    const deliveredCount = combinedOrders.filter((o) => o.order_status === "delivered").length;
     const cancelledCount = combinedOrders.filter(
       (o) => o.order_status === "cancelled" || o.order_status === "refund_requested"
-    ).length || 3;
+    ).length;
 
     return {
       todaySales,

@@ -198,7 +198,7 @@ export const SellerIntroPage: React.FC<SellerIntroPageProps> = ({
           } else if (onGoToDashboard) {
             onGoToDashboard();
           }
-        } else if (!res.isNew && res.seller && (res.seller.status === "under_review" || res.seller.status === "pending" || res.seller.status === "rejected")) {
+        } else if (!res.isNew && res.seller && (res.seller.status === "under_review" || res.seller.status === "submitted" || res.seller.status === "rejected")) {
           // Case 2 & 3: Pending/Under review/Rejected -> Application Status
           setStoredSeller(res.seller);
           if (onAuthSuccess) {
