@@ -481,7 +481,7 @@ function CategoryCard({
         <img
           src={cat.image}
           alt={cleanName}
-          className="max-h-[64px] sm:max-h-[82px] w-auto max-w-full object-contain group-hover:scale-105 transition-transform duration-200 drop-shadow-2xs"
+          className="max-h-[64px] sm:max-h-[82px] w-auto max-w-full object-contain drop-shadow-2xs"
           loading="lazy"
         />
         {cat.badge && (

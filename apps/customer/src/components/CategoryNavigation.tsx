@@ -205,8 +205,8 @@ export default function CategoryNavigation({
                   <div
                     className={`w-[42px] h-[42px] sm:w-[50px] sm:h-[50px] md:w-[54px] md:h-[54px] rounded-xl flex items-center justify-center p-1 relative overflow-hidden transition-all duration-150 ${
                       isActive
-                        ? "bg-[#F5F0FF] border-[1.8px] border-[#6C2BD9] shadow-xs scale-105"
-                        : "bg-white border border-[#EDE9F6] hover:border-[#6C2BD9]/50 hover:bg-[#FAF9FF] shadow-2xs group-hover:scale-102"
+                        ? "bg-[#F5F0FF] border-[1.8px] border-[#6C2BD9] shadow-xs"
+                        : "bg-white border border-[#EDE9F6] hover:border-[#6C2BD9]/50 hover:bg-[#FAF9FF] shadow-2xs"
                     }`}
                   >
                     {cat.iconType === "dots" ? (
@@ -217,7 +217,7 @@ export default function CategoryNavigation({
                       <img
                         src={cat.image}
                         alt={cat.label}
-                        className="w-full h-full object-contain rounded-lg group-hover:scale-105 transition-transform duration-200"
+                        className="w-full h-full object-contain rounded-lg"
                         loading="lazy"
                         onError={(e) => {
                           e.currentTarget.style.display = "none";

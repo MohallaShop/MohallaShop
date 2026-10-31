@@ -892,7 +892,7 @@ export default function ShopPage({
                       <img
                         src={p.img}
                         alt={p.name}
-                        className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300 drop-shadow-xs"
+                        className="w-full h-full object-contain drop-shadow-xs"
                         loading="lazy"
                         onError={(e) => {
                           e.currentTarget.style.display = "none";

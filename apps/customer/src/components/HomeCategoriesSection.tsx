@@ -322,7 +322,7 @@ export const HomeCategoriesSection: React.FC<HomeCategoriesSectionProps> = ({
                   <img
                     src={cat.img}
                     alt={cat.name}
-                    className="w-full h-full object-contain filter drop-shadow-xs group-hover:scale-105 transition-transform duration-200"
+                    className="w-full h-full object-contain filter drop-shadow-xs"
                     loading="lazy"
                     onError={(e) => {
                       const target = e.currentTarget;

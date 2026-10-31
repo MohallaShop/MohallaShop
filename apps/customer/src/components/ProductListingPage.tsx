@@ -532,7 +532,7 @@ export default function ProductListingPage({
                     <img
                       src={p.img || "/images/tomato_detail.jpg"}
                       alt={p.name}
-                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+                      className="w-full h-full object-contain"
                       loading="lazy"
                       onError={(e) => {
                         e.currentTarget.src = "/images/tomato_detail.jpg";
