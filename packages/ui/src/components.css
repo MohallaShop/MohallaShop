@@ -125,3 +125,12 @@
     padding: 0 0.875rem;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .add-to-cart-stepper,
+  .add-to-cart-button,
+  .add-to-cart-stepper-control,
+  .back-button {
+    transition: none;
+  }
+}

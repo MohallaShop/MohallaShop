@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-const API_BASE = "http://localhost:8787/api";
+const API_BASE = process.env.API_BASE || "http://localhost:8787/api";
 
 async function runTests() {
   console.log("🧪 Starting Seller Registration OTP Flow & Session Security Tests...\n");
@@ -104,7 +104,7 @@ async function runTests() {
   );
   assert.equal(stillValidRes.status, 200, "Rejected submission must not consume the registration token");
 
-  console.log("\n[TEST 5] Auto-saving valid application draft with bound identity & token...");
+  console.log("\n[TEST 6] Auto-saving valid application draft with bound identity & token...");
   const saveRes = await fetch(`${API_BASE}/seller/application/save`, {
     method: "POST",
     headers: {
@@ -117,6 +117,8 @@ async function runTests() {
       full_name: "Bhanu Test Partner",
       store_name: "Bhanu Super Mart",
       category: "Grocery & Staples",
+      business_entity_type: "private_limited",
+      business_legal_name: "Bhanu Super Mart Private Limited",
       address: "Station Road, Near Gandhi Chowk",
       city: "Morena",
       state: "Madhya Pradesh",
@@ -133,9 +135,12 @@ async function runTests() {
   assert.equal(saveRes.status, 200, "Draft save should return 200 OK");
   assert.equal(saveData.success, true, "Draft save should succeed");
   assert.equal(saveData.seller.store_name, "Bhanu Super Mart", "Store name should be updated");
+  assert.equal(saveData.seller.business_entity_type, "private_limited");
+  assert.equal(saveData.seller.business_legal_name, "Bhanu Super Mart Private Limited");
+  assert.equal(saveData.seller.fssai_number, "10020051000123");
   console.log(`✓ Draft auto-saved successfully for seller #${saveData.seller.id}`);
 
-  console.log("\n[TEST 6] Submitting application for approval with registration token...");
+  console.log("\n[TEST 7] Submitting application for approval with registration token...");
   const submitRes = await fetch(`${API_BASE}/seller/application/submit`, {
     method: "POST",
     headers: {
@@ -150,14 +155,14 @@ async function runTests() {
   assert.equal(submitData.seller.status, "under_review", "Seller status should transition to 'under_review'");
   console.log(`✓ Application submitted successfully! Status is now: ${submitData.seller.status}`);
 
-  console.log("\n[TEST 7] Verifying token consumption: token should now be invalidated...");
+  console.log("\n[TEST 8] Verifying token consumption: token should now be invalidated...");
   const consumedCheckRes = await fetch(`${API_BASE}/seller/session/verify?token=${encodeURIComponent(regToken)}`);
   assert.equal(consumedCheckRes.status, 401, "Consumed token should return 401");
   const consumedData = await consumedCheckRes.json();
   assert.equal(consumedData.used, true, "Token should be marked as used");
   console.log(`✓ Registration token consumed and invalidated: "${consumedData.error}"`);
 
-  console.log("\n[TEST 8] Verifying existing pending seller login flow...");
+  console.log("\n[TEST 9] Verifying existing pending seller login flow...");
   const resendRes = await fetch(`${API_BASE}/seller/otp/send`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -176,7 +181,7 @@ async function runTests() {
   assert.equal(reVerifyData.seller.id, sellerId, "Should return existing seller record");
   console.log(`✓ Existing pending seller correctly recognized with status: "${reVerifyData.status}" -> will route to Application Status!`);
 
-  console.log("\n🎉 ALL 8 TESTS PASSED! Seller Registration OTP Flow & Session Security are completely verified.\n");
+  console.log("\n🎉 ALL 9 TESTS PASSED! Seller Registration OTP Flow & Session Security are completely verified.\n");
 }
 
 runTests().catch((err) => {
