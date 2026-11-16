@@ -7,10 +7,12 @@
     "skipLibCheck": true,
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
+    "types": ["vite/client", "node"],
     "strict": true,
     "baseUrl": ".",
     "paths": {
       "@/*": ["../../src/*"],
+      "@admin/*": ["../../admin/src/*"],
       "@customer/*": ["src/*"]
     }
   },

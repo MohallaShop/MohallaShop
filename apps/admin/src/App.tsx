@@ -364,9 +364,7 @@ export const App: React.FC = () => {
       case "/settings":
         return (
           <PermissionGate permission="settings.view" fallback={<PermissionDeniedScreen requiredPermission="settings.view" />}>
-            <SettingsPage
-              initialTab={queryParams.get("tab") || queryParams.get("section") || undefined}
-            />
+            <SettingsPage />
           </PermissionGate>
         );
       case "/seo":

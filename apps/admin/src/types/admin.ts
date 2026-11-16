@@ -105,6 +105,7 @@ export interface AdminSeller {
   close_time?: string;
   is_open?: number;
   min_order_amount?: number;
+  commission_rate?: number;
   shop_id?: number;
   created_at: string;
   updated_at: string;

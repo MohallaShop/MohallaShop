@@ -1,0 +1,145 @@
+export function normalizeProductName(name) {
+    if (!name)
+        return "";
+    return name.trim().toLowerCase().replace(/\s+/g, " ");
+}
+export function getCartItemKey(item) {
+    if (!item || !item.name)
+        return "";
+    const base = normalizeProductName(item.name);
+    const size = item.selectedSize ? `__${item.selectedSize.trim().toLowerCase()}` : "";
+    const color = item.selectedColor ? `__${item.selectedColor.trim().toLowerCase()}` : "";
+    return `${base}${size}${color}`;
+}
+export function hasMultipleVariants(product) {
+    if (!product)
+        return false;
+    if (product.__skipVariantModal)
+        return false;
+    const sizes = Array.isArray(product.sizes) ? product.sizes : [];
+    const colors = Array.isArray(product.colors) ? product.colors : [];
+    return sizes.length > 1 || colors.length > 1;
+}
+export function isSameCartItem(a, b) {
+    return getCartItemKey(a) === getCartItemKey(b);
+}
+export function mergeCartItems(items) {
+    if (!Array.isArray(items))
+        return [];
+    const map = new Map();
+    for (const raw of items) {
+        if (!raw || !raw.name)
+            continue;
+        const key = getCartItemKey(raw);
+        const existing = map.get(key);
+        const itemQty = Math.max(1, Number(raw.qty) || 1);
+        const itemPrice = Math.max(0, Number(raw.price) || 0);
+        if (existing) {
+            existing.qty = Math.min(99, existing.qty + itemQty);
+            if (itemPrice > 0 && (!existing.price || existing.price === 0)) {
+                existing.price = itemPrice;
+            }
+            if (!existing.img && raw.img)
+                existing.img = raw.img;
+            if (!existing.unit && (raw.unit || raw.weight)) {
+                existing.unit = raw.unit || raw.weight;
+                existing.weight = raw.unit || raw.weight;
+            }
+            if (!existing.mrp && raw.mrp)
+                existing.mrp = raw.mrp;
+            if (!existing.selectedSize && raw.selectedSize)
+                existing.selectedSize = raw.selectedSize;
+            if (!existing.selectedColor && raw.selectedColor)
+                existing.selectedColor = raw.selectedColor;
+        }
+        else {
+            const copy = {
+                ...raw,
+                price: itemPrice,
+                qty: itemQty,
+            };
+            map.set(key, copy);
+        }
+    }
+    return Array.from(map.values());
+}
+export function addItemToCart(items, newItem, qtyToAdd = 1) {
+    if (!newItem || !newItem.name)
+        return items;
+    const key = getCartItemKey(newItem);
+    let found = false;
+    const updated = [];
+    for (const item of items) {
+        if (getCartItemKey(item) === key) {
+            if (!found) {
+                updated.push({
+                    ...item,
+                    ...newItem,
+                    qty: Math.min(99, Math.max(1, Number(item.qty) || 1) + qtyToAdd),
+                });
+                found = true;
+            }
+            // Duplicate items with identical variant key are absorbed
+        }
+        else {
+            updated.push(item);
+        }
+    }
+    if (!found) {
+        updated.push({
+            ...newItem,
+            qty: Math.min(99, Math.max(1, qtyToAdd)),
+        });
+    }
+    return updated;
+}
+export function removeItemFromCart(items, nameOrKey, selectedSize, selectedColor) {
+    const targetKey = selectedSize || selectedColor
+        ? getCartItemKey({ name: nameOrKey, selectedSize, selectedColor })
+        : normalizeProductName(nameOrKey);
+    let removed = false;
+    return items
+        .map((item) => {
+        const itemKey = getCartItemKey(item);
+        const isMatch = selectedSize || selectedColor
+            ? itemKey === targetKey
+            : normalizeProductName(item.name) === targetKey;
+        if (!removed && isMatch) {
+            removed = true;
+            return { ...item, qty: item.qty - 1 };
+        }
+        return item;
+    })
+        .filter((item) => item.qty > 0);
+}
+export function updateItemQtyInCart(items, nameOrKey, qty, selectedSize, selectedColor) {
+    const targetKey = selectedSize || selectedColor
+        ? getCartItemKey({ name: nameOrKey, selectedSize, selectedColor })
+        : normalizeProductName(nameOrKey);
+    if (qty <= 0) {
+        return items.filter((item) => {
+            const itemKey = getCartItemKey(item);
+            return selectedSize || selectedColor
+                ? itemKey !== targetKey
+                : normalizeProductName(item.name) !== targetKey;
+        });
+    }
+    let found = false;
+    const updated = [];
+    for (const item of items) {
+        const itemKey = getCartItemKey(item);
+        const isMatch = selectedSize || selectedColor
+            ? itemKey === targetKey
+            : normalizeProductName(item.name) === targetKey;
+        if (isMatch) {
+            if (!found) {
+                updated.push({ ...item, qty: Math.min(99, Math.max(1, qty)) });
+                found = true;
+            }
+        }
+        else {
+            updated.push(item);
+        }
+    }
+    return updated;
+}

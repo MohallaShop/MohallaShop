@@ -1,0 +1,85 @@
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { useEffect, useState } from "react";
+import { apiFetchOrderDetails } from "@/lib/api";
+import OrderInvoiceGenerator from "./OrderInvoiceGenerator";
+import PaymentConfirmation from "./PaymentConfirmation";
+export default function OrderConfirmationPage({ orderId, initialOrder, onBackHome, onViewOrders, onTrackOrder, onViewOrderDetails, }) {
+    const [order, setOrder] = useState(initialOrder || null);
+    const [loading, setLoading] = useState(!initialOrder);
+    const [error, setError] = useState("");
+    const [showInvoiceModal, setShowInvoiceModal] = useState(false);
+    const [showReceiptModal, setShowReceiptModal] = useState(false);
+    useEffect(() => {
+        async function load() {
+            if (initialOrder && (initialOrder.id === orderId || initialOrder.order_number === orderId)) {
+                setOrder(initialOrder);
+                setLoading(false);
+                return;
+            }
+            try {
+                setLoading(true);
+                const fetched = await apiFetchOrderDetails(orderId);
+                setOrder(fetched);
+            }
+            catch (err) {
+                console.error("Order details fetch error:", err);
+                setError("Order details could not be loaded or order was not found.");
+            }
+            finally {
+                setLoading(false);
+            }
+        }
+        load();
+    }, [orderId, initialOrder]);
+    if (loading) {
+        return (_jsxs("div", { className: "max-w-2xl mx-auto px-4 py-20 text-center animate-fade-in", children: [_jsx("div", { className: "w-16 h-16 border-4 border-[#5B21F5] border-t-transparent rounded-full animate-spin mx-auto mb-4" }), _jsx("h2", { className: "text-base font-bold text-[#1A1A2E]", children: "Loading Order Confirmation..." })] }));
+    }
+    if (error || !order) {
+        return (_jsxs("div", { className: "max-w-md mx-auto px-4 py-16 text-center animate-fade-in", children: [_jsx("div", { className: "w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl", children: "\u26A0\uFE0F" }), _jsx("h2", { className: "text-xl font-bold text-[#1A1A2E] mb-2", children: "Order Not Found" }), _jsx("p", { className: "text-xs text-[#7C6FA0] mb-6", children: error || "We couldn't locate this order record. Please check your order history." }), _jsxs("div", { className: "flex gap-3 justify-center", children: [_jsx("button", { onClick: onViewOrders, className: "px-4 py-2 bg-[#5B21F5] text-white text-xs font-bold rounded-xl", children: "My Orders" }), _jsx("button", { onClick: onBackHome, className: "px-4 py-2 bg-[#F0EEFF] text-[#5B21F5] text-xs font-bold rounded-xl", children: "Go Home" })] })] }));
+    }
+    const items = order.items || [];
+    const addr = order.deliveryAddress || {};
+    const orderNumber = order.order_number || `MM-2026-${order.id}`;
+    const orderDate = new Date(order.created_at).toLocaleString("en-IN", {
+        dateStyle: "medium",
+        timeStyle: "short",
+    });
+    const timelineSteps = [
+        { key: "placed", label: "Order Placed", done: true },
+        { key: "accepted", label: "Order Accepted", done: order.order_status !== "placed" },
+        {
+            key: "preparing",
+            label: "Preparing",
+            done: ["preparing", "ready", "rider_assigned", "picked_up", "out_for_delivery", "delivered"].includes(order.order_status),
+        },
+        {
+            key: "ready",
+            label: "Ready for Pickup",
+            done: ["ready", "rider_assigned", "picked_up", "out_for_delivery", "delivered"].includes(order.order_status),
+        },
+        {
+            key: "rider_assigned",
+            label: "Rider Assigned",
+            done: ["rider_assigned", "picked_up", "out_for_delivery", "delivered"].includes(order.order_status),
+        },
+        {
+            key: "picked_up",
+            label: "Picked Up",
+            done: ["picked_up", "out_for_delivery", "delivered"].includes(order.order_status),
+        },
+        {
+            key: "out_for_delivery",
+            label: "Out for Delivery",
+            done: ["out_for_delivery", "delivered"].includes(order.order_status),
+        },
+        { key: "delivered", label: "Delivered", done: order.order_status === "delivered" },
+    ];
+    return (_jsxs("div", { className: "max-w-3xl mx-auto px-4 py-8 animate-fade-in pb-28 space-y-6", children: [_jsxs("div", { className: "bg-white rounded-3xl border border-[#E4E0F5] p-6 text-center shadow-sm relative overflow-hidden", children: [_jsx("div", { className: "w-20 h-20 bg-[#DCFCE7] text-[#16A34A] rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg shadow-[#16A34A]/20", children: _jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 3, className: "w-10 h-10", children: _jsx("path", { d: "M5 13l4 4L19 7", strokeLinecap: "round", strokeLinejoin: "round" }) }) }), _jsx("span", { className: "text-xs font-bold uppercase tracking-widest text-[#16A34A] bg-[#DCFCE7] px-3 py-1 rounded-full", children: "\u2713 Order Placed Successfully" }), _jsx("h1", { className: "text-2xl sm:text-3xl font-black text-[#1A1A2E] font-display mt-3", children: "Thank you for your order!" }), _jsx("p", { className: "text-xs sm:text-sm text-[#7C6FA0] mt-1", children: "Your neighborhood store has received your order and started packing." }), _jsxs("div", { className: "mt-6 pt-5 border-t border-[#F0EEFF] grid grid-cols-2 sm:grid-cols-4 gap-3 text-left", children: [_jsxs("div", { className: "p-3 bg-[#FAF9FF] rounded-2xl", children: [_jsx("div", { className: "text-[10px] uppercase font-bold text-[#7C6FA0]", children: "Order ID" }), _jsx("div", { className: "text-xs sm:text-sm font-black text-[#5B21F5] truncate mt-0.5", children: orderNumber })] }), _jsxs("div", { className: "p-3 bg-[#FAF9FF] rounded-2xl", children: [_jsx("div", { className: "text-[10px] uppercase font-bold text-[#7C6FA0]", children: "Order Time" }), _jsx("div", { className: "text-xs font-bold text-[#1A1A2E] truncate mt-0.5", children: orderDate })] }), _jsxs("div", { className: "p-3 bg-[#FAF9FF] rounded-2xl", children: [_jsx("div", { className: "text-[10px] uppercase font-bold text-[#7C6FA0]", children: "Est. Delivery" }), _jsxs("div", { className: "text-xs font-black text-[#16A34A] truncate mt-0.5", children: ["\u26A1 ", order.estimated_delivery || "10–15 mins"] })] }), _jsxs("div", { className: "p-3 bg-[#FAF9FF] rounded-2xl", children: [_jsx("div", { className: "text-[10px] uppercase font-bold text-[#7C6FA0]", children: "Order Status" }), _jsx("div", { className: "text-xs font-black uppercase text-[#5B21F5] truncate mt-0.5", children: order.order_status })] })] }), _jsxs("div", { className: "mt-6 flex flex-wrap gap-3 justify-center", children: [_jsxs("button", { type: "button", onClick: () => onTrackOrder(order.id), className: "flex-1 min-w-[150px] bg-[#5B21F5] hover:bg-[#4A17D4] text-white font-bold py-3 px-4 rounded-xl shadow-md text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition-all", children: [_jsx("span", { children: "\uD83D\uDDFA\uFE0F" }), _jsx("span", { children: "Track Order Live" })] }), _jsxs("button", { type: "button", onClick: () => onViewOrderDetails(order.id), className: "flex-1 min-w-[150px] bg-[#EDE9FE] hover:bg-[#DDD6FE] text-[#5B21F5] font-bold py-3 px-4 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition-all", children: [_jsx("span", { children: "\uD83D\uDCCB" }), _jsx("span", { children: "View Order Details" })] }), _jsxs("button", { type: "button", onClick: () => setShowReceiptModal(true), className: "flex-1 min-w-[140px] bg-[#FAF9FF] border border-[#E4E0F5] hover:bg-[#F0EEFF] text-[#5B21F5] font-bold py-3 px-4 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer transition-all shadow-xs", children: [_jsx("span", { children: "\uD83E\uDDFE" }), _jsx("span", { children: "Thermal Receipt" })] }), _jsxs("button", { type: "button", onClick: () => setShowInvoiceModal(true), className: "flex-1 min-w-[140px] bg-white border border-[#E4E0F5] hover:bg-[#FAF9FF] text-[#1A1A2E] font-bold py-3 px-4 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer transition-all shadow-xs", children: [_jsx("span", { children: "\uD83D\uDDA8\uFE0F" }), _jsx("span", { children: "Print Invoice" })] }), _jsxs("button", { type: "button", onClick: onBackHome, className: "w-full sm:w-auto bg-[#F8F6FF] hover:bg-[#F0EEFF] text-[#524B66] font-bold py-3 px-5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer transition-all", children: [_jsx("span", { children: "\uD83C\uDFEA" }), _jsx("span", { children: "Continue Shopping" })] })] })] }), _jsxs("div", { className: "bg-white rounded-2xl border border-[#E4E0F5] p-5 shadow-xs", children: [_jsxs("h2", { className: "text-xs font-bold text-[#7C6FA0] uppercase tracking-wider mb-4 flex items-center gap-1.5", children: [_jsx("span", { children: "\uD83D\uDCE6" }), _jsx("span", { children: "Live Order Tracking Progress" })] }), _jsx("div", { className: "relative", children: _jsx("div", { className: "overflow-x-auto pb-2", children: _jsx("div", { className: "flex items-center min-w-[600px] justify-between relative", children: timelineSteps.map((step, idx) => (_jsxs("div", { className: "flex flex-col items-center flex-1 relative text-center", children: [idx < timelineSteps.length - 1 && (_jsx("div", { className: `absolute top-3 left-1/2 w-full h-1 -z-0 transition-colors ${timelineSteps[idx + 1].done ? "bg-[#16A34A]" : "bg-[#E4E0F5]"}` })), _jsx("div", { className: `w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold z-10 transition-all ${step.done
+                                                ? "bg-[#16A34A] text-white shadow-xs"
+                                                : "bg-white border-2 border-[#CBD5E1] text-[#94A3B8]"}`, children: step.done ? "✓" : idx + 1 }), _jsx("span", { className: `text-[10px] mt-1.5 font-bold max-w-[80px] leading-tight ${step.done ? "text-[#1A1A2E]" : "text-[#94A3B8]"}`, children: step.label })] }, step.key))) }) }) })] }), _jsxs("div", { className: "bg-white rounded-2xl border border-[#E4E0F5] p-5 shadow-xs flex items-center justify-between gap-4 flex-wrap", children: [_jsxs("div", { className: "flex items-center gap-3", children: [_jsx("div", { className: "w-12 h-12 rounded-2xl bg-[#F0EEFF] overflow-hidden flex items-center justify-center text-xl flex-shrink-0 border border-[#E4E0F5]", children: order.shop_image ? (_jsx("img", { src: order.shop_image, alt: order.shop_name, className: "w-full h-full object-cover" })) : ("🏪") }), _jsxs("div", { children: [_jsx("span", { className: "text-[10px] font-bold text-[#5B21F5] uppercase tracking-wider", children: "Fulfilling Merchant" }), _jsx("h2", { className: "text-base font-bold text-[#1A1A2E]", children: order.shop_name }), _jsx("p", { className: "text-xs text-[#7C6FA0]", children: order.shop_address || "Civil Lines, Morena" })] })] }), order.shop_phone && (_jsxs("a", { href: `tel:${order.shop_phone}`, className: "text-xs font-bold text-[#5B21F5] bg-[#EDE9FE] hover:bg-[#DDD6FE] px-3.5 py-2 rounded-xl transition-colors flex items-center gap-1.5", children: [_jsx("span", { children: "\uD83D\uDCDE" }), _jsx("span", { children: "Call Shop" })] }))] }), _jsxs("div", { className: "bg-white rounded-2xl border border-[#E4E0F5] p-5 shadow-xs space-y-3", children: [_jsxs("h2", { className: "text-xs font-bold text-[#7C6FA0] uppercase tracking-wider", children: ["Ordered Products (", items.length, ")"] }), _jsx("div", { className: "divide-y divide-[#F0EEFF]", children: items.map((item, idx) => {
+                            const qty = item.quantity || item.qty || 1;
+                            return (_jsxs("div", { className: "py-3 flex items-center justify-between gap-3 text-xs sm:text-sm", children: [_jsxs("div", { className: "flex items-center gap-3 min-w-0", children: [_jsx("div", { className: "w-11 h-11 rounded-xl bg-[#F0EEFF] overflow-hidden flex items-center justify-center text-lg flex-shrink-0 border border-[#E4E0F5]", children: item.img ? (_jsx("img", { src: item.img, alt: item.product_name, className: "w-full h-full object-cover" })) : (item.emoji || "🛍️") }), _jsxs("div", { className: "truncate", children: [_jsx("div", { className: "font-bold text-[#1A1A2E] truncate", children: item.product_name || item.name }), _jsxs("div", { className: "text-xs text-[#7C6FA0]", children: ["\u20B9", item.price, " \u00D7 ", qty] })] })] }), _jsxs("div", { className: "text-right font-black text-[#1A1A2E]", children: ["\u20B9", item.price * qty] })] }, idx));
+                        }) })] }), _jsxs("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-4", children: [_jsxs("div", { className: "bg-white rounded-2xl border border-[#E4E0F5] p-4 shadow-xs text-xs space-y-1", children: [_jsxs("div", { className: "text-[10px] font-bold text-[#5B21F5] uppercase tracking-wider flex items-center gap-1", children: [_jsx("span", { children: "\uD83D\uDCCD" }), _jsx("span", { children: "Saved Order Delivery Address" })] }), _jsx("div", { className: "font-bold text-sm text-[#1A1A2E] mt-1", children: addr.name || "Customer" }), _jsxs("p", { className: "text-[#475569] leading-relaxed", children: [addr.house, ", ", addr.street, ", ", addr.area] }), _jsxs("p", { className: "text-[#7C6FA0]", children: [addr.city, ", ", addr.state || "Madhya Pradesh", " - ", addr.pincode || "476001"] }), addr.phone && _jsxs("p", { className: "text-[#7C6FA0] pt-1", children: ["\uD83D\uDCDE ", addr.phone] })] }), _jsxs("div", { className: "bg-white rounded-2xl border border-[#E4E0F5] p-4 shadow-xs text-xs space-y-2", children: [_jsxs("div", { className: "text-[10px] font-bold text-[#5B21F5] uppercase tracking-wider flex items-center gap-1", children: [_jsx("span", { children: "\uD83D\uDCB3" }), _jsx("span", { children: "Payment Summary" })] }), _jsxs("div", { className: "flex justify-between items-center pt-1", children: [_jsx("span", { className: "text-[#7C6FA0]", children: "Payment Method:" }), _jsx("span", { className: "font-bold text-[#1A1A2E] uppercase", children: order.payment_method === "cod" ? "Cash on Delivery" : order.payment_method })] }), _jsxs("div", { className: "flex justify-between items-center", children: [_jsx("span", { className: "text-[#7C6FA0]", children: "Payment Status:" }), _jsx("span", { className: `font-bold px-2 py-0.5 rounded-full text-[10px] ${order.payment_status === "paid"
+                                            ? "bg-[#DCFCE7] text-[#16A34A]"
+                                            : "bg-amber-100 text-amber-800"}`, children: order.payment_method === "cod" ? "Cash on Delivery" : order.payment_status.toUpperCase() })] }), _jsxs("div", { className: "flex justify-between items-center pt-2 border-t border-[#F0EEFF]", children: [_jsx("span", { className: "font-bold text-[#1A1A2E]", children: "Final Amount:" }), _jsxs("span", { className: "text-base font-black text-[#5B21F5]", children: ["\u20B9", order.total] })] })] })] }), _jsxs("div", { className: "bg-white rounded-2xl border border-[#E4E0F5] p-5 shadow-xs space-y-2 text-xs sm:text-sm", children: [_jsx("h2", { className: "text-xs font-bold text-[#7C6FA0] uppercase tracking-wider mb-2", children: "Price Breakdown" }), _jsxs("div", { className: "flex justify-between text-[#7C6FA0]", children: [_jsx("span", { children: "Items Subtotal" }), _jsxs("span", { className: "font-semibold text-[#1A1A2E]", children: ["\u20B9", order.items_total] })] }), _jsxs("div", { className: "flex justify-between text-[#7C6FA0]", children: [_jsx("span", { children: "Delivery Partner Fee" }), order.delivery_fee === 0 ? (_jsx("span", { className: "font-bold text-[#16A34A]", children: "FREE" })) : (_jsxs("span", { className: "font-semibold text-[#1A1A2E]", children: ["\u20B9", order.delivery_fee] }))] }), _jsxs("div", { className: "flex justify-between text-[#7C6FA0]", children: [_jsx("span", { children: "Packaging Fee" }), _jsxs("span", { className: "font-semibold text-[#1A1A2E]", children: ["\u20B9", order.packaging_fee] })] }), _jsxs("div", { className: "flex justify-between text-[#7C6FA0]", children: [_jsx("span", { children: "Platform Fee" }), _jsxs("span", { className: "font-semibold text-[#1A1A2E]", children: ["\u20B9", order.platform_fee] })] }), _jsx("div", { className: "h-px bg-[#E4E0F5] my-2" }), _jsxs("div", { className: "flex justify-between items-center text-base sm:text-lg font-black text-[#1A1A2E] font-display", children: [_jsx("span", { children: "Final Total" }), _jsxs("span", { className: "text-[#5B21F5]", children: ["\u20B9", order.total] })] })] }), showInvoiceModal && order && (_jsx(OrderInvoiceGenerator, { order: order, onClose: () => setShowInvoiceModal(false) })), showReceiptModal && order && (_jsx(PaymentConfirmation, { order: order, onViewOrder: () => setShowReceiptModal(false), onContinueShopping: onBackHome }))] }));
+}

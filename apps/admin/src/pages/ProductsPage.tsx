@@ -345,7 +345,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ initialStatus }) => 
         title={selectedProduct?.name || "Product Inspection"}
         subtitle={`Store: ${selectedProduct?.shop_name || "Merchant"} · Category: ${selectedProduct?.category}`}
         badge={<StatusBadge status={selectedProduct?.status || "published"} />}
-        widthClass="max-w-2xl sm:max-w-3xl"
+        panelSize="wide"
         footer={
           <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-2-77a2a">
             <button

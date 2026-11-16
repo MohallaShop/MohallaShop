@@ -334,7 +334,7 @@ export const PopularProductsSection: React.FC<PopularProductsSectionProps> = ({
                 qty={qty}
                 isFav={isFav}
                 onToggleFav={toggleFavorite}
-                onSelectProduct={onSelectProduct}
+                /* onSelectProduct not supported */
                 onAdd={onAdd}
                 onRemove={onRemove}
               />

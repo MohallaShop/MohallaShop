@@ -183,8 +183,8 @@ export const ProductRankingPage: React.FC = () => {
   const columns: Column<any>[] = [
     {
       key: "rank",
-      title: "Rank",
-      render: (_, r) => (
+      header: "Rank",
+      render: (r) => (
         <div className="flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-200">
           <span className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 text-center leading-6 text-xs font-black">
             {r.rank}
@@ -200,8 +200,8 @@ export const ProductRankingPage: React.FC = () => {
     },
     {
       key: "product",
-      title: "Product & Merchant",
-      render: (_, r) => (
+      header: "Product & Merchant",
+      render: (r) => (
         <div className="flex items-center gap-3 min-w-[200px]">
           <img
             src={r.image_url || "/mohallashop.jpg"}
@@ -219,8 +219,8 @@ export const ProductRankingPage: React.FC = () => {
     },
     {
       key: "final_score",
-      title: "Ranking Score",
-      render: (_, r) => (
+      header: "Ranking Score",
+      render: (r) => (
         <div>
           <div className="font-extrabold text-sm text-purple-600 dark:text-purple-400">{r.scores?.final} / 100</div>
           <div className="text-[11px] text-slate-500 line-clamp-1">{r.reason}</div>
@@ -229,8 +229,8 @@ export const ProductRankingPage: React.FC = () => {
     },
     {
       key: "demand",
-      title: "7d Demand",
-      render: (_, r) => (
+      header: "7d Demand",
+      render: (r) => (
         <div>
           <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
             {r.metrics?.unitsSold7d || 0} units ({r.metrics?.ordersCount7d || 0} orders)
@@ -241,8 +241,8 @@ export const ProductRankingPage: React.FC = () => {
     },
     {
       key: "conversion",
-      title: "Conversion",
-      render: (_, r) => (
+      header: "Conversion",
+      render: (r) => (
         <div>
           <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
             {r.metrics?.conversionRatePct || 0}%
@@ -253,8 +253,8 @@ export const ProductRankingPage: React.FC = () => {
     },
     {
       key: "profit",
-      title: "Platform Profit",
-      render: (_, r) => (
+      header: "Platform Profit",
+      render: (r) => (
         <div>
           <div className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
             ₹{r.metrics?.platformContribution7d || 0} ({r.metrics?.contributionMarginPct || 0}%)
@@ -265,8 +265,8 @@ export const ProductRankingPage: React.FC = () => {
     },
     {
       key: "momentum",
-      title: "Momentum",
-      render: (_, r) => (
+      header: "Momentum",
+      render: (r) => (
         <div>
           <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
             Score: {r.scores?.momentum}
@@ -279,8 +279,8 @@ export const ProductRankingPage: React.FC = () => {
     },
     {
       key: "stock",
-      title: "Stock",
-      render: (_, r) => (
+      header: "Stock",
+      render: (r) => (
         <div>
           <span
             className={`inline-block text-xs font-bold ${
@@ -294,13 +294,13 @@ export const ProductRankingPage: React.FC = () => {
     },
     {
       key: "classification",
-      title: "Classification",
-      render: (_, r) => getClassificationBadge(r.ranking_class),
+      header: "Classification",
+      render: (r) => getClassificationBadge(r.ranking_class),
     },
     {
       key: "actions",
-      title: "Override",
-      render: (_, r) => (
+      header: "Override",
+      render: (r) => (
         <div className="flex items-center gap-1.5">
           {r.override_type ? (
             <button
@@ -399,7 +399,7 @@ export const ProductRankingPage: React.FC = () => {
 
       {/* Filter Bar */}
       <FilterBar
-        search={search}
+        searchQuery={search}
         onSearchChange={setSearch}
         searchPlaceholder="Search ranked products or merchant..."
         filters={[
@@ -436,13 +436,12 @@ export const ProductRankingPage: React.FC = () => {
       <DataTable
         columns={columns}
         data={products}
+        keyExtractor={(r: any) => r.id}
         loading={loading}
-        pagination={{
-          page,
-          limit,
-          total,
-          onPageChange: setPage,
-        }}
+        currentPage={page}
+        totalItems={total}
+        itemsPerPage={limit}
+        onPageChange={setPage}
       />
 
       {/* Configuration Drawer */}

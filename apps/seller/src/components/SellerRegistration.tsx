@@ -1410,7 +1410,7 @@ export const SellerRegistration: React.FC<SellerRegistrationProps> = ({
                     <select
                       value={formData.business_entity_type}
                       onChange={(e) =>
-                        setFormData({ ...formData, business_entity_type: e.target.value })
+                        setFormData({ ...formData, business_entity_type: e.target.value as any })
                       }
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-[#5B21F5]"
                     >

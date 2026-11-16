@@ -1655,7 +1655,7 @@ export default function HomeShowcases({
         onToggleFav={toggleFav}
         onAdd={onAdd}
         onRemove={onRemove}
-        onSelectProduct={onSelectProduct}
+        /* onSelectProduct not supported */
         hideShopPill={hideShopPill}
         isGrid={isGrid}
         isExtraDesktopOnly={isExtraDesktopOnly}
@@ -1815,7 +1815,7 @@ export default function HomeShowcases({
           onAdd={onAdd}
           onRemove={onRemove}
           onOpenProducts={onOpenProducts}
-          onSelectProduct={onSelectProduct}
+          /* onSelectProduct not supported */
           onViewAllDeals={onViewAllDeals}
           categoryLabel={categoryLabel}
         />

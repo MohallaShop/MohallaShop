@@ -281,7 +281,7 @@ export const PaymentsPage: React.FC<PaymentsPageProps> = ({ initialStatus }) => 
         title={selectedPayment?.transaction_id || `Transaction #${selectedPayment?.id || ""}`}
         subtitle={`Recorded at ${selectedPayment ? new Date(selectedPayment.created_at).toLocaleString() : ""}`}
         badge={selectedPayment ? <StatusBadge status={selectedPayment.status} size="sm" /> : undefined}
-        widthClass="max-w-2xl sm:max-w-3xl"
+        panelSize="wide"
         footer={
           <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-justify-content-between-8ef22 admin-width-full-6da6a">
             <span className="admin-font-size-xs-35909 admin-text-color-slate-500-30426">

@@ -81,6 +81,7 @@ import {
   apiRemoveFromCart,
   apiClearCart,
   apiFetchAddresses,
+  apiCheckDeliveryServiceability,
 } from "@/lib/api";
 import ProductVariantModal from "./components/ProductVariantModal";
 import {
@@ -5409,17 +5410,32 @@ export default function App() {
       <LocationModal
         isOpen={showLocationModal}
         onClose={() => setShowLocationModal(false)}
-        currentAddress={deliveryAddress}
-        onSelectAddress={(addr) => {
-          setDeliveryAddress(addr);
-          try {
-            localStorage.setItem("MohallShop.delivery_address", addr);
-            localStorage.setItem("MohallShop.manual_location_set", "true");
-          } catch { }
-          setShowLocationModal(false);
+        initialLocation={null}
+        onConfirmLocation={async (location) => {
+          const result = await apiCheckDeliveryServiceability({
+            latitude: location.lat as number,
+            longitude: location.lon as number,
+            area: location.area,
+            street: location.street,
+            locality: location.subLocality || location.area,
+            subLocality: location.subLocality,
+            district: location.district,
+            city: location.city,
+            state: location.state,
+            pincode: location.pincode,
+            fullAddress: location.fullAddress || location.title,
+          });
+          if (result.serviceable) {
+            const nextAddress = location.title || location.fullAddress || "Selected Location";
+            setDeliveryAddress(nextAddress);
+            try {
+              localStorage.setItem("MohallShop.delivery_address", nextAddress);
+              localStorage.setItem("MohallShop.manual_location_set", "true");
+            } catch { }
+            if (result.estimatedTime) setDeliveryTime(result.estimatedTime);
+          }
+          return result;
         }}
-        onUseCurrentLocation={() => requestLocation(true)}
-        isLocating={isLocating}
       />
 
       {/* CATEGORY DETAIL INTERACTIVE POPUP MODAL (Related Shops & Products) */}

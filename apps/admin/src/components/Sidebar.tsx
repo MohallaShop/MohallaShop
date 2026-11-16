@@ -8,6 +8,7 @@ export interface NavItem {
   route: string;
   permission?: string;
   badgeKey?: "sellers" | "support" | "notifications";
+  children?: NavItem[];
 }
 
 export const ADMIN_FLAT_NAV_ITEMS: NavItem[] = [
@@ -94,7 +95,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     return false;
   };
 
-  const isParentActive = (item: NavParentItem) => {
+  const isParentActive = (item: NavItem) => {
     if (item.route && isRouteActive(item.route)) return true;
     if (item.children) {
       return item.children.some((c) => isRouteActive(c.route));

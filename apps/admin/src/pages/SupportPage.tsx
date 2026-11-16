@@ -205,7 +205,7 @@ export const SupportPage: React.FC<SupportPageProps> = ({ initialStatus }) => {
         title={selectedTicket?.ticket_number || "Support Ticket"}
         subtitle={`From ${selectedTicket?.requester_name} (${selectedTicket?.requester_type})`}
         badge={<StatusBadge status={selectedTicket?.status || "open"} />}
-        widthClass="max-w-2xl sm:max-w-3xl"
+        panelSize="wide"
         footer={
           <div className="admin-display-flex-60fbb admin-align-items-center-3960f admin-gap-2-77a2a">
             <button

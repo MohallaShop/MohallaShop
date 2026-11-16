@@ -8,7 +8,7 @@ export default defineConfig({
   plugins: [
     tailwindcss(),
     react(),
-  ],
+  ] as any,
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
