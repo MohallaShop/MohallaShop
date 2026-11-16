@@ -13,7 +13,7 @@ GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
 -- 2. Create Product Events Table (Customer session & interaction events)
 CREATE TABLE IF NOT EXISTS public.product_events (
   id BIGSERIAL PRIMARY KEY,
-  customer_id BIGINT REFERENCES public.users(id) ON DELETE SET NULL,
+  customer_id TEXT,
   product_id BIGINT NOT NULL REFERENCES public.products(id) ON DELETE CASCADE,
   seller_id BIGINT REFERENCES public.sellers(id) ON DELETE SET NULL,
   session_id TEXT NOT NULL,

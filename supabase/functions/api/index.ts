@@ -2382,6 +2382,7 @@ Deno.serve(async (req: Request) => {
         documents: documents || [],
       });
     }
+  }
 
     // 3. Fetch Seller Application
     if (req.method === "GET" && (path === "/api/seller/application" || path === "/seller/application")) {
