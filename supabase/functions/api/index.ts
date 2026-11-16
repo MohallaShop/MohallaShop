@@ -2170,6 +2170,16 @@ Deno.serve(async (req: Request) => {
         return json({ success: false, error: "Email or 10-digit mobile number is required." }, 400);
       }
 
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return json({ success: false, error: "Please enter a valid email or use the mobile linked to your seller email." }, 400);
+      }
+      const smtpUser = (Deno.env.get("SMTP_USER") || Deno.env.get("GMAIL_USER") || "").trim();
+      const smtpPass = (Deno.env.get("SMTP_PASS") || Deno.env.get("GMAIL_PASS") || "").replace(/\s+/g, "");
+      if (!smtpUser || !smtpPass) {
+        console.error("Seller OTP email: SMTP credentials are missing.");
+        return json({ success: false, error: "Email delivery is not configured. Please contact support." }, 503);
+      }
+
       // Check cooldown & lockout
       const { data: record } = await supabase.from("seller_otps").select("*").eq("mobile", identifier).maybeSingle();
       if (record) {
@@ -2204,7 +2214,7 @@ Deno.serve(async (req: Request) => {
       const hashedOtp = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
 
       try {
-        await supabase.from("seller_otps").upsert({
+        const { error: storeError } = await supabase.from("seller_otps").upsert({
           mobile: identifier,
           otp: hashedOtp,
           expires_at: expiresAt,
@@ -2212,8 +2222,9 @@ Deno.serve(async (req: Request) => {
           locked_until: 0,
           last_requested_at: new Date().toISOString()
         }, { onConflict: "mobile" });
+        if (storeError) throw storeError;
         if (rawMobile) {
-          await supabase.from("seller_otps").upsert({
+          const { error: mobileStoreError } = await supabase.from("seller_otps").upsert({
             mobile: rawMobile,
             otp: hashedOtp,
             expires_at: expiresAt,
@@ -2221,26 +2232,41 @@ Deno.serve(async (req: Request) => {
             locked_until: 0,
             last_requested_at: new Date().toISOString()
           }, { onConflict: "mobile" });
-        }
-        if (email) {
-          await supabase.from("seller_otps").upsert({
-            mobile: email,
-            otp: hashedOtp,
-            expires_at: expiresAt,
-            attempts: 0,
-            locked_until: 0,
-            last_requested_at: new Date().toISOString()
-          }, { onConflict: "mobile" });
+          if (mobileStoreError) throw mobileStoreError;
         }
       } catch (err: any) {
         console.warn("Seller OTP store error in Edge Function:", err?.message);
+        return json({ success: false, error: "Could not create verification code. Please try again." }, 503);
+      }
+
+      try {
+        const { default: nodemailer } = await import("npm:nodemailer@10.0.9");
+        const port = Number(Deno.env.get("SMTP_PORT") || 465);
+        const transporter = nodemailer.createTransport({
+          host: Deno.env.get("SMTP_HOST") || "smtp.gmail.com",
+          port,
+          secure: port === 465 || Deno.env.get("SMTP_SECURE") === "true",
+          auth: { user: smtpUser, pass: smtpPass },
+          connectionTimeout: 10000,
+          greetingTimeout: 10000,
+          socketTimeout: 15000,
+        });
+        const info = await transporter.sendMail({
+          from: Deno.env.get("SMTP_FROM") || smtpUser,
+          to: email,
+          subject: "Your MohallaShop seller verification code",
+          text: `Your MohallaShop seller verification code is ${otp}. Valid for 10 minutes. Do not share this code.`,
+        });
+        if (!info.accepted?.length) throw new Error("SMTP recipient was not accepted");
+      } catch (err: any) {
+        console.error("Seller OTP email dispatch failed:", err?.code || "SMTP_ERROR");
+        return json({ success: false, error: "Could not send verification email. Please try again after 60 seconds." }, 502);
       }
 
       return json({
         success: true,
-        message: email ? `Verification code generated for ${email}` : `Verification code generated for ${identifier}`,
-        deliveredEmail: email || undefined,
-        testOtp: otp,
+        message: `Verification code sent to ${email}`,
+        deliveredEmail: email,
       });
     }
 

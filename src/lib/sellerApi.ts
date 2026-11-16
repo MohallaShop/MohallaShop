@@ -174,7 +174,7 @@ export async function sendSellerLoginOtp(
     ? { email: clean.toLowerCase(), mode: "login" }
     : { mobile: clean.replace(/\D/g, "").slice(-10), mode: "login" };
 
-  // Central Backend OTP Dispatch (SQLite record for verification & session management)
+  // The backend owns both OTP delivery and verification.
   try {
     const res = await fetch(`${API_BASE}/seller/otp/send`, {
       method: "POST",
@@ -185,35 +185,12 @@ export async function sendSellerLoginOtp(
     if (res.ok && data.success) {
       return data;
     }
-    if (res.status === 429) {
-      return { success: false, message: data.error || "Too many OTP requests. Please wait a minute." };
-    }
+    return { success: false, message: data.error || "Failed to send OTP. Please try again." };
   } catch (e) {
     console.warn("sendSellerLoginOtp backend fetch notice:", e);
   }
 
-  // Supabase Auth Email OTP fallback if backend unavailable
-  if (isEmail && supabase?.auth) {
-    try {
-      const { error: supaError } = await supabase.auth.signInWithOtp({
-        email: clean.toLowerCase(),
-        options: {
-          shouldCreateUser: false,
-          data: {
-            portal: "seller",
-          },
-        },
-      });
-
-      if (!supaError) {
-        return { success: true, message: `OTP sent to email: ${clean}` };
-      }
-    } catch (e: any) {
-      console.warn("Supabase seller auth OTP notice:", e);
-    }
-  }
-
-  return { success: true, message: `OTP sent to ${identifier}` };
+  return { success: false, message: "Could not reach the OTP service. Please try again." };
 }
 
 // 1b. Send Seller Registration OTP
@@ -236,15 +213,12 @@ export async function sendSellerRegistrationOtp(
     if (res.ok && data.success) {
       return data;
     }
-    if (res.status === 429) {
-      throw new Error(data.error || "Too many OTP requests. Please wait a minute.");
-    }
+    throw new Error(data.error || "Failed to send OTP. Please try again.");
   } catch (e: any) {
     console.warn("sendSellerRegistrationOtp backend fetch notice:", e);
-    if (e.message && e.message.includes("Too many")) throw e;
+    throw new Error(e.message || "Could not reach the OTP service. Please try again.");
   }
 
-  return { success: true, message: `OTP sent to ${identifier}` };
 }
 
 // 1c. Backward-compatible wrapper for existing callers
