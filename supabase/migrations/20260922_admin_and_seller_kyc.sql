@@ -97,24 +97,9 @@ VALUES
 ON CONFLICT (slug) DO UPDATE 
 SET permissions_json = EXCLUDED.permissions_json, description = EXCLUDED.description;
 
--- 6. SEED AUTHORIZED SUPER ADMIN USER (bhanujonwar)
--- Password hash: bcrypt 10 rounds of administrative password
-DELETE FROM admin_users WHERE username != 'bhanujonwar';
-
-INSERT INTO admin_users (username, email, password_hash, name, role, status)
-VALUES (
-    'bhanujonwar',
-    'bhanujonwar@mohallashop.in',
-    '$2a$10$w4V8/8B1lOq63E5rW8M3U.uWJ7d0p30kQ9H12Gf1M7yP7yvY9x8eO',
-    'Bhanu Pratap Jonwar',
-    'SUPER_ADMIN',
-    'active'
-)
-ON CONFLICT (username) DO UPDATE 
-SET email = EXCLUDED.email,
-    name = EXCLUDED.name,
-    role = 'SUPER_ADMIN',
-    status = 'active';
+-- 6. Admin bootstrap is intentionally not performed in migrations.
+-- Migrations must never delete existing admins or embed password hashes.
+-- Run `npm run admin:bootstrap` with ADMIN_INITIAL_PASSWORD in a controlled environment.
 
 -- 7. ROW LEVEL SECURITY (RLS) POLICIES
 ALTER TABLE admin_roles ENABLE ROW LEVEL SECURITY;

@@ -156,11 +156,17 @@ Create `.env.local` using the placeholders below:
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=your-anon-key
 VITE_API_BASE_URL=
-VITE_SITE_PASSWORD=your-access-password
 
-# Server-Side (Private)
+# Server-Side (Private — never use VITE_ here)
+SITE_PASSWORD=your-access-password
+SITE_ACCESS_ENABLED=true
 API_PORT=8787
 NODE_ENV=development
+
+# One-time admin bootstrap (run explicitly, never in CI)
+ADMIN_INITIAL_PASSWORD=choose-a-strong-password
+SUPABASE_PROJECT_REF=your-project-ref
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 
 # SMTP / Email
 SMTP_HOST=smtp.gmail.com
