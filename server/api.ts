@@ -321,8 +321,8 @@ app.use(async (request, response) => {
       }
 
       const amount = Number(body.amount);
-      if (!amount || isNaN(amount) || amount <= 0 || amount > 50000) {
-        return send(response, 400, { success: false, error: "Please enter a valid amount between ₹1 and ₹50,000." });
+      if (!amount || isNaN(amount) || amount <= 0 || amount > 5000) {
+        return send(response, 400, { success: false, error: "Maximum ₹5,000 can be added in a single transaction." });
       }
 
       sqliteDb.prepare("UPDATE users SET wallet_balance = COALESCE(wallet_balance, 0) + ? WHERE id = ?").run(amount, user.id);

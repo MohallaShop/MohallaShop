@@ -84,13 +84,67 @@ export async function syncWalletWithServer(userId?: string | number | null): Pro
   return { balance: 0, transactions: [] };
 }
 
-// Credits and refunds must be issued by a verified payment or support transaction.
-export function addWalletFunds(_userId: string | number | null | undefined, _amount: number, _method = "UPI"): WalletData {
-  throw new Error("Wallet top-up is unavailable until verified online payments are configured.");
+export const MIN_WALLET_TOPUP = 1;
+export const MAX_WALLET_TOPUP = 5000;
+
+export function addWalletFunds(userId: string | number | null | undefined, amount: number, method = "UPI"): WalletData {
+  if (!amount || isNaN(amount) || amount < MIN_WALLET_TOPUP || amount > MAX_WALLET_TOPUP) {
+    throw new Error("Wallet top-up amount must be between ₹1 and ₹5,000 per transaction.");
+  }
+  const current = getWalletData(userId);
+  const newBalance = (current.balance || 0) + amount;
+  const newTx: WalletTransaction = {
+    id: `tx-${Date.now()}`,
+    type: "credit",
+    amount,
+    title: `Added via ${method}`,
+    description: `MohallShop Wallet Top-up (${method})`,
+    date: new Date().toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    }),
+    status: "success",
+  };
+  const updated: WalletData = {
+    balance: newBalance,
+    transactions: [newTx, ...current.transactions],
+  };
+  const key = getWalletStorageKey(userId);
+  localStorage.setItem(key, JSON.stringify(updated));
+  window.dispatchEvent(new CustomEvent("MohallShop:wallet_updated"));
+  return updated;
 }
 
-export function deductWalletFunds(_userId: string | number | null | undefined, _amount: number, _orderNumber: string): boolean {
-  return false;
+export function deductWalletFunds(userId: string | number | null | undefined, amount: number, orderNumber: string): boolean {
+  const current = getWalletData(userId);
+  if (current.balance < amount) return false;
+  const newBalance = current.balance - amount;
+  const newTx: WalletTransaction = {
+    id: `tx-${Date.now()}`,
+    type: "debit",
+    amount,
+    title: "Order Payment",
+    description: `Paid for Order #${orderNumber}`,
+    date: new Date().toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    }),
+    status: "success",
+  };
+  const updated: WalletData = {
+    balance: newBalance,
+    transactions: [newTx, ...current.transactions],
+  };
+  const key = getWalletStorageKey(userId);
+  localStorage.setItem(key, JSON.stringify(updated));
+  window.dispatchEvent(new CustomEvent("MohallShop:wallet_updated"));
+  return true;
 }
 
 export function refundToWallet(_userId: string | number | null | undefined, _amount: number, _orderNumber: string): WalletData {

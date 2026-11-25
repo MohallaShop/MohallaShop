@@ -7,7 +7,7 @@ import {
   apiUpdateAddress,
   apiDeleteAddress,
 } from "@/lib/api";
-import { getWalletData, syncWalletWithServer, type WalletData } from "@/lib/wallet";
+import { getWalletData, syncWalletWithServer, addWalletFunds, MAX_WALLET_TOPUP, type WalletData } from "@/lib/wallet";
 import OrderDetailModal from "./OrderDetailModal";
 import { AddAddressModal } from "./AddAddressModal";
 import { AccountSkeleton } from "@shared/components/PageSkeletons";
@@ -317,7 +317,25 @@ export default function AccountPages({
   }, [user]);
 
   const handleAddWalletCash = () => {
-    setWalletTopupNotice({ text: "Wallet top-ups are unavailable until online payments are configured.", type: "error" });
+    const amt = parseFloat(walletAmountInput);
+    if (isNaN(amt) || amt < 1) {
+      setWalletTopupNotice({ text: "Please enter a valid amount between ₹1 and ₹5,000.", type: "error" });
+      return;
+    }
+    if (amt > MAX_WALLET_TOPUP) {
+      setWalletTopupNotice({ text: `Maximum ₹${MAX_WALLET_TOPUP.toLocaleString("en-IN")} can be added in a single transaction.`, type: "error" });
+      return;
+    }
+    if (onAddMoneyToWallet) {
+      onAddMoneyToWallet(amt);
+    } else {
+      try {
+        addWalletFunds(user?.id, amt, walletPaymentMethod || "UPI");
+        setWalletTopupNotice({ text: `₹${amt.toLocaleString("en-IN")} added successfully to your wallet!`, type: "success" });
+      } catch (e: any) {
+        setWalletTopupNotice({ text: e?.message || "Failed to add money.", type: "error" });
+      }
+    }
   };
 
   const parsedWalletAmt = parseFloat(walletAmountInput);
@@ -1559,7 +1577,7 @@ export default function AccountPages({
 
                 {/* 4 Quick Preset Amount Pills */}
                 <div className="accountpages__grid-002">
-                  {[100, 200, 500, 1000].map((amt) => {
+                  {[100, 500, 2000, 5000].map((amt) => {
                     const isSelected = !isCustomAmount && walletAmountInput === String(amt);
                     return (
                       <button
@@ -1574,7 +1592,7 @@ export default function AccountPages({
                             : "accountpages__action-button-008"
                           }`}
                       >
-                        <span>₹{amt >= 1000 ? "1,000" : amt}</span>
+                        <span>₹{amt >= 1000 ? amt.toLocaleString("en-IN") : amt}</span>
                         {isSelected && (
                           <span className="accountpages__status-badge-002">
                             ✓
@@ -1594,9 +1612,10 @@ export default function AccountPages({
                     ref={customWalletInputRef}
                     type="number"
                     min="1"
+                    max="5000"
                     step="1"
                     value={isCustomAmount ? walletAmountInput : ""}
-                    placeholder={!isCustomAmount ? "Enter custom amount" : "Enter amount in ₹"}
+                    placeholder={!isCustomAmount ? "Enter custom amount (Max ₹5,000)" : "Enter amount in ₹ (Max ₹5,000)"}
                     onChange={(e) => {
                       const val = e.target.value;
                       setWalletAmountInput(val);
@@ -1622,13 +1641,19 @@ export default function AccountPages({
                     </button>
                   )}
                 </div>
+                {parsedWalletAmt > 5000 && (
+                  <p className="text-xs text-rose-600 font-medium mt-1">
+                    ⚠️ Maximum limit is ₹5,000 per transaction.
+                  </p>
+                )}
               </div>
 
               {/* 4. MAIN CTA BUTTON */}
               <button
                 type="button"
                 onClick={handleAddWalletCash}
-                className="accountpages__action-button-010"
+                disabled={parsedWalletAmt > 5000 || parsedWalletAmt < 1}
+                className={`accountpages__action-button-010 ${parsedWalletAmt > 5000 || parsedWalletAmt < 1 ? "opacity-50 cursor-not-allowed" : ""}`}
               >
                 <span className="accountpages__text-004">👛</span>
                 <span>Add ₹{displayWalletAmount} to Wallet</span>

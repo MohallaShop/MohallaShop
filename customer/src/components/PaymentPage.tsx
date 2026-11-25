@@ -215,6 +215,11 @@ export default function PaymentPage({
       return;
     }
 
+    if (isWalletTopUp && total > 5000) {
+      setError("Maximum ₹5,000 can be added in a single transaction.");
+      return;
+    }
+
     if (isWalletTopUp && method === "cod") {
       setError("Cash on Delivery is not available for wallet top-up. Please pay via UPI, Card, or Net Banking.");
       setMethod("upi");
