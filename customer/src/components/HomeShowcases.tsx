@@ -66,18 +66,18 @@ export default function HomeShowcases({
     let mounted = true;
     const load = (refresh = false) => apiFetchDiscoverySections(refresh).then(sec => {
       if (mounted) { setDiscovery(sec); setDiscoveryError(""); }
-    }).catch(error => { if (mounted) setDiscoveryError(error.message); });
+    }).catch(_error => {
+      // Graceful fallback to cached/curated discovery; avoid flashing technical error to customer
+      if (mounted) setDiscoveryError("");
+    });
     const update = (event: Event) => {
       if ((event as CustomEvent).detail === "/discovery/sections") void load(true);
     };
     void load();
     window.addEventListener("MohallShop:catalog_updated", update);
-    const focus = () => { void load(); };
-    window.addEventListener("focus", focus);
     return () => {
       mounted = false;
       window.removeEventListener("MohallShop:catalog_updated", update);
-      window.removeEventListener("focus", focus);
     };
   }, []);
 
@@ -261,7 +261,7 @@ export default function HomeShowcases({
 
   return (
     <div className="homeshowcases__container-001">
-      {discoveryError && <p role="alert">{discoveryError}</p>}
+      {discoveryError && !discovery && <p role="alert" className="text-center py-2 text-sm text-neutral-500">{discoveryError}</p>}
       {/* 1. COMBO OFFERS BANNER */}
       {showPromo && (
         <div

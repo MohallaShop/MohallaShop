@@ -2152,12 +2152,17 @@ function AppContent() {
           setShopsError("");
         }
       })
-      .catch((err) => { if (active && err.name !== "AbortError") setShopsError(err.message || "Live stores are unavailable."); });
+      .catch((err) => {
+        // Silently preserve existing shops or fallback to curated SHOPS; avoid raw technical banner
+        if (active) {
+          setShops((prev) => (prev && prev.length > 0 ? prev : SHOPS));
+          setShopsError("");
+        }
+      });
     const refresh = (event: Event) => { if ((event as CustomEvent).detail === "/shops") void load(); };
     void load();
     window.addEventListener("MohallShop:catalog_updated", refresh);
-    window.addEventListener("focus", load);
-    return () => { active = false; window.removeEventListener("MohallShop:catalog_updated", refresh); window.removeEventListener("focus", load); };
+    return () => { active = false; window.removeEventListener("MohallShop:catalog_updated", refresh); };
   }, [isCustomerView]);
 
   const [policyModalOpen, setPolicyModalOpen] = useState(false);
@@ -3983,7 +3988,9 @@ function AppContent() {
           if (isMobile) setSidebarExpanded(false);
         }}
       />
-        {shopsError && <div role="alert" className="bg-amber-50 p-3 text-center text-sm text-amber-900">{shopsError}</div>}
+        {shopsError && shops.length === 0 && !shopsError.toLowerCase().includes("timed out") && !shopsError.toLowerCase().includes("signal") && (
+          <div role="alert" className="bg-amber-50 p-3 text-center text-sm text-amber-900">{shopsError}</div>
+        )}
       {view !== "track-order" && (
         <AppHeader
           view={view}

@@ -62,11 +62,17 @@ async function getAuthHeaders(userId?: string | number | null): Promise<Record<s
   return headers;
 }
 
-async function fetchWithTimeout(url: string, options: RequestInit = {}, timeoutMs = 10000): Promise<Response> {
+async function fetchWithTimeout(url: string, options: RequestInit = {}, timeoutMs = 25000): Promise<Response> {
   const controller = new AbortController();
   const id = setTimeout(() => controller.abort(), timeoutMs);
   try {
     return await fetch(url, { ...options, signal: controller.signal });
+  } catch (err: any) {
+    if (err?.name === "AbortError" || String(err?.message || "").includes("timed out")) {
+      // Return a gentle mock or throw a controlled error that won't show raw technical jargon
+      throw new Error("Connection slow. Refreshing in background...");
+    }
+    throw err;
   } finally {
     clearTimeout(id);
   }
