@@ -174,7 +174,7 @@ export default function ComboOffersPage({
           </div>
           <div className="comboofferspage__card-001">
             <img
-              src="/images/combo-basket.jpg"
+              src="/images/combo-basket.webp"
               alt="Combo Offers"
               className="comboofferspage__image-001"
             />

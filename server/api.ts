@@ -1818,15 +1818,19 @@ app.use(async (request, response) => {
     if (request.method === "GET" && url.pathname === "/api/shops") {
       const showAll = url.searchParams.get("all") === "true";
       let remoteShops = [];
-      try {
-        let query = supabase.from("shops").select("*").order("rating", { ascending: false });
-        if (!showAll) query = query.eq("is_open", 1);
-        const { data, error } = await query;
-        if (!error && data && data.length > 0) {
-          remoteShops = data;
+      // Local runtime already seeds SQLite from Supabase at startup; a second
+      // full-table fetch here doubles latency and egress for the same rows.
+      if (process.env.API_RUNTIME !== "local") {
+        try {
+          let query = supabase.from("shops").select("*").order("rating", { ascending: false });
+          if (!showAll) query = query.eq("is_open", 1);
+          const { data, error } = await query;
+          if (!error && data && data.length > 0) {
+            remoteShops = data;
+          }
+        } catch (err) {
+          console.warn("Supabase shops fetch fallback to SQLite:", err.message);
         }
-      } catch (err) {
-        console.warn("Supabase shops fetch fallback to SQLite:", err.message);
       }
 
       // SQLite shops: Only show approved and active stores to customers
@@ -1855,15 +1859,17 @@ app.use(async (request, response) => {
       const shopId = url.searchParams.get("shopId");
       const showAll = url.searchParams.get("all") === "true";
       let remoteProducts = [];
-      try {
-        let query = supabase.from("products").select("*").order("name");
-        if (shopId) query = query.eq("shop_id", Number(shopId));
-        const { data, error } = await query;
-        if (!error && data && data.length > 0) {
-          remoteProducts = data;
+      if (process.env.API_RUNTIME !== "local") {
+        try {
+          let query = supabase.from("products").select("*").order("name");
+          if (shopId) query = query.eq("shop_id", Number(shopId));
+          const { data, error } = await query;
+          if (!error && data && data.length > 0) {
+            remoteProducts = data;
+          }
+        } catch (err) {
+          console.warn("Supabase products fetch fallback to SQLite:", err.message);
         }
-      } catch (err) {
-        console.warn("Supabase products fetch fallback to SQLite:", err.message);
       }
 
       // SQLite products: Only show active products from open, approved shops

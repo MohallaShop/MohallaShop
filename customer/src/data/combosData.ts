@@ -44,7 +44,7 @@ export const COMBO_PRODUCTS: ComboProduct[] = [
     discount: "27% OFF",
     badge: "SUPER SAVER",
     shop: "Ramesh Kirana Store",
-    img: "/images/combo-basket.jpg",
+    img: "/images/combo-basket.webp",
     emoji: "📦",
     items: [
       "5kg Aashirvaad Shudh Chakki Atta",
@@ -68,7 +68,7 @@ export const COMBO_PRODUCTS: ComboProduct[] = [
     discount: "23% OFF",
     badge: "FRESH TODAY",
     shop: "Fresh Bazaar",
-    img: "/images/combo-basket.jpg",
+    img: "/images/combo-basket.webp",
     emoji: "🥛",
     items: [
       "1L Amul Taaza Fresh Toned Milk",
@@ -91,7 +91,7 @@ export const COMBO_PRODUCTS: ComboProduct[] = [
     discount: "25% OFF",
     badge: "POPULAR",
     shop: "Daily Needs Store",
-    img: "/images/combo-basket.jpg",
+    img: "/images/combo-basket.webp",
     emoji: "☕",
     items: [
       "250g Tata Tea Gold Premium Leaf",
@@ -114,7 +114,7 @@ export const COMBO_PRODUCTS: ComboProduct[] = [
     discount: "29% OFF",
     badge: "FARM FRESH",
     shop: "Fresh Bazaar",
-    img: "/images/combo-basket.jpg",
+    img: "/images/combo-basket.webp",
     emoji: "🥗",
     items: [
       "1kg Fresh Hybrid Tomatoes",
@@ -138,7 +138,7 @@ export const COMBO_PRODUCTS: ComboProduct[] = [
     discount: "24% OFF",
     badge: "BEST VALUE",
     shop: "Daily Needs Store",
-    img: "/images/combo-basket.jpg",
+    img: "/images/combo-basket.webp",
     emoji: "🧼",
     items: [
       "1kg Surf Excel Easy Wash Powder",
@@ -161,7 +161,7 @@ export const COMBO_PRODUCTS: ComboProduct[] = [
     discount: "24% OFF",
     badge: "FEAST PACK",
     shop: "Ramesh Kirana Store",
-    img: "/images/combo-basket.jpg",
+    img: "/images/combo-basket.webp",
     emoji: "🍛",
     items: [
       "1kg India Gate Basmati Feast Rice",
@@ -185,7 +185,7 @@ export const COMBO_PRODUCTS: ComboProduct[] = [
     discount: "22% OFF",
     badge: "QUICK BITE",
     shop: "Fresh Bazaar",
-    img: "/images/combo-basket.jpg",
+    img: "/images/combo-basket.webp",
     emoji: "🍳",
     items: [
       "6 Pcs Fresh Farm White Eggs",
@@ -208,7 +208,7 @@ export const COMBO_PRODUCTS: ComboProduct[] = [
     discount: "23% OFF",
     badge: "PARTY PACK",
     shop: "Daily Needs Store",
-    img: "/images/combo-basket.jpg",
+    img: "/images/combo-basket.webp",
     emoji: "🍕",
     items: [
       "2 Packs Lay's Magic Masala (50g)",
@@ -231,7 +231,7 @@ export const COMBO_PRODUCTS: ComboProduct[] = [
     discount: "20% OFF",
     badge: "HIGH PROTEIN",
     shop: "Fresh Bazaar",
-    img: "/images/combo-basket.jpg",
+    img: "/images/combo-basket.webp",
     emoji: "🧀",
     items: [
       "500g Amul Fresh Malai Paneer",
@@ -253,7 +253,7 @@ export const COMBO_PRODUCTS: ComboProduct[] = [
     discount: "28% OFF",
     badge: "MEGA VALUE",
     shop: "Ramesh Kirana Store",
-    img: "/images/combo-basket.jpg",
+    img: "/images/combo-basket.webp",
     emoji: "🌾",
     items: [
       "10kg Fortune Chakki Fresh Atta",

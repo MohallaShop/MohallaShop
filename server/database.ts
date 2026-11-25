@@ -738,6 +738,22 @@ addColumnIfNotExists("orders", "wallet_amount INTEGER DEFAULT 0");
 addColumnIfNotExists("orders", "cancellation_reason TEXT");
 addColumnIfNotExists("order_tracking", "actor_role TEXT DEFAULT 'system'");
 
+try {
+  for (const index of [
+    "CREATE INDEX IF NOT EXISTS idx_orders_user_id ON orders(user_id)",
+    "CREATE INDEX IF NOT EXISTS idx_orders_shop_id ON orders(shop_id)",
+    "CREATE INDEX IF NOT EXISTS idx_orders_seller_id ON orders(seller_id)",
+    "CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders(created_at)",
+    "CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status)",
+    "CREATE INDEX IF NOT EXISTS idx_order_items_order_id ON order_items(order_id)",
+    "CREATE INDEX IF NOT EXISTS idx_order_tracking_order_id ON order_tracking(order_id)",
+    "CREATE INDEX IF NOT EXISTS idx_cart_items_user_id ON cart_items(user_id)",
+    "CREATE INDEX IF NOT EXISTS idx_cart_items_session_id ON cart_items(session_id)",
+    "CREATE INDEX IF NOT EXISTS idx_products_shop_id ON products(shop_id)",
+    "CREATE INDEX IF NOT EXISTS idx_addresses_user_id ON addresses(user_id)",
+  ]) database.exec(index);
+} catch { }
+
 addColumnIfNotExists("admin_support_tickets", "order_id INTEGER");
 addColumnIfNotExists("admin_support_tickets", "category TEXT");
 addColumnIfNotExists("admin_support_tickets", "sub_issue TEXT");
