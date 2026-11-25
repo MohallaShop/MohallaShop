@@ -14,6 +14,7 @@ export default defineConfig({
   envDir: path.resolve(import.meta.dirname, "../../"),
   plugins: [react()],
   resolve: {
+    dedupe: ["react", "react-dom"],
     alias: {
       "@": path.resolve(import.meta.dirname, "../../seller/src"),
       "@seller": path.resolve(import.meta.dirname, "../../seller/src"),

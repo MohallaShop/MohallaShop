@@ -15,6 +15,7 @@ export default defineConfig({
   envDir: path.resolve(import.meta.dirname, "../../"),
   plugins: [tailwindcss(), react()],
   resolve: {
+    dedupe: ["react", "react-dom"],
     alias: {
       "@": path.resolve(import.meta.dirname, "../../customer/src"),
       "@customer": path.resolve(import.meta.dirname, "../../customer/src"),

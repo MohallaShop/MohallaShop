@@ -34,6 +34,7 @@ export default defineConfig(({ mode }) => {
       react(),
     ],
     resolve: {
+      dedupe: ["react", "react-dom"],
       alias: {
         "@": path.resolve(rootDir, "./customer/src"),
         "@customer": path.resolve(rootDir, "./customer/src"),

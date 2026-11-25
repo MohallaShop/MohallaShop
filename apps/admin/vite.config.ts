@@ -11,6 +11,7 @@ export default defineConfig({
     react(),
   ] as any,
   resolve: {
+    dedupe: ["react", "react-dom"],
     alias: {
       "@": path.resolve(import.meta.dirname, "../../admin/src"),
       "@shared": path.resolve(import.meta.dirname, "../../shared/src"),
