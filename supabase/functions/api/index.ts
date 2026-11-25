@@ -1326,6 +1326,33 @@ Deno.serve(async (req: Request) => {
     }
 
     // ---------------------------------------------------------
+    // WALLET (read-only; top-ups/payments remain unavailable)
+    // ---------------------------------------------------------
+
+    if (path === "/api/wallet" && req.method === "GET") {
+      const userId = access.user?.id;
+      if (!userId) return json({ error: "Authentication required." }, 401);
+
+      const [walletResult, transactionsResult] = await Promise.all([
+        supabase.from("customer_wallets").select("balance").eq("user_id", userId).maybeSingle(),
+        supabase
+          .from("customer_wallet_transactions")
+          .select("id, amount, type, description, order_id, created_at")
+          .eq("user_id", userId)
+          .order("id", { ascending: false })
+          .limit(50),
+      ]);
+      if (walletResult.error || transactionsResult.error) {
+        return json({ error: "Wallet is temporarily unavailable." }, 503);
+      }
+      return json({
+        success: true,
+        balance: Number(walletResult.data?.balance) || 0,
+        transactions: transactionsResult.data || [],
+      });
+    }
+
+    // ---------------------------------------------------------
     // ADDRESSES
     // ---------------------------------------------------------
 
