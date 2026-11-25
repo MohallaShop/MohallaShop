@@ -43,3 +43,35 @@ Build output is unchanged for CSS (1.89 MB raw / 198 KB gzip) and JS (211 KB gz 
 CSS payload, JS chunk sizes, React re-render behavior under load, live SMTP/OTP, wallet writes and production Supabase latency were not changed or re-measured here. The 813 ms warm navigation has no new API calls; its measured cost is largely scroll animation, not React rendering.
 
 Skipped: CSS splitting and Express removal (both need visual/runtime parity verification first). Risk: WebP requires a modern browser; original assets remain in `public/` as fallback if a reference is missed.
+
+## Follow-up pass — timeout banner, navigation, images
+
+Checkpoint before this pass: `218d916`.
+
+### "signal timed out" banner
+- Root cause: `shared/src/lib/http.ts` used `AbortSignal.timeout(20000)` directly; the browser's raw `TimeoutError` message ("Signal timed out") could escape to the shops error banner. `customer/src/lib/api.ts` also had a second, duplicate 25 s `fetchWithTimeout` wrapper that rewrote the message into unrelated UI text.
+- Fix: `apiFetch` now normalises timeout errors into a single `ApiTimeoutError` with a static message ("Request took too long."). The duplicate wrapper was removed from the cart/address calls. The shops loader no longer renders raw error text: it shows one friendly status message and performs exactly one bounded 5 s retry, then relies on the existing shared response cache. No blanket timeout increase was made (shared limit stays 20 s).
+- Note: concurrent edits re-added a local `fetchWithTimeout` for `/products` and `/discovery/sections` with a 25 s limit; those are left untouched pending review.
+
+### 813 ms warm navigation
+- CPU profile attributed the delay to `scrollTo` (304 ms), GC (116 ms) and `(program)` (203 ms), with **zero** new API calls. Root cause is duplicate scroll work, not data fetching.
+- `navigateTo` already restores scroll in a `useLayoutEffect` keyed on `view`, but callers also invoked `window.scrollTo(0, 0)` immediately before/after `setView`. Removed the redundant immediate calls from `startPageTransition`, `navigateTo`, `goToShop`, `goToProductDetail`, active-order tracking and bottom navigation. Deliberate smooth scrolls on the sidebar Home item are preserved.
+
+### Broken images
+- `biscuit-snacks.jpg`, `tea-coffee.jpg`, `cleaning.jpg` had **no file in `public/categories/`** (pre-existing). Replaced with existing converted assets: `home-snacks.webp`, `beverages.webp`, `home-care.webp`.
+
+### Code splitting / CSS — investigated, not changed
+- Adding `React.lazy` to eight page components produced **no new chunks** in `dist/assets` (the prerender step inlines them). It only added Suspense complexity, so it was reverted. No verified benefit, no change kept.
+- Largest outputs remain `main-*.css` 1.85 MB (198 KB gzip), `standalone-*.css` 1.77 MB and one 887 KB JS chunk. Splitting these without a visual regression harness is unsafe; not claimed as optimized.
+
+### Production measurement (deployed site, read-only)
+- `https://www.mohallashop.in/` cold load: TTFB 602 ms, DCL 6664 ms, load 6708 ms, 553 KB transferred, 2 assets (JS 284 KB, CSS 209 KB). Site was behind the access gate ("Checking website access?"), so no `/api` traffic was captured. This is **not** a valid comparison against local numbers.
+
+### Endpoint inventory
+- 53 `/api` route strings in `server/api.ts`, 85 in `supabase/functions/api/index.ts`, 36 shared.
+- The 10 Express-only routes are referenced only in `server/api.ts`, docs and security tests (`/api/wallet/pay`); they have no frontend callers. Static usage was checked across all source, config and markdown files. Dynamic/external callers cannot be ruled out without gateway logs, so Express remains.
+
+## Verification / blockers
+- `npm run verify:ci` and `npm run build` were re-run after the timeout/navigation/image edits; results recorded in the commit message.
+- Modified in this pass: `customer/src/App.tsx`, `customer/src/lib/api.ts`, `shared/src/lib/http.ts`, `customer/src/components/BestsellersGrid.tsx`, `docs/performance-report.md`. Concurrent edits in `supabase/functions/api/index.ts`, `customer/src/data/mockData.ts` and `customer/src/components/CategoryDetailModal.tsx` were left in place, not authored by this pass.
+- Blockers: disposable Supabase environment for parity tests, Vercel/Supabase gateway logs for external endpoint usage, access-gate credentials for authenticated production measurement, and a visual regression baseline before CSS splitting. Lighthouse/INP/CLS and authenticated four-app flows are **not** verified.

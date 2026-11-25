@@ -236,19 +236,40 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
     }
 
     // Verified authentic local assets
+    if (lowerName.includes("tomato")) return "/images/1582284540020-8acbe03f4924.jpg";
+    if (lowerName.includes("potato") || lowerName.includes("aloo")) return "/images/1590165482129-1b8b27698780.jpg";
+    if (lowerName.includes("onion") || lowerName.includes("pyaaz")) return "/images/1618512496248-a07fe83aa8cb.jpg";
+    if (lowerName.includes("spinach") || lowerName.includes("palak")) return "/images/1576045057995-568f588f82fb.jpg";
+    if (lowerName.includes("carrot") || lowerName.includes("gajar")) return "/images/1598170845058-32b9d6a5da37.jpg";
+    if (lowerName.includes("cauliflower") || lowerName.includes("gobhi")) return "/images/1568584711075-3d021a7c3ca3.jpg";
+    if (lowerName.includes("mango")) return "/images/1553279768-865429fa0078.jpg";
+    if (lowerName.includes("apple")) return "/images/1630563451961-ac2ff27616ab.jpg";
+    if (lowerName.includes("banana")) return "/images/1587132137056-bfbf0166836e.jpg";
+    if (lowerName.includes("lemon") || lowerName.includes("nimbu")) return "/images/1534432182912-63863115e106.jpg";
+    if (lowerName.includes("paneer")) return "/images/1631452180519-c014fe946bc7.jpg";
+    if (lowerName.includes("butter")) return "/images/1589985270826-4b7bb135bc9d.jpg";
+    if (lowerName.includes("curd") || lowerName.includes("dahi")) return "/images/1488477181946-6428a0291777.jpg";
+    if (lowerName.includes("egg")) return "/images/1582722872445-44dc5f7e3c8f.jpg";
     if (lowerName.includes("milk") || lowerName.includes("dairy")) return "/images/1634141510639-d691d86f47be.jpg";
     if (lowerName.includes("bread")) return "/categories/bakery-bread.jpg";
-    if (lowerName.includes("biscuit") || lowerName.includes("parle")) return "/images/1558961363-fa8fdf82db35.jpg";
+    if (lowerName.includes("biscuit") || lowerName.includes("cookie") || lowerName.includes("parle")) return "/images/1558961363-fa8fdf82db35.jpg";
     if (lowerName.includes("atta") || lowerName.includes("flour")) return "/images/1610725664285-7c57e6eeac3f.jpg";
-    if (lowerName.includes("oil") || lowerName.includes("sunflower")) return "/images/1558618666-fcd25c85cd64.jpg";
+    if (lowerName.includes("rice")) return "/images/1586201375761-83865001e31c.jpg";
+    if (lowerName.includes("dal")) return "/images/1786994060314-eccbdd13066d.jpg";
+    if (lowerName.includes("oil") || lowerName.includes("sunflower")) return "/images/1654245201134-49f7e8115817.jpg";
     if (lowerName.includes("salt")) return "/images/1518110925495-5fe2fda0442c.jpg";
     if (lowerName.includes("maggi") || lowerName.includes("noodles")) return "/images/maggi.jpg";
+    if (lowerName.includes("chips") || lowerName.includes("snack") || lowerName.includes("kurkure") || lowerName.includes("bhujia")) return "/images/1566478989037-eec170784d0b.jpg";
     if (lowerName.includes("detergent") || lowerName.includes("surf")) return "/categories/household.webp";
-    if (lowerName.includes("soap") || lowerName.includes("dettol")) return "/images/1584464491033-06628f3a6b7b.jpg";
-    if (lowerName.includes("tea")) return "/images/1544787219-7f47ccb76574.jpg";
+    if (lowerName.includes("soap") || lowerName.includes("dettol") || lowerName.includes("shampoo")) return "/images/1584464491033-06628f3a6b7b.jpg";
+    if (lowerName.includes("tea") || lowerName.includes("chai")) return "/images/1544787219-7f47ccb76574.jpg";
     if (lowerName.includes("masala")) return "/categories/oil-masala.jpg";
+    if (lowerName.includes("paracetamol") || lowerName.includes("medicine") || lowerName.includes("tablet") || lowerName.includes("dolo")) return "/images/1584308666744-24d5c474f2ae.jpg";
+    if (lowerName.includes("charger") || lowerName.includes("usb") || lowerName.includes("cable")) return "/images/1593642632559-0c6d3fc62b89.jpg";
+    if (lowerName.includes("earbuds") || lowerName.includes("headphone")) return "/images/1590658268037-6bf12165a8df.jpg";
+    if (lowerName.includes("phone") || lowerName.includes("stand")) return "/images/1586953208448-b95a79798f07.jpg";
 
-    return "/categories/placeholder.svg";
+    return category?.img || "/categories/basket-all.webp";
   }, [category?.img]);
 
   // 5. Combine real database products with rich mock products for 100% catalog coverage
@@ -291,6 +312,28 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
         time: "15 mins",
       };
     });
+
+    if (remoteMapped.length === 0) {
+      const localFallback: ModalProduct[] = ALL_SEARCH_PRODUCTS
+        .filter((p) =>
+          matchesCategory(query, { name: p.name, category: p.category || "" }) ||
+          matchesCategory(category.name, { name: p.name, category: p.category || "" })
+        )
+        .map((p, idx) => ({
+          id: `local-${idx}-${p.name}`,
+          name: p.name,
+          price: p.price,
+          mrp: Math.round(p.price * 1.2),
+          off: p.off || "10% OFF",
+          img: resolveProductImage(p.name, p.img),
+          emoji: p.emoji || category.emoji,
+          qty: p.qty || "1 unit",
+          shop: p.shop || "Mohalla Local Store",
+          rating: "4.8",
+          time: "15 mins",
+        }));
+      return localFallback.slice(0, 15);
+    }
 
     return remoteMapped.slice(0, 15);
   }, [category, remoteProducts, shops, resolveProductImage]);

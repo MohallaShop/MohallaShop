@@ -2108,6 +2108,7 @@ function AppContent() {
   useEffect(() => {
     if (!isCustomerView) return;
     let active = true;
+    let retryTimer: number | undefined;
     const load = () => fetch("/api/shops")
       .then((res) => { if (!res.ok) throw new Error("Live stores are unavailable. Please try again shortly."); return res.json(); })
       .then((data) => {
@@ -2152,17 +2153,26 @@ function AppContent() {
           setShopsError("");
         }
       })
-      .catch((err) => {
-        // Silently preserve existing shops or fallback to curated SHOPS; avoid raw technical banner
-        if (active) {
-          setShops((prev) => (prev && prev.length > 0 ? prev : SHOPS));
-          setShopsError("");
+      .catch(() => {
+        if (!active) return;
+        setShops((prev) => (prev && prev.length > 0 ? prev : SHOPS));
+        setShopsError("Live stores are taking longer than usual. Retrying in the background…");
+        // One bounded retry; the shared HTTP cache handles later requests silently.
+        if (retryTimer === undefined) {
+          retryTimer = window.setTimeout(() => {
+            retryTimer = undefined;
+            if (active) void load();
+          }, 5000);
         }
       });
     const refresh = (event: Event) => { if ((event as CustomEvent).detail === "/shops") void load(); };
     void load();
     window.addEventListener("MohallShop:catalog_updated", refresh);
-    return () => { active = false; window.removeEventListener("MohallShop:catalog_updated", refresh); };
+    return () => {
+      active = false;
+      if (retryTimer !== undefined) window.clearTimeout(retryTimer);
+      window.removeEventListener("MohallShop:catalog_updated", refresh);
+    };
   }, [isCustomerView]);
 
   const [policyModalOpen, setPolicyModalOpen] = useState(false);
@@ -2649,7 +2659,6 @@ function AppContent() {
       action: () => void,
     ) => {
       action();
-      window.scrollTo(0, 0);
     },
     [],
   );
@@ -2848,7 +2857,6 @@ function AppContent() {
       // Trigger Chrome-style Top Progress Bar
       startTopProgress();
       setView(newView);
-      window.scrollTo(0, 0);
     },
     [completedOrderId, trackingOrderId, detailOrderId],
   );
@@ -2859,7 +2867,6 @@ function AppContent() {
       setActiveShop(shop);
       const sid = shop.id !== undefined ? String(shop.id) : slugifyShop(shop.name);
       navigateTo("shop", { shopId: sid, shop });
-      window.scrollTo(0, 0);
     },
     [navigateTo],
   );
@@ -3415,7 +3422,6 @@ function AppContent() {
     (product?: ProductItem) => {
       setSelectedProduct(product || null);
       navigateTo("product-detail", { product });
-      window.scrollTo(0, 0);
     },
     [navigateTo],
   );
@@ -3988,8 +3994,8 @@ function AppContent() {
           if (isMobile) setSidebarExpanded(false);
         }}
       />
-        {shopsError && shops.length === 0 && !shopsError.toLowerCase().includes("timed out") && !shopsError.toLowerCase().includes("signal") && (
-          <div role="alert" className="bg-amber-50 p-3 text-center text-sm text-amber-900">{shopsError}</div>
+        {shopsError && shops.length === 0 && (
+          <div role="status" className="bg-amber-50 p-3 text-center text-sm text-amber-900">{shopsError}</div>
         )}
       {view !== "track-order" && (
         <AppHeader
@@ -4871,7 +4877,6 @@ function AppContent() {
             setTrackOrderSource(view);
             setTrackingOrderId(orderId);
             navigateTo("track-order", { orderId });
-            window.scrollTo(0, 0);
           }}
         />
       )}
@@ -4881,18 +4886,9 @@ function AppContent() {
         currentView={view}
         accountSection={accountSection}
         isNavVisible={isNavVisible}
-        onNavigateHome={() => {
-          goHome();
-          window.scrollTo(0, 0);
-        }}
-        onNavigateSearch={() => {
-          goSearch();
-          window.scrollTo(0, 0);
-        }}
-        onNavigateShops={() => {
-          goAllShops();
-          window.scrollTo(0, 0);
-        }}
+        onNavigateHome={goHome}
+        onNavigateSearch={goSearch}
+        onNavigateShops={goAllShops}
         onNavigateOrders={() => {
           if (!user) {
             setPendingAccountSection("orders");
@@ -4900,12 +4896,8 @@ function AppContent() {
           } else {
             goAccountPage("orders");
           }
-          window.scrollTo(0, 0);
         }}
-        onNavigateProfile={() => {
-          goAccountPage("menu");
-          window.scrollTo(0, 0);
-        }}
+        onNavigateProfile={() => goAccountPage("menu")}
       />
 
       {/* MODERN LOCATION SELECTOR MODAL */}

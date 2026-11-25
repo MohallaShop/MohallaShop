@@ -1203,46 +1203,95 @@ export const DEALS_DATA: DealItem[] = [
 ];
 
 export const SHOP_PRODUCTS: ProductItem[] = [
-  { name: "Tomato", qty: "1 kg", price: 25, emoji: "🍅", off: "11% OFF", shop: "Ramesh Kirana Store", img: "/images/1582284540020-8acbe03f4924.jpg" },
-  { name: "Potato", qty: "1 kg", price: 22, emoji: "🥔", off: "8% OFF", shop: "Ramesh Kirana Store", img: "/images/1590165482129-1b8b27698780.jpg" },
-  { name: "Amul Milk", qty: "500 ml", price: 28, emoji: "🥛", off: "5% OFF", shop: "Ramesh Kirana Store", img: "/images/1634141510639-d691d86f47be.jpg" },
-  { name: "Banana", qty: "1 Dozen", price: 36, emoji: "🍌", off: "13% OFF", shop: "Ramesh Kirana Store", img: "/images/1587132137056-bfbf0166836e.jpg" },
-  { name: "Aashirvaad Atta", qty: "5 kg", price: 265, emoji: "🌾", off: "10% OFF", shop: "Ramesh Kirana Store", img: "/images/1610725664285-7c57e6eeac3f.jpg" },
-  { name: "Onion", qty: "1 kg", price: 30, emoji: "🧅", off: "6% OFF", shop: "Ramesh Kirana Store", img: "/images/1618512496248-a07fe83aa8cb.jpg" },
-  { name: "Toor Dal", qty: "1 kg", price: 140, emoji: "🫘", off: "9% OFF", shop: "Ramesh Kirana Store", img: "/images/1786994060314-eccbdd13066d.jpg" },
-  { name: "Mustard Oil", qty: "1 L", price: 175, emoji: "🫙", off: "7% OFF", shop: "Ramesh Kirana Store", img: "/images/1654245201134-49f7e8115817.jpg" },
-  { name: "Basmati Rice", qty: "5 kg", price: 349, emoji: "🍚", off: "12% OFF", shop: "Ramesh Kirana Store", img: "/images/1586201375761-83865001e31c.jpg" },
-  { name: "Red Apple", qty: "1 kg", price: 120, emoji: "🍎", off: "8% OFF", shop: "Ramesh Kirana Store", img: "/images/1630563451961-ac2ff27616ab.jpg" },
-  { name: "Surf Excel", qty: "1 kg", price: 199, emoji: "🧺", off: "11% OFF", shop: "Ramesh Kirana Store", img: "/images/1593095948071-474c5cc2989d.jpg" },
-  { name: "Fresh Curd", qty: "400 g", price: 45, emoji: "🥣", off: "5% OFF", shop: "Ramesh Kirana Store", img: "/images/1488477181946-6428a0291777.jpg" },
-  { name: "Chicken Breast", qty: "500 g", price: 199, emoji: "🍗", off: "12% OFF", shop: "Fresh Bazaar", img: "/images/1604503468506-a8da13d82791.jpg" },
-  { name: "Fresh Paneer", qty: "200 g", price: 85, emoji: "🧀", off: "8% OFF", shop: "Fresh Bazaar", img: "/images/1631452180519-c014fe946bc7.jpg" },
-  { name: "Spinach", qty: "500 g", price: 28, emoji: "🥬", off: "15% OFF", shop: "Fresh Bazaar", img: "/images/1576045057995-568f588f82fb.jpg" },
-  { name: "Carrot", qty: "1 kg", price: 42, emoji: "🥕", off: "10% OFF", shop: "Fresh Bazaar", img: "/images/1598170845058-32b9d6a5da37.jpg" },
-  { name: "Eggs", qty: "12 pcs", price: 90, emoji: "🥚", off: "5% OFF", shop: "Fresh Bazaar", img: "/images/1582722872445-44dc5f7e3c8f.jpg" },
-  { name: "Mango", qty: "1 kg", price: 130, emoji: "🥭", off: "18% OFF", shop: "Fresh Bazaar", img: "/images/1553279768-865429fa0078.jpg" },
-  { name: "Paracetamol 500mg", qty: "10 tabs", price: 22, emoji: "💊", off: "5% OFF", shop: "MedPlus Pharmacy", img: "/images/1584308666744-24d5c474f2ae.jpg" },
-  { name: "Hand Sanitizer", qty: "300 ml", price: 89, emoji: "🧴", off: "10% OFF", shop: "MedPlus Pharmacy", img: "/images/1584744982491-665216d95f8b.jpg" },
-  { name: "Vitamin C", qty: "60 tabs", price: 249, emoji: "🍊", off: "12% OFF", shop: "MedPlus Pharmacy", img: "/images/1550572017-4fcdbb59cc32.jpg" },
-  { name: "BP Monitor", qty: "1 pc", price: 1299, emoji: "🩺", off: "15% OFF", shop: "MedPlus Pharmacy", img: "/images/1615461066841-6116e61058f4.jpg" },
-  { name: "Face Mask", qty: "50 pcs", price: 149, emoji: "😷", off: "8% OFF", shop: "MedPlus Pharmacy", img: "/images/1609501676725-7186f017a4b7.jpg" },
-  { name: "USB-C Charger", qty: "65W", price: 799, emoji: "🔌", off: "20% OFF", shop: "Gadget Hub", img: "/images/1593642632559-0c6d3fc62b89.jpg" },
-  { name: "Wireless Earbuds", qty: "1 pair", price: 1499, emoji: "🎧", off: "25% OFF", shop: "Gadget Hub", img: "/images/1590658268037-6bf12165a8df.jpg" },
-  { name: "Phone Stand", qty: "1 pc", price: 299, emoji: "📱", off: "10% OFF", shop: "Gadget Hub", img: "/images/1586953208448-b95a79798f07.jpg" },
-  { name: "Screen Protector", qty: "2 pcs", price: 199, emoji: "🛡️", off: "15% OFF", shop: "Gadget Hub", img: "/images/1601784551446-20c9e07cdbdb.jpg" },
-  { name: "Power Bank 20000", qty: "1 pc", price: 1999, emoji: "🔋", off: "18% OFF", shop: "Gadget Hub", img: "/images/1609091839311-d5365f9ff1c5.jpg" },
+  // ─── 1. Fruits & Vegetables (Fresh Bazaar) ───
+  { name: "Fresh Tomato", qty: "1 kg", price: 25, emoji: "🍅", off: "11% OFF", shop: "Fresh Bazaar", category: "fruits-veg", img: "/images/1582284540020-8acbe03f4924.jpg" },
+  { name: "Potato (Aloo)", qty: "1 kg", price: 22, emoji: "🥔", off: "8% OFF", shop: "Fresh Bazaar", category: "fruits-veg", img: "/images/1590165482129-1b8b27698780.jpg" },
+  { name: "Red Onion (Pyaaz)", qty: "1 kg", price: 30, emoji: "🧅", off: "6% OFF", shop: "Fresh Bazaar", category: "fruits-veg", img: "/images/1618512496248-a07fe83aa8cb.jpg" },
+  { name: "Fresh Green Spinach (Palak)", qty: "500 g", price: 28, emoji: "🥬", off: "15% OFF", shop: "Fresh Bazaar", category: "fruits-veg", img: "/images/1576045057995-568f588f82fb.jpg" },
+  { name: "Crunchy Carrots (Gajar)", qty: "1 kg", price: 42, emoji: "🥕", off: "10% OFF", shop: "Fresh Bazaar", category: "fruits-veg", img: "/images/1598170845058-32b9d6a5da37.jpg" },
+  { name: "Fresh Cauliflower (Gobhi)", qty: "1 pc", price: 35, emoji: "🥦", off: "12% OFF", shop: "Fresh Bazaar", category: "fruits-veg", img: "/images/1568584711075-3d021a7c3ca3.jpg" },
+  { name: "Juicy Mango", qty: "1 kg", price: 130, emoji: "🥭", off: "18% OFF", shop: "Fresh Bazaar", category: "fruits-veg", img: "/images/1553279768-865429fa0078.jpg" },
+  { name: "Royal Delicious Red Apple", qty: "1 kg", price: 120, emoji: "🍎", off: "8% OFF", shop: "Fresh Bazaar", category: "fruits-veg", img: "/images/1630563451961-ac2ff27616ab.jpg" },
+  { name: "Fresh Robusta Banana", qty: "1 Dozen", price: 36, emoji: "🍌", off: "13% OFF", shop: "Fresh Bazaar", category: "fruits-veg", img: "/images/1587132137056-bfbf0166836e.jpg" },
+  { name: "Fresh Juicy Lemon (Nimbu)", qty: "250 g", price: 20, emoji: "🍋", off: "10% OFF", shop: "Fresh Bazaar", category: "fruits-veg", img: "/images/1534432182912-63863115e106.jpg" },
 
-  // --- Bhanu Kirana & Daily Needs (Demo Products) ---
-  { name: "Aashirvaad Shudh Chakki Atta 5kg", qty: "5 kg", price: 245, emoji: "🌾", off: "11% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1610725664285-7c57e6eeac3f.jpg" },
-  { name: "Amul Taaza Homogenised Toned Milk 1L", qty: "1 L", price: 72, emoji: "🥛", off: "4% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1634141510639-d691d86f47be.jpg" },
-  { name: "Fortune Sunlite Refined Sunflower Oil 1L", qty: "1 L", price: 145, emoji: "🫙", off: "12% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1558618666-fcd25c85cd64.jpg" },
-  { name: "Tata Salt Vacuum Evaporated 1kg", qty: "1 kg", price: 28, emoji: "🧂", off: "7% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1518110925495-5fe2fda0442c.jpg" },
-  { name: "Maggi 2-Minute Masala Noodles 4-Pack", qty: "280 g", price: 56, emoji: "🍜", off: "7% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/maggi.jpg" },
-  { name: "Parle-G Gold Biscuits 1kg", qty: "1 kg", price: 115, emoji: "🍪", off: "12% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1558961363-fa8fdf82db35.jpg" },
-  { name: "Surf Excel Easy Wash Detergent Powder 1kg", qty: "1 kg", price: 135, emoji: "🧺", off: "10% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/categories/household.webp" },
-  { name: "Dettol Original Bathing Soap Bar (3x125g)", qty: "375 g", price: 148, emoji: "🧼", off: "10% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1584464491033-06628f3a6b7b.jpg" },
-  { name: "Taj Mahal Tea 500g", qty: "500 g", price: 310, emoji: "☕", off: "11% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1544787219-7f47ccb76574.jpg" },
-  { name: "MDH Garam Masala 100g", qty: "100 g", price: 92, emoji: "🌶️", off: "10% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/categories/oil-masala.jpg" },
+  // ─── 2. Dairy & Milk (Krishna Dairy & Ramesh Kirana) ───
+  { name: "Amul Taaza Milk", qty: "500 ml", price: 28, emoji: "🥛", off: "5% OFF", shop: "Krishna Dairy & Sweets", category: "dairy", img: "/images/1634141510639-d691d86f47be.jpg" },
+  { name: "Amul Gold Full Cream Milk", qty: "1 L", price: 66, emoji: "🥛", off: "4% OFF", shop: "Krishna Dairy & Sweets", category: "dairy", img: "/categories/dairy.webp" },
+  { name: "Fresh Malai Paneer", qty: "200 g", price: 85, emoji: "🧀", off: "8% OFF", shop: "Krishna Dairy & Sweets", category: "dairy", img: "/images/1631452180519-c014fe946bc7.jpg" },
+  { name: "Amul Pasteurised Butter", qty: "100 g", price: 58, emoji: "🧈", off: "5% OFF", shop: "Krishna Dairy & Sweets", category: "dairy", img: "/images/1589985270826-4b7bb135bc9d.jpg" },
+  { name: "Fresh Thick Curd (Dahi)", qty: "400 g", price: 45, emoji: "🥣", off: "5% OFF", shop: "Krishna Dairy & Sweets", category: "dairy", img: "/images/1488477181946-6428a0291777.jpg" },
+  { name: "Farm Fresh Eggs", qty: "12 pcs", price: 90, emoji: "🥚", off: "5% OFF", shop: "Krishna Dairy & Sweets", category: "dairy", img: "/images/1582722872445-44dc5f7e3c8f.jpg" },
+  { name: "Amul Processed Cheese Slices", qty: "200 g", price: 140, emoji: "🧀", off: "8% OFF", shop: "Krishna Dairy & Sweets", category: "dairy", img: "/categories/dairy-milk.jpg" },
+  { name: "Pure Desi Cow Ghee", qty: "500 ml", price: 340, emoji: "🫙", off: "10% OFF", shop: "Krishna Dairy & Sweets", category: "dairy", img: "/images/1526318896980-cf78c088247c.jpg" },
+
+  // ─── 3. Atta, Rice & Dal (Ramesh Kirana Store) ───
+  { name: "Aashirvaad Shudh Chakki Atta", qty: "5 kg", price: 265, emoji: "🌾", off: "10% OFF", shop: "Ramesh Kirana Store", category: "atta-dal", img: "/images/1610725664285-7c57e6eeac3f.jpg" },
+  { name: "Daawat Rozana Basmati Rice", qty: "5 kg", price: 349, emoji: "🍚", off: "12% OFF", shop: "Ramesh Kirana Store", category: "atta-dal", img: "/images/1586201375761-83865001e31c.jpg" },
+  { name: "Tata Sampann Toor Dal", qty: "1 kg", price: 140, emoji: "🫘", off: "9% OFF", shop: "Ramesh Kirana Store", category: "atta-dal", img: "/images/1786994060314-eccbdd13066d.jpg" },
+  { name: "Tata Sampann Moong Dal", qty: "1 kg", price: 135, emoji: "🫘", off: "7% OFF", shop: "Ramesh Kirana Store", category: "atta-dal", img: "/images/1515543237350-b3eea1ec8082.jpg" },
+  { name: "Unpolished Chana Dal", qty: "1 kg", price: 95, emoji: "🫘", off: "8% OFF", shop: "Ramesh Kirana Store", category: "atta-dal", img: "/images/1551754655-cd27e38d2076.jpg" },
+  { name: "Chitra Rajma Special", qty: "1 kg", price: 145, emoji: "🫘", off: "10% OFF", shop: "Ramesh Kirana Store", category: "atta-dal", img: "/images/1546173159-315724a31696.jpg" },
+  { name: "Tata Salt Vacuum Evaporated", qty: "1 kg", price: 28, emoji: "🧂", off: "7% OFF", shop: "Ramesh Kirana Store", category: "atta-dal", img: "/images/1518110925495-5fe2fda0442c.jpg" },
+  { name: "Madhur Pure Crystal Sugar", qty: "1 kg", price: 46, emoji: "🍬", off: "6% OFF", shop: "Ramesh Kirana Store", category: "atta-dal", img: "/images/1587486913049-53fc88980cfc.jpg" },
+
+  // ─── 4. Oil & Masala (Ramesh Kirana Store) ───
+  { name: "Fortune Kachi Ghani Mustard Oil", qty: "1 L", price: 175, emoji: "🫙", off: "7% OFF", shop: "Ramesh Kirana Store", category: "oil-masala", img: "/images/1654245201134-49f7e8115817.jpg" },
+  { name: "Fortune Sunlite Refined Sunflower Oil", qty: "1 L", price: 145, emoji: "🫙", off: "12% OFF", shop: "Ramesh Kirana Store", category: "oil-masala", img: "/images/1578916171728-46686eac8d58.jpg" },
+  { name: "MDH Special Garam Masala", qty: "100 g", price: 92, emoji: "🌶️", off: "10% OFF", shop: "Ramesh Kirana Store", category: "oil-masala", img: "/categories/oil-masala.jpg" },
+  { name: "Catch Turmeric Powder (Haldi)", qty: "200 g", price: 54, emoji: "🟡", off: "8% OFF", shop: "Ramesh Kirana Store", category: "oil-masala", img: "/images/1526045612212-70caf35c14df.jpg" },
+  { name: "Everest Tikhalal Chilli Powder", qty: "200 g", price: 78, emoji: "🌶️", off: "10% OFF", shop: "Ramesh Kirana Store", category: "oil-masala", img: "/images/1543339308-43e59d6b73a6.jpg" },
+  { name: "Catch Coriander Powder (Dhaniya)", qty: "200 g", price: 52, emoji: "🌿", off: "7% OFF", shop: "Ramesh Kirana Store", category: "oil-masala", img: "/images/1531346878377-a5be20888e57.jpg" },
+
+  // ─── 5. Bakery & Bread (Daily Needs Store) ───
+  { name: "Harvest Gold White Bread", qty: "400 g", price: 35, emoji: "🍞", off: "5% OFF", shop: "Daily Needs Store", category: "bakery", img: "/images/1509440159596-0249088772ff.jpg" },
+  { name: "Britannia 100% Whole Wheat Bread", qty: "400 g", price: 48, emoji: "🍞", off: "6% OFF", shop: "Daily Needs Store", category: "bakery", img: "/categories/bakery-bread.jpg" },
+  { name: "Parle-G Gold Biscuits", qty: "1 kg", price: 115, emoji: "🍪", off: "12% OFF", shop: "Daily Needs Store", category: "bakery", img: "/images/1558961363-fa8fdf82db35.jpg" },
+  { name: "Britannia Good Day Butter Cookies", qty: "200 g", price: 40, emoji: "🍪", off: "10% OFF", shop: "Daily Needs Store", category: "bakery", img: "/images/1558618666-fcd25c85cd64.jpg" },
+  { name: "Parle Hide & Seek Chocolate Cookies", qty: "120 g", price: 35, emoji: "🍫", off: "8% OFF", shop: "Daily Needs Store", category: "bakery", img: "/categories/sweets-chocolates.webp" },
+  { name: "Fresh Rich Fruit Cake", qty: "250 g", price: 85, emoji: "🍰", off: "10% OFF", shop: "Daily Needs Store", category: "bakery", img: "/images/1570197788417-0e82375c9371.jpg" },
+
+  // ─── 6. Snacks & Munchies (Daily Needs Store) ───
+  { name: "Maggi 2-Minute Masala Noodles", qty: "280 g", price: 56, emoji: "🍜", off: "7% OFF", shop: "Daily Needs Store", category: "snacks", img: "/images/maggi.jpg" },
+  { name: "Lay's Classic Salted Potato Chips", qty: "50 g", price: 20, emoji: "🥔", off: "5% OFF", shop: "Daily Needs Store", category: "snacks", img: "/images/1566478989037-eec170784d0b.jpg" },
+  { name: "Haldiram Nagpur Aloo Bhujia", qty: "400 g", price: 110, emoji: "🥨", off: "15% OFF", shop: "Daily Needs Store", category: "snacks", img: "/images/1599490659213-e2b9527bd087.jpg" },
+  { name: "Kurkure Masala Munch Crunchy", qty: "85 g", price: 20, emoji: "🍟", off: "5% OFF", shop: "Daily Needs Store", category: "snacks", img: "/categories/snacks.webp" },
+  { name: "Brooke Bond Taj Mahal Tea", qty: "500 g", price: 310, emoji: "☕", off: "11% OFF", shop: "Daily Needs Store", category: "snacks", img: "/images/1544787219-7f47ccb76574.jpg" },
+  { name: "Coca-Cola Refreshing Soft Drink", qty: "750 ml", price: 40, emoji: "🥤", off: "5% OFF", shop: "Daily Needs Store", category: "snacks", img: "/categories/beverages.webp" },
+
+  // ─── 7. Personal Care (MedPlus Pharmacy & Daily Needs) ───
+  { name: "Dettol Original Bathing Soap", qty: "375 g", price: 148, emoji: "🧼", off: "10% OFF", shop: "Daily Needs Store", category: "personal-care", img: "/images/1584464491033-06628f3a6b7b.jpg" },
+  { name: "Dove Cream Beauty Bathing Bar", qty: "100 g", price: 65, emoji: "🧼", off: "8% OFF", shop: "Daily Needs Store", category: "personal-care", img: "/categories/beauty-cosmetics.webp" },
+  { name: "Colgate Strong Teeth Dental Paste", qty: "150 g", price: 82, emoji: "🪥", off: "10% OFF", shop: "Daily Needs Store", category: "personal-care", img: "/images/1559598467-f8b76c8155d0.jpg" },
+  { name: "Lifebuoy Total Germ Protection Handwash", qty: "200 ml", price: 79, emoji: "🧴", off: "12% OFF", shop: "Daily Needs Store", category: "personal-care", img: "/images/1584744982491-665216d95f8b.jpg" },
+  { name: "Head & Shoulders Anti-Dandruff Shampoo", qty: "180 ml", price: 175, emoji: "🧴", off: "10% OFF", shop: "Daily Needs Store", category: "personal-care", img: "/categories/hair-care.webp" },
+  { name: "Parachute 100% Pure Coconut Oil", qty: "200 ml", price: 88, emoji: "🥥", off: "8% OFF", shop: "Daily Needs Store", category: "personal-care", img: "/categories/skin-face.webp" },
+
+  // ─── 8. Household Essentials (Daily Needs Store) ───
+  { name: "Surf Excel Easy Wash Detergent", qty: "1 kg", price: 135, emoji: "🧺", off: "10% OFF", shop: "Daily Needs Store", category: "household", img: "/images/1593095948071-474c5cc2989d.jpg" },
+  { name: "Vim Lemon Dishwash Gel Bottle", qty: "500 ml", price: 105, emoji: "🍋", off: "12% OFF", shop: "Daily Needs Store", category: "household", img: "/categories/home-care.webp" },
+  { name: "Harpic Power Plus Toilet Cleaner", qty: "500 ml", price: 92, emoji: "🚽", off: "8% OFF", shop: "Daily Needs Store", category: "household", img: "/categories/household.webp" },
+  { name: "Colin Glass and Multi-Surface Cleaner", qty: "500 ml", price: 98, emoji: "✨", off: "7% OFF", shop: "Daily Needs Store", category: "household", img: "/images/1585435557343-3b092031a831.jpg" },
+  { name: "Mangaldeep Sandalwood Agarbatti", qty: "1 pack", price: 40, emoji: "🪔", off: "5% OFF", shop: "Daily Needs Store", category: "household", img: "/images/1533038590840-1cde6e668a91.jpg" },
+
+  // ─── 9. Pharmacy & Medicines (MedPlus Pharmacy) ───
+  { name: "Paracetamol 500mg Antipyretic", qty: "10 tabs", price: 22, emoji: "💊", off: "5% OFF", shop: "MedPlus Pharmacy", category: "medicines", img: "/images/1584308666744-24d5c474f2ae.jpg" },
+  { name: "Limcee Vitamin C 500mg Chewable", qty: "15 tabs", price: 28, emoji: "🍊", off: "10% OFF", shop: "MedPlus Pharmacy", category: "medicines", img: "/images/1550572017-4fcdbb59cc32.jpg" },
+  { name: "Omron Digital Blood Pressure Monitor", qty: "1 pc", price: 1299, emoji: "🩺", off: "15% OFF", shop: "MedPlus Pharmacy", category: "medicines", img: "/images/1615461066841-6116e61058f4.jpg" },
+  { name: "3-Ply Protective Face Mask Pack", qty: "50 pcs", price: 149, emoji: "😷", off: "8% OFF", shop: "MedPlus Pharmacy", category: "medicines", img: "/images/1609501676725-7186f017a4b7.jpg" },
+  { name: "Digene Acidity Relief Liquid Mint", qty: "200 ml", price: 130, emoji: "🍃", off: "8% OFF", shop: "MedPlus Pharmacy", category: "medicines", img: "/images/1584285405429-136bf988919c.jpg" },
+  { name: "Band-Aid Washproof Medicated Strips", qty: "20 pcs", price: 45, emoji: "🩹", off: "10% OFF", shop: "MedPlus Pharmacy", category: "medicines", img: "/images/1583485088034-697b5bc54ccd.jpg" },
+
+  // ─── 10. Mobile & Electronics (Gadget Hub) ───
+  { name: "USB-C Braided Fast Charging Cable 65W", qty: "1 pc", price: 299, emoji: "🔌", off: "25% OFF", shop: "Gadget Hub", category: "electronics", img: "/images/1593642632559-0c6d3fc62b89.jpg" },
+  { name: "TWS True Wireless Stereo Earbuds", qty: "1 pair", price: 1299, emoji: "🎧", off: "30% OFF", shop: "Gadget Hub", category: "electronics", img: "/images/1590658268037-6bf12165a8df.jpg" },
+  { name: "Adjustable Metal Phone Desk Stand", qty: "1 pc", price: 249, emoji: "📱", off: "15% OFF", shop: "Gadget Hub", category: "electronics", img: "/images/1586953208448-b95a79798f07.jpg" },
+  { name: "Edge-to-Edge 9H Tempered Glass", qty: "1 pc", price: 149, emoji: "🛡️", off: "20% OFF", shop: "Gadget Hub", category: "electronics", img: "/images/1601784551446-20c9e07cdbdb.jpg" },
+  { name: "High Capacity 20000mAh Power Bank", qty: "1 pc", price: 1899, emoji: "🔋", off: "18% OFF", shop: "Gadget Hub", category: "electronics", img: "/images/1609091839311-d5365f9ff1c5.jpg" },
+
+  // ─── Value Combos & Fresh Meat ───
+  { name: "Fresh Chicken Breast (Tender)", qty: "500 g", price: 199, emoji: "🍗", off: "12% OFF", shop: "Fresh Bazaar", category: "fresh-meat", img: "/images/1604503468506-a8da13d82791.jpg" },
+  { name: "Monthly Kitchen Staples Combo", qty: "1 kit", price: 899, emoji: "🧺", off: "20% OFF", shop: "Ramesh Kirana Store", category: "combos", img: "/images/combo-basket.webp" },
 ];
 
 export const ALL_SEARCH_PRODUCTS: ProductItem[] = [

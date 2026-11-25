@@ -3,6 +3,7 @@ import { supabase } from './supabase';
 export const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '');
 export const SITE_TOKEN_KEY = 'MohallShop.site_token';
 export const SELLER_TOKEN_KEY = 'MohallShop.seller_token';
+const REQUEST_TIMEOUT_MS = 20000;
 
 const responses = new Map<string, { response: Response; at: number }>();
 const pending = new Map<string, Promise<Response>>();
@@ -63,9 +64,16 @@ export async function apiFetch(input: RequestInfo | URL, options: RequestInit = 
     let response: Response;
     try {
       response = await window.fetch(input instanceof Request ? new Request(target, input) : target, {
-        ...options, headers, signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000), ...(method !== 'GET' && options.signal ? [options.signal] : [])]),
+        ...options, headers, signal: AbortSignal.any([controller.signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS), ...(method !== 'GET' && options.signal ? [options.signal] : [])]),
       });
       if (generation !== requestGeneration) throw new DOMException('Session changed', 'AbortError');
+    } catch (error) {
+      if (error instanceof Error && (error.name === 'TimeoutError' || error.name === 'ApiTimeoutError' || /timed out/i.test(error.message))) {
+        const timeout = new Error('Request took too long.');
+        timeout.name = 'ApiTimeoutError';
+        throw timeout;
+      }
+      throw error;
     } finally { controllers.delete(controller); }
     if (response.ok && method !== 'GET') { catalogVersion++; responses.clear(); }
     if (response.ok && method === 'GET' && catalog && generation === requestGeneration && catalogVersion === requestCatalogVersion) {

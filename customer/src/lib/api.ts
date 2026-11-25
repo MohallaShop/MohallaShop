@@ -62,22 +62,6 @@ async function getAuthHeaders(userId?: string | number | null): Promise<Record<s
   return headers;
 }
 
-async function fetchWithTimeout(url: string, options: RequestInit = {}, timeoutMs = 25000): Promise<Response> {
-  const controller = new AbortController();
-  const id = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    return await fetch(url, { ...options, signal: controller.signal });
-  } catch (err: any) {
-    if (err?.name === "AbortError" || String(err?.message || "").includes("timed out")) {
-      // Return a gentle mock or throw a controlled error that won't show raw technical jargon
-      throw new Error("Connection slow. Refreshing in background...");
-    }
-    throw err;
-  } finally {
-    clearTimeout(id);
-  }
-}
-
 import { mergeCartItems } from "./cartUtils";
 
 // ─── CART API ──────────────────────────────────────────────────────────────────
@@ -86,7 +70,7 @@ export async function apiFetchCart(userId?: string | number | null): Promise<Car
     const sid = getSessionId();
     const headers = await getAuthHeaders(userId);
     const uParam = userId ? `&userId=${encodeURIComponent(String(userId))}` : "";
-    const res = await fetchWithTimeout(`${API_BASE}/cart?sessionId=${sid}${uParam}`, { headers });
+    const res = await fetch(`${API_BASE}/cart?sessionId=${sid}${uParam}`, { headers });
     if (!res.ok) throw new Error("Failed to fetch cart");
     const data = await res.json();
     const rawItems: CartItem[] = (data.cart || []).map((item: any) => ({
@@ -114,7 +98,7 @@ export async function apiAddToCart(
   try {
     const sid = getSessionId();
     const headers = await getAuthHeaders(userId);
-    const res = await fetchWithTimeout(`${API_BASE}/cart`, {
+    const res = await fetch(`${API_BASE}/cart`, {
       method: "POST",
       headers,
       body: JSON.stringify({
@@ -157,7 +141,7 @@ export async function apiUpdateCartQty(
   try {
     const sid = getSessionId();
     const headers = await getAuthHeaders(userId);
-    const res = await fetchWithTimeout(`${API_BASE}/cart/item`, {
+    const res = await fetch(`${API_BASE}/cart/item`, {
       method: "PUT",
       headers,
       body: JSON.stringify({ userId: userId || undefined, sessionId: sid, name, qty }),
@@ -188,7 +172,7 @@ export async function apiRemoveFromCart(
     const sid = getSessionId();
     const headers = await getAuthHeaders(userId);
     const uParam = userId ? `&userId=${encodeURIComponent(String(userId))}` : "";
-    const res = await fetchWithTimeout(
+    const res = await fetch(
       `${API_BASE}/cart/item?sessionId=${sid}&name=${encodeURIComponent(name)}${uParam}`,
       { method: "DELETE", headers }
     );
@@ -462,13 +446,28 @@ export async function apiPayOrderOnline(
   return res.json();
 }
 
+async function fetchWithTimeout(url: string, options: RequestInit = {}, timeoutMs = 25000): Promise<Response> {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } catch (err: any) {
+    if (err?.name === "AbortError" || String(err?.message || "").includes("timed out")) {
+      throw new Error("Connection slow. Refreshing in background...");
+    }
+    throw err;
+  } finally {
+    clearTimeout(id);
+  }
+}
+
 // ─── PRODUCTS API ─────────────────────────────────────────────────────────────
 export async function apiFetchProducts(params?: { shopId?: number | string; category?: string; limit?: number }): Promise<any[]> {
   const query = new URLSearchParams();
   if (params?.shopId) query.set("shopId", String(params.shopId));
   if (params?.category) query.set("category", params.category);
   if (params?.limit) query.set("limit", String(params.limit));
-  const response = await fetchWithTimeout(`${API_BASE}/products?${query}`, {}, 10000);
+  const response = await fetchWithTimeout(`${API_BASE}/products?${query}`, {}, 25000);
   if (!response.ok) throw new Error("Live products are unavailable. Please try again.");
   const data = await response.json();
   if (!Array.isArray(data.products)) throw new Error("Invalid product response.");
@@ -478,12 +477,12 @@ export async function apiFetchProducts(params?: { shopId?: number | string; cate
 let discoveryRequest: { promise: Promise<any>; expires: number } | null = null;
 export function apiFetchDiscoverySections(refresh = false): Promise<any> {
   if (!refresh && discoveryRequest && discoveryRequest.expires > Date.now()) return discoveryRequest.promise;
-  const promise = fetchWithTimeout(`${API_BASE}/discovery/sections`, {}, 10000).then(async res => {
+  const promise = fetchWithTimeout(`${API_BASE}/discovery/sections`, {}, 25000).then(async (res: Response) => {
     if (!res.ok) throw new Error("Live product sections are unavailable. Please try again.");
     const data = await res.json();
     if (!data.success || !data.sections) throw new Error("Invalid product sections response.");
     return data.sections;
-  }).catch(error => { if (discoveryRequest?.promise === promise) discoveryRequest = null; throw error; });
+  }).catch((error: any) => { if (discoveryRequest?.promise === promise) discoveryRequest = null; throw error; });
   discoveryRequest = { promise, expires: Date.now() + 30000 };
   return promise;
 }
