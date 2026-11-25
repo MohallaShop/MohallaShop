@@ -1,4 +1,4 @@
-import { clearApiCache, apiFetch as fetch } from "./lib/http";
+﻿import { clearApiCache, apiFetch as fetch } from "./lib/http";
 import { useState, useEffect, useCallback, useRef, useLayoutEffect, lazy, Suspense, Activity, Profiler } from "react";
 import {
   CATEGORIES,
@@ -30,20 +30,20 @@ import ShopPage from "./components/ShopPage";
 import { applySEO, getShopPageSEO, getCategoryPageSEO, getBreadcrumbJsonLd, MAIN_BASE_URL, SELLER_BASE_URL, PARTNER_BASE_URL } from "@/lib/seo";
 
 const CATEGORY_CHIP_META: Record<string, { label: string; emoji: string }> = {
-  all: { label: "All", emoji: "✨" },
-  grocery: { label: "Grocery", emoji: "🧺" },
-  "fruits-veg": { label: "Fruits & Veg", emoji: "🍎" },
-  dairy: { label: "Dairy & Milk", emoji: "🥛" },
-  "atta-dal": { label: "Atta, Rice & Dal", emoji: "🌾" },
-  bakery: { label: "Bakery", emoji: "🍞" },
-  snacks: { label: "Snacks", emoji: "🍿" },
-  "oil-masala": { label: "Oil & Masale", emoji: "🌶️" },
-  "personal-care": { label: "Personal Care", emoji: "🧴" },
-  household: { label: "Pooja & Cleaning", emoji: "🪔" },
-  medicines: { label: "Medicines", emoji: "💊" },
-  "meat-fish": { label: "Eggs & Meat", emoji: "🥚" },
-  "pet-care": { label: "Pet Care", emoji: "🐾" },
-  electronics: { label: "Electronics", emoji: "🎧" },
+  all: { label: "All", emoji: "âœ¨" },
+  grocery: { label: "Grocery", emoji: "ðŸ§º" },
+  "fruits-veg": { label: "Fruits & Veg", emoji: "ðŸŽ" },
+  dairy: { label: "Dairy & Milk", emoji: "ðŸ¥›" },
+  "atta-dal": { label: "Atta, Rice & Dal", emoji: "ðŸŒ¾" },
+  bakery: { label: "Bakery", emoji: "ðŸž" },
+  snacks: { label: "Snacks", emoji: "ðŸ¿" },
+  "oil-masala": { label: "Oil & Masale", emoji: "ðŸŒ¶ï¸" },
+  "personal-care": { label: "Personal Care", emoji: "ðŸ§´" },
+  household: { label: "Pooja & Cleaning", emoji: "ðŸª”" },
+  medicines: { label: "Medicines", emoji: "ðŸ’Š" },
+  "meat-fish": { label: "Eggs & Meat", emoji: "ðŸ¥š" },
+  "pet-care": { label: "Pet Care", emoji: "ðŸ¾" },
+  electronics: { label: "Electronics", emoji: "ðŸŽ§" },
 };
 import LocationModal from "./components/LocationModal";
 import DeliveryStatusBanner from "./components/DeliveryStatusBanner";
@@ -243,506 +243,11 @@ function getStoredProfileByEmail(email: string): Partial<User> | null {
   }
 }
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-// ─── Icons ────────────────────────────────────────────────────────────────────
-function Icon({ name }: { name: string }) {
-  const icons: Record<string, string> = {
-    home: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6",
-    shop: "M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z",
-    grid: "M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z",
-    orders:
-      "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2",
-    heart:
-      "M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z",
-    wallet:
-      "M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z",
-    credit:
-      "M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
-    sub: "M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15",
-    refer:
-      "M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z",
-    seller:
-      "M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4",
-    support:
-      "M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z",
-  };
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.75}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="app__icon-001"
-    >
-      {(icons[name] || "")
-        .split("M")
-        .filter(Boolean)
-        .map((d, i) => (
-          <path key={i} d={"M" + d} />
-        ))}
-    </svg>
-  );
-}
-
-// ─── Sidebar ──────────────────────────────────────────────────────────────────
-const NAV_ITEMS = [
-  { icon: "home", label: "Home", active: true },
-  { icon: "shop", label: "Browse Shops" },
-  { icon: "grid", label: "Categories" },
-  { icon: "orders", label: "My Orders" },
-  { icon: "heart", label: "Favourites" },
-  { icon: "wallet", label: "Wallet" },
-  { icon: "credit", label: "Credits & Loans", badge: "New" },
-  { icon: "sub", label: "Subscriptions" },
-  { icon: "seller", label: "Become a Seller" },
-  { icon: "support", label: "Support" },
-];
-
 const SIDEBAR_COLLAPSED = 60;
 const SIDEBAR_EXPANDED = 220;
 
-function SidebarCategories({ expanded }: { expanded: boolean }) {
-  const [active, setActive] = useState(0);
-  return (
-    <div className="app__container-001">
-      {expanded && (
-        <div className="app__container-002">
-          Categories
-        </div>
-      )}
-      {CATEGORIES.map((cat, i) => (
-        <button
-          key={i}
-          onClick={() => setActive(i)}
-          title={!expanded ? cat.label.replace("\n", " ") : undefined}
-          className={`app__action-button-001 ${active === i ? "app__action-button-002" : "app__action-button-003"}`}
-        >
-          {active === i && (
-            <div className="app__container-003" />
-          )}
-          <span
-            style={{ width: SIDEBAR_COLLAPSED, minWidth: SIDEBAR_COLLAPSED }}
-            className={`app__text-001 ${active === i ? "app__text-002" : "app__text-003"}`}
-          >
-            {cat.emoji === "•••" ? (
-              <span className="app__text-004">•••</span>
-            ) : (
-              cat.emoji
-            )}
-          </span>
-          {expanded && (
-            <span className="app__text-005 animate-fade-in">
-              {cat.label.replace("\n", " ")}
-            </span>
-          )}
-        </button>
-      ))}
-    </div>
-  );
-}
 
-function Sidebar({
-  expanded,
-  onToggle,
-  isMobile,
-}: {
-  expanded: boolean;
-  onToggle: () => void;
-  isMobile: boolean;
-}) {
-  return (
-    <>
-      {/* Backdrop - show on mobile when expanded */}
-      {expanded && isMobile && (
-        <div className="app__overlay-001" onClick={onToggle} />
-      )}
-
-      <aside
-        style={
-          isMobile
-            ? {
-              width: SIDEBAR_EXPANDED,
-              transform: expanded ? "translateX(0)" : "translateX(-120%)",
-            }
-            : { width: expanded ? SIDEBAR_EXPANDED : SIDEBAR_COLLAPSED }
-        }
-        className="app__sidebar-001"
-      >
-        {/* Hamburger toggle row - fixed at top, no logo here */}
-        <div className="app__layout-001">
-          <button
-            onClick={onToggle}
-            style={{ width: SIDEBAR_COLLAPSED, minWidth: SIDEBAR_COLLAPSED }}
-            className="app__action-button-004"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              className="app__icon-001"
-            >
-              <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
-            </svg>
-          </button>
-          {expanded && (
-            <span className="app__text-006 animate-fade-in">
-              Menu
-            </span>
-          )}
-        </div>
-
-        {/* Nav items */}
-        <nav className="app__navigation-001">
-          <div>
-            {NAV_ITEMS.map((item) => (
-              <button
-                key={item.label}
-                title={!expanded ? item.label : undefined}
-                className={`app__action-button-005 ${item.active ? "app__action-button-002" : "app__action-button-003"}`}
-              >
-                {item.active && (
-                  <div className="app__container-004" />
-                )}
-                <span
-                  style={{
-                    width: SIDEBAR_COLLAPSED,
-                    minWidth: SIDEBAR_COLLAPSED,
-                  }}
-                  className={`app__text-007 ${item.active ? "app__text-002" : "app__text-003"}`}
-                >
-                  <Icon name={item.icon} />
-                </span>
-                {expanded && (
-                  <span className="app__text-008 animate-fade-in">
-                    {item.label}
-                    {item.badge && (
-                      <span className="app__status-badge-001">
-                        {item.badge}
-                      </span>
-                    )}
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
-        </nav>
-      </aside>
-    </>
-  );
-}
-
-// ─── Profile Dropdown ─────────────────────────────────────────────────────────
-const PROFILE_MENU = [
-  { icon: "👤", label: "Personal Information" },
-  { icon: "📦", label: "My Orders & Tracking" },
-  { icon: "🛍️", label: "Saved Ration Basket" },
-  { icon: "🛡️", label: "Security & Privacy" },
-  { icon: "🎧", label: "Help & Support" },
-  { icon: "❓", label: "FAQ & Policies" },
-];
-
-function ProfileDropdown({
-  user,
-  onClose,
-  onSignOut,
-}: {
-  user: User | null;
-  onClose: () => void;
-  onSignOut?: () => void;
-}) {
-  const displayName = user?.name || (user?.email ? user.email.split("@")[0] : "Customer");
-  const displayContact = user?.mobile ? `+91 ${user.mobile}` : (user?.email || "");
-  const avatarInitial = (displayName || "C").charAt(0).toUpperCase();
-
-  return (
-    <>
-      <div className="app__overlay-002" onClick={onClose} />
-      <div className="app__card-001">
-        <div className="app__layout-002">
-          <div className="app__pill-001">
-            {user?.avatar ? (
-              <img src={user.avatar} alt={displayName} className="app__image-001" />
-            ) : (
-              avatarInitial
-            )}
-          </div>
-          <div className="app__container-005">
-            <div className="app__container-006">
-              {displayName}
-            </div>
-            <div className="app__container-007">{displayContact}</div>
-          </div>
-        </div>
-        <div className="app__container-008" />
-        <div className="app__container-009">
-          {PROFILE_MENU.map((item) => (
-            <button
-              key={item.label}
-              className="app__action-button-006"
-            >
-              <span className="app__text-009">{item.icon}</span>
-              <span className="app__text-010">
-                {item.label}
-              </span>
-            </button>
-          ))}
-          <div className="app__container-010" />
-          <button
-            onClick={onSignOut}
-            className="app__danger-button-001"
-          >
-            <span className="app__text-009">🚪</span>
-            <span className="app__text-011">Logout</span>
-          </button>
-        </div>
-      </div>
-    </>
-  );
-}
-
-
-
-// ─── Header ───────────────────────────────────────────────────────────────────
-function Header({
-  sidebarWidth,
-  onBack,
-  onCartClick,
-  view,
-  cartCount,
-  user,
-  onSignIn,
-  onSignOut,
-  isMobile,
-  onMenuOpen,
-  onRequestLocation,
-  locationStatus,
-}: {
-  sidebarWidth: number;
-  onBack?: () => void;
-  onCartClick: () => void;
-  view: View;
-  cartCount: number;
-  user: User | null;
-  onSignIn: () => void;
-  onSignOut: () => void;
-  isMobile: boolean;
-  onMenuOpen: () => void;
-  onRequestLocation: () => void;
-  locationStatus: "idle" | "granted" | "denied";
-}) {
-  const [profileOpen, setProfileOpen] = useState(false);
-  return (
-    <header
-      className="app__header-001"
-      style={{ left: 0 }}
-    >
-      {/* Logo always in header */}
-      {view === "home" ? (
-        <div className="app__layout-003">
-          <button
-            onClick={onMenuOpen}
-            className="app__action-button-007"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              className="app__icon-001"
-            >
-              <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
-            </svg>
-          </button>
-          <img
-            src={logoImg}
-            alt="MohallaShop"
-            className="app__image-002"
-            style={LOGO_STYLE}
-          />
-          <span className="app__text-012">
-            MohallaShop
-          </span>
-        </div>
-      ) : (
-        <BackButton onClick={onBack} />
-      )}
-
-      {/* Location */}
-      <button
-        onClick={onRequestLocation}
-        className="app__action-button-008"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="#5B21F5"
-          strokeWidth={2}
-          className="app__icon-002"
-        >
-          <path
-            d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-        <div className="app__container-011">
-          <div className="app__container-012">
-            Delivering To
-          </div>
-          <div className="app__container-013">
-            {locationStatus === "granted"
-              ? "Location enabled"
-              : locationStatus === "denied"
-                ? "Location unavailable"
-                : "Choose location"}
-          </div>
-        </div>
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2}
-          className="app__icon-003"
-        >
-          <path
-            d="M19 9l-7 7-7-7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </button>
-      {/* Search */}
-      <div className="app__container-014">
-        <div className="app__container-015">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            className="app__icon-004"
-          >
-            <path
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </div>
-        <input
-          className="app__form-field-001"
-          placeholder="Search for anything (milk, apple, medicine...)"
-        />
-        <button className="app__action-button-009">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            className="app__icon-005"
-          >
-            <path
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
-      </div>
-
-      <div className="app__layout-004">
-        {/* Cart */}
-        <button
-          onClick={onCartClick}
-          className="app__action-button-010"
-          title="Shopping Cart"
-        >
-          <CartIcon className="app__carticon-001" />
-          {cartCount > 0 && (
-            <span className="app__status-badge-002">
-              {cartCount}
-            </span>
-          )}
-        </button>
-
-        {/* User */}
-        {user ? (
-          <div className="app__container-016">
-            <button
-              onClick={() => setProfileOpen(!profileOpen)}
-              className="app__action-button-011 animate-fade-in"
-            >
-              <div className="app__pill-002">
-                {user.avatar ? (
-                  <img src={user.avatar} alt={user.name} className="app__image-001" />
-                ) : (
-                  (user.name || user.email || "C").charAt(0).toUpperCase()
-                )}
-              </div>
-              <div className="app__container-017">
-                <div className="app__container-018">
-                  Hi, {(user.name || user.email?.split("@")[0] || "Customer").split(" ")[0]}
-                </div>
-              </div>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-                className="app__icon-003"
-              >
-                <path
-                  d="M19 9l-7 7-7-7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-            {profileOpen && (
-              <ProfileDropdown
-                user={user}
-                onClose={() => setProfileOpen(false)}
-                onSignOut={() => {
-                  onSignOut();
-                  setProfileOpen(false);
-                }}
-              />
-            )}
-          </div>
-        ) : (
-          <button
-            onClick={onSignIn}
-            className="app__action-button-012 animate-fade-in"
-          >
-            Login
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              className="app__icon-005"
-            >
-              <path
-                d="M11 16l-4-4m0 0l4-4m-4 4h14"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>
-        )}
-      </div>
-    </header>
-  );
-}
-
-// ─── Home Page Components ─────────────────────────────────────────────────────
+// â”€â”€â”€ Home Page Components â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function HeroBanner() {
   const [riderEntered, setRiderEntered] = useState(false);
 
@@ -877,32 +382,11 @@ function HeroBanner() {
       </div>
     </section>
   );
-} function Categories() {
-  const [active, setActive] = useState(0);
-  return (
-    <div
-      className="app__layout-006 animate-slide-up stagger-2"
-      style={{ scrollbarWidth: "none" }}
-    >
-      {CATEGORIES.map((cat, i) => (
-        <button
-          key={i}
-          onClick={() => setActive(i)}
-          className={`app__action-button-013 hover-lift ${active === i ? "app__action-button-014" : "app__action-button-015"}`}
-        >
-          <div className="app__container-021">{cat.emoji}</div>
-          <div className="app__container-022">
-            {cat.label}
-          </div>
-        </button>
-      ))}
-    </div>
-  );
 }
 
-// ─── Cart Page is modularly imported from "@/components/CartPage" ───────────────
+// â”€â”€â”€ Cart Page is modularly imported from "@/components/CartPage" â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-// ─── Helpers: Phone Normalization ──────────────────────────────────────────
+// â”€â”€â”€ Helpers: Phone Normalization â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function normalizePhone(raw: string): string {
   const digits = (raw || "").replace(/\D/g, "");
   if (digits.length === 10) return `+91${digits}`;
@@ -910,7 +394,7 @@ function normalizePhone(raw: string): string {
   return digits;
 }
 
-// ─── OTP Input (Single 6-digit input box) ───────────────────────────────────
+// â”€â”€â”€ OTP Input (Single 6-digit input box) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function OtpInput({
   value,
   onChange,
@@ -942,7 +426,7 @@ function OtpInput({
           disabled={disabled}
           value={value}
           onChange={handleChange}
-          placeholder="••••••"
+          placeholder="â€¢â€¢â€¢â€¢â€¢â€¢"
           className="app__form-field-002"
         />
       </div>
@@ -953,7 +437,7 @@ function OtpInput({
   );
 }
 
-// ─── Login Page ───────────────────────────────────────────────────────────────
+// â”€â”€â”€ Login Page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function LoginPage({
   onLogin,
   onGoRegister,
@@ -1390,7 +874,7 @@ function LoginPage({
                 </p>
               </div>
 
-              {/* Single Login Input: [ 👤 | Mobile number / Email ID ] */}
+              {/* Single Login Input: [ ðŸ‘¤ | Mobile number / Email ID ] */}
               <div className="app__container-030">
                 <div
                   className={`app__layout-014 ${isInputFocused
@@ -1446,13 +930,13 @@ function LoginPage({
               {/* Dynamic Error / Notice Messages */}
               {newUserNotice && (
                 <div className="app__container-034 animate-fade-in">
-                  👋 No account found. Redirecting to registration…
+                  ðŸ‘‹ No account found. Redirecting to registrationâ€¦
                 </div>
               )}
 
               {error && (
                 <p className="app__copy-004 animate-shake">
-                  <span>⚠️</span>
+                  <span>âš ï¸</span>
                   <span>{error}</span>
                 </p>
               )}
@@ -1479,12 +963,12 @@ function LoginPage({
                       <circle className="app__circle-001" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                       <path className="app__path-001" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                     </svg>
-                    <span>Sending OTP…</span>
+                    <span>Sending OTPâ€¦</span>
                   </>
                 ) : (
                   <>
                     <span>Continue</span>
-                    <span className="app__text-022">→</span>
+                    <span className="app__text-022">â†’</span>
                   </>
                 )}
               </button>
@@ -1516,7 +1000,7 @@ function LoginPage({
                 </h2>
                 <div className="app__container-040">
                   <p className="app__copy-005">
-                    <span>📩</span>
+                    <span>ðŸ“©</span>
                     <span className="app__text-023">Verification code sent to {resolvedEmail || identifier}</span>
                   </p>
                 </div>
@@ -1546,7 +1030,7 @@ function LoginPage({
                 {/* Helpful Spam / Promotions note */}
                 <div className="app__layout-017">
                   <div className="app__layout-018">
-                    <span className="app__text-024">💡</span>
+                    <span className="app__text-024">ðŸ’¡</span>
                     <span className="app__text-023">Not in inbox? Check <b>Spam</b> or <b>Updates</b> folder</span>
                   </div>
                   <a
@@ -1555,13 +1039,13 @@ function LoginPage({
                     rel="noopener noreferrer"
                     className="app__a-001"
                   >
-                    Open Gmail ↗
+                    Open Gmail â†—
                   </a>
                 </div>
 
                 {error && (
                   <p className="app__copy-006">
-                    <span>⚠️</span>
+                    <span>âš ï¸</span>
                     <span>{error}</span>
                   </p>
                 )}
@@ -1577,12 +1061,12 @@ function LoginPage({
                         <circle className="app__circle-001" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                         <path className="app__path-001" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                       </svg>
-                      <span>Verifying…</span>
+                      <span>Verifyingâ€¦</span>
                     </>
                   ) : (
                     <>
                       <span>Verify Email</span>
-                      <span className="app__text-025">→</span>
+                      <span className="app__text-025">â†’</span>
                     </>
                   )}
                 </button>
@@ -1622,7 +1106,7 @@ function LoginPage({
   );
 }
 
-// ─── Register Page ────────────────────────────────────────────────────────────
+// â”€â”€â”€ Register Page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function RegisterPage({
   initialEmail = "",
   initialMobile = "",
@@ -2004,7 +1488,7 @@ function RegisterPage({
               {initialEmail && (
                 <div className="app__container-046 animate-fade-in">
                   <p className="app__copy-008">
-                    <span>👋</span>
+                    <span>ðŸ‘‹</span>
                     <span>Welcome! Complete your details to register:</span>
                   </p>
                 </div>
@@ -2049,7 +1533,7 @@ function RegisterPage({
                   </div>
                   {errors.name && (
                     <p className="app__copy-009">
-                      <span>⚠️</span>
+                      <span>âš ï¸</span>
                       <span>{errors.name}</span>
                     </p>
                   )}
@@ -2092,7 +1576,7 @@ function RegisterPage({
                   </div>
                   {errors.email && (
                     <p className="app__copy-009">
-                      <span>⚠️</span>
+                      <span>âš ï¸</span>
                       <span>{errors.email}</span>
                     </p>
                   )}
@@ -2139,7 +1623,7 @@ function RegisterPage({
                   </div>
                   {errors.mobile && (
                     <p className="app__copy-009">
-                      <span>⚠️</span>
+                      <span>âš ï¸</span>
                       <span>{errors.mobile}</span>
                     </p>
                   )}
@@ -2159,12 +1643,12 @@ function RegisterPage({
                         <circle className="app__circle-001" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                         <path className="app__path-001" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                       </svg>
-                      <span>Sending OTP to Email…</span>
+                      <span>Sending OTP to Emailâ€¦</span>
                     </>
                   ) : (
                     <>
                       <span>Send OTP to Email</span>
-                      <span className="app__text-022">→</span>
+                      <span className="app__text-022">â†’</span>
                     </>
                   )}
                 </button>
@@ -2215,7 +1699,7 @@ function RegisterPage({
             </div>
           </form>
         ) : (
-          /* SCREEN 2 — OTP VERIFICATION */
+          /* SCREEN 2 â€” OTP VERIFICATION */
           <div className="app__layout-022">
             <div className="app__layout-011">
               {/* Centered Logo Area */}
@@ -2288,7 +1772,7 @@ function RegisterPage({
                 {/* Helpful Spam / Promotions note */}
                 <div className="app__layout-017">
                   <div className="app__layout-018">
-                    <span className="app__text-024">💡</span>
+                    <span className="app__text-024">ðŸ’¡</span>
                     <span className="app__text-023">Not in inbox? Check <b>Spam</b> or <b>Updates</b> folder</span>
                   </div>
                   <a
@@ -2297,13 +1781,13 @@ function RegisterPage({
                     rel="noopener noreferrer"
                     className="app__a-001"
                   >
-                    Open Gmail ↗
+                    Open Gmail â†—
                   </a>
                 </div>
 
                 {errors.otp && (
                   <p className="app__copy-013 animate-shake">
-                    <span>⚠️</span>
+                    <span>âš ï¸</span>
                     <span>{errors.otp}</span>
                   </p>
                 )}
@@ -2321,12 +1805,12 @@ function RegisterPage({
                           <circle className="app__circle-001" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                           <path className="app__path-001" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                         </svg>
-                        <span>Verifying…</span>
+                        <span>Verifyingâ€¦</span>
                       </>
                     ) : (
                       <>
                         <span>Verify Email</span>
-                        <span className="app__text-022">→</span>
+                        <span className="app__text-022">â†’</span>
                       </>
                     )}
                   </button>
@@ -2371,7 +1855,7 @@ function RegisterPage({
 
 
 
-// ─── Cookie Consent Banner ───────────────────────────────────────────────────
+// â”€â”€â”€ Cookie Consent Banner â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const COOKIE_CONSENT_KEY = "MohallShop_cookie_consent";
 
 function CookieConsentBanner({ onOpenPolicy }: { onOpenPolicy: (tab: PolicyTab) => void }) {
@@ -2400,7 +1884,7 @@ function CookieConsentBanner({ onOpenPolicy }: { onOpenPolicy: (tab: PolicyTab) 
       <div className="app__layout-024">
         <div className="app__container-055" id="cookie-consent-text">
           <p className="app__copy-014">
-            <span>🍪</span> We value your privacy
+            <span>ðŸª</span> We value your privacy
           </p>
           <p className="app__copy-015">
             MohallaShop uses browser storage (not tracking cookies) for essential functions like keeping you logged in and saving your cart. No third-party analytics or advertising trackers are used.{" "}
@@ -2434,7 +1918,7 @@ function CookieConsentBanner({ onOpenPolicy }: { onOpenPolicy: (tab: PolicyTab) 
   );
 }
 
-// ─── App ──────────────────────────────────────────────────────────────────────
+// â”€â”€â”€ App â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export default function App() {
   return <Suspense fallback={<HomePageSkeleton includeHeader={false} />}><AppContent /></Suspense>;
 }
@@ -2645,9 +2129,9 @@ function AppContent() {
               slug: s.slug || slugifyShop(s.name),
               name: s.name,
               tag: s.tag || s.category || "Grocery",
-              dist: s.distance || "0.4 km · Morena",
-              time: s.delivery_time || "15–25 min",
-              min: s.minimum_order || "₹99",
+              dist: s.distance || "0.4 km Â· Morena",
+              time: s.delivery_time || "15â€“25 min",
+              min: s.minimum_order || "â‚¹99",
               rating: String(s.rating || "4.9"),
               img: validImg,
               address: s.address,
@@ -2819,7 +2303,7 @@ function AppContent() {
       return "Select Location";
     }
   });
-  const [deliveryTime, setDeliveryTime] = useState<string>("15–25 min");
+  const [deliveryTime, setDeliveryTime] = useState<string>("15â€“25 min");
   const [isLocating, setIsLocating] = useState<boolean>(false);
   const [showLocationModal, setShowLocationModal] = useState<boolean>(false);
   const [selectedGridCategory, setSelectedGridCategory] = useState<CategoryTileItem | null>(null);
@@ -2827,7 +2311,7 @@ function AppContent() {
   // Synchronize deliveryTime dynamically with selected activeShop or cart store
   useEffect(() => {
     if (view === "shop" && activeShop) {
-      setDeliveryTime(activeShop.time || activeShop.delivery_time || "15–25 min");
+      setDeliveryTime(activeShop.time || activeShop.delivery_time || "15â€“25 min");
     } else if (cartItems.length > 0) {
       const firstShopName = cartItems[0]?.shop;
       const matched = shops.find((s) => s.name === firstShopName);
@@ -3074,7 +2558,7 @@ function AppContent() {
             img: item.img || candidate.img,
             price: item.price || candidate.price,
             mrp: item.mrp || candidate.mrp,
-            emoji: item.emoji || candidate.emoji || "🛍️",
+            emoji: item.emoji || candidate.emoji || "ðŸ›ï¸",
           });
           return;
         }
@@ -4738,7 +4222,7 @@ function AppContent() {
                     />
                   </div>
 
-                  {/* ₹99 DEALS: Positioned directly below Nearby Shops as requested */}
+                  {/* â‚¹99 DEALS: Positioned directly below Nearby Shops as requested */}
                   <Deals
                     cartItems={cartItems}
                     onAdd={addToCart}
@@ -5015,7 +4499,7 @@ function AppContent() {
                       id: matchedId,
                       name: catLabel.replace(/\n/g, " "),
                       img: "/categories/" + (matchedId === "fruits-veg" ? "fruits-veg.jpg" : matchedId === "dairy" ? "dairy-milk.jpg" : matchedId === "atta-dal" ? "atta-rice-dal.jpg" : matchedId === "oil-masala" ? "oil-masala.jpg" : matchedId === "bakery" ? "bakery-bread.jpg" : matchedId === "meat-fish" ? "meat-fish.jpg" : matchedId === "household" ? "household.jpg" : matchedId === "personal-care" ? "personal-care.jpg" : matchedId === "medicines" ? "medicines.jpg" : matchedId === "pet-care" ? "pet-care.jpg" : "snacks.jpg"),
-                      emoji: "🛒",
+                      emoji: "ðŸ›’",
                       bg: "#FFFFFF",
                       searchQuery: matchedId,
                     });
@@ -5025,7 +4509,7 @@ function AppContent() {
                       id: catItem.id,
                       name: catItem.name.replace(/\n/g, " "),
                       img: catItem.image,
-                      emoji: "🛒",
+                      emoji: "ðŸ›’",
                       bg: "#FFFFFF",
                       searchQuery: catItem.cleanQuery || catItem.id,
                     });
@@ -5389,13 +4873,13 @@ function AppContent() {
           />
         )}
 
-      {/* ─── USER-VISIBLE CART ERROR TOAST ─── */}
+      {/* â”€â”€â”€ USER-VISIBLE CART ERROR TOAST â”€â”€â”€ */}
       {cartError && (
         <div
           role="alert"
           className="app__layout-029 animate-fade-in"
         >
-          <span>⚠️</span>
+          <span>âš ï¸</span>
           <span>{cartError}</span>
           <button
             type="button"
@@ -5403,7 +4887,7 @@ function AppContent() {
             className="app__action-button-025"
             aria-label="Dismiss cart error"
           >
-            ✕
+            âœ•
           </button>
         </div>
       )}
@@ -5426,7 +4910,7 @@ function AppContent() {
         />
       )}
 
-      {/* ─── BOTTOM NAVIGATION BAR (Home, Search, Shops, Orders, Profile) ─── */}
+      {/* â”€â”€â”€ BOTTOM NAVIGATION BAR (Home, Search, Shops, Orders, Profile) â”€â”€â”€ */}
       <BottomNavBar
         currentView={view}
         accountSection={accountSection}
