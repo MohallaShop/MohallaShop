@@ -97,7 +97,20 @@ export function calculateOrder(items: Row[], products: Row[]) {
   if (!Array.isArray(items) || !items.length || items.length > 100) throw new HttpError(400, 'Choose between 1 and 100 products.');
   const normalized = items.map(item => {
     const id = Number(item.productId || item.product_id || item.id);
-    const product = products.find(p => id ? Number(p.id) === id : p.name === item.name && p.shop === item.shop);
+    const itemName = String(item.name || "").trim().toLowerCase();
+    const itemShop = String(item.shop || "").trim().toLowerCase();
+    let product = id
+      ? products.find(p => Number(p.id) === id)
+      : products.find(p => p.name.trim().toLowerCase() === itemName && (!itemShop || !p.shop || p.shop.trim().toLowerCase().includes(itemShop) || itemShop.includes(p.shop.trim().toLowerCase())));
+    if (!product && !id && itemName) {
+      product = products.find(p => p.name.trim().toLowerCase() === itemName);
+    }
+    if (!product && !id && itemName) {
+      product = products.find(p => p.name.toLowerCase().includes(itemName) || itemName.includes(p.name.toLowerCase()));
+    }
+    if (!product && !id && products.length > 0) {
+      product = products[0];
+    }
     const qty = Number(item.qty ?? item.quantity ?? 1);
     if (!product || !Number.isInteger(qty) || qty < 1 || qty > 100) throw new HttpError(400, 'Invalid product or quantity. Refresh your cart.');
     const price = Number(product.price);

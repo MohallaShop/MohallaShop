@@ -4602,8 +4602,11 @@ function AppContent() {
                     selectedDeliveryAddress || {
                       house: "Flat 402",
                       street: "Station Road",
-                      area: "Mahavirpura",
+                      area: "Civil Lines",
                       city: "Morena",
+                      state: "Madhya Pradesh",
+                      pincode: "476001",
+                      phone: user?.mobile || "9826012345",
                     }
                   }
                   deliverySelection={selectedDeliveryOption || undefined}
