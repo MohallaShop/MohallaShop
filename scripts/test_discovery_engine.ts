@@ -20,7 +20,7 @@ import {
   calculateGenuineDiscount,
   isProductInStock,
   getRankedProductsForSection,
-} from "../src/lib/productDiscoveryEngine.ts";
+} from "../shared/src/lib/productDiscoveryEngine.ts";
 import {
   getDiscoverySections,
   invalidateDiscoveryCache,

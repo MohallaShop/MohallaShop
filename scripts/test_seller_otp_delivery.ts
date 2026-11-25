@@ -59,7 +59,7 @@ assert.equal(cooldown.response.status, 429);
 assert.equal(cooldown.sent.length, 0);
 
 // Exercise frontend error handling so failed requests never report "OTP sent".
-const clientSource = fs.readFileSync("src/lib/sellerApi.ts", "utf8").replaceAll("import.meta.env", "({ PROD: false })");
+const clientSource = fs.readFileSync("seller/src/lib/sellerApi.ts", "utf8").replaceAll("import.meta.env", "({ PROD: false })");
 const clientJs = ts.transpileModule(clientSource, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
 for (const failure of [false, true]) {
   const exports = {};

@@ -8,11 +8,12 @@
     "moduleResolution": "bundler",
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"],
+      "@/*": ["./customer/src/*"],
+      "@customer/*": ["./customer/src/*"],
+      "@seller/*": ["./seller/src/*"],
+      "@rider/*": ["./rider/src/*"],
       "@admin/*": ["./admin/src/*"],
-      "@mohallashop/shared-types": ["./packages/shared-types/src/index.ts"],
-      "@mohallashop/api-client": ["./packages/api-client/src/index.ts"],
-      "@mohallashop/ui": ["./packages/ui/src/index.ts"]
+      "@shared/*": ["./shared/src/*"]
     },
     "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
@@ -23,6 +24,6 @@
     "strict": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "admin/src", "vite.config.ts"],
+  "include": ["main.tsx", "customer/src", "seller/src", "rider/src", "admin/src", "shared/src", "vite.config.ts"],
   "exclude": ["node_modules", "dist", "apps", "backend"]
 }

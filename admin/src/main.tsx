@@ -1,4 +1,4 @@
-import SitePasswordGate from "../../src/components/SitePasswordGate";
+import SitePasswordGate from "@shared/components/SitePasswordGate";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { App } from "./App";

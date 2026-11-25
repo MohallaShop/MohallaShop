@@ -13,6 +13,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "../../admin/src"),
+      "@shared": path.resolve(import.meta.dirname, "../../shared/src"),
     },
   },
   server: {

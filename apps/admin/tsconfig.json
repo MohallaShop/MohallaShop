@@ -14,6 +14,9 @@
     "paths": {
       "@/*": [
         "../../admin/src/*"
+      ],
+      "@shared/*": [
+        "../../shared/src/*"
       ]
     },
     "resolveJsonModule": true,

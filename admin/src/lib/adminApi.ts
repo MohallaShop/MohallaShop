@@ -1,4 +1,4 @@
-import { apiFetch as fetch } from "../../../src/lib/http";
+import { apiFetch as fetch } from "@shared/lib/http";
 const TOKEN_KEY = "mohallashop_admin_token";
 
 export function getAdminToken(): string | null {

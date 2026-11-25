@@ -45,7 +45,7 @@ function getFileLastmod(relPath, fallback = TODAY) {
 export const STATIC_ROUTES = [
   {
     path: "/",
-    file: "src/App.tsx",
+    file: "customer/src/App.tsx",
     priority: "1.0",
     changefreq: "daily",
     title: "MohallaShop - Apne Mohalle Ki Dukan",
@@ -53,7 +53,7 @@ export const STATIC_ROUTES = [
   },
   {
     path: "/all-shops",
-    file: "src/components/AllShopsPage.tsx",
+    file: "customer/src/components/AllShopsPage.tsx",
     priority: "0.9",
     changefreq: "daily",
     title: "All Local Stores & Kirana Dukaan - MohallaShop",
@@ -61,7 +61,7 @@ export const STATIC_ROUTES = [
   },
   {
     path: "/categories",
-    file: "src/components/CategoriesPage.tsx",
+    file: "customer/src/components/CategoriesPage.tsx",
     priority: "0.9",
     changefreq: "weekly",
     title: "Shop by Category - Fresh Groceries & Daily Needs | MohallaShop",
@@ -69,7 +69,7 @@ export const STATIC_ROUTES = [
   },
   {
     path: "/products",
-    file: "src/components/ProductListingPage.tsx",
+    file: "customer/src/components/ProductListingPage.tsx",
     priority: "0.9",
     changefreq: "daily",
     title: "Products, Daily Deals & Discounts - MohallaShop",
@@ -77,7 +77,7 @@ export const STATIC_ROUTES = [
   },
   {
     path: "/combo-offers",
-    file: "src/components/ComboOffersPage.tsx",
+    file: "customer/src/components/ComboOffersPage.tsx",
     priority: "0.8",
     changefreq: "daily",
     title: "Value Packs & Combo Offers - MohallaShop",
@@ -85,7 +85,7 @@ export const STATIC_ROUTES = [
   },
   {
     path: "/search",
-    file: "src/components/SearchPage.tsx",
+    file: "customer/src/components/SearchPage.tsx",
     priority: "0.7",
     changefreq: "weekly",
     title: "Search Essentials & Groceries - MohallaShop",
@@ -211,7 +211,7 @@ export async function generateSitemapXml() {
   }
 
   // 2. High-Value Public Category Landing Routes
-  const categoriesFileLastmod = getFileLastmod("src/components/CategoriesPage.tsx");
+  const categoriesFileLastmod = getFileLastmod("customer/src/components/CategoriesPage.tsx");
   for (const cat of PUBLIC_CATEGORY_ROUTES) {
     const loc = `${BASE_URL}/category/${cat.slug}`;
     urlEntries.push(`  <url>
@@ -308,7 +308,7 @@ function generateSellerSitemapXml() {
   const SELLER_BASE = "https://seller.mohallashop.in";
   // Only the public seller onboarding intro page is submitted for indexing.
   // /register, /login, /status, and /dashboard are excluded from search indexing.
-  const sellerLastmod = getFileLastmod("src/components/seller/SellerIntroPage.tsx");
+  const sellerLastmod = getFileLastmod("seller/customer/src/components/seller/SellerIntroPage.tsx");
   const sellerRoutes = [
     { path: "/", priority: "1.0", changefreq: "weekly", lastmod: sellerLastmod },
   ];
@@ -333,7 +333,7 @@ function generatePartnerSitemapXml() {
   const PARTNER_BASE = "https://partner.mohallashop.in";
   // Only the public rider onboarding intro page is submitted for indexing.
   // /register, /login, and /status are excluded from search results.
-  const partnerLastmod = getFileLastmod("src/components/seller/SellerIntroPage.tsx");
+  const partnerLastmod = getFileLastmod("seller/customer/src/components/seller/SellerIntroPage.tsx");
   const partnerRoutes = [
     { path: "/", priority: "1.0", changefreq: "weekly", lastmod: partnerLastmod },
   ];

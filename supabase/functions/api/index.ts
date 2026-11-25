@@ -1,4 +1,4 @@
-import { classifyProduct, getRankedProductsForSection } from "../../../src/lib/productDiscoveryEngine.ts";
+import { classifyProduct, getRankedProductsForSection } from "../../../shared/src/lib/productDiscoveryEngine.ts";
 import * as h3 from "npm:h3-js@4.5.0";
 import { authorizeRequest, signToken, verifyToken, redactSecrets, calculateOrder, sanitizeProduct, documentLinks, HttpError } from "../../../server/security.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.116.0";

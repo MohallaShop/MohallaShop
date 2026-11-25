@@ -19,13 +19,13 @@
     "baseUrl": ".",
     "paths": {
       "@/*": [
-        "../../src/*"
-      ],
-      "@admin/*": [
-        "../../admin/src/*"
+        "../../customer/src/*"
       ],
       "@customer/*": [
-        "src/*"
+        "../../customer/src/*"
+      ],
+      "@shared/*": [
+        "../../shared/src/*"
       ]
     },
     "noEmit": true

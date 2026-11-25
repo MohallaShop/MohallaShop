@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const rootDir = process.cwd();
-const srcImg = path.join(rootDir, "src/imports/mohallashop.jpg");
+const srcImg = path.join(rootDir, "customer/src/imports/mohallashop.jpg");
 const b64 = fs.readFileSync(srcImg).toString("base64");
 
 // 1. Copy mohallashop.jpg to public/

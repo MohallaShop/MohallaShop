@@ -6,7 +6,7 @@ console.log('RUNNING COMPREHENSIVE SHOP-CLICK & SHOP-PROFILE TESTS');
 console.log('====================================================\n');
 
 // 1. Check mockData.ts export of SHOPS, slugifyShop, findShopByIdOrSlug
-const mockDataContent = fs.readFileSync('src/data/mockData.ts', 'utf8');
+const mockDataContent = fs.readFileSync('customer/src/data/mockData.ts', 'utf8');
 
 // Dynamic test of slugifyShop and findShopByIdOrSlug
 function slugifyShop(name) {
@@ -56,7 +56,7 @@ assert.strictEqual(findShopByIdOrSlug('non-existent-99', SHOPS), undefined);
 console.log('✓ All shop IDs and slugs resolve correctly (TEST 1, 2, 3 route integrity PASSED)\n');
 
 // 2. Check HomeSections.tsx Clickable Card & View Detail
-const homeSectionsContent = fs.readFileSync('src/components/HomeSections.tsx', 'utf8');
+const homeSectionsContent = fs.readFileSync('customer/src/components/HomeSections.tsx', 'utf8');
 console.log('TEST HOMEPAGE SHOP CARD & VIEW DETAIL:');
 // Check that the shop card container has onClick
 assert(
@@ -74,7 +74,7 @@ assert(
 console.log('✓ Entire shop card is clickable AND View Detail calls same onShopDetail (TEST 1, 2, 3, 4 PASSED)\n');
 
 // 3. Check App.tsx Navigation and Homepage isolation
-const appContent = fs.readFileSync('src/App.tsx', 'utf8');
+const appContent = fs.readFileSync('customer/src/App.tsx', 'utf8');
 console.log('TEST APP NAVIGATION & HOMEPAGE STATE:');
 // Check that HomeShopCards receives goToShop for both select and detail
 assert(
@@ -112,7 +112,7 @@ assert(
 console.log('✓ App.tsx routing, history pushState, popState, and homepage isolation PASSED (TEST 7, 8, 9)\n');
 
 // 4. Check ShopPage.tsx Product Integrity and Category Filtering
-const shopPageContent = fs.readFileSync('src/components/ShopPage.tsx', 'utf8');
+const shopPageContent = fs.readFileSync('customer/src/components/ShopPage.tsx', 'utf8');
 console.log('TEST SHOP PROFILE PRODUCT INTEGRITY & ISOLATION:');
 // Check that store catalogs are isolated by category/store type
 assert(shopPageContent.includes('function getStoreCatalog(shop: Shop)'), 'ShopPage must use store-specific catalog mapping');

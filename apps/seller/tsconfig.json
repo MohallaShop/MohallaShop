@@ -19,10 +19,13 @@
     "baseUrl": ".",
     "paths": {
       "@/*": [
-        "../../src/*"
+        "../../seller/src/*"
       ],
       "@seller/*": [
-        "src/*"
+        "../../seller/src/*"
+      ],
+      "@shared/*": [
+        "../../shared/src/*"
       ]
     },
     "noEmit": true

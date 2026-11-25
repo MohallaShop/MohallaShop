@@ -15,8 +15,9 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      "@": path.resolve(import.meta.dirname, "../../src"),
-      "@seller": path.resolve(import.meta.dirname, "./src"),
+      "@": path.resolve(import.meta.dirname, "../../seller/src"),
+      "@seller": path.resolve(import.meta.dirname, "../../seller/src"),
+      "@shared": path.resolve(import.meta.dirname, "../../shared/src"),
     },
   },
   server: {

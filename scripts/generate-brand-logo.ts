@@ -75,5 +75,5 @@ const svgLogo = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" w
 
 // Save SVG versions
 fs.writeFileSync(path.join(rootDir, "public/favicon.svg"), svgLogo, "utf-8");
-fs.writeFileSync(path.join(rootDir, "src/imports/mohalla_bag_logo.svg"), svgLogo, "utf-8");
+fs.writeFileSync(path.join(rootDir, "customer/src/imports/mohalla_bag_logo.svg"), svgLogo, "utf-8");
 console.log("Generated clean SVG brand logo matching Image 2!");

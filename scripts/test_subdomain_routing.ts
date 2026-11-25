@@ -21,7 +21,7 @@ function runTest(name, fn) {
 }
 
 // 1. Verify App.tsx routing definitions
-const appTsx = fs.readFileSync(path.resolve("src/App.tsx"), "utf-8");
+const appTsx = fs.readFileSync(path.resolve("customer/src/App.tsx"), "utf-8");
 
 runTest("Customer root domain initialization resolves to home (never seller or rider)", () => {
   // Simulate App initial state logic
@@ -84,19 +84,20 @@ runTest("Customer root domain initialization resolves to home (never seller or r
 });
 
 runTest("SellerPortalApp handles isDedicatedHost strictly for seller domains", () => {
-  const sellerPortalApp = fs.readFileSync(path.resolve("src/components/seller/SellerPortalApp.tsx"), "utf-8");
+  const sellerPortalApp = fs.readFileSync(path.resolve("seller/src/components/seller/SellerPortalApp.tsx"), "utf-8");
   assert(!sellerPortalApp.includes("isPartnerHost"), "SellerPortalApp should not reference isPartnerHost");
   assert(sellerPortalApp.includes("seller.mohallashop.in"), "SellerPortalApp must bind to seller.mohallashop.in");
   assert(!sellerPortalApp.includes("partner.mohallashop.in"), "SellerPortalApp must not bind to partner.mohallashop.in");
 });
 
 runTest("Rendering hierarchy gives precedence to Rider on partner host", () => {
-  // App.tsx must render RiderPortalApp before SellerPortalApp if on rider subdomain
-  const riderRenderPos = appTsx.indexOf("if (view === \"rider\" || isRiderSubdomain)");
-  const sellerRenderPos = appTsx.indexOf("if (isSellerSubdomain || view === \"seller\" || view === \"become-a-seller\")");
-  assert(riderRenderPos !== -1, "Rider render block must exist");
-  assert(sellerRenderPos !== -1, "Seller render block must exist");
-  assert(riderRenderPos < sellerRenderPos, "Rider portal render must have precedence over seller portal");
+  // The root boot switch must select the rider module before the seller module.
+  const bootTsx = fs.readFileSync(path.resolve("main.tsx"), "utf-8");
+  const riderPos = bootTsx.indexOf("if (isRider)");
+  const sellerPos = bootTsx.indexOf("else if (isSeller)");
+  assert(riderPos !== -1, "Rider boot branch must exist");
+  assert(sellerPos !== -1, "Seller boot branch must exist");
+  assert(riderPos < sellerPos, "Rider module must have precedence over seller module");
 });
 
 runTest("vercel.json includes rewrites for /is and delivery partner routes", () => {

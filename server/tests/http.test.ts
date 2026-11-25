@@ -26,7 +26,7 @@ test('transport deduplicates, isolates identities, cancels consumers and never r
     getSession: async () => ({ data: { session } }),
     onAuthStateChange: (callback: any) => { authChanged = callback; },
   } };
-  const source = readFileSync(new URL('../../src/lib/http.ts', import.meta.url), 'utf8')
+  const source = readFileSync(new URL('../../shared/src/lib/http.ts', import.meta.url), 'utf8')
     .replace("import { supabase } from './supabase';", 'const supabase = globalThis.__runtimeSupabase;')
     .replace('import.meta.env.VITE_API_BASE_URL', 'undefined');
   const javascript = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;

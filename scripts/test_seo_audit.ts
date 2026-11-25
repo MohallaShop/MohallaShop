@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
-import { isGenuinePublicShop, getShopPageSEO, getCategoryPageSEO, DUMMY_SHOP_SLUGS, MAIN_BASE_URL } from "../src/lib/seo.ts";
+import { isGenuinePublicShop, getShopPageSEO, getCategoryPageSEO, DUMMY_SHOP_SLUGS, MAIN_BASE_URL } from "../shared/src/lib/seo.ts";
 import { testGSCConnection, getGSCCredentials } from "../server/google-search-console.ts";
 import { PUBLIC_CATEGORY_ROUTES } from "./generate-sitemap.ts";
 
@@ -188,7 +188,7 @@ assert(
 // --------------------------------------------------------------------------
 // TEST 7: VIDEO CHECKLIST - TITLE LENGTHS (50 TO 60 CHARACTERS)
 // --------------------------------------------------------------------------
-const appTsxPath = path.resolve(rootDir, "src/App.tsx");
+const appTsxPath = path.resolve(rootDir, "customer/src/App.tsx");
 const appTsxContent = fs.readFileSync(appTsxPath, "utf-8");
 
 const pageTitles = [
@@ -287,7 +287,7 @@ assert(
 // --------------------------------------------------------------------------
 // TEST 10: ACCESSIBLE H1 TAG ON SEARCH PAGE & MODALS USING H2
 // --------------------------------------------------------------------------
-const searchPageContent = fs.readFileSync(path.resolve(rootDir, "src/components/SearchPage.tsx"), "utf-8");
+const searchPageContent = fs.readFileSync(path.resolve(rootDir, "customer/src/components/SearchPage.tsx"), "utf-8");
 assert(
   searchPageContent.includes("<h1"),
   "SearchPage has an accessible H1 tag for search engine bots"
@@ -301,7 +301,7 @@ assert(
 // --------------------------------------------------------------------------
 // TEST 11: CRAWLABLE ANCHOR TAGS IN FOOTER
 // --------------------------------------------------------------------------
-const footerContent = fs.readFileSync(path.resolve(rootDir, "src/components/Footer.tsx"), "utf-8");
+const footerContent = fs.readFileSync(path.resolve(rootDir, "customer/src/components/Footer.tsx"), "utf-8");
 assert(
   footerContent.includes('href="/all-shops"'),
   "Footer contains crawlable <a href='/all-shops'> link"
