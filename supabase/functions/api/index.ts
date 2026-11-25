@@ -1,7 +1,9 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import * as h3 from "npm:h3-js@4.5.0";
+import { authorizeRequest, signToken, verifyToken, redactSecrets, calculateOrder, sanitizeProduct, documentLinks, HttpError } from "../../../server/security.mjs";
+import { createClient } from "npm:@supabase/supabase-js@2.116.0";
 import crypto from "node:crypto";
 import { Buffer } from "node:buffer";
-import bcrypt from "npm:bcryptjs@2.4.3";
+import bcrypt from "npm:bcryptjs@3.0.3";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -17,18 +19,23 @@ const supabase = createClient(
   },
 );
 
+const requestBodies = new WeakMap<Request, any>();
+const requestUsers = new WeakMap<Request, string>();
+const requestSessions = new WeakMap<Request, string>();
+const sessionSecret = Deno.env.get("JWT_SECRET") || SUPABASE_SERVICE_ROLE_KEY;
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
   "Access-Control-Allow-Headers":
-    "Content-Type, Authorization, X-User-Id, X-Session-Id, apikey, x-admin-token, x-session-token",
+    "Content-Type, Authorization, X-User-Id, X-Session-Id, X-Seller-Token, X-Seller-Registration-Token, X-Site-Token, apikey, x-admin-token, x-session-token",
 };
 
 // In-memory sliding window rate limiter & session store
 const rateLimitStore = new Map<string, number[]>();
 const adminSessions = new Map<string, { id: number; username: string; role: string; expiresAt: number }>();
 
-const RIDER_TOKEN_SECRET = SUPABASE_SERVICE_ROLE_KEY || "mohalla_rider_prod_secret_token";
+const RIDER_TOKEN_SECRET = sessionSecret;
 
 function signRiderToken(riderId: number): string {
   const exp = Date.now() + 30 * 24 * 60 * 60 * 1000; // 30 days
@@ -86,8 +93,9 @@ function checkRateLimit(key: string, maxRequests = 60, windowMs = 60000): { allo
   return { allowed: true, remaining: maxRequests - timestamps.length, retryAfter: 0 };
 }
 
-function json(data: unknown, status = 200) {
-  return new Response(JSON.stringify(data), {
+async function json(data: any, status = 200) {
+  if (data?.success && data?.seller?.id) data.sellerToken = signToken({ kind: "seller", id: data.seller.id }, sessionSecret);
+  return new Response(JSON.stringify(await documentLinks(redactSecrets(data), supabase.storage)), {
     status,
     headers: {
       ...corsHeaders,
@@ -97,11 +105,14 @@ function json(data: unknown, status = 200) {
 }
 
 async function body(req: Request) {
-  try {
-    return await req.json();
-  } catch {
-    return {};
-  }
+  if (requestBodies.has(req)) return requestBodies.get(req);
+  const raw = await req.text();
+  if (new TextEncoder().encode(raw).length > 1024 * 1024) throw new HttpError(413, "Request body is too large.");
+  let value;
+  try { value = raw ? JSON.parse(raw) : {}; } catch { throw new HttpError(400, "Invalid JSON request."); }
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new HttpError(400, "Expected a JSON object.");
+  requestBodies.set(req, value);
+  return value;
 }
 
 function isUuid(value: unknown) {
@@ -111,38 +122,15 @@ function isUuid(value: unknown) {
 }
 
 function getUserId(req: Request, url: URL, data: any = {}) {
-  const value =
-    req.headers.get("x-user-id") ||
-    url.searchParams.get("userId") ||
-    data?.userId ||
-    null;
-
-  if (!value || value === "null" || value === "undefined") return null;
-
-  return String(value).trim();
+  return requestUsers.get(req) || null;
 }
 
 function getSessionId(req: Request, url: URL, data: any = {}) {
-  return (
-    req.headers.get("x-session-id") ||
-    url.searchParams.get("sessionId") ||
-    data?.sessionId ||
-    "default-session"
-  );
+  return requestSessions.get(req) || "unavailable-session";
 }
 
 function userFilter(query: any, userId: string | null, sessionId: string) {
-  if (isUuid(userId)) {
-    return query.or(`user_id.eq.${userId},session_id.eq.${sessionId}`);
-  }
-
-  if (userId && !Number.isNaN(Number(userId))) {
-    return query.or(
-      `legacy_user_id.eq.${Number(userId)},session_id.eq.${sessionId}`,
-    );
-  }
-
-  return query.eq("session_id", sessionId);
+  return userId ? query.eq("user_id", userId) : query.eq("session_id", sessionId).is("user_id", null);
 }
 
 function generateOrderNumber() {
@@ -251,15 +239,12 @@ function fromBase64Url(input: string): string {
 
 function signAdminSessionToken(user: { id: number; username: string; role: string; expiresAt: number }): string {
   const payloadStr = toBase64Url(JSON.stringify(user));
-  const sig = crypto.createHmac("sha256", SUPABASE_SERVICE_ROLE_KEY || "mohalla_admin_secret").update(payloadStr).digest("base64url");
+  const sig = crypto.createHmac("sha256", sessionSecret).update(payloadStr).digest("base64url");
   return `adm.${payloadStr}.${sig}`;
 }
 
 function verifyAdminSessionToken(token: string): { id: number; username: string; role: string; expiresAt: number } | null {
   if (!token) return null;
-  if (SUPABASE_SERVICE_ROLE_KEY && token === SUPABASE_SERVICE_ROLE_KEY) {
-    return { id: 1, username: "service_role", role: "SUPER_ADMIN", expiresAt: Date.now() + 86400000 };
-  }
   const inMemory = adminSessions.get(token);
   if (inMemory && inMemory.expiresAt > Date.now()) {
     return inMemory;
@@ -269,7 +254,7 @@ function verifyAdminSessionToken(token: string): { id: number; username: string;
       const parts = token.split(".");
       if (parts.length === 3) {
         const [, payloadStr, sig] = parts;
-        const expectedSig = crypto.createHmac("sha256", SUPABASE_SERVICE_ROLE_KEY || "mohalla_admin_secret").update(payloadStr).digest("base64url");
+        const expectedSig = crypto.createHmac("sha256", sessionSecret).update(payloadStr).digest("base64url");
         if (sig === expectedSig) {
           const jsonStr = fromBase64Url(payloadStr);
           const parsed = JSON.parse(jsonStr);
@@ -407,6 +392,29 @@ async function resolveGscProperty(token: string, requestedUrl?: string): Promise
   return requestedUrl || DEFAULT_GSC_SITE_URL;
 }
 
+async function sendPartnerOtp(kind: string, identifier: string, email: string) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, "Use your registered email address. SMS verification is not configured.");
+  const smtpUser = Deno.env.get("SMTP_USER");
+  const smtpPass = Deno.env.get("SMTP_PASS");
+  if (!smtpUser || !smtpPass) throw new HttpError(503, "Email delivery is not configured.");
+  const otp = crypto.randomInt(100000, 1000000).toString();
+  const hash = crypto.createHash("sha256").update(otp).digest("hex");
+  const { data: issued, error } = await supabase.rpc("issue_partner_otp", { p_kind: kind, p_identifier: identifier, p_hash: hash });
+  if (error) throw new HttpError(503, "Could not issue verification code.");
+  if (!issued) throw new HttpError(429, "Wait before requesting another code. Locked challenges require 15 minutes.");
+  const { default: nodemailer } = await import("npm:nodemailer@10.6.1");
+  const port = Number(Deno.env.get("SMTP_PORT") || 465);
+  const transport = nodemailer.createTransport({ host: Deno.env.get("SMTP_HOST") || "smtp.gmail.com", port, secure: port === 465, auth: { user: smtpUser, pass: smtpPass }, connectionTimeout: 10000, socketTimeout: 15000 });
+  const info = await transport.sendMail({ from: Deno.env.get("SMTP_FROM") || smtpUser, to: email, subject: "Your MohallaShop verification code", text: `Your verification code is ${otp}. Valid for 10 minutes. Never share this login code with anyone. MohallaShop staff will never ask for it.` });
+  if (!info.accepted?.length) throw new HttpError(503, "Verification email could not be delivered. Please try again later.");
+}
+async function consumePartnerOtp(kind: string, identifier: string, otp: string) {
+  if (!/^\d{6}$/.test(otp)) throw new HttpError(401, "Enter the six-digit verification code.");
+  const { data: valid, error } = await supabase.rpc("consume_partner_otp", { p_kind: kind, p_identifier: identifier, p_hash: crypto.createHash("sha256").update(otp).digest("hex") });
+  if (error) throw new HttpError(503, "Verification service is unavailable.");
+  if (!valid) throw new HttpError(401, "Invalid, expired or locked verification code. Request a new code after the cooldown.");
+}
+
 Deno.serve(async (req: Request) => {
   try {
     if (req.method === "OPTIONS") {
@@ -463,6 +471,76 @@ Deno.serve(async (req: Request) => {
       }
     }
 
+    const siteDisabled = Deno.env.get("SITE_ACCESS_ENABLED") === "false";
+    if (path === "/api/site-access/status") return json({ required: !siteDisabled, authorized: siteDisabled || Boolean(verifyToken(req.headers.get("x-site-token"), sessionSecret, "site")) });
+    if (path === "/api/site-access/verify") {
+      const limit = checkRateLimit(`site:${clientIp}`, 5, 60000);
+      if (!limit.allowed) return json({ error: "Too many password attempts. Please wait." }, 429);
+      const data = await body(req);
+      const password = String(data.password || "");
+      const configured = Deno.env.get("SITE_PASSWORD");
+      let matched = siteDisabled;
+      if (configured) {
+        matched = crypto.timingSafeEqual(crypto.createHash("sha256").update(password).digest(), crypto.createHash("sha256").update(configured).digest());
+      } else if (!siteDisabled) {
+        const { data: credential, error } = await supabase.from("site_access_credentials").select("password_hash").eq("is_active", true).order("id", { ascending: false }).limit(1).maybeSingle();
+        if (error || !credential) return json({ error: "Site access password is not configured." }, 503);
+        matched = await bcrypt.compare(password, credential.password_hash);
+      }
+      if (!matched) return json({ success: false, error: "Incorrect password." }, 401);
+      return json({ success: true, token: signToken({ kind: "site" }, sessionSecret) });
+    }
+    if (path !== "/api/health" && !siteDisabled && !verifyToken(req.headers.get("x-site-token"), sessionSecret, "site")) return json({ error: "Website access password required.", code: "SITE_ACCESS_REQUIRED" }, 401);
+    const parsed = ["POST", "PUT", "PATCH", "DELETE"].includes(req.method) ? await body(req) : {};
+    const lookup = async (table: string, id: any, column = "id") => {
+      if (table === "users" || id == null) return null;
+      const { data, error } = await supabase.from(table).select("*").eq(column, id).maybeSingle();
+      if (error) throw new HttpError(503, "Could not verify record access.");
+      return data;
+    };
+    const access = await authorizeRequest({ path, method: req.method, headers: req.headers, url, data: parsed, auth: supabase.auth, secret: sessionSecret, lookup });
+    if (path.startsWith("/api/rider/") && !path.startsWith("/api/rider/auth/")) {
+      const riderId = getAuthenticatedRiderId(req);
+      if (!riderId) return json({ error: "Rider login required." }, 401);
+      const rider = await lookup("delivery_partners", riderId);
+      if (!rider || ["blocked", "suspended", "inactive"].includes(rider.status)) return json({ error: "Rider account is not active." }, 403);
+      if (/\/(offers|deliveries|active-delivery)/.test(path) && rider.kyc_status !== "approved") return json({ error: "KYC approval is required." }, 403);
+    }
+    if (access.user) requestUsers.set(req, access.user.id);
+    if (parsed.sessionId) requestSessions.set(req, parsed.sessionId);
+    requestBodies.set(req, parsed);
+    if (path === "/api/seller/document/upload-url" && req.method === "POST") {
+      const safeName = String(parsed.fileName || "document").replace(/[^a-zA-Z0-9._-]/g, "_").slice(-150);
+      const uploadPath = `${access.seller.id}/${crypto.randomUUID()}/${safeName}`;
+      const { data: signed, error } = await supabase.storage.from("seller-documents").createSignedUploadUrl(uploadPath);
+      if (error) return json({ error: "Document storage is unavailable." }, 503);
+      return json({ success: true, path: uploadPath, token: signed.token });
+    }
+    if (path === "/api/seller/document/upload" && req.method === "POST") {
+      const prefix = `storage://seller-documents/${access.seller.id}/`;
+      if (!String(parsed.fileUrl || "").startsWith(prefix) || String(parsed.fileUrl).includes("..")) return json({ error: "Upload the document to your private storage first." }, 400);
+    }
+    if (path === "/api/seller/session/verify") return json({ valid: true, seller: access.seller, sellerId: access.seller.id, remainingSeconds: 1800 });
+    if (["/api/auth/send-otp", "/api/auth/otp/send", "/api/auth/verify-otp", "/api/auth/otp/verify"].includes(path)) return json({ error: "Use Supabase Auth to request and verify customer OTPs." }, 410);
+    if (path === "/api/orders" && req.method === "POST") {
+      if (String(parsed.paymentMethod || "cod").toLowerCase() !== "cod") return json({ error: "Online payments are unavailable. Choose Cash on Delivery." }, 503);
+      if (!Array.isArray(parsed.items) || parsed.items.length > 100) throw new HttpError(400, "Invalid order items.");
+      const ids = parsed.items.map((item: any) => Number(item.productId || item.product_id || item.id)).filter(Boolean);
+      let catalogQuery = supabase.from("products").select("*, shops(name)");
+      catalogQuery = ids.length === parsed.items.length ? catalogQuery.in("id", ids) : catalogQuery.in("name", parsed.items.map((item: any) => item.name));
+      const { data: catalog, error } = await catalogQuery;
+      if (error) throw new HttpError(503, "Product prices are unavailable. Please try again.");
+      Object.assign(parsed, calculateOrder(parsed.items, (catalog || []).map((p: any) => ({ ...p, shop: p.shops?.name }))));
+      const shops = new Set((catalog || []).map((p: any) => p.shop_id));
+      if (shops.size !== 1) throw new HttpError(400, "Place a separate order for each store.");
+      const shop = await lookup("shops", [...shops][0]);
+      parsed.shopName = shop.name;
+      parsed.shopAddress = shop.address;
+      parsed.shopPhone = shop.phone;
+      parsed.shopImage = shop.image_url;
+      if (parsed.idempotencyKey) parsed.idempotencyKey = crypto.createHash("sha256").update(`${access.user.id}:${parsed.idempotencyKey}`).digest("hex");
+    }
+
     if (path === "/api/delivery/serviceability" && req.method === "POST") {
       const locationLimit = checkRateLimit(`serviceability:${clientIp}`, 30, 60000);
       if (!locationLimit.allowed) {
@@ -482,7 +560,7 @@ Deno.serve(async (req: Request) => {
         Math.abs(latitude) > 90 ||
         typeof longitude !== "number" ||
         !Number.isFinite(longitude) ||
-        Math.abs(longitude) > 180 ||
+        (longitude === null || Math.abs(longitude) > 180) ||
         !area ||
         !city ||
         !state ||
@@ -515,7 +593,7 @@ Deno.serve(async (req: Request) => {
         return json({ error: "Could not verify delivery availability." }, 503);
       }
       if (!zones?.length) {
-        return json({ error: "Delivery areas are not configured, so availability cannot be verified." }, 503);
+        return json({ serviceable: false, message: "We currently deliver only to supported areas in Morena." });
       }
 
       const zone = zones.find((candidate) =>
@@ -582,7 +660,7 @@ Deno.serve(async (req: Request) => {
       }
 
       if (!storedHash) {
-        storedHash = "$2b$12$dYXANhqTCzMkkDJjpmASk.SO7A3D9PDY48UEyhfSibfMRGHBeEEPW";
+        return json({ error: "Site access is not configured." }, 503);
       }
 
       let isMatch = false;
@@ -710,6 +788,7 @@ Deno.serve(async (req: Request) => {
     if (req.method === "POST" && (path === "/api/auth/otp/send" || path === "/api/auth/send-otp" || path === "/auth/otp/send")) {
       const data = await body(req);
       const rawId = typeof data.identifier === "string" ? data.identifier.trim() : "";
+      if (data.email && (data.mobile || data.phone)) return json({ error: "Provide one verification identifier at a time." }, 400);
       let email = typeof data.email === "string" ? data.email.trim().toLowerCase() : (rawId.includes("@") ? rawId.toLowerCase() : "");
       const rawMobile = String(data.mobile || data.phone || (!rawId.includes("@") ? rawId : "")).replace(/\D/g, "").slice(-10);
 
@@ -761,7 +840,7 @@ Deno.serve(async (req: Request) => {
 
       if (email && smtpUser && smtpPass) {
         try {
-          const { default: nodemailer } = await import("npm:nodemailer@10.0.9");
+          const { default: nodemailer } = await import("npm:nodemailer@10.6.1");
           const port = Number(Deno.env.get("SMTP_PORT") || 465);
           const transporter = nodemailer.createTransport({
             host: Deno.env.get("SMTP_HOST") || "smtp.gmail.com",
@@ -799,13 +878,14 @@ Deno.serve(async (req: Request) => {
           : `Verification code generated for +91 ${rawMobile}`,
         deliveredEmail: emailDelivered ? email : undefined,
         simulated: !emailDelivered,
-        testOtp: !emailDelivered ? otp : undefined,
+
       });
     }
 
     if (req.method === "POST" && (path === "/api/auth/otp/verify" || path === "/api/auth/verify-otp" || path === "/auth/otp/verify")) {
       const data = await body(req);
       const rawId = typeof data.identifier === "string" ? data.identifier.trim() : "";
+      if (data.email && (data.mobile || data.phone)) return json({ error: "Provide one verification identifier at a time." }, 400);
       const email = typeof data.email === "string" ? data.email.trim().toLowerCase() : (rawId.includes("@") ? rawId.toLowerCase() : "");
       const rawMobile = String(data.mobile || data.phone || (!rawId.includes("@") ? rawId : "")).replace(/\D/g, "").slice(-10);
       const identifier = email || (rawMobile ? `+91${rawMobile}` : "");
@@ -843,7 +923,7 @@ Deno.serve(async (req: Request) => {
       const hashBuffer = await crypto.subtle.digest("SHA-256", encoder.encode(inputOtp));
       const inputHash = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
 
-      if (record.otp === inputHash || record.otp === inputOtp || record.otp === "PENDING") {
+      if (record.otp === inputHash) {
         await supabase.from("email_otps").delete().eq("email", record.email);
         if (rawMobile) await supabase.from("email_otps").delete().eq("email", rawMobile);
 
@@ -1304,7 +1384,7 @@ Deno.serve(async (req: Request) => {
         }
         if (
           (latitude === null) !== (longitude === null) ||
-          (latitude !== null && (!Number.isFinite(latitude) || Math.abs(latitude) > 90 || !Number.isFinite(longitude) || Math.abs(longitude) > 180))
+          (latitude !== null && (!Number.isFinite(latitude) || Math.abs(latitude) > 90 || !Number.isFinite(longitude) || (longitude === null || Math.abs(longitude) > 180)))
         ) {
           return json({ error: "Enter valid latitude and longitude coordinates." }, 400);
         }
@@ -1421,7 +1501,7 @@ Deno.serve(async (req: Request) => {
         const longitude = data.longitude == null ? null : Number(data.longitude);
         if (
           (latitude === null) !== (longitude === null) ||
-          (latitude !== null && (!Number.isFinite(latitude) || Math.abs(latitude) > 90 || !Number.isFinite(longitude) || Math.abs(longitude) > 180))
+          (latitude !== null && (!Number.isFinite(latitude) || Math.abs(latitude) > 90 || !Number.isFinite(longitude) || (longitude === null || Math.abs(longitude) > 180)))
         ) {
           return json({ error: "Enter valid latitude and longitude coordinates." }, 400);
         }
@@ -1760,359 +1840,12 @@ Deno.serve(async (req: Request) => {
       path === "/api/orders"
     ) {
       const data = await body(req);
-
-      const userId = getUserId(req, url, data);
-      const sessionId = getSessionId(
-        req,
-        url,
-        data,
-      );
-
-      const idempotencyKey =
-        data.idempotencyKey || null;
-
-      if (
-        !Array.isArray(data.items) ||
-        data.items.length === 0
-      ) {
-        return json(
-          {
-            error:
-              "Order must have at least one product",
-          },
-          400,
-        );
+      const { data: result, error } = await supabase.rpc("place_customer_order", { p_user_id: getUserId(req, url), p_payload: data });
+      if (error) {
+        console.error("Atomic checkout failed:", error.code);
+        return json({ error: error.code === "P0001" ? error.message : "Could not place your order. Please try again." }, error.code === "P0001" ? 400 : 503);
       }
-
-      // Prevent duplicate order
-      if (idempotencyKey) {
-        const { data: existing } =
-          await supabase
-            .from("orders")
-            .select(`
-              *,
-              items:order_items(*)
-            `)
-            .eq(
-              "idempotency_key",
-              idempotencyKey,
-            )
-            .maybeSingle();
-
-        if (existing) {
-          return json({
-            order: {
-              ...existing,
-              deliveryAddress:
-                existing.delivery_address_snapshot ||
-                {},
-            },
-            orderId: existing.id,
-            orderNumber:
-              existing.order_number,
-            replayed: true,
-          });
-        }
-      }
-
-      const orderNumber =
-        generateOrderNumber();
-
-      const shopName =
-        data.shopName ||
-        data.items[0]?.shop ||
-        "Mohalla Kirana";
-
-      const shopAddress =
-        data.shopAddress ||
-        "Civil Lines, Morena, MP";
-
-      const shopPhone =
-        data.shopPhone ||
-        "+91 98260 12345";
-
-      const shopImage =
-        data.shopImage ||
-        "/images/1604719312566-8912e9227c6a.jpg";
-
-      const itemsTotal =
-        data.itemsTotal !== undefined
-          ? Number(data.itemsTotal)
-          : data.items.reduce(
-              (sum: number, item: any) =>
-                sum +
-                Number(item.price || 0) *
-                  Number(
-                    item.qty ||
-                      item.quantity ||
-                      1,
-                  ),
-              0,
-            );
-
-      const deliveryFee =
-        Number(data.deliveryFee) ||
-        (itemsTotal >= 199 ? 0 : 40);
-
-      const packagingFee =
-        Number(data.packagingFee) || 0;
-
-      const platformFee =
-        Number(data.platformFee) || 6;
-
-      const discount =
-        Number(data.discount) || 0;
-
-      const taxes =
-        Number(data.taxes) || 0;
-
-      const total =
-        data.total !== undefined
-          ? Number(data.total)
-          : itemsTotal +
-            deliveryFee +
-            packagingFee +
-            platformFee -
-            discount +
-            taxes;
-
-      const requestedMethod = String(data.paymentMethod || "cod").toLowerCase();
-      if (requestedMethod !== "cod") {
-        return new Response(
-          JSON.stringify({
-            error: "Online payment methods are temporarily unavailable pending Razorpay gateway integration. Please place your order using Cash on Delivery (COD).",
-            code: "PAYMENT_METHOD_UNAVAILABLE",
-          }),
-          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-
-      const paymentMethod = "cod";
-      const paymentStatus = "pending";
-
-      const deliveryAddress =
-        data.deliveryAddress || {
-          name: "Customer",
-          phone: "",
-          house: "Main Road",
-          street: "Civil Lines",
-          area: "Morena",
-          city: "Morena",
-          state: "Madhya Pradesh",
-          pincode: "476001",
-        };
-
-      const deliveryOption =
-        data.deliveryOption || "instant";
-
-      const scheduledSlot =
-        data.scheduledSlot || "";
-
-      const estimatedDelivery =
-        data.estimatedDelivery ||
-        (
-          deliveryOption === "pickup"
-            ? `Self Pickup from ${shopName}`
-            : "10–15 mins"
-        );
-
-      // Create order
-      const { data: order, error: orderError } =
-        await supabase
-          .from("orders")
-          .insert({
-            order_number: orderNumber,
-            user_id: isUuid(userId)
-              ? userId
-              : null,
-            legacy_user_id:
-              !isUuid(userId) &&
-              userId &&
-              Number(userId)
-                ? Number(userId)
-                : null,
-            shop_name: shopName,
-            shop_address: shopAddress,
-            shop_phone: shopPhone,
-            shop_image: shopImage,
-            items_total: itemsTotal,
-            delivery_fee: deliveryFee,
-            packaging_fee: packagingFee,
-            platform_fee: platformFee,
-            discount,
-            taxes,
-            total,
-            payment_method:
-              paymentMethod,
-            payment_status:
-              paymentStatus,
-            order_status: "placed",
-            delivery_status: "pending",
-            delivery_address_snapshot:
-              deliveryAddress,
-            idempotency_key:
-              idempotencyKey,
-            estimated_delivery:
-              estimatedDelivery,
-            delivery_option:
-              deliveryOption,
-            scheduled_slot:
-              scheduledSlot,
-          })
-          .select()
-          .single();
-
-      if (orderError || !order) {
-        console.error(
-          "Order creation:",
-          orderError,
-        );
-
-        return json(
-          {
-            error:
-              orderError?.message ||
-              "Unable to create order",
-          },
-          500,
-        );
-      }
-
-      const orderId = order.id;
-
-      // Order items
-      const itemsToInsert =
-        data.items.map((item: any) => {
-          const qty = Number(
-            item.qty ||
-              item.quantity ||
-              1,
-          );
-
-          const price =
-            Number(item.price) || 0;
-
-          return {
-            order_id: orderId,
-            order_number:
-              orderNumber,
-            product_id:
-              Number(
-                item.productId ||
-                  item.id,
-              ) || null,
-            product_name:
-              item.product_name ||
-              item.name ||
-              "Product",
-            price,
-            mrp:
-              Number(item.mrp) ||
-              Math.round(
-                price * 1.15,
-              ),
-            quantity: qty,
-            total: price * qty,
-            shop_name:
-              item.shop ||
-              shopName,
-            img:
-              item.img || "",
-            emoji:
-              item.emoji ||
-              "🛍️",
-          };
-        });
-
-      const { error: itemError } =
-        await supabase
-          .from("order_items")
-          .insert(itemsToInsert);
-
-      if (itemError) {
-        console.error(
-          "Order items:",
-          itemError,
-        );
-      }
-
-      // Payment
-      await supabase
-        .from("payments")
-        .insert({
-          order_id: orderId,
-          order_number:
-            orderNumber,
-          payment_method:
-            paymentMethod,
-          amount: total,
-          status: paymentStatus,
-          transaction_id:
-            paymentMethod === "cod"
-              ? null
-              : `TXN-${Date.now()}-${Math.floor(
-                  Math.random() * 10000,
-                )}`,
-        });
-
-      // Delivery
-      await supabase
-        .from("deliveries")
-        .insert({
-          order_id: orderId,
-          order_number:
-            orderNumber,
-          status: "pending",
-          shop_lat: 26.4952,
-          shop_lng: 77.9935,
-          customer_lat: 26.4990,
-          customer_lng: 77.9985,
-          estimated_time:
-            "10–15 mins",
-        });
-
-      // Tracking
-      await supabase
-        .from("order_tracking")
-        .insert({
-          order_id: orderId,
-          order_number:
-            orderNumber,
-          status: "placed",
-          title: "Order Placed",
-          description:
-            "Your order has been placed and received by the store",
-        });
-
-      // Clear cart
-      let deleteCart =
-        supabase
-          .from("cart_items")
-          .delete();
-
-      deleteCart = userFilter(
-        deleteCart,
-        userId,
-        sessionId,
-      );
-
-      await deleteCart;
-
-      return json(
-        {
-          order: {
-            ...order,
-            items:
-              itemsToInsert,
-            deliveryAddress,
-          },
-          orderId,
-          orderNumber,
-          status: "placed",
-          total,
-        },
-        201,
-      );
+      return json(result, result.replayed ? 200 : 201);
     }
 
     // ---------------------------------------------------------
@@ -2177,9 +1910,10 @@ Deno.serve(async (req: Request) => {
           ? order.delivery[0]
           : order.delivery;
 
+      const { data: customerAssignment } = await supabase.from("delivery_assignments").select("delivery_otp, rider_id").eq("order_id", order.id).maybeSingle();
       let partner = null;
-      if (order.delivery_partner_id) {
-        const { data: p } = await supabase.from("delivery_partners").select("*").eq("id", order.delivery_partner_id).maybeSingle();
+      if (order.delivery_partner_id || customerAssignment?.rider_id) {
+        const { data: p } = await supabase.from("delivery_partners").select("*").eq("id", order.delivery_partner_id || customerAssignment?.rider_id).maybeSingle();
         if (p) partner = p;
       }
 
@@ -2245,7 +1979,7 @@ Deno.serve(async (req: Request) => {
               }
             : null),
 
-        delivery_otp: order.delivery_otp || null,
+        delivery_otp: customerAssignment?.delivery_otp || null,
 
         estimatedDelivery:
           order.estimated_delivery ||
@@ -2282,14 +2016,6 @@ Deno.serve(async (req: Request) => {
         const { data: found } = await supabase.from("sellers").select("*").ilike("email", identifier.toLowerCase()).maybeSingle();
         seller = found;
       }
-      if (!seller) {
-        const { data: foundList } = await supabase
-          .from("sellers")
-          .select("*")
-          .or(`email.ilike.%${identifier}%,full_name.ilike.%${identifier}%,mobile.ilike.%${identifier}%`)
-          .limit(1);
-        seller = foundList?.[0] || null;
-      }
 
       if (!seller) {
         return json({ success: false, error: "No seller account found with this mobile or email. Please register first." }, 404);
@@ -2320,157 +2046,26 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // 1. Seller OTP Send
-    if (req.method === "POST" && (path === "/api/seller/otp/send" || path === "/seller/otp/send")) {
+    if (req.method === "POST" && path === "/api/seller/otp/send") {
       const data = await body(req);
-      const rawId = typeof data.identifier === "string" ? data.identifier.trim() : "";
-      let email = typeof data.email === "string" ? data.email.trim().toLowerCase() : (rawId.includes("@") ? rawId.toLowerCase() : "");
-      const rawMobile = String(data.mobile || data.phone || (!rawId.includes("@") ? rawId : "")).replace(/\D/g, "").slice(-10);
-
-      // Auto-resolve registered seller email from sellers table if mobile was provided
-      if (!email && rawMobile) {
-        try {
-          const { data: s } = await supabase.from("sellers").select("email").or(`mobile.eq.${rawMobile},mobile.eq.+91${rawMobile}`).maybeSingle();
-          if (s?.email) email = s.email.trim().toLowerCase();
-        } catch { }
+      const raw = String(data.identifier || data.email || data.mobile || "").trim();
+      if (data.email && data.mobile) return json({ error: "Provide one identifier." }, 400);
+      const isEmail = raw.includes("@");
+      const identifier = isEmail ? raw.toLowerCase() : "+91" + raw.replace(/\D/g, "").slice(-10);
+      let email = isEmail ? identifier : "";
+      if (!isEmail) {
+        const { data: seller } = await supabase.from("sellers").select("email").in("mobile", [identifier, identifier.slice(3)]).maybeSingle();
+        email = seller?.email || "";
       }
-
-      const identifier = email || (rawMobile ? `+91${rawMobile}` : "");
-
-      if (!identifier) {
-        return json({ success: false, error: "Please enter your email or 10-digit mobile number." }, 400);
-      }
-
-      // Check cooldown & lockout
-      const { data: record } = await supabase.from("seller_otps").select("*").eq("mobile", identifier).maybeSingle();
-      if (record) {
-        const now = Date.now();
-        if (Number(record.locked_until || 0) > now) {
-          const retryAfter = Math.ceil((Number(record.locked_until) - now) / 1000);
-          return new Response(JSON.stringify({ success: false, error: `Maximum 3 OTP attempts exceeded. This challenge is locked for ${Math.ceil(retryAfter / 60)} minute(s).`, retryAfter }), {
-            status: 429,
-            headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(retryAfter) }
-          });
-        }
-        if (record.last_requested_at) {
-          const lastTime = new Date(record.last_requested_at).getTime();
-          const elapsed = Math.floor((now - lastTime) / 1000);
-          if (elapsed < 60) {
-            const waitSec = 60 - elapsed;
-            return new Response(JSON.stringify({ success: false, error: `Please wait ${waitSec}s before requesting a new verification code.`, retryAfter: waitSec }), {
-              status: 429,
-              headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(waitSec) }
-            });
-          }
-        }
-      }
-
-      const array = new Uint32Array(1);
-      crypto.getRandomValues(array);
-      const otp = String(100000 + (array[0] % 900000));
-      const expiresAt = Date.now() + 10 * 60 * 1000;
-
-      const encoder = new TextEncoder();
-      const hashBuffer = await crypto.subtle.digest("SHA-256", encoder.encode(otp));
-      const hashedOtp = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
-
-      try {
-        const nowIso = new Date().toISOString();
-        await supabase.from("seller_otps").upsert({
-          mobile: identifier,
-          otp: hashedOtp,
-          expires_at: expiresAt,
-          attempts: 0,
-          locked_until: 0,
-          last_requested_at: nowIso
-        }, { onConflict: "mobile" });
-        if (rawMobile) {
-          await supabase.from("seller_otps").upsert({
-            mobile: rawMobile,
-            otp: hashedOtp,
-            expires_at: expiresAt,
-            attempts: 0,
-            locked_until: 0,
-            last_requested_at: nowIso
-          }, { onConflict: "mobile" });
-          await supabase.from("seller_otps").upsert({
-            mobile: `+91${rawMobile}`,
-            otp: hashedOtp,
-            expires_at: expiresAt,
-            attempts: 0,
-            locked_until: 0,
-            last_requested_at: nowIso
-          }, { onConflict: "mobile" });
-        }
-        if (email) {
-          await supabase.from("seller_otps").upsert({
-            mobile: email,
-            otp: hashedOtp,
-            expires_at: expiresAt,
-            attempts: 0,
-            locked_until: 0,
-            last_requested_at: nowIso
-          }, { onConflict: "mobile" });
-        }
-      } catch (err: any) {
-        console.warn("Seller OTP store error in Edge Function:", err?.message);
-        return json({ success: false, error: "Could not create verification code. Please try again." }, 503);
-      }
-
-      let emailDelivered = false;
-      const smtpUser = (Deno.env.get("SMTP_USER") || Deno.env.get("GMAIL_USER") || "").trim();
-      const smtpPass = (Deno.env.get("SMTP_PASS") || Deno.env.get("GMAIL_PASS") || "").replace(/\s+/g, "");
-
-      if (email && smtpUser && smtpPass) {
-        try {
-          const { default: nodemailer } = await import("npm:nodemailer@10.0.9");
-          const port = Number(Deno.env.get("SMTP_PORT") || 465);
-          const transporter = nodemailer.createTransport({
-            host: Deno.env.get("SMTP_HOST") || "smtp.gmail.com",
-            port,
-            secure: port === 465 || Deno.env.get("SMTP_SECURE") === "true",
-            auth: { user: smtpUser, pass: smtpPass },
-            connectionTimeout: 10000,
-            greetingTimeout: 10000,
-            socketTimeout: 15000,
-          });
-          const info = await transporter.sendMail({
-            from: Deno.env.get("SMTP_FROM") || `"MohallaShop" <${smtpUser}>`,
-            to: email,
-            subject: "Your MohallaShop Seller Verification Code: " + otp,
-            text: `Your MohallaShop seller verification code is ${otp}. Valid for 10 minutes. Do not share this code with anyone.`,
-            html: `<div style="font-family:sans-serif;max-width:480px;margin:auto;padding:24px;border:1px solid #e2e8f0;border-radius:16px;">
-              <h2 style="color:#5B21F5;margin-bottom:8px;">MohallaShop Merchant Verification</h2>
-              <p style="color:#475569;font-size:14px;">Use the verification code below to access your shop portal or complete registration:</p>
-              <div style="background:#f1f5f9;padding:16px;text-align:center;border-radius:12px;margin:20px 0;">
-                <span style="font-size:32px;font-weight:900;letter-spacing:6px;color:#1e293b;">${otp}</span>
-              </div>
-              <p style="color:#64748b;font-size:12px;">This code is valid for 10 minutes. Never share this OTP with anyone.</p>
-            </div>`,
-          });
-          if (info.accepted?.length) {
-            emailDelivered = true;
-          }
-        } catch (err: any) {
-          console.error("Seller OTP email dispatch warning:", err?.message || err);
-        }
-      }
-
-      return json({
-        success: true,
-        message: email
-          ? (emailDelivered ? `Verification code sent to ${email}` : `Verification code generated for ${email}`)
-          : `Verification code generated for mobile: +91 ${rawMobile}`,
-        deliveredEmail: emailDelivered ? email : undefined,
-        simulated: !emailDelivered,
-        testOtp: !emailDelivered ? otp : undefined,
-      });
+      await sendPartnerOtp("seller", identifier, email);
+      return json({ success: true, message: "Verification code sent to your registered email." });
     }
 
     // 2. Seller OTP Verify
     if (req.method === "POST" && (path === "/api/seller/otp/verify" || path === "/seller/otp/verify")) {
       const data = await body(req);
       const rawId = typeof data.identifier === "string" ? data.identifier.trim() : "";
+      if (data.email && (data.mobile || data.phone)) return json({ error: "Provide one verification identifier at a time." }, 400);
       const email = typeof data.email === "string" ? data.email.trim().toLowerCase() : (rawId.includes("@") ? rawId.toLowerCase() : "");
       const rawMobile = String(data.mobile || data.phone || (!rawId.includes("@") ? rawId : "")).replace(/\D/g, "").slice(-10);
       const identifier = email || (rawMobile ? `+91${rawMobile}` : "");
@@ -2479,84 +2074,12 @@ Deno.serve(async (req: Request) => {
       if (!identifier && !rawMobile) {
         return json({ success: false, error: "Identifier and OTP code are required." }, 400);
       }
-      if (!inputOtp && !data.supabaseVerified) {
+      if (!inputOtp) {
         return json({ success: false, error: "OTP code is required." }, 400);
       }
 
-      const supabaseVerified = Boolean(data.supabaseVerified);
+      await consumePartnerOtp("seller", identifier, inputOtp);
 
-      // Check OTP against seller_otps table
-      let { data: record } = await supabase.from("seller_otps").select("*").eq("mobile", identifier).maybeSingle();
-      if (!record && rawMobile) {
-        const { data: recByMobile } = await supabase.from("seller_otps").select("*").eq("mobile", rawMobile).maybeSingle();
-        record = recByMobile;
-      }
-      if (!record && rawMobile) {
-        const { data: recByPrefixed } = await supabase.from("seller_otps").select("*").eq("mobile", `+91${rawMobile}`).maybeSingle();
-        if (recByPrefixed) record = recByPrefixed;
-      }
-      if (!record && email) {
-        const { data: recByEmail } = await supabase.from("seller_otps").select("*").eq("mobile", email).maybeSingle();
-        record = recByEmail;
-      }
-
-      if (!supabaseVerified) {
-        if (!record) {
-          return json({ success: false, error: "No active OTP request found. Please request a new OTP." }, 401);
-        }
-
-        const now = Date.now();
-        if (Number(record.locked_until || 0) > now) {
-          const retryAfter = Math.ceil((Number(record.locked_until) - now) / 1000);
-          return new Response(JSON.stringify({ success: false, error: `Maximum 3 OTP attempts exceeded. This challenge is locked for ${Math.ceil(retryAfter / 60)} minute(s).`, retryAfter }), {
-            status: 429,
-            headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(retryAfter) }
-          });
-        }
-
-        if (Number(record.attempts || 0) >= 3) {
-          return new Response(JSON.stringify({ success: false, error: "Maximum 3 OTP verification attempts exceeded. This challenge has been locked for 15 minutes. Please request a new OTP.", retryAfter: 900 }), {
-            status: 429,
-            headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "900" }
-          });
-        }
-
-        if (Number(record.expires_at) < now) {
-          await supabase.from("seller_otps").delete().eq("mobile", record.mobile);
-          return json({ success: false, error: "OTP has expired. Please request a new OTP." }, 401);
-        }
-
-        const encoder = new TextEncoder();
-        const hashBuffer = await crypto.subtle.digest("SHA-256", encoder.encode(inputOtp));
-        const inputHash = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
-
-        if (record.otp === inputHash || record.otp === inputOtp) {
-          await supabase.from("seller_otps").delete().eq("mobile", record.mobile);
-          if (rawMobile) {
-            await supabase.from("seller_otps").delete().eq("mobile", rawMobile);
-            await supabase.from("seller_otps").delete().eq("mobile", `+91${rawMobile}`);
-          }
-          if (email) await supabase.from("seller_otps").delete().eq("mobile", email);
-        } else {
-          const newAttempts = (Number(record.attempts) || 0) + 1;
-          if (newAttempts >= 3) {
-            const lockedUntil = now + 15 * 60 * 1000;
-            await supabase.from("seller_otps").update({ attempts: 3, locked_until: lockedUntil, otp: "LOCKED" }).eq("mobile", record.mobile);
-            return new Response(JSON.stringify({ success: false, error: "Maximum 3 verification attempts exceeded. For your security, this challenge has been locked for 15 minutes. Please request a new code.", retryAfter: 900 }), {
-              status: 429,
-              headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "900" }
-            });
-          }
-          await supabase.from("seller_otps").update({ attempts: newAttempts }).eq("mobile", record.mobile);
-          const remaining = 3 - newAttempts;
-          return json({ success: false, error: `Invalid OTP code. ${remaining} attempt(s) remaining.` }, 401);
-        }
-      } else {
-        // If verified by Supabase Auth, clean up challenge
-        if (record) await supabase.from("seller_otps").delete().eq("mobile", record.mobile);
-      }
-
-      // Check existing seller or create initial draft
       let seller: any = null;
       let isNew = false;
 
@@ -2581,13 +2104,13 @@ Deno.serve(async (req: Request) => {
           seller = created;
           isNew = true;
         } else {
-          seller = { id: 1, mobile: rawMobile || "9826011223", email, status: "draft", step_progress: 1 };
+          return json({ success: false, error: "Could not create seller account. Please try again." }, 503);
         }
       }
 
       const { data: documents } = await supabase.from("seller_documents").select("*").eq("seller_id", seller.id);
 
-      const registrationToken = `reg-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+      const registrationToken = signToken({ kind: "seller", id: seller.id }, sessionSecret);
 
       return json({
         success: true,
@@ -2814,7 +2337,7 @@ Deno.serve(async (req: Request) => {
 
     if (req.method === "POST" && (path === "/api/seller/products" || path === "/seller/products")) {
       const data = await body(req);
-      const { data: product, error } = await supabase.from("products").insert(data).select().single();
+      const { data: product, error } = await supabase.from("products").insert(sanitizeProduct(data, access.seller.shop_id)).select().single();
       if (error) return json({ success: false, error: error.message }, 400);
       return json({ success: true, product });
     }
@@ -2827,20 +2350,20 @@ Deno.serve(async (req: Request) => {
 
       if (req.method === "PUT") {
         const data = await body(req);
-        const sId = data.sellerId || url.searchParams.get("sellerId") || req.headers.get("x-seller-id");
+        const sId = access.seller.id;
         if (sId) {
           const { data: seller } = await supabase.from("sellers").select("shop_id").eq("id", Number(sId)).maybeSingle();
           if (seller && seller.shop_id && existing.shop_id && Number(seller.shop_id) !== Number(existing.shop_id)) {
             return json({ success: false, error: "Forbidden: You cannot modify products belonging to another store." }, 403);
           }
         }
-        const { data: product, error } = await supabase.from("products").update(data).eq("id", pId).select().single();
+        const { data: product, error } = await supabase.from("products").update(sanitizeProduct({ ...existing, ...data }, access.seller.shop_id)).eq("id", pId).select().single();
         if (error) return json({ success: false, error: error.message }, 400);
         return json({ success: true, product });
       }
 
       if (req.method === "DELETE") {
-        const sId = url.searchParams.get("sellerId") || req.headers.get("x-seller-id");
+        const sId = access.seller.id;
         if (sId) {
           const { data: seller } = await supabase.from("sellers").select("shop_id").eq("id", Number(sId)).maybeSingle();
           if (seller && seller.shop_id && existing.shop_id && Number(seller.shop_id) !== Number(existing.shop_id)) {
@@ -2861,15 +2384,15 @@ Deno.serve(async (req: Request) => {
       const { data: product } = await supabase.from("products").select("*").eq("id", pId).maybeSingle();
       if (!product) return json({ success: false, error: "Product not found" }, 404);
 
-      const newStock = directStock !== undefined ? directStock : Math.max(0, (product.stock || 0) + delta);
-      const { data: updated } = await supabase.from("products").update({ stock: newStock }).eq("id", pId).select().single();
+      const { data: updated, error } = await supabase.rpc("adjust_seller_inventory", { p_shop_id: access.seller.shop_id, p_product_id: pId, p_delta: delta, p_stock: directStock ?? null });
+      if (error) return json({ error: "Invalid stock quantity or unavailable product." }, 400);
       return json({ success: true, product: updated });
     }
 
     if (req.method === "GET" && (path === "/api/seller/orders" || path === "/seller/orders")) {
       const shopName = url.searchParams.get("shopName") || "";
       let q = supabase.from("orders").select("*, items:order_items(*)");
-      if (shopName) q = q.eq("shop_name", shopName);
+      q = q.eq("shop_id", access.seller.shop_id);
       const { data: orders } = await q.order("id", { ascending: false }).limit(50);
       return json({ success: true, orders: orders || [] });
     }
@@ -2895,7 +2418,8 @@ Deno.serve(async (req: Request) => {
     if (req.method === "PUT" && (path === "/api/seller/store" || path === "/seller/store")) {
       const sellerId = Number(url.searchParams.get("sellerId") || 1);
       const data = await body(req);
-      const { data: store } = await supabase.from("sellers").update(data).eq("id", sellerId).select().single();
+      const allowed = Object.fromEntries(Object.entries(data).filter(([key]) => ["full_name", "email", "store_name", "description", "address", "city", "state", "pincode", "open_time", "close_time", "is_open", "min_order_amount"].includes(key)));
+      const { data: store } = await supabase.from("sellers").update(allowed).eq("id", sellerId).select().single();
       return json({ success: true, store });
     }
 
@@ -2948,6 +2472,8 @@ Deno.serve(async (req: Request) => {
         expiresAt: Date.now() + 24 * 60 * 60 * 1000,
       };
       const token = signAdminSessionToken(sessionData);
+      const { error: sessionError } = await supabase.from("admin_sessions").insert({ token, admin_id: sessionData.id, username: sessionData.username, role: sessionData.role, expires_at: sessionData.expiresAt });
+      if (sessionError) return json({ error: "Could not create admin session." }, 503);
       adminSessions.set(token, sessionData);
 
       let permissions = ["dashboard.view"];
@@ -2984,6 +2510,12 @@ Deno.serve(async (req: Request) => {
       if (!currentAdminSession || currentAdminSession.expiresAt < Date.now()) {
         return json({ success: false, error: "Unauthorized. Admin credentials or session token required." }, 401);
       }
+
+      const { data: liveSession } = await supabase.from("admin_sessions").select("expires_at").eq("token", token).maybeSingle();
+      if (!liveSession || Number(liveSession.expires_at) <= Date.now()) return json({ error: "Admin session expired or revoked." }, 401);
+      const { data: activeAdmin } = await supabase.from("admin_users").select("status, role").eq("id", currentAdminSession.id).maybeSingle();
+      if (!activeAdmin || activeAdmin.status !== "active" || activeAdmin.role !== currentAdminSession.role) return json({ error: "Admin session is no longer active." }, 401);
+      if (req.method !== "GET" && !path.startsWith("/api/admin/auth/") && currentAdminSession.role !== "SUPER_ADMIN") return json({ error: "Administrator permission required." }, 403);
 
       // Explicit Super Admin role check for Google Search Console and SEO management
       if (path.startsWith("/api/admin/seo") || path.startsWith("/admin/seo")) {
@@ -3029,7 +2561,7 @@ Deno.serve(async (req: Request) => {
     // 11b. Admin Logout
     if (req.method === "POST" && (path === "/api/admin/auth/logout" || path === "/admin/auth/logout")) {
       const token = extractAdminToken(req, url);
-      if (token) adminSessions.delete(token);
+      if (token) { adminSessions.delete(token); await supabase.from("admin_sessions").delete().eq("token", token); }
       return json({ success: true, message: "Logged out successfully" });
     }
 
@@ -3776,160 +3308,37 @@ Deno.serve(async (req: Request) => {
     }
 
     // ─── RIDER AUTHENTICATION ───────────────────────────────────────────────
-    if (req.method === "POST" && (path === "/api/rider/auth/send-otp" || path === "/rider/auth/send-otp")) {
-      const payload = await body(req);
-      const phone = (payload.phone || "").replace(/[^0-9]/g, "").slice(-10);
-      if (!phone || phone.length !== 10) {
-        return json({ success: false, error: "Valid 10-digit mobile number required." }, 400);
+    if (req.method === "POST" && path === "/api/rider/auth/send-otp") {
+      const data = await body(req);
+      const raw = String(data.identifier || data.email || data.phone || "").trim();
+      if (data.phone && data.email) return json({ error: "Provide one identifier." }, 400);
+      const isEmail = raw.includes("@");
+      const identifier = isEmail ? raw.toLowerCase() : raw.replace(/\D/g, "").slice(-10);
+      let email = isEmail ? identifier : "";
+      if (!isEmail) {
+        const { data: rider } = await supabase.from("delivery_partners").select("email").eq("phone", identifier).maybeSingle();
+        email = rider?.email || "";
       }
-
-      const now = Date.now();
-      const { data: existingOtp } = await supabase.from("rider_otps").select("*").eq("phone", phone).maybeSingle();
-
-      if (existingOtp) {
-        if (existingOtp.locked_until && Number(existingOtp.locked_until) > now) {
-          const waitSec = Math.ceil((Number(existingOtp.locked_until) - now) / 1000);
-          return json({ success: false, error: `Account challenge is locked. Try again in ${Math.ceil(waitSec / 60)} minutes.` }, 429);
-        }
-        if (existingOtp.last_requested_at) {
-          const elapsed = now - new Date(existingOtp.last_requested_at).getTime();
-          if (elapsed < 60000) {
-            const waitSec = Math.ceil((60000 - elapsed) / 1000);
-            return json({ success: false, error: `Please wait ${waitSec}s before requesting a new verification code.` }, 429);
-          }
-        }
-      }
-
-      const array = new Uint32Array(1);
-      crypto.getRandomValues(array);
-      const otp = String(100000 + (array[0] % 900000));
-      const expiresAt = now + 10 * 60 * 1000; // 10 mins
-
-      const { error: upsertErr } = await supabase.from("rider_otps").upsert({
-        phone,
-        otp,
-        expires_at: expiresAt,
-        attempts: 0,
-        locked_until: 0,
-        last_requested_at: new Date().toISOString(),
-      });
-
-      if (upsertErr) {
-        return json({ success: false, error: "Failed to issue verification code. Please try again." }, 500);
-      }
-
-      return json({
-        success: true,
-        message: "Verification code sent successfully to your mobile number.",
-        phone,
-        testOtp: otp,
-        devOtp: otp,
-      });
+      await sendPartnerOtp("rider", identifier, email);
+      return json({ success: true, message: "Verification code sent to your registered email." });
     }
-
-    if (req.method === "POST" && (path === "/api/rider/auth/verify-otp" || path === "/rider/auth/verify-otp")) {
-      const payload = await body(req);
-      const phone = (payload.phone || "").replace(/[^0-9]/g, "").slice(-10);
-      const inputOtp = (payload.otp || "").toString().trim();
-      if (!phone || !inputOtp) return json({ success: false, error: "Phone and OTP required." }, 400);
-
-      const now = Date.now();
-      const { data: storedOtp } = await supabase.from("rider_otps").select("*").eq("phone", phone).maybeSingle();
-
-      if (!storedOtp) {
-        return json({ success: false, error: "No verification code requested for this phone number." }, 400);
-      }
-
-      if (storedOtp.locked_until && Number(storedOtp.locked_until) > now) {
-        const waitSec = Math.ceil((Number(storedOtp.locked_until) - now) / 1000);
-        return json({ success: false, error: `Maximum OTP attempts exceeded. Locked for ${Math.ceil(waitSec / 60)} minutes.` }, 429);
-      }
-
-      if (Number(storedOtp.expires_at) < now) {
-        return json({ success: false, error: "Verification code has expired. Please request a new one." }, 400);
-      }
-
-      if (storedOtp.otp !== inputOtp) {
-        const newAttempts = (storedOtp.attempts || 0) + 1;
-        if (newAttempts >= 3) {
-          await supabase.from("rider_otps").update({
-            attempts: 3,
-            locked_until: now + 15 * 60 * 1000,
-            otp: "LOCKED",
-          }).eq("phone", phone);
-          return json({ success: false, error: "Maximum attempts exceeded. This challenge is locked for 15 minutes." }, 429);
-        } else {
-          await supabase.from("rider_otps").update({ attempts: newAttempts }).eq("phone", phone);
-          return json({ success: false, error: "Incorrect verification code.", remainingAttempts: 3 - newAttempts }, 401);
-        }
-      }
-
-      // Valid OTP: delete challenge to prevent replay
-      await supabase.from("rider_otps").delete().eq("phone", phone);
-
-      // Fetch or create rider in delivery_partners
-      const { data: existing } = await supabase.from("delivery_partners").select("*").eq("phone", phone).maybeSingle();
+    if (req.method === "POST" && path === "/api/rider/auth/verify-otp") {
+      const data = await body(req);
+      const raw = String(data.identifier || data.email || data.phone || "").trim();
+      if (data.phone && data.email) return json({ error: "Provide one identifier." }, 400);
+      const isEmail = raw.includes("@");
+      const identifier = isEmail ? raw.toLowerCase() : raw.replace(/\D/g, "").slice(-10);
+      await consumePartnerOtp("rider", identifier, String(data.otp || ""));
+      const { data: existing, error: readError } = await supabase.from("delivery_partners").select("*").eq(isEmail ? "email" : "phone", identifier).maybeSingle();
+      if (readError) return json({ error: "Could not load rider profile." }, 503);
       let rider = existing;
-      let isNew = false;
       if (!rider) {
-        isNew = true;
-        const { data: created, error } = await supabase.from("delivery_partners").insert({
-          name: payload.name || `Rider ${phone.slice(-4)}`,
-          phone,
-          vehicle_type: "bike",
-          city: "Morena",
-          service_pincode: "476001",
-          status: "active",
-          is_online: 0,
-          kyc_status: "pending",
-          onboarding_step: 1,
-          wallet_balance: 0,
-          today_earned: 0,
-          total_earned: 0,
-        }).select().single();
-        if (error) return json({ success: false, error: error.message }, 500);
+        const { data: created, error } = await supabase.from("delivery_partners").insert({ name: String(data.name || "Delivery Partner").slice(0,150), phone: identifier, email: isEmail ? identifier : null, vehicle_type: "bike", city: "Morena", service_pincode: "476001", status: "active", is_online: false, kyc_status: "pending", onboarding_step: 1 }).select().single();
+        if (error) return json({ error: "Could not create rider profile." }, 503);
         rider = created;
       }
-
-      const token = signRiderToken(rider.id);
-      return json({
-        success: true,
-        token,
-        isNewRider: isNew,
-        rider: {
-          ...rider,
-          is_online: Boolean(rider.is_online),
-        },
-      });
-    }
-
-    if (req.method === "GET" && (path === "/api/rider/me" || path === "/rider/me" || path === "/api/rider/auth/me")) {
-      const riderId = getAuthenticatedRiderId(req);
-      if (!riderId) return json({ success: false, error: "Authentication required." }, 401);
-
-      const { data: rider } = await supabase.from("delivery_partners").select("*").eq("id", riderId).maybeSingle();
-      if (!rider) return json({ success: false, error: "Rider not found." }, 404);
-
-      const { data: activeDelivery } = await supabase
-        .from("delivery_assignments")
-        .select("*, orders(*)")
-        .eq("rider_id", riderId)
-        .not("status", "in", '("DELIVERED","CANCELLED","FAILED")')
-        .order("id", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-
-      const { data: documents } = await supabase.from("rider_documents").select("*").eq("rider_id", riderId);
-
-      return json({
-        success: true,
-        rider: {
-          ...rider,
-          is_online: Boolean(rider.is_online),
-        },
-        activeDelivery: activeDelivery || null,
-        documents: documents || [],
-      });
+      if (["blocked", "suspended", "inactive"].includes(rider.status)) return json({ error: "Rider account is not active." }, 403);
+      return json({ success: true, token: signRiderToken(rider.id), rider, isNewRider: !existing });
     }
 
     // ─── RIDER KYC & AVAILABILITY ───────────────────────────────────────────
@@ -3978,6 +3387,7 @@ Deno.serve(async (req: Request) => {
       const payload = await body(req);
       const lat = Number(payload.latitude ?? payload.lat);
       const lng = Number(payload.longitude ?? payload.lng);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return json({ error: "Invalid GPS coordinates." }, 400);
       let h3Cell = null;
       try {
         h3Cell = h3.latLngToCell(lat, lng, 8);
@@ -4038,10 +3448,11 @@ Deno.serve(async (req: Request) => {
       const { data, error } = await supabase.rpc("assign_delivery_order", {
         p_order_id: orderId,
         p_rider_id: riderId,
-        p_assigned_by: "rider_self",
+        p_assigned_by: "self_accepted",
       });
 
       if (error) return json({ success: false, error: error.message }, 409);
+      if (data && typeof data === "object") delete data.delivery_otp;
       return json({ success: true, assignment: data });
     }
 
@@ -4058,6 +3469,7 @@ Deno.serve(async (req: Request) => {
         .limit(1)
         .maybeSingle();
 
+      if (assignment) delete assignment.delivery_otp;
       return json({ success: true, activeDelivery: assignment || null });
     }
 
@@ -4067,35 +3479,10 @@ Deno.serve(async (req: Request) => {
       const riderId = getAuthenticatedRiderId(req);
       if (!riderId) return json({ success: false, error: "Authentication required." }, 401);
 
-      // Ensure assignment belongs to authenticated rider
-      const { data: assignment } = await supabase.from("delivery_assignments")
-        .select("*")
-        .eq("order_id", orderId)
-        .eq("rider_id", riderId)
-        .maybeSingle();
-      if (!assignment) {
-        return json({ success: false, error: "Unauthorized. This delivery assignment is not assigned to you." }, 403);
-      }
-
       const payload = await body(req);
-      const status = (payload.status || "").toUpperCase();
-
-      if (status === "DELIVERED") {
-        const otp = (payload.delivery_otp || payload.otp || "").toString().trim();
-        const { data: order } = await supabase.from("orders").select("delivery_otp, total").eq("id", orderId).single();
-        if (!otp || (order?.delivery_otp && otp !== order.delivery_otp)) {
-          return json({ success: false, error: "Incorrect customer delivery OTP." }, 401);
-        }
-
-        await supabase.from("orders").update({ order_status: "delivered", delivery_status: "delivered", delivered_at: new Date().toISOString() }).eq("id", orderId);
-        await supabase.from("delivery_assignments").update({ status: "DELIVERED", delivered_at: new Date().toISOString() }).eq("order_id", orderId);
-
-        return json({ success: true, status: "DELIVERED", earningCredited: 50, message: "Order delivered successfully!" });
-      }
-
-      await supabase.from("delivery_assignments").update({ status, updated_at: new Date().toISOString() }).eq("order_id", orderId);
-      await supabase.from("orders").update({ delivery_status: status.toLowerCase(), updated_at: new Date().toISOString() }).eq("id", orderId);
-      return json({ success: true, status });
+      const { data: result, error } = await supabase.rpc("advance_rider_delivery", { p_rider_id: riderId, p_order_id: orderId, p_status: String(payload.status || "").toUpperCase(), p_otp: String(payload.delivery_otp || payload.otp || "") });
+      if (error) return json({ success: false, error: "Could not update delivery. Please try again." }, 503);
+      return json(result, result.success ? 200 : 409);
     }
 
     // ─── ADMIN RIDERS FLEET ────────────────────────────────────────────────
@@ -4154,12 +3541,9 @@ Deno.serve(async (req: Request) => {
 
     return json(
       {
-        error:
-          error instanceof Error
-            ? error.message
-            : "Internal server error",
+        error: error instanceof HttpError ? error.message : "Request failed. Please try again.",
       },
-      500,
+      error instanceof HttpError ? error.status : 500,
     );
   }
 });

@@ -22,10 +22,10 @@
     "build": "node scripts/generate-sitemap.mjs && vite build && node scripts/prerender-routes.mjs",
     "build:admin": "npm --prefix apps/admin run build",
     "preview": "vite preview",
-    "deploy:functions": "npx supabase functions deploy api --no-verify-jwt",
+    "deploy:functions": "npx supabase functions deploy api --no-verify-jwt --use-api",
     "format": "oxfmt",
     "doctor": "react-doctor",
-    "verify": "node scripts/verify-all.mjs",
+    "verify": "node --test server/tests/security.test.mjs backend/tests/health.test.mjs && tsc --noEmit && node scripts/test_subdomain_routing.mjs",
     "graphify": "graphify extract . --code-only"
   },
   "dependencies": {
@@ -38,7 +38,7 @@
     "leaflet": "^1.9.4",
     "lucide-react": "^1.47.0",
     "motion": "^13.2.0",
-    "nodemailer": "^10.0.9",
+    "nodemailer": "10.6.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

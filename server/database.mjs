@@ -1,12 +1,14 @@
+import crypto from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import bcrypt from "bcryptjs";
 
-const databasePath = resolve("data/MohallShop.sqlite");
+const databasePath = resolve(process.env.SQLITE_PATH || "data/MohallShop.sqlite");
 await mkdir(dirname(databasePath), { recursive: true });
 
 const database = new DatabaseSync(databasePath);
+const seedDemo = process.env.SEED_DEMO_DATA === "true" && process.env.NODE_ENV !== "production";
 
 database.transaction = function (fn) {
   return function (...args) {
@@ -868,6 +870,7 @@ try {
   `);
 } catch { }
 
+if (seedDemo) {
 // Ensure default user exists
 try {
   database.prepare(`
@@ -1030,6 +1033,11 @@ addColumnIfNotExists("products", "created_at TEXT DEFAULT CURRENT_TIMESTAMP");
 addColumnIfNotExists("products", "updated_at TEXT DEFAULT CURRENT_TIMESTAMP");
 addColumnIfNotExists("seller_documents", "rejection_reason TEXT");
 
+}
+
+addColumnIfNotExists("users", "supabase_uid TEXT");
+database.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_supabase_uid ON users(supabase_uid)");
+
 // Seed Admin Roles
 const roleCount = database.prepare("SELECT COUNT(*) AS count FROM admin_roles").get().count;
 if (roleCount === 0) {
@@ -1091,35 +1099,10 @@ if (roleCount === 0) {
   ]));
 }
 
-// Seed Single Authorized Super Admin User (bhanujonwar)
-const adminInitialPassword = process.env.ADMIN_INITIAL_PASSWORD || "Bhanu@8889";
-const bhanuAdmin = database.prepare("SELECT * FROM admin_users WHERE username = ?").get("bhanujonwar");
-const adminHash = bcrypt.hashSync(adminInitialPassword, 10);
-
-if (!bhanuAdmin) {
-  database.prepare(`
-    INSERT INTO admin_users (username, email, password_hash, name, role, status)
-    VALUES (?, ?, ?, ?, ?, ?)
-  `).run("bhanujonwar", "bhanupratapjonwar@gmail.com", adminHash, "Bhanu Pratap Jonwar", "SUPER_ADMIN", "active");
-} else {
-  database.prepare("UPDATE admin_users SET email = 'bhanupratapjonwar@gmail.com', password_hash = ?, role = 'SUPER_ADMIN', status = 'active' WHERE username = ?").run(adminHash, "bhanujonwar");
-}
-
-// Seed Eligible Customer Support Agents for Order Assistance
-const poojaSupport = database.prepare("SELECT * FROM admin_users WHERE username = ?").get("pooja_support");
-if (!poojaSupport) {
-  database.prepare(`
-    INSERT INTO admin_users (username, email, password_hash, name, role, status, is_available, phone)
-    VALUES (?, ?, ?, ?, 'CUSTOMER_SUPPORT', 'active', 1, ?)
-  `).run("pooja_support", "pooja.support@mohallashop.in", adminHash, "Pooja Sharma", "+91 98260 12345");
-}
-
-const rohanSupport = database.prepare("SELECT * FROM admin_users WHERE username = ?").get("rohan_support");
-if (!rohanSupport) {
-  database.prepare(`
-    INSERT INTO admin_users (username, email, password_hash, name, role, status, is_available, phone)
-    VALUES (?, ?, ?, ?, 'CUSTOMER_SUPPORT', 'active', 1, ?)
-  `).run("rohan_support", "rohan.support@mohallashop.in", adminHash, "Rohan Verma", "+91 98260 54321");
+// Bootstrap only a missing account; password rotation and disabled status survive restart.
+if (process.env.ADMIN_INITIAL_PASSWORD && !database.prepare("SELECT id FROM admin_users WHERE username = ?").get("bhanujonwar")) {
+  const hash = bcrypt.hashSync(process.env.ADMIN_INITIAL_PASSWORD, 12);
+  database.prepare("INSERT INTO admin_users (username, email, password_hash, name, role, status) VALUES (?, ?, ?, ?, ?, ?)").run("bhanujonwar", process.env.ADMIN_EMAIL || "admin@mohallashop.in", hash, "Administrator", "SUPER_ADMIN", "active");
 }
 
 // Seed Admin Categories if empty
@@ -1192,7 +1175,7 @@ if (deliveryZonesCount === 0) {
 
 // Seed Delivery Fleet Partners if empty
 const partnersCount = database.prepare("SELECT COUNT(*) AS count FROM delivery_partners").get().count;
-if (partnersCount === 0) {
+if (seedDemo && partnersCount === 0) {
   const insertPartner = database.prepare(`
     INSERT INTO delivery_partners (name, phone, vehicle_type, vehicle_number, status, current_lat, current_lng, active_orders_count)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -1209,7 +1192,7 @@ if (partnersCount === 0) {
 
 // Seed sample pending seller application for review testing if only 1 seller exists
 const sellersCount = database.prepare("SELECT COUNT(*) AS count FROM sellers").get().count;
-if (sellersCount === 1) {
+if (seedDemo && sellersCount === 1) {
   try {
     const insertPendingSeller = database.prepare(`
       INSERT INTO sellers (
@@ -1245,7 +1228,7 @@ if (sellersCount === 1) {
 
 // Seed sample notifications and support tickets
 const notifCount = database.prepare("SELECT COUNT(*) AS count FROM admin_notifications").get().count;
-if (notifCount === 0) {
+if (seedDemo && notifCount === 0) {
   database.prepare(`
     INSERT INTO admin_notifications (type, title, message, link, is_read)
     VALUES 
@@ -1255,7 +1238,7 @@ if (notifCount === 0) {
 }
 
 const ticketCount = database.prepare("SELECT COUNT(*) AS count FROM admin_support_tickets").get().count;
-if (ticketCount === 0) {
+if (seedDemo && ticketCount === 0) {
   database.prepare(`
     INSERT INTO admin_support_tickets (ticket_number, requester_type, requester_id, requester_name, requester_contact, subject, message, priority, status)
     VALUES 
@@ -1269,7 +1252,7 @@ export function seedDemoData() {
     // 1. Ensure Bhanu's Seller Account (bhanupratapjonwar@gmail.com)
     let bhanuSeller = database.prepare("SELECT * FROM sellers WHERE LOWER(email) = ?").get("bhanupratapjonwar@gmail.com");
     if (!bhanuSeller) {
-      const defaultPasswordHash = bcrypt.hashSync("Bhanu@8889", 10);
+      const defaultPasswordHash = bcrypt.hashSync(crypto.randomBytes(32).toString("hex"), 12);
       const res = database.prepare(`
         INSERT INTO sellers (
           mobile, email, password_hash, full_name, store_name, category, description,
@@ -1676,7 +1659,7 @@ export function seedDemoData() {
 }
 
 // Execute demo seed on startup
-seedDemoData();
+if (process.env.SEED_DEMO_DATA === "true" && process.env.NODE_ENV !== "production") seedDemoData();
 
 const summary = database
   .prepare(

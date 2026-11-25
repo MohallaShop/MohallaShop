@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import type { OrderRecord, OrderItemRecord, Address } from "@/types";
 import { apiFetchOrderDetails } from "@/lib/api";
-import { refundToWallet } from "@/lib/wallet";
+
 import OrderInvoiceGenerator from "./OrderInvoiceGenerator";
 
 export type OrderDetailsPageProps = {
@@ -331,20 +331,12 @@ export default function OrderDetailsPage({
         return;
       }
       setUpiError("");
-      setRefundSuccessNotice(`Refund Requested: ₹${order.total} will be credited to UPI ID ${clean} within 2-4 hours.`);
+      setRefundSuccessNotice("Please contact order support to request a refund. No transfer has been initiated.");
       setRefundStep("success");
       return;
     }
 
-    if (refundDestination === "wallet") {
-      refundToWallet(order.user_id, order.total, order.order_number);
-      setRefundSuccessNotice(`Refund Completed: ₹${order.total} has been credited to your MohallaShop Wallet instantly.`);
-      setRefundStep("success");
-      return;
-    }
-
-    // Original payment method (Online payments)
-    setRefundSuccessNotice(`Refund Processed: ₹${order.total} will be credited back to your original payment method in 2-4 business days.`);
+    setRefundSuccessNotice("Please contact order support to request an approved refund. No money has been credited yet.");
     setRefundStep("success");
   };
 

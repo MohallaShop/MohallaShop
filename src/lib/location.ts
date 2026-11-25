@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "./http";
 // ─── Pure English Location & Geocoding Service ──────────────────────────────
 
 export const DEFAULT_ENGLISH_ADDRESS = "Mahavirpura, Morena, Madhya Pradesh 476001";

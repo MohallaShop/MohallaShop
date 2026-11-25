@@ -1,8 +1,10 @@
+import { fileURLToPath } from "node:url";
+import { authorizeRequest, signToken, verifyToken, redactSecrets, calculateOrder, documentLinks, HttpError } from "./security.mjs";
 import { createServer } from "node:http";
 import crypto from "node:crypto";
 import path from "node:path";
 import bcrypt from "bcryptjs";
-import { supabase, supabaseAdmin } from "./supabase.mjs";
+import { supabase, supabaseAdmin, isServiceRoleConfigured, supabaseUrl, publishableKey } from "./supabase.mjs";
 import {
   generateOtp,
   sendOtpEmail,
@@ -36,20 +38,29 @@ import {
 } from "./rate-limiter.mjs";
 
 const port = Number(process.env.API_PORT || 8787);
+const sessionSecret = process.env.JWT_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SITE_PASSWORD || crypto.randomBytes(32).toString("hex");
+const sitePassword = process.env.SITE_PASSWORD;
+const siteDisabled = process.env.SITE_ACCESS_ENABLED === "false";
 
-function send(response, status, body) {
+async function send(response, status, body) {
+  body = await documentLinks(redactSecrets(body), supabase.storage);
   response.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-User-Id, X-Session-Id, X-Seller-Registration-Token",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-User-Id, X-Session-Id, X-Seller-Registration-Token, X-Seller-Token, X-Site-Token",
   });
-  response.end(JSON.stringify(body));
+  if (body?.success && body?.seller?.id) body.sellerToken = signToken({ kind: "seller", id: body.seller.id }, sessionSecret);
+  response.end(JSON.stringify(redactSecrets(body)));
 }
 
 async function readBody(request) {
+  if (request.parsedBody) return request.parsedBody;
   let raw = "";
-  for await (const chunk of request) raw += chunk;
+  for await (const chunk of request) {
+    raw += chunk;
+    if (Buffer.byteLength(raw) > 1024 * 1024) throw new HttpError(413, "Request body is too large.");
+  }
   if (!raw || !raw.trim()) return {};
   try {
     return JSON.parse(raw);
@@ -76,13 +87,11 @@ function isUuid(val) {
 
 // Extract authenticated user ID safely (NEVER fallback to 1)
 function getRequestUserId(request, url, body = {}) {
-  const rawId = request.headers["x-user-id"] || url?.searchParams?.get("userId") || body?.userId || null;
-  if (!rawId || rawId === "null" || rawId === "undefined") return null;
-  return String(rawId).trim();
+  return request.authUserId || null;
 }
 
 function getRequestSessionId(request, url, body = {}) {
-  return request.headers["x-session-id"] || url?.searchParams?.get("sessionId") || body?.sessionId || "default-session";
+  return request.cartSessionId || "unavailable-session";
 }
 
 async function getNextTableId(table) {
@@ -142,6 +151,67 @@ const server = createServer(async (request, response) => {
 
     if (request.method === "OPTIONS") {
       return send(response, 204, {});
+    }
+
+    if (process.env.API_RUNTIME === "edge" || (!isServiceRoleConfigured && process.env.API_RUNTIME !== "local")) {
+      const remoteHeaders = new Headers(Object.entries(request.headers).filter(([, v]) => typeof v === "string"));
+      for (const name of ["host", "connection", "content-length", "accept-encoding"]) remoteHeaders.delete(name);
+      if (publishableKey) remoteHeaders.set("apikey", publishableKey);
+      const payload = ["GET", "HEAD"].includes(request.method) ? undefined : JSON.stringify(await readBody(request));
+      const remote = await fetch(`${supabaseUrl}/functions/v1/api${url.pathname.replace(/^\/api/, "")}${url.search}`, { method: request.method, headers: remoteHeaders, body: payload, signal: AbortSignal.timeout(20000) });
+      response.writeHead(remote.status, { "Content-Type": remote.headers.get("content-type") || "application/json", "Cache-Control": "no-store" });
+      response.end(await remote.text());
+      return;
+    }
+    if (!url.pathname.startsWith("/api/")) url.pathname = "/api" + url.pathname;
+    const headers = new Headers(Object.entries(request.headers).filter(([, v]) => typeof v === "string"));
+    if (url.pathname === "/api/site-access/status") {
+      return send(response, 200, { required: !siteDisabled, authorized: siteDisabled || Boolean(verifyToken(headers.get("x-site-token"), sessionSecret, "site")) });
+    }
+    if (url.pathname === "/api/site-access/verify") {
+      const limit = checkRateLimit(`site:${getClientIp(request)}`, 5, 60000);
+      if (!limit.allowed) return send(response, 429, { error: "Too many password attempts. Please wait." });
+      const input = String((await readBody(request)).password || "");
+      if (!sitePassword && !siteDisabled) return send(response, 503, { error: "Site access password is not configured." });
+      const hash = value => crypto.createHash("sha256").update(value).digest();
+      if (!siteDisabled && !crypto.timingSafeEqual(hash(input), hash(sitePassword))) return send(response, 401, { success: false, error: "Incorrect password." });
+      return send(response, 200, { success: true, token: signToken({ kind: "site" }, sessionSecret) });
+    }
+    if (url.pathname !== "/api/health" && !siteDisabled && !verifyToken(headers.get("x-site-token"), sessionSecret, "site")) return send(response, 401, { error: "Website access password required.", code: "SITE_ACCESS_REQUIRED" });
+    const parsed = ["POST", "PUT", "PATCH", "DELETE"].includes(request.method) ? await readBody(request) : {};
+    const lookup = async (table, id, column = "id") => {
+      if (id == null) return null;
+      const local = sqliteDb.prepare(`SELECT * FROM ${table} WHERE ${column} = ?`).get(id);
+      if (local) return local;
+      if (table === "users") return null;
+      const { data, error } = await supabase.from(table).select("*").eq(column, id).maybeSingle();
+      if (error) throw new HttpError(503, "Could not verify record access.");
+      return data;
+    };
+    const access = await authorizeRequest({ path: url.pathname, method: request.method, headers, url, data: parsed, auth: supabase.auth, secret: sessionSecret, lookup });
+    request.authUserId = access.user?.id || null;
+    request.cartSessionId = parsed.sessionId;
+    request.parsedBody = parsed;
+    if (access.seller) request.headers["x-seller-id"] = String(access.seller.id);
+    if (url.pathname.startsWith("/api/realtime/") || url.pathname === "/api/events") return send(response, 410, { error: "Use authenticated order refresh for updates." });
+    if (url.pathname === "/api/seller/document/upload-url" && request.method === "POST") {
+      const safeName = String(parsed.fileName || "document").replace(/[^a-zA-Z0-9._-]/g, "_").slice(-150);
+      const uploadPath = `${access.seller.id}/${crypto.randomUUID()}/${safeName}`;
+      const { data: signed, error } = await supabase.storage.from("seller-documents").createSignedUploadUrl(uploadPath);
+      if (error) return send(response, 503, { error: "Document storage is unavailable." });
+      return send(response, 200, { success: true, path: uploadPath, token: signed.token });
+    }
+    if (url.pathname === "/api/seller/document/upload" && request.method === "POST" && (!String(parsed.fileUrl || "").startsWith(`storage://seller-documents/${access.seller.id}/`) || String(parsed.fileUrl).includes(".."))) throw new HttpError(400, "Upload the document to your private storage first.");
+    if (url.pathname === "/api/seller/session/verify") return send(response, 200, { valid: true, seller: access.seller, sellerId: access.seller.id, remainingSeconds: 1800 });
+    if (url.pathname === "/api/orders" && request.method === "POST") {
+      if (String(parsed.paymentMethod || "cod").toLowerCase() !== "cod") return send(response, 503, { error: "Online payments are unavailable. Choose Cash on Delivery." });
+      const catalog = sqliteDb.prepare("SELECT p.*, s.name AS shop FROM products p JOIN shops s ON s.id = p.shop_id").all();
+      Object.assign(parsed, calculateOrder(parsed.items, catalog));
+      const shops = new Set(parsed.items.map(i => catalog.find(p => Number(p.id) === Number(i.productId))?.shop_id));
+      if (shops.size !== 1) throw new HttpError(400, "Place a separate order for each store.");
+      const shop = sqliteDb.prepare("SELECT * FROM shops WHERE id = ?").get([...shops][0]);
+      parsed.shopName = shop.name;
+      if (parsed.idempotencyKey) parsed.idempotencyKey = crypto.createHash("sha256").update(`${access.user.id}:${parsed.idempotencyKey}`).digest("hex");
     }
 
     const clientIp = getClientIp(request);
@@ -708,7 +778,6 @@ const server = createServer(async (request, response) => {
         console.warn("Seller OTP store error:", err.message);
       }
 
-      console.log(`[SELLER OTP] Generated OTP for ${identifier} (email: ${email || "none"}, mobile: ${rawMobile || "none"}): ${otp}`);
 
       let mailResult = { success: false, delivered: false, simulated: true };
       if (email) {
@@ -720,6 +789,7 @@ const server = createServer(async (request, response) => {
       }
 
       const delivered = Boolean(mailResult?.delivered);
+      if (!delivered) return send(response, 503, { success: false, error: "Could not deliver verification email. Use your registered email or try again later." });
       return send(response, 200, {
         success: true,
         message: email
@@ -727,7 +797,7 @@ const server = createServer(async (request, response) => {
           : `Verification code generated for mobile: ${identifier}`,
         deliveredEmail: email || undefined,
         simulated: !delivered,
-        testOtp: (process.env.NODE_ENV !== "production" || !delivered) ? otp : undefined,
+
       });
     }
 
@@ -750,7 +820,7 @@ const server = createServer(async (request, response) => {
 
       const identifier = email || (rawMobile ? `+91${rawMobile}` : "");
       const inputOtp = String(body.otp || "").trim();
-      const supabaseVerified = Boolean(body.supabaseVerified);
+      const supabaseVerified = false;
 
       if (!identifier || !inputOtp) {
         return send(response, 400, { success: false, error: "Identifier and OTP are required." });
@@ -2295,7 +2365,7 @@ const server = createServer(async (request, response) => {
       }
 
       if (!zones.length) {
-        return send(response, 503, { error: "Delivery areas are not configured, so availability cannot be verified." });
+        return send(response, 200, { serviceable: false, message: "We currently deliver only to supported areas in Morena." });
       }
 
       const zone = zones.find((candidate) =>
@@ -3247,9 +3317,9 @@ const server = createServer(async (request, response) => {
       const deliveryFee = itemsTotal >= 199 || itemsTotal === 0 ? 0 : 40;
       const packagingFee = 0; // Packaging & safe bag fee removed completely
       const platformFee = itemsTotal > 0 ? 6 : 0;
-      const rawDiscount = Math.max(0, Number(body.discount) || 0);
+      const rawDiscount = 0;
       const discount = Math.min(rawDiscount, itemsTotal);
-      const taxes = Math.max(0, Number(body.taxes) || 0);
+      const taxes = 0;
       const total = itemsTotal + deliveryFee + packagingFee + platformFee - discount + taxes;
 
       const rawMethod = String(body.paymentMethod || "cod").trim().toLowerCase();
@@ -3288,14 +3358,14 @@ const server = createServer(async (request, response) => {
       // SQLite Fallback / Primary Engine
       sqliteDb.exec("BEGIN TRANSACTION;");
       try {
-        let dbUserId = Number(userId);
+        let dbUserId = sqliteDb.prepare("SELECT id FROM users WHERE supabase_uid = ?").get(userId)?.id;
         if (!dbUserId || !sqliteDb.prepare("SELECT id FROM users WHERE id = ?").get(dbUserId)) {
-          const userRec = sqliteDb.prepare("SELECT id FROM users LIMIT 1").get();
-          dbUserId = userRec ? userRec.id : 1;
+          const inserted = sqliteDb.prepare("INSERT INTO users (name, mobile, email, supabase_uid) VALUES (?, ?, ?, ?)").run(access.user.user_metadata?.name || "Customer", access.user.phone || `auth-${userId}`, access.user.email || null, userId);
+          dbUserId = Number(inserted.lastInsertRowid);
         }
 
         let addressId = Number(body.addressId || body.deliveryAddress?.id);
-        if (!addressId || !sqliteDb.prepare("SELECT id FROM addresses WHERE id = ?").get(addressId)) {
+        if (!addressId || !sqliteDb.prepare("SELECT id FROM addresses WHERE id = ? AND user_id = ?").get(addressId, dbUserId)) {
           const addr = body.deliveryAddress || {};
           const insAddr = sqliteDb.prepare(`
             INSERT INTO addresses (user_id, name, phone, receiver_name, receiver_phone, house, street, area, city, state, pincode, complete_address, formatted_address)
@@ -3715,8 +3785,8 @@ const server = createServer(async (request, response) => {
 
     send(response, 404, { error: "Route not found" });
   } catch (error) {
-    console.error("API error:", error);
-    send(response, 500, { error: error.message });
+    if (!error.status || error.status >= 500) console.error("API request failed:", error.message);
+    send(response, error.status || 500, { error: error.status ? error.message : "Request failed. Please try again." });
   }
 });
 
@@ -3737,3 +3807,5 @@ if (isDirectRun) {
     server.close();
   });
 }
+
+export { server };

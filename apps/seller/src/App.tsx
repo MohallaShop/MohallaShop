@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { SellerPortalApp } from "./components/SellerPortalApp";
+import { SellerPortalApp } from "../../../src/components/seller/SellerPortalApp";
 
 export default function App() {
   const [session, setSession] = useState<any>(null);

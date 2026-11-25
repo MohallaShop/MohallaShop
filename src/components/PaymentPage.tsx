@@ -162,11 +162,11 @@ export default function PaymentPage({
     setOpenSection((prev) => (prev === section ? null : section));
     setMethod(paymentMethod);
     onSelectPaymentMethod?.(paymentMethod);
-    if (paymentMethod !== "cod" && paymentMethod !== "upi") {
+    if (paymentMethod !== "cod") {
       if (isWalletTopUp) {
-        setError("Note: Card and Net Banking are in preview mode. Please select UPI / QR to add money to your wallet.");
+        setError("Note: Card and Net Banking are in preview mode. Wallet top-ups are unavailable until online payments are configured.");
       } else {
-        setError("Note: Card and Net Banking payment methods are in preview mode pending Razorpay integration. Please select Cash on Delivery (COD) or PhonePe UPI QR to complete your order.");
+        setError("Note: Card and Net Banking payment methods are in preview mode pending Razorpay integration. Please select Cash on Delivery (COD). Online payments are unavailable.");
       }
     } else {
       setError("");
@@ -223,7 +223,7 @@ export default function PaymentPage({
     }
 
     if (!isWalletTopUp && method !== "cod" && method !== "upi") {
-      setError("Card and Net Banking payment methods are in preview mode. Please select Cash on Delivery (COD) or PhonePe UPI QR to complete your order.");
+      setError("Card and Net Banking payment methods are in preview mode. Please select Cash on Delivery (COD). Online payments are unavailable.");
       setMethod("cod");
       setOpenSection("cod");
       return;

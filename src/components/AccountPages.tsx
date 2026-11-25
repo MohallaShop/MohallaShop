@@ -7,7 +7,7 @@ import {
   apiUpdateAddress,
   apiDeleteAddress,
 } from "@/lib/api";
-import { getWalletData, addWalletFunds, syncWalletWithServer, type WalletData } from "@/lib/wallet";
+import { getWalletData, syncWalletWithServer, type WalletData } from "@/lib/wallet";
 import OrderDetailModal from "./OrderDetailModal";
 import { AddAddressModal } from "./AddAddressModal";
 import { AccountSkeleton } from "./PageSkeletons";
@@ -156,6 +156,7 @@ const pageInfo: Record<
     icon: "🎁",
     subtitle: "Invite friends and earn rewards on MohallShop",
   },
+  offers: { title: "Offers & Rewards", icon: "\uD83C\uDF81", subtitle: "Available coupons and rewards" },
   favourites: {
     title: "My Favourites",
     icon: "❤️",
@@ -328,20 +329,7 @@ export default function AccountPages({
   }, [user]);
 
   const handleAddWalletCash = () => {
-    const num = parseFloat(walletAmountInput.trim());
-    if (isNaN(num) || num <= 0) {
-      setWalletTopupNotice({ text: "Please enter a valid amount greater than ₹0", type: "error" });
-      return;
-    }
-    const updated = addWalletFunds(user?.id, num, walletPaymentMethod);
-    setWalletData(updated);
-    setWalletTopupNotice({
-      text: `✓ ₹${num.toFixed(2)} added to your MohallShop Wallet successfully!`,
-      type: "success",
-    });
-    setTimeout(() => {
-      setWalletTopupNotice(null);
-    }, 4000);
+    setWalletTopupNotice({ text: "Wallet top-ups are unavailable until online payments are configured.", type: "error" });
   };
 
   const parsedWalletAmt = parseFloat(walletAmountInput);
@@ -1248,7 +1236,7 @@ export default function AccountPages({
                   {/* Row 2: Offers & Rewards */}
                   <button
                     type="button"
-                    onClick={() => handleSelectSection("favourites")}
+                    onClick={() => handleSelectSection("offers")}
                     className="accountpages__action-button-004"
                   >
                     <div className="accountpages__layout-009">
@@ -1651,18 +1639,7 @@ export default function AccountPages({
               {/* 4. MAIN CTA BUTTON */}
               <button
                 type="button"
-                onClick={() => {
-                  const num = parseFloat(walletAmountInput.trim());
-                  if (isNaN(num) || num <= 0) {
-                    setWalletTopupNotice({ text: "Please enter a valid amount greater than ₹0", type: "error" });
-                    return;
-                  }
-                  if (onAddMoneyToWallet) {
-                    onAddMoneyToWallet(num);
-                  } else {
-                    handleAddWalletCash();
-                  }
-                }}
+                onClick={handleAddWalletCash}
                 className="accountpages__action-button-010"
               >
                 <span className="accountpages__text-004">👛</span>
@@ -2696,6 +2673,12 @@ export default function AccountPages({
                   </div>
                 )}
 
+                {activeSection === "offers" && (
+                  <div className="accountpages__container-042">
+                    <p className="font-semibold">Offers &amp; Rewards</p>
+                    <p>No active rewards are available right now. Available checkout coupons appear in your cart.</p>
+                  </div>
+                )}
                 {/* 6. MY FAVOURITES */}
                 {activeSection === "favourites" && (
                   <div className="accountpages__container-042">

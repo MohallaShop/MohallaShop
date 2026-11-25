@@ -1,5 +1,5 @@
 import React from "react";
-import { RiderPortalApp } from "./components/RiderPortalApp";
+import { RiderPortalApp } from "../../../src/components/rider/RiderPortalApp";
 
 export default function App() {
   return (

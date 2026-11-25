@@ -1,3 +1,4 @@
+if (process.env.ALLOW_DISPOSABLE_DB_TESTS !== "true") { console.error("This legacy suite mutates records. Use a disposable test project and explicitly set ALLOW_DISPOSABLE_DB_TESTS=true."); process.exit(1); }
 // End-to-end Verification Script: Full Seller + Admin Production Integration
 const API_BASE = "http://localhost:8787/api";
 

@@ -1,3 +1,4 @@
+import SitePasswordGate from "../../src/components/SitePasswordGate";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { App } from "./App";
@@ -11,7 +12,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     <ThemeProvider>
       <AdminAuthProvider>
         <ToastProvider>
-          <App />
+          <SitePasswordGate><App /></SitePasswordGate>
         </ToastProvider>
       </AdminAuthProvider>
     </ThemeProvider>

@@ -126,7 +126,7 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
     let targetEmail = inputEmail;
     if (!targetEmail && phone) {
       try {
-        const existingRider = db.prepare("SELECT email, name FROM delivery_partners WHERE phone LIKE ?").get(`%${phone.slice(-4)}`);
+        const existingRider = db.prepare("SELECT email, name FROM delivery_partners WHERE phone LIKE ?").get(`%${phone}`);
         if (existingRider && existingRider.email) {
           targetEmail = existingRider.email.trim().toLowerCase();
         }
@@ -137,14 +137,12 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
     if (targetEmail && targetEmail.includes("@")) {
       try {
         const emailRes = await sendOtpEmail(targetEmail, otp, body.name || "Delivery Partner", "rider_auth");
-        emailDispatched = Boolean(emailRes?.success || emailRes?.delivered || emailRes?.simulated);
-        console.log(`[Rider Auth] OTP ${otp} sent to rider email: ${targetEmail}`);
+        emailDispatched = Boolean(emailRes?.delivered);
       } catch (e) {
         console.warn(`[Rider Auth] Email dispatch notice for ${targetEmail}:`, e.message);
       }
     }
 
-    console.log(`[Rider Auth] OTP for ${key}: ${otp} (Email: ${targetEmail || "none"})`);
 
     return send(response, 200, {
       success: true,
@@ -154,7 +152,6 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
       phone,
       email: targetEmail || undefined,
       emailDispatched,
-      ...(process.env.NODE_ENV !== "production" ? { devOtp: otp } : {}),
     });
   }
 
@@ -197,10 +194,8 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
       return send(response, 429, { success: false, error: "Maximum 3 OTP verification attempts exceeded. This challenge is locked for 15 minutes. Please request a new code.", retryAfter });
     }
 
-    const isDevEnv = process.env.NODE_ENV !== "production";
     const isExactMatch = stored && stored.otp === otp && stored.expiresAt > Date.now();
-    const isDevFallback = isDevEnv && otp === "123456";
-    const isValid = isExactMatch || isDevFallback;
+    const isValid = isExactMatch;
 
     if (!isValid) {
       const currentAttempts = ((stored ? stored.attempts : 0) || 0) + 1;
@@ -238,7 +233,7 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
     let rider = null;
     if (phone) {
       rider = db.prepare("SELECT * FROM delivery_partners WHERE phone LIKE ? ORDER BY id ASC")
-        .all(`%${phone.slice(-4)}`)
+        .all(`%${phone}`)
         .find((row) => normalizedPhone(row.phone) === phone) || null;
     }
     if (!rider && inputEmail) {
@@ -248,7 +243,7 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
     let isNewRider = false;
     if (!rider) {
       isNewRider = true;
-      const initialName = body.name?.trim() || `Rider ${phone ? phone.slice(-4) : "Partner"}`;
+      const initialName = body.name?.trim() || `Rider ${phone ? phone : "Partner"}`;
       const fallbackPhone = phone || `91${Math.floor(10000000 + Math.random() * 90000000)}`;
       const res = db.prepare(`
         INSERT INTO delivery_partners (

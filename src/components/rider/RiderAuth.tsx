@@ -100,9 +100,9 @@ export const RiderAuth: React.FC<RiderAuthProps> = ({
   // Handle Send OTP (Hero form)
   const handleSendOtp = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    const cleanPhone = phone.replace(/[^0-9]/g, "");
-    if (cleanPhone.length !== 10) {
-      setError("Please enter a valid 10-digit mobile number.");
+    const cleanPhone = phone.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanPhone) && !/^\d{10}$/.test(cleanPhone)) {
+      setError("Enter your email or registered 10-digit mobile number.");
       return;
     }
     if (!termsAccepted && authMode === "register") {
@@ -159,9 +159,9 @@ export const RiderAuth: React.FC<RiderAuthProps> = ({
   // Handle Status Check OTP Send
   const handleStatusSendOtp = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    const cleanPhone = statusPhone.replace(/[^0-9]/g, "");
-    if (cleanPhone.length !== 10) {
-      setStatusError("Please enter a valid 10-digit mobile number.");
+    const cleanPhone = statusPhone.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanPhone) && !/^\d{10}$/.test(cleanPhone)) {
+      setStatusError("Enter your email or registered 10-digit mobile number.");
       return;
     }
 
@@ -508,9 +508,9 @@ export const RiderAuth: React.FC<RiderAuthProps> = ({
                       </span>
                       <input
                         type="tel"
-                        maxLength={10}
+                        maxLength={254}
                         value={phone}
-                        onChange={(e) => setPhone(e.target.value.replace(/[^0-9]/g, ""))}
+                        onChange={(e) => setPhone(e.target.value)}
                         placeholder="98765 43210"
                         className="riderriderauth__form-field-001"
                         required
@@ -1200,9 +1200,9 @@ export const RiderAuth: React.FC<RiderAuthProps> = ({
                     </span>
                     <input
                       type="tel"
-                      maxLength={10}
+                      maxLength={254}
                       value={statusPhone}
-                      onChange={(e) => setStatusPhone(e.target.value.replace(/[^0-9]/g, ""))}
+                      onChange={(e) => setStatusPhone(e.target.value)}
                       placeholder="98765 43210"
                       className="riderriderauth__form-field-005"
                       autoFocus

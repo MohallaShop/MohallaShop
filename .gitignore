@@ -54,4 +54,11 @@ mohallashop-*.json
 Google search console api/
 *search*console*api*
 graphify-out/cache/
-strix_runs/
+strix_runs/
+
+# Local databases and journals must never enter source control.
+*.sqlite
+*.sqlite.backup
+*.sqlite-shm
+*.sqlite-wal
+/supabase/.temp/

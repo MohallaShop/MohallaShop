@@ -1,3 +1,4 @@
+if (process.env.ALLOW_DISPOSABLE_DB_TESTS !== "true") { console.error("This legacy suite mutates records. Use a disposable test project and explicitly set ALLOW_DISPOSABLE_DB_TESTS=true."); process.exit(1); }
 // scripts/test_order_tracking_support.mjs
 import assert from "node:assert";
 import http from "node:http";

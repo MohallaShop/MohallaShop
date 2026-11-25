@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "./http";
 import type { Address, CartItem, OrderRecord } from "@/types";
 import { supabase } from "./supabase";
 
@@ -25,21 +26,18 @@ export type DeliveryServiceabilityResult = {
 };
 
 const API_BASE =
-  import.meta.env.VITE_API_BASE_URL ||
-  (import.meta.env.PROD
-    ? "https://egljvstltzqjqiwythaz.supabase.co/functions/v1/api"
-    : "/api");
+  (import.meta.env.VITE_API_BASE_URL || "/api");
 
 function getSessionId(): string {
   try {
     let sid = localStorage.getItem("MohallShop.session_id");
-    if (!sid) {
-      sid = "sess-" + Math.random().toString(36).substring(2, 12);
+    if (!sid || !/^[a-zA-Z0-9-]{32,80}$/.test(sid)) {
+      sid = crypto.randomUUID();
       localStorage.setItem("MohallShop.session_id", sid);
     }
     return sid;
   } catch {
-    return "default-session";
+    return crypto.randomUUID();
   }
 }
 
@@ -64,7 +62,7 @@ async function getAuthHeaders(userId?: string | number | null): Promise<Record<s
   return headers;
 }
 
-async function fetchWithTimeout(url: string, options: RequestInit = {}, timeoutMs = 800): Promise<Response> {
+async function fetchWithTimeout(url: string, options: RequestInit = {}, timeoutMs = 10000): Promise<Response> {
   const controller = new AbortController();
   const id = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -468,7 +466,7 @@ export async function apiPayOrderOnline(
 }
 
 // ─── SITE ACCESS PASSWORD VERIFICATION ──────────────────────────────────────
-export async function apiVerifySitePassword(password: string): Promise<{ success: boolean; error?: string }> {
+export async function apiVerifySitePassword(password: string): Promise<{ success: boolean; error?: string; token?: string }> {
   try {
     const res = await fetch(`${API_BASE}/site-access/verify`, {
       method: "POST",
@@ -486,7 +484,7 @@ export async function apiVerifySitePassword(password: string): Promise<{ success
     }
     const data = await res.json().catch(() => ({}));
     if (data.success) {
-      return { success: true };
+      return { success: true, token: data.token };
     }
     return {
       success: false,

@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "./lib/http";
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
   CATEGORIES,
@@ -1264,8 +1265,8 @@ function LoginPage({
       try {
         const { data: profileData } = await supabase
           .from("profiles")
-          .select("*")
-          .or(`id.eq.${supaUser.id},supabase_user_id.eq.${supaUser.id}`)
+          .select("id,name,email,mobile,role,avatar_url,created_at,updated_at")
+          .eq("id", supaUser.id)
           .maybeSingle();
 
         if (profileData) {
@@ -1887,14 +1888,11 @@ function RegisterPage({
       }).catch(() => { });
 
       try {
-        await supabase.from("profiles").upsert({
-          id: supaUser.id,
-          supabase_user_id: supaUser.id,
+        await supabase.from("profiles").update({
           name: cleanName,
-          email: cleanEmail,
           mobile: cleanMobile,
           updated_at: new Date().toISOString(),
-        }, { onConflict: "id" });
+        }).eq("id", supaUser.id);
       } catch (err) {
         console.warn("Profile upsert notice:", err);
       }
@@ -2633,11 +2631,12 @@ export default function App() {
   }, [user]);
 
   // Live Shops State: Initialized with verified SHOPS and synchronized with /api/shops backend
-  const [shops, setShops] = useState<Shop[]>(SHOPS);
+  const [shops, setShops] = useState<Shop[]>([]);
+  const [shopsError, setShopsError] = useState("");
 
   useEffect(() => {
     fetch("/api/shops")
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => { if (!res.ok) throw new Error("Live stores are unavailable. Please try again shortly."); return res.json(); })
       .then((data) => {
         if (data?.shops && Array.isArray(data.shops) && data.shops.length > 0) {
           const apiShops: Shop[] = data.shops.map((s: any) => {
@@ -2676,17 +2675,10 @@ export default function App() {
               merged.push(s);
             }
           }
-          for (const s of SHOPS) {
-            const key = s.name.trim().toLowerCase();
-            if (!seenShopKeys.has(key) && !merged.some((m) => m.id === s.id)) {
-              seenShopKeys.add(key);
-              merged.push(s);
-            }
-          }
           setShops(merged);
         }
       })
-      .catch((err) => console.warn("Failed to fetch live shops:", err));
+      .catch((err) => { setShops([]); setShopsError(err.message || "Live stores are unavailable."); });
   }, []);
 
   const [policyModalOpen, setPolicyModalOpen] = useState(false);
@@ -4075,15 +4067,12 @@ export default function App() {
             city: updated.city,
           },
         });
-        await supabase.from("profiles").upsert({
-          id: updated.id,
-          supabase_user_id: updated.id,
+        await supabase.from("profiles").update({
           name: updated.name,
           mobile: updated.mobile,
           avatar_url: updated.avatar,
-          email: updated.email,
           updated_at: new Date().toISOString(),
-        }, { onConflict: "id" });
+        }).eq("id", updated.id);
       } catch (err) {
         console.warn("Could not sync profile to Supabase:", err);
       }
@@ -4146,7 +4135,7 @@ export default function App() {
       // Non-blocking background profile hydration
       supabase
         .from("profiles")
-        .select("*")
+        .select("id,name,email,mobile,role,avatar_url,created_at,updated_at")
         .eq("id", supaUser.id)
         .maybeSingle()
         .then(({ data: dbProfile }) => {
@@ -4160,11 +4149,11 @@ export default function App() {
               name: dbProfile.name || userMeta.name || cachedProfile?.name || immediateUser.name,
               mobile: dbProfile.mobile || userMeta.mobile || cachedProfile?.mobile || immediateUser.mobile,
               avatar: dbProfile.avatar_url || userMeta.avatar || cachedProfile?.avatar || immediateUser.avatar,
-              gender: dbProfile.gender || userMeta.gender || cachedProfile?.gender || immediateUser.gender,
-              dob: dbProfile.dob || userMeta.dob || cachedProfile?.dob || immediateUser.dob,
-              altPhone: dbProfile.alt_phone || userMeta.alt_phone || cachedProfile?.altPhone || immediateUser.altPhone,
-              language: dbProfile.language || userMeta.language || cachedProfile?.language || immediateUser.language,
-              city: dbProfile.city || userMeta.city || cachedProfile?.city || immediateUser.city,
+              gender: userMeta.gender || cachedProfile?.gender || immediateUser.gender,
+              dob: userMeta.dob || cachedProfile?.dob || immediateUser.dob,
+              altPhone: userMeta.alt_phone || cachedProfile?.altPhone || immediateUser.altPhone,
+              language: userMeta.language || cachedProfile?.language || immediateUser.language,
+              city: userMeta.city || cachedProfile?.city || immediateUser.city,
             };
             setUser(enrichedUser);
             saveStoredProfile(supaUser.id, enrichedUser);
@@ -4502,6 +4491,7 @@ export default function App() {
           if (isMobile) setSidebarExpanded(false);
         }}
       />
+        {shopsError && <div role="alert" className="bg-amber-50 p-3 text-center text-sm text-amber-900">{shopsError}</div>}
       {view !== "track-order" && (
         <AppHeader
           view={view}

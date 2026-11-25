@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "./http";
 import type {
   Rider,
   RiderDocument,
@@ -9,10 +10,7 @@ import type {
 } from "@/types/rider";
 
 export const API_BASE =
-  import.meta.env.VITE_API_BASE_URL ||
-  (import.meta.env.PROD
-    ? "https://egljvstltzqjqiwythaz.supabase.co/functions/v1/api"
-    : "/api");
+  (import.meta.env.VITE_API_BASE_URL || "/api");
 
 const RIDER_STORAGE_KEY = "MohallShop_rider_session";
 const RIDER_TOKEN_KEY = "MohallShop_rider_token";
@@ -113,7 +111,7 @@ export async function sendRiderOtp(
       payload.email = identifier.trim().toLowerCase();
     } else {
       payload.phone = identifier.replace(/[^0-9]/g, "").slice(-10);
-      if (email) payload.email = email.trim().toLowerCase();
+
     }
 
     const res = await fetch(`${API_BASE}/rider/auth/send-otp`, {
@@ -144,7 +142,7 @@ export async function verifyRiderOtp(
       payload.email = identifier.trim().toLowerCase();
     } else {
       payload.phone = identifier.replace(/[^0-9]/g, "").slice(-10);
-      if (email) payload.email = email.trim().toLowerCase();
+
     }
     if (name) payload.name = name.trim();
 

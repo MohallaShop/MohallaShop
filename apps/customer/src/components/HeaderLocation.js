@@ -1,9 +1,0 @@
-import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-export default function HeaderLocation({ isLocating = false, deliveryTime = "15–25 min", deliveryAddress = "Select Location", onRequestLocation, }) {
-    const displayEta = !deliveryTime || deliveryTime === "unavailable"
-        ? "Delivery time unavailable"
-        : deliveryTime.toLowerCase().startsWith("delivery in")
-            ? deliveryTime
-            : `Delivery in ${deliveryTime}`;
-    return (_jsx("button", { type: "button", onClick: onRequestLocation, className: "header-location-btn flex items-center gap-1.5 sm:gap-2 text-left p-0.5 sm:p-1 rounded-xl hover:bg-black/5 transition-colors cursor-pointer min-w-0", title: "Click to select or change delivery location", "aria-label": "Change delivery location", children: _jsxs("div", { className: "min-w-0 text-left flex flex-col justify-center leading-none", children: [_jsx("div", { className: "header-location-title font-black text-[11.5px] min-[360px]:text-[12px] sm:text-[13px] text-[#0F172A] leading-tight flex items-center gap-1 whitespace-nowrap", children: isLocating ? (_jsxs("span", { className: "header-location-pulse-wrap flex items-center gap-1 text-[#6C2BD9]", children: [_jsx("span", { className: "w-2 h-2 rounded-full bg-[#6C2BD9] animate-ping inline-block" }), "Locating GPS..."] })) : (_jsx("span", { children: displayEta })) }), _jsxs("div", { className: "header-location-sub text-[9.5px] min-[360px]:text-[10px] sm:text-[11px] text-[#475569] font-semibold flex items-center gap-0.5 mt-0.5 whitespace-nowrap", children: [_jsx("span", { className: "header-location-text truncate max-w-[110px] min-[340px]:max-w-[135px] min-[375px]:max-w-[170px] sm:max-w-[220px]", children: isLocating ? "Detecting live location..." : deliveryAddress }), _jsx("span", { className: "header-location-arrow text-[9px] text-[#475569] font-bold", children: "\u25BE" })] })] }) }));
-}

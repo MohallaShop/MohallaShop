@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "./http";
 // ─── MohallShop Wallet Service ──────────────────────────────────────────
 
 export type WalletTransaction = {
@@ -74,205 +75,24 @@ export async function syncWalletWithServer(userId?: string | number | null): Pro
         };
         const key = getWalletStorageKey(userId);
         localStorage.setItem(key, JSON.stringify(synced));
-        if (typeof window !== "undefined") {
-          window.dispatchEvent(new Event("MohallShop:wallet_updated"));
-        }
         return synced;
       }
     }
   } catch (err) {
     console.warn("Wallet sync failed:", err);
   }
-  return getWalletData(userId);
+  return { balance: 0, transactions: [] };
 }
 
-/**
- * Add money to wallet.
- */
-export function addWalletFunds(
-  userId: string | number | null | undefined,
-  amount: number,
-  method = "UPI",
-): WalletData {
-  const current = getWalletData(userId);
-  const cleanAmt = Math.round(amount * 100) / 100;
-  if (cleanAmt <= 0) return current;
-
-  const now = new Date();
-  const dateStr = now.toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-
-  const newTx: WalletTransaction = {
-    id: `tx-topup-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    type: "credit",
-    amount: cleanAmt,
-    title: `Added via ${method}`,
-    description: "Online Wallet Top-up",
-    date: dateStr,
-    status: "success",
-  };
-
-  const updated: WalletData = {
-    balance: Math.round((current.balance + cleanAmt) * 100) / 100,
-    transactions: [newTx, ...current.transactions],
-  };
-
-  try {
-    const key = getWalletStorageKey(userId);
-    localStorage.setItem(key, JSON.stringify(updated));
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new Event("MohallShop:wallet_updated"));
-    }
-  } catch {}
-
-  // Authoritative server-side wallet topup
-  if (userId) {
-    fetch("/api/wallet/add", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-user-id": String(userId),
-      },
-      body: JSON.stringify({
-        userId: String(userId),
-        amount: cleanAmt,
-        description: `Top-up via ${method}`,
-      }),
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success && typeof data.balance === "number") {
-          const synced: WalletData = {
-            ...updated,
-            balance: data.balance,
-          };
-          const key = getWalletStorageKey(userId);
-          localStorage.setItem(key, JSON.stringify(synced));
-          if (typeof window !== "undefined") {
-            window.dispatchEvent(new Event("MohallShop:wallet_updated"));
-          }
-        }
-      })
-      .catch(() => {});
-  }
-
-  return updated;
+// Credits and refunds must be issued by a verified payment or support transaction.
+export function addWalletFunds(_userId: string | number | null | undefined, _amount: number, _method = "UPI"): WalletData {
+  throw new Error("Wallet top-up is unavailable until verified online payments are configured.");
 }
 
-/**
- * Deduct funds from wallet (e.g. for order payment).
- */
-export function deductWalletFunds(
-  userId: string | number | null | undefined,
-  amount: number,
-  orderNumber: string,
-): boolean {
-  const current = getWalletData(userId);
-  const cleanAmt = Math.round(amount * 100) / 100;
-  if (cleanAmt <= 0 || current.balance < cleanAmt) {
-    return false;
-  }
-
-  const now = new Date();
-  const dateStr = now.toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-
-  const newTx: WalletTransaction = {
-    id: `tx-pay-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    type: "debit",
-    amount: cleanAmt,
-    title: `Payment for Order #${orderNumber}`,
-    description: "MohallShop Checkout",
-    date: dateStr,
-    status: "success",
-  };
-
-  const updated: WalletData = {
-    balance: Math.round((current.balance - cleanAmt) * 100) / 100,
-    transactions: [newTx, ...current.transactions],
-  };
-
-  try {
-    const key = getWalletStorageKey(userId);
-    localStorage.setItem(key, JSON.stringify(updated));
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new Event("MohallShop:wallet_updated"));
-    }
-  } catch {}
-
-  return true;
+export function deductWalletFunds(_userId: string | number | null | undefined, _amount: number, _orderNumber: string): boolean {
+  return false;
 }
 
-/**
- * Refund funds into customer wallet (e.g. from Order Details support refund).
- */
-export function refundToWallet(
-  userId: string | number | null | undefined,
-  amount: number,
-  orderNumber: string,
-): WalletData {
-  const current = getWalletData(userId);
-  const cleanAmt = Math.round(amount * 100) / 100;
-  if (cleanAmt <= 0) return current;
-
-  const now = new Date();
-  const dateStr = now.toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-
-  const newTx: WalletTransaction = {
-    id: `tx-refund-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    type: "credit",
-    amount: cleanAmt,
-    title: `Refund for Order #${orderNumber}`,
-    description: "MohallaShop Customer Support Refund",
-    date: dateStr,
-    status: "success",
-  };
-
-  const updated: WalletData = {
-    balance: Math.round((current.balance + cleanAmt) * 100) / 100,
-    transactions: [newTx, ...current.transactions],
-  };
-
-  try {
-    const key = getWalletStorageKey(userId);
-    localStorage.setItem(key, JSON.stringify(updated));
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new Event("MohallShop:wallet_updated"));
-    }
-  } catch {}
-
-  // Also sync to server if userId is present
-  if (userId) {
-    fetch("/api/wallet/add", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-user-id": String(userId),
-      },
-      body: JSON.stringify({
-        userId: String(userId),
-        amount: cleanAmt,
-        description: `Refund for Order #${orderNumber}`,
-      }),
-    }).catch(() => {});
-  }
-
-  return updated;
+export function refundToWallet(_userId: string | number | null | undefined, _amount: number, _orderNumber: string): WalletData {
+  throw new Error("Request a refund through order support. Refunds require server approval.");
 }
-

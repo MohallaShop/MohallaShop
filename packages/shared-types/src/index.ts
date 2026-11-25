@@ -65,7 +65,7 @@ export type AccountSection =
   | "wallet"
   | "refer"
   | "seller"
-  | "favourites";
+  | "favourites" | "offers";
 
 export type Address = {
   id?: number;

@@ -1,3 +1,4 @@
+if (process.env.ALLOW_DISPOSABLE_DB_TESTS !== "true") { console.error("This legacy suite mutates records. Use a disposable test project and explicitly set ALLOW_DISPOSABLE_DB_TESTS=true."); process.exit(1); }
 import assert from "node:assert";
 
 const API = "http://localhost:8787/api";

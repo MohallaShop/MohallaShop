@@ -1,24 +1,27 @@
-import React, { useState, type ReactNode } from "react";
-import { apiVerifySitePassword } from "@/lib/api";
-import ownerProfileImg from "@/imports/owner_profile.jpg";
+import React, { useEffect, useState, type ReactNode } from "react";
+import { apiVerifySitePassword } from "../lib/api";
+import { apiFetch, SITE_TOKEN_KEY } from "../lib/http";
+import ownerProfileImg from "../imports/owner_profile.jpg";
 
 interface SitePasswordGateProps {
   children: ReactNode;
 }
 
-const STORAGE_KEY = "MohallShop_site_access";
-const REQUIRED_PASSWORD = import.meta.env.VITE_SITE_PASSWORD;
-
 export default function SitePasswordGate({ children }: SitePasswordGateProps) {
-  // Check if session already has valid site access for the current browser session
-  const [isAuthorized, setIsAuthorized] = useState<boolean>(() => {
-    try {
-      if (!REQUIRED_PASSWORD) return true;
-      return sessionStorage.getItem(STORAGE_KEY) === "granted";
-    } catch {
-      return !REQUIRED_PASSWORD;
-    }
-  });
+  const [isAuthorized, setIsAuthorized] = useState(false);
+  const [checking, setChecking] = useState(true);
+  useEffect(() => {
+    let active = true;
+    const lock = () => { sessionStorage.removeItem(SITE_TOKEN_KEY); setIsAuthorized(false); };
+    window.addEventListener("MohallShop:site_locked", lock);
+    apiFetch("/api/site-access/status").then(async res => {
+      if (!res.ok) throw new Error("Website access service is unavailable.");
+      const data = await res.json();
+      if (active) setIsAuthorized(data.authorized === true);
+    }).catch(() => { if (active) setError("Could not reach the access service. Start the backend and try again."); })
+      .finally(() => { if (active) setChecking(false); });
+    return () => { active = false; window.removeEventListener("MohallShop:site_locked", lock); };
+  }, []);
 
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -26,6 +29,7 @@ export default function SitePasswordGate({ children }: SitePasswordGateProps) {
   const [showPassword, setShowPassword] = useState(false);
 
   // If already unlocked for this browser session, render website directly
+  if (checking) return <div role="status" className="p-6 text-center">Checking website access?</div>;
   if (isAuthorized) {
     return <>{children}</>;
   }
@@ -43,23 +47,11 @@ export default function SitePasswordGate({ children }: SitePasswordGateProps) {
     setError("");
 
     try {
-      // 1. Direct validation against configured client variable if provided
-      if (REQUIRED_PASSWORD && cleanPassword === REQUIRED_PASSWORD) {
-        try {
-          sessionStorage.setItem(STORAGE_KEY, "granted");
-        } catch {
-          // Fallback if sessionStorage is restricted
-        }
-        setIsAuthorized(true);
-        return;
-      }
-
-      // 2. Validate via backend / Supabase Edge function verify route
       const result = await apiVerifySitePassword(cleanPassword);
 
-      if (result.success) {
+      if (result.success && result.token) {
         try {
-          sessionStorage.setItem(STORAGE_KEY, "granted");
+          sessionStorage.setItem(SITE_TOKEN_KEY, result.token);
         } catch {
           // Fallback if sessionStorage is restricted
         }
