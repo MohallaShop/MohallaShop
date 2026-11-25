@@ -1,4 +1,4 @@
-if (process.env.ALLOW_DISPOSABLE_DB_TESTS !== "true") { console.error("This legacy suite mutates records. Use a disposable test project and explicitly set ALLOW_DISPOSABLE_DB_TESTS=true."); process.exit(1); }
+// Pure unit tests: no database access, safe for normal CI.
 // Verification test script for Seller + Admin fixes and Seller Registration validation
 import assert from "node:assert";
 

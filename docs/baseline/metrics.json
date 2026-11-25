@@ -1,0 +1,180 @@
+﻿{
+    "files":  641,
+    "directories":  129,
+    "duplicateGroups":  10,
+    "duplicateFiles":  23,
+    "assetFiles":  189,
+    "assetBytes":  40041608,
+    "byExtension":  [
+                        {
+                            "extension":  ".tsx",
+                            "files":  151,
+                            "lines":  68305
+                        },
+                        {
+                            "extension":  ".jpg",
+                            "files":  150,
+                            "lines":  0
+                        },
+                        {
+                            "extension":  ".ts",
+                            "files":  100,
+                            "lines":  28149
+                        },
+                        {
+                            "extension":  ".md",
+                            "files":  38,
+                            "lines":  3114
+                        },
+                        {
+                            "extension":  ".json",
+                            "files":  37,
+                            "lines":  11348
+                        },
+                        {
+                            "extension":  ".png",
+                            "files":  29,
+                            "lines":  0
+                        },
+                        {
+                            "extension":  ".csv",
+                            "files":  24,
+                            "lines":  0
+                        },
+                        {
+                            "extension":  ".sql",
+                            "files":  23,
+                            "lines":  3775
+                        },
+                        {
+                            "extension":  ".css",
+                            "files":  13,
+                            "lines":  24291
+                        },
+                        {
+                            "extension":  ".html",
+                            "files":  9,
+                            "lines":  745
+                        },
+                        {
+                            "extension":  "",
+                            "files":  8,
+                            "lines":  0
+                        },
+                        {
+                            "extension":  ".py",
+                            "files":  7,
+                            "lines":  0
+                        },
+                        {
+                            "extension":  ".webp",
+                            "files":  5,
+                            "lines":  0
+                        },
+                        {
+                            "extension":  ".sqlite",
+                            "files":  5,
+                            "lines":  0
+                        },
+                        {
+                            "extension":  ".pyc",
+                            "files":  5,
+                            "lines":  0
+                        },
+                        {
+                            "extension":  ".svg",
+                            "files":  4,
+                            "lines":  0
+                        },
+                        {
+                            "extension":  ".txt",
+                            "files":  4,
+                            "lines":  0
+                        },
+                        {
+                            "extension":  ".mjs",
+                            "files":  3,
+                            "lines":  0
+                        },
+                        {
+                            "extension":  ".yml",
+                            "files":  3,
+                            "lines":  109
+                        },
+                        {
+                            "extension":  ".ps1",
+                            "files":  3,
+                            "lines":  0
+                        },
+                        {
+                            "extension":  ".xml",
+                            "files":  3,
+                            "lines":  0
+                        },
+                        {
+                            "extension":  ".toml",
+                            "files":  2,
+                            "lines":  0
+                        },
+                        {
+                            "extension":  ".backup",
+                            "files":  2,
+                            "lines":  0
+                        },
+                        {
+                            "extension":  ".tsbuildinfo",
+                            "files":  2,
+                            "lines":  0
+                        },
+                        {
+                            "extension":  ".pem",
+                            "files":  2,
+                            "lines":  0
+                        },
+                        {
+                            "extension":  ".ico",
+                            "files":  1,
+                            "lines":  0
+                        },
+                        {
+                            "extension":  ".npmrc",
+                            "files":  1,
+                            "lines":  0
+                        },
+                        {
+                            "extension":  ".gitignore",
+                            "files":  1,
+                            "lines":  0
+                        },
+                        {
+                            "extension":  ".gitattributes",
+                            "files":  1,
+                            "lines":  0
+                        },
+                        {
+                            "extension":  ".local",
+                            "files":  1,
+                            "lines":  0
+                        },
+                        {
+                            "extension":  ".graphifyignore",
+                            "files":  1,
+                            "lines":  0
+                        },
+                        {
+                            "extension":  ".yaml",
+                            "files":  1,
+                            "lines":  0
+                        },
+                        {
+                            "extension":  ".example",
+                            "files":  1,
+                            "lines":  0
+                        },
+                        {
+                            "extension":  ".env",
+                            "files":  1,
+                            "lines":  0
+                        }
+                    ]
+}

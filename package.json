@@ -26,6 +26,8 @@
     "format": "oxfmt",
     "doctor": "react-doctor",
     "verify": "node --test server/tests/security.test.ts server/tests/http.test.ts backend/tests/health.test.ts && tsc --noEmit && node scripts/test_subdomain_routing.ts",
+    "verify:ci": "npm run verify && node scripts/test_seller_admin_fixes.ts",
+    "test:disposable": "node scripts/run_disposable_tests.ts",
     "graphify": "graphify extract . --code-only"
   },
   "dependencies": {
