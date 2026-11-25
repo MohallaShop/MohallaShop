@@ -14,12 +14,12 @@ This document audits the application security posture, authorization boundaries,
 | **Session Control** | Token Storage Hygiene | VERIFIED | Token stored in `localStorage` under `mohallashop_admin_token` with automatic purge on HTTP 401. |
 | **Authorization** | Server-Side RBAC Enforcement | VERIFIED | Permissions evaluated server-side. Frontend flags cannot bypass backend permission verification. |
 | **Authorization** | Privilege Escalation Prevention | VERIFIED | Non-admin users cannot alter `role` or elevate permissions. Modifying user role requires `admins.edit`. |
-| **Data Protection** | Prepared SQL Statements | VERIFIED | 100% of SQLite database queries in `server/admin-routes.mjs` use parameterized `db.prepare(...).run/get/all`. |
+| **Data Protection** | Prepared SQL Statements | VERIFIED | 100% of SQLite database queries in `server/admin-routes.ts` use parameterized `db.prepare(...).run/get/all`. |
 | **Data Protection** | Zero Sensitive Credential Exposure | VERIFIED | `password_hash`, OTP values, and payment card numbers are stripped from API response payloads. |
 | **Data Protection** | PII Sanitization | VERIFIED | Customer and seller Aadhaar numbers and financial account details are protected behind authorized admin scopes. |
 | **Forensic Audit** | Immutable Audit Ledger | VERIFIED | `admin_audit_logs` captures `admin_id`, `admin_name`, `action`, `target_type`, `target_id`, `before_state`, `after_state`, and `ip_address`. |
 | **Destructive Actions** | Two-Step Confirmation with Reason | VERIFIED | Seller rejection, shop suspension, order cancellation, and account bans require mandatory operational reasons. |
-| **Network & Transport**| Cross-Origin Resource Sharing (CORS) | VERIFIED | `Access-Control-Allow-Methods` and `Access-Control-Allow-Headers` strictly configured in `server/api.mjs`. |
+| **Network & Transport**| Cross-Origin Resource Sharing (CORS) | VERIFIED | `Access-Control-Allow-Methods` and `Access-Control-Allow-Headers` strictly configured in `server/api.ts`. |
 | **Vulnerability Mgmt** | Content Security & XSS Protection | VERIFIED | React 19 JSX output escaping prevents DOM-based injection; no unsafe `dangerouslySetInnerHTML` on untrusted admin inputs. |
 
 ---

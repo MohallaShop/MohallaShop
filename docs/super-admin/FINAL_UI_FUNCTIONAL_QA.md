@@ -20,7 +20,7 @@
 | **Seller 360 & KYC Review** | **PASS** | Dedicated full-page route with per-document verification, reason modals, and audit logging. |
 | **Hierarchical 20-Module Sidebar** | **PASS** | Clean purple gradient theme, 20 expandable modules, all submenus routing correctly. |
 | **Mobile Sidebar** | **PASS** | Drawer slides in from left on tap of hamburger menu, auto-collapses on navigation. |
-| **Zero Fake / Mock Data** | **PASS** | Real database tables queried via `server/admin-routes.mjs`. |
+| **Zero Fake / Mock Data** | **PASS** | Real database tables queried via `server/admin-routes.ts`. |
 | **TypeScript & Build Check** | **PASS** | `npm run build:admin` exited with code 0 in 13.53s. |
 
 ---
@@ -141,5 +141,5 @@
 ## 3. QA Sign-Off
 
 - **Lead Engineer:** Antigravity AI Engineering
-- **Repository:** MohallaShop / MohallShop (`admin/` & `server/admin-routes.mjs`)
+- **Repository:** MohallaShop / MohallShop (`admin/` & `server/admin-routes.ts`)
 - **Status:** **APPROVED FOR PRODUCTION RELEASE**

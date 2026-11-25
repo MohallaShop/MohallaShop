@@ -1580,48 +1580,16 @@ export default function HomeShowcases({
   const filterItems = (items: ShowcaseProduct[]) =>
     isFiltered ? items.filter((item) => matchesCategory(cleanCat, item)) : items;
 
-  // Real-time ranked products from automatic discovery engine with cold-start fallbacks
-  let bestsellersSource = (
-    discovery?.bestsellers && discovery.bestsellers.length > 0
-      ? discovery.bestsellers
-      : BESTSELLER_ITEMS
-  ).filter((item: any) => !(item.name || "").toLowerCase().includes("surf excel"));
-
-  // Guarantee at least 9 items on mobile (3x3 grid) and 18 on desktop
-  if (bestsellersSource.length < 18) {
-    const existingNames = new Set(bestsellersSource.map((b: any) => (b.name || "").toLowerCase()));
-    const extras = BESTSELLER_ITEMS.filter(
-      (item) => !existingNames.has(item.name.toLowerCase()) && !item.name.toLowerCase().includes("surf excel")
-    ).slice(0, 18 - bestsellersSource.length);
-    bestsellersSource = [...bestsellersSource, ...extras];
-  }
-
-  const bestsellers = filterItems(bestsellersSource).filter(
-    (item) => !item.name.toLowerCase().includes("surf excel")
-  );
-  const vegItems = filterItems(FRESH_VEGETABLES);
-  const fbDeals = filterItems(FRESH_BAZAAR_DEALS);
-  const quickItems = filterItems(QUICK_NEEDS);
-  const rkDeals = filterItems(RAMESH_KIRANA_DEALS);
-  const seasonalItems = filterItems(SEASONAL_PICKS);
-  const dnDeals = filterItems(DAILY_NEEDS_DEALS);
-  const snackItems = filterItems(
-    discovery?.snacksShowcase && discovery.snacksShowcase.length > 0
-      ? discovery.snacksShowcase
-      : SNACKS_MUNCHIES
-  );
-  const dairyItems = filterItems(DAIRY_BREAKFAST);
-  let rawMedDeals =
-    discovery?.beautyShowcase && discovery.beautyShowcase.length > 0
-      ? discovery.beautyShowcase
-      : MEDPLUS_DEALS;
-
-  if (rawMedDeals.length < 8) {
-    const existing = new Set(rawMedDeals.map((m: any) => (m.name || "").toLowerCase()));
-    const extras = MEDPLUS_DEALS.filter((d) => !existing.has(d.name.toLowerCase()));
-    rawMedDeals = [...rawMedDeals, ...extras];
-  }
-  const medDeals = filterItems(rawMedDeals);
+  const bestsellers = filterItems(discovery?.bestsellers || []);
+  const vegItems = filterItems(discovery?.freshProduce || []);
+  const fbDeals = filterItems((discovery?.deals99 || []).filter((p: ShowcaseProduct) => p.shop === freshBazaarShop.name));
+  const quickItems = filterItems(discovery?.everydayEssentials || []);
+  const rkDeals = filterItems((discovery?.deals99 || []).filter((p: ShowcaseProduct) => p.shop === rameshKiranaShop.name));
+  const seasonalItems = filterItems(discovery?.trending || []);
+  const dnDeals = filterItems((discovery?.deals99 || []).filter((p: ShowcaseProduct) => p.shop === dailyNeedsShop.name));
+  const snackItems = filterItems(discovery?.snacksShowcase || []);
+  const dairyItems = filterItems(discovery?.dairyBreakfast || []);
+  const medDeals = filterItems(discovery?.beautyShowcase || []);
 
   const totalVisibleItems =
     bestsellers.length +

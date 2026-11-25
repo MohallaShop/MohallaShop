@@ -5,9 +5,9 @@ This test report documents the build verification, compilation, and automated te
 ## Executive Test Summary
 - **Primary Web Application Build (`npm run build`)**: **PASSED** (Exit code: 0, 1766 modules transformed, production bundle verified in `dist/`).
 - **Super Admin Application Build (`npm run build:admin`)**: **PASSED** (Exit code: 0, `tsc -b` compiled with zero TypeScript diagnostics, 1628 modules transformed in `admin/dist/`).
-- **Super Admin Integration Test Suite (`node scripts/test_super_admin_features.mjs`)**: **PASSED** (100% SUCCESS across all 5 verification suites).
-- **Runtime Database & Cross-Talk Audit (`node scripts/test_runtime_audit.mjs`)**: **PASSED** (100% SUCCESS across all 14 multi-user isolation checks with Supabase PostgreSQL and SQLite).
-- **Seller & Admin Validation Test (`node scripts/test_seller_admin_fixes.mjs`)**: **PASSED** (All 6 test cases passed: validation, step gating, case-insensitive permissions).
+- **Super Admin Integration Test Suite (`node scripts/test_super_admin_features.ts`)**: **PASSED** (100% SUCCESS across all 5 verification suites).
+- **Runtime Database & Cross-Talk Audit (`node scripts/test_runtime_audit.ts`)**: **PASSED** (100% SUCCESS across all 14 multi-user isolation checks with Supabase PostgreSQL and SQLite).
+- **Seller & Admin Validation Test (`node scripts/test_seller_admin_fixes.ts`)**: **PASSED** (All 6 test cases passed: validation, step gating, case-insensitive permissions).
 
 ---
 
@@ -16,7 +16,7 @@ This test report documents the build verification, compilation, and automated te
 ### Test Suite 1: Production Client Build (`npm run build`)
 ```
 > MohallShop@1.0.0 build
-> node scripts/generate-sitemap.mjs && vite build
+> node scripts/generate-sitemap.ts && vite build
 
 ✔ Successfully generated sitemap.xml at: public\sitemap.xml (30 URLs indexed)
 ✔ Successfully generated sitemap-partner.xml at: public\sitemap-partner.xml
@@ -49,7 +49,7 @@ dist/assets/index-BXhQ8HcY.js   531.11 kB │ gzip: 127.77 kB
 Result: SUCCESS (Exit Code 0)
 ```
 
-### Test Suite 3: Super Admin Backend Integration (`node scripts/test_super_admin_features.mjs`)
+### Test Suite 3: Super Admin Backend Integration (`node scripts/test_super_admin_features.ts`)
 ```
 ==================================================================
   MOHALLASHOP SUPER ADMIN CONTROL CENTER — AUTOMATED INTEGRATION  
@@ -85,7 +85,7 @@ Result: SUCCESS (Exit Code 0)
 Result: SUCCESS (Exit Code 0)
 ```
 
-### Test Suite 4: Runtime Database & Cross-Talk Audit (`node scripts/test_runtime_audit.mjs`)
+### Test Suite 4: Runtime Database & Cross-Talk Audit (`node scripts/test_runtime_audit.ts`)
 ```
 ==================================================
 MohallShop RUNTIME DATABASE AUDIT TEST
@@ -112,7 +112,7 @@ ALL RUNTIME DATABASE AUDIT CHECKS PASSED (100% OK)!
 Result: SUCCESS (Exit Code 0)
 ```
 
-### Test Suite 5: Seller & Admin Validation Unit Tests (`node scripts/test_seller_admin_fixes.mjs`)
+### Test Suite 5: Seller & Admin Validation Unit Tests (`node scripts/test_seller_admin_fixes.ts`)
 ```
 === RUNNING MOHALLASHOP REGISTRATION & EXCEPTION TESTS ===
 [TEST A] Step 1 completely empty

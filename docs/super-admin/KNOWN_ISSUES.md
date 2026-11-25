@@ -7,7 +7,7 @@ This document catalogs all defects, design limitations, missing workflows, and h
 ## 1. High-Priority Defects & Operational Bugs
 
 ### Issue 1: Unintended Deletion of Provisioned Admin Users on Server Restart
-- **Location**: `server/database.mjs` (Line 649)
+- **Location**: `server/database.ts` (Line 649)
 - **Code**:
   ```javascript
   database.prepare("DELETE FROM admin_users WHERE username != 'bhanujonwar'").run();
@@ -35,12 +35,12 @@ This document catalogs all defects, design limitations, missing workflows, and h
 ## 2. Medium-Priority Functional Gaps
 
 ### Issue 5: Seller Suspension Lacks Operational Safeguards
-- **Location**: `server/admin-routes.mjs` (Lines 440-480)
+- **Location**: `server/admin-routes.ts` (Lines 440-480)
 - **Impact**: When an admin suspends a seller, the shop's `is_open` flag is set to 0, but no validation is performed regarding active unfulfilled orders, open customer return requests, or unsettled commission escrow balances.
 - **Remediation**: Implement a pre-suspension safety check that queries pending orders and displays an operational warning to the Super Admin before freezing merchant operations.
 
 ### Issue 6: Product Catalog Lacks Multi-Variant Architecture
-- **Location**: `admin/src/pages/ProductsPage.tsx`, `server/database.mjs`
+- **Location**: `admin/src/pages/ProductsPage.tsx`, `server/database.ts`
 - **Impact**: Products only support a single flat price and stock quantity. Variant attributes (e.g. 500g, 1kg, 2L, flavor, packaging type) are flattened into product names.
 - **Remediation**: Introduce variant modeling or structured attribute support in product management.
 
@@ -55,7 +55,7 @@ This document catalogs all defects, design limitations, missing workflows, and h
 - **Remediation**: Add a payment detail modal with gateway payload inspection and a "Trigger Refund" button gated by finance permissions.
 
 ### Issue 9: Payout Settlements Lack Provider Integration or Failure Handling
-- **Location**: `admin/src/pages/PayoutsPage.tsx`, `server/admin-routes.mjs`
+- **Location**: `admin/src/pages/PayoutsPage.tsx`, `server/admin-routes.ts`
 - **Impact**: Settlements are processed as simple manual reference logs without payout status tracking (e.g., pending, processing, completed, failed) or automated retry mechanisms.
 - **Remediation**: Add settlement status tracking, UTR verification, and failed payout retry workflows.
 

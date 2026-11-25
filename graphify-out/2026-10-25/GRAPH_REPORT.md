@@ -136,7 +136,7 @@
 
 ## Surprising Connections (you probably didn't know these)
 - `3. Bugs Discovered & Fixes Implemented` --references--> `getQueryCondition()`  [INFERRED]
-  AUDIT_RELEASE_READINESS_REPORT.md → server/rate-limiter.mjs
+  AUDIT_RELEASE_READINESS_REPORT.md → server/rate-limiter.ts
 - `3. Bugs Discovered & Fixes Implemented` --references--> `validateAdminSession()`  [INFERRED]
   AUDIT_RELEASE_READINESS_REPORT.md → backend/src/middleware/auth.ts
 - `loadAddresses()` --calls--> `apiFetchAddresses()`  [EXTRACTED]
@@ -171,7 +171,7 @@ Nodes (54): 10. Remaining Blocked Tests & Production Prerequisites, 11. Final Re
 Cohesion: 0.04
 Nodes (68): App(), CATEGORY_CHIP_META, CookieConsentBanner(), createAuthToken(), getInitialSupabaseUser(), getStoredProfile(), hasPotentialAuthSession(), HeroBanner() (+60 more)
 
-### Community 5 - "test_seo_audit.mjs"
+### Community 5 - "test_seo_audit.ts"
 Cohesion: 0.11
 Nodes (44): App(), ConfirmDialog(), ConfirmDialogProps, Column, DataTable(), DataTableProps, Drawer(), DrawerProps (+36 more)
 
@@ -203,11 +203,11 @@ Nodes (35): CATEGORY_PANEL_DATA, CategoryMetadata, CategoryProductGroup, Categor
 Cohesion: 0.07
 Nodes (39): CATEGORY_PANEL_DATA, CategoryMetadata, CategoryProductGroup, CategoryRisingPanel(), CategoryRisingPanelProps, BESTSELLER_ITEMS, DAILY_NEEDS_DEALS, DAIRY_BREAKFAST (+31 more)
 
-### Community 13 - "test_discovery_engine.mjs"
+### Community 13 - "test_discovery_engine.ts"
 Cohesion: 0.14
 Nodes (28): AdminModuleErrorBoundaryProps, AdminModuleErrorBoundaryState, App(), PermissionDeniedScreen(), PermissionGate(), PermissionGateProps, useAdminAuth(), useToast() (+20 more)
 
-### Community 14 - "api.mjs"
+### Community 14 - "api.ts"
 Cohesion: 0.11
 Nodes (33): DeliverySelection, InteractivePaymentCard(), InteractivePaymentCardProps, PaymentPage(), Props, Section, PaymentProcessingModal(), PaymentProcessingModalProps (+25 more)
 
@@ -291,7 +291,7 @@ Nodes (17): DUMMY_SHOP_SLUGS, generateAllSitemapsAndRobots(), generatePartnerSit
 Cohesion: 0.08
 Nodes (24): 10. Merchant Payouts, 11. Offers & Coupons, 12. Broadcast & Alerts, 13. Reviews Moderation, 14. Support Tickets, 15. Analytics, 16. Reports Export, 17. Admin Accounts (+16 more)
 
-### Community 35 - "generate-sitemap.mjs"
+### Community 35 - "generate-sitemap.ts"
 Cohesion: 0.09
 Nodes (17): adminUser, expectedTables, latestLog, partners, testPayment, testSeller, testUser, updatedCustomer (+9 more)
 
@@ -343,7 +343,7 @@ Nodes (14): AdminModuleErrorBoundaryProps, AdminModuleErrorBoundaryState, Permis
 Cohesion: 0.20
 Nodes (9): ALL_CATEGORY_CARDS, Category, CategoryCardData, getLocationRelevantCategories(), NearbyShopsProps, ROW_1_CATEGORIES, ROW_2_CATEGORIES, ShopByCategory() (+1 more)
 
-### Community 49 - "test_scroll_and_image_fixes.mjs"
+### Community 49 - "test_scroll_and_image_fixes.ts"
 Cohesion: 0.19
 Nodes (13): AdminLayout(), AdminLayoutProps, GlobalSearchModal(), GlobalSearchModalProps, Header(), MobileSidebar(), MobileSidebarProps, ADMIN_NAV_GROUPS (+5 more)
 
@@ -433,13 +433,13 @@ Nodes (9): 1. Executive Implementation Summary, 2. Implementation Matrix by Modu
 
 ### Community 79 - "Detailed Test Logs"
 Cohesion: 0.20
-Nodes (9): Conclusion, Detailed Test Logs, Executive Test Summary, MohallaShop Super Admin — Comprehensive Test Report, Test Suite 1: Production Client Build (`npm run build`), Test Suite 2: Super Admin Client Build (`npm run build:admin`), Test Suite 3: Super Admin Backend Integration (`node scripts/test_super_admin_features.mjs`), Test Suite 4: Runtime Database & Cross-Talk Audit (`node scripts/test_runtime_audit.mjs`) (+1 more)
+Nodes (9): Conclusion, Detailed Test Logs, Executive Test Summary, MohallaShop Super Admin — Comprehensive Test Report, Test Suite 1: Production Client Build (`npm run build`), Test Suite 2: Super Admin Client Build (`npm run build:admin`), Test Suite 3: Super Admin Backend Integration (`node scripts/test_super_admin_features.ts`), Test Suite 4: Runtime Database & Cross-Talk Audit (`node scripts/test_runtime_audit.ts`) (+1 more)
 
-### Community 80 - "test_super_admin_features.mjs"
+### Community 80 - "test_super_admin_features.ts"
 Cohesion: 0.22
 Nodes (7): appContent, findShopByIdOrSlug(), homeSectionsContent, mockDataContent, shopPageContent, SHOPS, slugifyShop()
 
-### Community 81 - "dev.mjs"
+### Community 81 - "dev.ts"
 Cohesion: 0.12
 Nodes (7): SQLITE_PATH, supabase, backend, vite, viteBin, graphPath, skipped
 

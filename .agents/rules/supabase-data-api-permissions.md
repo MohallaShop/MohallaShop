@@ -44,7 +44,7 @@ As of October 30, 2026, new tables created in Supabase's `public` schema no long
     - When modifying an existing table, inspect its existing grants and policies before proposing changes.
 
 12. **Mandatory Post-Change Testing:**
-    - Run appropriate database and application tests (e.g., `scripts/test_runtime_audit.mjs`, `scripts/audit-test-suite.mjs`) after database changes.
+    - Run appropriate database and application tests (e.g., `scripts/test_runtime_audit.ts`, `scripts/audit-test-suite.ts`) after database changes.
 
 13. **Credential & Secret Protection:**
     - Never commit or expose service-role keys, database passwords, or JWT secrets in repository code or client bundles.

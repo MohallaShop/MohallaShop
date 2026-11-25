@@ -5,7 +5,7 @@ This document outlines the systematic, phased engineering roadmap to evolve the 
 
 The MohallaShop platform operates a dual-layer architecture:
 1. **Frontend**: Vite 8 + React 19 + Tailwind CSS v4 in the root repository with an embedded `@admin` alias pointing to `admin/src`, as well as a standalone Vite configuration (`admin/vite.config.ts`) on port 8448.
-2. **Backend**: Native Node.js `node:http` microservices in `server/api.mjs` and `server/admin-routes.mjs` on port 8787, backed by local high-speed `DatabaseSync` SQLite (`data/MohallShop.sqlite`), with parallel cloud synchronization to Supabase PostgreSQL (`https://egljvstltzqjqiwythaz.supabase.co`) and Supabase Edge Functions (`supabase/functions/api/index.ts`).
+2. **Backend**: Native Node.js `node:http` microservices in `server/api.ts` and `server/admin-routes.ts` on port 8787, backed by local high-speed `DatabaseSync` SQLite (`data/MohallShop.sqlite`), with parallel cloud synchronization to Supabase PostgreSQL (`https://egljvstltzqjqiwythaz.supabase.co`) and Supabase Edge Functions (`supabase/functions/api/index.ts`).
 
 ---
 
@@ -49,7 +49,7 @@ graph TD
 
 ### Phase 3: Super Admin Authentication & Access Control
 - Enforce backend session validation with token expiration and privilege verification.
-- Fix bug where `server/database.mjs` was purging non-seed admin users on restart.
+- Fix bug where `server/database.ts` was purging non-seed admin users on restart.
 - Implement granular permission checks across all admin endpoints (`sellers.*`, `orders.*`, `finances.*`, `settings.*`).
 - Provide re-authentication prompts for destructive actions (seller rejection, account bans, financial write-offs).
 

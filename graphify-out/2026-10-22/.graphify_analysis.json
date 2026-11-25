@@ -1607,8 +1607,8 @@
       "source": "handleAdminRoutes()",
       "target": "generateAllSitemapsAndRobots()",
       "source_files": [
-        "server/admin-routes.mjs",
-        "scripts/generate-sitemap.mjs"
+        "server/admin-routes.ts",
+        "scripts/generate-sitemap.ts"
       ],
       "confidence": "EXTRACTED",
       "relation": "calls",

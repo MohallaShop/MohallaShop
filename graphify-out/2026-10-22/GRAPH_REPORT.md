@@ -75,7 +75,7 @@
 - AdminModuleErrorBoundary
 - HomeCategoriesSection.tsx
 - src/components/Sidebar.tsx
-- download_images.mjs
+- download_images.ts
 - ModuleErrorBoundary
 - run
 
@@ -95,7 +95,7 @@
 - `AdminPortalContainer()` --calls--> `AdminAuthProvider()`  [EXTRACTED]
   src/components/admin/AdminPortalApp.tsx → admin/src/context/AdminAuthContext.tsx
 - `handleAdminRoutes()` --calls--> `generateAllSitemapsAndRobots()`  [EXTRACTED]
-  server/admin-routes.mjs → scripts/generate-sitemap.mjs
+  server/admin-routes.ts → scripts/generate-sitemap.ts
 - `SellerInventoryProps` --references--> `SellerProduct`  [EXTRACTED]
   src/components/seller/SellerInventory.tsx → src/types/seller.ts
 - `SellerCustomersProps` --references--> `SellerOrder`  [EXTRACTED]
@@ -128,7 +128,7 @@ Nodes (28): BackButton(), BackButtonProps, BottomNavBarProps, HIDDEN_VIEWS, Cate
 Cohesion: 0.12
 Nodes (31): DocumentUploadCardProps, SellerAuthModal(), DocRequirement, REQUIRED_DOCS, SellerDocuments(), SellerDocumentsProps, IconAlertCircle(), IconArrowRight() (+23 more)
 
-### Community 5 - "test_seo_audit.mjs"
+### Community 5 - "test_seo_audit.ts"
 Cohesion: 0.06
 Nodes (35): appTsxContent, appTsxPath, catSEO, dummySEO, dummyShop, edgeContent, edgeFunctionPath, footerContent (+27 more)
 
@@ -160,11 +160,11 @@ Nodes (20): AdminLayout(), AdminLayoutProps, GlobalSearchModal(), GlobalSearchMo
 Cohesion: 0.11
 Nodes (26): AddAddressModal(), AddAddressModalProps, DeliveryLocationMap(), DeliveryLocationMapProps, AddressItem, DEFAULT_POPULAR_AREAS, LocationModal(), LocationModalProps (+18 more)
 
-### Community 13 - "test_discovery_engine.mjs"
+### Community 13 - "test_discovery_engine.ts"
 Cohesion: 0.06
 Nodes (29): allDealsUnder99, brandNewDate, crossTenantEdit, deal99Boundary, deal99OutOfStock, deal99TooHigh, deal99Valid, discoveryResult (+21 more)
 
-### Community 14 - "api.mjs"
+### Community 14 - "api.ts"
 Cohesion: 0.15
 Nodes (24): generateOrderNumber(), getNextTableId(), getRequestSessionId(), getRequestUserId(), isDirectRun, isUuid(), port, readBody() (+16 more)
 
@@ -184,7 +184,7 @@ Nodes (20): InteractivePaymentCard(), InteractivePaymentCardProps, PaymentPage()
 Cohesion: 0.11
 Nodes (16): adminSessions, body(), corsHeaders, fromBase64Url(), getGscAccessToken(), getGscEnvCredentials(), isUuid(), json() (+8 more)
 
-### Community 19 - "database.mjs"
+### Community 19 - "database.ts"
 Cohesion: 0.09
 Nodes (17): adminUser, expectedTables, latestLog, partners, testPayment, testSeller, testUser, updatedCustomer (+9 more)
 
@@ -228,7 +228,7 @@ Nodes (16): apiAddToCart(), apiCancelOrder(), apiClearCart(), apiFetchCart(), ap
 Cohesion: 0.16
 Nodes (5): rootDir, appTsx, b64, rootDir, srcImg
 
-### Community 31 - "admin-routes.mjs"
+### Community 31 - "admin-routes.ts"
 Cohesion: 0.33
 Nodes (15): activeSessions, getAdminFromRequest(), handleAdminRoutes(), logAuditAction(), parsePagination(), getGSCCredentials(), GSC_SCOPES, initGSCClient() (+7 more)
 
@@ -244,7 +244,7 @@ Nodes (6): ErrorBoundaryPage, Props, State, SitePasswordGate(), SitePasswordGate
 Cohesion: 0.17
 Nodes (12): SellerCustomersProps, INITIAL_NOTIFICATIONS, SellerNotificationsProps, INITIAL_OFFERS, OfferStatus, OfferType, SalesDataPoint, SellerCustomer (+4 more)
 
-### Community 35 - "generate-sitemap.mjs"
+### Community 35 - "generate-sitemap.ts"
 Cohesion: 0.23
 Nodes (13): DUMMY_SHOP_SLUGS, generateAllSitemapsAndRobots(), generatePartnerSitemapXml(), generateRobotsTxt(), generateSellerSitemapXml(), generateSitemapXml(), getEligibleRealShops(), getFileLastmod() (+5 more)
 
@@ -272,7 +272,7 @@ Nodes (9): fallbackThemeContext, Theme, ThemeContext, ThemeContextType, ThemePro
 Cohesion: 0.18
 Nodes (3): detect_domain(), _load_csv(), search()
 
-### Community 42 - "export_sqlite_to_sql.mjs"
+### Community 42 - "export_sqlite_to_sql.ts"
 Cohesion: 0.15
 Nodes (11): addresses, cartItems, db, deliveries, orderItems, orders, outputPath, payments (+3 more)
 
@@ -280,7 +280,7 @@ Nodes (11): addresses, cartItems, db, deliveries, orderItems, orders, outputPath
 Cohesion: 0.17
 Nodes (12): BAKERY_PRODUCTS, BEVERAGES_PRODUCTS, DAIRY_PRODUCTS, ELECTRONICS_PRODUCTS, getStoreCatalog(), GROCERY_PRODUCTS, INITIAL_REVIEWS, PHARMACY_PRODUCTS (+4 more)
 
-### Community 44 - "test_seller_admin_fixes.mjs"
+### Community 44 - "test_seller_admin_fixes.ts"
 Cohesion: 0.17
 Nodes (9): emptyFormData, partialFormData, resA, resB, resC, revertedData, step1Data, step2Data (+1 more)
 
@@ -288,11 +288,11 @@ Nodes (9): emptyFormData, partialFormData, resA, resB, resC, revertedData, step1
 Cohesion: 0.20
 Nodes (9): AllShopsPage(), getCategoryPillStyle(), Props, SHOP_CATEGORIES, DeliveryStatusBanner(), DeliveryStatusBannerProps, HomeHeroCarousel(), HomeHeroCarouselProps (+1 more)
 
-### Community 48 - "dev.mjs"
+### Community 48 - "dev.ts"
 Cohesion: 0.18
 Nodes (5): backend, vite, viteBin, graphPath, skipped
 
-### Community 49 - "test_scroll_and_image_fixes.mjs"
+### Community 49 - "test_scroll_and_image_fixes.ts"
 Cohesion: 0.18
 Nodes (10): appCode, attaProds, bhanuShop, biscuitProds, breadProds, db, maggiProds, milkProds (+2 more)
 
@@ -300,19 +300,19 @@ Nodes (10): appCode, attaProds, bhanuShop, biscuitProds, breadProds, db, maggiPr
 Cohesion: 0.20
 Nodes (10): ALL_CATEGORY_CARDS, Category, CategoryCardData, getLocationRelevantCategories(), NearbyShops(), NearbyShopsProps, ROW_1_CATEGORIES, ROW_2_CATEGORIES (+2 more)
 
-### Community 52 - "test_shop_click_flow.mjs"
+### Community 52 - "test_shop_click_flow.ts"
 Cohesion: 0.22
 Nodes (7): appContent, findShopByIdOrSlug(), homeSectionsContent, mockDataContent, shopPageContent, SHOPS, slugifyShop()
 
-### Community 53 - "audit-test-suite.mjs"
+### Community 53 - "audit-test-suite.ts"
 Cohesion: 0.27
 Nodes (7): main(), request(), results, runTest(), db, main(), request()
 
-### Community 54 - "test_address_flow.mjs"
+### Community 54 - "test_address_flow.ts"
 Cohesion: 0.22
 Nodes (9): calculateHaversineDistance(), distanceFar, distanceNear, farMatch, findNearbySavedAddress(), mockAddresses, nearHomeMatch, retrieved (+1 more)
 
-### Community 55 - "rider-routes.mjs"
+### Community 55 - "rider-routes.ts"
 Cohesion: 0.33
 Nodes (7): broadcastRealtimeEvent(), calculateDistanceKm(), getAuthenticatedRider(), handleRiderRoutes(), logRiderAudit(), otpStore, sessionStore
 
@@ -320,7 +320,7 @@ Nodes (7): broadcastRealtimeEvent(), calculateDistanceKm(), getAuthenticatedRide
 Cohesion: 0.29
 Nodes (6): KpiCard(), KpiCardProps, DashboardPageProps, OperationalAttention, PerformancePoint, PlatformKPIs
 
-### Community 57 - "email-service.mjs"
+### Community 57 - "email-service.ts"
 Cohesion: 0.52
 Nodes (6): getTransporter(), sendOtpEmail(), sendSellerApplicationSubmittedEmail(), sendSellerApprovedEmail(), sendSellerChangesRequestedEmail(), sendSellerRejectedEmail()
 
@@ -332,7 +332,7 @@ Nodes (5): CategoryGroup, CategoryTileItem, HOME_CATEGORY_GROUPS, HomeCategories
 Cohesion: 0.40
 Nodes (5): Icon(), NAV_ITEMS, NavItem, SidebarComponent(), SidebarProps
 
-### Community 62 - "download_images.mjs"
+### Community 62 - "download_images.ts"
 Cohesion: 0.60
 Nodes (3): downloadImage(), main(), processFile()
 

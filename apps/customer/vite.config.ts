@@ -5,19 +5,19 @@ import path from "node:path";
 
 const apiProxy = {
   "/api": {
-    target: "http://localhost:8787",
+    target: "http://127.0.0.1:8787",
     changeOrigin: true,
   },
 };
 
 export default defineConfig({
   // Load the shared VITE_* values from the monorepo root (.env.local)
-  envDir: path.resolve(__dirname, "../../"),
+  envDir: path.resolve(import.meta.dirname, "../../"),
   plugins: [tailwindcss(), react()],
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "../../src"),
-      "@customer": path.resolve(__dirname, "./src"),
+      "@": path.resolve(import.meta.dirname, "../../src"),
+      "@customer": path.resolve(import.meta.dirname, "./src"),
     },
   },
   server: {

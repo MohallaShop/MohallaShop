@@ -4,6 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import path from "node:path";
 
 export default defineConfig({
+  envDir: path.resolve(import.meta.dirname, "../../"),
   base: process.env.VITE_BASE_PATH || (process.env.NODE_ENV === "production" ? "/" : "/admin/"),
   plugins: [
     tailwindcss(),
@@ -11,7 +12,7 @@ export default defineConfig({
   ] as any,
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": path.resolve(import.meta.dirname, "../../admin/src"),
     },
   },
   server: {
@@ -19,7 +20,7 @@ export default defineConfig({
     strictPort: false,
     proxy: {
       "/api": {
-        target: "http://localhost:8787",
+        target: "http://127.0.0.1:8787",
         changeOrigin: true,
       },
     },

@@ -1,4 +1,4 @@
-import type { CartItem, ProductItem } from "@/types";
+import type { CartItem, ProductItem } from "../types";
 
 export function normalizeProductName(name: string): string {
   if (!name) return "";

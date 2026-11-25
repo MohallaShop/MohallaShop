@@ -13,7 +13,7 @@
 
 ### High-Level Architecture
 - **Storefront & Portals (Frontend):** React 18, TypeScript, Vite, Tailwind CSS (Vanilla CSS & Tailwind hybrid). Monorepo-style structure with main app storefront (`/`), dedicated seller onboarding & portal (`seller.mohallashop.in` or `/seller`), delivery partner portal (`/partner`), and administrative portal (`/admin`).
-- **Backend API & Middleware:** Node.js HTTP server (`server/api.mjs`, `server/rider-routes.mjs`, `server/admin-routes.mjs`) deployed on port 8787 and Supabase Edge Functions (`supabase/functions/api/index.ts`) for serverless deployment on Deno runtime.
+- **Backend API & Middleware:** Node.js HTTP server (`server/api.ts`, `server/rider-routes.ts`, `server/admin-routes.ts`) deployed on port 8787 and Supabase Edge Functions (`supabase/functions/api/index.ts`) for serverless deployment on Deno runtime.
 - **Database Architecture:** Dual-engine architecture:
   - **Primary Production:** Supabase PostgreSQL with Row Level Security (RLS) policies.
   - **Local/Offline Edge Cache:** SQLite database (`data/MohallShop.sqlite`) powered by native `node:sqlite`.
@@ -31,7 +31,7 @@
 | **Seller Onboarding & Auth** | `seller.mohallashop.in`, `/seller` | `/api/seller/otp/send`, `/api/seller/otp/verify` | Phone/Email OTP login, shop setup, KYC document uploads. | **VERIFIED** |
 | **Seller Dashboard & Inventory** | `/seller/dashboard`, `/seller/products` | `PUT /api/seller/products/:id`, `DELETE /api/seller/products/:id` | Add/edit products, stock toggles, cross-shop isolation enforced. | **VERIFIED** |
 | **Delivery Partner (Rider)** | `/partner`, `/partner/dashboard` | `/api/rider/auth/*`, `/api/rider/orders/*` | OTP login, shift toggle, active order pickup, delivery completion OTP. | **VERIFIED** |
-| **Admin Control Center** | `/admin`, `admin/src/*` | `/api/admin/*`, `server/admin-routes.mjs` | Seller approval/rejection, commission payouts, KYC review, catalog moderation. | **VERIFIED** |
+| **Admin Control Center** | `/admin`, `admin/src/*` | `/api/admin/*`, `server/admin-routes.ts` | Seller approval/rejection, commission payouts, KYC review, catalog moderation. | **VERIFIED** |
 
 ---
 
@@ -57,12 +57,12 @@
 | ID | Severity | Component | Defect Description | Fix Implemented |
 | :--- | :--- | :--- | :--- | :--- |
 | **BUG-01** | **P0** | `supabase/functions/api/index.ts` | **Admin Route Public Loophole:** All `/api/admin/*` endpoints in the Supabase Edge function lacked session authorization, allowing unauthenticated requests to read admin metrics and approve sellers. | Implemented `validateAdminSession()` middleware requiring a valid Bearer token for all `/api/admin/*` endpoints except `/api/admin/auth/login`. |
-| **BUG-02** | **P0** | `server/api.mjs`, Edge function | **Cross-Shop IDOR Vulnerability:** Product edit (`PUT`) and delete (`DELETE`) endpoints did not enforce store ownership against the target product's `shop_id`. A seller could mutate or delete another shop's products. | Implemented strict shop ownership validation returning HTTP 403 Forbidden whenever `incomingShopId !== existing.shop_id`. |
-| **BUG-03** | **P1** | `server/api.mjs`, `server/database.mjs` | **Postgres Schema Type Mismatch:** `seller_otps.otp` was defined as `VARCHAR(20)`. When SHA-256 hashing was enabled (64-character hex), inserts failed with character limit errors. | Executed migration changing column `otp` to `TEXT` and adding lockout columns. |
-| **BUG-04** | **P1** | `server/rate-limiter.mjs` | **SQLite ALTER TABLE Crash:** Attempting to run `ALTER TABLE ADD COLUMN last_requested_at TEXT DEFAULT CURRENT_TIMESTAMP` threw SQL errors because SQLite disallows dynamic function defaults in `ADD COLUMN`. | Added fallback to `TEXT DEFAULT ''` and standardized timestamps to ISO 8601 strings in application code. |
-| **BUG-05** | **P1** | `server/rate-limiter.mjs` | **Polymorphic Identifier Bug:** OTP rate limit queries hardcoded `WHERE mobile = ?`, which threw `no such column: mobile` when checking `email_otps` or `rider_otps`. | Created `getQueryCondition()` resolving `email`, `phone`, or `mobile` dynamically per table. |
+| **BUG-02** | **P0** | `server/api.ts`, Edge function | **Cross-Shop IDOR Vulnerability:** Product edit (`PUT`) and delete (`DELETE`) endpoints did not enforce store ownership against the target product's `shop_id`. A seller could mutate or delete another shop's products. | Implemented strict shop ownership validation returning HTTP 403 Forbidden whenever `incomingShopId !== existing.shop_id`. |
+| **BUG-03** | **P1** | `server/api.ts`, `server/database.ts` | **Postgres Schema Type Mismatch:** `seller_otps.otp` was defined as `VARCHAR(20)`. When SHA-256 hashing was enabled (64-character hex), inserts failed with character limit errors. | Executed migration changing column `otp` to `TEXT` and adding lockout columns. |
+| **BUG-04** | **P1** | `server/rate-limiter.ts` | **SQLite ALTER TABLE Crash:** Attempting to run `ALTER TABLE ADD COLUMN last_requested_at TEXT DEFAULT CURRENT_TIMESTAMP` threw SQL errors because SQLite disallows dynamic function defaults in `ADD COLUMN`. | Added fallback to `TEXT DEFAULT ''` and standardized timestamps to ISO 8601 strings in application code. |
+| **BUG-05** | **P1** | `server/rate-limiter.ts` | **Polymorphic Identifier Bug:** OTP rate limit queries hardcoded `WHERE mobile = ?`, which threw `no such column: mobile` when checking `email_otps` or `rider_otps`. | Created `getQueryCondition()` resolving `email`, `phone`, or `mobile` dynamically per table. |
 | **BUG-06** | **P2** | `src/App.tsx` | **Customer OTP Lack of Lockout:** Customer authentication in `LoginModal` and `RegisterModal` did not communicate failed attempts with server-side challenge state, allowing brute force attempts. | Wired customer OTP flows to `/api/auth/otp/guard`, locking challenges after 3 failed attempts for 15 minutes. |
-| **BUG-07** | **P2** | `server/rider-routes.mjs` | **Rider OTP Cooldown Inconsistency:** Rider OTP send allowed requests every 30 seconds instead of the platform standard 60 seconds. | Upgraded cooldown to 60 seconds and integrated 15-minute challenge lockout. |
+| **BUG-07** | **P2** | `server/rider-routes.ts` | **Rider OTP Cooldown Inconsistency:** Rider OTP send allowed requests every 30 seconds instead of the platform standard 60 seconds. | Upgraded cooldown to 60 seconds and integrated 15-minute challenge lockout. |
 
 ---
 
@@ -86,7 +86,7 @@
 
 ## 5. Rate Limiting Rules & Configuration
 
-The rate limiting engine (`server/rate-limiter.mjs`) employs an in-memory sliding window algorithm backed by persistent database locks:
+The rate limiting engine (`server/rate-limiter.ts`) employs an in-memory sliding window algorithm backed by persistent database locks:
 
 | Endpoint / Operation | Limit / Window | Lockout Period | Storage Key | HTTP Response on Violation |
 | :--- | :--- | :--- | :--- | :--- |
@@ -125,7 +125,7 @@ The rate limiting engine (`server/rate-limiter.mjs`) employs an in-memory slidin
 
 ## 7. Tests Executed & Actual Results
 
-### Automated Audit Test Suite (`scripts/audit-test-suite.mjs`)
+### Automated Audit Test Suite (`scripts/audit-test-suite.ts`)
 
 | Test # | Test Scenario | Expected Result | Actual Result | Status |
 | :---: | :--- | :--- | :--- | :---: |
@@ -148,7 +148,7 @@ The rate limiting engine (`server/rate-limiter.mjs`) employs an in-memory slidin
 | **Storefront Build** | Main App | `npm run build` | **SUCCESS** (Exit code: 0, 0 errors, gzip: 525 kB) |
 | **Admin Portal Build** | Admin App | `npm --prefix admin run build` | **SUCCESS** (Exit code: 0, 0 errors, gzip: 139 kB) |
 | **Type Check** | TypeScript | `tsc -b` | **SUCCESS** (0 type errors) |
-| **Sitemap Generation** | SEO / Search | `scripts/generate-sitemap.mjs` | **SUCCESS** (`sitemap.xml`, `robots.txt` generated) |
+| **Sitemap Generation** | SEO / Search | `scripts/generate-sitemap.ts` | **SUCCESS** (`sitemap.xml`, `robots.txt` generated) |
 
 ---
 

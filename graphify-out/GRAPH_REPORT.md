@@ -146,7 +146,7 @@
 
 ## Surprising Connections (you probably didn't know these)
 - `3. Bugs Discovered & Fixes Implemented` --references--> `getQueryCondition()`  [INFERRED]
-  AUDIT_RELEASE_READINESS_REPORT.md → server/rate-limiter.mjs
+  AUDIT_RELEASE_READINESS_REPORT.md → server/rate-limiter.ts
 - `3. Bugs Discovered & Fixes Implemented` --references--> `validateAdminSession()`  [INFERRED]
   AUDIT_RELEASE_READINESS_REPORT.md → backend/src/middleware/auth.ts
 - `OrderAlertManagerProps` --references--> `SellerOrder`  [EXTRACTED]
@@ -181,7 +181,7 @@ Nodes (52): 10. Remaining Blocked Tests & Production Prerequisites, 11. Final Re
 Cohesion: 0.05
 Nodes (30): CATEGORY_CHIP_META, CookieConsentBanner(), createAuthToken(), hasPotentialAuthSession(), HeroBanner(), Icon(), LOGO_STYLE, NAV_ITEMS (+22 more)
 
-### Community 5 - "test_seo_audit.mjs"
+### Community 5 - "test_seo_audit.ts"
 Cohesion: 0.11
 Nodes (44): App(), ConfirmDialog(), ConfirmDialogProps, Column, DataTable(), DataTableProps, Drawer(), DrawerProps (+36 more)
 
@@ -213,11 +213,11 @@ Nodes (34): CATEGORY_PANEL_DATA, CategoryMetadata, CategoryProductGroup, Categor
 Cohesion: 0.06
 Nodes (57): AddToCartButton(), AddToCartButtonProps, CATEGORY_TITLES, CategoryProductsCarousel(), CategoryProductsCarouselProps, CATEGORY_PANEL_DATA, CategoryMetadata, CategoryProductGroup (+49 more)
 
-### Community 13 - "test_discovery_engine.mjs"
+### Community 13 - "test_discovery_engine.ts"
 Cohesion: 0.14
 Nodes (27): AdminModuleErrorBoundaryProps, AdminModuleErrorBoundaryState, App(), PermissionDeniedScreen(), PermissionGate(), PermissionGateProps, useAdminAuth(), useToast() (+19 more)
 
-### Community 14 - "api.mjs"
+### Community 14 - "api.ts"
 Cohesion: 0.11
 Nodes (34): DeliverySelection, InteractivePaymentCard(), InteractivePaymentCardProps, PaymentPage(), Props, Section, PaymentProcessingModal(), PaymentProcessingModalProps (+26 more)
 
@@ -301,7 +301,7 @@ Nodes (17): DUMMY_SHOP_SLUGS, generateAllSitemapsAndRobots(), generatePartnerSit
 Cohesion: 0.08
 Nodes (24): 10. Merchant Payouts, 11. Offers & Coupons, 12. Broadcast & Alerts, 13. Reviews Moderation, 14. Support Tickets, 15. Analytics, 16. Reports Export, 17. Admin Accounts (+16 more)
 
-### Community 35 - "generate-sitemap.mjs"
+### Community 35 - "generate-sitemap.ts"
 Cohesion: 0.15
 Nodes (8): adminHash, bhanuAdmin, database, databasePath, defaultDemoShops, poojaSupport, rohanSupport, summary
 
@@ -357,7 +357,7 @@ Nodes (9): ALL_CATEGORY_CARDS, Category, CategoryCardData, getLocationRelevantCa
 Cohesion: 0.25
 Nodes (3): ComboOffersPageProps, ComboOffersPage(), ComboOffersPageProps
 
-### Community 49 - "test_scroll_and_image_fixes.mjs"
+### Community 49 - "test_scroll_and_image_fixes.ts"
 Cohesion: 0.22
 Nodes (12): AdminLayout(), AdminLayoutProps, GlobalSearchModal(), Header(), MobileSidebar(), MobileSidebarProps, ADMIN_NAV_GROUPS, NavChildItem (+4 more)
 
@@ -397,7 +397,7 @@ Nodes (22): 1. Customer Storefront (Port 8444), 1. Overview & Core Mission, 1. T
 Cohesion: 0.40
 Nodes (3): BESTSELLER_CATEGORIES, BestsellerCategoryItem, BestsellersGridProps
 
-### Community 60 - "rider-routes.mjs"
+### Community 60 - "rider-routes.ts"
 Cohesion: 0.20
 Nodes (9): hashOtp(), verifyOtpHash(), broadcastRealtimeEvent(), calculateDistanceKm(), getAuthenticatedRider(), handleRiderRoutes(), logRiderAudit(), otpStore (+1 more)
 
@@ -409,7 +409,7 @@ Nodes (13): 1. Authentication & Session, 2. Operations Dashboard, 3. Merchant & 
 Cohesion: 0.14
 Nodes (13): 1. High-Priority Defects & Operational Bugs, 2. Medium-Priority Functional Gaps, Issue 10: Reports Center Missing Financial Reconciliation & Tax Exports, Issue 1: Unintended Deletion of Provisioned Admin Users on Server Restart, Issue 2: Customer Account Status Hardcoded to "Active", Issue 3: Missing Customer 360 Profile Tabs, Issue 4: Absence of Delivery, Service Areas & Geolocation Module (Phase 9), Issue 5: Seller Suspension Lacks Operational Safeguards (+5 more)
 
-### Community 63 - "email-service.mjs"
+### Community 63 - "email-service.ts"
 Cohesion: 0.42
 Nodes (20): runCompleteEmailSuite(), buildEmailShell(), escapeHtml(), getEmailLogs(), getTransporter(), logEmail(), sendAdminAlertEmail(), sendCustomerOrderPlacedEmail() (+12 more)
 
@@ -463,13 +463,13 @@ Nodes (9): 1. Executive Implementation Summary, 2. Implementation Matrix by Modu
 
 ### Community 79 - "Detailed Test Logs"
 Cohesion: 0.20
-Nodes (9): Conclusion, Detailed Test Logs, Executive Test Summary, MohallaShop Super Admin — Comprehensive Test Report, Test Suite 1: Production Client Build (`npm run build`), Test Suite 2: Super Admin Client Build (`npm run build:admin`), Test Suite 3: Super Admin Backend Integration (`node scripts/test_super_admin_features.mjs`), Test Suite 4: Runtime Database & Cross-Talk Audit (`node scripts/test_runtime_audit.mjs`) (+1 more)
+Nodes (9): Conclusion, Detailed Test Logs, Executive Test Summary, MohallaShop Super Admin — Comprehensive Test Report, Test Suite 1: Production Client Build (`npm run build`), Test Suite 2: Super Admin Client Build (`npm run build:admin`), Test Suite 3: Super Admin Backend Integration (`node scripts/test_super_admin_features.ts`), Test Suite 4: Runtime Database & Cross-Talk Audit (`node scripts/test_runtime_audit.ts`) (+1 more)
 
-### Community 80 - "test_super_admin_features.mjs"
+### Community 80 - "test_super_admin_features.ts"
 Cohesion: 0.22
 Nodes (7): appContent, findShopByIdOrSlug(), homeSectionsContent, mockDataContent, shopPageContent, SHOPS, slugifyShop()
 
-### Community 81 - "dev.mjs"
+### Community 81 - "dev.ts"
 Cohesion: 0.13
 Nodes (7): SQLITE_PATH, supabase, backend, vite, viteBin, graphPath, skipped
 
@@ -497,7 +497,7 @@ Nodes (5): Icon(), NAV_ITEMS, NavItem, SidebarComponent(), SidebarProps
 Cohesion: 0.29
 Nodes (6): Local Development & Setup Guide, Monorepo Startup Commands, Prerequisites, Run Everything Together (Unified Dev Server), Run Individual Apps Independently, Running Verification and Quality Gates
 
-### Community 92 - "audit-test-suite.mjs"
+### Community 92 - "audit-test-suite.ts"
 Cohesion: 0.60
 Nodes (4): main(), request(), results, runTest()
 
@@ -545,7 +545,7 @@ Nodes (3): High-Risk Action Guardrails, MohallaShop Super Admin — Application 
 Cohesion: 0.09
 Nodes (23): ALL_CATEGORY_CARDS, Category, CategoryCardData, getLocationRelevantCategories(), NearbyShops(), NearbyShopsProps, ROW_1_CATEGORIES, ROW_2_CATEGORIES (+15 more)
 
-### Community 116 - "test_super_admin_features.mjs"
+### Community 116 - "test_super_admin_features.ts"
 Cohesion: 0.20
 Nodes (9): adminUser, expectedTables, latestLog, partners, testPayment, testSeller, testUser, updatedCustomer (+1 more)
 
@@ -553,15 +553,15 @@ Nodes (9): adminUser, expectedTables, latestLog, partners, testPayment, testSell
 Cohesion: 0.08
 Nodes (33): AnimatedCounter(), AnimatedCounterProps, SellerAnalytics(), SellerAnalyticsProps, SellerCustomers(), SellerCustomersProps, DateRange, EarningTab (+25 more)
 
-### Community 119 - "test_rider_landing_flow.mjs"
+### Community 119 - "test_rider_landing_flow.ts"
 Cohesion: 0.29
 Nodes (6): db, DB_PATH, __dirname, __filename, getRiderPortalRoute(), runTests()
 
-### Community 122 - "test_security_remediation.mjs"
+### Community 122 - "test_security_remediation.ts"
 Cohesion: 0.70
 Nodes (4): delay(), runSecurityRemediationTests(), waitForServer(), generateOtp()
 
-### Community 124 - "test_order_tracking_support.mjs"
+### Community 124 - "test_order_tracking_support.ts"
 Cohesion: 0.67
 Nodes (3): db, main(), request()
 

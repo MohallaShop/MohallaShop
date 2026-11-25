@@ -1,5 +1,6 @@
+import { classifyProduct, getRankedProductsForSection } from "../../../src/lib/productDiscoveryEngine.ts";
 import * as h3 from "npm:h3-js@4.5.0";
-import { authorizeRequest, signToken, verifyToken, redactSecrets, calculateOrder, sanitizeProduct, documentLinks, HttpError } from "../../../server/security.mjs";
+import { authorizeRequest, signToken, verifyToken, redactSecrets, calculateOrder, sanitizeProduct, documentLinks, HttpError } from "../../../server/security.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.116.0";
 import crypto from "node:crypto";
 import { Buffer } from "node:buffer";
@@ -506,21 +507,21 @@ Deno.serve(async (req: Request) => {
       if (!rider || ["blocked", "suspended", "inactive"].includes(rider.status)) return json({ error: "Rider account is not active." }, 403);
       if (/\/(offers|deliveries|active-delivery)/.test(path) && rider.kyc_status !== "approved") return json({ error: "KYC approval is required." }, 403);
     }
-    if (access.user) requestUsers.set(req, access.user.id);
+    if (access.user) requestUsers.set(req, access.user!.id);
     if (parsed.sessionId) requestSessions.set(req, parsed.sessionId);
     requestBodies.set(req, parsed);
     if (path === "/api/seller/document/upload-url" && req.method === "POST") {
       const safeName = String(parsed.fileName || "document").replace(/[^a-zA-Z0-9._-]/g, "_").slice(-150);
-      const uploadPath = `${access.seller.id}/${crypto.randomUUID()}/${safeName}`;
+      const uploadPath = `${access.seller!.id}/${crypto.randomUUID()}/${safeName}`;
       const { data: signed, error } = await supabase.storage.from("seller-documents").createSignedUploadUrl(uploadPath);
       if (error) return json({ error: "Document storage is unavailable." }, 503);
       return json({ success: true, path: uploadPath, token: signed.token });
     }
     if (path === "/api/seller/document/upload" && req.method === "POST") {
-      const prefix = `storage://seller-documents/${access.seller.id}/`;
+      const prefix = `storage://seller-documents/${access.seller!.id}/`;
       if (!String(parsed.fileUrl || "").startsWith(prefix) || String(parsed.fileUrl).includes("..")) return json({ error: "Upload the document to your private storage first." }, 400);
     }
-    if (path === "/api/seller/session/verify") return json({ valid: true, seller: access.seller, sellerId: access.seller.id, remainingSeconds: 1800 });
+    if (path === "/api/seller/session/verify") return json({ valid: true, seller: access.seller, sellerId: access.seller!.id, remainingSeconds: 1800 });
     if (["/api/auth/send-otp", "/api/auth/otp/send", "/api/auth/verify-otp", "/api/auth/otp/verify"].includes(path)) return json({ error: "Use Supabase Auth to request and verify customer OTPs." }, 410);
     if (path === "/api/orders" && req.method === "POST") {
       if (String(parsed.paymentMethod || "cod").toLowerCase() !== "cod") return json({ error: "Online payments are unavailable. Choose Cash on Delivery." }, 503);
@@ -538,7 +539,15 @@ Deno.serve(async (req: Request) => {
       parsed.shopAddress = shop.address;
       parsed.shopPhone = shop.phone;
       parsed.shopImage = shop.image_url;
-      if (parsed.idempotencyKey) parsed.idempotencyKey = crypto.createHash("sha256").update(`${access.user.id}:${parsed.idempotencyKey}`).digest("hex");
+      if (parsed.idempotencyKey) parsed.idempotencyKey = crypto.createHash("sha256").update(`${access.user!.id}:${parsed.idempotencyKey}`).digest("hex");
+    }
+
+    if (path === "/api/discovery/sections" && req.method === "GET") {
+      const { data: rows, error } = await supabase.from("products").select("*, shops!inner(name, is_open, distance, delivery_time)").eq("shops.is_open", true).gt("stock", 0).limit(500);
+      if (error) return json({ error: "Live products are temporarily unavailable." }, 503);
+      const products = (rows || []).map((p: any) => classifyProduct({ ...p, shop: p.shops.name, shop_name: p.shops.name, img: p.image_url, mrp: p.old_price, old: p.old_price ? String(p.old_price) : undefined }));
+      const select = (section: any, limit = 18) => getRankedProductsForSection(products, section, limit);
+      return json({ success: true, sections: { bestsellers: select("bestsellers"), deals99: select("deals99"), trending: select("trending"), newArrivals: select("new_arrivals"), combos: select("combos"), freshProduce: select("fresh_produce"), dairyBreakfast: select("dairy_breakfast"), everydayEssentials: select("everyday_essentials"), groceryShowcase: products.filter(p => p.homepageGroup === "grocery-kitchen"), snacksShowcase: select("snacks_munchies"), beautyShowcase: select("health_wellness"), householdShowcase: select("household") } });
     }
 
     if (path === "/api/delivery/serviceability" && req.method === "POST") {
@@ -2337,7 +2346,7 @@ Deno.serve(async (req: Request) => {
 
     if (req.method === "POST" && (path === "/api/seller/products" || path === "/seller/products")) {
       const data = await body(req);
-      const { data: product, error } = await supabase.from("products").insert(sanitizeProduct(data, access.seller.shop_id)).select().single();
+      const { data: product, error } = await supabase.from("products").insert(sanitizeProduct(data, access.seller!.shop_id)).select().single();
       if (error) return json({ success: false, error: error.message }, 400);
       return json({ success: true, product });
     }
@@ -2350,20 +2359,20 @@ Deno.serve(async (req: Request) => {
 
       if (req.method === "PUT") {
         const data = await body(req);
-        const sId = access.seller.id;
+        const sId = access.seller!.id;
         if (sId) {
           const { data: seller } = await supabase.from("sellers").select("shop_id").eq("id", Number(sId)).maybeSingle();
           if (seller && seller.shop_id && existing.shop_id && Number(seller.shop_id) !== Number(existing.shop_id)) {
             return json({ success: false, error: "Forbidden: You cannot modify products belonging to another store." }, 403);
           }
         }
-        const { data: product, error } = await supabase.from("products").update(sanitizeProduct({ ...existing, ...data }, access.seller.shop_id)).eq("id", pId).select().single();
+        const { data: product, error } = await supabase.from("products").update(sanitizeProduct({ ...existing, ...data }, access.seller!.shop_id)).eq("id", pId).select().single();
         if (error) return json({ success: false, error: error.message }, 400);
         return json({ success: true, product });
       }
 
       if (req.method === "DELETE") {
-        const sId = access.seller.id;
+        const sId = access.seller!.id;
         if (sId) {
           const { data: seller } = await supabase.from("sellers").select("shop_id").eq("id", Number(sId)).maybeSingle();
           if (seller && seller.shop_id && existing.shop_id && Number(seller.shop_id) !== Number(existing.shop_id)) {
@@ -2384,7 +2393,7 @@ Deno.serve(async (req: Request) => {
       const { data: product } = await supabase.from("products").select("*").eq("id", pId).maybeSingle();
       if (!product) return json({ success: false, error: "Product not found" }, 404);
 
-      const { data: updated, error } = await supabase.rpc("adjust_seller_inventory", { p_shop_id: access.seller.shop_id, p_product_id: pId, p_delta: delta, p_stock: directStock ?? null });
+      const { data: updated, error } = await supabase.rpc("adjust_seller_inventory", { p_shop_id: access.seller!.shop_id, p_product_id: pId, p_delta: delta, p_stock: directStock ?? null });
       if (error) return json({ error: "Invalid stock quantity or unavailable product." }, 400);
       return json({ success: true, product: updated });
     }
@@ -2392,7 +2401,7 @@ Deno.serve(async (req: Request) => {
     if (req.method === "GET" && (path === "/api/seller/orders" || path === "/seller/orders")) {
       const shopName = url.searchParams.get("shopName") || "";
       let q = supabase.from("orders").select("*, items:order_items(*)");
-      q = q.eq("shop_id", access.seller.shop_id);
+      q = q.eq("shop_id", access.seller!.shop_id);
       const { data: orders } = await q.order("id", { ascending: false }).limit(50);
       return json({ success: true, orders: orders || [] });
     }

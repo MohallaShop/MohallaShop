@@ -2783,7 +2783,7 @@
       "target": "getQueryCondition()",
       "source_files": [
         "AUDIT_RELEASE_READINESS_REPORT.md",
-        "server/rate-limiter.mjs"
+        "server/rate-limiter.ts"
       ],
       "confidence": "INFERRED",
       "relation": "references",

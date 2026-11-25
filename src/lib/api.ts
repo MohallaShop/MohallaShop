@@ -1,5 +1,5 @@
 import { apiFetch as fetch } from "./http";
-import type { Address, CartItem, OrderRecord } from "@/types";
+import type { Address, CartItem, OrderRecord } from "../types";
 import { supabase } from "./supabase";
 
 export type DeliveryServiceabilityInput = {
@@ -509,7 +509,7 @@ export async function apiFetchProducts(params?: {
     if (params?.shopId) q.append("shopId", String(params.shopId));
     if (params?.category) q.append("category", params.category);
     const u = `${API_BASE}/products${q.toString() ? `?${q.toString()}` : ""}`;
-    const res = await fetchWithTimeout(u, {}, 1200);
+    const res = await fetchWithTimeout(u, {}, 10000);
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data.products) && data.products.length > 0) {
@@ -537,18 +537,12 @@ export async function apiFetchProducts(params?: {
 }
 
 // ─── HOMEPAGE DISCOVERY SECTIONS API ──────────────────────────────────────────
-export async function apiFetchDiscoverySections(refresh = false): Promise<any> {
-  try {
-    const u = `${API_BASE}/discovery/sections${refresh ? "?refresh=true" : ""}`;
-    const res = await fetchWithTimeout(u, {}, 1500);
-    if (res.ok) {
-      const data = await res.json();
-      if (data && data.success && data.sections) {
-        return data.sections;
-      }
-    }
-  } catch (err) {
-    console.warn("apiFetchDiscoverySections fallback:", err);
-  }
-  return null;
+let discoveryRequest: { promise: Promise<any>; expires: number } | null = null;
+export function apiFetchDiscoverySections(refresh = false): Promise<any> {
+  if (!refresh && discoveryRequest && discoveryRequest.expires > Date.now()) return discoveryRequest.promise;
+  const promise = fetchWithTimeout(`${API_BASE}/discovery/sections`, {}, 10000)
+    .then(async res => { if (!res.ok) throw new Error("Live product discovery is unavailable."); const data = await res.json(); return data.success ? data.sections : null; })
+    .catch(error => { console.warn(error.message); return null; });
+  discoveryRequest = { promise, expires: Date.now() + 30000 };
+  return promise;
 }

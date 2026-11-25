@@ -30,12 +30,12 @@ The repository houses a unified multi-tenant architecture serving 4 primary appl
 - **Styling**: [Tailwind CSS v4](https://tailwindcss.com/) + Custom Design Tokens (`src/styles/`)
 - **Icons & Animation**: `lucide-react`, `motion`
 - **Mapping & Geo**: [Leaflet](https://leafletjs.com/) (`react-leaflet`), `h3-js` (geohash spatial indexing)
-- **Backend API**: Node.js Native HTTP / Micro-service API (`server/api.mjs`) running on port `8787`
+- **Backend API**: Node.js Native HTTP / Micro-service API (`server/api.ts`) running on port `8787`
 - **Database**:
   - Local / Fast Runtime: [SQLite](https://www.sqlite.org/) via `better-sqlite3` (`data/MohallShop.sqlite`)
   - Cloud / Auth / Production: [Supabase](https://supabase.com/) PostgreSQL + Edge Functions
-- **SEO & Search Indexing**: Automated XML sitemaps generator (`scripts/generate-sitemap.mjs`), Google Search Console REST integration (`server/google-search-console.mjs`)
-- **Transactional Communications**: NodeMailer SMTP (`server/email-service.mjs`) for OTPs & notifications
+- **SEO & Search Indexing**: Automated XML sitemaps generator (`scripts/generate-sitemap.ts`), Google Search Console REST integration (`server/google-search-console.ts`)
+- **Transactional Communications**: NodeMailer SMTP (`server/email-service.ts`) for OTPs & notifications
 
 ---
 
@@ -201,16 +201,16 @@ Always run these commands before committing or deploying:
 npx tsc --noEmit
 
 # 2. Automated Core Audit & IDOR Security Test Suite:
-node scripts/audit-test-suite.mjs
+node scripts/audit-test-suite.ts
 
 # 3. Comprehensive SEO & Metadata Audit Suite (116 assertions):
-node scripts/test_seo_audit.mjs
+node scripts/test_seo_audit.ts
 
 # 4. Product Discovery & Ranking Validation Suite (32 assertions):
-node scripts/test_discovery_engine.mjs
+node scripts/test_discovery_engine.ts
 
 # 5. Multi-Domain Host & Subdomain Routing Suite:
-node scripts/test_subdomain_routing.mjs
+node scripts/test_subdomain_routing.ts
 
 # 6. Production Bundle Build (includes automated sitemap generation):
 npm run build
@@ -237,8 +237,8 @@ The platform deploys on **Vercel** with routing rules configured in `vercel.json
 | **Catalog & Shop Listing** | `src/data/mockData.ts`, `src/components/ShopPage.tsx`, `src/components/AllShopsPage.tsx` |
 | **Categories & Banners** | `src/components/HomeCategoriesSection.tsx`, `src/components/HomeHeroCarousel.tsx`, `src/data/promoBanners.ts` |
 | **Checkout & Order Tracking** | `src/components/CartPage.tsx`, `src/components/PaymentPage.tsx`, `src/components/OrderTrackingPage.tsx` |
-| **Seller Portal** | `src/components/seller/SellerPortalApp.tsx`, `server/api.mjs` |
-| **Delivery Rider Partner App** | `src/components/rider/RiderPortalApp.tsx`, `server/rider-routes.mjs` |
-| **Discovery & Search Algorithms**| `server/discovery-engine.mjs`, `src/components/SearchPage.tsx` |
-| **SEO, Sitemaps & Structured Data**| `src/lib/seo.ts`, `scripts/generate-sitemap.mjs`, `server/google-search-console.mjs` |
+| **Seller Portal** | `src/components/seller/SellerPortalApp.tsx`, `server/api.ts` |
+| **Delivery Rider Partner App** | `src/components/rider/RiderPortalApp.tsx`, `server/rider-routes.ts` |
+| **Discovery & Search Algorithms**| `server/discovery-engine.ts`, `src/components/SearchPage.tsx` |
+| **SEO, Sitemaps & Structured Data**| `src/lib/seo.ts`, `scripts/generate-sitemap.ts`, `server/google-search-console.ts` |
 | **Styling & Design Tokens** | `src/styles/tokens.css`, `src/styles/components.css`, `src/styles/index.css` |

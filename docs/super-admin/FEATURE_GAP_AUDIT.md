@@ -2,7 +2,7 @@
 
 **Date of Audit:** October 3, 2026  
 **Audited Subsystem:** MohallaShop Super Admin Control Center (`/admin/`)  
-**Backend & Database:** Node.js API (`server/api.mjs`, `server/admin-routes.mjs`) + SQLite / Supabase PostgreSQL hybrid  
+**Backend & Database:** Node.js API (`server/api.ts`, `server/admin-routes.ts`) + SQLite / Supabase PostgreSQL hybrid  
 **Status Key:**
 - **Fully Implemented**: Real working route, backend endpoint, real DB queries/mutations, auth & RBAC check, UI error/loading/empty states.
 - **Partially Implemented**: Working route and basic CRUD, but advanced sub-features (e.g. export or batch actions) rely on simpler queries or mock external integrations.
@@ -325,7 +325,7 @@
   | Roles | `/roles` | **Fully Implemented** | Matrix view of SUPER_ADMIN, OPERATIONS_ADMIN, FINANCE_ADMIN, SUPPORT_ADMIN. |
   | Permissions | `/roles?tab=permissions` | **Fully Implemented** | Detailed list of 24 granular action permissions. |
   | Role Assignments | `/roles?tab=assignments` | **Fully Implemented** | Mapping of users to roles. |
-  | Access Policies | `/roles?tab=policies` | **Fully Implemented** | Server-side enforcement matrix in `server/admin-routes.mjs`. |
+  | Access Policies | `/roles?tab=policies` | **Fully Implemented** | Server-side enforcement matrix in `server/admin-routes.ts`. |
 
 ---
 
@@ -405,4 +405,4 @@
 2. **Customer 360 Full-Width Redesign**: Transformed Customer 360 from a cramped 576px side drawer into a full-page command center with complete history tabs (Orders, Payments, Addresses, Support, Audit Trail).
 3. **Seller 360 & KYC Review**: Built dedicated full-width Seller 360 Dossier featuring live document inspection (Aadhaar, PAN, Bank Passbook, GSTIN, FSSAI) with Approve/Reject dialogs enforcing recorded reasons and audit logging.
 4. **Hierarchical 20-Module Navigation**: Completely organized `Sidebar.tsx` into 20 parent modules with expandable submenus mapping directly to working route parameters.
-5. **Zero Mock Policy**: Guaranteed all metrics, charts, tables, and actions connect directly to live backend endpoints in `server/admin-routes.mjs`.
+5. **Zero Mock Policy**: Guaranteed all metrics, charts, tables, and actions connect directly to live backend endpoints in `server/admin-routes.ts`.

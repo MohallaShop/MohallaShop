@@ -31,4 +31,4 @@ jobs:
       run: npm run build
 
     - name: Run Core Automated Test Suite
-      run: node scripts/test_seller_admin_fixes.mjs
+      run: node scripts/test_seller_admin_fixes.ts

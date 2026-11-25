@@ -9,23 +9,23 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "node scripts/dev.mjs",
+    "dev": "node scripts/dev.ts",
     "dev:frontend": "vite",
     "dev:customer": "npm --workspace=@mohallashop/customer run dev",
     "dev:seller": "npm --workspace=@mohallashop/seller run dev",
     "dev:rider": "npm --workspace=@mohallashop/rider run dev",
     "dev:admin": "npm --workspace=mohallashop-admin run dev",
     "dev:backend": "npm --workspace=@mohallashop/backend run dev",
-    "db:init": "node server/database.mjs",
-    "backend": "node server/api.mjs",
-    "generate:sitemap": "node scripts/generate-sitemap.mjs",
-    "build": "node scripts/generate-sitemap.mjs && vite build && node scripts/prerender-routes.mjs",
+    "db:init": "node server/database.ts",
+    "backend": "node server/api.ts",
+    "generate:sitemap": "node scripts/generate-sitemap.ts",
+    "build": "node scripts/generate-sitemap.ts && vite build && node scripts/prerender-routes.ts",
     "build:admin": "npm --prefix apps/admin run build",
     "preview": "vite preview",
     "deploy:functions": "npx supabase functions deploy api --no-verify-jwt --use-api",
     "format": "oxfmt",
     "doctor": "react-doctor",
-    "verify": "node --test server/tests/security.test.mjs backend/tests/health.test.mjs && tsc --noEmit && node scripts/test_subdomain_routing.mjs",
+    "verify": "node --test server/tests/security.test.ts backend/tests/health.test.ts && tsc --noEmit && node scripts/test_subdomain_routing.ts",
     "graphify": "graphify extract . --code-only"
   },
   "dependencies": {
@@ -33,6 +33,7 @@
     "@types/leaflet": "^1.9.22",
     "@types/nodemailer": "^8.0.1",
     "bcryptjs": "^3.0.3",
+    "express": "5.3.0",
     "googleapis": "^186.0.0",
     "h3-js": "^4.5.0",
     "leaflet": "^1.9.4",
@@ -45,6 +46,7 @@
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
     "@types/bcryptjs": "^2.4.6",
+    "@types/express": "5.0.6",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
@@ -55,5 +57,8 @@
     "tailwindcss": "^4.3.3",
     "typescript": "^5.7.0",
     "vite": "^8.0.5"
+  },
+  "engines": {
+    "node": ">=22.18.0"
   }
 }

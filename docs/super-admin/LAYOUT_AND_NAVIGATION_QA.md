@@ -235,7 +235,7 @@ When an administrator navigates to Customer Profiles (360) or clicks on any cust
    - Output: `dist/assets/index-Btq70Ifd.js` (547 kB), `dist/assets/index-CmJ3qBck.css` (106 kB)
 
 2. **Main Application Production Build (`npm run build`):**
-   - Command: `node scripts/generate-sitemap.mjs && vite build`
+   - Command: `node scripts/generate-sitemap.ts && vite build`
    - Exit Code: **0 (SUCCESS)**
    - Sitemaps & robots.txt generated successfully (30 URLs indexed).
    - Main client bundling: 1766 modules transformed, exit code 0.

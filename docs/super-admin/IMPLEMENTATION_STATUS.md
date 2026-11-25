@@ -8,7 +8,7 @@
 
 ## 1. Executive Implementation Summary
 
-The MohallaShop Super Admin Control Center has been audited, refactored, and upgraded to production grade. All 20 primary modules and their requested submenus are connected to real backend endpoints in `server/admin-routes.mjs`.
+The MohallaShop Super Admin Control Center has been audited, refactored, and upgraded to production grade. All 20 primary modules and their requested submenus are connected to real backend endpoints in `server/admin-routes.ts`.
 
 ### Key Upgrades Implemented:
 1. **Full-Width Layout Refactor**:
