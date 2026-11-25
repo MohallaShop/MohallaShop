@@ -30,20 +30,20 @@ import ShopPage from "./components/ShopPage";
 import { applySEO, getShopPageSEO, getCategoryPageSEO, getBreadcrumbJsonLd, MAIN_BASE_URL, SELLER_BASE_URL, PARTNER_BASE_URL } from "@shared/lib/seo";
 
 const CATEGORY_CHIP_META: Record<string, { label: string; emoji: string }> = {
-  all: { label: "All", emoji: "âœ¨" },
-  grocery: { label: "Grocery", emoji: "ðŸ§º" },
-  "fruits-veg": { label: "Fruits & Veg", emoji: "ðŸŽ" },
-  dairy: { label: "Dairy & Milk", emoji: "ðŸ¥›" },
-  "atta-dal": { label: "Atta, Rice & Dal", emoji: "ðŸŒ¾" },
-  bakery: { label: "Bakery", emoji: "ðŸž" },
-  snacks: { label: "Snacks", emoji: "ðŸ¿" },
-  "oil-masala": { label: "Oil & Masale", emoji: "ðŸŒ¶ï¸" },
-  "personal-care": { label: "Personal Care", emoji: "ðŸ§´" },
-  household: { label: "Pooja & Cleaning", emoji: "ðŸª”" },
-  medicines: { label: "Medicines", emoji: "ðŸ’Š" },
-  "meat-fish": { label: "Eggs & Meat", emoji: "ðŸ¥š" },
-  "pet-care": { label: "Pet Care", emoji: "ðŸ¾" },
-  electronics: { label: "Electronics", emoji: "ðŸŽ§" },
+  all: { label: "All", emoji: "✨" },
+  grocery: { label: "Grocery", emoji: "🧺" },
+  "fruits-veg": { label: "Fruits & Veg", emoji: "🍎" },
+  dairy: { label: "Dairy & Milk", emoji: "🥛" },
+  "atta-dal": { label: "Atta, Rice & Dal", emoji: "🌾" },
+  bakery: { label: "Bakery", emoji: "🍞" },
+  snacks: { label: "Snacks", emoji: "🍿" },
+  "oil-masala": { label: "Oil & Masale", emoji: "🌶️" },
+  "personal-care": { label: "Personal Care", emoji: "🧴" },
+  household: { label: "Pooja & Cleaning", emoji: "🪔" },
+  medicines: { label: "Medicines", emoji: "💊" },
+  "meat-fish": { label: "Eggs & Meat", emoji: "🥚" },
+  "pet-care": { label: "Pet Care", emoji: "🐾" },
+  electronics: { label: "Electronics", emoji: "🎧" },
 };
 import LocationModal from "./components/LocationModal";
 import DeliveryStatusBanner from "./components/DeliveryStatusBanner";
@@ -244,7 +244,7 @@ const SIDEBAR_COLLAPSED = 60;
 const SIDEBAR_EXPANDED = 220;
 
 
-// â”€â”€â”€ Home Page Components â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Home Page Components ─────────────────────────────────────────────────────
 function HeroBanner() {
   const [riderEntered, setRiderEntered] = useState(false);
 
@@ -381,9 +381,9 @@ function HeroBanner() {
   );
 }
 
-// â”€â”€â”€ Cart Page is modularly imported from "@/components/CartPage" â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Cart Page is modularly imported from "@/components/CartPage" ───────────────
 
-// â”€â”€â”€ Helpers: Phone Normalization â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Helpers: Phone Normalization ──────────────────────────────────────────
 function normalizePhone(raw: string): string {
   const digits = (raw || "").replace(/\D/g, "");
   if (digits.length === 10) return `+91${digits}`;
@@ -391,7 +391,7 @@ function normalizePhone(raw: string): string {
   return digits;
 }
 
-// â”€â”€â”€ OTP Input (Single 6-digit input box) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── OTP Input (Single 6-digit input box) ───────────────────────────────────
 function OtpInput({
   value,
   onChange,
@@ -423,7 +423,7 @@ function OtpInput({
           disabled={disabled}
           value={value}
           onChange={handleChange}
-          placeholder="â€¢â€¢â€¢â€¢â€¢â€¢"
+          placeholder="••••••"
           className="app__form-field-002"
         />
       </div>
@@ -434,7 +434,7 @@ function OtpInput({
   );
 }
 
-// â”€â”€â”€ Login Page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Login Page ───────────────────────────────────────────────────────────────
 function LoginPage({
   onLogin,
   onGoRegister,
@@ -871,7 +871,7 @@ function LoginPage({
                 </p>
               </div>
 
-              {/* Single Login Input: [ ðŸ‘¤ | Mobile number / Email ID ] */}
+              {/* Single Login Input: [ 👤 | Mobile number / Email ID ] */}
               <div className="app__container-030">
                 <div
                   className={`app__layout-014 ${isInputFocused
@@ -927,13 +927,13 @@ function LoginPage({
               {/* Dynamic Error / Notice Messages */}
               {newUserNotice && (
                 <div className="app__container-034 animate-fade-in">
-                  ðŸ‘‹ No account found. Redirecting to registrationâ€¦
+                  👋 No account found. Redirecting to registration…
                 </div>
               )}
 
               {error && (
                 <p className="app__copy-004 animate-shake">
-                  <span>âš ï¸</span>
+                  <span>⚠️</span>
                   <span>{error}</span>
                 </p>
               )}
@@ -960,12 +960,12 @@ function LoginPage({
                       <circle className="app__circle-001" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                       <path className="app__path-001" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                     </svg>
-                    <span>Sending OTPâ€¦</span>
+                    <span>Sending OTP…</span>
                   </>
                 ) : (
                   <>
                     <span>Continue</span>
-                    <span className="app__text-022">â†’</span>
+                    <span className="app__text-022">→</span>
                   </>
                 )}
               </button>
@@ -997,7 +997,7 @@ function LoginPage({
                 </h2>
                 <div className="app__container-040">
                   <p className="app__copy-005">
-                    <span>ðŸ“©</span>
+                    <span>📩</span>
                     <span className="app__text-023">Verification code sent to {resolvedEmail || identifier}</span>
                   </p>
                 </div>
@@ -1027,7 +1027,7 @@ function LoginPage({
                 {/* Helpful Spam / Promotions note */}
                 <div className="app__layout-017">
                   <div className="app__layout-018">
-                    <span className="app__text-024">ðŸ’¡</span>
+                    <span className="app__text-024">💡</span>
                     <span className="app__text-023">Not in inbox? Check <b>Spam</b> or <b>Updates</b> folder</span>
                   </div>
                   <a
@@ -1036,13 +1036,13 @@ function LoginPage({
                     rel="noopener noreferrer"
                     className="app__a-001"
                   >
-                    Open Gmail â†—
+                    Open Gmail ↗
                   </a>
                 </div>
 
                 {error && (
                   <p className="app__copy-006">
-                    <span>âš ï¸</span>
+                    <span>⚠️</span>
                     <span>{error}</span>
                   </p>
                 )}
@@ -1058,12 +1058,12 @@ function LoginPage({
                         <circle className="app__circle-001" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                         <path className="app__path-001" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                       </svg>
-                      <span>Verifyingâ€¦</span>
+                      <span>Verifying…</span>
                     </>
                   ) : (
                     <>
                       <span>Verify Email</span>
-                      <span className="app__text-025">â†’</span>
+                      <span className="app__text-025">→</span>
                     </>
                   )}
                 </button>
@@ -1103,7 +1103,7 @@ function LoginPage({
   );
 }
 
-// â”€â”€â”€ Register Page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Register Page ────────────────────────────────────────────────────────────
 function RegisterPage({
   initialEmail = "",
   initialMobile = "",
@@ -1485,7 +1485,7 @@ function RegisterPage({
               {initialEmail && (
                 <div className="app__container-046 animate-fade-in">
                   <p className="app__copy-008">
-                    <span>ðŸ‘‹</span>
+                    <span>👋</span>
                     <span>Welcome! Complete your details to register:</span>
                   </p>
                 </div>
@@ -1530,7 +1530,7 @@ function RegisterPage({
                   </div>
                   {errors.name && (
                     <p className="app__copy-009">
-                      <span>âš ï¸</span>
+                      <span>⚠️</span>
                       <span>{errors.name}</span>
                     </p>
                   )}
@@ -1573,7 +1573,7 @@ function RegisterPage({
                   </div>
                   {errors.email && (
                     <p className="app__copy-009">
-                      <span>âš ï¸</span>
+                      <span>⚠️</span>
                       <span>{errors.email}</span>
                     </p>
                   )}
@@ -1620,7 +1620,7 @@ function RegisterPage({
                   </div>
                   {errors.mobile && (
                     <p className="app__copy-009">
-                      <span>âš ï¸</span>
+                      <span>⚠️</span>
                       <span>{errors.mobile}</span>
                     </p>
                   )}
@@ -1640,12 +1640,12 @@ function RegisterPage({
                         <circle className="app__circle-001" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                         <path className="app__path-001" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                       </svg>
-                      <span>Sending OTP to Emailâ€¦</span>
+                      <span>Sending OTP to Email…</span>
                     </>
                   ) : (
                     <>
                       <span>Send OTP to Email</span>
-                      <span className="app__text-022">â†’</span>
+                      <span className="app__text-022">→</span>
                     </>
                   )}
                 </button>
@@ -1696,7 +1696,7 @@ function RegisterPage({
             </div>
           </form>
         ) : (
-          /* SCREEN 2 â€” OTP VERIFICATION */
+          /* SCREEN 2 — OTP VERIFICATION */
           <div className="app__layout-022">
             <div className="app__layout-011">
               {/* Centered Logo Area */}
@@ -1769,7 +1769,7 @@ function RegisterPage({
                 {/* Helpful Spam / Promotions note */}
                 <div className="app__layout-017">
                   <div className="app__layout-018">
-                    <span className="app__text-024">ðŸ’¡</span>
+                    <span className="app__text-024">💡</span>
                     <span className="app__text-023">Not in inbox? Check <b>Spam</b> or <b>Updates</b> folder</span>
                   </div>
                   <a
@@ -1778,13 +1778,13 @@ function RegisterPage({
                     rel="noopener noreferrer"
                     className="app__a-001"
                   >
-                    Open Gmail â†—
+                    Open Gmail ↗
                   </a>
                 </div>
 
                 {errors.otp && (
                   <p className="app__copy-013 animate-shake">
-                    <span>âš ï¸</span>
+                    <span>⚠️</span>
                     <span>{errors.otp}</span>
                   </p>
                 )}
@@ -1802,12 +1802,12 @@ function RegisterPage({
                           <circle className="app__circle-001" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                           <path className="app__path-001" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                         </svg>
-                        <span>Verifyingâ€¦</span>
+                        <span>Verifying…</span>
                       </>
                     ) : (
                       <>
                         <span>Verify Email</span>
-                        <span className="app__text-022">â†’</span>
+                        <span className="app__text-022">→</span>
                       </>
                     )}
                   </button>
@@ -1852,7 +1852,7 @@ function RegisterPage({
 
 
 
-// â”€â”€â”€ Cookie Consent Banner â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Cookie Consent Banner ───────────────────────────────────────────────────
 const COOKIE_CONSENT_KEY = "MohallShop_cookie_consent";
 
 function CookieConsentBanner({ onOpenPolicy }: { onOpenPolicy: (tab: PolicyTab) => void }) {
@@ -1881,7 +1881,7 @@ function CookieConsentBanner({ onOpenPolicy }: { onOpenPolicy: (tab: PolicyTab) 
       <div className="app__layout-024">
         <div className="app__container-055" id="cookie-consent-text">
           <p className="app__copy-014">
-            <span>ðŸª</span> We value your privacy
+            <span>🍪</span> We value your privacy
           </p>
           <p className="app__copy-015">
             MohallaShop uses browser storage (not tracking cookies) for essential functions like keeping you logged in and saving your cart. No third-party analytics or advertising trackers are used.{" "}
@@ -1915,7 +1915,7 @@ function CookieConsentBanner({ onOpenPolicy }: { onOpenPolicy: (tab: PolicyTab) 
   );
 }
 
-// â”€â”€â”€ App â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── App ──────────────────────────────────────────────────────────────────────
 export default function App() {
   return <Suspense fallback={<HomePageSkeleton includeHeader={false} />}><AppContent /></Suspense>;
 }
@@ -2126,9 +2126,9 @@ function AppContent() {
               slug: s.slug || slugifyShop(s.name),
               name: s.name,
               tag: s.tag || s.category || "Grocery",
-              dist: s.distance || "0.4 km Â· Morena",
-              time: s.delivery_time || "15â€“25 min",
-              min: s.minimum_order || "â‚¹99",
+              dist: s.distance || "0.4 km · Morena",
+              time: s.delivery_time || "15–25 min",
+              min: s.minimum_order || "₹99",
               rating: String(s.rating || "4.9"),
               img: validImg,
               address: s.address,
@@ -2300,7 +2300,7 @@ function AppContent() {
       return "Select Location";
     }
   });
-  const [deliveryTime, setDeliveryTime] = useState<string>("15â€“25 min");
+  const [deliveryTime, setDeliveryTime] = useState<string>("15–25 min");
   const [isLocating, setIsLocating] = useState<boolean>(false);
   const [showLocationModal, setShowLocationModal] = useState<boolean>(false);
   const [selectedGridCategory, setSelectedGridCategory] = useState<CategoryTileItem | null>(null);
@@ -2308,7 +2308,7 @@ function AppContent() {
   // Synchronize deliveryTime dynamically with selected activeShop or cart store
   useEffect(() => {
     if (view === "shop" && activeShop) {
-      setDeliveryTime(activeShop.time || activeShop.delivery_time || "15â€“25 min");
+      setDeliveryTime(activeShop.time || activeShop.delivery_time || "15–25 min");
     } else if (cartItems.length > 0) {
       const firstShopName = cartItems[0]?.shop;
       const matched = shops.find((s) => s.name === firstShopName);
@@ -2555,7 +2555,7 @@ function AppContent() {
             img: item.img || candidate.img,
             price: item.price || candidate.price,
             mrp: item.mrp || candidate.mrp,
-            emoji: item.emoji || candidate.emoji || "ðŸ›ï¸",
+            emoji: item.emoji || candidate.emoji || "🛍️",
           });
           return;
         }
@@ -4178,7 +4178,7 @@ function AppContent() {
                     />
                   </div>
 
-                  {/* â‚¹99 DEALS: Positioned directly below Nearby Shops as requested */}
+                  {/* ₹99 DEALS: Positioned directly below Nearby Shops as requested */}
                   <Deals
                     cartItems={cartItems}
                     onAdd={addToCart}
@@ -4455,7 +4455,7 @@ function AppContent() {
                       id: matchedId,
                       name: catLabel.replace(/\n/g, " "),
                       img: "/categories/" + (matchedId === "fruits-veg" ? "fruits-veg.jpg" : matchedId === "dairy" ? "dairy-milk.jpg" : matchedId === "atta-dal" ? "atta-rice-dal.jpg" : matchedId === "oil-masala" ? "oil-masala.jpg" : matchedId === "bakery" ? "bakery-bread.jpg" : matchedId === "meat-fish" ? "meat-fish.jpg" : matchedId === "household" ? "household.jpg" : matchedId === "personal-care" ? "personal-care.jpg" : matchedId === "medicines" ? "medicines.jpg" : matchedId === "pet-care" ? "pet-care.jpg" : "snacks.jpg"),
-                      emoji: "ðŸ›’",
+                      emoji: "🛒",
                       bg: "#FFFFFF",
                       searchQuery: matchedId,
                     });
@@ -4465,7 +4465,7 @@ function AppContent() {
                       id: catItem.id,
                       name: catItem.name.replace(/\n/g, " "),
                       img: catItem.image,
-                      emoji: "ðŸ›’",
+                      emoji: "🛒",
                       bg: "#FFFFFF",
                       searchQuery: catItem.cleanQuery || catItem.id,
                     });
@@ -4829,13 +4829,13 @@ function AppContent() {
           />
         )}
 
-      {/* â”€â”€â”€ USER-VISIBLE CART ERROR TOAST â”€â”€â”€ */}
+      {/* ─── USER-VISIBLE CART ERROR TOAST ─── */}
       {cartError && (
         <div
           role="alert"
           className="app__layout-029 animate-fade-in"
         >
-          <span>âš ï¸</span>
+          <span>⚠️</span>
           <span>{cartError}</span>
           <button
             type="button"
@@ -4843,7 +4843,7 @@ function AppContent() {
             className="app__action-button-025"
             aria-label="Dismiss cart error"
           >
-            âœ•
+            ✕
           </button>
         </div>
       )}
@@ -4866,7 +4866,7 @@ function AppContent() {
         />
       )}
 
-      {/* â”€â”€â”€ BOTTOM NAVIGATION BAR (Home, Search, Shops, Orders, Profile) â”€â”€â”€ */}
+      {/* ─── BOTTOM NAVIGATION BAR (Home, Search, Shops, Orders, Profile) ─── */}
       <BottomNavBar
         currentView={view}
         accountSection={accountSection}
