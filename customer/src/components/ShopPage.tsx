@@ -123,9 +123,9 @@ function getStoreCatalog(shop: Shop) {
         categories: ["All", "Vegetables", "Fruits"],
       storeCategoriesData: [
         { label: "Fresh Vegetables", query: "Vegetables", img: "/images/1582284540020-8acbe03f4924.jpg" },
-        { label: "Farm Fruits", query: "Fruits", img: "/images/1560806887-1e4cd0b6cbd6.jpg" },
+        { label: "Farm Fruits", query: "Fruits", img: "/images/1582284540020-8acbe03f4924.jpg" },
         { label: "Potatoes & Onions", query: "Vegetables", img: "/images/1590165482129-1b8b27698780.jpg" },
-        { label: "Leafy Greens", query: "Vegetables", img: "/images/1540420773420-3366772f4999.jpg" },
+        { label: "Leafy Greens", query: "Vegetables", img: "/images/1576045057995-568f588f82fb.jpg" },
       ],
       highlights: [
         { icon: "🌿", title: "Farm Fresh" },

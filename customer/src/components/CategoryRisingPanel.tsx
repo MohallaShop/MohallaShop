@@ -604,7 +604,7 @@ const CATEGORY_PANEL_DATA: Record<string, CategoryMetadata> = {
             price: 38,
             oldPrice: 46,
             off: "17% OFF",
-            img: "/images/1596040033229-a9821ebd058d.jpg",
+            img: "/images/1533038590840-1cde6e668a91.jpg",
             emoji: "🌶️",
           },
           {
@@ -622,7 +622,7 @@ const CATEGORY_PANEL_DATA: Record<string, CategoryMetadata> = {
             price: 65,
             oldPrice: 78,
             off: "16% OFF",
-            img: "/images/1596040033229-a9821ebd058d.jpg",
+            img: "/images/1559056199-641a0ac8b55e.jpg",
             emoji: "🌿",
           },
         ],

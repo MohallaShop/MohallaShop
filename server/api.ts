@@ -1851,6 +1851,26 @@ app.use(async (request, response) => {
         shopMap.set(s.id, s);
       }
 
+      // Curated local shops mirror the hosted catalogue so both backends show the same categories.
+      const curatedShops: any[] = [
+        { id: 11, slug: "shree-pharmacy", name: "Shree Pharmacy & Medical Store", category: "Pharmacy", tag: "Pharmacy", distance: "0.6 km · Civil Lines", delivery_time: "15–25 min", minimum_order: "₹99", rating: 4.8, image_url: "/images/1584308666744-24d5c474f2ae.jpg", phone: "+91 98260 11190", is_open: 1 },
+        { id: 12, slug: "city-electronics", name: "City Electronics & Mobile Hub", category: "Electronics", tag: "Electronics", distance: "0.9 km · Civil Lines", delivery_time: "25–35 min", minimum_order: "₹299", rating: 4.7, image_url: "/images/1593642632559-0c6d3fc62b89.jpg", phone: "+91 98260 22291", is_open: 1 },
+        { id: 13, slug: "beauty-care-store", name: "Beauty & Personal Care Store", category: "Personal Care", tag: "Beauty & Care", distance: "0.7 km · Civil Lines", delivery_time: "20–30 min", minimum_order: "₹149", rating: 4.8, image_url: "/images/1569718212165-3a8278d5f624.jpg", phone: "+91 98260 33392", is_open: 1 },
+        { id: 14, slug: "home-care-supplies", name: "Home Care & Cleaning Supplies", category: "Household", tag: "Household", distance: "0.8 km · Civil Lines", delivery_time: "20–30 min", minimum_order: "₹149", rating: 4.7, image_url: "/images/1584464491033-06628f3a6b7b.jpg", phone: "+91 98260 44493", is_open: 1 },
+        { id: 15, slug: "sweet-treats-bakery", name: "Sweet Treats Bakery & sweets", category: "Bakery", tag: "Bakery & Sweets", distance: "0.5 km · Civil Lines", delivery_time: "15–20 min", minimum_order: "₹99", rating: 4.9, image_url: "/images/1509440159596-0249088772ff.jpg", phone: "+91 98260 55594", is_open: 1 },
+        { id: 16, slug: "organic-fruits-corner", name: "Organic Fruits & Vegetables Corner", category: "Fruits & Veg", tag: "Fresh Produce", distance: "0.8 km · Civil Lines", delivery_time: "15–25 min", minimum_order: "₹99", rating: 4.8, image_url: "/images/1553279768-865429fa0078.jpg", phone: "+91 98260 66695", is_open: 1 }
+      ];
+      for (const cur of curatedShops) {
+        if (!Array.from(shopMap.values()).some((s: any) => (s.name || "").trim().toLowerCase() === cur.name.toLowerCase())) shopMap.set(cur.id, cur);
+      }
+      const bhanu = Array.from(shopMap.values()).find((s: any) => String(s.name || "").toLowerCase().includes("bhanu kirana"));
+      if (bhanu) {
+        bhanu.is_open = 1;
+        bhanu.phone = "+91 6263266817";
+        const seller: any = sqliteDb.prepare("SELECT id FROM sellers WHERE mobile = ?").get("6263266817");
+        if (seller) bhanu.seller_id = seller.id;
+      }
+
       return send(response, 200, { shops: Array.from(shopMap.values()) });
     }
 

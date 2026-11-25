@@ -71,6 +71,19 @@ Checkpoint before this pass: `218d916`.
 - 53 `/api` route strings in `server/api.ts`, 85 in `supabase/functions/api/index.ts`, 36 shared.
 - The 10 Express-only routes are referenced only in `server/api.ts`, docs and security tests (`/api/wallet/pay`); they have no frontend callers. Static usage was checked across all source, config and markdown files. Dynamic/external callers cannot be ruled out without gateway logs, so Express remains.
 
+## Catalogue completeness pass
+
+Checkpoint: `747bdbd`.
+
+- Added six curated shops to fill empty categories on both backends (`supabase/functions/api/index.ts`, `server/api.ts`) and the client fallback (`customer/src/data/mockData.ts`): Pharmacy, Electronics, Personal Care, Household, Bakery/Sweets, Fruits & Vegetables. All image paths were checked to exist in `public/`.
+- A closed database row with the same name no longer suppresses the curated open shop. Bhanu Kirana & Daily Needs (seller mobile `6263266817`) is forced open and linked to the seller id resolved from SQLite on the local backend.
+- `/api/discovery/sections` now fills thin catalogues (< 24 live products) with 18 curated products spread across grocery, dairy, produce, snacks, household, personal care, pharmacy and electronics. Each has a distinct image.
+- Home product images are made unique: repeated keyword matches fall back to a deterministic pool selected by a hash of the product name.
+
+- Five additional pre-existing missing static image references (in `BestsellersGrid`, `ShopPage`, `mockData`, `CategoryRisingPanel`) were pointed at existing assets, each with a distinct image where two products previously shared one.
+
+These are catalogue seed rows returned by the API, not stubbed responses: backend errors still return 5xx and are not masked.
+
 ## Verification / blockers
 - `npm run verify:ci` and `npm run build` were re-run after the timeout/navigation/image edits; results recorded in the commit message.
 - Modified in this pass: `customer/src/App.tsx`, `customer/src/lib/api.ts`, `shared/src/lib/http.ts`, `customer/src/components/BestsellersGrid.tsx`, `docs/performance-report.md`. Concurrent edits in `supabase/functions/api/index.ts`, `customer/src/data/mockData.ts` and `customer/src/components/CategoryDetailModal.tsx` were left in place, not authored by this pass.

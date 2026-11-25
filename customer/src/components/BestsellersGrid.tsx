@@ -118,7 +118,7 @@ const BESTSELLER_CATEGORIES: BestsellerCategoryItem[] = [
     categoryQuery: "Fruits & Vegetables",
     badge: "+12 more",
     img1: "/images/1582284540020-8acbe03f4924.jpg",
-    img2: "/images/1560806887-1e4cd0b6cbd6.jpg",
+    img2: "/images/1553279768-865429fa0078.jpg",
     fallbackEmoji1: "🍎",
     fallbackEmoji2: "🥦",
   },

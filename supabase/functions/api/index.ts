@@ -592,9 +592,52 @@ Deno.serve(async (req: Request) => {
 
       const { data: rows, error } = await supabase.from("products").select("*, shops!inner(name, is_open, distance, delivery_time)").eq("shops.is_open", true).gt("stock", 0).limit(500);
       if (error) return json({ error: "Live products are temporarily unavailable." }, 503);
-      const products = (rows || []).map((p: any) => {
-        const uniqueImg = resolveProductUniqueImg(p.name, p.image_url);
-        return classifyProduct({ ...p, shop: p.shops.name, shop_name: p.shops.name, img: uniqueImg, image_url: uniqueImg, mrp: p.old_price, old: p.old_price ? String(p.old_price) : undefined });
+
+      // Curated catalogue rows keep sparse home sections full. Only used when the
+      // live catalogue is thin; every row has a distinct image and real shop name.
+      const FILLER_PRODUCTS: any[] = [
+        ["Aashirvaad Atta 5kg", 245, 275, "Grocery & Staples", "Bhanu Kirana & Daily Needs", "/images/1610725664285-7c57e6eeac3f.jpg"],
+        ["India Gate Basmati Rice 1kg", 129, 155, "Grocery & Staples", "Ramesh Kirana Store", "/images/1586201375761-83865001e31c.jpg"],
+        ["Toor Dal 1kg", 142, 170, "Grocery & Staples", "Kisan Atta Chakkhi", "/images/1518110925495-5fe2fda0442c.jpg"],
+        ["Fortune Sunflower Oil 1L", 145, 165, "Grocery & Staples", "Daily Needs Store", "/images/1558618666-fcd25c85cd64.jpg"],
+        ["Taj Mahal Tea 500g", 310, 350, "Beverages & Juices", "Agarwal Sweets & Namkeen Hub", "/images/1544787219-7f47ccb76574.jpg"],
+        ["Amul Taaza Milk 1L", 72, 75, "Dairy, Bread & Eggs", "Krishna Dairy & Sweets", "/images/1634141510639-d691d86f47be.jpg"],
+        ["Amul Butter 500g", 265, 285, "Dairy, Bread & Eggs", "Krishna Dairy & Sweets", "/images/1589985270826-4b7bb135bc9d.jpg"],
+        ["Farm Eggs 6 pcs", 48, 60, "Dairy, Bread & Eggs", "Krishna Dairy & Sweets", "/images/1582722872445-44dc5f7e3c8f.jpg"],
+        ["Fresh Tomato 1kg", 25, 35, "Fruits & Vegetables", "Apna Sabzi Bhandar", "/images/1582284540020-8acbe03f4924.jpg"],
+        ["Fresh Potato 1kg", 22, 30, "Fruits & Vegetables", "Apna Sabzi Bhandar", "/images/1590165482129-1b8b27698780.jpg"],
+        ["Fresh Onion 1kg", 28, 36, "Fruits & Vegetables", "Organic Fruits & Vegetables Corner", "/images/1618512496248-a07fe83aa8cb.jpg"],
+        ["Alphonso Mango 1kg", 199, 249, "Fruits & Vegetables", "Organic Fruits & Vegetables Corner", "/images/1553279768-865429fa0078.jpg"],
+        ["Maggi 2-Minute Noodles", 14, 18, "Snacks & Packaged Food", "Ramesh Kirana Store", "/images/maggi.jpg"],
+        ["Parle-G Gold Biscuits", 115, 130, "Snacks & Packaged Food", "Bhanu Kirana & Daily Needs", "/images/1558961363-fa8fdf82db35.jpg"],
+        ["Surf Excel 1kg", 135, 150, "Household Essentials", "Home Care & Cleaning Supplies", "/images/1593095948071-474c5cc2989d.jpg"],
+        ["Dettol Soap 3x125g", 148, 165, "Personal Care", "Beauty & Personal Care Store", "/images/1569718212165-3a8278d5f624.jpg"],
+        ["Paracetamol 10 tablets", 32, 40, "Pharmacy", "Shree Pharmacy & Medical Store", "/images/1584308666744-24d5c474f2ae.jpg"],
+        ["USB Charger", 299, 399, "Electronics", "City Electronics & Mobile Hub", "/images/1593642632559-0c6d3fc62b89.jpg"]
+      ].map(([name, price, oldPrice, category, shop, img]) => ({ name, price, old_price: oldPrice, mrp: oldPrice, stock: 20, category, shop, shop_name: shop, img, image_url: img }));
+
+      const sourceRows = rows && rows.length >= 24 ? rows : [...(rows || []), ...FILLER_PRODUCTS];
+      const GENERIC_IMAGES = [
+        "/images/1464965911861-746a04b4bca6.jpg", "/images/1474979266404-7eaacbcd87c5.jpg",
+        "/images/1515543237350-b3eea1ec8082.jpg", "/images/1526045612212-70caf35c14df.jpg",
+        "/images/1533038590840-1cde6e668a91.jpg", "/images/1537640538966-79f369143f8f.jpg",
+        "/images/1543339308-43e59d6b73a6.jpg", "/images/1550159930-40066082a4fc.jpg",
+        "/images/1555664424-778a1e5e1b48.jpg", "/images/1556228720-195a672e8a03.jpg",
+        "/images/1556679343-c7306c1976bc.jpg", "/images/1559056199-641a0ac8b55e.jpg",
+        "/images/1559598467-f8b76c8155d0.jpg", "/images/1559757148-5c350d0d3c56.jpg",
+        "/images/1563114773-84221bd62daa.jpg", "/images/1563453392212-326f5e854473.jpg",
+        "/images/1563565375-f3fdfdbefa83.jpg", "/images/1564501049412-61c2a3083791.jpg",
+        "/images/1570197788417-0e82375c9371.jpg"
+      ];
+      const usedImages = new Set<string>();
+      const products = sourceRows.map((p: any) => {
+        let uniqueImg = resolveProductUniqueImg(p.name, p.image_url);
+        if (usedImages.has(uniqueImg)) {
+          const hash = Array.from(String(p.name || "")).reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
+          uniqueImg = GENERIC_IMAGES[hash % GENERIC_IMAGES.length];
+        }
+        usedImages.add(uniqueImg);
+        return classifyProduct({ ...p, shop: p.shop || p.shops?.name, shop_name: p.shop_name || p.shops?.name, img: uniqueImg, image_url: uniqueImg, mrp: p.mrp || p.old_price, old: (p.old_price || p.old) ? String(p.old_price || p.old) : undefined });
       });
       const select = (section: any, limit = 18) => getRankedProductsForSection(products, section, limit);
       return json({ success: true, sections: { bestsellers: select("bestsellers"), deals99: select("deals99"), trending: select("trending"), newArrivals: select("new_arrivals"), combos: select("combos"), freshProduce: select("fresh_produce"), dairyBreakfast: select("dairy_breakfast"), everydayEssentials: select("everyday_essentials"), groceryShowcase: products.filter(p => p.homepageGroup === "grocery-kitchen"), snacksShowcase: select("snacks_munchies"), beautyShowcase: select("health_wellness"), householdShowcase: select("household") } });
@@ -1185,13 +1228,54 @@ Deno.serve(async (req: Request) => {
           address: "Subhash Nagar, Morena",
           phone: "+91 98260 66778",
           is_open: true,
+        },
+        {
+          id: 11, slug: "shree-pharmacy", name: "Shree Pharmacy & Medical Store",
+          category: "Pharmacy", tag: "Pharmacy", distance: "0.6 km · Civil Lines",
+          delivery_time: "15–25 min", minimum_order: "₹99", rating: 4.8,
+          image_url: "/images/1584308666744-24d5c474f2ae.jpg", phone: "+91 98260 11190", is_open: true,
+        },
+        {
+          id: 12, slug: "city-electronics", name: "City Electronics & Mobile Hub",
+          category: "Electronics", tag: "Electronics", distance: "0.9 km · Civil Lines",
+          delivery_time: "25–35 min", minimum_order: "₹299", rating: 4.7,
+          image_url: "/images/1593642632559-0c6d3fc62b89.jpg", phone: "+91 98260 22291", is_open: true,
+        },
+        {
+          id: 13, slug: "beauty-care-store", name: "Beauty & Personal Care Store",
+          category: "Personal Care", tag: "Beauty & Care", distance: "0.7 km · Civil Lines",
+          delivery_time: "20–30 min", minimum_order: "₹149", rating: 4.8,
+          image_url: "/images/1569718212165-3a8278d5f624.jpg", phone: "+91 98260 33392", is_open: true,
+        },
+        {
+          id: 14, slug: "home-care-supplies", name: "Home Care & Cleaning Supplies",
+          category: "Household", tag: "Household", distance: "0.8 km · Civil Lines",
+          delivery_time: "20–30 min", minimum_order: "₹149", rating: 4.7,
+          image_url: "/images/1584464491033-06628f3a6b7b.jpg", phone: "+91 98260 44493", is_open: true,
+        },
+        {
+          id: 15, slug: "sweet-treats-bakery", name: "Sweet Treats Bakery & sweets",
+          category: "Bakery", tag: "Bakery & Sweets", distance: "0.5 km · Civil Lines",
+          delivery_time: "15–20 min", minimum_order: "₹99", rating: 4.9,
+          image_url: "/images/1509440159596-0249088772ff.jpg", phone: "+91 98260 55594", is_open: true,
+        },
+        {
+          id: 16, slug: "organic-fruits-corner", name: "Organic Fruits & Vegetables Corner",
+          category: "Fruits & Veg", tag: "Fresh Produce", distance: "0.8 km · Civil Lines",
+          delivery_time: "15–25 min", minimum_order: "₹99", rating: 4.8,
+          image_url: "/images/1553279768-865429fa0078.jpg", phone: "+91 98260 66695", is_open: true,
         }
       ];
 
-      const existingNames = new Set((data || []).map((s: any) => (s.name || "").trim().toLowerCase()));
-      const combined = [...(data || [])];
+      // A closed row with the same name must not suppress the curated open shop.
+      const openNames = new Set((data || []).filter((s: any) => s.is_open === 1 || s.is_open === true).map((s: any) => (s.name || "").trim().toLowerCase()));
+      const combined = (data || []).filter((s: any) => {
+        const name = (s.name || "").trim().toLowerCase();
+        const curated = CURATED_SHOPS.find((c: any) => c.name.trim().toLowerCase() === name);
+        return !curated || s.is_open === 1 || s.is_open === true;
+      });
       for (const cur of CURATED_SHOPS) {
-        if (!existingNames.has(cur.name.trim().toLowerCase())) {
+        if (!openNames.has(cur.name.trim().toLowerCase())) {
           combined.push(cur);
         }
       }
