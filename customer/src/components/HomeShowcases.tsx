@@ -303,7 +303,7 @@ export default function HomeShowcases({
           {/* Poster Style Basket Graphic */}
           <div className="homeshowcases__layout-003">
             <img
-              src="/images/combo-basket.jpg"
+              src="/images/combo-basket.webp"
               alt="Combo Offers"
               className="homeshowcases__image-001"
             />

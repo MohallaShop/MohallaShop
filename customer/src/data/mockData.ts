@@ -1239,7 +1239,7 @@ export const SHOP_PRODUCTS: ProductItem[] = [
   { name: "Tata Salt Vacuum Evaporated 1kg", qty: "1 kg", price: 28, emoji: "🧂", off: "7% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1518110925495-5fe2fda0442c.jpg" },
   { name: "Maggi 2-Minute Masala Noodles 4-Pack", qty: "280 g", price: 56, emoji: "🍜", off: "7% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/maggi.jpg" },
   { name: "Parle-G Gold Biscuits 1kg", qty: "1 kg", price: 115, emoji: "🍪", off: "12% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1558961363-fa8fdf82db35.jpg" },
-  { name: "Surf Excel Easy Wash Detergent Powder 1kg", qty: "1 kg", price: 135, emoji: "🧺", off: "10% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/categories/household.jpg" },
+  { name: "Surf Excel Easy Wash Detergent Powder 1kg", qty: "1 kg", price: 135, emoji: "🧺", off: "10% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/categories/household.webp" },
   { name: "Dettol Original Bathing Soap Bar (3x125g)", qty: "375 g", price: 148, emoji: "🧼", off: "10% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1584464491033-06628f3a6b7b.jpg" },
   { name: "Taj Mahal Tea 500g", qty: "500 g", price: 310, emoji: "☕", off: "11% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/images/1544787219-7f47ccb76574.jpg" },
   { name: "MDH Garam Masala 100g", qty: "100 g", price: 92, emoji: "🌶️", off: "10% OFF", shop: "Bhanu Kirana & Daily Needs", img: "/categories/oil-masala.jpg" },

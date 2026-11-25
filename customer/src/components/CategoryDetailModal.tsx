@@ -243,7 +243,7 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
     if (lowerName.includes("oil") || lowerName.includes("sunflower")) return "/images/1558618666-fcd25c85cd64.jpg";
     if (lowerName.includes("salt")) return "/images/1518110925495-5fe2fda0442c.jpg";
     if (lowerName.includes("maggi") || lowerName.includes("noodles")) return "/images/maggi.jpg";
-    if (lowerName.includes("detergent") || lowerName.includes("surf")) return "/categories/household.jpg";
+    if (lowerName.includes("detergent") || lowerName.includes("surf")) return "/categories/household.webp";
     if (lowerName.includes("soap") || lowerName.includes("dettol")) return "/images/1584464491033-06628f3a6b7b.jpg";
     if (lowerName.includes("tea")) return "/images/1544787219-7f47ccb76574.jpg";
     if (lowerName.includes("masala")) return "/categories/oil-masala.jpg";

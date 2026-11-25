@@ -32,7 +32,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
       {
         id: "atta-rice-dal",
         name: "Atta, Rice & Dal",
-        img: "/categories/home-atta-dal.jpg",
+        img: "/categories/home-atta-dal.webp",
         emoji: "🌾",
         bg: "#FFFFFF",
         searchQuery: "atta-dal",
@@ -48,7 +48,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
       {
         id: "dairy-bread-eggs",
         name: "Dairy, Bread & Eggs",
-        img: "/categories/home-milk.jpg",
+        img: "/categories/home-milk.webp",
         emoji: "🥛",
         bg: "#FFFFFF",
         searchQuery: "dairy",
@@ -56,7 +56,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
       {
         id: "bakery-biscuits",
         name: "Bakery & Biscuits",
-        img: "/categories/home-bakery.jpg",
+        img: "/categories/home-bakery.webp",
         emoji: "🍞",
         bg: "#FFFFFF",
         searchQuery: "bakery",
@@ -64,7 +64,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
       {
         id: "snacks-munchies",
         name: "Snacks & Munchies",
-        img: "/categories/home-snacks.jpg",
+        img: "/categories/home-snacks.webp",
         emoji: "🍿",
         bg: "#FFFFFF",
         searchQuery: "snacks",
@@ -80,7 +80,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
       {
         id: "kitchenware-appliances",
         name: "Kitchenware & Appliances",
-        img: "/categories/kitchenware.jpg",
+        img: "/categories/kitchenware.webp",
         emoji: "🍳",
         bg: "#FFFFFF",
         searchQuery: "household",
@@ -94,7 +94,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
       {
         id: "chips-namkeen",
         name: "Chips & Namkeen",
-        img: "/categories/snacks.jpg",
+        img: "/categories/snacks.webp",
         emoji: "🍟",
         bg: "#FFFFFF",
         searchQuery: "snacks",
@@ -102,7 +102,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
       {
         id: "sweets-chocolates",
         name: "Sweets & Chocolates",
-        img: "/categories/sweets-chocolates.jpg",
+        img: "/categories/sweets-chocolates.webp",
         emoji: "🍫",
         bg: "#FFFFFF",
         searchQuery: "snacks",
@@ -110,7 +110,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
       {
         id: "drinks-juices",
         name: "Drinks & Juices",
-        img: "/categories/beverages.jpg",
+        img: "/categories/beverages.webp",
         emoji: "🧃",
         bg: "#FFFFFF",
         searchQuery: "beverages",
@@ -126,7 +126,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
       {
         id: "instant-food",
         name: "Instant Food",
-        img: "/categories/instant-food.jpg",
+        img: "/categories/instant-food.webp",
         emoji: "🍜",
         bg: "#FFFFFF",
         searchQuery: "snacks",
@@ -134,7 +134,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
       {
         id: "sauces-spreads",
         name: "Sauces & Spreads",
-        img: "/categories/sauces-spreads.jpg",
+        img: "/categories/sauces-spreads.webp",
         emoji: "🥫",
         bg: "#FFFFFF",
         searchQuery: "oil-masala",
@@ -142,7 +142,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
       {
         id: "paan-corner",
         name: "Paan Corner",
-        img: "/categories/paan-corner.jpg",
+        img: "/categories/paan-corner.webp",
         emoji: "🍃",
         bg: "#FFFFFF",
         searchQuery: "snacks",
@@ -150,7 +150,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
       {
         id: "ice-creams-more",
         name: "Ice Creams & More",
-        img: "/categories/ice-creams.jpg",
+        img: "/categories/ice-creams.webp",
         emoji: "🍦",
         bg: "#FFFFFF",
         searchQuery: "dairy",
@@ -172,7 +172,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
       {
         id: "hair",
         name: "Hair",
-        img: "/categories/hair-care.jpg",
+        img: "/categories/hair-care.webp",
         emoji: "🧴",
         bg: "#FFFFFF",
         searchQuery: "personal-care",
@@ -180,7 +180,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
       {
         id: "skin-face",
         name: "Skin & Face",
-        img: "/categories/skin-face.jpg",
+        img: "/categories/skin-face.webp",
         emoji: "✨",
         bg: "#FFFFFF",
         searchQuery: "personal-care",
@@ -188,7 +188,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
       {
         id: "beauty-cosmetics",
         name: "Beauty & Cosmetics",
-        img: "/categories/beauty-cosmetics.jpg",
+        img: "/categories/beauty-cosmetics.webp",
         emoji: "💄",
         bg: "#FFFFFF",
         searchQuery: "personal-care",
@@ -196,7 +196,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
       {
         id: "feminine-hygiene",
         name: "Feminine Hygiene",
-        img: "/categories/feminine-hygiene.jpg",
+        img: "/categories/feminine-hygiene.webp",
         emoji: "🌸",
         bg: "#FFFFFF",
         searchQuery: "personal-care",
@@ -220,7 +220,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
       {
         id: "sexual-wellness",
         name: "Sexual Wellness",
-        img: "/categories/sexual-wellness.jpg",
+        img: "/categories/sexual-wellness.webp",
         emoji: "🛡️",
         bg: "#FFFFFF",
         searchQuery: "medicines",
@@ -234,7 +234,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
       {
         id: "cleaning-laundry",
         name: "Cleaning & Laundry",
-        img: "/categories/household.jpg",
+        img: "/categories/household.webp",
         emoji: "🧹",
         bg: "#FFFFFF",
         searchQuery: "household",
@@ -242,7 +242,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
       {
         id: "home-care",
         name: "Home Care",
-        img: "/categories/home-care.jpg",
+        img: "/categories/home-care.webp",
         emoji: "🏠",
         bg: "#FFFFFF",
         searchQuery: "household",
@@ -250,7 +250,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
       {
         id: "kitchen-essentials",
         name: "Kitchen Essentials",
-        img: "/categories/kitchenware.jpg",
+        img: "/categories/kitchenware.webp",
         emoji: "🍳",
         bg: "#FFFFFF",
         searchQuery: "household",
@@ -258,7 +258,7 @@ export const HOME_CATEGORY_GROUPS: CategoryGroup[] = [
       {
         id: "stationery-daily-needs",
         name: "Stationery & Daily Needs",
-        img: "/categories/stationery.jpg",
+        img: "/categories/stationery.webp",
         emoji: "📚",
         bg: "#FFFFFF",
         searchQuery: "household",

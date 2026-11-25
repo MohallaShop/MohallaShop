@@ -413,7 +413,7 @@ export const ALL_CATEGORY_CARDS: CategoryCardData[] = [
   {
     name: "Household\nEssentials",
     cleanQuery: "household essentials",
-    image: "/categories/household.jpg",
+    image: "/categories/household.webp",
     bgColor: "bg-[#F3F0FD]",
     borderColor: "border-[#DDD6FE]/80",
     hoverBg: "hover:bg-[#EDE9FE]",

@@ -44,7 +44,7 @@ export const PROMO_BANNERS: PromoBannerItem[] = [
     subtitle: "Crisp vegetables & juicy fruits directly from local mandi.",
     offerText: "UP TO 40% OFF",
     ctaText: "Shop Fresh →",
-    image: "/categories/fruits.jpg",
+    image: "/categories/fruits.webp",
     imageAlt: "Fresh vegetables and fruits basket",
     bgGradient: "linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 45%, #BBF7D0 100%)",
     tags: [
@@ -76,7 +76,7 @@ export const PROMO_BANNERS: PromoBannerItem[] = [
     subtitle: "Atta, pulses, oil & daily essentials at wholesale prices.",
     offerText: "Code: MOHALLA50",
     ctaText: "Save ₹50 Now →",
-    image: "/categories/home-atta-dal.jpg",
+    image: "/categories/home-atta-dal.webp",
     imageAlt: "Daily Kirana Essentials, Atta, Dal & Staples",
     bgGradient: "linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 45%, #FDE68A 100%)",
     tags: [
@@ -104,7 +104,7 @@ export const PROMO_BANNERS: PromoBannerItem[] = [
     subtitle: "Chips, namkeen, cold drinks & sweets delivered in 15 mins.",
     offerText: "MIN 15% OFF",
     ctaText: "Order Snacks →",
-    image: "/categories/home-snacks.jpg",
+    image: "/categories/home-snacks.webp",
     imageAlt: "Crispy snacks, namkeen and treats",
     bgGradient: "linear-gradient(135deg, #FFF1F2 0%, #FCE7F3 45%, #FBCFE8 100%)",
     tags: [

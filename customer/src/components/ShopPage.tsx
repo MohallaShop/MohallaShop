@@ -71,7 +71,7 @@ function getStoreCatalog(shop: Shop) {
         { label: "Milk & Cream", query: "Milk", img: "/categories/dairy-milk.jpg" },
         { label: "Paneer & Dahi", query: "Paneer & Dahi", img: "/images/1631452180519-c014fe946bc7.jpg" },
         { label: "Pure Desi Ghee", query: "Ghee & Butter", img: "/categories/oil-masala.jpg" },
-        { label: "Fresh Sweets", query: "Sweets", img: "/categories/home-atta-dal.jpg" },
+        { label: "Fresh Sweets", query: "Sweets", img: "/categories/home-atta-dal.webp" },
       ],
       highlights: [
         { icon: "🥛", title: "Pure & Fresh" },
@@ -89,7 +89,7 @@ function getStoreCatalog(shop: Shop) {
         { label: "Fresh Breads", query: "Breads", img: "/categories/bakery-bread.jpg" },
         { label: "Cakes & Pastries", query: "Cakes & Pastries", img: "/images/1517686469429-8bdb88b9f907.jpg" },
         { label: "Cookies & Toast", query: "Cookies & Rusks", img: "/images/1550159930-40066082a4fc.jpg" },
-        { label: "Hot Snacks", query: "Snacks", img: "/categories/snacks.jpg" },
+        { label: "Hot Snacks", query: "Snacks", img: "/categories/snacks.webp" },
       ],
       highlights: [
         { icon: "🍞", title: "Oven Fresh" },
@@ -160,7 +160,7 @@ function getStoreCatalog(shop: Shop) {
     storeCategoriesData: [
       { label: "Fruits & Vegetables", query: "Fruits & Vegetables", img: "/images/1582284540020-8acbe03f4924.jpg" },
       { label: "Dairy & Milk", query: "Dairy", img: "/images/1634141510639-d691d86f47be.jpg" },
-      { label: "Atta, Rice & Dal", query: "Household", img: "/categories/home-atta-dal.jpg" },
+      { label: "Atta, Rice & Dal", query: "Household", img: "/categories/home-atta-dal.webp" },
       { label: "Snacks & Munchies", query: "Snacks", img: "/images/maggi.jpg" },
     ],
     highlights: [
@@ -924,7 +924,7 @@ export default function ShopPage({
           </div>
           <div className="shoppage__layout-017">
             <img
-              src="/categories/home-fruits-basket.jpg"
+              src="/categories/home-fruits-basket.webp"
               alt="Fresh Deals"
               className="shoppage__image-003"
               loading="lazy"
@@ -1059,7 +1059,7 @@ export default function ShopPage({
           </div>
           <div className="shoppage__layout-021">
             <img
-              src="/categories/home-fruits-basket.jpg"
+              src="/categories/home-fruits-basket.webp"
               alt="Farm Fresh"
               className="shoppage__image-003"
               loading="lazy"
@@ -1376,7 +1376,7 @@ export default function ShopPage({
           </div>
           <div className="shoppage__layout-017">
             <img
-              src="/categories/home-atta-dal.jpg"
+              src="/categories/home-atta-dal.webp"
               alt="Big Savings"
               className="shoppage__image-003"
               loading="lazy"
