@@ -137,18 +137,22 @@ export interface LocationSuggestion {
   accuracyMeters?: number;
 }
 
+let positionRequest: Promise<GeolocationPosition> | null = null;
+
 export function getCurrentDevicePosition(): Promise<GeolocationPosition> {
   if (typeof navigator === "undefined" || !navigator.geolocation) {
     return Promise.reject(new Error("This browser does not support device location."));
   }
 
-  return new Promise((resolve, reject) => {
+  if (positionRequest) return positionRequest;
+  positionRequest = new Promise<GeolocationPosition>((resolve, reject) => {
     navigator.geolocation.getCurrentPosition(resolve, reject, {
       enableHighAccuracy: true,
       timeout: 15000,
-      maximumAge: 0,
+      maximumAge: 30000,
     });
-  });
+  }).finally(() => { positionRequest = null; });
+  return positionRequest;
 }
 
 export function getGeolocationErrorMessage(error: unknown): string {
@@ -507,7 +511,17 @@ function scoreGoogleResult(res: any): number {
   return score;
 }
 
-export async function getDetailedLocationFromCoords(
+const reverseRequests = new Map<string, Promise<LocationSuggestion>>();
+export function getDetailedLocationFromCoords(lat: number, lon: number, accuracy?: number): Promise<LocationSuggestion> {
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return Promise.reject(new Error("Invalid location"));
+  const key = `${lat.toFixed(4)},${lon.toFixed(4)}`;
+  const existing = reverseRequests.get(key);
+  if (existing) return existing;
+  const promise = resolveDetailedLocation(lat, lon, accuracy).finally(() => reverseRequests.delete(key));
+  reverseRequests.set(key, promise);
+  return promise;
+}
+async function resolveDetailedLocation(
   lat: number,
   lon: number,
   accuracy?: number
@@ -827,6 +841,7 @@ export async function getDetailedLocationFromCoords(
     accuracyMeters: accuracy,
   };
 
+  if (geocodeCache.size >= 100) geocodeCache.delete(geocodeCache.keys().next().value!);
   geocodeCache.set(cacheKey, result);
   return result;
 }

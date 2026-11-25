@@ -1,5 +1,5 @@
-import { apiFetch as fetch } from "./lib/http";
-import { useState, useEffect, useCallback, useRef } from "react";
+import { clearApiCache, apiFetch as fetch } from "./lib/http";
+import { useState, useEffect, useCallback, useRef, useLayoutEffect, lazy, Suspense, Activity, Profiler } from "react";
 import {
   CATEGORIES,
   SHOPS,
@@ -72,9 +72,9 @@ import Footer from "./components/Footer";
 import NotFoundPage from "./components/NotFoundPage";
 import PolicyModal, { type PolicyTab } from "./components/PolicyModal";
 import PartnerPortalModal from "./components/PartnerPortalModal";
-import { SellerPortalApp } from "./components/seller/SellerPortalApp";
-import { AdminPortalApp } from "./components/admin/AdminPortalApp";
-import { RiderPortalApp } from "./components/rider/RiderPortalApp";
+const SellerPortalApp = lazy(() => import("./components/seller/SellerPortalApp").then(module => ({ default: module.SellerPortalApp })));
+const AdminPortalApp = lazy(() => import("./components/admin/AdminPortalApp").then(module => ({ default: module.AdminPortalApp })));
+const RiderPortalApp = lazy(() => import("./components/rider/RiderPortalApp").then(module => ({ default: module.RiderPortalApp })));
 import {
   apiFetchCart,
   apiAddToCart,
@@ -2436,6 +2436,10 @@ function CookieConsentBanner({ onOpenPolicy }: { onOpenPolicy: (tab: PolicyTab) 
 
 // ─── App ──────────────────────────────────────────────────────────────────────
 export default function App() {
+  return <Suspense fallback={<HomePageSkeleton includeHeader={false} />}><AppContent /></Suspense>;
+}
+
+function AppContent() {
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
   const [sellerInitialMode, setSellerInitialMode] = useState<"intro" | "registration" | "dashboard" | "status" | "login">(() => {
     if (typeof window !== "undefined") {
@@ -2524,6 +2528,8 @@ export default function App() {
     return "home";
   });
 
+  const isCustomerView = !["admin", "rider", "seller", "become-a-seller"].includes(view);
+
   // Always clean up any legacy persisted view from localStorage & configure manual scroll restoration
   useEffect(() => {
     try {
@@ -2534,59 +2540,40 @@ export default function App() {
     }
   }, []);
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
+  const scrollPositions = useRef(new Map<View, number>());
+  const visibleView = useRef(view);
+  useLayoutEffect(() => {
+    visibleView.current = view;
+    window.scrollTo({ top: scrollPositions.current.get(view) || 0, behavior: "instant" });
   }, [view]);
+  useEffect(() => {
+    const remember = () => scrollPositions.current.set(visibleView.current, window.scrollY);
+    window.addEventListener("popstate", remember, { capture: true });
+    return () => window.removeEventListener("popstate", remember, { capture: true });
+  }, []);
 
   const [isInitialLoading] = useState<boolean>(false);
 
   const [headerHeight, setHeaderHeight] = useState<number>(view === "home" ? 140 : 60);
 
   useEffect(() => {
-    const updateHeaderHeight = () => {
-      const el = document.querySelector(".app-header");
-      if (el) {
-        const h = Math.round(el.getBoundingClientRect().height);
-        if (h > 0) {
-          setHeaderHeight((prev) => (Math.abs(prev - h) > 2 ? h : prev));
-          document.documentElement.style.setProperty("--app-header-height", `${h}px`);
-          return;
-        }
-      }
-      // If header element is not yet found or track-order view
-      if ((view as string) === "track-order") {
-        setHeaderHeight(0);
-        document.documentElement.style.setProperty("--app-header-height", "0px");
-      } else {
-        const fallback = view === "home" ? 140 : 60;
-        setHeaderHeight((prev) => (prev > 0 ? prev : fallback));
-        document.documentElement.style.setProperty("--app-header-height", `${fallback}px`);
-      }
-    };
-
-    updateHeaderHeight();
-    const timer1 = setTimeout(updateHeaderHeight, 60);
-    const timer2 = setTimeout(updateHeaderHeight, 250);
-    const timer3 = setTimeout(updateHeaderHeight, 600);
-    window.addEventListener("resize", updateHeaderHeight);
-
     const el = document.querySelector(".app-header");
-    let observer: ResizeObserver | null = null;
-    if (el && typeof ResizeObserver !== "undefined") {
-      observer = new ResizeObserver(() => {
-        updateHeaderHeight();
-      });
-      observer.observe(el);
+    if (!el) {
+      const height = view === "track-order" ? 0 : view === "home" ? 140 : 60;
+      setHeaderHeight(height);
+      document.documentElement.style.setProperty("--app-header-height", `${height}px`);
+      return;
     }
-
-    return () => {
-      clearTimeout(timer1);
-      clearTimeout(timer2);
-      clearTimeout(timer3);
-      window.removeEventListener("resize", updateHeaderHeight);
-      if (observer) observer.disconnect();
-    };
-  }, [view, isInitialLoading]);
+    const observer = new ResizeObserver(([entry]) => {
+      const height = Math.round(entry.borderBoxSize?.[0]?.blockSize || entry.contentRect.height);
+      if (height > 0) {
+        setHeaderHeight(previous => previous === height ? previous : height);
+        document.documentElement.style.setProperty("--app-header-height", `${height}px`);
+      }
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [view]);
 
   const [user, setUser] = useState<User | null>(
     () => getInitialSupabaseUser(),
@@ -2617,10 +2604,12 @@ export default function App() {
 
   // Auto-sync user's active/default saved address into selectedDeliveryAddress
   useEffect(() => {
-    if (!user?.id) return;
+    if (!user?.id || !isCustomerView) return;
+    let active = true;
+    setSelectedDeliveryAddress(null);
     apiFetchAddresses(user.id)
       .then((list) => {
-        if (list && list.length > 0) {
+        if (active && list && list.length > 0) {
           const def = list.find((a: Address) => a.is_default || a.isDefault) || list[0];
           if (def) {
             setSelectedDeliveryAddress((prev) => prev || def);
@@ -2628,17 +2617,20 @@ export default function App() {
         }
       })
       .catch(() => { });
-  }, [user]);
+    return () => { active = false; };
+  }, [user?.id, isCustomerView]);
 
   // Live Shops State: Initialized with verified SHOPS and synchronized with /api/shops backend
   const [shops, setShops] = useState<Shop[]>([]);
   const [shopsError, setShopsError] = useState("");
 
   useEffect(() => {
-    fetch("/api/shops")
+    if (!isCustomerView) return;
+    let active = true;
+    const load = () => fetch("/api/shops")
       .then((res) => { if (!res.ok) throw new Error("Live stores are unavailable. Please try again shortly."); return res.json(); })
       .then((data) => {
-        if (data?.shops && Array.isArray(data.shops) && data.shops.length > 0) {
+        if (active && data?.shops && Array.isArray(data.shops)) {
           const apiShops: Shop[] = data.shops.map((s: any) => {
             const curatedMatch = SHOPS.find(
               (cs) => cs.name.trim().toLowerCase() === (s.name || "").trim().toLowerCase()
@@ -2676,10 +2668,16 @@ export default function App() {
             }
           }
           setShops(merged);
+          setShopsError("");
         }
       })
-      .catch((err) => { setShops([]); setShopsError(err.message || "Live stores are unavailable."); });
-  }, []);
+      .catch((err) => { if (active && err.name !== "AbortError") setShopsError(err.message || "Live stores are unavailable."); });
+    const refresh = (event: Event) => { if ((event as CustomEvent).detail === "/shops") void load(); };
+    void load();
+    window.addEventListener("MohallShop:catalog_updated", refresh);
+    window.addEventListener("focus", load);
+    return () => { active = false; window.removeEventListener("MohallShop:catalog_updated", refresh); window.removeEventListener("focus", load); };
+  }, [isCustomerView]);
 
   const [policyModalOpen, setPolicyModalOpen] = useState(false);
   const [policyModalTab, setPolicyModalTab] = useState<PolicyTab>("terms");
@@ -2726,7 +2724,7 @@ export default function App() {
 
   const [cartItems, setCartItems] = useState<CartItem[]>(() => {
     try {
-      const stored = localStorage.getItem("MohallShop.cart");
+      const stored = localStorage.getItem(`MohallShop.cart.${user?.id || "guest"}`);
       return stored ? mergeCartItems(JSON.parse(stored)) : [];
     } catch {
       return [];
@@ -2734,30 +2732,29 @@ export default function App() {
   });
 
   useEffect(() => {
-    localStorage.setItem("MohallShop.cart", JSON.stringify(cartItems));
-  }, [cartItems]);
+    if (!user) localStorage.setItem("MohallShop.cart.guest", JSON.stringify(cartItems));
+  }, [cartItems, user?.id]);
 
   // Global coupon state applied to cart & carried to checkout
   const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
 
-  // Sync cart with backend database on mount & when user changes
   useEffect(() => {
-    apiFetchCart(user?.id || null).then((dbCart) => {
-      if (dbCart && Array.isArray(dbCart)) {
-        setCartItems(mergeCartItems(dbCart));
-      }
-    });
-  }, [user]);
+    let active = true;
+    setCartItems([]);
+    if (!isCustomerView) return;
+    apiFetchCart(user?.id || null).then(dbCart => {
+      if (active) setCartItems(mergeCartItems(dbCart));
+    }).catch(error => { if (active && error.name !== "AbortError") showCartError("Could not sync your cart. Please try again."); });
+    return () => { active = false; };
+  }, [user?.id, isCustomerView]);
 
-  // When opening cart: re-verify with database for logged-in users only in background
   useEffect(() => {
-    if (view === "cart" && user?.id) {
-      apiFetchCart(user.id).then((dbCart) => {
-        if (dbCart && Array.isArray(dbCart) && dbCart.length > 0) {
-          setCartItems(mergeCartItems(dbCart));
-        }
-      }).catch(() => { });
-    }
+    if (view !== "cart" || !user?.id) return;
+    let active = true;
+    apiFetchCart(user.id).then(dbCart => {
+      if (active) setCartItems(mergeCartItems(dbCart));
+    }).catch(error => { if (active && error.name !== "AbortError") showCartError("Could not refresh your cart."); });
+    return () => { active = false; };
   }, [view, user?.id]);
 
   const [walletTopUpAmount, setWalletTopUpAmount] = useState<number | null>(null);
@@ -2775,7 +2772,7 @@ export default function App() {
       try {
         activeId = localStorage.getItem("MohallShop.active_order_id");
       } catch { }
-      if (activeId) {
+      if (activeId && user?.id) {
         navigateTo("track-order", { orderId: activeId, replace: true });
       } else {
         navigateTo("home", { replace: true });
@@ -2888,6 +2885,11 @@ export default function App() {
     cartErrorTimerRef.current = setTimeout(() => setCartError(null), 3500);
   }, []);
 
+  const locationInFlight = useRef(false);
+  const locationAlive = useRef(true);
+  const ipRequest = useRef<Promise<any> | null>(null);
+  useEffect(() => { locationAlive.current = true; return () => { locationAlive.current = false; }; }, []);
+
   const requestLocation = useCallback(
     (interactive = false) => {
       // If running in background (non-interactive), respect user's manual address selection unless it's generic placeholder
@@ -2913,6 +2915,8 @@ export default function App() {
         return;
       }
 
+      if (locationInFlight.current) return;
+      locationInFlight.current = true;
       // Only show active locating spinner if user clicked explicitly
       if (interactive) {
         setIsLocating(true);
@@ -2921,7 +2925,7 @@ export default function App() {
       const highAccuracyOptions: PositionOptions = {
         enableHighAccuracy: true,
         timeout: 10000,
-        maximumAge: 0,
+        maximumAge: 30000,
       };
 
       const fallbackOptions: PositionOptions = {
@@ -2931,6 +2935,8 @@ export default function App() {
       };
 
       const handleSuccess = (pos: GeolocationPosition) => {
+        locationInFlight.current = false;
+        if (!locationAlive.current) return;
         setLocationStatus("granted");
         const { latitude, longitude, accuracy } = pos.coords;
 
@@ -2949,6 +2955,8 @@ export default function App() {
         navigator.geolocation.getCurrentPosition(
           handleSuccess,
           (fallbackErr) => {
+            locationInFlight.current = false;
+            if (!locationAlive.current) return;
             setLocationStatus("denied");
             setIsLocating(false);
             if (interactive && fallbackErr.code === fallbackErr.PERMISSION_DENIED) {
@@ -2965,6 +2973,8 @@ export default function App() {
         handleSuccess,
         (err) => {
           if (err.code === err.PERMISSION_DENIED) {
+            locationInFlight.current = false;
+            if (!locationAlive.current) return;
             setLocationStatus("denied");
             setIsLocating(false);
             if (interactive) {
@@ -2985,6 +2995,8 @@ export default function App() {
 
   // Background check: Auto-detect location on load like Blinkit / Zepto
   useEffect(() => {
+    if (!isCustomerView) return;
+    let active = true;
     try {
       const isManual = localStorage.getItem("MohallShop.manual_location_set") === "true";
       const stored = localStorage.getItem("MohallShop.delivery_address") || "";
@@ -3000,16 +3012,16 @@ export default function App() {
           navigator.permissions
             .query({ name: "geolocation" as PermissionName })
             .then((result) => {
+              if (!active) return;
               if (result.state === "granted" || result.state === "prompt") {
                 if (result.state === "granted") setLocationStatus("granted");
                 requestLocation(false);
               } else if (result.state === "denied") {
                 setLocationStatus("denied");
                 // IP-based quick city detection if GPS is blocked
-                fetch("https://ipapi.co/json/")
-                  .then((res) => res.json())
+                (ipRequest.current ||= fetch("https://ipapi.co/json/").then(res => { if (!res.ok) throw new Error("Location lookup unavailable"); return res.json(); }))
                   .then((data) => {
-                    if (data && (data.city || data.region)) {
+                    if (active && data && (data.city || data.region)) {
                       const detected = data.city ? `${data.city}, ${data.region || ""}`.trim() : (data.region || "");
                       if (detected && isDefaultPlaceholder) {
                         setDeliveryAddress(detected);
@@ -3023,14 +3035,15 @@ export default function App() {
               }
             })
             .catch(() => {
-              requestLocation(false);
+              if (active) requestLocation(false);
             });
         } else {
           requestLocation(false);
         }
       }
     } catch { }
-  }, [requestLocation]);
+    return () => { active = false; };
+  }, [requestLocation, isCustomerView]);
 
 
   const addToCart = useCallback(
@@ -3174,6 +3187,7 @@ export default function App() {
         replace?: boolean;
       },
     ) => {
+      scrollPositions.current.set(visibleView.current, window.scrollY);
       // Cross-domain redirection: mohallashop.in -> partner.mohallashop.in (rider) or seller.mohallashop.in (seller)
       if (typeof window !== "undefined") {
         const h = (window.location.hostname || "").toLowerCase();
@@ -4035,6 +4049,21 @@ export default function App() {
   );
 
   const handleSignOut = useCallback(() => {
+    clearApiCache();
+    localStorage.removeItem("MohallShop.active_order_id");
+    localStorage.removeItem("MohallShop.orders");
+    localStorage.removeItem("MohallShop.orders_cache");
+    delete (window as any).__MOHALLA_ACTIVE_ORDER__;
+    setTrackingOrderId(null);
+    setCompletedOrderId(null);
+    setCompletedOrderRecord(null);
+    setSelectedDeliveryAddress(null);
+    setDeliveryAddress("Select Location");
+    localStorage.removeItem("MohallShop.delivery_address");
+    localStorage.removeItem("MohallShop.delivery_address_full");
+    localStorage.removeItem("MohallShop.manual_location_set");
+    setView("home");
+    window.history.replaceState({ view: "home" }, "", "/");
     // Immediately clear all user and session states without waiting for network
     currentUserIdRef.current = null;
     setUser(null);
@@ -4049,6 +4078,14 @@ export default function App() {
       console.error("Error signing out from Supabase:", e);
     });
   }, []);
+
+  useEffect(() => {
+    const expired = (event: Event) => {
+      if (/^\/(tracking|orders|addresses|wallet|cart)(\/|$)/.test((event as CustomEvent).detail)) handleSignOut();
+    };
+    window.addEventListener("MohallShop:session_expired", expired);
+    return () => window.removeEventListener("MohallShop:session_expired", expired);
+  }, [handleSignOut]);
 
   const handleUpdateUser = useCallback(async (updated: User) => {
     setUser(updated);
@@ -4206,6 +4243,21 @@ export default function App() {
           session.expires_at ? session.expires_at * 1000 : undefined
         );
       } else if (event === "SIGNED_OUT") {
+    clearApiCache();
+    localStorage.removeItem("MohallShop.active_order_id");
+    localStorage.removeItem("MohallShop.orders");
+    localStorage.removeItem("MohallShop.orders_cache");
+    delete (window as any).__MOHALLA_ACTIVE_ORDER__;
+    setTrackingOrderId(null);
+    setCompletedOrderId(null);
+    setCompletedOrderRecord(null);
+    setSelectedDeliveryAddress(null);
+    setDeliveryAddress("Select Location");
+    localStorage.removeItem("MohallShop.delivery_address");
+    localStorage.removeItem("MohallShop.delivery_address_full");
+    localStorage.removeItem("MohallShop.manual_location_set");
+    setView("home");
+
         currentUserIdRef.current = null;
         localStorage.removeItem(AUTH_SESSION_KEY);
         localStorage.removeItem("MohallShop.cart");
@@ -4641,7 +4693,14 @@ export default function App() {
                   }}
                 />
               )}
-              {(view === "home" || !["search", "combo-offers", "categories", "products", "product-detail", "all-shops", "shop", "cart", "payment", "order-confirmation", "track-order", "order-details", "account", "orders", "not-found"].includes(view)) && (
+              <Activity mode={view === "home" ? "visible" : "hidden"}>
+                <Profiler id="homepage" onRender={(id, phase, duration) => {
+                  if (import.meta.env.DEV) {
+                    const samples = ((window as any).__MOHALLASHOP_PROFILE__ ||= []);
+                    samples.push({ id, phase, duration });
+                    if (samples.length > 100) samples.shift();
+                  }
+                }}>
                 <>
                   {inlineShop && (
                     <DeliveryStatusBanner
@@ -4913,7 +4972,8 @@ export default function App() {
                     </>
                   )}
                 </>
-              )}
+                </Profiler>
+              </Activity>
               {view === "not-found" && (
                 <NotFoundPage
                   onNavigateHome={goHome}
@@ -5171,7 +5231,8 @@ export default function App() {
 
               {view === "order-confirmation" && (
                 <OrderTrackingPage
-                  orderId={trackingOrderId || completedOrderId || 1}
+                  userId={user?.id}
+                  orderId={trackingOrderId || completedOrderId || ""}
                   onBack={() => goHome()}
                   onViewOrderDetails={(id) => {
                     setOrderDetailSource("tracking");
@@ -5186,7 +5247,8 @@ export default function App() {
 
               {view === "track-order" && (
                 <OrderTrackingPage
-                  orderId={trackingOrderId || completedOrderId || 1}
+                  userId={user?.id}
+                  orderId={trackingOrderId || completedOrderId || ""}
                   onBack={() => {
                     if (trackOrderSource === "orders") {
                       navigateTo("account", { section: "orders" });

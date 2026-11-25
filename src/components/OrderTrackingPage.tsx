@@ -6,6 +6,7 @@ import OrderInvoiceGenerator from "./OrderInvoiceGenerator";
 
 type OrderTrackingPageProps = {
   orderId: number | string;
+  userId?: number | string | null;
   onBack: () => void;
   onViewOrderDetails: (orderId: number | string) => void;
   onPayOnline?: (orderInfo: {
@@ -102,64 +103,17 @@ function getBlinkitStatusConfig(status: string, riderName?: string) {
   }
 }
 
-// Helper to read cached active order for instant zero-latency tracking
-const getInitialTrackingData = (id: string | number) => {
-  try {
-    const active = typeof window !== "undefined" ? (window as any).__MOHALLA_ACTIVE_ORDER__ : null;
-    let order =
-      active && (String(active.id) === String(id) || active.order_number === String(id))
-        ? active
-        : null;
-    if (!order && typeof localStorage !== "undefined") {
-      const stored = localStorage.getItem("MohallShop.orders");
-      if (stored) {
-        const list = JSON.parse(stored);
-        order = list.find((o: any) => String(o.id) === String(id) || o.order_number === String(id));
-      }
-    }
-    if (order) {
-      return {
-        orderId: order.id,
-        orderNumber: order.order_number || `MM-2026-${order.id}`,
-        status: order.order_status || "placed",
-        deliveryStatus: order.delivery_status || "doorstep",
-        total: order.total || 0,
-        paymentMethod: order.payment_method || "COD",
-        paymentStatus: order.payment_status || "pending",
-        createdAt: order.created_at || new Date().toISOString(),
-        shop: {
-          name: order.shop_name || "Mohalla Kirana",
-          address: order.shop_address || "Local Partner Store",
-          phone: order.shop_phone || "",
-          lat: 26.4952,
-          lng: 77.9935,
-        },
-        customer: {
-          address: order.deliveryAddress || {},
-          lat: 26.4990,
-          lng: 77.9985,
-        },
-        rider: order.rider || {
-          name: "Mohalla Partner",
-          phone: "9876543210",
-          lat: 26.4970,
-          lng: 77.9960,
-        },
-        items: order.items || [],
-        trackingTimeline: [],
-      };
-    }
-  } catch {}
-  return null;
-};
-
 export default function OrderTrackingPage({
   orderId,
+  userId,
   onBack,
   onViewOrderDetails,
   onPayOnline,
 }: OrderTrackingPageProps) {
-  const initialTrackData = useMemo(() => getInitialTrackingData(orderId), [orderId]);
+  const initialTrackData = null;
+  const trackingGeneration = useRef(0);
+  const trackingBusy = useRef(false);
+  const pollingStopped = useRef(false);
   const [data, setData] = useState<any>(() => initialTrackData);
   const [loading, setLoading] = useState(() => !initialTrackData);
   const [error, setError] = useState("");
@@ -221,8 +175,13 @@ export default function OrderTrackingPage({
 
   // Fetch Tracking Details
   const fetchTrackingDetails = async () => {
+    if (!userId || trackingBusy.current || pollingStopped.current || document.hidden) return;
+    trackingBusy.current = true;
+    const generation = trackingGeneration.current;
     try {
       const res = await apiFetchTracking(orderId);
+      if (generation !== trackingGeneration.current) return;
+      pollingStopped.current = ["delivered", "cancelled", "rejected"].includes((res.status || res.order_status || "").toLowerCase());
       setData(res);
       setError("");
       if (res.support && res.support.ticket) {
@@ -235,18 +194,29 @@ export default function OrderTrackingPage({
         });
       }
     } catch (err: any) {
-      console.error("Failed to load tracking:", err);
-      if (!data) setError(err?.message || "Failed to load live tracking details.");
+      if (generation !== trackingGeneration.current) return;
+      if ([401, 403, 404].includes(err?.status)) pollingStopped.current = true;
+      setError(err?.message || "Failed to load live tracking details.");
     } finally {
-      setLoading(false);
+      if (generation === trackingGeneration.current) { trackingBusy.current = false; setLoading(false); }
     }
   };
 
   useEffect(() => {
+    trackingGeneration.current++;
+    trackingBusy.current = false;
+    pollingStopped.current = false;
+    setData(null);
+    setError(userId ? "" : "Please sign in to track your order.");
+    setLoading(!!userId);
+    if (!userId) return;
     fetchTrackingDetails();
-    const interval = setInterval(fetchTrackingDetails, 6000);
-    return () => clearInterval(interval);
-  }, [orderId]);
+    const interval = setInterval(() => {
+      if (pollingStopped.current) clearInterval(interval);
+      else void fetchTrackingDetails();
+    }, 6000);
+    return () => { trackingGeneration.current++; clearInterval(interval); };
+  }, [orderId, userId]);
 
   // Leaflet Map Initialization and Smooth Marker Update
   useEffect(() => {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   Bike,
   LayoutDashboard,
@@ -19,6 +19,8 @@ import {
 import type { Rider, ActiveDelivery, DeliveryOffer } from "@/types/rider";
 import {
   getStoredRider,
+  getRiderToken,
+  clearRiderSession,
   fetchRiderProfile,
   fetchDeliveryOffers,
   fetchActiveDelivery,
@@ -54,6 +56,9 @@ export const RiderPortalApp: React.FC<RiderPortalAppProps> = ({
 
   // Live Data State
   const [activeDelivery, setActiveDelivery] = useState<ActiveDelivery | null>(null);
+  const refreshBusy = useRef(false);
+  const riderIdRef = useRef(rider?.id);
+  riderIdRef.current = rider?.id;
   const [offers, setOffers] = useState<DeliveryOffer[]>([]);
 
   // GPS Tracking State
@@ -71,8 +76,19 @@ export const RiderPortalApp: React.FC<RiderPortalAppProps> = ({
     h3Cell: null,
   });
 
+  useEffect(() => {
+    const expired = (event: Event) => {
+      if ((event as CustomEvent).detail.startsWith("/rider/")) {
+        clearRiderSession(); setRider(null); setActiveDelivery(null); setOffers([]);
+      }
+    };
+    window.addEventListener("MohallShop:session_expired", expired);
+    return () => window.removeEventListener("MohallShop:session_expired", expired);
+  }, []);
+
   // Load Initial Profile
   const loadProfile = useCallback(async () => {
+    if (!getRiderToken()) { setRider(null); setLoading(false); return; }
     setIsFetching(true);
     setGlobalError(null);
     try {
@@ -95,7 +111,9 @@ export const RiderPortalApp: React.FC<RiderPortalAppProps> = ({
 
   // Poll offers and active delivery
   const refreshData = useCallback(async () => {
-    if (!rider) return;
+    if (!rider || !getRiderToken() || getRiderPortalRoute(rider) !== "dashboard" || document.hidden || refreshBusy.current) return;
+    refreshBusy.current = true;
+    const owner = rider.id;
     setIsFetching(true);
     try {
       const [offersRes, deliveryRes] = await Promise.all([
@@ -103,6 +121,7 @@ export const RiderPortalApp: React.FC<RiderPortalAppProps> = ({
         fetchActiveDelivery(),
       ]);
 
+      if (riderIdRef.current !== owner) return;
       if (offersRes.success && offersRes.offers) {
         setOffers(offersRes.offers);
       }
@@ -112,9 +131,10 @@ export const RiderPortalApp: React.FC<RiderPortalAppProps> = ({
     } catch {
       // Network hiccup - ignore silently on background polling
     } finally {
+      refreshBusy.current = false;
       setIsFetching(false);
     }
-  }, [rider]);
+  }, [rider?.id, rider?.kyc_status, rider?.status]);
 
   useEffect(() => {
     loadProfile();
@@ -126,15 +146,19 @@ export const RiderPortalApp: React.FC<RiderPortalAppProps> = ({
       const interval = setInterval(refreshData, 15000); // 15s polling
       return () => clearInterval(interval);
     }
-  }, [rider, refreshData]);
+  }, [rider?.id, refreshData]);
 
   // GPS Watcher
   useEffect(() => {
-    if (!rider || typeof window === "undefined" || !navigator.geolocation) return;
+    if (!rider || !getRiderToken() || getRiderPortalRoute(rider) !== "dashboard" || (!rider.is_online && !activeDelivery) || typeof window === "undefined" || !navigator.geolocation) return;
 
     let watchId: number;
+    let active = true;
+    let lastSentAt = 0;
+    let sending = false;
 
     const handlePos = async (pos: GeolocationPosition) => {
+      if (!active || !getRiderToken()) return;
       const { latitude, longitude, accuracy, speed, heading } = pos.coords;
       setGpsStatus((prev) => ({
         ...prev,
@@ -144,6 +168,9 @@ export const RiderPortalApp: React.FC<RiderPortalAppProps> = ({
         lng: longitude,
       }));
 
+      if (sending || Date.now() - lastSentAt < 10000) return;
+      sending = true;
+      lastSentAt = Date.now();
       // Send location update to backend to calculate and update H3 hexagonal cell
       try {
         const res = await updateRiderLocation({
@@ -154,21 +181,16 @@ export const RiderPortalApp: React.FC<RiderPortalAppProps> = ({
           heading: heading ?? undefined,
           order_id: activeDelivery?.order_id,
         });
-        if (res.success && res.h3Cell) {
+        if (active && res.success && res.h3Cell) {
           setGpsStatus((prev) => ({ ...prev, h3Cell: res.h3Cell || null }));
         }
-      } catch {}
+      } catch {} finally { sending = false; }
     };
 
     const handleErr = (err: GeolocationPositionError) => {
       console.warn("GPS error:", err.message);
       setGpsStatus((prev) => ({ ...prev, enabled: false }));
     };
-
-    navigator.geolocation.getCurrentPosition(handlePos, handleErr, {
-      enableHighAccuracy: true,
-      timeout: 10000,
-    });
 
     watchId = navigator.geolocation.watchPosition(handlePos, handleErr, {
       enableHighAccuracy: true,
@@ -177,9 +199,10 @@ export const RiderPortalApp: React.FC<RiderPortalAppProps> = ({
     });
 
     return () => {
-      if (watchId) navigator.geolocation.clearWatch(watchId);
+      active = false;
+      if (watchId !== undefined) navigator.geolocation.clearWatch(watchId);
     };
-  }, [rider, activeDelivery?.order_id]);
+  }, [rider?.id, rider?.is_online, rider?.kyc_status, rider?.status, activeDelivery?.order_id]);
 
   // Initial Full Screen Loader
   if (loading) {

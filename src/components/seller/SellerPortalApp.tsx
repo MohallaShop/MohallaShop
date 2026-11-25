@@ -200,7 +200,7 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
       setIsStoreOnline(nextStatus === 1);
     } catch (err) {
       console.warn("Failed to toggle store online status:", err);
-      setIsStoreOnline(nextStatus === 1);
+      setIsStoreOnline(currentSeller.is_open !== 0);
     } finally {
       setIsUpdatingStatus(false);
       setStatusConfirmModalOpen(false);
@@ -379,7 +379,6 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
     } else {
       navigateToScreen("status");
     }
-    loadData(seller);
   };
 
   const handleLogout = () => {
@@ -392,6 +391,14 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
   };
 
   const [regPrefillIdentifier, setRegPrefillIdentifier] = useState("");
+
+  useEffect(() => {
+    const expired = (event: Event) => {
+      if ((event as CustomEvent).detail.startsWith("/seller/")) handleLogout();
+    };
+    window.addEventListener("MohallShop:session_expired", expired);
+    return () => window.removeEventListener("MohallShop:session_expired", expired);
+  }, []);
 
   // 1. INTRO / WELCOME PAGE (Canonical /seller)
   if (activeScreen === "intro" || (!currentSeller && activeScreen !== "registration" && activeScreen !== "status")) {
@@ -437,7 +444,7 @@ export const SellerPortalApp: React.FC<SellerPortalAppProps> = ({
           } else {
             navigateToScreen("status");
           }
-          loadData(seller);
+
         }}
         onExit={() => navigateToScreen(currentSeller ? "dashboard" : "intro")}
       />

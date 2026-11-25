@@ -70,9 +70,13 @@ export default function ActiveOrderFloatingBar({
 
   useEffect(() => {
     let isMounted = true;
+    let busy = false;
+    if (!userId || currentView !== "home" || dismissed) { setActiveOrder(null); return; }
 
     async function checkActiveOrder() {
-      if (dismissed) return;
+      if (busy || !isMounted || document.hidden) return;
+      busy = true;
+      try {
 
       // 1. Check completedOrderId or localStorage last order
       let candidateId = completedOrderId;
@@ -98,12 +102,16 @@ export default function ActiveOrderFloatingBar({
             if (active) {
               candidateId = active.id || active.order_number;
             }
+          } else if ([401, 403].includes(res.status)) {
+            if (pollingTimerRef.current) clearInterval(pollingTimerRef.current);
+            return;
           }
         } catch { }
       }
 
       if (!candidateId) {
         if (isMounted) setActiveOrder(null);
+        if (pollingTimerRef.current) clearInterval(pollingTimerRef.current);
         return;
       }
 
@@ -143,9 +151,11 @@ export default function ActiveOrderFloatingBar({
             localStorage.removeItem("MohallShop.active_order_id");
           } catch { }
         }
-      } catch {
+      } catch (error: any) {
         if (isMounted) setActiveOrder(null);
+        if ([401, 403, 404].includes(error?.status) && pollingTimerRef.current) clearInterval(pollingTimerRef.current);
       }
+      } finally { busy = false; }
     }
 
     checkActiveOrder();
@@ -155,7 +165,7 @@ export default function ActiveOrderFloatingBar({
       isMounted = false;
       if (pollingTimerRef.current) clearInterval(pollingTimerRef.current);
     };
-  }, [completedOrderId, userId, dismissed]);
+  }, [completedOrderId, userId, dismissed, currentView]);
 
   // Auto-dismiss 8 seconds after order is delivered
   useEffect(() => {

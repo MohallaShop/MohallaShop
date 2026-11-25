@@ -62,7 +62,8 @@ export default function LocationModal({
     setGpsError("");
     setSearchError("");
     setConfirmError("");
-    setTimeout(() => searchInputRef.current?.focus(), 80);
+    const timer = setTimeout(() => searchInputRef.current?.focus(), 80);
+    return () => { clearTimeout(timer); reverseRequestRef.current++; if (reverseTimerRef.current) clearTimeout(reverseTimerRef.current); };
   }, [isOpen, initialLocation]);
 
   useEffect(() => {
@@ -81,6 +82,7 @@ export default function LocationModal({
   }, [isOpen, isChecking, onClose]);
 
   useEffect(() => {
+    if (!isOpen || query === location?.title) return;
     const search = query.trim();
     if (search.length < 3) {
       setSuggestions([]);
@@ -110,7 +112,7 @@ export default function LocationModal({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query]);
+  }, [query, isOpen, location?.title]);
 
   const detectLocation = useCallback(async () => {
     setIsLocating(true);

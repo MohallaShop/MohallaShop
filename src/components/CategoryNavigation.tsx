@@ -154,6 +154,7 @@ export default function CategoryNavigation({
   className = "",
 }: CategoryNavigationProps) {
   const scrollRef = React.useRef<HTMLDivElement>(null);
+  const previousCategory = React.useRef(selectedCategory);
 
   const handleClick = (cat: CategoryNavTab) => {
     if (cat.id === "more") {
@@ -166,13 +167,19 @@ export default function CategoryNavigation({
   // Scroll active item into view if selected
   React.useEffect(() => {
     if (!selectedCategory || !scrollRef.current) return;
+    if (selectedCategory === "all") {
+      if (previousCategory.current !== "all") scrollRef.current.scrollTo({ left: 0, behavior: "smooth" });
+      previousCategory.current = selectedCategory;
+      return;
+    }
+    previousCategory.current = selectedCategory;
     const activeBtn = scrollRef.current.querySelector<HTMLElement>(`[data-cat-id="${selectedCategory}"]`);
     if (activeBtn) {
       const container = scrollRef.current;
       const btnLeft = activeBtn.offsetLeft;
       const btnRight = btnLeft + activeBtn.offsetWidth;
       if (btnLeft < container.scrollLeft + 40 || btnRight > container.scrollLeft + container.clientWidth - 40) {
-        activeBtn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+        container.scrollTo({ left: Math.max(0, btnLeft - (container.clientWidth - activeBtn.offsetWidth) / 2), behavior: "smooth" });
       }
     }
   }, [selectedCategory]);

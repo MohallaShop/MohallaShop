@@ -113,28 +113,6 @@ export default function Header({
 
   const headerRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    const el = headerRef.current;
-    if (!el) return;
-
-    const updateHeight = () => {
-      const h = el.offsetHeight;
-      if (h > 0) {
-        document.documentElement.style.setProperty("--app-header-height", `${h}px`);
-      }
-    };
-
-    updateHeight();
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => updateHeight()) : null;
-    ro?.observe(el);
-
-    window.addEventListener("resize", updateHeight);
-    return () => {
-      ro?.disconnect();
-      window.removeEventListener("resize", updateHeight);
-    };
-  }, [view]);
-
   const isMobileEffective =
     isMobile || (typeof window !== "undefined" && window.innerWidth < 768);
 

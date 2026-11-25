@@ -7,7 +7,7 @@ import { Buffer } from "node:buffer";
 import bcrypt from "npm:bcryptjs@3.0.3";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("MOHALLASHOP_SECRET_KEY") || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
 const supabase = createClient(
   SUPABASE_URL,
@@ -23,7 +23,8 @@ const supabase = createClient(
 const requestBodies = new WeakMap<Request, any>();
 const requestUsers = new WeakMap<Request, string>();
 const requestSessions = new WeakMap<Request, string>();
-const sessionSecret = Deno.env.get("JWT_SECRET") || SUPABASE_SERVICE_ROLE_KEY;
+const sessionSecret = Deno.env.get("JWT_SECRET");
+if (!sessionSecret) throw new Error("JWT_SECRET must be configured.");
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

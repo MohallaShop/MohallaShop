@@ -256,22 +256,11 @@ export default function AccountPages({
     }
   }, [user]);
 
-  const [orders, setOrders] = useState<OrderRecord[]>(() => {
-    try {
-      const cached = localStorage.getItem("MohallShop.orders_cache");
-      return cached ? JSON.parse(cached) : [];
-    } catch {
-      return [];
-    }
-  });
-  const [loadingOrders, setLoadingOrders] = useState(() => {
-    try {
-      const cached = localStorage.getItem("MohallShop.orders_cache");
-      return !cached;
-    } catch {
-      return false;
-    }
-  });
+  const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const [loadingOrders, setLoadingOrders] = useState(false);
+  const [ordersError, setOrdersError] = useState("");
+  const orderOwner = useRef(user?.id);
+  orderOwner.current = user?.id;
   const [selectedOrderModal, setSelectedOrderModal] = useState<OrderRecord | null>(null);
 
   const reloadOrders = () => {
@@ -281,16 +270,15 @@ export default function AccountPages({
     if (orders.length === 0) {
       setLoadingOrders(true);
     }
-    apiFetchOrders(user.id)
+    const owner = user.id;
+    setOrdersError("");
+    apiFetchOrders(owner)
       .then((data) => {
-        if (Array.isArray(data)) {
+        if (orderOwner.current === owner && Array.isArray(data)) {
           setOrders(data);
-          try {
-            localStorage.setItem("MohallShop.orders_cache", JSON.stringify(data));
-          } catch { }
         }
       })
-      .catch((err) => console.error("Error loading orders:", err))
+      .catch((err) => { if (orderOwner.current === owner) setOrdersError(err.message || "Could not load orders."); })
       .finally(() => setLoadingOrders(false));
   };
 
@@ -298,7 +286,7 @@ export default function AccountPages({
     if (activeSection === "orders") {
       reloadOrders();
     }
-  }, [activeSection, user]);
+  }, [activeSection, user?.id]);
 
   // Form Validation Errors
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
@@ -2423,6 +2411,7 @@ export default function AccountPages({
                       </button>
                     </div>
 
+                    {ordersError && <p role="alert">{ordersError}</p>}
                     {loadingOrders ? (
                       <div className="accountpages__container-050">
                         Loading your order history from database...

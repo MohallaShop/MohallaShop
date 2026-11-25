@@ -49,6 +49,7 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
 }) => {
   const [remoteProducts, setRemoteProducts] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [loadError, setLoadError] = useState("");
 
   // 1. Lock background scrolling completely while modal is open
   useEffect(() => {
@@ -94,10 +95,7 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
     let isCancelled = false;
     setIsLoading(true);
 
-    const safetyTimer = setTimeout(() => {
-      if (!isCancelled) setIsLoading(false);
-    }, 450);
-
+    setLoadError("");
     apiFetchProducts({ category: category.searchQuery || category.name })
       .then((data) => {
         if (!isCancelled) {
@@ -109,13 +107,14 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
         console.warn("Category products fetch fallback:", err);
         if (!isCancelled) {
           setRemoteProducts([]);
+          setLoadError(err.message || "Could not load products.");
           setIsLoading(false);
         }
       });
 
     return () => {
       isCancelled = true;
-      clearTimeout(safetyTimer);
+
     };
   }, [isOpen, category]);
 
@@ -293,227 +292,7 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
       };
     });
 
-    // Filter local products from curated catalog
-    const localFiltered = ALL_SEARCH_PRODUCTS.filter((p) => {
-      if (matchesCategory(query, p)) return true;
-      if (matchesCategory(category.name, p)) return true;
-      const pName = p.name.toLowerCase();
-      if (
-        catName.includes("veg") &&
-        (pName.includes("potato") ||
-          pName.includes("onion") ||
-          pName.includes("tomato") ||
-          pName.includes("chilli") ||
-          pName.includes("ginger") ||
-          pName.includes("garlic"))
-      )
-        return true;
-      if (
-        catName.includes("fruit") &&
-        (pName.includes("apple") ||
-          pName.includes("banana") ||
-          pName.includes("mango") ||
-          pName.includes("orange") ||
-          pName.includes("lemon"))
-      )
-        return true;
-      if (
-        catName.includes("atta") &&
-        (pName.includes("atta") ||
-          pName.includes("rice") ||
-          pName.includes("dal") ||
-          pName.includes("flour") ||
-          pName.includes("besan") ||
-          pName.includes("sooji"))
-      )
-        return true;
-      if (
-        catName.includes("oil") &&
-        (pName.includes("oil") ||
-          pName.includes("ghee") ||
-          pName.includes("masala") ||
-          pName.includes("jeera") ||
-          pName.includes("haldi") ||
-          pName.includes("mirch"))
-      )
-        return true;
-      if (
-        catName.includes("dairy") &&
-        (pName.includes("milk") ||
-          pName.includes("curd") ||
-          pName.includes("paneer") ||
-          pName.includes("butter") ||
-          pName.includes("bread") ||
-          pName.includes("cheese"))
-      )
-        return true;
-      if (
-        catName.includes("drink") &&
-        (pName.includes("coke") ||
-          pName.includes("juice") ||
-          pName.includes("sprite") ||
-          pName.includes("frooti") ||
-          pName.includes("pepsi") ||
-          pName.includes("thums"))
-      )
-        return true;
-      if (
-        catName.includes("tea") &&
-        (pName.includes("tea") ||
-          pName.includes("coffee") ||
-          pName.includes("bournvita") ||
-          pName.includes("horlicks"))
-      )
-        return true;
-      if (
-        catName.includes("chips") &&
-        (pName.includes("chips") ||
-          pName.includes("lays") ||
-          pName.includes("kurkure") ||
-          pName.includes("bhujia") ||
-          pName.includes("namkeen") ||
-          pName.includes("biscuit"))
-      )
-        return true;
-      if (
-        catName.includes("personal") ||
-        catName.includes("bath") ||
-        catName.includes("hair") ||
-        catName.includes("beauty") ||
-        catName.includes("hygiene")
-      ) {
-        return (
-          pName.includes("soap") ||
-          pName.includes("shampoo") ||
-          pName.includes("paste") ||
-          pName.includes("dettol") ||
-          pName.includes("cream") ||
-          pName.includes("wash")
-        );
-      }
-      if (
-        catName.includes("bakery") ||
-        catName.includes("biscuit") ||
-        catName.includes("bread")
-      ) {
-        return (
-          pName.includes("bread") ||
-          pName.includes("biscuit") ||
-          pName.includes("parle") ||
-          pName.includes("rusk") ||
-          pName.includes("toast") ||
-          pName.includes("cake") ||
-          pName.includes("bun") ||
-          pName.includes("cookie") ||
-          pName.includes("butter")
-        );
-      }
-      if (
-        catName.includes("snack") ||
-        catName.includes("munchies") ||
-        catName.includes("namkeen")
-      ) {
-        return (
-          pName.includes("chips") ||
-          pName.includes("lays") ||
-          pName.includes("kurkure") ||
-          pName.includes("bhujia") ||
-          pName.includes("namkeen") ||
-          pName.includes("maggi") ||
-          pName.includes("noodle") ||
-          pName.includes("biscuit")
-        );
-      }
-      if (
-        catName.includes("grocery") ||
-        catName.includes("kitchen") ||
-        catName.includes("staples") ||
-        catName.includes("kirana") ||
-        catName.includes("daily")
-      ) {
-        return (
-          pName.includes("atta") ||
-          pName.includes("dal") ||
-          pName.includes("rice") ||
-          pName.includes("oil") ||
-          pName.includes("salt") ||
-          pName.includes("sugar") ||
-          pName.includes("masala") ||
-          pName.includes("flour") ||
-          pName.includes("ghee")
-        );
-      }
-      if (
-        catName.includes("household") ||
-        catName.includes("cleaning") ||
-        catName.includes("home")
-      ) {
-        return (
-          pName.includes("detergent") ||
-          pName.includes("surf") ||
-          pName.includes("harpic") ||
-          pName.includes("cleaner") ||
-          pName.includes("agarbatti") ||
-          pName.includes("match")
-        );
-      }
-      return false;
-    });
-
-    const localMapped: ModalProduct[] = localFiltered.map((p, idx) => {
-      const mrp = (p as any).mrp || Math.round(p.price * 1.25);
-      const discountPercent =
-        mrp > p.price ? Math.round(((mrp - p.price) / mrp) * 100) : 0;
-
-      return {
-        id: `local-${p.name}-${idx}`,
-        name: p.name,
-        price: p.price,
-        mrp,
-        off: (p as any).off || (discountPercent > 0 ? `${discountPercent}% OFF` : ""),
-        img: resolveProductImage(p.name, p.img),
-        emoji: p.emoji || category.emoji,
-        qty: p.qty || "1 pack",
-        shop: p.shop || "Mohalla Local Store",
-        rating: (4.6 + ((idx % 4) * 0.1)).toFixed(1),
-        time: "15 mins",
-      };
-    });
-
-    // Deduplicate by normalized product name
-    const combined = [...remoteMapped, ...localMapped];
-    const seen = new Set<string>();
-    const unique: ModalProduct[] = [];
-
-    for (const item of combined) {
-      const key = item.name.trim().toLowerCase();
-      if (!seen.has(key)) {
-        seen.add(key);
-        unique.push(item);
-      }
-    }
-
-    if (unique.length === 0) {
-      // Fallback: provide top essentials so category popup never looks empty
-      return ALL_SEARCH_PRODUCTS.slice(0, 9).map((p, idx) => {
-        const mrp = Math.round(p.price * 1.2);
-        return {
-          id: `fallback-${p.name}-${idx}`,
-          name: p.name,
-          price: p.price,
-          mrp,
-          off: "15% OFF",
-          img: resolveProductImage(p.name, p.img),
-          emoji: p.emoji || category.emoji,
-          qty: p.qty || "1 pack",
-          shop: p.shop || "Mohalla Local Store",
-          rating: "4.8",
-          time: "15 mins",
-        };
-      });
-    }
-
-    return unique.slice(0, 15);
+    return remoteMapped.slice(0, 15);
   }, [category, remoteProducts, shops, resolveProductImage]);
 
   const totalCartCount = useMemo(() => {
@@ -693,6 +472,7 @@ export const CategoryDetailModal: React.FC<CategoryDetailModalProps> = ({
               </button>
             </div>
 
+            {loadError && <p role="alert">{loadError}</p>}
             {isLoading && displayProducts.length === 0 ? (
               /* Loading Skeleton */
               <div className="categorydetailmodal__grid-001">

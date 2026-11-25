@@ -96,13 +96,7 @@ export async function apiFetchCart(userId?: string | number | null): Promise<Car
     }));
     return mergeCartItems(rawItems);
   } catch (err) {
-    console.warn("apiFetchCart offline or error:", err);
-    try {
-      const stored = localStorage.getItem("MohallShop.cart");
-      return stored ? mergeCartItems(JSON.parse(stored)) : [];
-    } catch {
-      return [];
-    }
+    throw err;
   }
 }
 
@@ -145,8 +139,7 @@ export async function apiAddToCart(
     }));
     return mergeCartItems(rawItems);
   } catch (err) {
-    console.warn("apiAddToCart fallback:", err);
-    return [];
+    throw err;
   }
 }
 
@@ -177,8 +170,7 @@ export async function apiUpdateCartQty(
       weight: i.weight || i.unit || undefined,
     }));
   } catch (err) {
-    console.warn("apiUpdateCartQty error:", err);
-    return [];
+    throw err;
   }
 }
 
@@ -208,8 +200,7 @@ export async function apiRemoveFromCart(
       weight: i.weight || i.unit || undefined,
     }));
   } catch (err) {
-    console.warn("apiRemoveFromCart error:", err);
-    return [];
+    throw err;
   }
 }
 
@@ -363,7 +354,7 @@ export async function apiFetchOrders(userId?: string | number | null): Promise<O
     return data.orders || [];
   } catch (err) {
     console.warn("apiFetchOrders error:", err);
-    return [];
+    throw err;
   }
 }
 
@@ -392,7 +383,7 @@ export async function apiCancelOrder(idOrNumber: string | number, reason: string
 export async function apiFetchTracking(idOrNumber: string | number): Promise<any> {
   const headers = await getAuthHeaders();
   const res = await fetch(`${API_BASE}/tracking/${idOrNumber}`, { headers });
-  if (!res.ok) throw new Error("Tracking not found");
+  if (!res.ok) throw Object.assign(new Error("Unable to load tracking. Please check your session and order."), { status: res.status });
   return res.json();
 }
 
@@ -499,50 +490,27 @@ export async function apiVerifySitePassword(password: string): Promise<{ success
 }
 
 // ─── PRODUCTS API ─────────────────────────────────────────────────────────────
-export async function apiFetchProducts(params?: {
-  shopId?: number | string;
-  category?: string;
-  limit?: number;
-}): Promise<any[]> {
-  try {
-    const q = new URLSearchParams();
-    if (params?.shopId) q.append("shopId", String(params.shopId));
-    if (params?.category) q.append("category", params.category);
-    const u = `${API_BASE}/products${q.toString() ? `?${q.toString()}` : ""}`;
-    const res = await fetchWithTimeout(u, {}, 10000);
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data.products) && data.products.length > 0) {
-        return data.products;
-      }
-    }
-  } catch (err) {
-    console.warn("apiFetchProducts fetch fallback:", err);
-  }
-
-  // Direct Supabase fallback if local API is unreachable
-  try {
-    let query = supabase.from("products").select("*").limit(params?.limit || 50);
-    if (params?.shopId) query = query.eq("shop_id", Number(params.shopId));
-    if (params?.category) query = query.ilike("category", `%${params.category}%`);
-    const { data, error } = await query;
-    if (!error && Array.isArray(data)) {
-      return data;
-    }
-  } catch (err) {
-    console.warn("apiFetchProducts Supabase fallback:", err);
-  }
-
-  return [];
+export async function apiFetchProducts(params?: { shopId?: number | string; category?: string; limit?: number }): Promise<any[]> {
+  const query = new URLSearchParams();
+  if (params?.shopId) query.set("shopId", String(params.shopId));
+  if (params?.category) query.set("category", params.category);
+  if (params?.limit) query.set("limit", String(params.limit));
+  const response = await fetchWithTimeout(`${API_BASE}/products?${query}`, {}, 10000);
+  if (!response.ok) throw new Error("Live products are unavailable. Please try again.");
+  const data = await response.json();
+  if (!Array.isArray(data.products)) throw new Error("Invalid product response.");
+  return data.products;
 }
 
-// ─── HOMEPAGE DISCOVERY SECTIONS API ──────────────────────────────────────────
 let discoveryRequest: { promise: Promise<any>; expires: number } | null = null;
 export function apiFetchDiscoverySections(refresh = false): Promise<any> {
   if (!refresh && discoveryRequest && discoveryRequest.expires > Date.now()) return discoveryRequest.promise;
-  const promise = fetchWithTimeout(`${API_BASE}/discovery/sections`, {}, 10000)
-    .then(async res => { if (!res.ok) throw new Error("Live product discovery is unavailable."); const data = await res.json(); return data.success ? data.sections : null; })
-    .catch(error => { console.warn(error.message); return null; });
+  const promise = fetchWithTimeout(`${API_BASE}/discovery/sections`, {}, 10000).then(async res => {
+    if (!res.ok) throw new Error("Live product sections are unavailable. Please try again.");
+    const data = await res.json();
+    if (!data.success || !data.sections) throw new Error("Invalid product sections response.");
+    return data.sections;
+  }).catch(error => { if (discoveryRequest?.promise === promise) discoveryRequest = null; throw error; });
   discoveryRequest = { promise, expires: Date.now() + 30000 };
   return promise;
 }

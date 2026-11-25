@@ -25,7 +25,7 @@
     "deploy:functions": "npx supabase functions deploy api --no-verify-jwt --use-api",
     "format": "oxfmt",
     "doctor": "react-doctor",
-    "verify": "node --test server/tests/security.test.ts backend/tests/health.test.ts && tsc --noEmit && node scripts/test_subdomain_routing.ts",
+    "verify": "node --test server/tests/security.test.ts server/tests/http.test.ts backend/tests/health.test.ts && tsc --noEmit && node scripts/test_subdomain_routing.ts",
     "graphify": "graphify extract . --code-only"
   },
   "dependencies": {

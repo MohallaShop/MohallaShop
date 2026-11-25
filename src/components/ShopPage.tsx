@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import type { CartItem, ProductItem, Shop } from "@/types";
+import { apiFetchProducts } from "@/lib/api";
 import VoiceSearchModal from "./VoiceSearchModal";
 import AddToCartButton from "./AddToCartButton";
 import { matchesProductSearch } from "@/lib/searchUtils";
@@ -41,103 +42,13 @@ export type ShopProduct = {
 // ============================================================================
 
 // 1. PHARMACY & WELLNESS (MedPlus Pharmacy, Patanjali Arogya, etc.)
-const PHARMACY_PRODUCTS: ShopProduct[] = [
-  { name: "Dolo 650mg (15 tabs)", qty: "15 tabs strip", price: 30, old: "₹35", off: "14% OFF", emoji: "💊", img: "/images/1584308666744-24d5c474f2ae.jpg", category: "Medicines", isBestseller: true },
-  { name: "Dettol Antiseptic 250ml", qty: "250 ml bottle", price: 135, old: "₹150", off: "10% OFF", emoji: "🧴", img: "/images/1584464491033-06628f3a6b7b.jpg", category: "First Aid", isBestseller: true },
-  { name: "Vitamin C & Zinc 60 tabs", qty: "60 chewable tabs", price: 219, old: "₹280", off: "21% OFF", emoji: "🍊", img: "/images/1550572017-4fcdbb59cc32.jpg", category: "Wellness", isBestseller: true },
-  { name: "Hand Sanitizer 500ml", qty: "500 ml pump", price: 99, old: "₹125", off: "20% OFF", emoji: "🧼", img: "/images/1584744982491-665216d95f8b.jpg", category: "Personal Care", isBestseller: false },
-  { name: "3-Ply Surgical Masks (50pk)", qty: "50 pcs pack", price: 129, old: "₹160", off: "19% OFF", emoji: "😷", img: "/images/1609501676725-7186f017a4b7.jpg", category: "Personal Care", isBestseller: false },
-  { name: "Cotton Crepe Bandage 5m", qty: "1 roll • 5 meters", price: 35, old: "₹50", off: "30% OFF", emoji: "🩹", img: "/images/1603398938378-e54eab446dde.jpg", category: "First Aid", isBestseller: true },
-  { name: "Moov Pain Relief Spray 50g", qty: "50 g aerosol", price: 165, old: "₹185", off: "11% OFF", emoji: "💨", img: "/categories/personal-care.jpg", category: "Medicines", isBestseller: false },
-  { name: "Volini Pain Gel 30g", qty: "30 g tube", price: 95, old: "₹115", off: "17% OFF", emoji: "✨", img: "/categories/wellness.jpg", category: "Medicines", isBestseller: false },
-  { name: "ORS Electrolyte Drink 200ml", qty: "200 ml Apple", price: 32, old: "₹38", off: "15% OFF", emoji: "🧃", img: "/images/1550572017-edd951b55104.jpg", category: "Wellness", isBestseller: false },
-  { name: "Digital Body Thermometer", qty: "1 unit with case", price: 199, old: "₹299", off: "33% OFF", emoji: "🌡️", img: "/categories/devices.jpg", category: "First Aid", isBestseller: false },
-];
-
-// 2. DAIRY & MILK (Krishna Dairy, Chambal Milk, Amul Ice Cream, etc.)
-const DAIRY_PRODUCTS: ShopProduct[] = [
-  { name: "Amul Taaza Toned Milk 1L", qty: "1 L pouch", price: 54, old: "₹56", off: "4% OFF", emoji: "🥛", img: "/images/1634141510639-d691d86f47be.jpg", category: "Milk", isBestseller: true },
-  { name: "Fresh Malai Paneer 200g", qty: "200 g fresh pack", price: 85, old: "₹98", off: "13% OFF", emoji: "🧀", img: "/images/1631452180519-c014fe946bc7.jpg", category: "Paneer & Dahi", isBestseller: true },
-  { name: "Pure Desi Cow Ghee 500ml", qty: "500 ml jar", price: 340, old: "₹390", off: "12% OFF", emoji: "🫙", img: "/categories/oil-masala.jpg", category: "Ghee & Butter", isBestseller: true },
-  { name: "Amul Salted Butter 100g", qty: "100 g slab", price: 56, old: "₹60", off: "7% OFF", emoji: "🧈", img: "/images/1589985270826-4b7bb135bc9d.jpg", category: "Ghee & Butter", isBestseller: false },
-  { name: "Mother Dairy Dahi 400g", qty: "400 g tub", price: 35, old: "₹40", off: "12% OFF", emoji: "🥣", img: "/images/1488477181946-6428a0291777.jpg", category: "Paneer & Dahi", isBestseller: false },
-  { name: "Amul Spiced Buttermilk 200ml", qty: "200 ml tetra", price: 15, old: "₹18", off: "16% OFF", emoji: "🥛", img: "/images/1550572017-edd951b55104.jpg", category: "Milk", isBestseller: true },
-  { name: "Amul Cheese Slices 200g", qty: "10 slices pack", price: 135, old: "₹150", off: "10% OFF", emoji: "🧀", img: "/categories/dairy-milk.jpg", category: "Paneer & Dahi", isBestseller: false },
-  { name: "Fresh Mawa Khoya 250g", qty: "250 g block", price: 110, old: "₹130", off: "15% OFF", emoji: "🍬", img: "/categories/home-atta-dal.jpg", category: "Sweets", isBestseller: false },
-];
-
-// 3. BAKERY & CONFECTIONERY (Bake Fresh Bakery, Royal Bakers, etc.)
-const BAKERY_PRODUCTS: ShopProduct[] = [
-  { name: "Fresh Multigrain Bread 400g", qty: "400 g loaf", price: 45, old: "₹55", off: "18% OFF", emoji: "🍞", img: "/categories/bakery-bread.jpg", category: "Breads", isBestseller: true },
-  { name: "Soft Burger Buns (4 pcs)", qty: "4 buns pack", price: 35, old: "₹42", off: "16% OFF", emoji: "🍔", img: "/images/1509440159596-0249088772ff.jpg", category: "Breads", isBestseller: true },
-  { name: "Chocolate Truffle Pastry", qty: "1 slice • Fresh", price: 65, old: "₹80", off: "18% OFF", emoji: "🍰", img: "/images/1517686469429-8bdb88b9f907.jpg", category: "Cakes & Pastries", isBestseller: true },
-  { name: "Crispy Jeera Rusk Toast 250g", qty: "250 g oven baked", price: 48, old: "₹60", off: "20% OFF", emoji: "🥖", img: "/images/1550159930-40066082a4fc.jpg", category: "Cookies & Rusks", isBestseller: false },
-  { name: "Choco Chip Cookies 200g", qty: "200 g box", price: 55, old: "₹70", off: "21% OFF", emoji: "🍪", img: "/images/1558961363-fa8fdf82db35.jpg", category: "Cookies & Rusks", isBestseller: false },
-  { name: "Eggless Vanilla Cupcake", qty: "2 pcs pack", price: 40, old: "₹50", off: "20% OFF", emoji: "🧁", img: "/images/1517686469429-8bdb88b9f907.jpg", category: "Cakes & Pastries", isBestseller: false },
-  { name: "Pav Buns 6 pcs", qty: "6 pcs fresh pav", price: 25, old: "₹30", off: "16% OFF", emoji: "🥯", img: "/categories/bakery-bread.jpg", category: "Breads", isBestseller: true },
-  { name: "Aloo Puff Patties 2 pcs", qty: "2 hot crispy patties", price: 30, old: "₹36", off: "16% OFF", emoji: "🥟", img: "/images/1550159930-40066082a4fc.jpg", category: "Snacks", isBestseller: false },
-];
-
-// 4. ELECTRONICS & MOBILE ACCESSORIES (Gadget Hub, Balaji Mobile, etc.)
-const ELECTRONICS_PRODUCTS: ShopProduct[] = [
-  { name: "Braided Type-C Fast Cable 1m", qty: "65W Fast charging", price: 149, old: "₹299", off: "50% OFF", emoji: "🔌", img: "/images/1515543237350-b3eea1ec8082.jpg", category: "Cables & Chargers", isBestseller: true },
-  { name: "20W USB-C PD Adapter", qty: "Fast Wall Charger", price: 299, old: "₹499", off: "40% OFF", emoji: "⚡", img: "/categories/devices.jpg", category: "Cables & Chargers", isBestseller: true },
-  { name: "Deep Bass 3.5mm Earphones", qty: "With in-line mic", price: 199, old: "₹349", off: "43% OFF", emoji: "🎧", img: "/images/1515543237350-b3eea1ec8082.jpg", category: "Audio", isBestseller: true },
-  { name: "Bluetooth Neckband Earphones", qty: "24h battery life", price: 499, old: "₹899", off: "44% OFF", emoji: "🎶", img: "/categories/devices.jpg", category: "Audio", isBestseller: false },
-  { name: "9H Edge Tempered Glass", qty: "Oleophobic coating", price: 99, old: "₹199", off: "50% OFF", emoji: "📱", img: "/images/1606824722920-4c652a70f348.jpg", category: "Accessories", isBestseller: true },
-  { name: "Magnetic Car Mobile Mount", qty: "360° rotation", price: 179, old: "₹299", off: "40% OFF", emoji: "🧲", img: "/images/1606824722920-4c652a70f348.jpg", category: "Accessories", isBestseller: false },
-  { name: "Type-C to USB OTG Adapter", qty: "High-speed data", price: 69, old: "₹120", off: "42% OFF", emoji: "💾", img: "/categories/devices.jpg", category: "Accessories", isBestseller: false },
-  { name: "10000mAh Slim Power Bank", qty: "Dual USB Output", price: 799, old: "₹1299", off: "38% OFF", emoji: "🔋", img: "/categories/devices.jpg", category: "Cables & Chargers", isBestseller: false },
-];
-
-// 5. FRUITS & VEGETABLES (Apna Sabzi Bhandar, Kisan Fresh, etc.)
-const PRODUCE_PRODUCTS: ShopProduct[] = [
-  { name: "Fresh Tomato Hybrid 1kg", qty: "1 kg fresh ripe", price: 22, old: "₹30", off: "27% OFF", emoji: "🍅", img: "/images/1582284540020-8acbe03f4924.jpg", category: "Vegetables", isBestseller: true },
-  { name: "Farm Fresh Potato 1kg", qty: "1 kg medium", price: 18, old: "₹25", off: "28% OFF", emoji: "🥔", img: "/images/1590165482129-1b8b27698780.jpg", category: "Vegetables", isBestseller: true },
-  { name: "Red Onion 1kg", qty: "1 kg clean", price: 24, old: "₹32", off: "25% OFF", emoji: "🧅", img: "/images/1618512496248-a07fe83aa8cb.jpg", category: "Vegetables", isBestseller: true },
-  { name: "Shimla Royal Gala Apple 1kg", qty: "1 kg sweet crunchy", price: 98, old: "₹120", off: "18% OFF", emoji: "🍎", img: "/images/1560806887-1e4cd0b6cbd6.jpg", category: "Fruits", isBestseller: true },
-  { name: "Robusta Banana 1kg", qty: "1 kg • 5-6 pcs", price: 32, old: "₹40", off: "20% OFF", emoji: "🍌", img: "/images/1587132137056-bfbf0166836e.jpg", category: "Fruits", isBestseller: true },
-  { name: "Fresh Palak Spinach 250g", qty: "250 g bunch", price: 15, old: "₹20", off: "25% OFF", emoji: "🥬", img: "/images/1540420773420-3366772f4999.jpg", category: "Vegetables", isBestseller: false },
-  { name: "Juicy Mosambi Orange 1kg", qty: "1 kg citrus", price: 65, old: "₹85", off: "23% OFF", emoji: "🍊", img: "/images/1550572017-4fcdbb59cc32.jpg", category: "Fruits", isBestseller: false },
-  { name: "Fresh Ginger Adrak 200g", qty: "200 g washed", price: 28, old: "₹35", off: "20% OFF", emoji: "🫚", img: "/images/1598170845058-32b9d6a5da37.jpg", category: "Vegetables", isBestseller: false },
-];
-
-// 6. BEVERAGES & DRINKS (Cool Sip, Juice Junction, etc.)
-const BEVERAGES_PRODUCTS: ShopProduct[] = [
-  { name: "Mosambi Fresh Juice 300ml", qty: "300 ml pure pressed", price: 50, old: "₹60", off: "16% OFF", emoji: "🍊", img: "/images/1551754655-cd27e38d2076.jpg", category: "Fresh Juices", isBestseller: true },
-  { name: "Cold-Pressed Sugarcane Juice", qty: "300 ml with lemon & mint", price: 35, old: "₹45", off: "22% OFF", emoji: "🥤", img: "/images/1550572017-edd951b55104.jpg", category: "Fresh Juices", isBestseller: true },
-  { name: "Thums Up Can 300ml", qty: "300 ml chilled can", price: 40, old: "₹45", off: "11% OFF", emoji: "🥫", img: "/images/1550572017-edd951b55104.jpg", category: "Cold Drinks", isBestseller: true },
-  { name: "Real Mixed Fruit Juice 1L", qty: "1 L tetra pack", price: 110, old: "₹135", off: "18% OFF", emoji: "🧃", img: "/images/1551754655-cd27e38d2076.jpg", category: "Fresh Juices", isBestseller: false },
-  { name: "Thick Chocolate Shake 300ml", qty: "300 ml bottle", price: 75, old: "₹95", off: "21% OFF", emoji: "🍫", img: "/images/1517686469429-8bdb88b9f907.jpg", category: "Shakes", isBestseller: true },
-  { name: "Red Bull Energy Drink 250ml", qty: "250 ml can", price: 120, old: "₹125", off: "4% OFF", emoji: "⚡", img: "/images/1550572017-edd951b55104.jpg", category: "Cold Drinks", isBestseller: false },
-  { name: "Sprite Lime 750ml", qty: "750 ml chilled pet", price: 45, old: "₹50", off: "10% OFF", emoji: "🥤", img: "/images/1550572017-edd951b55104.jpg", category: "Cold Drinks", isBestseller: false },
-  { name: "Mango Lassi Shake 250ml", qty: "250 ml authentic", price: 50, old: "₹65", off: "23% OFF", emoji: "🥭", img: "/images/1551754655-cd27e38d2076.jpg", category: "Shakes", isBestseller: false },
-];
-
-// 7. GROCERY, KIRANA & SUPERMARKET (FreshMart, Ramesh Kirana, Daily Needs, etc.)
-const GROCERY_PRODUCTS: ShopProduct[] = [
-  { name: "Tomato 1 kg", qty: "1 kg", price: 22, old: "₹30", off: "27% OFF", emoji: "🍅", img: "/images/1582284540020-8acbe03f4924.jpg", category: "Fruits & Vegetables", isBestseller: true },
-  { name: "Premium Cooking Oil", qty: "500 g", price: 139, old: "₹179", off: "22% OFF", emoji: "🫙", img: "/categories/oil-masala.jpg", category: "Household", isBestseller: false },
-  { name: "Potato 1 kg", qty: "1 kg", price: 18, old: "₹25", off: "28% OFF", emoji: "🥔", img: "/images/1590165482129-1b8b27698780.jpg", category: "Fruits & Vegetables", isBestseller: true },
-  { name: "Fortune Sunlite Oil 1L", qty: "1 L pouch", price: 145, old: "₹180", off: "19% OFF", emoji: "🫒", img: "/categories/oil-masala.jpg", category: "Household", isBestseller: true },
-  { name: "Milk", qty: "1 L", price: 52, old: "₹60", off: "13% OFF", emoji: "🥛", img: "/images/1634141510639-d691d86f47be.jpg", category: "Dairy", isBestseller: false },
-  { name: "Apple 1 kg", qty: "1 kg", price: 98, old: "₹120", off: "18% OFF", emoji: "🍎", img: "/images/1560806887-1e4cd0b6cbd6.jpg", category: "Fruits & Vegetables", isBestseller: true },
-  { name: "Banana 1 kg", qty: "1 kg", price: 32, old: "₹40", off: "20% OFF", emoji: "🍌", img: "/images/1587132137056-bfbf0166836e.jpg", category: "Fruits & Vegetables", isBestseller: true },
-  { name: "Onion 1 kg", qty: "1 kg", price: 24, old: "₹32", off: "25% OFF", emoji: "🧅", img: "/images/1618512496248-a07fe83aa8cb.jpg", category: "Fruits & Vegetables", isBestseller: true },
-  { name: "Aashirvaad Atta 5kg", qty: "5 kg", price: 245, old: "₹295", off: "17% OFF", emoji: "🌾", img: "/categories/home-atta-dal.jpg", category: "Household", isBestseller: true },
-  { name: "Maggi 2-Minute Noodles", qty: "4-pack • 280g", price: 54, old: "₹64", off: "15% OFF", emoji: "🍜", img: "/images/maggi.jpg", category: "Snacks", isBestseller: true },
-  { name: "Tata Salt 1kg", qty: "1 kg vacuum packed", price: 24, old: "₹28", off: "14% OFF", emoji: "🧂", img: "/categories/oil-masala.jpg", category: "Household", isBestseller: false },
-  { name: "Surf Excel Detergent 1kg", qty: "1 kg pouch", price: 135, old: "₹160", off: "15% OFF", emoji: "🫧", img: "/categories/cleaning.jpg", category: "Household", isBestseller: false },
-];
-
 function getStoreCatalog(shop: Shop) {
   const tag = (shop.tag || "").toLowerCase();
   const name = (shop.name || "").toLowerCase();
 
   if (tag.includes("pharmacy") || name.includes("pharmacy") || name.includes("chemist") || name.includes("arogya") || name.includes("medplus")) {
     return {
-      products: PHARMACY_PRODUCTS,
-      categories: ["All", "Medicines", "Wellness", "First Aid", "Personal Care"],
+        categories: ["All", "Medicines", "Wellness", "First Aid", "Personal Care"],
       storeCategoriesData: [
         { label: "Medicines", query: "Medicines", img: "/categories/wellness.jpg" },
         { label: "Wellness", query: "Wellness", img: "/images/1550572017-4fcdbb59cc32.jpg" },
@@ -155,8 +66,7 @@ function getStoreCatalog(shop: Shop) {
 
   if (tag.includes("dairy") || name.includes("dairy") || name.includes("milk")) {
     return {
-      products: DAIRY_PRODUCTS,
-      categories: ["All", "Milk", "Paneer & Dahi", "Ghee & Butter", "Sweets"],
+        categories: ["All", "Milk", "Paneer & Dahi", "Ghee & Butter", "Sweets"],
       storeCategoriesData: [
         { label: "Milk & Cream", query: "Milk", img: "/categories/dairy-milk.jpg" },
         { label: "Paneer & Dahi", query: "Paneer & Dahi", img: "/images/1631452180519-c014fe946bc7.jpg" },
@@ -174,8 +84,7 @@ function getStoreCatalog(shop: Shop) {
 
   if (tag.includes("bakery") || name.includes("bakery") || name.includes("bake") || name.includes("cake")) {
     return {
-      products: BAKERY_PRODUCTS,
-      categories: ["All", "Breads", "Cakes & Pastries", "Cookies & Rusks", "Snacks"],
+        categories: ["All", "Breads", "Cakes & Pastries", "Cookies & Rusks", "Snacks"],
       storeCategoriesData: [
         { label: "Fresh Breads", query: "Breads", img: "/categories/bakery-bread.jpg" },
         { label: "Cakes & Pastries", query: "Cakes & Pastries", img: "/images/1517686469429-8bdb88b9f907.jpg" },
@@ -193,8 +102,7 @@ function getStoreCatalog(shop: Shop) {
 
   if (tag.includes("electronics") || name.includes("electronics") || name.includes("gadget") || name.includes("mobile")) {
     return {
-      products: ELECTRONICS_PRODUCTS,
-      categories: ["All", "Cables & Chargers", "Audio", "Accessories"],
+        categories: ["All", "Cables & Chargers", "Audio", "Accessories"],
       storeCategoriesData: [
         { label: "Cables & Power", query: "Cables & Chargers", img: "/categories/devices.jpg" },
         { label: "Earphones & Audio", query: "Audio", img: "/images/1515543237350-b3eea1ec8082.jpg" },
@@ -212,8 +120,7 @@ function getStoreCatalog(shop: Shop) {
 
   if (tag.includes("fruits") || tag.includes("veg") || name.includes("sabzi") || name.includes("vegetable")) {
     return {
-      products: PRODUCE_PRODUCTS,
-      categories: ["All", "Vegetables", "Fruits"],
+        categories: ["All", "Vegetables", "Fruits"],
       storeCategoriesData: [
         { label: "Fresh Vegetables", query: "Vegetables", img: "/images/1582284540020-8acbe03f4924.jpg" },
         { label: "Farm Fruits", query: "Fruits", img: "/images/1560806887-1e4cd0b6cbd6.jpg" },
@@ -231,8 +138,7 @@ function getStoreCatalog(shop: Shop) {
 
   if (tag.includes("beverage") || name.includes("beverage") || name.includes("juice") || name.includes("drinks") || name.includes("sip")) {
     return {
-      products: BEVERAGES_PRODUCTS,
-      categories: ["All", "Fresh Juices", "Cold Drinks", "Shakes"],
+        categories: ["All", "Fresh Juices", "Cold Drinks", "Shakes"],
       storeCategoriesData: [
         { label: "Fresh Juices", query: "Fresh Juices", img: "/images/1551754655-cd27e38d2076.jpg" },
         { label: "Cold Drinks", query: "Cold Drinks", img: "/images/1550572017-edd951b55104.jpg" },
@@ -250,7 +156,6 @@ function getStoreCatalog(shop: Shop) {
 
   // Default: Grocery / Supermarket / General store (FreshMart, Ramesh Kirana, Daily Needs, etc.)
   return {
-    products: GROCERY_PRODUCTS,
     categories: ["All", "Fruits & Vegetables", "Dairy", "Snacks", "Household"],
     storeCategoriesData: [
       { label: "Fruits & Vegetables", query: "Fruits & Vegetables", img: "/images/1582284540020-8acbe03f4924.jpg" },
@@ -442,11 +347,29 @@ export default function ShopPage({
 
   // Store-specific Catalog (Products, Categories, Highlights)
   const {
-    products: storeProducts,
     categories: filterCategories,
     storeCategoriesData,
     highlights: storeHighlights,
   } = useMemo(() => getStoreCatalog(shop), [shop.name, shop.tag]);
+
+  const [storeProducts, setStoreProducts] = useState<ShopProduct[]>([]);
+  const [productsError, setProductsError] = useState("");
+  useEffect(() => {
+    let active = true;
+    setStoreProducts([]);
+    setProductsError("");
+    if (!shop.id) { setProductsError("This store's catalogue is unavailable."); return; }
+    apiFetchProducts({ shopId: shop.id }).then(products => {
+      if (!active) return;
+      setStoreProducts(products.map(product => ({
+        name: product.name, price: Number(product.price), qty: product.unit || "1 unit",
+        old: product.old_price ? `?${product.old_price}` : undefined,
+        img: product.image_url || "/categories/placeholder.svg", category: product.category || "",
+        isBestseller: !!product.is_bestseller,
+      })));
+    }).catch(error => { if (active) setProductsError(error.message); });
+    return () => { active = false; };
+  }, [shop.id]);
 
   // Reset filter when shop changes
   useEffect(() => {
