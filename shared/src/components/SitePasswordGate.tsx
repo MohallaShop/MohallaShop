@@ -152,6 +152,26 @@ export default function SitePasswordGate({ children }: SitePasswordGateProps) {
           >
             Bhanu Pratap Jonwar
           </h2>
+          <nav aria-label="Contact Bhanu Pratap Jonwar" style={{ display: "flex", justifyContent: "center", gap: "0.75rem", margin: "0.75rem 0 1rem" }}>
+            <a href="https://www.instagram.com/bhanujonwar" target="_blank" rel="noopener noreferrer" aria-label="Instagram: @bhanujonwar" title="Instagram: @bhanujonwar" style={{ display: "grid", placeItems: "center", width: "44px", height: "44px", borderRadius: "12px", color: "#f9a8d4", background: "rgba(255, 255, 255, 0.08)" }}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="5" />
+                <circle cx="12" cy="12" r="4" />
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+              </svg>
+            </a>
+            <a href="mailto:Bhanupratapjonwar@gmail.com" aria-label="Email: Bhanupratapjonwar@gmail.com" title="Bhanupratapjonwar@gmail.com" style={{ display: "grid", placeItems: "center", width: "44px", height: "44px", borderRadius: "12px", color: "#ddd6fe", background: "rgba(255, 255, 255, 0.08)" }}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="m3 6 9 7 9-7" />
+              </svg>
+            </a>
+            <a href="https://www.linkedin.com/in/bhanupratapjonwar" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn: Bhanu Pratap Jonwar" title="LinkedIn: Bhanu Pratap Jonwar" style={{ display: "grid", placeItems: "center", width: "44px", height: "44px", borderRadius: "12px", color: "#93c5fd", background: "rgba(255, 255, 255, 0.08)" }}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96C2 21.32 2.69 22 3.55 22h16.9c.86 0 1.55-.68 1.55-1.52V3.52C22 2.68 21.31 2 20.45 2ZM7.93 18.75H4.98V9.2h2.95v9.55ZM6.45 7.9a1.71 1.71 0 1 1 0-3.42 1.71 1.71 0 0 1 0 3.42Zm12.3 10.85H15.8V14.1c0-1.11-.02-2.54-1.55-2.54-1.55 0-1.79 1.21-1.79 2.46v4.73H9.51V9.2h2.83v1.3h.04c.4-.75 1.36-1.55 2.79-1.55 2.99 0 3.58 1.97 3.58 4.53v5.27Z" />
+              </svg>
+            </a>
+          </nav>
           <p
             style={{
               color: "#a78bfa",
