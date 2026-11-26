@@ -509,13 +509,13 @@
 .sellersellerintropage__section-003 {
   max-width: 1280px !important;
   margin: 0 auto !important;
-  padding: 2.25rem 1.5rem !important;
+  padding: 3.5rem 1.5rem !important;
 }
 
 .sellersellerintropage__grid-004 {
   display: grid !important;
   grid-template-columns: 1fr 1fr !important;
-  gap: 2rem !important;
+  gap: 2.5rem !important;
 }
 
 @media (max-width: 768px) {
@@ -526,15 +526,29 @@
 
 /* ─── 7. WHY CHOOSE SECTION & FOOTER ─── */
 .sellersellerintropage__section-004 {
-  padding: 2.5rem 1.5rem !important;
+  padding: 3.5rem 1.5rem !important;
+  background: #ffffff !important;
 }
 
 .sellersellerintropage__container-024 {
-  margin-bottom: 2rem !important;
+  margin-bottom: 2.5rem !important;
+  text-align: center !important;
+}
+
+.sellersellerintropage__grid-005 {
+  margin-bottom: 3rem !important;
+}
+
+.sellersellerintropage__grid-006 {
+  margin-top: 3.5rem !important;
+  border-radius: 20px !important;
+  background: linear-gradient(135deg, #1b0933 0%, #2e1065 50%, #1e1136 100%) !important;
+  padding: 2.25rem 1.5rem !important;
+  box-shadow: 0 10px 30px rgba(46, 16, 101, 0.15) !important;
 }
 
 .sellersellerintropage__footer-001 {
-  padding: 2.5rem 1.5rem 1.5rem !important;
+  padding: 3rem 1.5rem 2rem !important;
 }
 
 /* ─── 7. AFTER LOGIN SELLER DASHBOARD & PORTAL ─── */

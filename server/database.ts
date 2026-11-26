@@ -858,6 +858,7 @@ addColumnIfNotExists("delivery_partners", "rating REAL DEFAULT 4.90");
 addColumnIfNotExists("delivery_partners", "onboarding_step INTEGER DEFAULT 1");
 addColumnIfNotExists("delivery_partners", "terms_accepted_at TEXT");
 addColumnIfNotExists("delivery_partners", "device_info TEXT");
+addColumnIfNotExists("delivery_partners", "password_hash TEXT");
 addColumnIfNotExists("seller_otps", "locked_until INTEGER DEFAULT 0");
 addColumnIfNotExists("seller_otps", "last_requested_at TEXT DEFAULT CURRENT_TIMESTAMP");
 addColumnIfNotExists("email_otps", "locked_until INTEGER DEFAULT 0");
