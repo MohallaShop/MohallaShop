@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { database as db } from "./database.ts";
+import { renderLoginOtpEmail } from "./otp-email-template.ts";
 
 export function escapeHtml(str) {
   if (!str) return "";
@@ -229,7 +230,9 @@ export async function sendOtpEmail(email, otp, name = "Valued Customer", purpose
     </p>
   `;
 
-  const htmlContent = buildEmailShell({ title: subject, preheader, contentHtml });
+  const htmlContent = purpose === "rider_auth" || purpose === "rider_login"
+    ? renderLoginOtpEmail(otp, email)
+    : buildEmailShell({ title: subject, preheader, contentHtml });
   const uniqueMessageId = `<ms-otp-${Date.now()}.${crypto.randomBytes(6).toString("hex")}@mohallashop.in>`;
 
   if (transporter && email) {

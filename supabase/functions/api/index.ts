@@ -5,6 +5,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.116.0";
 import crypto from "node:crypto";
 import { Buffer } from "node:buffer";
 import bcrypt from "npm:bcryptjs@3.0.3";
+import { renderLoginOtpEmail } from "../../../server/otp-email-template.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("MOHALLASHOP_SECRET_KEY") || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -407,7 +408,7 @@ async function sendPartnerOtp(kind: string, identifier: string, email: string) {
   const { default: nodemailer } = await import("npm:nodemailer@10.6.1");
   const port = Number(Deno.env.get("SMTP_PORT") || 465);
   const transport = nodemailer.createTransport({ host: Deno.env.get("SMTP_HOST") || "smtp.gmail.com", port, secure: port === 465, auth: { user: smtpUser, pass: smtpPass }, connectionTimeout: 10000, socketTimeout: 15000 });
-  const info = await transport.sendMail({ from: Deno.env.get("SMTP_FROM") || smtpUser, to: email, subject: "Your MohallaShop verification code", text: `Your verification code is ${otp}. Valid for 10 minutes. Never share this login code with anyone. MohallaShop staff will never ask for it.` });
+  const info = await transport.sendMail({ from: Deno.env.get("SMTP_FROM") || smtpUser, to: email, subject: "Your MohallaShop verification code", text: `Your verification code is ${otp}. Valid for 10 minutes. Never share this login code with anyone. MohallaShop staff will never ask for it.`, ...(kind === "rider" ? { html: renderLoginOtpEmail(otp, email) } : {}) });
   if (!info.accepted?.length) throw new HttpError(503, "Verification email could not be delivered. Please try again later.");
 }
 async function consumePartnerOtp(kind: string, identifier: string, otp: string) {

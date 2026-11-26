@@ -1,8 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { renderLoginOtpEmail } from '../otp-email-template.ts';
 import { authorizeRequest, signToken, verifyToken, customerIdentity, cartSession, calculateOrder, redactSecrets, sanitizeProduct, requireAdminAccess } from '../security.ts';
 
 const secret = 'test-only-secret';
+
+test('rider OTP uses the customer template and escapes email content', () => {
+  const customerTemplate = readFileSync(new URL('../../supabase/email_templates/login_otp.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  assert.equal(renderLoginOtpEmail('123456', 'rider@example.com'), customerTemplate.replaceAll('{{ .Token }}', '123456').replaceAll('{{ .Email }}', 'rider@example.com'));
+  assert.ok(renderLoginOtpEmail('123456', '<script>&@example.com').includes('&lt;script&gt;&amp;@example.com'));
+  assert.throws(() => renderLoginOtpEmail('<html>', 'rider@example.com'));
+});
 const alice = { id: '11111111-1111-4111-8111-111111111111' };
 const bob = { id: '22222222-2222-4222-8222-222222222222' };
 const product = { id: 7, shop_id: 9, shop: 'Store', name: 'Milk', price: 60, stock: 3 };

@@ -2,6 +2,8 @@
 <html lang="en">
 
 <head>
+  <!-- Fix cascade priority before any asynchronously loaded app stylesheet. -->
+  <style>@layer properties, theme, base, components, utilities;</style>
   <meta charset="UTF-8" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
