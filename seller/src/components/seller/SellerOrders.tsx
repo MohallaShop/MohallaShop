@@ -436,8 +436,8 @@ const normalizeStatus = (statusStr = ""): EnrichedOrder["order_status"] => {
   const s = statusStr.toLowerCase();
   if (s.includes("refund")) return "refund_requested";
   if (s.includes("cancel") || s.includes("reject")) return "cancelled";
-  if (s.includes("deliv") || s.includes("complete")) return "delivered";
   if (s.includes("out")) return "out_for_delivery";
+  if (s.includes("deliv") || s.includes("complete")) return "delivered";
   if (s.includes("ready") || s.includes("pickup")) return "ready";
   if (s.includes("prepar") || s.includes("pack")) return "preparing";
   return "pending";
@@ -459,16 +459,10 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
 }) => {
   const safeBackendOrders = Array.isArray(orders) ? orders : [];
 
-  // Combine or fall back to mock reference dataset so the UI matches the reference 1:1 out of the box
   const combinedOrders: EnrichedOrder[] = useMemo(() => {
-    if (safeBackendOrders.length === 0) {
-      return MOCK_REFERENCE_ORDERS;
-    }
-
-    // Merge backend orders with mock orders
     const mappedBackend: EnrichedOrder[] = safeBackendOrders.map((bo, idx) => {
       const itemsList = Array.isArray(bo.items) ? bo.items : [];
-      const itemImgs = itemsList.map((it) => it.image).filter(Boolean) as string[];
+      const itemImgs = itemsList.map((it) => it.image || it.img).filter(Boolean) as string[];
       const defaultImg =
         itemImgs[0] ||
         MOCK_REFERENCE_ORDERS[idx % MOCK_REFERENCE_ORDERS.length].thumb_image;
@@ -479,15 +473,15 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
         id: bo.id,
         order_number: bo.order_number || `MM-2026-${bo.id}`,
         customer_name: bo.customer_name || `Customer #${bo.user_id || idx + 1}`,
-        customer_phone: bo.customer_phone || "+91 98765 43210",
-        items_count: itemsList.length > 0 ? itemsList.length : (idx % 4) + 2,
+        customer_phone: bo.customer_phone || "",
+        items_count: itemsList.length,
         thumb_image: defaultImg,
         item_images:
           itemImgs.length > 0
             ? itemImgs
             : MOCK_REFERENCE_ORDERS[idx % MOCK_REFERENCE_ORDERS.length].item_images,
-        total: Number(bo.total) || 350,
-        mrp: Math.round((Number(bo.total) || 350) * 1.06),
+        total: Number(bo.total) || 0,
+        mrp: itemsList.reduce((sum, item) => sum + Number(item.mrp || item.price || 0) * Number(item.quantity || 0), 0),
         payment_method:
           (bo.payment_method || "").toUpperCase() === "COD" ? "COD" : "Prepaid",
         payment_label:
@@ -506,10 +500,10 @@ export const SellerOrders: React.FC<SellerOrdersProps> = ({
             ? bo.delivery_address_snapshot
             : "Morena, MP",
         items_detail: itemsList.map((it) => ({
-          name: it.name,
+          name: it.name || it.product_name || "",
           qty: it.quantity,
           price: it.price,
-          image: it.image || defaultImg,
+          image: it.image || it.img || defaultImg,
         })),
       };
     });

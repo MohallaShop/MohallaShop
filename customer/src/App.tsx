@@ -2156,7 +2156,6 @@ function AppContent() {
       })
       .catch(() => {
         if (!active) return;
-        setShops((prev) => (prev && prev.length > 0 ? prev : SHOPS));
         setShopsError("Live stores are taking longer than usual. Retrying in the background…");
         // One bounded retry; the shared HTTP cache handles later requests silently.
         if (retryTimer === undefined) {

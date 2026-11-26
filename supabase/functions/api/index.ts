@@ -1,6 +1,6 @@
 import { classifyProduct, getRankedProductsForSection } from "../../../shared/src/lib/productDiscoveryEngine.ts";
 import * as h3 from "npm:h3-js@4.5.0";
-import { authorizeRequest, signToken, verifyToken, redactSecrets, calculateOrder, sanitizeProduct, documentLinks, HttpError } from "../../../server/security.ts";
+import { authorizeRequest, signToken, verifyToken, redactSecrets, calculateOrder, sanitizeProduct, documentLinks, HttpError, requireAdminAccess } from "../../../server/security.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.116.0";
 import crypto from "node:crypto";
 import { Buffer } from "node:buffer";
@@ -538,7 +538,8 @@ Deno.serve(async (req: Request) => {
       }
       Object.assign(parsed, calculateOrder(parsed.items, (catalog || []).map((p: any) => ({ ...p, shop: p.shops?.name }))));
       const shops = new Set((catalog || []).map((p: any) => p.shop_id));
-      const shopId = shops.size >= 1 ? [...shops][0] : 1;
+      if (shops.size !== 1) throw new HttpError(400, "Place a separate order for each store.");
+      const shopId = [...shops][0];
       const shop = (shopId ? await lookup("shops", shopId) : null) || { name: parsed.shopName || "Fresh Bazaar", address: "Main Market, Civil Lines, Morena", phone: "+91 98260 12345", image_url: "/images/1542838132-92c53300491e.jpg" };
       parsed.shopName = shop.name;
       parsed.shopAddress = shop.address;
@@ -1251,136 +1252,7 @@ Deno.serve(async (req: Request) => {
         return json({ error: error.message }, 500);
       }
 
-      // Rich curated partner stores including Bhanu Kirana & Daily Needs (registered for user 6263266817)
-      const CURATED_SHOPS = [
-        {
-          id: 5,
-          slug: "fresh-bazaar",
-          name: "Fresh Bazaar",
-          category: "Fruits & Veg",
-          tag: "Fresh Produce",
-          distance: "0.4 km · Civil Lines",
-          delivery_time: "10–20 min",
-          minimum_order: "₹79",
-          rating: 4.9,
-          image_url: "/images/1542838132-92c53300491e.jpg",
-          address: "Civil Lines Market, Morena",
-          phone: "+91 98260 54321",
-          is_open: true,
-        },
-        {
-          id: 6,
-          slug: "bhanu-kirana-daily-needs",
-          name: "Bhanu Kirana & Daily Needs",
-          category: "Grocery",
-          tag: "Daily Needs",
-          distance: "0.4 km · Morena",
-          delivery_time: "15–25 min",
-          minimum_order: "₹99",
-          rating: 4.9,
-          image_url: "/images/1698466632366-09fa1d925de6.jpg",
-          address: "Tranch Road, Morena",
-          phone: "+91 6263266817",
-          is_open: true,
-          seller_id: 6,
-        },
-        {
-          id: 7,
-          slug: "krishna-dairy-milk",
-          name: "Krishna Dairy & Sweets",
-          category: "Dairy & Milk",
-          tag: "Dairy & Sweets",
-          distance: "0.4 km · Civil Lines",
-          delivery_time: "10–20 min",
-          minimum_order: "₹79",
-          rating: 4.9,
-          image_url: "/images/1634141510639-d691d86f47be.jpg",
-          address: "Civil Lines, Morena",
-          phone: "+91 98260 99887",
-          is_open: true,
-        },
-        {
-          id: 8,
-          slug: "bake-fresh-bakery",
-          name: "Bake Fresh Bakery & Confectionery",
-          category: "Bakery",
-          tag: "Bakery & Cakes",
-          distance: "0.8 km · Civil Lines",
-          delivery_time: "15–25 min",
-          minimum_order: "₹120",
-          rating: 4.8,
-          image_url: "/images/1509440159596-0249088772ff.jpg",
-          address: "Station Road, Morena",
-          phone: "+91 98260 33445",
-          is_open: true,
-        },
-        {
-          id: 9,
-          slug: "apna-sabzi-bhandar",
-          name: "Apna Sabzi Bhandar Fresh & Vegetables",
-          category: "Fruits & Veg",
-          tag: "Farm Vegetables",
-          distance: "0.6 km · Civil Lines",
-          delivery_time: "15–20 min",
-          minimum_order: "₹99",
-          rating: 4.7,
-          image_url: "/images/1582284540020-8acbe03f4924.jpg",
-          address: "Subhash Nagar, Morena",
-          phone: "+91 98260 66778",
-          is_open: true,
-        },
-        {
-          id: 11, slug: "shree-pharmacy", name: "Shree Pharmacy & Medical Store",
-          category: "Pharmacy", tag: "Pharmacy", distance: "0.6 km · Civil Lines",
-          delivery_time: "15–25 min", minimum_order: "₹99", rating: 4.8,
-          image_url: "/images/1584308666744-24d5c474f2ae.jpg", phone: "+91 98260 11190", is_open: true,
-        },
-        {
-          id: 12, slug: "city-electronics", name: "City Electronics & Mobile Hub",
-          category: "Electronics", tag: "Electronics", distance: "0.9 km · Civil Lines",
-          delivery_time: "25–35 min", minimum_order: "₹299", rating: 4.7,
-          image_url: "/images/1593642632559-0c6d3fc62b89.jpg", phone: "+91 98260 22291", is_open: true,
-        },
-        {
-          id: 13, slug: "beauty-care-store", name: "Beauty & Personal Care Store",
-          category: "Personal Care", tag: "Beauty & Care", distance: "0.7 km · Civil Lines",
-          delivery_time: "20–30 min", minimum_order: "₹149", rating: 4.8,
-          image_url: "/images/1569718212165-3a8278d5f624.jpg", phone: "+91 98260 33392", is_open: true,
-        },
-        {
-          id: 14, slug: "home-care-supplies", name: "Home Care & Cleaning Supplies",
-          category: "Household", tag: "Household", distance: "0.8 km · Civil Lines",
-          delivery_time: "20–30 min", minimum_order: "₹149", rating: 4.7,
-          image_url: "/images/1584464491033-06628f3a6b7b.jpg", phone: "+91 98260 44493", is_open: true,
-        },
-        {
-          id: 15, slug: "sweet-treats-bakery", name: "Sweet Treats Bakery & sweets",
-          category: "Bakery", tag: "Bakery & Sweets", distance: "0.5 km · Civil Lines",
-          delivery_time: "15–20 min", minimum_order: "₹99", rating: 4.9,
-          image_url: "/images/1509440159596-0249088772ff.jpg", phone: "+91 98260 55594", is_open: true,
-        },
-        {
-          id: 16, slug: "organic-fruits-corner", name: "Organic Fruits & Vegetables Corner",
-          category: "Fruits & Veg", tag: "Fresh Produce", distance: "0.8 km · Civil Lines",
-          delivery_time: "15–25 min", minimum_order: "₹99", rating: 4.8,
-          image_url: "/images/1553279768-865429fa0078.jpg", phone: "+91 98260 66695", is_open: true,
-        }
-      ];
-
-      // A closed row with the same name must not suppress the curated open shop.
-      const openNames = new Set((data || []).filter((s: any) => s.is_open === 1 || s.is_open === true).map((s: any) => (s.name || "").trim().toLowerCase()));
-      const combined = (data || []).filter((s: any) => {
-        const name = (s.name || "").trim().toLowerCase();
-        const curated = CURATED_SHOPS.find((c: any) => c.name.trim().toLowerCase() === name);
-        return !curated || s.is_open === 1 || s.is_open === true;
-      });
-      for (const cur of CURATED_SHOPS) {
-        if (!openNames.has(cur.name.trim().toLowerCase())) {
-          combined.push(cur);
-        }
-      }
-
-      return json({ shops: combined });
+      return json({ shops: data || [] });
     }
 
     // ---------------------------------------------------------
@@ -2870,7 +2742,8 @@ Deno.serve(async (req: Request) => {
       const updatePayload: any = {};
       if (orderStatus) updatePayload.order_status = orderStatus;
       if (deliveryStatus) updatePayload.delivery_status = deliveryStatus;
-      await supabase.from("orders").update(updatePayload).eq("id", oId);
+      const { error } = await supabase.from("orders").update(updatePayload).eq("id", oId);
+      if (error) return json({ success: false, error: "Could not update order status." }, 503);
       return json({ success: true, message: "Order status updated" });
     }
 
@@ -2981,6 +2854,12 @@ Deno.serve(async (req: Request) => {
       const { data: activeAdmin } = await supabase.from("admin_users").select("status, role").eq("id", currentAdminSession.id).maybeSingle();
       if (!activeAdmin || activeAdmin.status !== "active" || activeAdmin.role !== currentAdminSession.role) return json({ error: "Admin session is no longer active." }, 401);
       if (req.method !== "GET" && !path.startsWith("/api/admin/auth/") && currentAdminSession.role !== "SUPER_ADMIN") return json({ error: "Administrator permission required." }, 403);
+      if (currentAdminSession.role !== "SUPER_ADMIN") {
+        const { data: role } = await supabase.from("admin_roles").select("permissions_json").eq("slug", currentAdminSession.role).maybeSingle();
+        let permissions = role?.permissions_json || [];
+        if (typeof permissions === "string") { try { permissions = JSON.parse(permissions); } catch { permissions = []; } }
+        requireAdminAccess(path, req.method, currentAdminSession.role, permissions);
+      }
 
       // Explicit Super Admin role check for Google Search Console and SEO management
       if (path.startsWith("/api/admin/seo") || path.startsWith("/admin/seo")) {
@@ -3035,6 +2914,11 @@ Deno.serve(async (req: Request) => {
       const range = url.searchParams.get("range") || "7d";
 
       const { count: activeSellersCount } = await supabase.from("sellers").select("*", { count: "exact", head: true }).eq("status", "approved");
+      const [totalSellers, totalCustomers] = await Promise.all([
+        supabase.from("sellers").select("id", { count: "exact", head: true }),
+        supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "customer"),
+      ]);
+      if (totalSellers.error || totalCustomers.error) return json({ error: "Dashboard counts are unavailable." }, 503);
       const { count: pendingSellersCount } = await supabase.from("sellers").select("*", { count: "exact", head: true }).in("status", ["pending", "under_review"]);
       const { count: totalProductsCount } = await supabase.from("products").select("*", { count: "exact", head: true });
       const { count: lowStockCount } = await supabase.from("products").select("*", { count: "exact", head: true }).lte("stock", 10);
@@ -3062,13 +2946,14 @@ Deno.serve(async (req: Request) => {
 
       return json({
         kpis: {
-          activeSellers: activeSellersCount || 1,
+          totalSellers: totalSellers.count || 0,
+          activeSellers: activeSellersCount || 0,
           todayOrders: 0,
           todaySales: 0,
           pendingActions: (pendingSellersCount || 0) + (pendingDocsCount || 0),
           totalProducts: totalProductsCount || 0,
           lowStockProducts: lowStockCount || 0,
-          totalCustomers: 1,
+          totalCustomers: totalCustomers.count || 0,
           totalOrders: totalOrdersCount || 0,
           totalRevenue: 0,
         },
@@ -3874,13 +3759,19 @@ Deno.serve(async (req: Request) => {
       const riderId = getAuthenticatedRiderId(req);
       if (!riderId) return json({ success: false, error: "Authentication required." }, 401);
 
-      const { data: orders } = await supabase
+      const rider = await lookup("delivery_partners", riderId);
+      if (!rider.is_online) return json({ success: true, offers: [], isOnline: false });
+      const { data: assigned, error: assignmentError } = await supabase.from("delivery_assignments").select("order_id").not("status", "in", '("CANCELLED","FAILED","REASSIGNED")');
+      if (assignmentError) return json({ error: "Delivery assignments are unavailable." }, 503);
+      let offersQuery = supabase
         .from("orders")
-        .select("id, order_number, total, payment_method, shop_name, shop_address, customer_name, delivery_address, created_at")
-        .is("delivery_partner_id", null)
-        .in("order_status", ["confirmed", "processing", "preparing"])
+        .select("id, order_number, total, payment_method, shop_name, shop_address, delivery_address_snapshot, created_at")
+        .in("order_status", ["seller_accepted", "accepted", "confirmed", "preparing", "ready", "ready_for_pickup"]);
+      if (assigned?.length) offersQuery = offersQuery.not("id", "in", `(${assigned.map((a: any) => Number(a.order_id)).join(",")})`);
+      const { data: orders, error: offersError } = await offersQuery
         .order("id", { ascending: false })
         .limit(10);
+      if (offersError) return json({ error: "Delivery offers are unavailable." }, 503);
 
       const offers = (orders || []).map((o: any) => ({
         id: o.id,
@@ -3888,8 +3779,8 @@ Deno.serve(async (req: Request) => {
         orderNumber: o.order_number,
         shopName: o.shop_name || "Partner Store",
         shopAddress: o.shop_address || "Main Market, Morena",
-        customerName: o.customer_name || "Customer",
-        customerAddress: o.delivery_address || "Civil Lines, Morena",
+        customerName: o.delivery_address_snapshot?.name || "Customer",
+        customerAddress: [o.delivery_address_snapshot?.house, o.delivery_address_snapshot?.street, o.delivery_address_snapshot?.area, o.delivery_address_snapshot?.city].filter(Boolean).join(", "),
         pickupDistanceKm: 1.2,
         deliveryDistanceKm: 2.4,
         totalDistanceKm: 3.6,
@@ -3917,6 +3808,7 @@ Deno.serve(async (req: Request) => {
       });
 
       if (error) return json({ success: false, error: error.message }, 409);
+      if (!data?.success) return json({ success: false, error: data?.error || "Delivery could not be assigned." }, 409);
       if (data && typeof data === "object") delete data.delivery_otp;
       return json({ success: true, assignment: data });
     }
@@ -3925,7 +3817,7 @@ Deno.serve(async (req: Request) => {
       const riderId = getAuthenticatedRiderId(req);
       if (!riderId) return json({ success: false, error: "Authentication required." }, 401);
 
-      const { data: assignment } = await supabase
+      const { data: assignment, error } = await supabase
         .from("delivery_assignments")
         .select("*, orders(*)")
         .eq("rider_id", riderId)
@@ -3933,9 +3825,24 @@ Deno.serve(async (req: Request) => {
         .order("id", { ascending: false })
         .limit(1)
         .maybeSingle();
-
-      if (assignment) delete assignment.delivery_otp;
-      return json({ success: true, activeDelivery: assignment || null });
+      if (error) return json({ success: false, error: "Could not load active delivery." }, 503);
+      if (!assignment) return json({ success: true, activeDelivery: null });
+      const order = assignment.orders || {};
+      const address = order.delivery_address_snapshot || {};
+      const shop = await lookup("shops", order.shop_id);
+      delete assignment.delivery_otp;
+      delete assignment.orders;
+      return json({ success: true, activeDelivery: {
+        ...assignment, order_number: order.order_number, order_status: order.order_status,
+        delivery_status: order.delivery_status, total: order.total, payment_method: order.payment_method,
+        payment_status: order.payment_status, shop_name: order.shop_name, shop_address: order.shop_address,
+        shop_phone: order.shop_phone, customer_name: address.name, customer_phone: address.phone,
+        delivery_address: [address.house, address.street, address.area, address.city, address.pincode].filter(Boolean).join(", "),
+        pickup_lat: assignment.pickup_lat ?? shop?.lat, pickup_lng: assignment.pickup_lng ?? shop?.lng,
+        delivery_lat: assignment.delivery_lat ?? address.latitude ?? address.lat,
+        delivery_lng: assignment.delivery_lng ?? address.longitude ?? address.lng,
+        isPickupPhase: ["ASSIGNED", "ACCEPTED", "ARRIVED_AT_PICKUP"].includes(assignment.status),
+      } });
     }
 
     const sbDeliveryStatus = path.match(/^\/api\/rider\/deliveries\/(\d+)\/status$/);
@@ -3950,9 +3857,28 @@ Deno.serve(async (req: Request) => {
       return json(result, result.success ? 200 : 409);
     }
 
+    const fleetReads: Record<string, [string, string]> = {
+      "/api/admin/delivery/zones": ["delivery_zones", "zones"],
+      "/api/admin/delivery/partners": ["delivery_partners", "partners"],
+      "/api/admin/delivery/assignments": ["delivery_assignments", "activeDeliveries"],
+      "/api/admin/riders/payouts": ["rider_payouts", "payouts"],
+    };
+    if (req.method === "GET" && fleetReads[path]) {
+      const [table, key] = fleetReads[path];
+      let query = supabase.from(table).select(table === "delivery_assignments" ? "*, orders(order_number, shop_name, total)" : "*").order("id", { ascending: false });
+      if (table === "delivery_assignments") query = query.not("status", "in", '("DELIVERED","CANCELLED","FAILED","REASSIGNED")');
+      if (table === "rider_payouts" && url.searchParams.get("status")) query = query.eq("status", url.searchParams.get("status"));
+      const { data, error } = await query;
+      if (error) return json({ success: false, error: "Could not load fleet records." }, 503);
+      return json({ success: true, [key]: data || [] });
+    }
+
     // ─── ADMIN RIDERS FLEET ────────────────────────────────────────────────
     if (req.method === "GET" && (path === "/api/admin/riders" || path === "/admin/riders")) {
-      const { data: riders } = await supabase.from("delivery_partners").select("*").order("id", { ascending: false });
+      let query = supabase.from("delivery_partners").select("*");
+      if (url.searchParams.get("kyc_status")) query = query.eq("kyc_status", url.searchParams.get("kyc_status"));
+      const { data: riders, error } = await query.order("id", { ascending: false });
+      if (error) return json({ success: false, error: "Could not load riders." }, 503);
       return json({ success: true, riders: riders || [] });
     }
 
@@ -3976,7 +3902,7 @@ Deno.serve(async (req: Request) => {
 
     if (req.method === "GET" && (path === "/api/admin/delivery-overview" || path === "/admin/delivery-overview")) {
       const { count: totalRiders } = await supabase.from("delivery_partners").select("*", { count: "exact", head: true });
-      const { count: onlineRiders } = await supabase.from("delivery_partners").select("*", { count: "exact", head: true }).eq("is_online", 1);
+      const { count: onlineRiders } = await supabase.from("delivery_partners").select("*", { count: "exact", head: true }).eq("is_online", true);
       const { count: pendingKyc } = await supabase.from("delivery_partners").select("*", { count: "exact", head: true }).eq("kyc_status", "under_review");
       return json({
         success: true,

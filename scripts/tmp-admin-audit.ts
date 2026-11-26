@@ -1,10 +1,13 @@
 // Temporary connectivity audit: every admin GET endpoint the admin UI calls.
 const BASE = "http://localhost:8787";
+const identifier = process.env.AUDIT_ADMIN_IDENTIFIER;
+const password = process.env.AUDIT_ADMIN_PASSWORD;
+if (!identifier || !password) throw new Error("Set AUDIT_ADMIN_IDENTIFIER and AUDIT_ADMIN_PASSWORD for a test account.");
 
 const login = await fetch(`${BASE}/api/admin/auth/login`, {
   method: "POST",
   headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ email: "bhanupratapjonwar@gmail.com", password: "Bhanu@8889" }),
+  body: JSON.stringify({ email: identifier, password }),
 }).then((r) => r.json());
 
 if (!login.token) {

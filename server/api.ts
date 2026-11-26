@@ -1577,22 +1577,20 @@ app.use(async (request, response) => {
     if (url.pathname === "/api/seller/orders") {
       const shopId = Number(url.searchParams.get("shopId") || 1);
       const sellerId = Number(url.searchParams.get("sellerId") || 0);
-      const shop = sqliteDb.prepare("SELECT * FROM shops WHERE id = ?").get(shopId);
-      const shopNamePrefix = shop?.name?.split(" ")[0] || "Bhanu";
 
       let orders = [];
       if (sellerId) {
         orders = sqliteDb.prepare(`
           SELECT * FROM orders 
-          WHERE seller_id = ? OR shop_id = ? OR shop_name LIKE ? 
+          WHERE seller_id = ? OR shop_id = ?
           ORDER BY id DESC LIMIT 50
-        `).all(sellerId, shopId, `%${shopNamePrefix}%`);
+        `).all(sellerId, shopId);
       } else {
         orders = sqliteDb.prepare(`
           SELECT * FROM orders 
-          WHERE shop_id = ? OR shop_name LIKE ? 
+          WHERE shop_id = ?
           ORDER BY id DESC LIMIT 50
-        `).all(shopId, `%${shopNamePrefix}%`);
+        `).all(shopId);
       }
 
       // Enrich orders with items, parsed delivery address, customer name, phone, and timeline

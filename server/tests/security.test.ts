@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { authorizeRequest, signToken, verifyToken, customerIdentity, cartSession, calculateOrder, redactSecrets, sanitizeProduct } from '../security.ts';
+import { authorizeRequest, signToken, verifyToken, customerIdentity, cartSession, calculateOrder, redactSecrets, sanitizeProduct, requireAdminAccess } from '../security.ts';
 
 const secret = 'test-only-secret';
 const alice = { id: '11111111-1111-4111-8111-111111111111' };
@@ -68,6 +68,27 @@ test('checkout rejects invalid products, quantities and split stock bypasses', (
   for (const items of [[], [{ productId: 8, qty: 1 }], [{ productId: 7, qty: 1.5 }], [{ productId: 7, qty: Infinity }], [{ productId: 7, qty: 2 }, { productId: 7, qty: 2 }]]) assert.throws(() => calculateOrder(items, [product]), { status: 400 });
 });
 
+test('checkout never substitutes unknown, partial or ambiguous product names', () => {
+  const catalog = [{ ...product, shop: 'Store' }, { ...product, id: 8, shop: 'Other Store' }];
+  for (const item of [{ name: 'Unknown', qty: 1 }, { name: 'Mil', qty: 1 }, { name: 'Milk', qty: 1 }, { name: 'Milk', shop: 'Missing Store', qty: 1 }]) {
+    assert.throws(() => calculateOrder([item], catalog), { status: 400 });
+  }
+  assert.equal(calculateOrder([{ name: 'Milk', shop: 'Other Store', qty: 1 }], catalog).items[0].productId, 8);
+});
+
+test('seller status aliases match fulfillment handlers and terminal orders cannot be refunded twice', async () => {
+  const headers = new Headers({ 'x-seller-token': signToken({ kind: 'seller', id: 2 }, secret) });
+  const owned = async table => table === 'orders' ? { shop_id: 9, order_status: 'placed' } : lookup(table);
+  for (const [input, expected] of [['ready', 'ready_for_pickup'], ['accepted', 'seller_accepted'], ['cancelled', 'seller_rejected']]) {
+    const data = { orderStatus: input };
+    await request('/api/seller/orders/1/status', { method: 'PUT', headers, data, lookup: owned });
+    assert.equal(data.orderStatus, expected);
+  }
+  await assert.rejects(request('/api/seller/orders/1/status', { method: 'PUT', headers, data: { orderStatus: 'delivered' }, lookup: owned }), { status: 400 });
+  await assert.rejects(request('/api/seller/orders/1/status', { method: 'PUT', headers, data: { status: 'delivered' }, lookup: owned }), { status: 400 });
+  await assert.rejects(request('/api/seller/orders/1/status', { method: 'PUT', headers, data: { orderStatus: 'seller_rejected' }, lookup: async table => table === 'orders' ? { shop_id: 9, order_status: 'seller_rejected' } : lookup(table) }), { status: 409 });
+});
+
 test('product writes cannot move stores, set roles or contain invalid stock', () => {
   const result = sanitizeProduct({ name: 'Milk', price: 60, stock: 3, role: 'admin', shop_id: 44, id: 88 }, 9);
   assert.equal(result.shop_id, 9);
@@ -78,4 +99,11 @@ test('product writes cannot move stores, set roles or contain invalid stock', ()
 
 test('responses exclude password hashes and test OTPs', () => {
   assert.deepEqual(redactSecrets({ seller: { id: 2, password_hash: 'secret' }, otp: '123456', devOtp: '123456', testOtp: '123456' }), { seller: { id: 2 } });
+});
+
+test('admin API reads enforce the same permissions as the admin screens', () => {
+  assert.doesNotThrow(() => requireAdminAccess('/api/admin/delivery/partners', 'GET', 'ORDER_ADMIN', ['orders.view']));
+  assert.throws(() => requireAdminAccess('/api/admin/payments', 'GET', 'ORDER_ADMIN', ['orders.view']), { status: 403 });
+  assert.throws(() => requireAdminAccess('/api/admin/settings', 'PUT', 'ORDER_ADMIN', ['orders.view']), { status: 403 });
+  assert.doesNotThrow(() => requireAdminAccess('/api/admin/settings', 'PUT', 'SUPER_ADMIN', []));
 });

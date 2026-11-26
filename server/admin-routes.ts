@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { requireAdminAccess } from "./security.ts";
 import bcrypt from "bcryptjs";
 import * as h3 from "h3-js";
 import { database as db } from "./database.ts";
@@ -66,6 +67,13 @@ function getAdminFromRequest(request) {
   if (activeSessions.has(token)) {
     const session = activeSessions.get(token);
     if (session.expiresAt > Date.now()) {
+      const current = db.prepare("SELECT status, role FROM admin_users WHERE id = ?").get(session.user.id);
+      if (!current || current.status !== "active" || current.role !== session.user.role) {
+        activeSessions.delete(token);
+        return null;
+      }
+      const role = db.prepare("SELECT permissions_json FROM admin_roles WHERE slug = ?").get(current.role);
+      try { session.user.permissions = JSON.parse(role?.permissions_json || "[]"); } catch { session.user.permissions = []; }
       return session.user;
     }
     activeSessions.delete(token);
@@ -189,6 +197,7 @@ export async function handleAdminRoutes(request, response, url, readBody, send) 
   if (!currentAdmin) {
     return send(response, 401, { success: false, error: "Unauthorized. Please sign in to access Admin Control Center." });
   }
+  requireAdminAccess(path, method, currentAdmin.role, currentAdmin.permissions);
 
   // 2. DASHBOARD OVERVIEW
   if (path === "/api/admin/dashboard" && method === "GET") {

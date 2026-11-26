@@ -153,9 +153,12 @@ export interface SellerOrder {
   estimated_delivery?: string;
   items?: Array<{
     name: string;
+    product_name?: string;
     quantity: number;
     price: number;
+    mrp?: number;
     image?: string;
+    img?: string;
     unit?: string;
   }>;
   created_at: string;

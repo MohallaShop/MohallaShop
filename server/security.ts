@@ -9,6 +9,16 @@ export class HttpError extends Error {
   constructor(status: number, message: string) { super(message); this.status = status; }
 }
 
+export function requireAdminAccess(path: string, method: string, role: string, permissions: unknown) {
+  const section = path.replace(/^\/api\/admin\//, '').split('/')[0];
+  if (role === 'SUPER_ADMIN' || section === 'auth') return;
+  const aliases: Record<string, string> = { delivery: 'orders', riders: 'orders', 'delivery-overview': 'orders', analytics: 'reports', users: 'admins', 'audit-logs': 'audit', seo: 'settings' };
+  const required = section === 'reports' ? 'reports.export' : `${aliases[section] || section}.view`;
+  if (method !== 'GET' || !Array.isArray(permissions) || !permissions.some(p => p === '*' || p === required)) {
+    throw new HttpError(403, 'Administrator permission required.');
+  }
+}
+
 export function signToken(payload: Row, secret: string, lifetime = 8 * 60 * 60 * 1000) {
   if (!secret) throw new HttpError(503, 'Session signing is not configured.');
   const value = Buffer.from(JSON.stringify({ ...payload, exp: Date.now() + lifetime })).toString('base64url');
@@ -99,18 +109,10 @@ export function calculateOrder(items: Row[], products: Row[]) {
     const id = Number(item.productId || item.product_id || item.id);
     const itemName = String(item.name || "").trim().toLowerCase();
     const itemShop = String(item.shop || "").trim().toLowerCase();
-    let product = id
+    const matches = products.filter(p => p.name.trim().toLowerCase() === itemName && (!itemShop || p.shop?.trim().toLowerCase() === itemShop));
+    const product = id
       ? products.find(p => Number(p.id) === id)
-      : products.find(p => p.name.trim().toLowerCase() === itemName && (!itemShop || !p.shop || p.shop.trim().toLowerCase().includes(itemShop) || itemShop.includes(p.shop.trim().toLowerCase())));
-    if (!product && !id && itemName) {
-      product = products.find(p => p.name.trim().toLowerCase() === itemName);
-    }
-    if (!product && !id && itemName) {
-      product = products.find(p => p.name.toLowerCase().includes(itemName) || itemName.includes(p.name.toLowerCase()));
-    }
-    if (!product && !id && products.length > 0) {
-      product = products[0];
-    }
+      : matches.length === 1 ? matches[0] : undefined;
     const qty = Number(item.qty ?? item.quantity ?? 1);
     if (!product || !Number.isInteger(qty) || qty < 1 || qty > 100) throw new HttpError(400, 'Invalid product or quantity. Refresh your cart.');
     const price = Number(product.price);
@@ -181,9 +183,13 @@ export async function authorizeRequest({ path, method, headers, url, data, auth,
       if (orderId) {
         const order = await lookup('orders', orderId);
         if (!order || !(Number(order.shop_id) === Number(seller.shop_id) || Number(order.seller_id) === Number(seller.id))) throw new HttpError(404, 'Order not found in your store.');
-        const statuses = ['accepted', 'confirmed', 'preparing', 'ready', 'ready_for_pickup', 'seller_rejected', 'rejected'];
+        data.orderStatus = data.orderStatus || data.status;
+        const aliases: Record<string, string> = { accepted: 'seller_accepted', confirmed: 'seller_accepted', ready: 'ready_for_pickup', rejected: 'seller_rejected', cancelled: 'seller_rejected' };
+        if (data.orderStatus) data.orderStatus = aliases[data.orderStatus] || data.orderStatus;
+        const statuses = ['seller_accepted', 'preparing', 'ready_for_pickup', 'seller_rejected'];
         if (data.orderStatus && !statuses.includes(data.orderStatus)) throw new HttpError(400, 'Invalid seller order status.');
         if (data.deliveryStatus) throw new HttpError(400, 'Delivery status is managed by the delivery service.');
+        if (['delivered', 'completed', 'cancelled', 'seller_rejected', 'rejected'].includes(order.order_status)) throw new HttpError(409, 'This order can no longer be changed by the seller.');
       }
     }
   }

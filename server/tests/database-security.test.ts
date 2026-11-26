@@ -56,5 +56,26 @@ test('PostgreSQL permissions, atomic checkout, stock rollback and delivery OTP',
     await assert.rejects(db.query('SELECT * FROM public.cart_items'));
     await assert.rejects(db.query('SELECT * FROM public.orders'));
     await db.exec('RESET ROLE');
+    await db.exec(`GRANT ALL ON public.addresses,public.product_profit_metrics TO anon,authenticated;
+      ALTER TABLE public.delivery_assignments ADD UNIQUE(order_id);`);
+    const repair = await readFile(new URL('../../supabase/migrations/20261126170000_audit_assignment_and_truncate_permissions.sql', import.meta.url), 'utf8');
+    await db.exec(repair);
+    await db.exec(repair);
+    assert.equal((await db.query("SELECT has_table_privilege('authenticated','public.addresses','TRUNCATE') AS allowed")).rows[0].allowed, false);
+    assert.equal((await db.query("SELECT has_table_privilege('anon','public.product_profit_metrics','TRUNCATE') AS allowed")).rows[0].allowed, false);
+    assert.equal((await db.query("SELECT has_table_privilege('authenticated','public.addresses','SELECT') AS allowed")).rows[0].allowed, true);
+    await db.exec(`UPDATE public.delivery_partners SET active_orders_count=0 WHERE id=1;
+      INSERT INTO public.delivery_partners(id,status,kyc_status,is_online,active_orders_count) VALUES
+        (2,'inactive','approved',true,0),(3,'active','approved',false,0),(4,'active','approved',true,0);
+      INSERT INTO public.orders(id,order_number,order_status) VALUES(200,'TEST-PENDING','placed'),(201,'TEST-READY','ready_for_pickup'),(202,'TEST-REJECTED','seller_rejected');`);
+    const assign = async (orderId, riderId) => (await db.query('SELECT public.assign_delivery_order($1,$2) AS result', [orderId,riderId])).rows[0].result;
+    assert.equal((await assign(200,1)).success, false, 'unaccepted orders cannot be claimed');
+    assert.equal((await assign(202,1)).success, false, 'rejected orders cannot be claimed');
+    assert.equal((await assign(201,2)).success, false, 'inactive riders cannot accept');
+    assert.equal((await assign(201,3)).success, false, 'offline riders cannot accept');
+    assert.equal((await assign(201,1)).success, true);
+    assert.equal((await assign(201,4)).success, false, 'another rider cannot steal an assignment');
+    assert.equal((await assign(201,1)).success, true, 'same-rider retry is idempotent');
+    assert.equal((await db.query('SELECT active_orders_count FROM public.delivery_partners WHERE id=1')).rows[0].active_orders_count, 1);
   } finally { await db.close(); }
 });
