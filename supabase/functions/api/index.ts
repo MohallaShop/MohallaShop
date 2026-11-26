@@ -3725,7 +3725,15 @@ Deno.serve(async (req: Request) => {
       if (!password || password.length > 128) return json({ error: "Enter your password." }, 400);
       let email = identifier.includes("@") ? identifier.toLowerCase() : "";
       if (!email) {
-        const { data: account, error } = await supabase.from("delivery_partners").select("email").eq("phone", identifier.replace(/\D/g, "").slice(-10)).maybeSingle();
+        const phone = identifier.replace(/\D/g, "").slice(-10);
+        const accounts = supabase.from("delivery_partners").select("email");
+        const query = /^[\d\s()+-]+$/.test(identifier) && phone.length === 10
+          ? accounts.eq("phone", phone)
+          : /^[a-z\d.+-]+$/i.test(identifier)
+            ? accounts.ilike("email", `${identifier}@%`)
+            : null;
+        if (!query) return json({ error: "Enter your mobile number, email or email username." }, 400);
+        const { data: account, error } = await query.maybeSingle();
         if (error) return json({ error: "Sign-in is temporarily unavailable." }, 503);
         email = account?.email || "";
       }
@@ -3789,6 +3797,7 @@ Deno.serve(async (req: Request) => {
       if (data.phone && data.email) return json({ error: "Provide one identifier." }, 400);
       const isEmail = raw.includes("@");
       const identifier = isEmail ? raw.toLowerCase() : raw.replace(/\D/g, "").slice(-10);
+      if (!isEmail && identifier.length !== 10) return json({ error: "Enter your email or registered 10-digit mobile number." }, 400);
       let email = isEmail ? identifier : "";
       if (!isEmail) {
         const { data: rider } = await supabase.from("delivery_partners").select("email").eq("phone", identifier).maybeSingle();

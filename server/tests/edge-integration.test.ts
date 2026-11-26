@@ -24,7 +24,7 @@ test('Edge API contracts, authorization and failure handling', async t => {
     admin_sessions: [{ token: adminToken, expires_at: expiresAt }],
     admin_users: [{ id: 1, status: 'active', role: 'SUPER_ADMIN' }],
     delivery_zones: [{ id: 1, name: 'Test zone' }],
-    delivery_partners: [{ id: 1, status: 'active', kyc_status: 'approved', is_online: true }],
+    delivery_partners: [{ id: 1, user_id: 'rider-user', email: 'test.rider@example.com', phone: '9876543210', status: 'active', kyc_status: 'approved', is_online: true }],
     rider_payouts: [{ id: 1, status: 'pending' }],
     delivery_assignments: [],
     sellers: [{ id: 1, shop_id: 1, status: 'approved' }],
@@ -32,7 +32,12 @@ test('Edge API contracts, authorization and failure handling', async t => {
     orders: [{ id: 10, shop_id: 1, order_number: 'TEST-10', order_status: 'ready_for_pickup', total: 100, delivery_address_snapshot: { name: 'Test Customer', house: '1', area: 'Test Area', city: 'Morena', latitude: 26.6, longitude: 78.1 } }],
   };
   globals.__edgeDb = {
-    auth: { getUser: async () => ({ data: { user: null } }) },
+    auth: {
+      getUser: async () => ({ data: { user: null } }),
+      signInWithPassword: async ({ email, password }) => email === 'test.rider@example.com' && password === 'correct-test-password'
+        ? { data: { user: { id: 'rider-user' } }, error: null }
+        : { data: { user: null }, error: { message: 'Invalid credentials' } },
+    },
     rpc: async () => ({ data: assignmentResult, error: null }),
     from(table: string) {
       let rows = structuredClone(tables[table] || []);
@@ -46,6 +51,7 @@ test('Edge API contracts, authorization and failure handling', async t => {
             if (table === 'orders') assert.ok(!/customer_name|delivery_address(?!_snapshot)/.test(args[0]), 'offers must use real order columns');
           }
           if (key === 'eq') rows = rows.filter(row => row[args[0]] === args[1]);
+          if (key === 'ilike') rows = rows.filter(row => String(row[args[0]]).toLowerCase().startsWith(args[1].replace(/%$/, '').toLowerCase()));
           if (key === 'in') rows = rows.filter(row => args[1].includes(row[args[0]]));
           if (key === 'not' && args[1] === 'in') {
             const excluded = args[2].replace(/[()"']/g, '').split(',');
@@ -73,6 +79,15 @@ test('Edge API contracts, authorization and failure handling', async t => {
     method, headers: { 'X-Site-Token': signToken({ kind: 'site' }, secret), Authorization: `Bearer ${credential}`, 'X-Seller-Token': signToken({ kind: 'seller', id: 1 }, secret), 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined,
   }));
   try {
+    await t.test('rider password login accepts phone, email and a unique email username', async () => {
+      for (const identifier of ['9876543210', 'test.rider@example.com', 'test.rider']) {
+        const response = await call('/rider/auth/password', '', 'POST', { identifier, password: 'correct-test-password' });
+        assert.equal(response.status, 200, identifier);
+        assert.ok((await response.json()).token);
+      }
+      assert.equal((await call('/rider/auth/password', '', 'POST', { identifier: 'test.rider', password: 'wrong-password' })).status, 401);
+      assert.equal((await call('/rider/auth/password', '', 'POST', { identifier: '%', password: 'correct-test-password' })).status, 400);
+    });
     await t.test('shop listings contain only actual database stores', async () => {
       const response = await call('/shops');
       assert.deepEqual((await response.json()).shops.map(shop => shop.id), [1]);

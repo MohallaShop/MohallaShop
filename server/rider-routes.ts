@@ -4,6 +4,7 @@ import * as h3 from "h3-js";
 import { database as db } from "./database.ts";
 import { broadcastRealtimeEvent } from "./api.ts";
 import {
+  sendOtpEmail,
   sendCustomerOrderStatusEmail,
   sendRiderDeliveryAssignedEmail,
 } from "./email-service.ts";
@@ -144,6 +145,17 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
       }
     }
 
+
+    if (!emailDispatched) {
+      otpStore.delete(key);
+      if (phone) otpStore.delete(phone);
+      if (inputEmail) otpStore.delete(inputEmail);
+      db.prepare("DELETE FROM rider_otps WHERE phone = ?").run(phone || inputEmail);
+      return send(response, targetEmail ? 503 : 400, {
+        success: false,
+        error: targetEmail ? "Verification email could not be delivered. Please retry." : "Register with your email address. SMS verification is not configured.",
+      });
+    }
 
     return send(response, 200, {
       success: true,
@@ -316,69 +328,20 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
     }
 
     const isEmailInput = rawIdentifier.includes("@");
-    const inputEmail = isEmailInput ? rawIdentifier.toLowerCase() : "";
-    const phone = isEmailInput ? "" : rawIdentifier.replace(/[^0-9]/g, "").slice(-10);
-
+    const phone = rawIdentifier.replace(/[^0-9]/g, "").slice(-10);
     let rider = null;
-    try {
-      if (isEmailInput) {
-        rider = db.prepare("SELECT * FROM delivery_partners WHERE LOWER(email) = ?").get(inputEmail);
-      } else if (phone) {
-        rider = db.prepare("SELECT * FROM delivery_partners WHERE phone LIKE ?").get(`%${phone}`);
-      }
-    } catch { }
-
-    if (!rider && isEmailInput) {
-      try {
-        const seller = db.prepare("SELECT * FROM sellers WHERE LOWER(email) = ?").get(inputEmail);
-        const admin = db.prepare("SELECT * FROM admin_users WHERE LOWER(email) = ?").get(inputEmail);
-        const user = db.prepare("SELECT * FROM users WHERE LOWER(email) = ?").get(inputEmail);
-        const foundPhone = seller?.mobile || admin?.phone || user?.mobile;
-        if (foundPhone) {
-          const cleanP = foundPhone.replace(/[^0-9]/g, "").slice(-10);
-          rider = db.prepare("SELECT * FROM delivery_partners WHERE phone LIKE ?").get(`%${cleanP}`);
-          if (rider) {
-            try { db.prepare("UPDATE delivery_partners SET email = ? WHERE id = ?").run(inputEmail, rider.id); } catch {}
-            rider.email = inputEmail;
-          }
-        }
-      } catch { }
+    if (isEmailInput) {
+      rider = db.prepare("SELECT * FROM delivery_partners WHERE LOWER(email) = ?").get(rawIdentifier.toLowerCase());
+    } else if (/^[\d\s()+-]+$/.test(rawIdentifier) && phone.length === 10) {
+      rider = db.prepare("SELECT * FROM delivery_partners WHERE phone LIKE ?").get(`%${phone}`);
+    } else if (/^[a-z\d.+-]+$/i.test(rawIdentifier)) {
+      const matches = db.prepare("SELECT * FROM delivery_partners WHERE LOWER(email) LIKE ?").all(`${rawIdentifier.toLowerCase()}@%`);
+      if (matches.length === 1) rider = matches[0];
     }
-
-    if (!rider) {
-      return send(response, 404, { success: false, error: "No rider account found with this identifier. Please verify or register with OTP." });
+    if (!rider?.password_hash || !bcrypt.compareSync(password, rider.password_hash)) {
+      return send(response, 401, { success: false, error: "Mobile/email or password is incorrect. Please retry or sign in using OTP." });
     }
-
-    let isMatch = false;
-    if (rider.password_hash) {
-      try {
-        isMatch = bcrypt.compareSync(password, rider.password_hash);
-      } catch { }
-    }
-
-    if (!isMatch) {
-      try {
-        const seller = db.prepare("SELECT password_hash FROM sellers WHERE LOWER(email) = ? OR mobile LIKE ?").get(inputEmail, `%${rider.phone ? rider.phone.slice(-10) : ''}`);
-        const admin = db.prepare("SELECT password_hash FROM admin_users WHERE LOWER(email) = ? OR username = 'bhanujonwar'").get(inputEmail);
-        const sourceHash = seller?.password_hash || admin?.password_hash;
-        if (sourceHash && bcrypt.compareSync(password, sourceHash)) {
-          isMatch = true;
-          try { db.prepare("UPDATE delivery_partners SET password_hash = ? WHERE id = ?").run(sourceHash, rider.id); } catch {}
-        }
-      } catch { }
-    }
-
-    if (!isMatch && !rider.password_hash) {
-      try {
-        const hash = bcrypt.hashSync(password, 10);
-        db.prepare("UPDATE delivery_partners SET password_hash = ? WHERE id = ?").run(hash, rider.id);
-        isMatch = true;
-      } catch { }
-    }
-
-    if (!isMatch) {
-      return send(response, 401, { success: false, error: "Incorrect password. Please retry or sign in using OTP." });
-    }
+    if (rider.status !== "active") return send(response, 403, { success: false, error: "Rider account is not active." });
 
     const token = `rider_${crypto.randomBytes(24).toString("hex")}`;
     sessionStore.set(token, {

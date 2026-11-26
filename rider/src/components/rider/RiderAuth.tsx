@@ -106,7 +106,13 @@ export const RiderAuth: React.FC<RiderAuthProps> = ({
     const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanPhone);
     const numericOnly = cleanPhone.replace(/^\+91/, '').replace(/\D/g, '');
     const isMobile = numericOnly.length === 10;
-    if (!isEmail && !isMobile) {
+    const passwordLogin = authMode === "signin" && usePassword;
+    const isUsername = /^[a-z\d.+-]+$/i.test(cleanPhone);
+    if (authMode === "register" && !isEmail) {
+      setError("Enter your email address to register. Verification codes are sent by email.");
+      return;
+    }
+    if (!isEmail && !isMobile && !(passwordLogin && isUsername)) {
       setError("Enter your Email ID or registered 10-digit mobile number.");
       return;
     }
@@ -119,7 +125,7 @@ export const RiderAuth: React.FC<RiderAuthProps> = ({
     setLoading(true);
     try {
       if (authMode === "signin" && usePassword) {
-        const identifierToSend = isEmail ? cleanPhone.toLowerCase() : numericOnly;
+        const identifierToSend = isMobile ? numericOnly : cleanPhone.toLowerCase();
         const result = await signInRiderPassword(identifierToSend, password);
         if (result.success && result.rider) onAuthenticated(result.rider);
         else setError(result.error || "Invalid credentials. Please verify your mobile/email and password.");
@@ -237,7 +243,7 @@ export const RiderAuth: React.FC<RiderAuthProps> = ({
     },
     {
       q: "How does the onboarding and registration process work?",
-      a: "It takes under 5 minutes right here on our website: (1) Verify your phone via OTP, (2) Fill personal and vehicle details, (3) Upload document photos, and (4) Our Morena operations team reviews and activates your account within 24–48 hours.",
+      a: "It takes under 5 minutes right here on our website: (1) Verify your email via OTP, (2) Fill personal and vehicle details, (3) Upload document photos, and (4) Our Morena operations team reviews and activates your account within 24–48 hours.",
     },
     {
       q: "How long does admin verification and approval take?",
@@ -513,7 +519,7 @@ export const RiderAuth: React.FC<RiderAuthProps> = ({
                 <form onSubmit={handleSendOtp} className="riderriderauth__form-001">
                   <div>
                     <label htmlFor="rider-identifier" className="riderriderauth__field-label-001">
-                      Mobile number or email <span className="riderriderauth__text-002">*</span>
+                      {authMode === "register" ? "Email address" : usePassword ? "Mobile, email or email username" : "Mobile number or email"} <span className="riderriderauth__text-002">*</span>
                     </label>
                     <div className="riderriderauth__layout-013">
                       {!phone.includes("@") && /^\d*$/.test(phone.trim()) && phone.trim().length > 0 && (
@@ -531,7 +537,7 @@ export const RiderAuth: React.FC<RiderAuthProps> = ({
                           setPhone(e.target.value);
                           if (error) setError(null);
                         }}
-                        placeholder={usePassword && authMode === "signin" ? "Enter mobile number or email ID" : "Mobile number or email ID"}
+                        placeholder={authMode === "register" ? "Email address for verification" : usePassword ? "Mobile, email or email username" : "Registered mobile number or email"}
                         className="riderriderauth__form-field-001"
                         required
                         autoFocus
@@ -618,7 +624,7 @@ export const RiderAuth: React.FC<RiderAuthProps> = ({
                   <div className="riderriderauth__layout-014">
                     <div>
                       <span className="riderriderauth__text-008">Verification code sent to:</span>
-                      <p className="riderriderauth__copy-010">+91 {phone}</p>
+                      <p className="riderriderauth__copy-010">{phone}</p>
                     </div>
                     <button
                       type="button"
@@ -827,7 +833,7 @@ export const RiderAuth: React.FC<RiderAuthProps> = ({
               </div>
               <h3 className="riderriderauth__heading-005">Verify Mobile Number</h3>
               <p className="riderriderauth__copy-013">
-                Enter your 10-digit phone number in the hero form and verify with a quick 6-digit SMS OTP.
+                Enter your email address in the hero form and verify with the 6-digit code sent to your inbox.
               </p>
             </div>
 
