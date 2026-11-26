@@ -3,6 +3,18 @@
    ========================================================================== */
 
 :root {
+  /* Tailwind v4 core tokens */
+  --spacing: 0.25rem;
+  --radius-xs: 0.125rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+  --color-white: #ffffff;
+  --color-black: #000000;
+
   /* Main Background */
   --background: #F7F5FF;
   --background-secondary: #F3EDFF;

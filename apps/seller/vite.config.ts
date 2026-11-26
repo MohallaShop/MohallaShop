@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 import path from "node:path";
 
 const apiProxy = {
@@ -12,7 +13,7 @@ const apiProxy = {
 export default defineConfig({
   // Load the shared VITE_* values from the monorepo root (.env.local)
   envDir: path.resolve(import.meta.dirname, "../../"),
-  plugins: [react()],
+  plugins: [tailwindcss(), react()],
   resolve: {
     dedupe: ["react", "react-dom"],
     alias: {

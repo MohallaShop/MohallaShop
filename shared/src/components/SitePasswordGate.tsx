@@ -69,88 +69,217 @@ export default function SitePasswordGate({ children }: SitePasswordGateProps) {
   };
 
   return (
-    <div className="sitepasswordgate__layout-001">
-      {/* MohallShop Ambient Brand Background Glows */}
-      <div className="sitepasswordgate__pill-001" />
-      <div className="sitepasswordgate__pill-002" />
+    <div
+      style={{
+        minHeight: "100vh",
+        width: "100%",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        background: "radial-gradient(ellipse at 50% 20%, #1a0b2e 0%, #0d0614 70%, #060209 100%)",
+        padding: "1.5rem",
+        position: "relative",
+        overflow: "hidden",
+        fontFamily: "'Poppins', system-ui, -apple-system, sans-serif",
+      }}
+    >
+      {/* Ambient background glows */}
+      <div
+        style={{
+          position: "absolute",
+          top: "15%",
+          left: "50%",
+          transform: "translateX(-50%)",
+          width: "480px",
+          height: "480px",
+          borderRadius: "50%",
+          background: "radial-gradient(circle, rgba(139, 92, 246, 0.22) 0%, rgba(139, 92, 246, 0) 70%)",
+          pointerEvents: "none",
+        }}
+      />
 
-      {/* Main Card Container */}
-      <div className="sitepasswordgate__container-001">
-        {/* Owner Profile Section */}
-        <div className="sitepasswordgate__layout-002">
-          <div className="sitepasswordgate__pill-003">
+      {/* Main Glass Card */}
+      <div
+        style={{
+          position: "relative",
+          zIndex: 10,
+          width: "100%",
+          maxWidth: "400px",
+          background: "rgba(22, 14, 38, 0.85)",
+          backdropFilter: "blur(20px)",
+          WebkitBackdropFilter: "blur(20px)",
+          border: "1px solid rgba(139, 92, 246, 0.3)",
+          borderRadius: "24px",
+          padding: "2.25rem 2rem",
+          boxShadow: "0 25px 60px -15px rgba(0, 0, 0, 0.7), 0 0 40px -10px rgba(124, 58, 237, 0.25)",
+          textAlign: "center",
+        }}
+      >
+        {/* Owner Profile Avatar */}
+        <div style={{ marginBottom: "1.25rem" }}>
+          <div
+            style={{
+              width: "104px",
+              height: "104px",
+              borderRadius: "50%",
+              margin: "0 auto 0.85rem",
+              padding: "3px",
+              background: "linear-gradient(135deg, #a855f7 0%, #6366f1 100%)",
+              boxShadow: "0 8px 24px rgba(168, 85, 247, 0.4)",
+              overflow: "hidden",
+            }}
+          >
             <img
               src={ownerProfileImg}
               alt="Bhanu Pratap Jonwar"
-              className="sitepasswordgate__image-001"
+              style={{
+                width: "100%",
+                height: "100%",
+                borderRadius: "50%",
+                objectFit: "cover",
+                display: "block",
+              }}
             />
           </div>
-          <h2 className="sitepasswordgate__heading-001">
+          <h2
+            style={{
+              color: "#ffffff",
+              fontSize: "1.25rem",
+              fontWeight: 700,
+              letterSpacing: "-0.01em",
+              margin: "0 0 0.35rem 0",
+            }}
+          >
             Bhanu Pratap Jonwar
           </h2>
+          <p
+            style={{
+              color: "#a78bfa",
+              fontSize: "0.825rem",
+              margin: 0,
+              fontWeight: 400,
+            }}
+          >
+            Enter site password to unlock website
+          </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="sitepasswordgate__form-001">
-          <div>
-            <div className="sitepasswordgate__container-002">
-              <input
-                id="site-access-password"
-                type={showPassword ? "text" : "password"}
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  if (error) setError("");
-                }}
-                placeholder="Enter password"
-                autoFocus
-                autoComplete="current-password"
-                disabled={isVerifying}
-                aria-label="Password"
-                className={`sitepasswordgate__form-field-001 ${error
-                    ? "sitepasswordgate__form-field-002"
-                    : "sitepasswordgate__form-field-003"
-                  }`}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                className="sitepasswordgate__action-button-001"
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                tabIndex={-1}
-              >
-                {showPassword ? (
-                  <svg className="sitepasswordgate__icon-001" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
-                  </svg>
-                ) : (
-                  <svg className="sitepasswordgate__icon-001" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                  </svg>
-                )}
-              </button>
-            </div>
-
-            {error && (
-              <p
-                role="alert"
-                className="sitepasswordgate__copy-001 animate-fade-in"
-              >
-                {error}
-              </p>
-            )}
+        <form onSubmit={handleSubmit} style={{ marginTop: "1.5rem" }}>
+          <div style={{ position: "relative", marginBottom: "0.75rem" }}>
+            <input
+              id="site-access-password"
+              type={showPassword ? "text" : "password"}
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (error) setError("");
+              }}
+              placeholder="Enter password"
+              autoFocus
+              autoComplete="current-password"
+              disabled={isVerifying}
+              aria-label="Password"
+              style={{
+                width: "100%",
+                boxSizing: "border-box",
+                padding: "0.85rem 3rem 0.85rem 1.1rem",
+                background: "rgba(255, 255, 255, 0.08)",
+                border: error ? "1.5px solid #ef4444" : "1.5px solid rgba(167, 139, 250, 0.35)",
+                borderRadius: "14px",
+                color: "#ffffff",
+                fontSize: "0.95rem",
+                outline: "none",
+                transition: "all 0.2s ease",
+              }}
+              onFocus={(e) => {
+                if (!error) e.currentTarget.style.borderColor = "#a855f7";
+                e.currentTarget.style.boxShadow = "0 0 0 3px rgba(168, 85, 247, 0.25)";
+              }}
+              onBlur={(e) => {
+                if (!error) e.currentTarget.style.borderColor = "rgba(167, 139, 250, 0.35)";
+                e.currentTarget.style.boxShadow = "none";
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              tabIndex={-1}
+              style={{
+                position: "absolute",
+                right: "12px",
+                top: "50%",
+                transform: "translateY(-50%)",
+                background: "transparent",
+                border: "none",
+                cursor: "pointer",
+                color: "#a78bfa",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                padding: "4px",
+              }}
+            >
+              {showPassword ? (
+                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                </svg>
+              ) : (
+                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              )}
+            </button>
           </div>
+
+          {error && (
+            <p
+              role="alert"
+              style={{
+                color: "#f87171",
+                fontSize: "0.825rem",
+                margin: "0 0 0.75rem 0",
+                textAlign: "left",
+              }}
+            >
+              {error}
+            </p>
+          )}
 
           <button
             type="submit"
             disabled={isVerifying}
-            className="sitepasswordgate__action-button-002"
+            style={{
+              width: "100%",
+              padding: "0.85rem 1.5rem",
+              background: "linear-gradient(135deg, #7c3aed 0%, #6366f1 100%)",
+              color: "#ffffff",
+              border: "none",
+              borderRadius: "14px",
+              fontWeight: 600,
+              fontSize: "0.95rem",
+              cursor: isVerifying ? "not-allowed" : "pointer",
+              boxShadow: "0 6px 20px rgba(124, 58, 237, 0.4)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "0.5rem",
+              transition: "transform 0.15s ease, box-shadow 0.15s ease",
+              opacity: isVerifying ? 0.7 : 1,
+            }}
+            onMouseEnter={(e) => {
+              if (!isVerifying) e.currentTarget.style.transform = "translateY(-1px)";
+            }}
+            onMouseLeave={(e) => {
+              if (!isVerifying) e.currentTarget.style.transform = "none";
+            }}
           >
             {isVerifying ? (
               <>
-                <svg className="sitepasswordgate__icon-002" viewBox="0 0 24 24" fill="none">
-                  <circle className="sitepasswordgate__circle-001" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="sitepasswordgate__path-001" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" style={{ animation: "spin 1s linear infinite" }}>
+                  <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" opacity="0.3" />
+                  <path fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                 </svg>
                 <span>Verifying...</span>
               </>

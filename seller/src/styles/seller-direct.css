@@ -1,0 +1,523 @@
+/* ==========================================================================
+   MohallaShop Seller Platform - Comprehensive Direct CSS
+   Guarantees pixel-perfect styling before-login & after-login
+   ========================================================================== */
+
+/* ─── 1. SELLER SITE PASSWORD GATE OVERRIDE ─── */
+.sitepasswordgate__layout-001 {
+  min-height: 100vh !important;
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: radial-gradient(ellipse at 50% 20%, #1a0b2e 0%, #0d0614 70%, #060209 100%) !important;
+  padding: 1.5rem !important;
+  position: relative !important;
+  overflow: hidden !important;
+  font-family: 'Poppins', system-ui, -apple-system, sans-serif !important;
+}
+
+.sitepasswordgate__container-001 {
+  position: relative !important;
+  z-index: 10 !important;
+  width: 100% !important;
+  max-width: 400px !important;
+  background: rgba(22, 14, 38, 0.9) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(139, 92, 246, 0.35) !important;
+  border-radius: 24px !important;
+  padding: 2.25rem 2rem !important;
+  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7), 0 0 40px -10px rgba(124, 58, 237, 0.25) !important;
+  text-align: center !important;
+}
+
+.sitepasswordgate__pill-003 {
+  width: 100px !important;
+  height: 100px !important;
+  border-radius: 50% !important;
+  margin: 0 auto 0.85rem !important;
+  padding: 3px !important;
+  background: linear-gradient(135deg, #a855f7 0%, #6366f1 100%) !important;
+  box-shadow: 0 8px 24px rgba(168, 85, 247, 0.4) !important;
+  overflow: hidden !important;
+  display: block !important;
+}
+
+.sitepasswordgate__image-001 {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+
+.sitepasswordgate__heading-001 {
+  color: #ffffff !important;
+  font-size: 1.25rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em !important;
+  margin: 0 0 0.35rem 0 !important;
+}
+
+.sitepasswordgate__container-002 {
+  position: relative !important;
+  margin-bottom: 0.75rem !important;
+}
+
+.sitepasswordgate__form-field-001 {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 0.85rem 3rem 0.85rem 1.1rem !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1.5px solid rgba(167, 139, 250, 0.35) !important;
+  border-radius: 14px !important;
+  color: #ffffff !important;
+  font-size: 0.95rem !important;
+  outline: none !important;
+  transition: all 0.2s ease !important;
+}
+
+.sitepasswordgate__form-field-001:focus {
+  border-color: #a855f7 !important;
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.25) !important;
+}
+
+.sitepasswordgate__action-button-002 {
+  width: 100% !important;
+  padding: 0.85rem 1.5rem !important;
+  background: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 14px !important;
+  font-weight: 600 !important;
+  font-size: 0.95rem !important;
+  cursor: pointer !important;
+  box-shadow: 0 6px 20px rgba(124, 58, 237, 0.4) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.5rem !important;
+  margin-top: 1rem !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.sitepasswordgate__action-button-002:hover:not(:disabled) {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.5) !important;
+}
+
+/* ─── 2. SELLER INTRO PAGE HEADER ─── */
+.sellersellerintropage__header-001 {
+  width: 100% !important;
+  background: rgba(19, 9, 38, 0.95) !important;
+  backdrop-filter: blur(12px) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 50 !important;
+}
+
+.sellersellerintropage__layout-002 {
+  max-width: 1280px !important;
+  margin: 0 auto !important;
+  padding: 0.85rem 1.5rem !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+.sellersellerintropage__layout-005 {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.85rem !important;
+}
+
+.sellersellerintropage__action-button-001 {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #e2e8f0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 10px !important;
+  padding: 0.5rem 1rem !important;
+  font-size: 0.85rem !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+}
+
+.sellersellerintropage__action-button-001:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+}
+
+.sellersellerintropage__primary-button-001 {
+  background: #ffffff !important;
+  color: #4c1d95 !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 0.5rem 1.25rem !important;
+  font-size: 0.85rem !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+  transition: all 0.2s ease !important;
+}
+
+.sellersellerintropage__primary-button-001:hover {
+  background: #f1f5f9 !important;
+  transform: translateY(-1px) !important;
+}
+
+/* ─── 3. SELLER HERO SECTION & GRID ─── */
+.sellersellerintropage__section-001 {
+  position: relative !important;
+  background: linear-gradient(135deg, #1b0d38 0%, #26114f 50%, #15082b 100%) !important;
+  color: #ffffff !important;
+  padding: 3rem 1.5rem 4rem !important;
+  overflow: hidden !important;
+}
+
+.sellersellerintropage__grid-001 {
+  max-width: 1280px !important;
+  margin: 0 auto !important;
+  display: grid !important;
+  grid-template-columns: 1.25fr 0.9fr !important;
+  gap: 3rem !important;
+  align-items: center !important;
+}
+
+@media (max-width: 960px) {
+  .sellersellerintropage__grid-001 {
+    grid-template-columns: 1fr !important;
+    gap: 2.5rem !important;
+  }
+}
+
+.sellersellerintropage__container-004 {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.75rem !important;
+}
+
+.sellersellerintropage__text-002 {
+  color: #c084fc !important;
+  font-size: 0.8rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+}
+
+.sellersellerintropage__layout-008 {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.4rem !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #e2e8f0 !important;
+  padding: 0.35rem 0.85rem !important;
+  border-radius: 9999px !important;
+  font-size: 0.8rem !important;
+  width: fit-content !important;
+}
+
+.sellersellerintropage__heading-001 {
+  font-size: clamp(2.2rem, 3.8vw, 3.4rem) !important;
+  font-weight: 800 !important;
+  color: #ffffff !important;
+  line-height: 1.15 !important;
+  margin: 0.5rem 0 0.75rem !important;
+}
+
+.sellersellerintropage__copy-001 {
+  font-size: 1.05rem !important;
+  color: #cbd5e1 !important;
+  line-height: 1.6 !important;
+  max-width: 580px !important;
+  margin: 0 0 1rem !important;
+}
+
+/* Category Pills */
+.sellersellerintropage__layout-009 {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 0.55rem !important;
+  margin-bottom: 0.75rem !important;
+}
+
+.sellersellerintropage__action-button-002 {
+  border-radius: 9999px !important;
+  padding: 0.5rem 1rem !important;
+  font-size: 0.85rem !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+}
+
+.sellersellerintropage__action-button-003 {
+  background: #ffffff !important;
+  color: #1e1136 !important;
+  font-weight: 700 !important;
+  border: 1.5px solid #ffffff !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+}
+
+.sellersellerintropage__primary-button-002 {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #f1f5f9 !important;
+  font-weight: 500 !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+}
+
+.sellersellerintropage__primary-button-002:hover {
+  background: rgba(255, 255, 255, 0.18) !important;
+}
+
+/* Category Box */
+.sellersellerintropage__container-006 {
+  background: rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(14px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 16px !important;
+  padding: 1.25rem !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.65rem !important;
+}
+
+.sellersellerintropage__layout-010 {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+.sellersellerintropage__status-badge-001 {
+  background: #10b981 !important;
+  color: #ffffff !important;
+  font-size: 0.725rem !important;
+  font-weight: 700 !important;
+  padding: 0.25rem 0.6rem !important;
+  border-radius: 6px !important;
+}
+
+.sellersellerintropage__layout-011 {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 0.45rem !important;
+}
+
+.sellersellerintropage__text-004 {
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: #e2e8f0 !important;
+  padding: 0.3rem 0.6rem !important;
+  border-radius: 6px !important;
+  font-size: 0.8rem !important;
+}
+
+.sellersellerintropage__container-007 {
+  font-size: 0.825rem !important;
+  color: #cbd5e1 !important;
+}
+
+.sellersellerintropage__layout-012 {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.45rem !important;
+  color: #34d399 !important;
+  font-size: 0.825rem !important;
+  font-weight: 600 !important;
+}
+
+/* ─── 4. "GET STARTED" CARD (RIGHT HERO FORM) ─── */
+.sellersellerintropage__layout-013 {
+  width: 100% !important;
+  display: flex !important;
+  justify-content: center !important;
+}
+
+.sellersellerintropage__card-001 {
+  width: 100% !important;
+  max-width: 440px !important;
+  background: #ffffff !important;
+  border-radius: 22px !important;
+  padding: 2.25rem 2rem !important;
+  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.45) !important;
+  color: #0f172a !important;
+  box-sizing: border-box !important;
+}
+
+.sellersellerintropage__layout-014 {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  margin-bottom: 1.25rem !important;
+}
+
+.sellersellerintropage__heading-002 {
+  font-size: 1.5rem !important;
+  font-weight: 800 !important;
+  color: #0f172a !important;
+  margin: 0 0 0.25rem 0 !important;
+}
+
+.sellersellerintropage__copy-002 {
+  font-size: 0.875rem !important;
+  color: #64748b !important;
+  margin: 0 !important;
+}
+
+.sellersellerintropage__form-001 {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 1rem !important;
+}
+
+.sellersellerintropage__form-field-001,
+.sellersellerintropage__form-field-002 {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 0.9rem 1.1rem !important;
+  background: #f8fafc !important;
+  border: 1.5px solid #cbd5e1 !important;
+  border-radius: 12px !important;
+  font-size: 0.95rem !important;
+  color: #0f172a !important;
+  outline: none !important;
+  transition: all 0.2s ease !important;
+}
+
+.sellersellerintropage__form-field-001:focus,
+.sellersellerintropage__form-field-002:focus {
+  background: #ffffff !important;
+  border-color: #7c3aed !important;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15) !important;
+}
+
+.sellersellerintropage__layout-017 {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin-top: 0.5rem !important;
+  font-size: 0.825rem !important;
+  color: #64748b !important;
+}
+
+.sellersellerintropage__action-button-009 {
+  background: transparent !important;
+  border: none !important;
+  color: #7c3aed !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  font-size: 0.85rem !important;
+}
+
+.sellersellerintropage__action-button-009:hover {
+  text-decoration: underline !important;
+}
+
+.sellersellerintropage__action-button-007 {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 0.9rem 1.5rem !important;
+  background: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  font-size: 1rem !important;
+  border-radius: 12px !important;
+  border: none !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.5rem !important;
+  box-shadow: 0 6px 20px rgba(124, 58, 237, 0.35) !important;
+  transition: all 0.15s ease !important;
+}
+
+.sellersellerintropage__action-button-007:hover:not(:disabled) {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.45) !important;
+}
+
+.sellersellerintropage__copy-003 {
+  font-size: 0.75rem !important;
+  color: #94a3b8 !important;
+  text-align: center !important;
+  margin: 0.25rem 0 0 !important;
+}
+
+.sellersellerintropage__grid-002 {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 0.5rem !important;
+  margin-top: 1rem !important;
+  padding-top: 1rem !important;
+  border-top: 1px solid #f1f5f9 !important;
+}
+
+.sellersellerintropage__container-010 {
+  font-size: 0.775rem !important;
+  font-weight: 600 !important;
+  color: #475569 !important;
+  text-align: center !important;
+}
+
+/* ─── 5. STATS SECTION (BELOW HERO) ─── */
+.sellersellerintropage__section-002 {
+  background: #f8fafc !important;
+  padding: 3rem 1.5rem !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+.sellersellerintropage__grid-003 {
+  max-width: 1280px !important;
+  margin: 0 auto !important;
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 1.5rem !important;
+}
+
+@media (max-width: 768px) {
+  .sellersellerintropage__grid-003 {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+.sellersellerintropage__card-002 {
+  background: #ffffff !important;
+  border-radius: 16px !important;
+  padding: 1.5rem !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04) !important;
+  border: 1px solid #e2e8f0 !important;
+}
+
+/* ─── 6. ONBOARDING STEPS SECTION ─── */
+.sellersellerintropage__section-003 {
+  max-width: 1280px !important;
+  margin: 0 auto !important;
+  padding: 4rem 1.5rem !important;
+}
+
+.sellersellerintropage__grid-004 {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 3rem !important;
+}
+
+@media (max-width: 768px) {
+  .sellersellerintropage__grid-004 {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ─── 7. AFTER LOGIN SELLER DASHBOARD & PORTAL ─── */
+.seller-onboarding-container,
+.sellersellerportalapp__layout-001 {
+  display: flex !important;
+  min-height: 100vh !important;
+  background-color: #f8fafc !important;
+}
+
+.sellersellerdashboard__grid-001,
+.sellersellerdashboard__grid-002 {
+  display: grid !important;
+  gap: 1.25rem !important;
+}
