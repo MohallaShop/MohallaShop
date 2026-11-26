@@ -30,6 +30,18 @@ export default defineConfig(({ mode }) => {
       minify: !isDev,
     },
     plugins: [
+      {
+        name: "role-page-entry",
+        configureServer(server) {
+          server.middlewares.use((request, _response, next) => {
+            // Role directories contain standalone HTML files; use the host switch for app routes.
+            if (request.headers.accept?.includes("text/html") && /^\/(admin|seller|rider)(\/|\?|$)/.test(request.url || "")) {
+              request.url = "/index.html";
+            }
+            next();
+          });
+        },
+      },
       tailwindcss(),
       react(),
     ],

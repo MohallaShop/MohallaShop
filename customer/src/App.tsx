@@ -2101,8 +2101,9 @@ function AppContent() {
     return () => { active = false; };
   }, [user?.id, isCustomerView]);
 
-  // Live Shops State: Initialized with verified SHOPS and synchronized with /api/shops backend
+  // Show an empty state only after the initial shop request has finished.
   const [shops, setShops] = useState<Shop[]>([]);
+  const [shopsLoading, setShopsLoading] = useState(true);
   const [shopsError, setShopsError] = useState("");
 
   useEffect(() => {
@@ -2164,7 +2165,8 @@ function AppContent() {
             if (active) void load();
           }, 5000);
         }
-      });
+      })
+      .finally(() => { if (active) setShopsLoading(false); });
     const refresh = (event: Event) => { if ((event as CustomEvent).detail === "/shops") void load(); };
     void load();
     window.addEventListener("MohallShop:catalog_updated", refresh);
@@ -4176,6 +4178,7 @@ function AppContent() {
                   <div id="category-results">
                     <HomeShopCards
                       shops={shops}
+                      loading={shopsLoading}
                       onShopSelect={goToShop}
                       onShopDetail={goToShop}
                       onViewAllShops={goAllShops}

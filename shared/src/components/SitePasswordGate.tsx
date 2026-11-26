@@ -29,7 +29,11 @@ export default function SitePasswordGate({ children }: SitePasswordGateProps) {
   const [showPassword, setShowPassword] = useState(false);
 
   // If already unlocked for this browser session, render website directly
-  if (checking) return <div role="status" className="p-6 text-center">Checking website access?</div>;
+  if (checking) return (
+    <div role="status" aria-label="Loading MohallaShop" style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#0d0614" }}>
+      <img src="/mohallashop.jpg" alt="MohallaShop" width={64} height={64} style={{ borderRadius: "50%" }} />
+    </div>
+  );
   if (isAuthorized) {
     return <>{children}</>;
   }
@@ -172,16 +176,7 @@ export default function SitePasswordGate({ children }: SitePasswordGateProps) {
               </svg>
             </a>
           </nav>
-          <p
-            style={{
-              color: "#a78bfa",
-              fontSize: "0.825rem",
-              margin: 0,
-              fontWeight: 400,
-            }}
-          >
-            Enter site password to unlock website
-          </p>
+
         </div>
 
         <form onSubmit={handleSubmit} style={{ marginTop: "1.5rem" }}>

@@ -11,6 +11,7 @@ export type { Shop, ProductItem };
 
 export type NearbyShopsProps = {
   shops: Shop[];
+  loading?: boolean;
   onShopSelect: (shop: Shop) => void;
   onShopDetail: (shop: Shop) => void;
   selectedShopName?: string;
@@ -21,6 +22,7 @@ export type NearbyShopsProps = {
 
 export function NearbyShops({
   shops,
+  loading = false,
   onShopSelect,
   onShopDetail,
   selectedShopName,
@@ -233,10 +235,23 @@ export function NearbyShops({
         ref={shopScrollRef}
         className="homesections__layout-005"
         style={{ scrollbarWidth: "none" }}
+        aria-busy={loading}
       >
-        {displayShops.length === 0 ? (
+        {loading && shops.length === 0 ? (
+          <div role="status" aria-label="Loading nearby shops" style={{ display: "flex", gap: "1rem", width: "100%", overflow: "hidden" }}>
+            {[1, 2, 3, 4].map((id) => (
+              <div key={id} aria-hidden="true" className="homesections__card-001">
+                <div className="homesections__container-005 skeleton-shimmer" />
+                <div className="homesections__layout-006" style={{ minHeight: "7rem" }}>
+                  <div className="pageskeletons__container-098 skeleton-shimmer" />
+                  <div className="pageskeletons__container-099 skeleton-shimmer" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : displayShops.length === 0 ? (
           <div className="homesections__container-002">
-            <p className="homesections__copy-002">No shops found matching &quot;{activeCategoryLabel?.replace(/\n/g, " ")}&quot; in this area.</p>
+            <p className="homesections__copy-002">{isFiltered ? `No shops found matching "${activeCategoryLabel?.replace(/\n/g, " ")}" in this area.` : "No nearby shops available in this area yet."}</p>
           </div>
         ) : (
           displayShops.map((shop) => {
