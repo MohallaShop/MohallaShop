@@ -8,32 +8,35 @@
 @import "./animations.css";
 @import "./shared-components.css";
 
-*, ::before, ::after, ::backdrop, ::file-selector-button {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  border: 0 solid;
-}
+/* Keep the reset below component utilities in the cascade. */
+@layer base {
+  *, ::before, ::after, ::backdrop, ::file-selector-button {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
 
-img, svg, video, canvas, audio, iframe, embed, object {
-  display: block;
-  vertical-align: middle;
-}
+  img, svg, video, canvas, audio, iframe, embed, object {
+    display: block;
+    vertical-align: middle;
+  }
 
-img, video {
-  max-width: 100%;
-  height: auto;
-}
+  img, video {
+    max-width: 100%;
+    height: auto;
+  }
 
-button, input, select, optgroup, textarea, ::file-selector-button {
-  font: inherit;
-  letter-spacing: inherit;
-  color: inherit;
-  border-radius: 0;
-  background-color: transparent;
-  opacity: 1;
-}
+  button, input, select, optgroup, textarea, ::file-selector-button {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    border-radius: 0;
+    background-color: transparent;
+    opacity: 1;
+  }
 
-button, input:where([type="button"], [type="reset"], [type="submit"]), ::file-selector-button {
-  appearance: button;
+  button, input:where([type="button"], [type="reset"], [type="submit"]), ::file-selector-button {
+    appearance: button;
+  }
 }
