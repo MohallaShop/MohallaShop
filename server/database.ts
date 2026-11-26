@@ -1207,6 +1207,33 @@ if (seedDemo && partnersCount === 0) {
   }
 }
 
+// Ensure Bhanu delivery partner account exists with password Bhanu@8889
+try {
+  const existingBhanu = database.prepare("SELECT id FROM delivery_partners WHERE email = 'bhanupratapjonwar@gmail.com' OR phone LIKE '%6263266817%'").get();
+  const bcrypt = await import("bcryptjs").then(m => m.default || m);
+  const bhanuHash = bcrypt.hashSync("Bhanu@8889", 10);
+  if (existingBhanu) {
+    database.prepare(`
+      UPDATE delivery_partners
+      SET name = 'Bhanu Pratap Jonwar',
+          email = 'bhanupratapjonwar@gmail.com',
+          phone = '6263266817',
+          password_hash = ?,
+          status = 'active',
+          kyc_status = 'approved',
+          is_online = 1
+      WHERE id = ?
+    `).run(bhanuHash, existingBhanu.id);
+  } else {
+    database.prepare(`
+      INSERT INTO delivery_partners (name, phone, email, password_hash, vehicle_type, vehicle_number, city, service_pincode, status, is_online, kyc_status, onboarding_step, rating)
+      VALUES ('Bhanu Pratap Jonwar', '6263266817', 'bhanupratapjonwar@gmail.com', ?, 'EV Two Wheeler', 'MP 06 AB 1234', 'Morena', '476001', 'active', 1, 'approved', 4, 4.95)
+    `).run(bhanuHash);
+  }
+} catch (bhanuRiderErr) {
+  console.warn("Bhanu rider account initialization notice:", bhanuRiderErr?.message);
+}
+
 // Seed sample pending seller application for review testing if only 1 seller exists
 const sellersCount = database.prepare("SELECT COUNT(*) AS count FROM sellers").get().count;
 if (seedDemo && sellersCount === 1) {
