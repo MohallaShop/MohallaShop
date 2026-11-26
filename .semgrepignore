@@ -2,14 +2,26 @@
 
 # Historical database migrations with initial seed data
 supabase/migrations/
+**/supabase/migrations/**
+supabase/
+**/supabase/**
 
-# Agent skills and automation scripts
+# Agent skills, prompts, and documentation
 .agents/
 .agent/
+**/.agents/**
+**/.agent/**
 
 # Build artifacts, dependencies, and temporary files
 dist/
+**/dist/**
 node_modules/
+**/node_modules/**
 .vite/
 .cert/
 *.log
+coverage/
+strix_runs/
+download_images.ts
+server/migrate_sqlite_to_supabase.ts
+scripts/

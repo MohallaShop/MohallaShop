@@ -44,11 +44,13 @@ const html = readFileSync(file, "utf8");
 // whichever quotes they use, so read the tag first, then its attributes.
 const meta = (name) => {
   for (const [, attrs] of html.matchAll(/<meta\s+([^>]*)>/gi)) {
-    const get = (attr) =>
-      new RegExp(`(?:^|\\s)${attr}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i")
+    const get = (attr) => {
+      const clean = String(attr).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return new RegExp(`(?:^|\\s)${clean}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i")
         .exec(attrs)
         ?.slice(1)
         .find((value) => value !== undefined);
+    };
     if (get("name")?.toLowerCase() === name) return get("content");
   }
   return undefined;

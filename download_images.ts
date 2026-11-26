@@ -29,7 +29,7 @@ async function processFile(filePath) {
   const matches = content.match(urlRegex);
   
   if (!matches) {
-    console.log(`No images found in ${filePath}`);
+    console.log("No images found in", filePath);
     return;
   }
   
@@ -53,15 +53,15 @@ async function processFile(filePath) {
     const destPath = path.join(publicImagesDir, filename);
     
     if (!fs.existsSync(destPath)) {
-      console.log(`Downloading ${url} -> ${filename}`);
+      console.log("Downloading", url, "->", filename);
       try {
         await downloadImage(url, destPath);
       } catch (err) {
-        console.error(`Error downloading ${url}`, err);
+        console.error("Error downloading", url, err);
         continue;
       }
     } else {
-      console.log(`Already exists: ${filename}`);
+      console.log("Already exists:", filename);
     }
     
     urlMap[url] = `/images/${filename}`;
@@ -72,7 +72,7 @@ async function processFile(filePath) {
   }
   
   fs.writeFileSync(filePath, content, 'utf-8');
-  console.log(`Updated ${filePath}`);
+  console.log("Updated", filePath);
 }
 
 async function main() {

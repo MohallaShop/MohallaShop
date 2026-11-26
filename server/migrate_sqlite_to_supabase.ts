@@ -73,7 +73,7 @@ async function runMigration() {
         const { error } = await supabaseAdmin.from(tableName).upsert(chunk, { onConflict: conflictCol });
         if (error) {
           errorMsg = error.message;
-          console.error(`❌ Error migrating ${tableName}:`, error.message);
+          console.error("❌ Error migrating", tableName, ":", error.message);
           break;
         } else {
           migratedCount += chunk.length;

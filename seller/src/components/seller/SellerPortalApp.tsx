@@ -89,7 +89,7 @@ class ModuleErrorBoundary extends React.Component<ModuleErrorBoundaryProps, Modu
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    console.error(`[SellerPortal] Glitch in module "${this.props.moduleName}":`, error, errorInfo);
+    console.error("[SellerPortal] Error in module:", this.props.moduleName, error, errorInfo);
   }
 
   render() {

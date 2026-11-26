@@ -139,7 +139,7 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
         const emailRes = await sendOtpEmail(targetEmail, otp, body.name || "Delivery Partner", "rider_auth");
         emailDispatched = Boolean(emailRes?.delivered);
       } catch (e) {
-        console.warn(`[Rider Auth] Email dispatch notice for ${targetEmail}:`, e.message);
+        console.warn("[Rider Auth] Email dispatch notice for recipient:", targetEmail, e.message);
       }
     }
 

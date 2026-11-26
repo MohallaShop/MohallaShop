@@ -249,19 +249,19 @@ export async function sendOtpEmail(email, otp, name = "Valued Customer", purpose
           "X-Priority": "1",
         },
       });
-      console.log(`[EMAIL OTP] Sent OTP to ${email}:`, info.messageId);
+      console.log("[EMAIL OTP] Sent OTP to recipient:", email, info.messageId);
       logEmail(email, "otp", subject, info.messageId, "sent");
       return { success: true, delivered: true, messageId: info.messageId };
     } catch (sendErr) {
-      console.error(`[EMAIL OTP ERROR] Failed to send email to ${email}:`, sendErr.message);
-      logEmail(email, "otp", subject, uniqueMessageId, "failed", sendErr.message);
-      return { success: false, delivered: false, simulated: true, otp, error: sendErr.message, smtpError: true };
+      console.error("[EMAIL OTP ERROR] Failed to send email to recipient:", email, sendErr?.message);
+      logEmail(email, "otp", subject, uniqueMessageId, "failed", sendErr?.message);
+      return { success: false, delivered: false, simulated: true, otp, error: sendErr?.message, smtpError: true };
     }
   } else {
     if (process.env.NODE_ENV === "development" || process.env.API_RUNTIME === "local") {
-      console.warn(`[EMAIL OTP - SIMULATED] Recipient: ${email} | Code: [ ${otp} ] | Ref: MS-${refCode}`);
+      console.warn("[EMAIL OTP - SIMULATED] Recipient:", email, "| Code: [", otp, "] | Ref: MS-" + refCode);
     } else {
-      console.warn(`[EMAIL OTP - SIMULATED] Recipient: ${email} | Code: [ REDACTED ] | Ref: MS-${refCode}`);
+      console.warn("[EMAIL OTP - SIMULATED] Recipient:", email, "| Code: [ REDACTED ] | Ref: MS-" + refCode);
     }
     logEmail(email, "otp", subject, uniqueMessageId, "simulated");
     return { success: true, delivered: false, simulated: true, otp, notice: "Simulated email (SMTP not configured or local mode)" };

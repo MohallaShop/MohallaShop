@@ -47,7 +47,7 @@ class AdminModuleErrorBoundary extends React.Component<AdminModuleErrorBoundaryP
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    console.error(`[AdminPanel] Error in route "${this.props.route}":`, error, errorInfo);
+    console.error("[AdminPanel] Error in route:", this.props.route, error, errorInfo);
   }
 
   componentDidUpdate(prevProps: AdminModuleErrorBoundaryProps) {
