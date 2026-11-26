@@ -535,8 +535,45 @@
   text-align: center !important;
 }
 
+/* Layered utility styles lose to unlayered base font rules after bundling. */
+.sellersellerintropage__heading-008 {
+  display: block !important;
+  font-family: 'Fraunces', Georgia, serif !important;
+  font-size: clamp(1.75rem, 3vw, 2.5rem) !important;
+  font-weight: 700 !important;
+  line-height: 1.15 !important;
+  color: #0f172a !important;
+  margin: 0 0 1rem !important;
+}
+
 .sellersellerintropage__grid-005 {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 1.25rem !important;
+  margin-inline: auto !important;
   margin-bottom: 3rem !important;
+}
+
+.sellersellerintropage__container-025 {
+  padding: 1.5rem !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 16px !important;
+  background: #ffffff !important;
+}
+
+.sellersellerintropage__heading-009 {
+  font-size: 1.125rem !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+  margin: 0.75rem 0 !important;
+}
+
+@media (max-width: 1024px) {
+  .sellersellerintropage__grid-005 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+@media (max-width: 640px) {
+  .sellersellerintropage__grid-005 { grid-template-columns: 1fr !important; }
 }
 
 .sellersellerintropage__grid-006 {
