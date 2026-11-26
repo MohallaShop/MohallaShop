@@ -2909,3 +2909,33 @@
     }
   }
 }
+
+
+/* ─── FULL-WIDTH EXPANSION FOR RIDER SCREENS ─── */
+.rider-app .riderriderauth__layout-001,
+.rider-app .riderriderauth__grid-001,
+.rider-app .riderriderauth__container-009,
+.rider-app .riderriderauth__grid-007,
+.rider-app .riderriderauth__layout-030,
+.rider-app .riderriderauth__container-022,
+.rider-app .riderriderdashboard__container-001,
+.rider-app .riderriderportalapp__layout-001,
+.rider-app .riderriderportalapp__layout-003,
+.rider-app .riderriderportalapp__header-001,
+.rider-app .riderriderportalapp__navigation-001 {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.rider-app .riderriderauth__grid-001 {
+  max-width: 100% !important;
+  padding-left: clamp(1rem, 3.5vw, 3rem) !important;
+  padding-right: clamp(1rem, 3.5vw, 3rem) !important;
+}
+
+.rider-app .riderriderauth__layout-001 {
+  max-width: 100% !important;
+  padding-left: clamp(1rem, 3.5vw, 3rem) !important;
+  padding-right: clamp(1rem, 3.5vw, 3rem) !important;
+}

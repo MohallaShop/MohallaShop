@@ -173,7 +173,7 @@
   position: relative !important;
   background: linear-gradient(135deg, #1b0d38 0%, #26114f 50%, #15082b 100%) !important;
   color: #ffffff !important;
-  padding: 3rem 1.5rem 4rem !important;
+  padding: 2.25rem 1.5rem 2.5rem !important;
   overflow: hidden !important;
 }
 
@@ -182,14 +182,14 @@
   margin: 0 auto !important;
   display: grid !important;
   grid-template-columns: 1.25fr 0.9fr !important;
-  gap: 3rem !important;
+  gap: 2rem !important;
   align-items: center !important;
 }
 
 @media (max-width: 960px) {
   .sellersellerintropage__grid-001 {
     grid-template-columns: 1fr !important;
-    gap: 2.5rem !important;
+    gap: 2rem !important;
   }
 }
 
@@ -242,6 +242,13 @@
   flex-wrap: wrap !important;
   gap: 0.55rem !important;
   margin-bottom: 0.75rem !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0 !important;
 }
 
 .sellersellerintropage__action-button-002 {
@@ -472,7 +479,7 @@
 /* ─── 5. STATS SECTION (BELOW HERO) ─── */
 .sellersellerintropage__section-002 {
   background: #f8fafc !important;
-  padding: 3rem 1.5rem !important;
+  padding: 1.75rem 1.5rem !important;
   border-bottom: 1px solid #e2e8f0 !important;
 }
 
@@ -481,7 +488,7 @@
   margin: 0 auto !important;
   display: grid !important;
   grid-template-columns: repeat(4, 1fr) !important;
-  gap: 1.5rem !important;
+  gap: 1.25rem !important;
 }
 
 @media (max-width: 768px) {
@@ -493,7 +500,7 @@
 .sellersellerintropage__card-002 {
   background: #ffffff !important;
   border-radius: 16px !important;
-  padding: 1.5rem !important;
+  padding: 1.25rem !important;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04) !important;
   border: 1px solid #e2e8f0 !important;
 }
@@ -502,19 +509,32 @@
 .sellersellerintropage__section-003 {
   max-width: 1280px !important;
   margin: 0 auto !important;
-  padding: 4rem 1.5rem !important;
+  padding: 2.25rem 1.5rem !important;
 }
 
 .sellersellerintropage__grid-004 {
   display: grid !important;
   grid-template-columns: 1fr 1fr !important;
-  gap: 3rem !important;
+  gap: 2rem !important;
 }
 
 @media (max-width: 768px) {
   .sellersellerintropage__grid-004 {
     grid-template-columns: 1fr !important;
   }
+}
+
+/* ─── 7. WHY CHOOSE SECTION & FOOTER ─── */
+.sellersellerintropage__section-004 {
+  padding: 2.5rem 1.5rem !important;
+}
+
+.sellersellerintropage__container-024 {
+  margin-bottom: 2rem !important;
+}
+
+.sellersellerintropage__footer-001 {
+  padding: 2.5rem 1.5rem 1.5rem !important;
 }
 
 /* ─── 7. AFTER LOGIN SELLER DASHBOARD & PORTAL ─── */

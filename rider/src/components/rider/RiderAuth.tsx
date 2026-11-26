@@ -103,8 +103,11 @@ export const RiderAuth: React.FC<RiderAuthProps> = ({
   const handleSendOtp = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     const cleanPhone = phone.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanPhone) && !/^\d{10}$/.test(cleanPhone)) {
-      setError("Enter your email or registered 10-digit mobile number.");
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanPhone);
+    const numericOnly = cleanPhone.replace(/^\+91/, '').replace(/\D/g, '');
+    const isMobile = numericOnly.length === 10;
+    if (!isEmail && !isMobile) {
+      setError("Enter your Email ID or registered 10-digit mobile number.");
       return;
     }
     if (!termsAccepted && authMode === "register") {
@@ -116,9 +119,11 @@ export const RiderAuth: React.FC<RiderAuthProps> = ({
     setLoading(true);
     try {
       if (authMode === "signin" && usePassword) {
-        const result = await signInRiderPassword(cleanPhone, password);
+        const identifierToSend = isEmail ? cleanPhone.toLowerCase() : numericOnly;
+        const result = await signInRiderPassword(identifierToSend, password);
         if (result.success && result.rider) onAuthenticated(result.rider);
-        else setError(result.error || "Sign-in failed.");
+        else setError(result.error || "Invalid credentials. Please verify your mobile/email and password.");
+        setLoading(false);
         return;
       }
       const res = await sendRiderOtp(cleanPhone);
@@ -511,17 +516,22 @@ export const RiderAuth: React.FC<RiderAuthProps> = ({
                       Mobile number or email <span className="riderriderauth__text-002">*</span>
                     </label>
                     <div className="riderriderauth__layout-013">
-                      <span className="riderriderauth__text-006">
-                        +91
-                      </span>
+                      {!phone.includes("@") && /^\d*$/.test(phone.trim()) && phone.trim().length > 0 && (
+                        <span className="riderriderauth__text-006">
+                          +91
+                        </span>
+                      )}
                       <input
                         id="rider-identifier"
                         type="text"
                         autoComplete="username"
                         maxLength={254}
                         value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        placeholder="98765 43210"
+                        onChange={(e) => {
+                          setPhone(e.target.value);
+                          if (error) setError(null);
+                        }}
+                        placeholder={usePassword && authMode === "signin" ? "Enter mobile number or email ID" : "Mobile number or email ID"}
                         className="riderriderauth__form-field-001"
                         required
                         autoFocus

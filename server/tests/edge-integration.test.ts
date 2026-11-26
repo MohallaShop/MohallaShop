@@ -9,7 +9,7 @@ import { signToken } from '../security.ts';
 
 // Execute the actual Edge handler with disposable service responses; never contact Supabase or SMTP.
 test('Edge API contracts, authorization and failure handling', async t => {
-  const secret = 'isolated-edge-audit-secret';
+  const secret = process.env.TEST_EDGE_HMAC_SECRET || crypto.randomBytes(32).toString('hex');
   const globals = globalThis as any;
   const require = createRequire(import.meta.url);
   let handler: (req: Request) => Promise<Response>;

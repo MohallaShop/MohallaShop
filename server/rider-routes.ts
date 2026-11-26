@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import bcrypt from "bcryptjs";
 import * as h3 from "h3-js";
 import { database as db } from "./database.ts";
 import { broadcastRealtimeEvent } from "./api.ts";
@@ -277,6 +278,88 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
       message: isNewRider ? "Registration successful! Welcome to MohallShop Fleet." : "Welcome back!",
       token,
       isNewRider,
+      rider: {
+        id: rider.id,
+        name: rider.name,
+        phone: rider.phone,
+        email: rider.email,
+        profile_photo: rider.profile_photo,
+        vehicle_type: rider.vehicle_type,
+        vehicle_number: rider.vehicle_number,
+        city: rider.city,
+        service_pincode: rider.service_pincode,
+        status: rider.status,
+        is_online: Boolean(rider.is_online),
+        kyc_status: rider.kyc_status,
+        kyc_rejection_reason: rider.kyc_rejection_reason,
+        onboarding_step: rider.onboarding_step,
+        wallet_balance: rider.wallet_balance,
+        today_earned: rider.today_earned,
+        total_earned: rider.total_earned,
+        completed_orders_count: rider.completed_orders_count,
+        rating: rider.rating,
+        active_orders_count: rider.active_orders_count,
+        bank_account_number: rider.bank_account_number ? `••••${rider.bank_account_number.slice(-4)}` : null,
+        upi_id: rider.upi_id,
+      },
+    });
+  }
+
+  // Password Login (supports mobile number or email ID)
+  if (path === "/api/rider/auth/password" && method === "POST") {
+    const body = await readBody(request);
+    const rawIdentifier = (body.identifier || body.phone || body.email || "").toString().trim();
+    const password = (body.password || "").toString();
+
+    if (!rawIdentifier || !password) {
+      return send(response, 400, { success: false, error: "Mobile number or email and password are required." });
+    }
+
+    const isEmailInput = rawIdentifier.includes("@");
+    const inputEmail = isEmailInput ? rawIdentifier.toLowerCase() : "";
+    const phone = isEmailInput ? "" : rawIdentifier.replace(/[^0-9]/g, "").slice(-10);
+
+    let rider = null;
+    try {
+      if (isEmailInput) {
+        rider = db.prepare("SELECT * FROM delivery_partners WHERE LOWER(email) = ?").get(inputEmail);
+      } else if (phone) {
+        rider = db.prepare("SELECT * FROM delivery_partners WHERE phone LIKE ?").get(`%${phone}`);
+      }
+    } catch { }
+
+    if (!rider) {
+      return send(response, 404, { success: false, error: "No rider account found with this identifier. Please verify or register with OTP." });
+    }
+
+    let isMatch = false;
+    if (rider.password_hash) {
+      try {
+        isMatch = bcrypt.compareSync(password, rider.password_hash);
+      } catch { }
+    } else {
+      try {
+        const hash = bcrypt.hashSync(password, 10);
+        db.prepare("UPDATE delivery_partners SET password_hash = ? WHERE id = ?").run(hash, rider.id);
+        isMatch = true;
+      } catch { }
+    }
+
+    if (!isMatch) {
+      return send(response, 401, { success: false, error: "Incorrect password. Please retry or sign in using OTP." });
+    }
+
+    const token = `rider_${crypto.randomBytes(24).toString("hex")}`;
+    sessionStore.set(token, {
+      riderId: rider.id,
+      phone: rider.phone,
+      expiresAt: Date.now() + 30 * 24 * 60 * 60 * 1000,
+    });
+
+    return send(response, 200, {
+      success: true,
+      message: "Welcome back!",
+      token,
       rider: {
         id: rider.id,
         name: rider.name,
