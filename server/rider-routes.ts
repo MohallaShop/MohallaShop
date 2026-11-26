@@ -3,7 +3,6 @@ import bcrypt from "bcryptjs";
 import * as h3 from "h3-js";
 import { database as db } from "./database.ts";
 import { broadcastRealtimeEvent } from "./api.ts";
-import { supabase } from "./supabase.ts";
 import {
   sendCustomerOrderStatusEmail,
   sendRiderDeliveryAssignedEmail,
@@ -124,22 +123,6 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
       `).run(phone || inputEmail, otp, Date.now() + 10 * 60 * 1000, nowIso);
     } catch { }
 
-    // Persist to Supabase rider_otps table (mirroring customer & seller architecture)
-    try {
-      if (supabase && typeof supabase.from === "function") {
-        await supabase.from("rider_otps").upsert({
-          phone: phone || inputEmail,
-          otp,
-          expires_at: Date.now() + 10 * 60 * 1000,
-          attempts: 0,
-          locked_until: 0,
-          last_requested_at: new Date().toISOString(),
-        });
-      }
-    } catch (supaErr) {
-      console.warn("Supabase rider_otps upsert notice:", supaErr?.message);
-    }
-
     // Resolve email recipient: if phone was given, check existing rider record for registered email
     let targetEmail = inputEmail;
     if (!targetEmail && phone) {
@@ -206,30 +189,6 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
       } catch { }
     }
 
-    // Fallback: check Supabase rider_otps table
-    if (!stored) {
-      try {
-        if (supabase && typeof supabase.from === "function") {
-          const { data } = await supabase
-            .from("rider_otps")
-            .select("*")
-            .eq("phone", phone || inputEmail)
-            .maybeSingle();
-          if (data) {
-            stored = {
-              otp: data.otp,
-              expiresAt: Number(data.expires_at),
-              attempts: Number(data.attempts || 0),
-              lockedUntil: Number(data.locked_until || 0),
-            };
-            otpStore.set(key, stored);
-          }
-        }
-      } catch (supaErr) {
-        console.warn("Supabase rider_otps read notice:", supaErr?.message);
-      }
-    }
-
     if (stored && stored.lockedUntil && stored.lockedUntil > Date.now()) {
       const retryAfter = Math.ceil((stored.lockedUntil - Date.now()) / 1000);
       response.setHeader("Retry-After", String(retryAfter));
@@ -251,11 +210,6 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
         try {
           db.prepare("UPDATE rider_otps SET attempts = 3, locked_until = ?, otp = 'LOCKED' WHERE phone = ?").run(Date.now() + 15 * 60 * 1000, phone || inputEmail);
         } catch { }
-        try {
-          if (supabase && typeof supabase.from === "function") {
-            await supabase.from("rider_otps").update({ attempts: 3, locked_until: Date.now() + 15 * 60 * 1000, otp: "LOCKED" }).eq("phone", phone || inputEmail);
-          }
-        } catch { }
         response.setHeader("Retry-After", "900");
         return send(response, 429, { success: false, error: "Maximum 3 verification attempts exceeded. For your security, this challenge is locked for 15 minutes. Please request a new code.", retryAfter: 900 });
       }
@@ -273,11 +227,6 @@ export async function handleRiderRoutes(request, response, url, readBody, send) 
     if (inputEmail) otpStore.delete(inputEmail);
     try {
       db.prepare("DELETE FROM rider_otps WHERE phone = ?").run(phone || inputEmail);
-    } catch { }
-    try {
-      if (supabase && typeof supabase.from === "function") {
-        await supabase.from("rider_otps").delete().eq("phone", phone || inputEmail);
-      }
     } catch { }
 
     // Find or create rider in delivery_partners
