@@ -118,7 +118,7 @@ export const RiderActiveDelivery: React.FC<RiderActiveDeliveryProps> = ({
               <CheckCircle2 className="riderrideractivedelivery__checkcircle2-001" />
               Credited to Rider Wallet
             </span>
-            <span className="riderrideractivedelivery__text-007">Instant Payout Available</span>
+            <span className="riderrideractivedelivery__text-007">Request payouts in Earnings</span>
           </div>
         </div>
 
@@ -172,17 +172,10 @@ export const RiderActiveDelivery: React.FC<RiderActiveDeliveryProps> = ({
   const isAtDoorstep = delivery.status === "OUT_FOR_DELIVERY";
 
   // Google Maps Deep Links
-  const storeMapUrl = `https://www.google.com/maps/dir/?api=1&destination=${delivery.pickup_lat || 26.4948},${delivery.pickup_lng || 77.994}`;
-  const dropMapUrl = `https://www.google.com/maps/dir/?api=1&destination=${delivery.delivery_lat || 26.502},${delivery.delivery_lng || 77.999}`;
+  const storeMapUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(delivery.pickup_lat != null && delivery.pickup_lng != null ? `${delivery.pickup_lat},${delivery.pickup_lng}` : delivery.shop_address)}`;
+  const dropMapUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(delivery.delivery_lat != null && delivery.delivery_lng != null ? `${delivery.delivery_lat},${delivery.delivery_lng}` : delivery.delivery_address)}`;
 
-  // Default items if missing
-  const orderItems = delivery.items && delivery.items.length > 0
-    ? delivery.items
-    : [
-        { id: 1, product_name: "Aashirvaad Shudh Chakki Atta (5kg)", quantity: 1, price: 235 },
-        { id: 2, product_name: "Fortune Sunlite Refined Sunflower Oil (1L)", quantity: 1, price: 145 },
-        { id: 3, product_name: "Amul Taaza Homogenised Toned Milk (1L)", quantity: 2, price: 70 },
-      ];
+  const orderItems = delivery.items || [];
 
   const handleNextStage = async (nextStatus: DeliveryStatusStep) => {
     setError(null);
@@ -227,14 +220,14 @@ export const RiderActiveDelivery: React.FC<RiderActiveDeliveryProps> = ({
       if (res.success) {
         setCompletedSummary({
           orderNumber: delivery.order_number,
-          totalEarned: res.earningCredited || 67,
-          baseFare: 30,
-          distancePay: 12,
-          surgePay: 15,
-          tip: 10,
+          totalEarned: res.earningCredited ?? 0,
+          baseFare: res.earningCredited ?? 0,
+          distancePay: 0,
+          surgePay: 0,
+          tip: 0,
         });
       } else {
-        setError(res.error || "Incorrect 4-digit OTP. Please ask customer to re-check their SMS.");
+        setError(res.error || "Incorrect 4-digit OTP. Please ask customer to check their order details.");
       }
     } catch {
       setError("Network error completing delivery.");
@@ -253,7 +246,7 @@ export const RiderActiveDelivery: React.FC<RiderActiveDeliveryProps> = ({
       const res = await reportDeliveryFailure(delivery.order_id, failReason);
       if (res.success) {
         setShowFailModal(false);
-        alert("Incident reported. Order assigned back to dispatch control.");
+        alert("Delivery issue recorded for support review.");
         onRefresh();
       } else {
         setError(res.error || "Failed to report incident.");

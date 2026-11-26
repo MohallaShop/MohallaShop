@@ -146,7 +146,7 @@ export const RiderDashboard: React.FC<RiderDashboardProps> = ({
   };
 
   // Safe H3 cell identifier display
-  const currentHexCell = gpsStatus.h3Cell || rider.h3_index || "886194204ffffff";
+  const currentHexCell = gpsStatus.h3Cell || rider.h3_index || "Waiting for GPS";
 
   return (
     <div className="riderriderdashboard__container-001">
@@ -353,7 +353,7 @@ export const RiderDashboard: React.FC<RiderDashboardProps> = ({
             {rider.completed_orders_count || 0}
           </p>
           <span className="riderriderdashboard__text-008">
-            ★ {rider.rating.toFixed(2)} Rating
+            ★ {Number(rider.rating || 0).toFixed(2)} Rating
           </span>
         </div>
 
@@ -501,8 +501,8 @@ export const RiderDashboard: React.FC<RiderDashboardProps> = ({
                 </div>
               </div>
               <div className="riderriderdashboard__layout-014">
-                <span>Trip: {incomingOffer.totalDistanceKm} km</span>
-                <span>Est Time: ~{incomingOffer.estTravelTimeMins} mins</span>
+                <span>Trip: {incomingOffer.totalDistanceKm == null ? "Distance unavailable" : `${incomingOffer.totalDistanceKm} km`}</span>
+                <span>Est Time: {incomingOffer.estTravelTimeMins == null ? "ETA unavailable" : `~${incomingOffer.estTravelTimeMins} mins`}</span>
               </div>
             </div>
 

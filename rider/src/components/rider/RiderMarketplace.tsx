@@ -65,7 +65,7 @@ export const RiderMarketplace: React.FC<RiderMarketplaceProps> = ({
   if (filterMode === "high_payout") {
     visibleOffers = [...visibleOffers].sort((a, b) => b.payoutAmount - a.payoutAmount);
   } else if (filterMode === "nearby") {
-    visibleOffers = [...visibleOffers].sort((a, b) => a.totalDistanceKm - b.totalDistanceKm);
+    visibleOffers = [...visibleOffers].sort((a, b) => (a.totalDistanceKm ?? Infinity) - (b.totalDistanceKm ?? Infinity));
   }
 
   return (
@@ -190,7 +190,7 @@ export const RiderMarketplace: React.FC<RiderMarketplaceProps> = ({
                       <p className="riderridermarketplace__copy-003">{offer.shopAddress}</p>
                     </div>
                     <span className="riderridermarketplace__text-004">
-                      {offer.pickupDistanceKm} km
+                      {offer.pickupDistanceKm == null ? "Use navigation" : `${offer.pickupDistanceKm} km`}
                     </span>
                   </div>
 
@@ -212,9 +212,9 @@ export const RiderMarketplace: React.FC<RiderMarketplaceProps> = ({
                 {/* Total trip metric & Actions */}
                 <div className="riderridermarketplace__layout-007">
                   <div className="riderridermarketplace__layout-008">
-                    <span>Trip: {offer.totalDistanceKm} km</span>
+                    <span>Trip: {offer.totalDistanceKm == null ? "Distance unavailable" : `${offer.totalDistanceKm} km`}</span>
                     <span>•</span>
-                    <span>~{offer.estTravelTimeMins} mins</span>
+                    <span>{offer.estTravelTimeMins == null ? "ETA unavailable" : `~${offer.estTravelTimeMins} mins`}</span>
                   </div>
 
                   <div className="riderridermarketplace__layout-009">

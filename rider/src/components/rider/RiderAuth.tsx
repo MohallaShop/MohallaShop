@@ -28,7 +28,7 @@ import {
   ExternalLink,
   ArrowLeft,
 } from "lucide-react";
-import { sendRiderOtp, verifyRiderOtp, getRiderPortalRoute } from "@rider/lib/riderApi";
+import { sendRiderOtp, verifyRiderOtp, getRiderPortalRoute, signInRiderPassword } from "@rider/lib/riderApi";
 import type { Rider } from "@rider/types/rider";
 
 export interface RiderAuthProps {
@@ -44,6 +44,8 @@ export const RiderAuth: React.FC<RiderAuthProps> = ({
   const [authMode, setAuthMode] = useState<"register" | "signin">("register");
   const [step, setStep] = useState<"phone" | "otp">("phone");
   const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [usePassword, setUsePassword] = useState(false);
   const [name, setName] = useState("");
   const [otp, setOtp] = useState("");
   const [loading, setLoading] = useState(false);
@@ -113,6 +115,12 @@ export const RiderAuth: React.FC<RiderAuthProps> = ({
     setError(null);
     setLoading(true);
     try {
+      if (authMode === "signin" && usePassword) {
+        const result = await signInRiderPassword(cleanPhone, password);
+        if (result.success && result.rider) onAuthenticated(result.rider);
+        else setError(result.error || "Sign-in failed.");
+        return;
+      }
       const res = await sendRiderOtp(cleanPhone);
       if (res.success) {
         setStep("otp");
@@ -432,8 +440,8 @@ export const RiderAuth: React.FC<RiderAuthProps> = ({
                   </h2>
                   <p className="riderriderauth__copy-008">
                     {step === "otp"
-                      ? "Enter the 6-digit verification code sent to your phone"
-                      : "Start earning in Morena in 3 easy steps"}
+                      ? "Enter the 6-digit code sent to your registered email"
+                      : "Sign in or apply to deliver in Morena"}
                   </p>
                 </div>
                 <div className="riderriderauth__layout-010">
@@ -499,15 +507,17 @@ export const RiderAuth: React.FC<RiderAuthProps> = ({
               {step === "phone" ? (
                 <form onSubmit={handleSendOtp} className="riderriderauth__form-001">
                   <div>
-                    <label className="riderriderauth__field-label-001">
-                      Mobile Number <span className="riderriderauth__text-002">*</span>
+                    <label htmlFor="rider-identifier" className="riderriderauth__field-label-001">
+                      Mobile number or email <span className="riderriderauth__text-002">*</span>
                     </label>
                     <div className="riderriderauth__layout-013">
                       <span className="riderriderauth__text-006">
-                        <span>🇮🇳</span> +91
+                        +91
                       </span>
                       <input
-                        type="tel"
+                        id="rider-identifier"
+                        type="text"
+                        autoComplete="username"
                         maxLength={254}
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
@@ -518,9 +528,19 @@ export const RiderAuth: React.FC<RiderAuthProps> = ({
                       />
                     </div>
                     <p className="riderriderauth__copy-009">
-                      We will send a 6-digit verification code via SMS
+                      {usePassword && authMode === "signin" ? "Use the password linked to your rider account" : "Verification codes are sent to your registered email"}
                     </p>
                   </div>
+
+                  {authMode === "signin" && <div>
+                    <button type="button" onClick={() => setUsePassword(!usePassword)} className="riderriderauth__action-button-004">
+                      {usePassword ? "Use email verification code" : "Use password"}
+                    </button>
+                    {usePassword && <div>
+                      <label htmlFor="rider-password" className="riderriderauth__field-label-001">Password</label>
+                      <input id="rider-password" type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} className="riderriderauth__form-field-002" />
+                    </div>}
+                  </div>}
 
                   {authMode === "register" && (
                     <div>
@@ -566,17 +586,17 @@ export const RiderAuth: React.FC<RiderAuthProps> = ({
 
                   <button
                     type="submit"
-                    disabled={loading || phone.length !== 10}
+                    disabled={loading || !phone.trim()}
                     className="riderriderauth__action-button-005"
                   >
                     {loading ? (
                       <>
                         <RefreshCw className="riderriderauth__refreshcw-001" />
-                        <span>Sending OTP...</span>
+                        <span>Please wait…</span>
                       </>
                     ) : (
                       <>
-                        <span>Get OTP to Continue</span>
+                        <span>{authMode === "signin" && usePassword ? "Sign in" : "Send verification code"}</span>
                         <ArrowRight className="riderriderauth__arrowright-002" />
                       </>
                     )}

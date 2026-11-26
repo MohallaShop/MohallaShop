@@ -81,10 +81,10 @@ export interface DeliveryOffer {
   shopPhone?: string;
   customerName: string;
   customerAddress: string;
-  pickupDistanceKm: number;
-  deliveryDistanceKm: number;
-  totalDistanceKm: number;
-  estTravelTimeMins: number;
+  pickupDistanceKm: number | null;
+  deliveryDistanceKm: number | null;
+  totalDistanceKm: number | null;
+  estTravelTimeMins: number | null;
   payoutAmount: number;
   orderTotal: number;
   paymentMethod: string;

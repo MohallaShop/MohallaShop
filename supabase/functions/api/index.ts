@@ -30,7 +30,7 @@ const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
   "Access-Control-Allow-Headers":
-    "Content-Type, Authorization, X-User-Id, X-Session-Id, X-Seller-Token, X-Seller-Registration-Token, X-Site-Token, apikey, x-admin-token, x-session-token",
+    "Content-Type, Authorization, X-User-Id, X-Session-Id, X-Seller-Token, X-Seller-Registration-Token, X-Site-Token, X-Rider-Id, apikey, x-admin-token, x-session-token",
 };
 
 // In-memory sliding window rate limiter & session store
@@ -3658,6 +3658,131 @@ Deno.serve(async (req: Request) => {
     }
 
     // ─── RIDER AUTHENTICATION ───────────────────────────────────────────────
+    if (req.method === "POST" && path === "/api/rider/documents/upload-url") {
+      const riderId = getAuthenticatedRiderId(req);
+      const input = await body(req);
+      if (!["image/jpeg", "image/png", "application/pdf"].includes(input.contentType) || !Number.isFinite(input.size) || input.size <= 0 || input.size > 5 * 1024 * 1024) return json({ error: "Upload a JPG, PNG or PDF up to 5MB." }, 400);
+      const filePath = `${riderId}/${crypto.randomUUID()}/${String(input.fileName || "document").replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100)}`;
+      const { data, error } = await supabase.storage.from("rider-documents").createSignedUploadUrl(filePath);
+      return error ? json({ error: "Document storage is unavailable." }, 503) : json({ success: true, path: filePath, token: data.token });
+    }
+    if (req.method === "POST" && path === "/api/rider/documents/upload") {
+      const riderId = getAuthenticatedRiderId(req);
+      const input = await body(req);
+      const fields: Record<string, string> = { profile_photo: "profile_photo", id_card_front: "id_card_front_url", id_card_back: "id_card_back_url", driving_license: "driving_license_url", rc_book: "rc_document_url", pan_card: "pan_card_url" };
+      const field = fields[input.doc_type];
+      const prefix = `storage://rider-documents/${riderId}/`;
+      if (!field || !String(input.file_url).startsWith(prefix) || input.file_url.includes("..")) return json({ error: "Upload the document to your private storage first." }, 400);
+      const { error } = await supabase.from("rider_documents").insert({ rider_id: riderId, doc_type: input.doc_type, file_name: String(input.file_name || "document").slice(0,150), file_url: input.file_url, status: "pending" });
+      if (error) return json({ error: "Could not save document." }, 503);
+      const { error: profileError } = await supabase.from("delivery_partners").update({ [field]: input.file_url }).eq("id", riderId);
+      return profileError ? json({ error: "Could not link document. Please retry." }, 503) : json({ success: true });
+    }
+    if (req.method === "POST" && path === "/api/rider/kyc/save-draft") {
+      const riderId = getAuthenticatedRiderId(req);
+      const rider = await lookup("delivery_partners", riderId);
+      if (["approved", "under_review"].includes(rider.kyc_status)) return json({ error: "Contact support to change verified or submitted details." }, 409);
+      const input = await body(req);
+      const fields = ["name", "father_name", "gender", "blood_group", "emergency_contact_name", "emergency_contact_relation", "emergency_contact_phone", "current_address", "city", "service_pincode", "vehicle_type", "vehicle_number", "driving_license_number", "rc_number", "pan_number", "upi_id", "bank_name", "bank_account_number", "bank_ifsc_code", "bank_account_holder", "tshirt_size", "bag_type"];
+      const draft: Record<string, unknown> = {};
+      for (const field of fields) if (input[field] !== undefined) draft[field] = String(input[field]).trim().slice(0, 500);
+      for (const [field, column] of [["dob", "dob"], ["dl_expiry_date", "driving_license_expiry"]]) {
+        if (input[field]) {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(input[field]) || !Number.isFinite(Date.parse(input[field]))) return json({ error: "Enter a valid date." }, 400);
+          draft[column] = input[field];
+        }
+      }
+      if (draft.vehicle_type && !["bike", "scooter", "bicycle", "ev"].includes(String(draft.vehicle_type))) return json({ error: "Invalid vehicle type." }, 400);
+      if (input.onboarding_step !== undefined) draft.onboarding_step = Math.min(5, Math.max(1, Number(input.onboarding_step) || 1));
+      const { data, error } = await supabase.from("delivery_partners").update({ ...draft, updated_at: new Date().toISOString() }).eq("id", riderId).select().single();
+      return error ? json({ error: "Could not save details. Please retry." }, 503) : json({ success: true, rider: data });
+    }
+    if (req.method === "POST" && path === "/api/rider/payouts/request") {
+      const input = await body(req);
+      if (!Number.isSafeInteger(input.amount) || input.amount < 10) return json({ error: "Enter a whole rupee amount of at least ₹10." }, 400);
+      const { data, error } = await supabase.rpc("request_rider_payout", { p_rider_id: getAuthenticatedRiderId(req), p_amount: input.amount, p_key: String(input.requestKey || "") });
+      return error ? json({ error: "Could not submit payout. Retry with the same request." }, 503) : json(data, data?.success ? 200 : 409);
+    }
+    const failedDelivery = path.match(/^\/api\/rider\/deliveries\/(\d+)\/failed$/);
+    if (req.method === "POST" && failedDelivery) {
+      const input = await body(req);
+      const { data, error } = await supabase.rpc("fail_rider_delivery", { p_rider_id: getAuthenticatedRiderId(req), p_order_id: Number(failedDelivery[1]), p_reason: String(input.reason || "") });
+      return error ? json({ error: "Could not report the delivery issue." }, 503) : json(data, data?.success ? 200 : 409);
+    }
+    const declinedOffer = path.match(/^\/api\/rider\/offers\/(\d+)\/decline$/);
+    if (req.method === "POST" && declinedOffer) {
+      const order = await lookup("orders", Number(declinedOffer[1]));
+      if (!order) return json({ error: "Order is unavailable." }, 404);
+      const { error } = await supabase.from("delivery_offers").insert({ order_id: order.id, rider_id: getAuthenticatedRiderId(req), status: "declined", expires_at: new Date(Date.now() + 86400000).toISOString() });
+      return error ? json({ error: "Could not decline offer." }, 503) : json({ success: true });
+    }
+    if (req.method === "POST" && path === "/api/rider/auth/password") {
+      const limit = checkRateLimit(`rider-password:${clientIp}`, 5, 60000);
+      if (!limit.allowed) return json({ error: "Too many attempts. Please wait a minute." }, 429);
+      const input = await body(req);
+      const identifier = String(input.identifier || "").trim();
+      const password = String(input.password || "");
+      if (!password || password.length > 128) return json({ error: "Enter your password." }, 400);
+      let email = identifier.includes("@") ? identifier.toLowerCase() : "";
+      if (!email) {
+        const { data: account, error } = await supabase.from("delivery_partners").select("email").eq("phone", identifier.replace(/\D/g, "").slice(-10)).maybeSingle();
+        if (error) return json({ error: "Sign-in is temporarily unavailable." }, 503);
+        email = account?.email || "";
+      }
+      if (!email) return json({ error: "Mobile/email or password is incorrect." }, 401);
+      const credentials = { email, password };
+      // Keep the service client privileged; signing in changes a client's auth session.
+      const authClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+      const { data: authData, error: authError } = await authClient.auth.signInWithPassword(credentials);
+      if (authError || !authData.user) return json({ error: "Mobile/email or password is incorrect." }, 401);
+      const { data: rider, error } = await supabase.from("delivery_partners").select("*").eq("user_id", authData.user.id).maybeSingle();
+      if (error) return json({ error: "Could not load rider profile." }, 503);
+      if (!rider) return json({ error: "No rider registration is linked to this account." }, 403);
+      if (rider.status !== "active") return json({ error: "Rider account is not active." }, 403);
+      return json({ success: true, token: signRiderToken(rider.id), rider });
+    }
+    if (req.method === "GET" && path === "/api/rider/me") {
+      const rider = await lookup("delivery_partners", getAuthenticatedRiderId(req));
+      const { data: documents, error } = await supabase.from("rider_documents").select("doc_type,status,file_name,uploaded_at,rejection_reason").eq("rider_id", rider.id);
+      if (error) return json({ error: "Could not load verification documents." }, 503);
+      return json({ success: true, rider, documents });
+    }
+    if (req.method === "GET" && path === "/api/rider/earnings") {
+      const rider = await lookup("delivery_partners", getAuthenticatedRiderId(req));
+      const [ledger, payouts] = await Promise.all([
+        supabase.from("rider_earnings_ledger").select("*").eq("rider_id", rider.id).order("id", { ascending: false }).limit(50),
+        supabase.from("rider_payouts").select("id,payout_number,amount,method,status,transaction_reference,created_at").eq("rider_id", rider.id).order("id", { ascending: false }).limit(20),
+      ]);
+      if (ledger.error || payouts.error) return json({ error: "Earnings are temporarily unavailable." }, 503);
+      return json({ success: true, wallet_balance: rider.wallet_balance || 0, today_earned: rider.today_earned || 0,
+        total_earned: rider.total_earned || 0, completed_orders_count: rider.completed_orders_count || 0,
+        ledger: ledger.data, payouts: payouts.data, upi_id: rider.upi_id,
+        bank_account_number: rider.bank_account_number ? `••••${rider.bank_account_number.slice(-4)}` : null });
+    }
+    if (req.method === "GET" && path === "/api/rider/support/tickets") {
+      const { data: tickets, error } = await supabase.from("rider_support_tickets")
+        .select("id,ticket_number,category,subject,description,status,priority,created_at").eq("rider_id", getAuthenticatedRiderId(req)).order("id", { ascending: false }).limit(50);
+      return error ? json({ error: "Support tickets are unavailable." }, 503) : json({ success: true, tickets });
+    }
+    if (req.method === "POST" && ["/api/rider/support/ticket", "/api/rider/support/sos"].includes(path)) {
+      const riderId = getAuthenticatedRiderId(req);
+      const input = await body(req);
+      const sos = path.endsWith("/sos");
+      const description = sos ? `Rider requested urgent assistance. Location: ${input.latitude ?? "unavailable"}, ${input.longitude ?? "unavailable"}` : String(input.description || "").trim();
+      if (!description || description.length > 4000) return json({ error: "Describe the issue in 1–4000 characters." }, 400);
+      if (input.order_id) {
+        const { data: assignment, error } = await supabase.from("delivery_assignments").select("id").eq("order_id", input.order_id).eq("rider_id", riderId).maybeSingle();
+        if (error) return json({ error: "Could not verify delivery." }, 503);
+        if (!assignment) return json({ error: "Delivery does not belong to your account." }, 403);
+      }
+      const ticketNumber = `${sos ? "SOS" : "TICK"}-${crypto.randomUUID()}`;
+      const { error } = await supabase.from("rider_support_tickets").insert({ rider_id: riderId, ticket_number: ticketNumber,
+        order_id: input.order_id || null, category: sos ? "emergency" : (["order_issue", "payment_issue", "app_issue", "other"].includes(input.category) ? input.category : "other"),
+        subject: sos ? "Urgent rider assistance" : String(input.subject || "Rider support").slice(0, 200),
+        description, status: "open", priority: sos ? "urgent" : "normal" });
+      return error ? json({ error: "Could not save the support request. Please retry." }, 503)
+        : json({ success: true, ticketNumber, message: "Request recorded for support review." }, 201);
+    }
     if (req.method === "POST" && path === "/api/rider/auth/send-otp") {
       const data = await body(req);
       const raw = String(data.identifier || data.email || data.phone || "").trim();
@@ -3696,17 +3821,14 @@ Deno.serve(async (req: Request) => {
       const riderId = getAuthenticatedRiderId(req);
       if (!riderId) return json({ success: false, error: "Authentication required." }, 401);
 
-      const payload = await body(req);
+      const rider = await lookup("delivery_partners", riderId);
+      if (["approved", "under_review"].includes(rider.kyc_status)) return json({ error: "Application is already submitted." }, 409);
+      if (!rider.name || !rider.current_address || !rider.emergency_contact_phone || !rider.id_card_front_url || !rider.profile_photo ||
+          (rider.vehicle_type !== "bicycle" && (!rider.vehicle_number || !rider.driving_license_number || !rider.driving_license_url)) ||
+          (!rider.upi_id && (!rider.bank_account_number || !rider.bank_ifsc_code))) return json({ error: "Complete personal details, required documents and payout details before submitting." }, 400);
       const { data: updated, error } = await supabase.from("delivery_partners").update({
-        name: payload.name,
-        vehicle_type: payload.vehicle_type,
-        vehicle_number: payload.vehicle_number,
-        driving_license_number: payload.driving_license_number,
-        bank_account_number: payload.bank_account_number,
-        bank_ifsc_code: payload.bank_ifsc_code,
-        upi_id: payload.upi_id,
         kyc_status: "under_review",
-        onboarding_step: 4,
+        onboarding_step: 6,
         updated_at: new Date().toISOString(),
       }).eq("id", riderId).select().single();
 
@@ -3719,14 +3841,17 @@ Deno.serve(async (req: Request) => {
       if (!riderId) return json({ success: false, error: "Authentication required." }, 401);
 
       const payload = await body(req);
-      const { data: rider } = await supabase.from("delivery_partners").select("kyc_status, is_online").eq("id", riderId).single();
-      const target = payload.is_online !== undefined ? (payload.is_online ? 1 : 0) : (rider?.is_online ? 0 : 1);
+      const { data: rider, error: readError } = await supabase.from("delivery_partners").select("kyc_status, is_online").eq("id", riderId).single();
+      if (readError || !rider) return json({ error: "Could not load availability." }, 503);
+      if (payload.is_online !== undefined && typeof payload.is_online !== "boolean") return json({ error: "Availability must be true or false." }, 400);
+      const target = payload.is_online ?? !rider.is_online;
 
-      if (target === 1 && rider?.kyc_status !== "approved") {
+      if (target && rider.kyc_status !== "approved") {
         return json({ success: false, error: "KYC verification is required before going online." }, 403);
       }
 
-      await supabase.from("delivery_partners").update({ is_online: target, updated_at: new Date().toISOString() }).eq("id", riderId);
+      const { error } = await supabase.from("delivery_partners").update({ is_online: target, updated_at: new Date().toISOString() }).eq("id", riderId);
+      if (error) return json({ error: "Could not save availability. Please retry." }, 503);
       return json({ success: true, is_online: Boolean(target) });
     }
 
@@ -3743,14 +3868,14 @@ Deno.serve(async (req: Request) => {
         h3Cell = h3.latLngToCell(lat, lng, 8);
       } catch {}
 
-      await supabase.from("delivery_partners").update({
+      const { error: locationError } = await supabase.from("delivery_partners").update({
         current_lat: lat,
         current_lng: lng,
         h3_index: h3Cell,
         location_accuracy: Number(payload.accuracy || 10),
         last_location_at: new Date().toISOString(),
       }).eq("id", riderId);
-
+      if (locationError) return json({ error: "Could not save location." }, 503);
       return json({ success: true, h3Cell, h3_index: h3Cell, latitude: lat, longitude: lng });
     }
 
@@ -3763,11 +3888,15 @@ Deno.serve(async (req: Request) => {
       if (!rider.is_online) return json({ success: true, offers: [], isOnline: false });
       const { data: assigned, error: assignmentError } = await supabase.from("delivery_assignments").select("order_id").not("status", "in", '("CANCELLED","FAILED","REASSIGNED")');
       if (assignmentError) return json({ error: "Delivery assignments are unavailable." }, 503);
+      const { data: declined, error: declineError } = await supabase.from("delivery_offers").select("order_id").eq("rider_id", riderId).eq("status", "declined").gt("expires_at", new Date().toISOString());
+      if (declineError) return json({ error: "Delivery offers are unavailable." }, 503);
       let offersQuery = supabase
         .from("orders")
         .select("id, order_number, total, payment_method, shop_name, shop_address, delivery_address_snapshot, created_at")
-        .in("order_status", ["seller_accepted", "accepted", "confirmed", "preparing", "ready", "ready_for_pickup"]);
+        .in("order_status", ["seller_accepted", "accepted", "confirmed", "preparing", "ready", "ready_for_pickup"])
+        .or("delivery_status.is.null,delivery_status.neq.failed");
       if (assigned?.length) offersQuery = offersQuery.not("id", "in", `(${assigned.map((a: any) => Number(a.order_id)).join(",")})`);
+      if (declined?.length) offersQuery = offersQuery.not("id", "in", `(${declined.map((a: any) => Number(a.order_id)).join(",")})`);
       const { data: orders, error: offersError } = await offersQuery
         .order("id", { ascending: false })
         .limit(10);
@@ -3778,14 +3907,14 @@ Deno.serve(async (req: Request) => {
         orderId: o.id,
         orderNumber: o.order_number,
         shopName: o.shop_name || "Partner Store",
-        shopAddress: o.shop_address || "Main Market, Morena",
+        shopAddress: o.shop_address || "Address unavailable",
         customerName: o.delivery_address_snapshot?.name || "Customer",
         customerAddress: [o.delivery_address_snapshot?.house, o.delivery_address_snapshot?.street, o.delivery_address_snapshot?.area, o.delivery_address_snapshot?.city].filter(Boolean).join(", "),
-        pickupDistanceKm: 1.2,
-        deliveryDistanceKm: 2.4,
-        totalDistanceKm: 3.6,
-        estTravelTimeMins: 18,
-        payoutAmount: 48,
+        pickupDistanceKm: null,
+        deliveryDistanceKm: null,
+        totalDistanceKm: null,
+        estTravelTimeMins: null,
+        payoutAmount: Math.max(45, Math.round(40 + Number(o.total) * 0.05)),
         orderTotal: o.total,
         paymentMethod: o.payment_method || "COD",
         createdAt: o.created_at,
@@ -3890,11 +4019,15 @@ Deno.serve(async (req: Request) => {
       const reason = payload.reason || payload.rejection_reason || null;
 
       if (action === "approve") {
-        await supabase.from("delivery_partners").update({ kyc_status: "approved", status: "active", kyc_rejection_reason: null }).eq("id", riderId);
+        const { data, error } = await supabase.from("delivery_partners").update({ kyc_status: "approved", status: "active", kyc_rejection_reason: null }).eq("id", riderId).eq("kyc_status", "under_review").select("id").maybeSingle();
+        if (error) return json({ error: "Could not approve rider." }, 503);
+        if (!data) return json({ error: "Rider has no submitted KYC application." }, 409);
         return json({ success: true, message: "Rider KYC approved successfully." });
       }
       if (action === "reject") {
-        await supabase.from("delivery_partners").update({ kyc_status: "rejected", is_online: 0, kyc_rejection_reason: reason }).eq("id", riderId);
+        if (!String(reason || "").trim()) return json({ error: "Enter a rejection reason." }, 400);
+        const { error } = await supabase.from("delivery_partners").update({ kyc_status: "rejected", is_online: false, kyc_rejection_reason: reason }).eq("id", riderId);
+        if (error) return json({ error: "Could not reject application." }, 503);
         return json({ success: true, message: "Rider KYC rejected." });
       }
       return json({ success: false, error: "Invalid action." }, 400);

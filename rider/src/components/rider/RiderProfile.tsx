@@ -118,7 +118,7 @@ export const RiderProfile: React.FC<RiderProfileProps> = ({
                 {rider.vehicle_type} ({rider.vehicle_number || "Verified"})
               </span>
               <span className="riderriderprofile__text-002">
-                ★ {rider.rating.toFixed(2)}
+                ★ {Number(rider.rating || 0).toFixed(2)}
               </span>
             </div>
           </div>

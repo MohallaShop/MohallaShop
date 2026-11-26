@@ -24,7 +24,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import type { Rider, RiderDocType } from "@rider/types/rider";
-import { saveRiderKycDraft, uploadRiderDocument, submitRiderKyc } from "@rider/lib/riderApi";
+import { saveRiderKycDraft, uploadRiderFile, submitRiderKyc } from "@rider/lib/riderApi";
 
 interface RiderKycOnboardingProps {
   rider: Rider;
@@ -54,7 +54,7 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
   const [email, setEmail] = useState(rider.email || "");
   const [phone] = useState(rider.phone || "");
   const [fatherName, setFatherName] = useState(rider.father_name || "");
-  const [dob, setDob] = useState(rider.dob || "2000-01-01");
+  const [dob, setDob] = useState(rider.dob || "");
   const [gender, setGender] = useState<string>(rider.gender || "male");
   const [bloodGroup, setBloodGroup] = useState<string>(rider.blood_group || "O+");
   const [emergencyName, setEmergencyName] = useState(rider.emergency_contact_name || "");
@@ -68,7 +68,7 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
   const [vehicleType, setVehicleType] = useState<"bike" | "scooter" | "bicycle" | "ev">(rider.vehicle_type || "bike");
   const [vehicleNumber, setVehicleNumber] = useState(rider.vehicle_number || "");
   const [dlNumber, setDlNumber] = useState(rider.driving_license_number || "");
-  const [dlExpiry, setDlExpiry] = useState(rider.dl_expiry_date || "2032-12-31");
+  const [dlExpiry, setDlExpiry] = useState(rider.dl_expiry_date || "");
   const [rcNumber, setRcNumber] = useState(rider.rc_number || "");
   const [vehicleOwnership, setVehicleOwnership] = useState<string>("Self");
 
@@ -100,32 +100,21 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
   const [partnerTermsPledge, setPartnerTermsPledge] = useState(true);
 
   // Handle local file upload
-  const handleFileUpload = (docType: RiderDocType, file: File) => {
-    if (file.size > 5 * 1024 * 1024) {
-      setError("File size should not exceed 5MB.");
+  const handleFileUpload = async (docType: RiderDocType, file: File) => {
+    if (file.size > 5 * 1024 * 1024 || !["image/jpeg", "image/png", "application/pdf"].includes(file.type)) {
+      setError("Choose a JPG, PNG or PDF up to 5MB.");
       return;
     }
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const base64Url = reader.result as string;
-      setLoading(true);
-      setError(null);
-      try {
-        const res = await uploadRiderDocument(docType, file.name, base64Url);
-        if (res.success) {
-          setDocsUploaded((prev) => ({ ...prev, [docType]: true }));
-          setSuccessMsg(`${docType.replace(/_/g, " ").toUpperCase()} uploaded successfully!`);
-          setTimeout(() => setSuccessMsg(null), 3000);
-        } else {
-          setError(res.error || "Upload failed. Please try again.");
-        }
-      } catch {
-        setError("Error uploading document.");
-      } finally {
-        setLoading(false);
-      }
-    };
-    reader.readAsDataURL(file);
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await uploadRiderFile(docType, file);
+      if (res.success) {
+        setDocsUploaded(prev => ({ ...prev, [docType]: true }));
+        setSuccessMsg("Document uploaded");
+      } else setError(res.error || "Upload failed. Please retry.");
+    } catch { setError("Upload failed. Check your connection and retry."); }
+    finally { setLoading(false); }
   };
 
   // Step 1: Save Personal Info
@@ -169,7 +158,7 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
       if (res.success && res.rider) {
         onUpdateRider(res.rider);
         setCurrentStep(2);
-      }
+      } else setError(res.error || "Could not save details. Please retry.");
     } catch {
       setError("Failed to save personal info.");
     } finally {
@@ -203,7 +192,7 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
       if (res.success && res.rider) {
         onUpdateRider(res.rider);
         setCurrentStep(3);
-      }
+      } else setError(res.error || "Could not save details. Please retry.");
     } catch {
       setError("Failed to save vehicle details.");
     } finally {
@@ -229,7 +218,7 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
       if (res.success && res.rider) {
         onUpdateRider(res.rider);
         setCurrentStep(4);
-      }
+      } else setError(res.error || "Could not save details. Please retry.");
     } catch {
       setError("Failed to save document details.");
     } finally {
@@ -269,7 +258,7 @@ export const RiderKycOnboarding: React.FC<RiderKycOnboardingProps> = ({
       if (res.success && res.rider) {
         onUpdateRider(res.rider);
         setCurrentStep(5);
-      }
+      } else setError(res.error || "Could not save details. Please retry.");
     } catch {
       setError("Failed to save payout info.");
     } finally {

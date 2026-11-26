@@ -1,4 +1,5 @@
 import { apiFetch as fetch } from "@shared/lib/http";
+import { supabase } from "@shared/lib/supabase";
 import type {
   Rider,
   RiderDocument,
@@ -63,6 +64,21 @@ export function setRiderToken(token: string | null) {
 export function clearRiderSession() {
   setStoredRider(null);
   setRiderToken(null);
+}
+
+export async function signInRiderPassword(identifier: string, password: string): Promise<{ success: boolean; rider?: Rider; error?: string }> {
+  try {
+    const response = await fetch(`${API_BASE}/rider/auth/password`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ identifier, password }),
+    });
+    const data = await response.json();
+    if (response.ok && data.success && data.rider && data.token) {
+      setRiderToken(data.token);
+      setStoredRider(data.rider);
+    }
+    return data;
+  } catch { return { success: false, error: "Could not connect. Please retry." }; }
 }
 
 function getHeaders(): Record<string, string> {
@@ -225,8 +241,22 @@ export async function uploadRiderDocument(
   }
 }
 
+export async function uploadRiderFile(docType: RiderDocType, file: File) {
+  const response = await fetch(`${API_BASE}/rider/documents/upload-url`, {
+    method: "POST", headers: getHeaders(),
+    body: JSON.stringify({ fileName: file.name, contentType: file.type, size: file.size }),
+  });
+  const signed = await response.json();
+  if (!response.ok || !signed.success) return { success: false, error: signed.error || "Could not start upload." };
+  const { error } = await supabase.storage.from("rider-documents").uploadToSignedUrl(signed.path, signed.token, file, { contentType: file.type });
+  if (error) return { success: false, error: "Upload failed. Please retry." };
+  return uploadRiderDocument(docType, file.name, `storage://rider-documents/${signed.path}`);
+}
+
 export async function submitRiderKyc(formData: Record<string, any>): Promise<{ success: boolean; message?: string; rider?: Rider; error?: string }> {
   try {
+    const draft = await saveRiderKycDraft(formData);
+    if (!draft.success) return draft;
     const res = await fetch(`${API_BASE}/rider/kyc/submit`, {
       method: "POST",
       headers: getHeaders(),
@@ -388,12 +418,17 @@ export async function fetchRiderEarnings(): Promise<{ success: boolean; data?: R
 
 export async function requestRiderPayout(amount: number): Promise<{ success: boolean; message?: string; payoutNumber?: string; remainingBalance?: number; error?: string }> {
   try {
+    const key = `rider-payout:${getStoredRider()?.id}:${amount}`;
+    const requestKey = sessionStorage.getItem(key) || crypto.randomUUID();
+    sessionStorage.setItem(key, requestKey);
     const res = await fetch(`${API_BASE}/rider/payouts/request`, {
       method: "POST",
       headers: getHeaders(),
-      body: JSON.stringify({ amount }),
+      body: JSON.stringify({ amount, requestKey }),
     });
-    return await res.json();
+    const data = await res.json();
+    if (data.success) sessionStorage.removeItem(key);
+    return data;
   } catch (err: any) {
     return { success: false, error: err.message };
   }
