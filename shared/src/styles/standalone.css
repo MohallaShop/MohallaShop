@@ -8,35 +8,28 @@
 @import "./animations.css";
 @import "./shared-components.css";
 
-/* Keep the reset below component utilities in the cascade. */
-@layer base {
-  *, ::before, ::after, ::backdrop, ::file-selector-button {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    border: 0 solid;
-  }
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
-  img, svg, video, canvas, audio, iframe, embed, object {
-    display: block;
-    vertical-align: middle;
-  }
+@theme {
+  --font-sans: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
 
-  img, video {
-    max-width: 100%;
-    height: auto;
-  }
+*, ::before, ::after, ::backdrop, ::file-selector-button {
+  box-sizing: border-box;
+}
 
-  button, input, select, optgroup, textarea, ::file-selector-button {
-    font: inherit;
-    letter-spacing: inherit;
-    color: inherit;
-    border-radius: 0;
-    background-color: transparent;
-    opacity: 1;
-  }
+img, svg, video, canvas, audio, iframe, embed, object {
+  display: block;
+  vertical-align: middle;
+}
 
-  button, input:where([type="button"], [type="reset"], [type="submit"]), ::file-selector-button {
-    appearance: button;
-  }
+img, video {
+  max-width: 100%;
+  height: auto;
+}
+
+button, input:where([type="button"], [type="reset"], [type="submit"]), ::file-selector-button {
+  appearance: button;
 }

@@ -30,6 +30,7 @@ const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 const publishableKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || "";
 
 export const isServiceRoleConfigured = Boolean(serviceRoleKey && serviceRoleKey.trim().length > 10);
+export const isPublishableConfigured = Boolean(publishableKey && publishableKey.trim().length > 10);
 
 // Privileged server client: uses SUPABASE_SERVICE_ROLE_KEY to bypass RLS for administrative actions & migration
 export const supabaseAdmin = isServiceRoleConfigured
@@ -41,9 +42,13 @@ export const supabaseAdmin = isServiceRoleConfigured
 // General backend client: defaults to supabaseAdmin when service role is available
 export const supabase = isServiceRoleConfigured
   ? supabaseAdmin
-  : createClient(supabaseUrl, publishableKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  : createClient(
+      supabaseUrl,
+      isPublishableConfigured ? publishableKey : "placeholder-anon-key-for-test-isolation",
+      {
+        auth: { persistSession: false, autoRefreshToken: false },
+      }
+    );
 
 export { supabaseUrl, serviceRoleKey, publishableKey };
 

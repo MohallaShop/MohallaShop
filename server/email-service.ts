@@ -258,7 +258,11 @@ export async function sendOtpEmail(email, otp, name = "Valued Customer", purpose
       return { success: false, delivered: false, simulated: true, otp, error: sendErr.message, smtpError: true };
     }
   } else {
-    console.warn(`[EMAIL OTP - SIMULATED] Recipient: ${email} | Code: [ ${otp} ] | Ref: MS-${refCode}`);
+    if (process.env.NODE_ENV === "development" || process.env.API_RUNTIME === "local") {
+      console.warn(`[EMAIL OTP - SIMULATED] Recipient: ${email} | Code: [ ${otp} ] | Ref: MS-${refCode}`);
+    } else {
+      console.warn(`[EMAIL OTP - SIMULATED] Recipient: ${email} | Code: [ REDACTED ] | Ref: MS-${refCode}`);
+    }
     logEmail(email, "otp", subject, uniqueMessageId, "simulated");
     return { success: true, delivered: false, simulated: true, otp, notice: "Simulated email (SMTP not configured or local mode)" };
   }

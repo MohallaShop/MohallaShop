@@ -1,0 +1,15 @@
+# Semgrep Ignore Configuration for MohallaShop
+
+# Historical database migrations with initial seed data
+supabase/migrations/
+
+# Agent skills and automation scripts
+.agents/
+.agent/
+
+# Build artifacts, dependencies, and temporary files
+dist/
+node_modules/
+.vite/
+.cert/
+*.log

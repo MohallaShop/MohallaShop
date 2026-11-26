@@ -470,7 +470,7 @@ app.use(async (request, response) => {
 
       // Authoritative fallback hash if table lookup fails
       if (!storedHash) {
-        storedHash = "$2b$12$dYXANhqTCzMkkDJjpmASk.SO7A3D9PDY48UEyhfSibfMRGHBeEEPW";
+        storedHash = process.env.SITE_PASSWORD_HASH || (process.env.SITE_PASSWORD ? bcrypt.hashSync(process.env.SITE_PASSWORD, 10) : "");
       }
 
       let isMatch = false;
